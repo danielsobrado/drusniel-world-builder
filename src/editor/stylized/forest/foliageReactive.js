@@ -1,7 +1,7 @@
 import {
   cameraNear, cameraProjectionMatrix, deltaTime, float, max, mix, mrt, positionView, screenSize, smoothstep, vec4,
 } from 'three/tsl';
-import { packMaterialDataNode } from '../../../render/postprocessing/PostProcessingMaterialData.js';
+import { MATERIAL_DATA_CATEGORIES, packMaterialDataNode } from '../../../render/postprocessing/PostProcessingMaterialData.js';
 import { markVegetationResponseConsumer, vegetationResponseEnabled, vegetationResponseUniform } from './vegetationResponse.js';
 
 /**
@@ -24,7 +24,11 @@ export const FOLIAGE_FLUTTER = Object.freeze({
   crown: Object.freeze({ frequencyHz: 1.1, amplitudeMetres: 0.05 }),
   bush: Object.freeze({ frequencyHz: 0.9, amplitudeMetres: 0.04 }),
 });
-const FOLIAGE_BASE = Object.freeze({ grass: 0.65, crown: 0.55, bush: 0.55 });
+const FOLIAGE_CATEGORY = Object.freeze({
+  grass: MATERIAL_DATA_CATEGORIES.GRASS,
+  crown: MATERIAL_DATA_CATEGORIES.TREE_FOLIAGE,
+  bush: MATERIAL_DATA_CATEGORIES.BUSH_FOLIAGE,
+});
 
 /** CPU reference of the on-screen flutter, in output pixels. */
 export function flutterPixelsCpu({ frequencyHz, amplitudeMetres, dt, projectionY, outputHeight, viewDepth, near }) {
@@ -44,14 +48,20 @@ export function foliageReactiveCpu(base, flutterPixels, history) {
 }
 
 /** The adjusted reactive node for a base mask node and a flutter. */
-export function foliageReactiveNode(base, { frequencyHz, amplitudeMetres }) {
+export function foliageReactiveNode(base, { frequencyHz, amplitudeMetres, coverage = null }) {
   const u = key => vegetationResponseUniform(`history.${key}`);
   const viewDepth = positionView.z.negate();
   const pixels = float(2 * Math.PI * frequencyHz * amplitudeMetres).mul(deltaTime)
     .mul(cameraProjectionMatrix.element(1).y).mul(screenSize.y)
     .div(max(viewDepth, cameraNear).mul(2));
   const motion = smoothstep(u('slowPixels'), u('fastPixels'), pixels);
-  return base.add(mix(u('stillReduction').negate(), u('movingBoost'), motion)).clamp(0, u('maxReactive'));
+  const reactive = base.add(mix(u('stillReduction').negate(), u('movingBoost'), motion)).clamp(0, u('maxReactive'));
+  return coverage ? publicationReactive(reactive, coverage) : reactive;
+}
+
+/** Newly visible ranks trust less history. Retained ranks always have full coverage. */
+export function publicationReactive(reactive, coverage) {
+  return mix(vegetationResponseUniform('history.maxReactive'), reactive, coverage);
 }
 
 /**
@@ -60,14 +70,14 @@ export function foliageReactiveNode(base, { frequencyHz, amplitudeMetres }) {
  *
  * @param {object} material a NodeMaterial with its post-processing category assigned
  * @param {'grass'|'crown'|'bush'} family
- * @param {{frequencyHz?: number, amplitudeMetres?: number}} [motion]
+ * @param {{frequencyHz?: number, amplitudeMetres?: number, coverage?: object}} [motion]
  */
 export function applyFoliageReactiveResponse(material, family, motion = {}) {
   if (!vegetationResponseEnabled('V09')) return material;
   const flutter = FOLIAGE_FLUTTER[family];
   if (!flutter) throw new Error(`Foliage reactive response: unknown family ${family}.`);
   const category = material.userData?.postProcessingMaterialData;
-  if (!category || category.reactive !== FOLIAGE_BASE[family]) {
+  if (category !== FOLIAGE_CATEGORY[family]) {
     throw new Error(`Foliage reactive response: ${family} material has no ${family} post-processing category.`);
   }
   if (material.mrtNode) {

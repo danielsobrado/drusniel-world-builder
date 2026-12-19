@@ -29,9 +29,12 @@ export function applyHandoff(material, { base, fadeIn, fadeOut }) {
 }
 
 /** Arriving ranks fade on the GPU; retained stems keep their full coverage. */
-export function applyPublicationFade(material, { instance, time }) {
+export function publicationCoverage(instance, time) {
   const arrival = smoothstep(0, 0.35, time.sub(instance.revealTime));
-  const coverage = instance.rank.lessThan(instance.revealRank).select(float(1), arrival);
+  return instance.rank.lessThan(instance.revealRank).select(float(1), arrival);
+}
+
+export function applyPublicationFade(material, { instance, time, coverage = publicationCoverage(instance, time) }) {
   const mask = interleavedGradientNoise(screenCoordinate.xy).lessThan(coverage);
   material.maskNode = material.maskNode ? material.maskNode.and(mask) : mask;
   return material;

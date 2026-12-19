@@ -72,13 +72,14 @@ export function setFlowerGeometryBounds(geometry, {
   minimumHeight,
   maximumHeight,
   maximumSize,
+  windPadding = 1,
 }) {
   if (!Number.isFinite(minimumHeight) || !Number.isFinite(maximumHeight)) {
     geometry.boundingBox = new THREE.Box3();
     geometry.boundingSphere = new THREE.Sphere();
     return false;
   }
-  const half = chunkWorldSize / 2 + maximumSize + 1;
+  const half = chunkWorldSize / 2 + maximumSize + Math.max(1, windPadding);
   geometry.boundingBox = new THREE.Box3(
     new THREE.Vector3(-half, minimumHeight - 1, -half),
     new THREE.Vector3(half, maximumHeight + maximumSize + 2, half),

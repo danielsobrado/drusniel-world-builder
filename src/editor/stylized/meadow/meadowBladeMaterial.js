@@ -17,7 +17,7 @@ import { groundAirEmission, groundCanopySkyTint, groundFillLight, leafSkyFillSha
 import { spellLightIrradiance, spellWorldEnabled } from '../../vfx/render/SpellWorldLight.js';
 import { meadowBladeDetail, meadowBladeRelief } from './meadowBladeForm.js';
 import { createMeadowBladePosition, meadowInstance } from './meadowBladeShape.js';
-import { applyHandoff, applyPublicationFade } from './meadowFade.js';
+import { applyHandoff, applyPublicationFade, publicationCoverage } from './meadowFade.js';
 import { meadowPigment } from './meadowPigment.js';
 import { meadowWetCoat } from './meadowWetness.js';
 import { applyMeadowSun, createMeadowFoliageMaterial } from './meadowFoliageMaterial.js';
@@ -95,7 +95,8 @@ export function createMeadowBladeMaterial({
     : emissive;
 
   if (handoff) applyHandoff(material, { base: blade.base, fadeIn: null, fadeOut: uniforms.handoff });
-  applyPublicationFade(material, { instance: blade, time: uniforms.time });
+  const coverage = publicationCoverage(blade, uniforms.time);
+  applyPublicationFade(material, { coverage });
   // Under the crowns the grass takes the floor's leaf-filtered sun (terrainMaterial.js).
   // V02 projects from the blade's real height: the deformed point minus its transformed root.
   applyCanopyGatedLeafShadowTransmittance(material, { canopy }, null, {
@@ -103,5 +104,5 @@ export function createMeadowBladeMaterial({
   });
   applyCloudShadow(material, config.sky, { cacheNoise: true });
   applyJungleMist(material, config.ambientEffects);
-  return applyFoliageReactiveResponse(assignGrassMaterialData(material), 'grass');
+  return applyFoliageReactiveResponse(assignGrassMaterialData(material), 'grass', { coverage });
 }

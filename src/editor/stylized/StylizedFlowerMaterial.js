@@ -26,7 +26,8 @@ import {
   wrapNoiseOrigin,
 } from './StylizedNoiseNodes.js';
 import { createSurfaceClassNodes } from './SurfaceMaskNodes.js';
-import { sampleWorldWindCanonical, windWaveCoordinates } from '../weather/wind/worldWindState.js';
+import { vegetationResponseEnabled, vegetationResponseSettings } from './forest/vegetationResponse.js';
+import { sampleWorldWindCanonical, windExposure, windWaveCoordinates } from '../weather/wind/worldWindState.js';
 import { createMeadowGroundShading } from './meadow/MeadowGroundShading.js';
 import { applyCloudShadow } from './CloudShadow.js';
 import { applyJungleMist } from './ambient/jungleMistOutput.js';
@@ -35,6 +36,17 @@ import { foliageMaterialClass } from './forest/FoliageNodeMaterial.js';
 import { createFlowerPalette } from './FlowerPalette.js';
 import { sampleGroundContactAt } from './groundContact/GroundContactState.js';
 import { surfaceMaskTextureUv } from '../world/SurfaceMaskTexture.js';
+
+const GUST_MAX = 3.5;
+const SECONDARY_SHARE = 0.35;
+
+export function flowerWindPadding({ flowers, wind }) {
+  if (!vegetationResponseEnabled('V06')) return 1;
+  const exposure = vegetationResponseSettings().wind.max;
+  const swing = (1 + SECONDARY_SHARE + Math.abs(wind.turbulence)) * Math.abs(flowers.windStrength);
+  return flowers.maxSize ** 2 * (GUST_MAX * (swing * exposure + Math.abs(flowers.windLean))
+    + exposure * Math.abs(flowers.bendAmplitude));
+}
 
 function colorNode(value) {
   const color = new THREE.Color(value);
@@ -98,34 +110,37 @@ export function createStylizedFlowerMaterial({
   const heightMask = localHeight.mul(localHeight);
   // The same world wind field the grass bends to, so a gust front crosses
   // flowers and blades together. `worldXZ` is canonical, like the grass's.
-  const worldWind = sampleWorldWindCanonical(worldXZ);
+  // Noise repeats, but shelter and travelling wind are anchored to the unwrapped root.
+  const rootXZ = vegetationResponseEnabled('V06') ? base.xz.add(chunkCenter) : worldXZ;
+  const groundContact = sampleGroundContactAt(rootXZ, { canonical: true });
+  const worldWind = sampleWorldWindCanonical(rootXZ);
   const windDirection = worldWind.direction;
-  const gustScale = worldWind.envelope.clamp(0.35, 3.5);
+  const gustScale = worldWind.envelope.clamp(0.35, GUST_MAX);
   // Wave phase against the prevailing wind, not the local field: on a planet-scale
   // map the latter scatters neighbouring patches onto unrelated phases
   // (windWaveCoordinates).
-  const windWave = windWaveCoordinates(worldXZ);
+  const exposure = windExposure(rootXZ, windDirection, { family: 'flower', canonical: true, context: groundContact });
+  const windWave = windWaveCoordinates(rootXZ);
   const primary = sin(windWave.along.mul(config.wind.frequency)
     .add(time.mul(config.wind.speed)));
   const secondary = sin(windWave.along.mul(config.wind.frequency * 2.6)
     .add(time.mul(config.wind.speed * 1.8))
-    .add(1.3)).mul(0.35);
+    .add(1.3)).mul(SECONDARY_SHARE);
   const turbulence = sin(windWave.across.mul(config.wind.frequency * 1.9)
     .add(time.mul(config.wind.speed * 0.7))
     .add(2.6)).mul(config.wind.turbulence);
+  const swing = primary.add(secondary).add(turbulence).mul(config.flowers.windStrength).mul(heightMask);
   const wind = windDirection.mul(
-    primary.add(secondary).add(turbulence)
-      .mul(config.flowers.windStrength)
-      .mul(heightMask)
+    (exposure ? swing.mul(exposure) : swing)
       .add(float(config.flowers.windLean).mul(heightMask))
       .mul(gustScale),
   );
-  const bend = sin(localHeight.mul(config.flowers.bendFrequency)
+  const flex = sin(localHeight.mul(config.flowers.bendFrequency)
     .add(time.mul(config.wind.speed * 0.4))
     .add(worldXZ.x.mul(0.7)))
     .mul(config.flowers.bendAmplitude)
     .mul(heightMask);
-  const groundContact = sampleGroundContactAt(worldXZ, { canonical: true });
+  const bend = exposure ? flex.mul(exposure) : flex;
   const slopeSink = groundContact.inside.mul(float(0.02).add(groundContact.normal.y.oneMinus().mul(0.04)));
   const finalPosition = vec3(
     base.x.add(rotationX.mul(size)).add(wind.x).add(bend),

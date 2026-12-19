@@ -29,6 +29,8 @@ export const MATERIAL_DATA_CATEGORIES = Object.freeze({
   PARTICLE: Object.freeze({ roughness: 1, reactive: 1, reflectionClass: REFLECTION_CLASSES.NONE, bloomBoost: 0 }),
 });
 
+const BUILTIN_CATEGORIES = new Set(Object.values(MATERIAL_DATA_CATEGORIES));
+
 export const defaultMaterialData = Object.freeze({
   roughness: 1,
   reactive: 0,
@@ -117,6 +119,10 @@ export function packMaterialDataNode(data = null) {
 export function assignMaterialData(material, data = {}) {
   if (!material?.isNodeMaterial) {
     throw new TypeError('Post-processing material data requires a NodeMaterial.');
+  }
+  if (BUILTIN_CATEGORIES.has(data)) {
+    material.userData.postProcessingMaterialData = data;
+    return material;
   }
   const roughnessFallback = Number.isFinite(Number(material.roughness))
     ? Number(material.roughness)

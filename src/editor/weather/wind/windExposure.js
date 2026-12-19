@@ -43,12 +43,12 @@ export function windExposureCpu(wind, { canopy = 0, h = 0, upwindContact = 0, no
  *
  * @param {object} xz TSL vec2: the plant's position, render space unless `canonical`
  * @param {object} direction TSL vec2: the unit wind direction already sampled there
- * @param {{ h?: object|number, canonical?: boolean, family: string }} options
+ * @param {{ h?: object|number, canonical?: boolean, family: string, context?: object }} options
  */
-export function windExposure(xz, direction, { h = 0, canonical = false, family }) {
+export function windExposure(xz, direction, { h = 0, canonical = false, family, context = null }) {
   if (!vegetationResponseEnabled('V06')) return null;
   markVegetationResponseConsumer('V06', family);
-  const root = sampleWorldSurfaceContextAt(xz, { canonical, includeBase: false });
+  const root = context ?? sampleWorldSurfaceContextAt(xz, { canonical, includeBase: false });
   const upwind = sampleWorldSurfaceContextAt(xz.sub(direction.mul(vegetationResponseUniform('wind.leeMetres'))),
     { canonical, includeBase: false });
   return windExposureNode({ canopy: root.canopy, upwindContact: upwind.contact, normal: root.normal, validity: root.validity, direction, h });

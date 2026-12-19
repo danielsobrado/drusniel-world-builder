@@ -5,7 +5,7 @@ import * as THREE from 'three/webgpu';
 import { PerfCounters } from '../performance/qa/PerfCounters.js';
 import { markAttributeRangeUpdated } from './attributeUpload.js';
 import { createFlowerClumpGeometry, setFlowerGeometryBounds } from './StylizedFlowerGeometry.js';
-import { createStylizedFlowerMaterial } from './StylizedFlowerMaterial.js';
+import { createStylizedFlowerMaterial, flowerWindPadding } from './StylizedFlowerMaterial.js';
 import { buildFlowerScatter } from './vegetationScatter.js';
 import { filterScatterByForest } from './forest/ForestFloor.js';
 
@@ -167,6 +167,7 @@ export class StylizedFlowerSlot {
       minimumHeight: scatter.minimumHeight,
       maximumHeight: scatter.maximumHeight,
       maximumSize: this.config.flowers.maxSize,
+      windPadding: flowerWindPadding(this.config),
     });
     PerfCounters.inc('flowerBufferUploadMs', performance.now() - uploadStartedAt);
     PerfCounters.set('flowerLastChunkInstances', scatter.count);

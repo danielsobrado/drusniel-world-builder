@@ -23,15 +23,16 @@ import {
   varyingProperty,
 } from 'three/tsl';
 
+import { applyFoliageReactiveResponse } from '../forest/foliageReactive.js';
 import { assignGrassMaterialData } from '../../../render/postprocessing/PostProcessingMaterialData.js';
 import { applyJungleMist } from '../ambient/jungleMistOutput.js';
 import { applyCloudShadow } from '../CloudShadow.js';
 import { applyCanopyGatedLeafShadowTransmittance } from '../forest/understoryShadowTransmittance.js';
 import { cutoutFringe, foliageCutoutEdgeEnabled, foliageFringeLight, groundAirEmission, groundCanopySkyTint, groundFillLight, leafSkyFillShare } from '../forest/foliageLight.js';
 import { spellLightIrradiance, spellWorldEnabled } from '../../vfx/render/SpellWorldLight.js';
-import { sampleWorldWindCanonical, worldWindUniforms } from '../../weather/wind/worldWindState.js';
+import { sampleWorldWindCanonical, windExposure, worldWindUniforms } from '../../weather/wind/worldWindState.js';
 import { meadowInstance } from './meadowBladeShape.js';
-import { applyHandoff, applyPublicationFade } from './meadowFade.js';
+import { applyHandoff, applyPublicationFade, publicationCoverage } from './meadowFade.js';
 import { meadowGrowthNodes } from './meadowGrowthNodes.js';
 import { meadowPigment } from './meadowPigment.js';
 import { meadowWetCoat } from './meadowWetness.js';
@@ -137,8 +138,9 @@ export function createMeadowCardMaterial({ uniforms, tuning, config, atlas }) {
   // the alpha cut does not.
   const wind = sampleWorldWindCanonical(card.canonical);
   const { pressure } = meadowWindFrontNodes(card, uniforms, tuning, wind);
-  const gust = pressure.clamp(0, 1)
-    .mul(wind.envelope.clamp(0, 2).mul(0.5)).toVarying('meadowCardGust');
+  const exposure = windExposure(card.canonical, wind.direction, { canonical: true, family: 'meadowCard' });
+  const wave = pressure.clamp(0, 1).mul(wind.envelope.clamp(0, 2).mul(0.5));
+  const gust = (exposure ? wave.mul(exposure).min(1) : wave).toVarying('meadowCardGust');
   const skySheen = applyMeadowSun(material, {
     uniforms, tuning, pigment, height, gust, exposure: height.mul(0.85), dryness, family: 'meadowCard',
   });
@@ -159,14 +161,16 @@ export function createMeadowCardMaterial({ uniforms, tuning, config, atlas }) {
   }
 
   applyHandoff(material, { base: card.base, fadeIn: uniforms.cardFadeIn, fadeOut: uniforms.farFade });
-  applyPublicationFade(material, { instance: card, time: uniforms.time });
+  const coverage = publicationCoverage(card, uniforms.time);
+  applyPublicationFade(material, { coverage });
   // Under the crowns the grass takes the floor's leaf-filtered sun (terrainMaterial.js).
   applyCanopyGatedLeafShadowTransmittance(material, { canopy }, null, {
     family: 'meadowCard', receiverHeight: positionWorld.y.sub(card.base.y),
   });
   applyCloudShadow(material, config.sky, { cacheNoise: true });
   applyJungleMist(material, config.ambientEffects);
-  return assignGrassMaterialData(material);
+  // Far cutouts have fixed geometry. Only the publication fade changes their coverage.
+  return applyFoliageReactiveResponse(assignGrassMaterialData(material), 'grass', { amplitudeMetres: 0, coverage });
 }
 
 /** The card atlas, configured as the donor's `GrassAtlas`. */
