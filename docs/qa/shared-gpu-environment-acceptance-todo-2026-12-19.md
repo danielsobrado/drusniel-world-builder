@@ -7,8 +7,8 @@ Status: IN PROGRESS — P0/P1 CPU preflight PASSED (`ac4488ac`/`ab440d24`); P2 i
 [ocean GPU TODO](ocean-gpu-acceptance-todo-2026-12-19.md).
 
 **Default state (2026-12-19, user decision):** every candidate below is on in `main` ahead of its native
-gate; the gates now decide whether each stays on. Still off: `detailVisibility`, `r187.depthOnlyOcclusion`,
-`regionalLazyTrees` and `spatialPerformanceOverlay` (reasons in `config/render-enhancements.yaml`). The all-off control arm is `refs/qa/candidates-off`.
+gate; the gates now decide whether each stays on. Still off: `detailVisibility`, `r187.depthOnlyOcclusion`
+and `spatialPerformanceOverlay` (reasons in `config/render-enhancements.yaml`). The all-off control arm is `refs/qa/candidates-off`.
 
 
 Implementation reference: `1d16fd3f8b2c8fa033c33a71751434dc1db10906`; test the current clean main including

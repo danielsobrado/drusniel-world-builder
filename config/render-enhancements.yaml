@@ -2,8 +2,9 @@
 # Since 2026-12-19 every candidate is on by the user's decision, ahead of its native
 # acceptance (long-run queue). Off only where a measurement found a cost or it is a tool:
 # detailVisibility and r187.depthOnlyOcclusion (Hi-Z prepare outweighs its saving on the
-# CPU-bound routes, docs/qa/three-r187/p2-occlusion-and-requests-2026-11-26.md),
-# regionalLazyTrees (+5.2 s cold boot) and spatialPerformanceOverlay (a debug overlay).
+# CPU-bound routes, docs/qa/three-r187/p2-occlusion-and-requests-2026-11-26.md) and
+# spatialPerformanceOverlay (a debug overlay). regionalLazyTrees is on by the user's choice
+# (2026-12-19): measured +5.2 s cold boot for about 4x smoother streaming after it.
 detailVisibility: false
 # On ahead of its snow/coast visual and hardware acceptance (2026-12-19).
 geologyLod: true
@@ -106,9 +107,9 @@ locationDecorationBudget:
   recoveryMeters: 4
   boundsPaddingMeters: 1
   refreshMeters: 1
-# On ahead of regional visual and GPU acceptance (2026-12-19); lazy trees stay off (cold boot).
+# On ahead of regional visual and GPU acceptance (2026-12-19), lazy trees included.
 regionalTerrainProfiles: true
-regionalLazyTrees: false
+regionalLazyTrees: true
 regionalTreeSourceRelease: true
 regionalResourceBudget: true
 regionalDensityBudget: true
@@ -125,6 +126,10 @@ regionalInstancePublicationBudget: true
 rendererAdmissionBudget: true
 slicedInstancePublication: true
 initialInstanceUploadSlicing: true
+# LOD Phase 1: reversals keep coverage and per-band masks, a third band bridges instead of
+# overlapping (docs/plans/lod-transitions/01-transition-state-correctness-2026-12-19.md).
+# On by the 2026-12-19 all-on policy ahead of long-run queue item 6.
+continuousLodTransitions: true
 initialInstanceUploadBudget:
   sliceBytes: 262144
   maxDetachedBytes: 33554432

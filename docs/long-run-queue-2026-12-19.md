@@ -22,7 +22,7 @@ including the RTX 5050 laptop (checkout `C:\Development\drusniel-world-builder`)
 **Every candidate is on in `main`** by the user's decision (`5dff7b1d`, `cd6e7326`): a queued run now
 checks whether a switch *stays* on, and a failed run turns it off until fixed. Still off, each with a reason:
 `detailVisibility` and `r187.depthOnlyOcclusion` (Hi-Z prepare outweighs its saving on the CPU-bound routes),
-`regionalLazyTrees` (+5.2 s cold boot), `spatialPerformanceOverlay` (debug), water `shortWaveGeometry` (the CPU
+`spatialPerformanceOverlay` (debug), water `shortWaveGeometry` (the CPU
 water query would disagree with the drawn surface), vegetation V04 (impostor rebake first), V05 and V07 (next
 commits), meadow clump mode (item 47 picks N).
 
@@ -32,7 +32,7 @@ the desktop-only refs of 2026-12-08..11 are gone). Serve any of them with
 
 | Ref | Change from `main` | Item |
 |---|---|---|
-| `refs/qa/candidates-off` | every switch the 2026-12-19 decisions turned on, off again | overall A/B |
+| `refs/qa/candidates-off` | every switch the 2026-12-19 decisions turned on, off again (lazy trees, on since, included: it was off at `cd6e7326`) | overall A/B |
 | `refs/qa/draw-prep-loading-2` / `-4` / `-8` | `loadingMeshesPerFrame` 2 / 4 / 8 (`main` is 16) | 40 |
 | `refs/qa/stone-grain-off` | `applyStoneGrain` call sites removed | 46 (stone) |
 | `refs/qa/grass-scans-off` | the three grass tuft scans removed | 46 (grass) |
