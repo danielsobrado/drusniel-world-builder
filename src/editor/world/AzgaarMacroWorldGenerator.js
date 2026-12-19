@@ -847,6 +847,16 @@ export class AzgaarMacroWorldGenerator {
   }
 
   /**
+   * False only when `sampleTile` cannot be `tileId` here: its biome alone rules it out,
+   * without the river, trail and street reads. A biome search asks this first, so the
+   * cells of other biomes — nearly all of them for a small biome — cost a texel read.
+   */
+  mayBeTile(cellX, cellZ, tileId) {
+    if (tileId === WATER_TILE_ID || tileId === PATH_TILE_ID) return true;
+    return this.sampleBiome(cellX, cellZ) === tileId;
+  }
+
+  /**
    * Whether a biome border lies within warp reach of a texel. The warp's
    * octaves sum to under one texel, so only the 3×3 neighbourhood can be read;
    * deep inside a biome — most cells — the warp is skipped entirely.

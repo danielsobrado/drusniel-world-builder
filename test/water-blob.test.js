@@ -62,3 +62,38 @@ test('biome surface spots sit inside the biome and face nearby water', async () 
   assert.deepEqual(findBiomeSurfacePose(generator, 2, 1, { attempts: 200000 }), spot, 'the same spot every run');
   assert.equal(findBiomeSurfacePose(generator, 2, 9, { attempts: 5000 }), null, 'an absent biome has no spot');
 });
+
+test('a generator that can rule a biome out cheaply finds the same spot with far fewer full samples', async () => {
+  const { findBiomeSurfacePose } = await import('../src/editor/performance/qa/WorldVisualSurfaceDemo.js');
+  // A small biome (32) in a corner of grassland (4), with a pond beside it.
+  const biome = (x, z) => (x >= 30 && z >= 30 ? 32 : 4);
+  let full = 0;
+  const plain = {
+    source: { bounds: { minCellX: -40, minCellZ: -40, widthCells: 80, heightCells: 80 } },
+    sampleTile: (x, z) => { full += 1; return biome(x, z); },
+    sampleWater: (x, z) => ({ kind: x >= 34 && x < 36 && z >= 34 ? 2 : 0 }),
+  };
+  const spot = findBiomeSurfacePose(plain, 2, 32, { attempts: 200000 });
+  const plainSamples = full;
+  full = 0;
+  const filtered = { ...plain, mayBeTile: (x, z, tileId) => biome(x, z) === tileId };
+  assert.deepEqual(findBiomeSurfacePose(filtered, 2, 32, { attempts: 200000 }), spot, 'the same spot');
+  assert.ok(spot, 'the small biome has a spot');
+  assert.ok(full * 10 < plainSamples, `full samples ${full} against ${plainSamples}`);
+});
+
+test('a saved biome spot is accepted only while it still lies inside its biome on dry ground', async () => {
+  const { biomeSurfacePoseHolds, findBiomeSurfacePose } = await import('../src/editor/performance/qa/WorldVisualSurfaceDemo.js');
+  const generator = {
+    source: { bounds: { minCellX: -40, minCellZ: -40, widthCells: 80, heightCells: 80 } },
+    sampleTile: (x) => (x < 20 ? 1 : 4),
+    sampleWater: (x) => ({ kind: x >= 6 && x < 20 ? 2 : 0 }),
+  };
+  const spot = findBiomeSurfacePose(generator, 2, 1, { attempts: 200000 });
+  assert.equal(biomeSurfacePoseHolds(generator, 2, 1, spot), true, 'the spot it found');
+  assert.equal(biomeSurfacePoseHolds(generator, 2, 4, spot), false, 'another biome');
+  assert.equal(biomeSurfacePoseHolds(generator, 2, 1, { ...spot, x: 60 }), false, 'moved out of the biome');
+  assert.equal(biomeSurfacePoseHolds(generator, 2, 1, { x: spot.x }), false, 'an incomplete entry');
+  const shifted = { ...generator, sampleTile: (x) => (x < 0 ? 1 : 4) };
+  assert.equal(biomeSurfacePoseHolds(shifted, 2, 1, spot), spot.x / 2 < -8, 'a border that moved re-checks it');
+});

@@ -411,3 +411,21 @@ test('macro generation decodes optional guidance only when queried', () => {
   assert.equal(generator.sampleGuidance(position.x, position.z).riverId, 7);
   assert.ok(generator.guidance instanceof WorldGuidanceField);
 });
+
+test('mayBeTile rules a biome out only where sampleTile cannot give it', () => {
+  const source = createAzgaarMacroWorldSource(createDocument(), config);
+  const generator = new AzgaarMacroWorldGenerator(source, { seed: 42, version: 1, heightScale: 12, seaLevel: 0 });
+  const { minCellX, minCellZ, widthCells, heightCells } = source.bounds;
+  const step = Math.max(1, Math.floor(Math.min(widthCells, heightCells) / 40));
+  const seen = new Set();
+  let ruledOut = 0;
+  for (let z = minCellZ; z < minCellZ + heightCells; z += step) {
+    for (let x = minCellX; x < minCellX + widthCells; x += step) {
+      const tile = generator.sampleTile(x, z);
+      seen.add(tile);
+      assert.equal(generator.mayBeTile(x, z, tile), true, `cell ${x},${z} is ${tile}`);
+      for (const other of seen) if (other !== tile && !generator.mayBeTile(x, z, other)) ruledOut += 1;
+    }
+  }
+  assert.ok(seen.size > 1 && ruledOut > 0, 'other biomes are ruled out somewhere');
+});

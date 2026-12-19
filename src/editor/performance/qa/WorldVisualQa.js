@@ -14,7 +14,7 @@ import { treeImpostorIntegrity } from '../../stylized/impostor/TreeImpostorInteg
 import { worldVisualNeighborhood } from './WorldVisualNeighborhood.js';
 import { setWaterTimeOverride } from '../../water/WaterVisualClock.js';
 import { WorldVisualLayerControls, worldVisualVegetation } from './WorldVisualVegetation.js';
-import { findBiomeSurfacePose, holdStagedGrass, liveDryHeading, stageSurfaceDemo } from './WorldVisualSurfaceDemo.js';
+import { biomeSurfacePoseHolds, findBiomeSurfacePose, holdStagedGrass, liveDryHeading, stageSurfaceDemo } from './WorldVisualSurfaceDemo.js';
 import { findCanopyPose, habitatAt } from './WorldVisualCanopyPose.js';
 import { WorldVisualDiagnostics } from './WorldVisualDiagnostics.js';
 import { resolveSettlementLabPoses } from './SettlementVisualLabPoses.js';
@@ -445,6 +445,11 @@ export class WorldVisualQa {
   findBiomeSurfacePose(tileId, options) {
     const store=this.editor.terrainView.worldStore;
     return findBiomeSurfacePose(store.generator,store.tileSize??this.editor.config.map.tileSize,tileId,options);
+  }
+  /** A saved biome pose still inside its biome (the look harness's pose cache). */
+  biomeSurfacePoseHolds(tileId, pose) {
+    const store=this.editor.terrainView.worldStore;
+    return biomeSurfacePoseHolds(store.generator,store.tileSize??this.editor.config.map.tileSize,tileId,pose);
   }
   stageSurfaceDemo(options) { return stageSurfaceDemo(this.editor, options); }
   findCanopyPose(options) { return findCanopyPose(this.editor, options); }

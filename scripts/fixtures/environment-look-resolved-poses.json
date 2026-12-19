@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "poses": {
+    "biome:astalor:32": {
+      "x": -90231,
+      "z": 8069,
+      "groundYaw": -0.7853981633974481,
+      "source": "seeded from d084fd16 off-url report"
+    },
+    "canopy:procedural:12:-4365:-7367:0.75": {
+      "x": -4365,
+      "z": -7367,
+      "patchCoverage": 0.9332480855480222
+    },
+    "canopy:procedural:6:8901:15277:0.75": {
+      "x": 8693,
+      "z": 15741,
+      "patchCoverage": 0.7853989224143345
+    },
+    "canopy:procedural:7:12991:-1419:0.75": {
+      "x": 12991,
+      "z": -1419,
+      "patchCoverage": 0.906548594643734
+    },
+    "canopy:procedural:8:10119:5719:0.75": {
+      "x": 10119,
+      "z": 5719,
+      "patchCoverage": 1
+    },
+    "canopy:procedural:9:-6951:10379:0.75": {
+      "x": -7047,
+      "z": 10475,
+      "patchCoverage": 0.8736699759155028
+    }
+  }
+}

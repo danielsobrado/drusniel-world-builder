@@ -18,12 +18,13 @@ import { expandReleaseMatrix, nightGatesFor } from './lib/look-release-matrix.mj
 import { validateFoliageCutoutEdgeAir } from '../src/editor/stylized/forest/foliageCutoutEdgeConfig.js';
 import { readVegetationResponse, vegetationResponseArg, withVegetationResponse } from './lib/vegetation-response/url.mjs';
 import { qaBrowserLaunchOptions } from './lib/perf-environment.mjs';
+import { biomePoseKey, canopyPoseKey, openLookPoseCache } from './lib/look-pose-cache.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const { values: args } = parseArgs({ options: {
   url: { type: 'string', default: 'http://localhost:5174' },
   out: { type: 'string', default: `docs/qa/environment-look/${new Date().toISOString().slice(0, 10)}` },
-  only: { type: 'string' }, 'no-gates': { type: 'boolean', default: false }, 'material-lab': { type: 'boolean' },
+  only: { type: 'string' }, 'no-gates': { type: 'boolean', default: false }, 'no-pose-cache': { type: 'boolean', default: false }, 'material-lab': { type: 'boolean' },
   'cutout-edge-air': { type: 'string' },
   'compare-cutout-edge-air': { type: 'boolean', default: false },
   'cutout-edge-sweep': { type: 'string' },
@@ -87,6 +88,9 @@ for (const shot of allShots) if (selected.has(nameOf(shot))) {
 const runOrder = shot => (poses.get(shot.pose)?.world !== 'procedural') * 2 + (shot.weather !== 'off');
 const shots = allShots.filter(shot => selected.has(nameOf(shot))).sort((a, b) => runOrder(a) - runOrder(b));
 const resolvedBiomes = new Map();
+// Searched poses saved between runs (see look-pose-cache.mjs); --no-pose-cache searches afresh.
+const poseCache = await openLookPoseCache(fileURLToPath(new URL('./fixtures/environment-look-resolved-poses.json', import.meta.url)),
+  { enabled: !args['no-pose-cache'] });
 const out = path.resolve(root, args.out);
 await mkdir(out, { recursive: true });
 const beforeDir = path.join(out, 'before');
@@ -146,6 +150,7 @@ try {
   };
   let page = await openWorldPage();
   report.pageRestarts = 0;
+  report.poseCache = poseCache.stats;
   report.vegetationResponse = await readVegetationResponse(page);
   console.log('vegetationResponse', report.vegetationResponse?.requested ?? 'config', report.vegetationResponse?.activePath);
   report.adapter = await page.evaluate(async () => {
@@ -182,8 +187,20 @@ try {
       // A matrix biome without hand-picked coordinates: the canonical inland pose of its tile.
       if (pose.find === 'biome') {
         if (!resolvedBiomes.has(pose.id)) {
-          const found = await page.evaluate(tileId => window.__worldVisualQa.findBiomeSurfacePose(tileId), pose.tileId);
-          if (!found) throw new Error(`no ${pose.tileId} biome found in ${pose.world}`);
+          const cacheKey = biomePoseKey(pose.world, pose.tileId), saved = poseCache.get(cacheKey);
+          const holds = !!saved && await page.evaluate(({ tileId, saved }) => window.__worldVisualQa.biomeSurfacePoseHolds?.(tileId, saved) ?? false,
+            { tileId: pose.tileId, saved });
+          let found = holds ? saved : null;
+          if (found) poseCache.stats.hits++;
+          else {
+            if (saved) poseCache.stats.stale++; else poseCache.stats.misses++;
+            await status(`searching biome ${pose.tileId}`);
+            found = await page.evaluate(tileId => window.__worldVisualQa.findBiomeSurfacePose(tileId), pose.tileId);
+            if (!found) throw new Error(`no ${pose.tileId} biome found in ${pose.world}`);
+            poseCache.set(cacheKey, found);
+            await poseCache.save();
+          }
+          result.poseCache = holds ? 'hit' : saved ? 'stale' : 'miss';
           resolvedBiomes.set(pose.id, { x: found.x, z: found.z, yaw: found.groundYaw });
         }
         pose = { ...pose, ...resolvedBiomes.get(pose.id) };
@@ -192,9 +209,21 @@ try {
       if (pose.canopy) {
         const key = pose.id.replace(/-air$/, '');
         if (!resolvedCanopies.has(key)) {
-          await prepareVisualPose(page, { ...pose, mode: 'player', heightAboveGround: 1.7 }, { minimumMs: 6000 });
-          const found = await page.evaluate(pose => window.__worldVisualQa.findCanopyPose(pose), pose);
-          if (!found) throw new Error('no closed canopy within 480 m');
+          const cacheKey = canopyPoseKey(pose.world, pose), saved = poseCache.get(cacheKey);
+          const habitat = saved ? await page.evaluate(({ x, z }) => window.__worldVisualQa.habitatAt(x, z), saved) : null;
+          const holds = !!habitat && habitat.tileId === pose.tileId && habitat.patchCoverage >= (pose.coverage ?? 0.75);
+          let found = holds ? saved : null;
+          if (found) poseCache.stats.hits++;
+          else {
+            if (saved) poseCache.stats.stale++; else poseCache.stats.misses++;
+            await status('searching closed canopy');
+            await prepareVisualPose(page, { ...pose, mode: 'player', heightAboveGround: 1.7 }, { minimumMs: 6000 });
+            found = await page.evaluate(pose => window.__worldVisualQa.findCanopyPose(pose), pose);
+            if (!found) throw new Error('no closed canopy within 480 m');
+            poseCache.set(cacheKey, found);
+            await poseCache.save();
+          }
+          result.poseCache = holds ? 'hit' : saved ? 'stale' : 'miss';
           resolvedCanopies.set(key, found);
         }
         pose = { ...pose, ...resolvedCanopies.get(key) };

@@ -18,6 +18,13 @@ const GROUND_REACH = [2, 4, 6];
 /** The procedural world has no bounds; search the span the visual manifests use. */
 const PROCEDURAL_SPAN = Object.freeze({ minCellX: -8000, minCellZ: -8000, widthCells: 16000, heightCells: 16000 });
 
+/**
+ * `sampleTile(cell) === tileId`, asking the generator's cheap `mayBeTile` first when it has
+ * one: the same answer, but a small biome on the Astalor map took ~6.5 min of full
+ * samples to find (2026-12-19).
+ */
+const isTile = (generator, cellX, cellZ, tileId) =>
+  generator.mayBeTile?.(cellX, cellZ, tileId) !== false && generator.sampleTile(cellX, cellZ) === tileId;
 const hasWater = (generator, cellX, cellZ) => (generator.sampleWater?.(cellX, cellZ)?.kind ?? 0) > 0;
 /** Cells either side checked for slope, and the rise allowed across them (m): no cliffs, no canyon walls. */
 const SLOPE_CELLS = 3;
@@ -68,9 +75,9 @@ export function findBiomeSurfacePose(generator, tileSize, tileId, { seed = 20261
   for (let sampled = 1; sampled <= attempts; sampled += 1) {
     const cellX = span.minCellX + Math.floor(next() * span.widthCells);
     const cellZ = span.minCellZ + Math.floor(next() * span.heightCells);
-    if (generator.sampleTile(cellX, cellZ) !== tileId || hasWater(generator, cellX + 0.5, cellZ + 0.5)) continue;
+    if (!isTile(generator, cellX, cellZ, tileId) || hasWater(generator, cellX + 0.5, cellZ + 0.5)) continue;
     const inside = [[1, 0], [-1, 0], [0, 1], [0, -1]]
-      .every(([dx, dz]) => generator.sampleTile(cellX + dx * INSIDE_CELLS, cellZ + dz * INSIDE_CELLS) === tileId);
+      .every(([dx, dz]) => isTile(generator, cellX + dx * INSIDE_CELLS, cellZ + dz * INSIDE_CELLS, tileId));
     if (!inside || !gentle(generator, cellX, cellZ)) continue;
     const x = (cellX + 0.5) * tileSize;
     const z = -(cellZ + 0.5) * tileSize;
@@ -93,6 +100,21 @@ export function findBiomeSurfacePose(generator, tileSize, tileId, { seed = 20261
     if (matches >= SHORE_TRIES) return dry;
   }
   return dry;
+}
+
+/**
+ * Whether a saved `findBiomeSurfacePose` result still holds: its cell is the biome, inside
+ * it, dry and gentle, and its `groundYaw` looks at dry land. A few samples, not a search.
+ */
+export function biomeSurfacePoseHolds(generator, tileSize, tileId, { x, z, groundYaw } = {}) {
+  if (![x, z, groundYaw].every(Number.isFinite)) return false;
+  const cellX = Math.floor(x / tileSize), cellZ = Math.floor(-z / tileSize);
+  if (!isTile(generator, cellX, cellZ, tileId) || hasWater(generator, cellX + 0.5, cellZ + 0.5)) return false;
+  const inside = [[1, 0], [-1, 0], [0, 1], [0, -1]]
+    .every(([dx, dz]) => isTile(generator, cellX + dx * INSIDE_CELLS, cellZ + dz * INSIDE_CELLS, tileId));
+  if (!inside || !gentle(generator, cellX, cellZ)) return false;
+  const dx = -Math.sin(groundYaw), dz = -Math.cos(groundYaw);
+  return GROUND_REACH.every((reach) => !hasWater(generator, (x + dx * reach) / tileSize, -(z + dz * reach) / tileSize));
 }
 
 function frameAt(camera, yaw) {
