@@ -129,7 +129,7 @@ initialInstanceUploadSlicing: true
 # LOD Phase 1: reversals keep coverage and per-band masks, a third band bridges instead of
 # overlapping (docs/plans/lod-transitions/01-transition-state-correctness-2026-12-19.md).
 # On by the 2026-12-19 all-on policy ahead of long-run queue item 6.
-continuousLodTransitions: true
+continuousLodTransitions: false
 initialInstanceUploadBudget:
   sliceBytes: 262144
   maxDetachedBytes: 33554432
