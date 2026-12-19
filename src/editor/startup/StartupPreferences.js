@@ -15,6 +15,11 @@ export const STARTUP_QUALITIES = Object.freeze(['', 'low', 'balanced', 'high', '
 const DEFAULT_WORLDS = new Set(['menu', 'continue', ...Object.keys(STARTUP_WORLDS)]);
 const DEFAULTS = Object.freeze({ defaultWorld: 'menu', skipMenu: false, quality: '' });
 
+/** The world was renamed Astalor -> Ilondar on 2026-12-19; stored preferences and
+ * last sessions from before then still carry the old id. */
+const RENAMED_WORLDS = Object.freeze({ astalor: 'ilondar' });
+const migrateWorldId = (id) => RENAMED_WORLDS[id] ?? id;
+
 function read(storage, key) {
   try {
     return JSON.parse(storage?.getItem(key) ?? 'null');
@@ -33,8 +38,9 @@ function write(storage, key, value) {
 
 export function readStartupPreferences(storage = globalThis.localStorage) {
   const source = read(storage, PREFERENCES_KEY) ?? {};
+  const defaultWorld = migrateWorldId(source.defaultWorld);
   return {
-    defaultWorld: DEFAULT_WORLDS.has(source.defaultWorld) ? source.defaultWorld : DEFAULTS.defaultWorld,
+    defaultWorld: DEFAULT_WORLDS.has(defaultWorld) ? defaultWorld : DEFAULTS.defaultWorld,
     skipMenu: source.skipMenu === true,
     quality: STARTUP_QUALITIES.includes(source.quality) ? source.quality : DEFAULTS.quality,
   };
@@ -46,11 +52,16 @@ export function writeStartupPreferences(preferences, storage = globalThis.localS
 
 export function readLastSession(storage = globalThis.localStorage) {
   const session = read(storage, LAST_SESSION_KEY);
-  if (!session || !STARTUP_WORLDS[session.world]) return null;
+  const world = migrateWorldId(session?.world);
+  if (!session || !STARTUP_WORLDS[world]) return null;
   const pose = session.pose;
   const validPose = pose && ['x', 'z', 'yaw', 'pitch'].every((key) => Number.isFinite(pose[key]))
     && ['player', 'edit'].includes(pose.mode);
-  return { world: session.world, pose: validPose ? pose : null, savedWorld: session.savedWorld ?? null };
+  return {
+    world,
+    pose: validPose ? pose : null,
+    savedWorld: session.savedWorld == null ? null : migrateWorldId(session.savedWorld),
+  };
 }
 
 export function writeLastSession(patch, storage = globalThis.localStorage) {
@@ -82,6 +93,8 @@ export function startupWorldForUrl(search) {
   const params = new URLSearchParams(search);
   if ([...params.keys()].some((key) => key !== 'settings')) return null;
   const settings = params.get('settings');
+  // A pre-rename link still points at the old settings filename.
+  if (settings?.endsWith('settings/astalor-authored-natural-world.json')) return 'ilondar';
   return Object.values(STARTUP_WORLDS).find((world) => (world.settings
     ? settings?.endsWith(world.settings) : !settings))?.id ?? null;
 }

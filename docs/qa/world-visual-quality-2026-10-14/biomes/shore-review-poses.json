@@ -3,7 +3,7 @@
   "selectionSourceSha": "3df8032175cf14fa27bc493283b61ca242ea4c26",
   "configSha256": "61668d09ae1317662e9b9cc1c9e57392b18e865fa8db4a7d3bd73469d5b3e341",
   "map": "maps/Ilondar Full 2026-07-23-20-37.json",
-  "mapSha256": "c8b1ee5a87a02722d9a122bd201088ee02a4e2d1e21dc18327fe17714320c3a1",
+  "mapSha256": "f60b2837d8f577d7af6a29c2d853033c929a6e88eeed654330396b274ee746d0",
   "gridMeters": 8,
   "tieBreak": [
     "distanceSquared",

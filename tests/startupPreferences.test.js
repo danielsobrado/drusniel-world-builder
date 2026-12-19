@@ -50,3 +50,20 @@ test('the tracked world follows the boot URL, and QA pages are not tracked', () 
   assert.equal(startupWorldForUrl('?settings=session'), null);
   assert.equal(startupWorldForUrl('?qa=chunk-cross'), null);
 });
+
+test('pre-rename Astalor preferences and sessions migrate to Ilondar', () => {
+  const storage = memoryStorage({
+    'drusniel.startup.v1': JSON.stringify({ defaultWorld: 'astalor', skipMenu: true, quality: 'high' }),
+    'drusniel.lastSession.v1': JSON.stringify({
+      world: 'astalor', savedWorld: 'astalor',
+      pose: { x: 3, z: 4, yaw: 1, pitch: 0, mode: 'edit' },
+    }),
+  });
+  assert.deepEqual(readStartupPreferences(storage), { defaultWorld: 'ilondar', skipMenu: true, quality: 'high' });
+  assert.deepEqual(readLastSession(storage), { world: 'ilondar', savedWorld: 'ilondar',
+    pose: { x: 3, z: 4, yaw: 1, pitch: 0, mode: 'edit' } });
+  assert.equal(
+    startupWorldForUrl(`?settings=${encodeURIComponent('/settings/astalor-authored-natural-world.json')}`),
+    'ilondar',
+  );
+});
