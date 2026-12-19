@@ -17,6 +17,35 @@ it has the same GPU (RTX 4080). Exception: item 68 (vegetation response) is acce
 on every machine in `config/qa/vegetation-response.yaml` `acceptance.machines`,
 including the RTX 5050 laptop (checkout `C:\Development\drusniel-world-builder`).
 
+## Default state and arms (2026-12-19)
+
+**Every candidate is on in `main`** by the user's decision (`5dff7b1d`, `cd6e7326`): a queued run now
+checks whether a switch *stays* on, and a failed run turns it off until fixed. Still off, each with a reason:
+`detailVisibility` and `r187.depthOnlyOcclusion` (Hi-Z prepare outweighs its saving on the CPU-bound routes),
+`regionalLazyTrees` (+5.2 s cold boot), `spatialPerformanceOverlay` (debug), water `shortWaveGeometry` (the CPU
+water query would disagree with the drawn surface), vegetation V04 (impostor rebake first), V05 and V07 (next
+commits), meadow clump mode (item 47 picks N).
+
+Comparison arms, rebuilt on this laptop on `cd6e7326` and pushed to origin (each is `cd6e7326` plus only the named change;
+the desktop-only refs of 2026-12-08..11 are gone). Serve any of them with
+`node scripts/serve-world-visual-snapshot.mjs <ref> <port>`:
+
+| Ref | Change from `main` | Item |
+|---|---|---|
+| `refs/qa/candidates-off` | every switch the 2026-12-19 decisions turned on, off again | overall A/B |
+| `refs/qa/draw-prep-loading-2` / `-4` / `-8` | `loadingMeshesPerFrame` 2 / 4 / 8 (`main` is 16) | 40 |
+| `refs/qa/stone-grain-off` | `applyStoneGrain` call sites removed | 46 (stone) |
+| `refs/qa/grass-scans-off` | the three grass tuft scans removed | 46 (grass) |
+| `refs/qa/meadow-clump-4` / `-8` / `-16` | `stylizedSurface.grass.meadow.clump.blades` N | 47 |
+| `refs/qa/shore-bank-012` | `shorelineStrength` back to 0.12 | 48 |
+| `refs/qa/horizon-off` | `hlod.horizonOcclusion.enabled: false` | 53 |
+| `refs/qa/cuttings-off` | `cuttingMaxCutMeters: 0` | 54 |
+
+Items 63, 64, 68 and 69 need no arm: `--vista 0`, `hlodOptions=none`, `?vegetationResponse=off` and
+`?crownShadows=0` give their controls on `main`. Item 44's harness arm was not rebuilt (its old arms drew a white
+terrain disc); compare its runner against the previous runner by SHA instead. Run every A/B with `main` as B
+against an arm as A, both at `cd6e7326` or later.
+
 ## How to run the queue
 
 1. **Ask first.** The go-ahead must come from the user in chat, for this run.
@@ -1945,11 +1974,11 @@ were trimmed and levelled offline but not heard in game.
   `true`; then against `c69465a4` for all of it. Frame-time p95, draws, and hitches when the first animal or person of a
   kind appears.
 
-### 68. Vegetation response · native acceptance of V00 onwards — queued; V01–V03, V06, V09 on in `main`
+### 68. Vegetation response · native acceptance of V00 onwards — queued; V01–V03, V06, V08, V09 on in `main`
 
 - **Decision (2026-12-19):** the user switched it on in `main` ahead of the native run: `stylizedSurface.vegetationResponse`
-  `enabled: true` with V01, V02, V03, V06 and V09. V05 and V07 follow in the next commits, with full testing then;
-  V04 waits for its impostor rebake, V08 for its native check. The `off` arm (`?vegetationResponse=off`) is still the
+  `enabled: true` with V01, V02, V03, V06, V08 (since `cd6e7326`) and V09. V05 and V07 follow in the next commits,
+  with full testing then; V04 waits for its impostor rebake. The `off` arm (`?vegetationResponse=off`) is still the
   BASE control, so the runner commands below are unchanged.
 
 - Added 2026-12-18. **User policy update (2026-12-18):** laptop is free for native runs and a pass on `laptop-rtx5050` alone is sufficient to switch features on while the RTX 4080 desktop is unavailable (~10 days); re-verify on `desktop-rtx4080` when back. Plan: [vegetation lighting and motion](plans/vegetation-lighting-and-motion-2026-12-18.md);
