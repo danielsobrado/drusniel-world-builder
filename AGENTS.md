@@ -14,6 +14,20 @@ Two test directories, both run by `npm test` (`node --test` over
 `test/**/*.test.js` and `tests/**/*.test.js`); `npm run test:coverage` adds
 Node's built-in coverage report.
 
+Prefer the fast subset unless the full suite is necessary: the suite is
+~1,400 files, each booting the engine in its own process, so a full run
+takes minutes. `npm run test:fast` runs everything except the profiled
+slow tail (`scripts/slow-tests.json` — full-scale settlement, interior
+and biome generation). Recommended:
+
+- `npm run test:fast` — the default while iterating, and for changes
+  confined to one area (plus that area's own test files, run directly).
+- `npm test` (full) — before pushing changes to shared/core code
+  (streaming, residency, terrain generation, config loading, startup),
+  anything touching the excluded slow areas, renames/refactors that move
+  identifiers across the codebase, and whenever the fast subset or a
+  targeted file fails in a way that suggests wider breakage.
+
 - `test/` — kebab-case feature/behaviour tests (`derived-cache-core.test.js`);
   nearly every file there follows this. Subdirectories group areas
   (`test/towns/`, `test/render/`, …).

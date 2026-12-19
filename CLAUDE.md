@@ -8,6 +8,24 @@ this checkout, and work parked on a side branch has ended up diverging from
 `main` and needing hand-merged conflicts. Pull before starting, and commit
 in-progress work rather than leaving it uncommitted for the next session.
 
+## Tests
+
+Prefer the fast subset unless the full suite is necessary: the suite is
+~1,400 files, each booting the engine in its own process, so a full run
+takes minutes. `npm run test:fast` runs everything except the profiled
+slow tail (`scripts/slow-tests.json` — full-scale settlement, interior
+and biome generation). Recommended:
+
+- `npm run test:fast` — the default while iterating, and for changes
+  confined to one area (plus that area's own test files, run directly).
+- `npm test` (full) — before pushing changes to shared/core code
+  (streaming, residency, terrain generation, config loading, startup),
+  anything touching the excluded slow areas, renames/refactors that move
+  identifiers across the codebase, and whenever the fast subset or a
+  targeted file fails in a way that suggests wider breakage.
+
+See AGENTS.md for the test-directory conventions.
+
 ## Documents
 
 A document's file name ends with the date it was last updated, as
