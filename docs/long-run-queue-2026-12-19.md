@@ -1968,6 +1968,13 @@ were trimmed and levelled offline but not heard in game.
   mist wisps and motes only). The morning differences were run history: both morning captures of the snow view carried
   ground wetness 0.86 from the rain views, fresh ones 0. With the perf ABBA pass, V00 is `NATIVE_PASS` on the laptop;
   re-verify on `desktop-rtx4080`. Known limit: look shots are not independent (wetness, ocean and mist state carry over).
+- **Look shots made independent of each other (2026-12-19, `6f8af656`):** after the light settles, each shot snaps its
+  ground weather to the steady state of its own weather (`resetWeatherState` → `requestWeatherSnap`, the `?stormSnap=1`
+  look for two frames). Checked on `laptop-rtx5050` (`tmp/vegetation-response/reset-check-6f8af656`): `core-taiga-snow-12`
+  alone against after `forest-storm-12` and `wetland-rain-12` differs by 1.48 (same-server repeat 1.41; 7.72 without the
+  reset); its wetness is 0 and its snow cover 1 either way. Rain views now show steady-state wetness (1, was ~0.2 after
+  the 8 s warmup), so compare only captures taken by runners at or after this commit. Still varying between runs: coast
+  water and foam, and drifting ground mist.
 - **Code (2026-12-18):** V02 receivers (`34bd8749`) and V03–V09 (`770fe73f`, `f025dbe7`, `beb1fcd3`, `3b60afd1`,
   `3320203f`, `870a0a3e`, `53bfbbcf`) are on `main`, all off, CPU only. Take `CAND` as the latest `main` for the visual
   and motion suites; V08 has no eligible work until its visibility providers exist.
