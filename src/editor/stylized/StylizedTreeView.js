@@ -1038,6 +1038,7 @@ export class StylizedTreeView {
         regionalSpatialBudget,
         regionalLayer: 'tree',
         protectedChunkRadius: this.config.enhancements?.regionalBudget?.protectedChunkRadius,
+        continuous: this.config.enhancements?.continuousLodTransitions === true,
         radii: settings,
         transitionStates: this.chunkLodStates,
         timestamp,

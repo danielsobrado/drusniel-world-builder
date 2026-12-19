@@ -165,7 +165,8 @@ export class ObjectView {
           shell: bandTriangles(lodParts.shell),
         }
         : null,
-      lodController: hasLod ? new ObjectLodController(lodParts.config) : null,
+      lodController: hasLod ? new ObjectLodController({ ...lodParts.config,
+        continuous: this.terrainView.stylizedConfig?.enhancements?.continuousLodTransitions === true }) : null,
       lodShadows: hasLod ? lodParts.shadows : null,
       lodPlacements: [],
       lodSignatures: { near: '', coarse: '', shell: '' },

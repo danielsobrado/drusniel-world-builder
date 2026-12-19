@@ -4,6 +4,7 @@ import {
   selectLodBand,
   advanceLodTransition,
 } from './stylized/lod/projectedLod.js';
+import { advanceContinuousLodTransition } from './stylized/lod/continuousLodTransition.js';
 import { InstanceLodRows } from './stylized/lod/InstanceLodRows.js';
 import { ObjectLodHierarchy } from './stylized/lod/ObjectLodHierarchy.js';
 import { PerfCounters } from './performance/qa/PerfCounters.js';
@@ -58,6 +59,7 @@ export class ObjectLodController {
     fadeSteps = 16,
     evaluationHz = 30,
     hierarchyLeafSize = 16,
+    continuous = false,
   } = {}) {
     this.thresholds = {
       nearPixels,
@@ -67,6 +69,8 @@ export class ObjectLodController {
       hysteresisRatio,
     };
     this.transitionMs = transitionMs;
+    // `continuousLodTransitions`: reversals keep coverage and masks (LOD Phase 1).
+    this.advance = continuous ? advanceContinuousLodTransition : advanceLodTransition;
     this.hierarchyLeafSize = hierarchyLeafSize;
     this.fadeSteps = fadeSteps;
     this.evaluationIntervalMs = 1000 / Math.max(1, evaluationHz);
@@ -139,12 +143,12 @@ export class ObjectLodController {
     PerfCounters.inc('objectLodPlacementsEvaluated');
     const objectId = placement.object.id;
     const previousState = this.states.get(objectId) ?? null;
-    const previousObjectBand = SOURCE_TO_OBJECT_BAND[previousState?.target] ?? null;
+    const previousObjectBand = SOURCE_TO_OBJECT_BAND[previousState?.desired ?? previousState?.target] ?? null;
     const pixels = projectedPixelHeightAt(camera, placement.worldPosition, placement.worldHeight, viewportHeight);
     const band = objectId === selectedObjectId ? 'near' : SOURCE_TO_OBJECT_BAND[selectLodBand(
       pixels, previousObjectBand ? OBJECT_TO_SOURCE_BAND[previousObjectBand] : null, this.thresholds, this.thresholds.hysteresisRatio,
     )];
-    const state = advanceLodTransition(previousState, OBJECT_TO_SOURCE_BAND[band] ?? 'impostor', timestamp, this.transitionMs);
+    const state = this.advance(previousState, OBJECT_TO_SOURCE_BAND[band] ?? 'impostor', timestamp, this.transitionMs);
     this.states.set(objectId, state);
     if (state.complete) this.transitionIds.delete(objectId); else this.transitionIds.add(objectId);
     let seed = this.seeds.get(objectId);

@@ -40,6 +40,7 @@ the desktop-only refs of 2026-12-08..11 are gone). Serve any of them with
 | `refs/qa/shore-bank-012` | `shorelineStrength` back to 0.12 | 48 |
 | `refs/qa/horizon-off` | `hlod.horizonOcclusion.enabled: false` | 53 |
 | `refs/qa/cuttings-off` | `cuttingMaxCutMeters: 0` | 54 |
+| `refs/qa/continuous-lod-off` | `continuousLodTransitions: false` (built on the Phase 1 commit) | 6 |
 
 Items 63, 64, 68 and 69 need no arm: `--vista 0`, `hlodOptions=none`, `?vegetationResponse=off` and
 `?crownShadows=0` give their controls on `main`. Item 44's harness arm was not rebuilt (its old arms drew a white
@@ -200,20 +201,103 @@ against an arm as A, both at `cd6e7326` or later.
 - Timing: same command with `--out tmp/snowcaps/<A|B>-<n>.json`, five alternating pairs A/B, same `--warmup`.
   Compare p95/p99, hitches and GPU p50 against P1's limit.
 
-### 5. Phase 0B motion and readiness evidence — unblocked (0B accepted 2026-12-19)
+### 5. Phase 0B motion and readiness evidence — queued (harness ready 2026-12-19)
 
-- Not repeated since `49ba31db`: reversal, revisit, rotation, flight, snow, coast
-  and mountain checks. Run on current `main`, with the 0B readiness flags now on by default.
-- Needs harness work before it can be queued: incremental GPU cost of
-  transitions, pinned transition bytes, automated missing-pixel coverage and
-  cold terrain submission.
-- Untested: reflections for settlements near water.
+The harness now measures the four things this item lacked. Nothing here has run yet. The first run of each command is
+also a test of the new code, so check its report shape before trusting any numbers.
 
-### 6. LOD Phase 1 smoke pair and A/B — unblocked (0B accepted 2026-12-19), needs Phase 1 code first
+- **Incremental transition cost**: `?lodSubmissionDiagnostics=1` adds `lodTransitionEvidence` to the report
+  (`src/editor/performance/qa/LodTransitionEvidence.js`). `submissions` gives the triangles and draws that would not be
+  submitted if every transition finished at once: rows fading out, rows at zero fade, and draws holding nothing else
+  (`lodTransition*` counters, `src/render/LodDirectSubmissionDiagnostics.js`). `incrementalGpu` compares GPU time in
+  frames with and without those extras: the median difference, and ms per million extra triangles. It is
+  observational, since transitions come with motion. It needs `--gpuTimings 1`, and is null with fewer than 5 GPU
+  samples on either side.
+- **Pinned transition bytes**: `submissions.pinnedBytes`, per frame. It counts the instance-row bytes of those rows,
+  plus the shared geometry of transition-only draws, once per object per renderer frame.
+- **Missing-pixel coverage**: `--coverage <dir>` on `--qa lod-revisit`. It takes two reference shots late in
+  `first-visit`, then a shot every 250 ms after the return (`--coverage-interval-ms`, `--coverage-frames`). It compares
+  them in 8 px blocks and skips blocks that differ between the two references (wind, water, sky).
+  `report.revisitCoverage` gives `firstFrameMissing`, `maxMissing`, `coveredFromMs`, `passed` (no frame below 99.5%
+  coverage) and `recovered` (the last frames covered). The PNGs and `shots.json` stay in `<dir>`. Screenshots stall the
+  page, so these runs are diagnostic only and never count as timing runs.
+- **Cold terrain submission**: `lodTransitionEvidence.coldTerrain`, measured in every perf QA run that has
+  `lodSubmissionDiagnostics`. It gives the CPU time of the first submission of each terrain slot's geometry against
+  warm repeats, and the worst frame (the old observation was a 630 ms `terrain-slot` draw in the cold region).
 
-- One frozen before/after smoke pair, then normally three valid alternating runs
-  per arm, `continuousLodTransitions` on vs off. Evidence in
-  `docs/qa/lod-transitions/phase-01/`, raw files in `tmp/lod-phase-01/`.
+**Server**: frozen `main` at the commit that queued this item or later, with the 0B readiness flags on by default:
+`node scripts/serve-world-visual-snapshot.mjs <full sha> 5195`, then check `__worldVisualSource`. **Preconditions**: the
+general list above. Every run is headed and in the foreground, one at a time. About 40 minutes in total. Write
+output to `tmp/lod-phase-0b/item5-<sha8>/` (`<out>` below).
+
+1. Reversal, 3 runs:
+   `npm run qa:perf -- --headed --url http://localhost:5195 --qa lod-reversal --warmup 8 --duration 20 --settle --gpuTimings 1 --lodSubmissionDiagnostics 1 --out <out>/reversal-<n>.json`
+2. Revisit timing, 3 runs, with no coverage flag:
+   `npm run qa:perf -- --headed --url http://localhost:5195 --qa lod-revisit --warmup 8 --duration 60 --settle --gpuTimings 1 --lodSubmissionDiagnostics 1 --resources --out <out>/revisit-<n>.json`
+3. Revisit coverage, 2 runs: the same command as step 2 with `--coverage <out>/coverage-<n> --out <out>/revisit-coverage-<n>.json`.
+4. Rotation and rebase, 1 run:
+   `npm run qa:perf -- --headed --url http://localhost:5195 --qa post-processing-route --settle --gpuTimings 1 --lodSubmissionDiagnostics 1 --out <out>/rotation.json`
+5. Turn on revisit, 1 run:
+   `npm run qa:perf -- --headed --url http://localhost:5195 --qa settlement-approach --warmup 8 --duration 12 --settle --revisit --turn-on-revisit --lodSubmissionDiagnostics 1 --out <out>/turn.json`
+6. Flight, 1 run:
+   `npm run qa:free-flight -- --url http://localhost:5195 --out <out>/flight`
+7. Snow, coast and mountain, 2 runs each. `qa:perf` runs only the procedural world, so the Astalor `snow-eye` and
+   `glacier` poses cannot be used. Use item 4's routes: snow on the tundra `--x 1500 --z -9600 --yaw 0`, mountain on
+   the glacier relief `--x -7950 --z -5400 --yaw 337`, and coast `--pose coast`. Each takes
+   `--qa chunk-cross --warmup 8 --duration 12 --settle --gpuTimings 1 --lodSubmissionDiagnostics 1 --out <out>/<route>-<n>.json`.
+   The 0B snowy pose `(-4803, 14351)` is the fallback if the tundra shows no caps.
+8. Settlement near water (reflections never tested): 2 runs on burg 4 (Winchwark, the largest surface port in the
+   frozen map):
+   `npm run qa:perf -- --headed --url http://localhost:5195 --qa settlement-approach --burg 4 --warmup 8 --duration 12 --settle --gpuTimings 1 --lodSubmissionDiagnostics 1 --screenshot <out>/burg4-<n>.png --out <out>/burg4-<n>.json`
+
+**Check afterwards**:
+
+- Every run: exit 0, WebGPU hardware adapter, no browser errors, settle reached, and collision ready at the end (the 0B
+  rotation run ended at 0/9 chunks).
+- `lodTransitionEvidence`: the p95 and max of extra triangles and draws per route, the peak of `pinnedBytes`, and
+  `incrementalGpu.medianDeltaGpuMs` and `msPerMillionExtraTriangles` against Phase 1's investigation limits (transition
+  GPU ≤ 5%; plan 02 §178). Record nulls with their reason, not as zero.
+- `lodBaseline`: `observedReversals` on reversal, drops, handoff timeouts and abandoned draws.
+- `revisitCoverage`: `passed` in both coverage runs. Otherwise open the frames from the first uncovered one and say
+  what is missing. A `stableFraction` under 0.5 means the pose moves too much to judge.
+- `coldTerrain.worstFrame` on revisit: is the cold-region draw still hundreds of ms?
+- Burg 4: the `waterReflection*` counters are non-zero (item 7 found none on chunk-cross), and the screenshot shows the
+  town in the water reflection with no missing buildings.
+- Snow: snow caps are drawn and `stylizedInstancesDroppedByCapacity` is 0. Coast: shore and water draws are present.
+- Record the results in `docs/qa/lod-transitions/phase-0b/` and here. A failed check turns off the switch it
+  measured until fixed (the 2026-12-19 rule above).
+
+### 6. LOD Phase 1 smoke pair and A/B — queued, code on in `main`, arm built
+
+- **Code (2026-12-19):** `continuousLodTransitions` (`config/render-enhancements.yaml`, on by the all-on policy;
+  `?continuousLodTransitions=0|1` overrides it) gives trees, rocks, bushes and placed objects one fixed A/B pair per
+  fade. A reversal keeps coverage and each band's mask, a third band bridges to the nearest end instead of
+  overlapping, and a data gap holds a live fade instead of restarting it from culled. See
+  [Phase 1 plan](plans/lod-transitions/01-transition-state-correctness-2026-12-19.md). CPU tests:
+  `tests/continuousLodTransition.test.js`, `test/continuous-lod-integration.test.js`. New counters, read through
+  `--lodBaseline 1`: `lodTransitionReversals`, `lodTransitionBridges`, `lodTransitionCoalesced` and
+  `lodTransitionPairsStarted`. The diagnostics' `observedReversals` now also counts a continuous pair whose goal turns.
+- **Not in this slice (plan 1D, remaining):** a fade still starts when the planner selects it, not when the
+  replacement draw is published. Under a budget wait, part of the fade can pass before the new band is visible.
+  Anchoring to the publication commit needs a per-layer commit hook (`InstancePublicationPlan` finalizers). It is
+  open for a later commit; the A/B below measures Phase 1 without it.
+- Arm: `refs/qa/continuous-lod-off` = `main` with only `continuousLodTransitions: false` (unreferenced commit).
+  `?continuousLodTransitions=0` on `main` is an equivalent control if the arm is stale. Run the pair with both at
+  the same SHA base.
+- **Smoke pair first** (one run each, reject regressions before the matrix): serve `main` on 5195 and the arm
+  on 5196 with `node scripts/serve-world-visual-snapshot.mjs <ref> <port>`, then
+  `npm run qa:perf -- --headed --qa lod-reversal --warmup 8 --duration 12 --settle --gpuTimings 1 --lodBaseline 1 --url http://localhost:<port> --out tmp/lod-phase-01/smoke-<on|off>.json`.
+  A pass needs zero new errors, `lodTransitionReversals` > 0 on the on arm (the route really reverses), and no
+  frame over 100 ms that the off arm lacks.
+- **A/B:** three valid alternating runs per arm (off, on, off, on, off, on) on `lod-reversal`, `lod-revisit` and
+  `chunk-cross`, same `--warmup 8`, raw files `tmp/lod-phase-01/<route>-<on|off>-<n>.json`. Record invalid runs and
+  their reasons.
+- **Check afterwards:** p50/p95/p99/p99.9/max frame, hitches, render CPU and GPU p50, draws/triangles,
+  `observedReversals`, the maximum number of overlapping bands (never more than 2 per chunk), `pendingData` age,
+  and the four counters. Investigation thresholds from the plan: CPU ≤ +0.25 ms/frame, steady GPU ≤ +2%,
+  transition GPU ≤ +5%. Look at the reversal frames frame-by-frame for an abrupt mask change. Write
+  `docs/qa/lod-transitions/phase-01/README.md` and `metrics.json` with the SHA, commands, device and results. A
+  failed gate turns the switch off in `main` until it is fixed.
 
 ### 7. Pass-specific rendering: cube detail omission — ran, inconclusive
 

@@ -1,4 +1,5 @@
 import { LOD_DIRECT_SUBMISSION_COUNTERS } from '../../../render/LodDirectSubmissionDiagnostics.js';
+import { CONTINUOUS_LOD_COUNTERS } from '../../stylized/lod/continuousLodTransition.js';
 
 const LAYERS = Object.freeze({ tree: 'treeView', rock: 'rockView', bush: 'bushView' });
 const INTERVAL_MS = 100;
@@ -14,7 +15,7 @@ export const LOD_BASELINE_COUNTERS = Object.freeze([
   'sceneryLodHandoffLeaseMs', 'sceneryLodHandoffLeases', 'sceneryDitherGpuCopyBytes',
   'sceneryLodHandoffReadyWaitMs',
   'treeManifestReadyLatencyTotalMs', 'treeManifestReadyCount',
-  'auxiliaryPendingDrawsHidden', ...LOD_DIRECT_SUBMISSION_COUNTERS,
+  'auxiliaryPendingDrawsHidden', ...LOD_DIRECT_SUBMISSION_COUNTERS, ...CONTINUOUS_LOD_COUNTERS,
 ]);
 
 function describe(state, now) {
@@ -48,6 +49,9 @@ export function sampleLodPlans(surface, now, previous = new Map(), next = new Ma
       const old = previousLayer?.get(key);
       if (old && !old.complete && !old.waitingForData && old.from !== old.target
         && state.target === old.from && state.target !== old.target) result.observedReversals++;
+      // A continuous pair keeps from/target while reversing; only its goal turns.
+      else if (old?.continuous && state.continuous && !state.complete && old.from === state.from
+        && old.target === state.target && old.goal !== state.goal) result.observedReversals++;
       nextLayer.set(key, state);
       result.targets[state.target] = (result.targets[state.target] ?? 0) + 1;
       if (!state.complete && !state.waitingForData) result.transitioning++;

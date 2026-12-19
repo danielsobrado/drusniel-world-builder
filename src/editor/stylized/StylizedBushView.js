@@ -648,6 +648,7 @@ export class StylizedBushView {
         regionalSpatialBudget,
         regionalLayer: 'bush',
         protectedChunkRadius: this.config.enhancements?.regionalBudget?.protectedChunkRadius,
+        continuous: this.config.enhancements?.continuousLodTransitions === true,
         radii: {
           meshRadius: settings.meshRadius,
           proxyRadius: settings.proxyRadius,

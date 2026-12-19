@@ -7,6 +7,7 @@ import {
   selectLodBand,
 } from './projectedLod.js';
 import { chunkEntrySignature, chunkKey } from './chunkLodSignature.js';
+import { advanceContinuousLodTransition, holdContinuousLodTransition } from './continuousLodTransition.js';
 import { createDitheredMaterial } from './StylizedDitheredMaterial.js';
 import { markAttributeSubrangeUpdated } from '../attributeUpload.js';
 import { PerfCounters } from '../../performance/qa/PerfCounters.js';
@@ -537,6 +538,7 @@ export function buildChunkLodPlan({
   regionalSpatialBudget = null,
   regionalLayer = null,
   protectedChunkRadius = 1,
+  continuous = false,
 }) {
   const entries = [];
   const signatures = [];
@@ -564,7 +566,8 @@ export function buildChunkLodPlan({
       const pixels = projectedPixelHeightAt(camera, LOD_WORLD_POSITION, worldHeight, viewportHeight);
       const key = chunkKey(chunkX, chunkZ);
       const storedState = transitionStates.get(key) ?? null;
-      const previous = storedState?.target ?? null;
+      // Hysteresis reads the latest intent; a continuous pair's `target` is only its B side.
+      const previous = (continuous && storedState?.continuous ? storedState.desired : storedState?.target) ?? null;
       const localFactor = regionalSpatialBudget?.factorForKey(key, regionalLayer) ?? 1;
       const requestedFactor = admissionFactors ? localFactor : Math.min(regionalLodFactor, localFactor);
       const protectedCell = (requestedFactor < 1 || admissionFactors)
@@ -595,10 +598,17 @@ export function buildChunkLodPlan({
         });
       }
       let state;
-      if (!ready && target !== 'culled') {
+      if (!ready && target !== 'culled' && continuous && storedState?.continuous) {
+        // A transient data gap keeps the outgoing publication's masks, paused, instead
+        // of restarting a fade from culled; a chunk never drawn still signals waiting.
+        state = holdContinuousLodTransition(storedState, timestamp);
+      } else if (!ready && target !== 'culled') {
         state = storedState?.waitingForData && storedState.target === target
           ? storedState
           : waitingState(target, timestamp);
+      } else if (continuous) {
+        state = advanceContinuousLodTransition(storedState?.waitingForData ? null : storedState,
+          target, timestamp, transitionMs);
       } else {
         state = advanceLodTransition(storedState?.waitingForData ? null : storedState,
           target, timestamp, transitionMs);
