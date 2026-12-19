@@ -22,7 +22,8 @@ export function prepareWscLabBuild(field, job, chunkSize, tileSize) {
   const cache = activeExactVisualCache('wsc');
   if (!cache || !field.labConfigIdentity || job.reuse || !field.worldNoisePixels) return;
   try {
-    const key = exactVisualKey('wsc-window-v1', {
+    const key = exactVisualKey('wsc-window-v2', {
+      canopy: field.canopy?.palette.bytes ?? null, soil: field.soilGround ?? null,
       config: field.labConfigIdentity, resolution: field.resolution, span: field.span,
       center: [job.centerX, job.centerZ], chunkSize, tileSize, baseHeight: job.baseHeight,
       noise: field.worldNoisePixels,
@@ -39,6 +40,7 @@ export function prepareWscLabBuild(field, job, chunkSize, tileSize) {
       const base = decodeVisualBytes(arrays.base, Uint8Array, count * 4);
       const eco = decodeVisualBytes(arrays.eco, Uint8Array, count * 4);
       if (!heights.every(Number.isFinite)) throw new Error('Incomplete WSC window.');
+      if (field.canopy) field.canopy.build.set(decodeVisualBytes(arrays.canopy, Uint8Array, count * 4));
       field.texelHeights.set(heights);
       field.buildGeo.set(geo);
       field.buildBase.set(base);
@@ -59,6 +61,7 @@ export function rememberWscLabBuild(field, job) {
       !field.texelHeights.every(Number.isFinite)) return;
   try {
     cache.put(job.labKey, JSON.stringify({
+      ...(field.canopy ? { canopy: encodeVisualBytes(field.canopy.build) } : {}),
       heights: encodeVisualBytes(field.texelHeights),
       geo: encodeVisualBytes(field.buildGeo),
       base: encodeVisualBytes(field.buildBase),

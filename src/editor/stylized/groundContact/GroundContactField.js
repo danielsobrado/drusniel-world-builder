@@ -122,7 +122,9 @@ export class GroundContactField {
     this.soilTable = buildBiomeSoilPalette(config);
     this.forestLitter = linearFromHex(config?.trees?.forestFloor?.litterColor ?? DEFAULT_SOIL_HEX);
     this.forestGrassCoreDensity = buildForestGrassCoreDensityTable(config);
-    this.surfaceEvaluator = createTerrainSurfaceEvaluator(config, { soilGround: vegetationSoilSettings() });
+    this.soilGround = vegetationSoilSettings();
+    this.soilConfig = this.soilGround ? config : null;
+    this.surfaceEvaluator = createTerrainSurfaceEvaluator(config, { soilGround: this.soilGround });
     this.labConfigIdentity = wscLabConfigIdentity(config);
     this.worldNoisePixels = null;
     this.worldNoiseVersion = 0;
@@ -175,6 +177,16 @@ export class GroundContactField {
     const fz = Number(focusCanonical?.z);
     if (!Number.isFinite(fx) || !Number.isFinite(fz)) return false;
 
+    if (this.soilConfig) {
+      const next = vegetationSoilSettings();
+      if (next?.plantShare !== this.soilGround?.plantShare || next?.litterShare !== this.soilGround?.litterShare) {
+        this.soilGround = next;
+        this.surfaceEvaluator = createTerrainSurfaceEvaluator(this.soilConfig, { soilGround: next });
+        this.pendingBuild = null;
+        this.rebuildCache.invalidate();
+        this.lastSlotSignature = '';
+      }
+    }
     if (this.canopy?.setDay?.(this.terrainView.stylizedSurface?.skyView?.dayCount)) {
       this.pendingBuild = null;
     }
@@ -418,6 +430,10 @@ export class GroundContactField {
   /** The published window for V02's certification (canonical metres), or null. */
   publishedWindow() {
     if (!this.rebuildCache.valid) return null;
+    for (const [key, signature] of this.rebuildCache.signatures) {
+      const slot = this.slotsByChunk.get(key);
+      if (!slot || slotChunkSignature(slot) !== signature) return null;
+    }
     const { originX, originZ, heights } = this.rebuildCache;
     return { originX, originZ, heights, step: this.texelMeters, generation: this.windowGeneration };
   }

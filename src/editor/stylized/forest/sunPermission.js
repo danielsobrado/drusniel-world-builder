@@ -16,14 +16,15 @@ const DEG = Math.PI / 180;
  * lies within that half-angle of the centre ray, so inflating by distance × tan(halfAngle)
  * covers the whole bin, not just sampled rays.
  */
-export function sunBin({ azimuthDegrees, elevationDegrees, binDegrees }) {
+export function sunBin({ azimuthDegrees, elevationDegrees, binDegrees }, previous = null) {
   const az0 = Math.floor(azimuthDegrees / binDegrees) * binDegrees;
   const el0 = Math.floor(elevationDegrees / binDegrees) * binDegrees;
+  if (previous && previous.az0 === az0 && previous.el0 === el0 && previous.binDegrees === binDegrees) return previous;
   const direction = (az, el) => [Math.cos(el * DEG) * Math.sin(az * DEG), Math.sin(el * DEG), Math.cos(el * DEG) * Math.cos(az * DEG)];
   const centreEl = Math.max(0.5, el0 + binDegrees / 2);
   const corners = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([u, v]) => direction(az0 + u * binDegrees, Math.max(0.5, el0 + v * binDegrees)));
   return {
-    key: `${az0}:${el0}`,
+    az0, el0, binDegrees, key: `${az0}:${el0}`,
     corners,
     centre: direction(az0 + binDegrees / 2, centreEl),
     lowest: direction(az0 + binDegrees / 2, Math.max(0.5, el0)),
@@ -87,9 +88,10 @@ export function terrainClear(origin, dir, { terrainUpper, maxTerrain, stepMetres
  * Row by row, so a forest of thin trunks marks thin strips, not their bounding squares.
  * Returns the count of marked texels.
  */
-export function rasterizeCasterShadows(blocked, { resolution, originX, originZ, step, casters, bin, floorMin, marginMetres }) {
+export function rasterizeCasterShadows(blocked, { resolution, originX, originZ, step, casters, bin, floorMin, marginMetres }, start = 0, end = casters.length) {
   let marked = 0;
-  for (const box of casters) {
+  for (let i = start; i < end; i++) {
+    const box = casters[i];
     const drop = box.maxY - floorMin;
     if (!(drop > 0)) continue;
     for (const dir of bin.corners) {

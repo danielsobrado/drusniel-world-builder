@@ -68,3 +68,28 @@ test('WSC cache restores exact window only for matching input buffers', () => {
     assert.equal(globalThis.__vegetationExactCache.wsc.cache.export().entries.length,1);
   } finally {delete globalThis.__vegetationExactCache;}
 });
+
+test('WSC lab hits restore canopy bytes and isolate seasonal palettes and live soil controls', t => {
+  globalThis.__vegetationExactCache = { wsc: { maxEntries: 8, maxBytes: 65536 } };
+  t.after(() => { delete globalThis.__vegetationExactCache; });
+  const slotsByChunk = new Map();
+  const field = { resolution: 2, span: 2, labConfigIdentity: wscLabConfigIdentity({ soil: 2 }),
+    worldNoisePixels: new Uint8Array([5]), worldNoiseVersion: 1, slotsByChunk,
+    texelHeights: new Float64Array(4), buildGeo: new Uint16Array(16),
+    buildBase: new Uint8Array(16), buildEco: new Uint8Array(16),
+    soilGround: { plantShare: 0.1 }, canopy: { palette: { bytes: new Uint8Array([1, 2, 3]) }, build: new Uint8Array(16).fill(13) } };
+  function prepare() {
+    const job = { centerX: 0, centerZ: 0, baseHeight: 0, noiseVersion: 1, slotsByChunk, signatures: new Map() };
+    prepareWscLabBuild(field, job, 1, 1);
+    return job;
+  }
+  rememberWscLabBuild(field, prepare());
+  field.canopy.build.fill(0);
+  assert.equal(prepare().labHit, true);
+  assert.ok(field.canopy.build.every(byte => byte === 13));
+  field.canopy.palette.bytes[0]++;
+  assert.ok(!prepare().labHit);
+  field.canopy.palette.bytes[0]--;
+  field.soilGround.plantShare = 0.2;
+  assert.ok(!prepare().labHit);
+});

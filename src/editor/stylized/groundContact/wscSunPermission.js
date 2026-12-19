@@ -13,6 +13,7 @@ import { createTerrainUpperBound } from './wscTerrainUpperBound.js';
  * elevation) away; the feed must be ready over that whole reach or nothing is certified.
  */
 export const MAX_SOLID_CASTER_METRES = 60;
+const CASTER_BATCH = 32;
 
 /**
  * V02 direct-sun permission for the published WSC window, in the companion's alpha.
@@ -74,13 +75,16 @@ export class WscSunPermission {
     const gaps = vegetationResponseSettings().gaps;
     const sun = foliageLight.sunDirection.value;
     if (!(sun.y > 0) || !Number.isFinite(sun.x + sun.y + sun.z)) { this.clear(); return; }
-    const bin = sunBin({ ...sunAngles([sun.x, sun.y, sun.z]), binDegrees: gaps.sunBinDegrees });
+    const bin = this.bin = sunBin({ ...sunAngles([sun.x, sun.y, sun.z]), binDegrees: gaps.sunBinDegrees }, this.bin);
     const source = sunCasterSource();
     if (source !== this.source) {
       this.clear();
       this.source = source;
     }
-    if (!source) return;
+    if (!source || source.familiesComplete === false) {
+      this.stats.reason = source ? 'incomplete caster families' : 'missing caster source';
+      return;
+    }
     const margin = gaps.blockerMarginMetres + Math.hypot(gaps.branchMetres, gaps.leafMetres)
       + foliageCalibration.leafShadowEdge.value;
     const terrain = createTerrainUpperBound(this.terrainView, this.terrain);
@@ -88,14 +92,23 @@ export class WscSunPermission {
     const key = `${window.generation}|${bin.key}|${gaps.sunBinDegrees}|${margin}|${source.revision()}|${terrain.revision}`;
     if (key !== this.publishedKey && key !== this.job?.key) {
       this.clear();
+      if (performance.now() >= deadline) return;
       this.job = this.beginJob(key, window, bin, source, terrain, margin);
     }
     const job = this.job;
     if (!job) return;
     if (!job.done) {
+      while (job.cursor < job.raster.casters.length) {
+        if (performance.now() >= deadline) return;
+        const end = Math.min(job.cursor + CASTER_BATCH, job.raster.casters.length);
+        job.blockedCount += rasterizeCasterShadows(this.blocked, job.raster, job.cursor, end);
+        job.cursor = end;
+      }
       for (; job.row < this.resolution; job.row += 1) {
         if (performance.now() >= deadline) return;
-        job.certified += certifySunPermission(this.scratch, { ...job.input, rowStart: job.row, rowEnd: job.row + 1 });
+        job.input.rowStart = job.row;
+        job.input.rowEnd = job.row + 1;
+        job.certified += certifySunPermission(this.scratch, job.input);
       }
       job.done = true;
     }
@@ -132,9 +145,8 @@ export class WscSunPermission {
     if (!casters.ready) return unknown('casters not ready');
     const grid = { resolution: res, originX, originZ, step };
     this.blocked.fill(0);
-    job.blockedCount = rasterizeCasterShadows(this.blocked, {
-      ...grid, casters: casters.boxes, bin, floorMin, marginMetres: margin,
-    });
+    job.cursor = 0;
+    job.raster = { ...grid, casters: casters.boxes, bin, floorMin, marginMetres: margin };
     job.input = {
       ...grid, bin, blocked: this.blocked,
       floorHeight: (ix, iz) => heights[iz * res + ix],
@@ -154,6 +166,7 @@ export class WscSunPermission {
     }
     this.cleared = job.certified === 0;
     this.publishedKey = job.key;
+    if (job.reason === 'certifying') job.reason = 'complete';
     this.job = null;
     this.stats = { certified: job.certified, blocked: job.blockedCount, reason: job.reason, key: job.key };
     PerfCounters.set('wscSunPermissionTexels', job.certified);
