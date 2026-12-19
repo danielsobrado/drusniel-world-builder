@@ -26,3 +26,11 @@ test('check mode rejects stale data without rewriting and accepts Windows line e
     assert.equal(await readFile(file,'utf8'),'stale');
   }finally{await rm(dir,{recursive:true,force:true});}
 });
+
+test('partial local assets cannot silently replace the proxy table', async () => {
+  const { requirePlantScenes } = await import('../scripts/lib/tree-atlas-colors-output.mjs');
+  const assets = { scene: '/grass.glb', treeVariants: [{ scene: '/trees/a.glb' }, { scene: '/trees/a.glb' }],
+    bushVariants: [{ scene: '/shrubs/b.glb' }] };
+  assert.throws(() => requirePlantScenes(assets, ['grass.glb']), /Missing 2 configured plant scenes.*\n\/shrubs\/b.glb\n\/trees\/a.glb/);
+  assert.doesNotThrow(() => requirePlantScenes(assets, ['grass.glb', '/shrubs/b.glb', 'trees\\a.glb']));
+});

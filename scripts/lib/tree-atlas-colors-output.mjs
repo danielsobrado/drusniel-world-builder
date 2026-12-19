@@ -1,5 +1,17 @@
 import { readFile, writeFile } from 'node:fs/promises';
 
+/** A sparse runtime asset install must never shrink the published proxy table. */
+export function requirePlantScenes(assets, scenes) {
+  const available = new Set(scenes.map(scene => '/' + scene.replaceAll('\\', '/').replace(/^\//, '')));
+  const configured = [assets.scene, ...(assets.treeVariants ?? []).map(row => row.scene),
+    ...(assets.bushVariants ?? []).map(row => row.scene)];
+  const missing = [...new Set(configured.filter(Boolean).map(scene => '/' + scene.replace(/^\//, '')))]
+    .filter(scene => !available.has(scene)).sort();
+  if (missing.length) {
+    throw new Error([`Missing ${missing.length} configured plant scenes. Restore these before generating proxy colors.`, ...missing].join('\n'));
+  }
+}
+
 export function formatTreeAtlasColors(colors, barks = {}) {
   const table = Object.entries(colors).map(([scene, materials]) => `  ${JSON.stringify(scene)}: {\n${
     Object.entries(materials).map(([name, bands]) => `    ${JSON.stringify(name)}: [${

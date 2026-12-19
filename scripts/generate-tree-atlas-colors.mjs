@@ -12,7 +12,7 @@
  */
 import { readFile, readdir } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
-import { publishTreeAtlasColors } from './lib/tree-atlas-colors-output.mjs';
+import { publishTreeAtlasColors, requirePlantScenes } from './lib/tree-atlas-colors-output.mjs';
 import { buildMaterialUvCoverageMask } from './lib/uv-atlas-coverage.mjs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -26,7 +26,6 @@ import { BARK_PROFILES, createProceduralBarkPixels } from '../src/editor/stylize
 const { values } = parseArgs({ options: { check: { type: 'boolean', default: false } } });
 const root = path.resolve(import.meta.dirname, '..');
 const OUTPUT = path.join(root, 'src/editor/stylized/lod/treeAtlasColors.js');
-const SCENES = ['assets/grass-scene.glb'];
 const PLANT_DIRECTORIES = ['assets/trees', 'assets/bushes'];
 const RGBA32 = 13;
 /** Texels at or above this alpha are leaf, matching the crowns' cutout. */
@@ -110,9 +109,8 @@ function barkStats(rgba) {
   return { decoded: [r, g, b], height };
 }
 
-async function barkProfileColors() {
-  const config = load(await readFile(path.join(root, 'editor.config.yaml'), 'utf8'));
-  const scans = config.stylizedSurface?.assets?.barkScans ?? {};
+async function barkProfileColors(assets) {
+  const scans = assets.barkScans ?? {};
   const stats = {};
   for (const profile of Object.keys(BARK_PROFILES).sort()) {
     stats[profile] = scans[profile]
@@ -122,21 +120,24 @@ async function barkProfileColors() {
   return stats;
 }
 
-async function plantScenes() {
-  const scenes = [...SCENES];
+async function plantScenes(primary) {
+  const scenes = primary ? [primary.replace(/^\//, '')] : [];
   for (const directory of PLANT_DIRECTORIES) {
     const entries = await readdir(path.join(root, 'public', directory), { recursive: true });
     scenes.push(...entries.filter((entry) => entry.endsWith('.glb'))
       .map((entry) => `${directory}/${entry.replaceAll('\\', '/')}`));
   }
-  return scenes.sort();
+  return [...new Set(scenes)].sort();
 }
 
+const config = load(await readFile(path.join(root, 'editor.config.yaml'), 'utf8'));
+const scenes = await plantScenes(config.stylizedSurface.assets.scene);
+requirePlantScenes(config.stylizedSurface.assets, scenes);
 await MeshoptDecoder.ready;
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder });
 const basis = await loadBasis();
 const colors = Object.create(null);
-for (const scene of await plantScenes()) {
+for (const scene of scenes) {
   const document = await io.read(path.join(root, 'public', scene));
   for (const material of document.getRoot().listMaterials()) {
     const texture = material.getBaseColorTexture();
@@ -151,5 +152,5 @@ for (const scene of await plantScenes()) {
     materials[name] = bands;
   }
 }
-await publishTreeAtlasColors(OUTPUT, colors, await barkProfileColors(), { check: values.check });
+await publishTreeAtlasColors(OUTPUT, colors, await barkProfileColors(config.stylizedSurface.assets), { check: values.check });
 console.log(`${values.check ? 'Validated' : 'Wrote'} ${path.relative(root, OUTPUT)}: ${Object.keys(colors).length} scenes.`);
