@@ -70,3 +70,26 @@ test('negative control: V06 alone leaves the palette as it was', () => {
   assert.deepEqual(rgb(resolveFoliagePalette(config(), 6).base), off);
   arm('off');
 });
+
+test('crowns, impostor bake and stand HLOD need no V07 change: a biome body calibrated toward itself is identity', async () => {
+  const { Color } = await import('three');
+  const { loadBiomeLooks } = await import('../../tests/helpers/biomeLooks.js');
+  const { calibratePaletteStop } = await import('../../src/editor/stylized/forest/biomePaletteResponse.js');
+  const { DEFAULT_VEGETATION_RESPONSE_SETTINGS } = await import('../../src/editor/stylized/forest/vegetationResponseSettings.js');
+  const { buildCanopyFillPalette } = await import('../../src/editor/stylized/forest/canopyFillPalette.js');
+  const looks = loadBiomeLooks();
+  const canopy = looks.canopy ?? {};
+  const ids = Object.keys(canopy).filter(id => canopy[id] !== undefined && canopy[id] !== null);
+  assert.ok(ids.length > 0, 'biome-looks has canopy colours');
+  const fill = buildCanopyFillPalette(looks);
+  for (const id of ids) {
+    const c = new Color(canopy[id]);
+    const body = [c.r, c.g, c.b];
+    const out = calibratePaletteStop(body, body, DEFAULT_VEGETATION_RESPONSE_SETTINGS.palette);
+    out.forEach((value, i) => assert.ok(Math.abs(value - body[i]) < 1e-9, `biome ${id} channel ${i}`));
+    // V01 reads the same body: the canopy fill palette and V07 agree on every canopy biome.
+    if (looks.vegetationRamp?.[id]?.body === undefined) {
+      for (let i = 0; i < 3; i++) assert.ok(Math.abs(fill.linear[Number(id) * 3 + i] - Math.min(1, body[i])) < 1e-6, `V01 body ${id}`);
+    }
+  }
+});
