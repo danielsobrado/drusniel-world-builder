@@ -76,4 +76,15 @@ export class SurfaceWetness {
     this.target.value = this.value;
     return this.value;
   }
+
+  /** Bone dry at once, as on a fresh page: QA shots must not inherit an earlier shot's rain. */
+  reset() {
+    this.value = 0;
+    this.buildingValues.set(0, 0, 0);
+    this.groundValues.set(0, 0, 0);
+    this.buildingTarget.value.copy(this.buildingValues);
+    this.groundTarget.value.copy(this.groundValues);
+    this.target.value = 0;
+    return this.value;
+  }
 }

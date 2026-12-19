@@ -239,6 +239,9 @@ try {
       await page.evaluate(shot => window.__worldVisualQa.setLighting(shot), shot);
       // The sky eases between looks: unsettled, a night shot read 22 after noon and 44 after dusk.
       const lighting = await page.evaluate(() => window.__worldVisualQa.settleLighting());
+      // Each shot starts from a fresh page's ground weather, after the light has settled, and then
+      // gets the same weather time: none when clear, the 8 s warmup otherwise (older pages lack the reset).
+      result.weatherReset = await page.evaluate(() => window.__worldVisualQa.resetWeatherState?.() ?? null);
       if (shot.weather !== 'off') result.weatherWarmup = await page.evaluate(() => window.__worldVisualQa.warmWeather(8));
       await page.evaluate(() => { window.__worldVisualQa.setCaptureUi(true); window.__worldVisualQa.setAvatarVisible(false); });
       // Clouds, wind, sway and water on one frozen clock: an A/B across servers then differs

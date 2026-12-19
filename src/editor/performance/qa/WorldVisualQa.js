@@ -603,6 +603,20 @@ export class WorldVisualQa {
     this.partitionFlight?.afterFrame(timestamp);
     this.vegetationFrameCapture?.afterFrame(this.visualFrameSerial, timestamp);
   }
+  /**
+   * Ground weather as a fresh page has it: dry, no snow or sand lying, the GPU fields redrawn.
+   * Called before each look shot, so a shot no longer inherits the rain of the shots before it
+   * (a snow view carried wetness 0.86 from two rain views and drew a mist band a fresh page did not, 2026-12-19).
+   * A cover held for QA (`frozen`) stays held.
+   */
+  resetWeatherState() {
+    const e=this.editor;
+    e.surfaceWetness?.reset?.();
+    e.snowCover?.snap?.(0);
+    e.sandCover?.snap?.(0);
+    e.wetnessField?.settle?.();e.snowField?.settle?.();
+    return {wetness:e.surfaceWetness?.value??null,snowCover:e.snowCover?.value??null,sandCover:e.sandCover?.value??null};
+  }
   async warmWeather(seconds=20) {
     const start=this.weatherSimulationSeconds,wall=performance.now();
     while(this.weatherSimulationSeconds-start<seconds&&!this.disposed) {
