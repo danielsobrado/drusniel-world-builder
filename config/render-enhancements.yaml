@@ -114,10 +114,12 @@ spatialOverlay:
   radius: 8
 regionalGeometryCostBudget: false
 regionalAdmissionBudget: false
-rendererAdmissionBudget: false
 regionalInstancePublicationBudget: false
-slicedInstancePublication: false
-initialInstanceUploadSlicing: false
+# LOD Phase 0B readiness combination, on since the user accepted 0B on
+# 2026-12-19 (docs/qa/lod-transitions/phase-0b/README.md).
+rendererAdmissionBudget: true
+slicedInstancePublication: true
+initialInstanceUploadSlicing: true
 initialInstanceUploadBudget:
   sliceBytes: 262144
   maxDetachedBytes: 33554432

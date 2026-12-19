@@ -64,7 +64,13 @@ including the RTX 5050 laptop (checkout `C:\Development\drusniel-world-builder`)
   before starting item 2. The script was changed to take parameters and has not
   run since.
 
-### 2. LOD Phase 0B: 15 acceptance runs on `1643ea82` — ran, report and decision pending
+### 2. LOD Phase 0B: 15 acceptance runs on `1643ea82` — accepted by the user 2026-12-19
+
+- **Decision (2026-12-19):** the user accepted Phase 0B on these results, open items included, and asked for it
+  enabled. The readiness combination it measured (`rendererAdmissionBudget`, `slicedInstancePublication`,
+  `initialInstanceUploadSlicing`) is now on in `config/render-enhancements.yaml`; full unit suite unchanged
+  (13 pre-existing failures). Items 5 and 6 are unblocked. The missing motion, readiness and visual evidence
+  stays in item 5.
 
 - **Ran 2026-12-02**, 14:08–14:28, HEAD unchanged. 15/15 valid at the first attempt (no
   retries), 0 instance drops, no `*PoolGrowths` counter fired in any run. Raw files in
@@ -121,24 +127,40 @@ including the RTX 5050 laptop (checkout `C:\Development\drusniel-world-builder`)
   darker grass and different foreground blades on `1643ea82`, with different
   near-grass band counts; nothing was missing in any of the 8 screenshots.
 
-### 4. Snow caps against P1's limit — waiting for a route
+### 4. Snow caps against P1's limit — queued, route chosen 2026-12-19
 
 - `001789d0` showed p95 3.4% worse in a 3-run diagnostic. P1's limit needs at
   least five alternating pairs, and no acceptance route covers the mountain.
-  Choose a mountain route first (`tmp/lod-phase-0b/find-mountain-route.mjs`,
-  `mountain-compare.mjs`). One earlier run lost the GPU while Windows was low on
+  One earlier run lost the GPU while Windows was low on
   virtual memory: check the page file and VRAM before starting.
+- **Route (chosen offline 2026-12-19, not yet walked).** `qa:perf` runs only the procedural world, so the
+  Astalor `snow-eye`/`glacier` poses cannot be used, and the procedural world peaks at about 53 m. A scan of its
+  generator (seed 918273, ±12 km, 150 m grid) for snowy tiles with at least 20 m of relief within 300 m and a
+  straight 180 m run, all snow, no water, grade at most 0.4, gave two picks:
+  - **Primary, tundra:** spawn `--x 1500 --z -9600 --yaw 0` (heading −z). 53 m of relief around it, max
+    grade 0.19 over the run, 17 m climbed.
+  - **Alternate, glacier:** `--x -7950 --z -5400 --yaw 337`. 54 m of relief, max grade 0.31.
+  The `tmp/lod-phase-0b/` helpers are not on the laptop; this scan replaced them.
+- Arms: A = `001789d0^`, B = `001789d0`, each served with
+  `node scripts/serve-world-visual-snapshot.mjs <sha> <port>` (B on 5176, A on 5177).
+- Smoke on B first, one headed run: `npm run qa:perf -- --headed --url http://localhost:5176 --qa move
+  --x 1500 --z -9600 --yaw 0 --warmup 40 --duration 12 --gpuTimings 1 --out tmp/snowcaps/B-smoke.json`.
+  Check that snow-capped rocks are on screen and cross a rock LOD band during the measured window, the player
+  is not stopped by the slope, and there are no page or shader errors. If the route has no snow-capped rocks
+  or stalls, try the glacier alternate; if neither works, say so and stop.
+- Timing: same command with `--out tmp/snowcaps/<A|B>-<n>.json`, five alternating pairs A/B, same `--warmup`.
+  Compare p95/p99, hitches and GPU p50 against P1's limit.
 
-### 5. Phase 0B motion and readiness evidence — waiting for the 0B decision
+### 5. Phase 0B motion and readiness evidence — unblocked (0B accepted 2026-12-19)
 
 - Not repeated since `49ba31db`: reversal, revisit, rotation, flight, snow, coast
-  and mountain checks. Run on whichever SHA the user accepts.
+  and mountain checks. Run on current `main`, with the 0B readiness flags now on by default.
 - Needs harness work before it can be queued: incremental GPU cost of
   transitions, pinned transition bytes, automated missing-pixel coverage and
   cold terrain submission.
 - Untested: reflections for settlements near water.
 
-### 6. LOD Phase 1 smoke pair and A/B — blocked until 0B is accepted
+### 6. LOD Phase 1 smoke pair and A/B — unblocked (0B accepted 2026-12-19), needs Phase 1 code first
 
 - One frozen before/after smoke pair, then normally three valid alternating runs
   per arm, `continuousLodTransitions` on vs off. Evidence in
@@ -1273,7 +1295,10 @@ were trimmed and levelled offline but not heard in game.
   the clump.
 - Preconditions: the PC is free; no LM Studio model holding VRAM.
 
-### 39. Road water bridges on graded routes: perf A/B — done 2026-12-08, timing pass, bridge count partly unexplained
+### 39. Road water bridges on graded routes: perf A/B — accepted by the user 2026-12-19
+
+- **Decision (2026-12-19):** accepted on the timing pass, with the bridge-count question left open. The fix
+  (`87521896`) is already on `main` and has no switch, so nothing else changes.
 
 - **Ran 2026-12-08** with the command below; results in `tmp/mtnfix/perf-39.json`. A 107.8 / 88.9 fps,
   p95 14.7 / 18.5 ms, hitches 7 / 13; B 107.5 / 102.1 fps, p95 14.7 / 16.0 ms, hitches 10 / 12 — within
@@ -1371,7 +1396,11 @@ were trimmed and levelled offline but not heard in game.
   errors after the priority-class change (critical LOD handoffs, visible terrain swaps first).
 - Preconditions: the PC is free; no LM Studio model holding VRAM.
 
-### 43. Settlement district HLOD: native A/B — perf done 2026-12-08, pass; visuals not yet seen
+### 43. Settlement district HLOD: native A/B — accepted by the user 2026-12-19
+
+- **Decision (2026-12-19):** accepted on the perf pass without the visual check. `districtLod.enabled` is
+  already `true` in `config/settlement-visual-quality.yaml` (since `f6e773b6`), so nothing else changes. The
+  "keep it off until visuals pass" note below is superseded.
 
 - **Ran 2026-12-08.** Reports in `tmp/district-lod/`. Smoke on B: 69 districts, proxy targets 59 → 49
   over the walk, visible buildings 219 → 161 (A draws all 986). Timing, 3 pairs, A then B:
@@ -1544,7 +1573,10 @@ were trimmed and levelled offline but not heard in game.
   10.2 M (fire only) → 11.7 M on B, mostly the chipped hearths. The 60 FPS floor holds.
 - Preconditions: the PC is free; same `--warmup` on both arms.
 
-### 50. Placement page memo and rock eviction: perf A/B — not measurable; found a loading deadlock (fixed in `5895dabe`)
+### 50. Placement page memo and rock eviction: perf A/B — accepted by the user 2026-12-19
+
+- **Decision (2026-12-19):** accepted without a readable A/B. The memo (`5189ca48`) and the deadlock fix
+  (`5895dabe`) are both on `main` with no switch. The chunk-cross regression recorded below is still open.
 
 - B = `5189ca48` (forestSample/rockNode reuse the last chunk's prepared page; rock cache
   eviction reads stored chunk coordinates instead of splitting every key). A = `714b084b` (its

@@ -36,7 +36,7 @@ These paths existed at the planning reference; recheck current content and call 
 | `src/editor/performance/qa/LodBaselineDiagnostics.js` | Record actual decisions, wait causes and publication rather than planner-only estimates. |
 | `src/editor/world/settlements/view/SettlementTierPublication.js` | Validate effects on fixed town reserve and settle/cold-start load; Phase 8 will own settlement-specific transitions. |
 
-Read `docs/regional-admission-budget-2026-11-26.md`, any renderer-wide admission documentation, `docs/plans/lod-transitions/01-transition-state-correctness.md`, `02-replacement-readiness-and-gpu-residency.md`, and actual current YAML and validation schema. Regional admission already has non-atomic sampling and conservative estimated costs. Renderer admission already considers overlap, so do not claim transition scheduling is entirely absent. Document the **measured remaining deficiency** before changing anything.
+Read `docs/regional-admission-budget-2026-11-26.md`, any renderer-wide admission documentation, `docs/plans/lod-transitions/01-transition-state-correctness-2026-12-19.md`, `02-replacement-readiness-and-gpu-residency.md`, and actual current YAML and validation schema. Regional admission already has non-atomic sampling and conservative estimated costs. Renderer admission already considers overlap, so do not claim transition scheduling is entirely absent. Document the **measured remaining deficiency** before changing anything.
 
 ## 3. Data contract and admission costs
 

@@ -1,6 +1,6 @@
 # Phase 1 — LOD transition state correctness
 
-Status: PLANNED / BLOCKED by Phase 0B acceptance. Planning reference main e97f5ce53026d79464d102c567cb479493275fe0. This is a reconstructed and expanded standalone version of the original LOD roadmap Phase 1, not authorization to start implementation. Recheck latest main before implementation; preserve concurrent changes. No GitHub Actions.
+Status: PLANNED; Phase 0B accepted by the user 2026-12-19, so this phase may start. Planning reference main e97f5ce53026d79464d102c567cb479493275fe0. This is a reconstructed and expanded standalone version of the original LOD roadmap Phase 1, not authorization to start implementation. Recheck latest main before implementation; preserve concurrent changes. No GitHub Actions.
 
 ## 1. Objective and prerequisites
 

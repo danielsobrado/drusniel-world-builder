@@ -1,7 +1,12 @@
 # Phase 0B evidence
 
-**Current verdict: PARTIAL, waiting for the user's decision. Phase 1 has not
-started.** All 15 approved foreground runs on `49ba31db` are valid. See the
+**Current verdict: ACCEPTED by the user on 2026-12-19**, on the 15 runs on
+`1643ea82` (long-run queue item 2), with the open items below still open. The
+readiness combination (`rendererAdmissionBudget`, `slicedInstancePublication`,
+`initialInstanceUploadSlicing`) is on by default since then. Phase 1 may start.
+
+Earlier verdict: PARTIAL, waiting for the user's decision. Phase 1 had not
+started. All 15 approved foreground runs on `49ba31db` are valid. See the
 [acceptance report](acceptance-2026-11-30.md) for the results, smaller scope and
 open items. The 289–345 ms grassland stalls did not recur: the longest frame in
 the six runs was 87.2 ms. Construction's longest frames got worse, at 96–100 ms,

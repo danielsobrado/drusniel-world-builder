@@ -14,7 +14,7 @@ No threshold, fade duration, physical radius or transition algorithm changes.
 Clock rewind invalidates the plan cache, not the underlying legacy transition
 clock; continuous reversal/retarget semantics remain pending.
 
-The [LOD phase 1 programme](plans/lod-transitions/01-transition-state-correctness.md)
+The [LOD phase 1 programme](plans/lod-transitions/01-transition-state-correctness-2026-12-19.md)
 is blocked by Phase 0B. This small cache correction is not phase 1 completion
 or permission to enable a continuous transition candidate.
 

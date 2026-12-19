@@ -45,7 +45,7 @@ Prerequisites: accepted Phase 0B and Phase 1 evidence, exact control SHA, passed
 | src/editor/world/settlements/view/SettlementTierPublication.js | Existing tier publication path; review as a future adapter and preserve its behavior. |
 | src/editor/performance/qa/LodBaselineDiagnostics.js | Existing planner, handoff and submission diagnostics; distinguish actual readiness, publication and memory accounting. |
 | docs/scenery-lod-handoff-2026-11-27.md | Original experimental handoff contract, flags, timeout and explicit limitations. Historical document, not a substitute for latest implementation. |
-| docs/plans/lod-transitions/01-transition-state-correctness.md | Upstream state machine and publication contract. Use accepted implementation rather than assuming proposed field names. |
+| docs/plans/lod-transitions/01-transition-state-correctness-2026-12-19.md | Upstream state machine and publication contract. Use accepted implementation rather than assuming proposed field names. |
 
 Recheck callers of acquireInitialInstanceHandoff, registerInitialInstanceDraw, trackInitialComputeDraw, cancelInitialInstanceDraw, replacementDraws, prepareRecords, retireRegionalPools, retireIdle, texture disposal and GPU buffer removal. Review all renderer recreation, location entry/exit and context-loss paths. Verify latest flag definitions and config schema; do not invent a second configuration subsystem.
 
