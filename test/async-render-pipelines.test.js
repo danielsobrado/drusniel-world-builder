@@ -3,6 +3,7 @@ import test from 'node:test';
 import { BoxGeometry, Mesh, MeshBasicMaterial, Scene } from 'three/webgpu';
 import { collectRenderPipelines } from '../src/render/preparation/AsyncRenderPipelines.js';
 import { StreamedDrawPreparation } from '../src/render/preparation/StreamedDrawPreparation.js';
+import { settle } from './helpers/async.js';
 
 /** Records how each pipeline was requested and lets the test finish async ones. */
 function fakeRenderer() {
@@ -18,8 +19,6 @@ function fakeRenderer() {
   }
   return { backend: new Backend(), requests };
 }
-
-const settle = () => new Promise(resolve => setImmediate(resolve));
 
 function fixture(count, { pipelinesFor = () => true } = {}) {
   const scene = new Scene(), geometry = new BoxGeometry();

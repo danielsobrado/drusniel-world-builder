@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { ReflectionGpuPressure } from '../src/render/reflections/ReflectionGpuPressure.js';
 import { PerfCounters } from '../src/editor/performance/qa/PerfCounters.js';
+import { settleMicrotasks as settle } from './helpers/async.js';
 
 function deferredQueue() {
   let resolve, reject, calls = 0;
@@ -11,8 +12,6 @@ function deferredQueue() {
   } };
   return { queue, resolve: () => resolve(), reject: () => reject(new Error('queue lost')), get calls() { return calls; } };
 }
-
-async function settle() { for (let i = 0; i < 6; i++) await Promise.resolve(); }
 
 test('reflection GPU pressure admits only one outstanding fence per live queue', async () => {
   let now = 0;

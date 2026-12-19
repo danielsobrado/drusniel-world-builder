@@ -21,8 +21,7 @@ import { SettlementDrawGroups } from '../src/editor/world/settlements/view/Settl
 import { settlementSiteDrawn } from '../src/editor/world/settlements/view/SettlementSelection.js';
 import { SettlementMeshWorkerClient } from '../src/editor/world/settlements/view/SettlementMeshWorkerClient.js';
 import { SettlementMaterialCanon } from '../src/editor/world/settlements/view/SettlementMaterialCanon.js';
-
-const settle = () => new Promise(resolve => setImmediate(resolve));
+import { settle } from './helpers/async.js';
 
 test('stagedDrawPublication exits and detaches its stage when preparation is disposed', () => {
   const parent = new THREE.Group();

@@ -5,10 +5,10 @@ import yaml from 'js-yaml';
 import { GpuVoxelWorld } from '../src/editor/voxel/GpuVoxelWorld.js';
 import { VoxelStampStore } from '../src/editor/voxel/VoxelStampStore.js';
 import { createVoxelWorldLayout } from '../src/editor/voxel/VoxelWorldLayout.js';
+import { settle } from './helpers/async.js';
 
 const config = yaml.load(readFileSync(new URL('../editor.config.yaml', import.meta.url), 'utf8'));
 const STAMP = { operation: 'subtract', center: [0, 7, 0], radius: 2, strength: 1, smoothness: 0.5 };
-const settle = () => new Promise(resolve => setImmediate(resolve));
 
 /** A real world whose chunks record what they are asked to do; `hold` stops each one mid-creation. */
 function fixture({ visible = false, webgpu = true, hold = null } = {}) {
