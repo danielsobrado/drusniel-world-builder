@@ -23,8 +23,8 @@ including the RTX 5050 laptop (checkout `C:\Development\drusniel-world-builder`)
 checks whether a switch *stays* on, and a failed run turns it off until fixed. Still off, each with a reason:
 `detailVisibility` and `r187.depthOnlyOcclusion` (Hi-Z prepare outweighs its saving on the CPU-bound routes),
 `spatialPerformanceOverlay` (debug), water `shortWaveGeometry` (the CPU
-water query would disagree with the drawn surface), vegetation V04 (impostor rebake first), V05 and V07 (next
-commits), meadow clump mode (item 47 picks N).
+water query would disagree with the drawn surface), vegetation V04 (impostor rebake first),
+meadow clump mode (item 47 picks N).
 
 Comparison arms, rebuilt on this laptop on `cd6e7326` and pushed to origin (each is `cd6e7326` plus only the named change;
 the desktop-only refs of 2026-12-08..11 are gone). Serve any of them with
@@ -2058,11 +2058,11 @@ were trimmed and levelled offline but not heard in game.
   `true`; then against `c69465a4` for all of it. Frame-time p95, draws, and hitches when the first animal or person of a
   kind appears.
 
-### 68. Vegetation response · native acceptance of V00 onwards — queued; V01–V03, V06, V08, V09 on in `main`
+### 68. Vegetation response · native acceptance of V00 onwards — queued; V01–V03 and V05–V09 on in `main`
 
 - **Decision (2026-12-19):** the user switched it on in `main` ahead of the native run: `stylizedSurface.vegetationResponse`
-  `enabled: true` with V01, V02, V03, V06, V08 (since `cd6e7326`) and V09. V05 and V07 follow in the next commits,
-  with full testing then; V04 waits for its impostor rebake. The `off` arm (`?vegetationResponse=off`) is still the
+  `enabled: true` with V01–V03 and V05–V09 (including V05 and V07 since `6ceaecba`).
+  V04 waits for its impostor rebake. The `off` arm (`?vegetationResponse=off`) is still the
   BASE control, so the runner commands below are unchanged.
 
 - Added 2026-12-18. **User policy update (2026-12-18):** laptop is free for native runs and a pass on `laptop-rtx5050` alone is sufficient to switch features on while the RTX 4080 desktop is unavailable (~10 days); re-verify on `desktop-rtx4080` when back. Plan: [vegetation lighting and motion](plans/vegetation-lighting-and-motion-2026-12-18.md);
@@ -2157,9 +2157,13 @@ were trimmed and levelled offline but not heard in game.
 
 ### 70. Vegetation response V04: impostor rebake, then switch it on — queued
 
-- Added 2026-12-19. V04 (`forest/distanceNormals.js`, live and atlas crown normals converged on paired LOD handoffs
-  in `c696cb86`) is the one built vegetation row still off: its `normals.impostor` row changes baked impostor pixels,
-  and CLAUDE.md requires such a key to land together with a rebake.
+- Added 2026-12-19. V04 converges the live tree and atlas normals during paired handoffs (`c696cb86`).
+  The handoff runs after the bake. The checked-in atlas source digests are stale, so keep V04 off until validation.
+- **TODO before starting the GPU run.** Restore the local runtime assets. On `ba22a1a1`, the 40 existing payloads
+  pass `npm run validate:impostors`. The required source check reports 14 missing models across alpine, boreal,
+  rainforest, savanna and swamp plus eight changed source files. Run `npm run validate:tree-atlas-colors`
+  with the complete install. An incomplete proxy colour table must never replace the published one.
+  Check prototype 16 mip 5 in a frozen-camera sweep with temporal AA off before changing any cutout data.
 - On a commit with `features.V04: true` in `editor.config.yaml` (and the V00 test's `SHIPPED` list updated), run as
   item 51 did: `npm run bake:impostors -- --timeout 1800`, then `npm run validate:impostors:required` and
   `npm run validate:assets:production` (both must pass). On the laptop set `QA_ALLOW_LOCAL_ASSETS=1`.

@@ -89,14 +89,15 @@
       "id": "V01",
       "status": "CPU_PASS",
       "baseSha": "6dccbdc0b13c36b71c1f3c8649e769af128399f5",
-      "candidateSha": "efd30bcb77eb09bcc4ebe5b5860337628d8afa89",
+      "candidateSha": "ba22a1a1db5a3cd7ca0517c6845be2f4b97f266e",
       "implementationCommits": [
         "e862b403",
         "e4f05bc2",
-        "b2302123"
+        "b2302123",
+        "dbe4f425",
+        "3bbc1f98"
       ],
       "blockedBy": [
-        "outdoor actor fill path",
         "native visual A/B"
       ],
       "reviewerVerdict": "PENDING"
@@ -105,13 +106,14 @@
       "id": "V02",
       "status": "CPU_PASS",
       "baseSha": "6dccbdc0b13c36b71c1f3c8649e769af128399f5",
-      "candidateSha": "efd30bcb77eb09bcc4ebe5b5860337628d8afa89",
+      "candidateSha": "ba22a1a1db5a3cd7ca0517c6845be2f4b97f266e",
       "implementationCommits": [
         "8c63ce7e",
         "ab16d7f7",
         "34bd8749",
         "b2302123",
-        "efd30bcb"
+        "efd30bcb",
+        "3bbc1f98"
       ],
       "blockedBy": [
         "late collider and positive-work fixtures",
@@ -123,7 +125,7 @@
       "id": "V03",
       "status": "CPU_PASS",
       "baseSha": "6dccbdc0b13c36b71c1f3c8649e769af128399f5",
-      "candidateSha": "efd30bcb77eb09bcc4ebe5b5860337628d8afa89",
+      "candidateSha": "ba22a1a1db5a3cd7ca0517c6845be2f4b97f266e",
       "implementationCommits": [
         "770fe73f"
       ],
@@ -137,13 +139,15 @@
       "id": "V04",
       "status": "CPU_PASS",
       "baseSha": "6dccbdc0b13c36b71c1f3c8649e769af128399f5",
-      "candidateSha": "efd30bcb77eb09bcc4ebe5b5860337628d8afa89",
+      "candidateSha": "ba22a1a1db5a3cd7ca0517c6845be2f4b97f266e",
       "implementationCommits": [
-        "f025dbe7"
+        "f025dbe7",
+        "c696cb86",
+        "dd3f6045"
       ],
-      "cpuEvidence": "tests 5/5",
+      "cpuEvidence": "Paired geometry and atlas handoffs, snow preservation, LOD cloning, both shader backends and bake pass isolation passed. Existing atlas payload validation passed for 40 prototypes.",
       "blockedBy": [
-        "impostor row at the handoff and bake fingerprint check",
+        "item 70 needs 14 missing tree models and an updated bake for eight changed source files",
         "native visual A/B"
       ],
       "reviewerVerdict": "PENDING"
@@ -152,14 +156,16 @@
       "id": "V05",
       "status": "CPU_PASS",
       "baseSha": "6dccbdc0b13c36b71c1f3c8649e769af128399f5",
-      "candidateSha": "efd30bcb77eb09bcc4ebe5b5860337628d8afa89",
+      "candidateSha": "ba22a1a1db5a3cd7ca0517c6845be2f4b97f266e",
       "implementationCommits": [
-        "beb1fcd3"
+        "beb1fcd3",
+        "3bbc1f98",
+        "296d98b9",
+        "80bc3c73"
       ],
-      "cpuEvidence": "tests 6/6",
+      "cpuEvidence": "Near and mid reference masks, WGSL/GLSL generation and unchanged texture sample counts passed. GPU readback pending.",
       "blockedBy": [
-        "provisional/baked far terrain and meadow ground shading keep the old litter step",
-        "native visual A/B"
+        "native visual A/B including provisional and baked transitions"
       ],
       "reviewerVerdict": "PENDING"
     },
@@ -167,7 +173,7 @@
       "id": "V06",
       "status": "CPU_PASS",
       "baseSha": "6dccbdc0b13c36b71c1f3c8649e769af128399f5",
-      "candidateSha": "efd30bcb77eb09bcc4ebe5b5860337628d8afa89",
+      "candidateSha": "ba22a1a1db5a3cd7ca0517c6845be2f4b97f266e",
       "implementationCommits": [
         "3b60afd1",
         "09b03ea9"
@@ -182,13 +188,16 @@
       "id": "V07",
       "status": "CPU_PASS",
       "baseSha": "6dccbdc0b13c36b71c1f3c8649e769af128399f5",
-      "candidateSha": "efd30bcb77eb09bcc4ebe5b5860337628d8afa89",
+      "candidateSha": "ba22a1a1db5a3cd7ca0517c6845be2f4b97f266e",
       "implementationCommits": [
-        "3320203f"
+        "3320203f",
+        "ef71538f",
+        "30d9a88f",
+        "ba22a1a1"
       ],
-      "cpuEvidence": "tests 5/5",
+      "cpuEvidence": "Linear colour checked across fill, tint and stand lobes, including reversed custom biome order. Cache isolation and recipe invalidation passed.",
       "blockedBy": [
-        "same stops not yet fed to V01, proxy lobes, crown palette, impostor bake, canopy stand HLOD",
+        "restore the 14 missing scenes to verify the proxy colour table",
         "native visual A/B"
       ],
       "reviewerVerdict": "PENDING"
@@ -197,14 +206,15 @@
       "id": "V08",
       "status": "CPU_PASS",
       "baseSha": "6dccbdc0b13c36b71c1f3c8649e769af128399f5",
-      "candidateSha": "efd30bcb77eb09bcc4ebe5b5860337628d8afa89",
+      "candidateSha": "ba22a1a1db5a3cd7ca0517c6845be2f4b97f266e",
       "implementationCommits": [
         "870a0a3e",
-        "149565e3"
+        "149565e3",
+        "ec04c2a3"
       ],
       "cpuEvidence": "tests 6/6",
       "blockedBy": [
-        "forest and town occlusion, indoor sightline certificate",
+        "town and indoor sightline certificates",
         "native dense fog and sealed room census"
       ],
       "reviewerVerdict": "PENDING"
@@ -213,27 +223,29 @@
       "id": "V09",
       "status": "CPU_PASS",
       "baseSha": "6dccbdc0b13c36b71c1f3c8649e769af128399f5",
-      "candidateSha": "efd30bcb77eb09bcc4ebe5b5860337628d8afa89",
+      "candidateSha": "ba22a1a1db5a3cd7ca0517c6845be2f4b97f266e",
       "implementationCommits": [
         "53bfbbcf",
         "09b03ea9"
       ],
       "cpuEvidence": "tests 5/5",
       "blockedBy": [
-        "cutout mip sweep, per-species flutter",
+        "prototype 16 mip 5 retains 94.90% coverage vs 95% minimum, confirm with fixed-camera sweep",
         "native pan, wind and publication clips"
       ],
       "reviewerVerdict": "PENDING"
     },
     {
       "id": "V10",
-      "status": "PLANNED",
-      "candidateSha": "efd30bcb77eb09bcc4ebe5b5860337628d8afa89",
+      "status": "IN_PROGRESS",
+      "candidateSha": "ba22a1a1db5a3cd7ca0517c6845be2f4b97f266e",
       "baseSha": "6dccbdc0b13c36b71c1f3c8649e769af128399f5",
       "implementationCommits": [
-        "fe22f9c8"
+        "fe22f9c8",
+        "92a2ac6d",
+        "31ceb732"
       ],
-      "cpuEvidence": "Effective arm, route mapping, ABBA scoring and synthetic run tests passed. Release review pending.",
+      "cpuEvidence": "Independent scene/time, clip and reverse LOD plans. Exact bounded-memory temporal p95 and invalid evidence controls passed.",
       "blockedBy": [
         "controlled visibility and occlusion scenes",
         "motion clip harness",
@@ -247,23 +259,32 @@
     "laptop-rtx5050"
   ],
   "latestPreflight": {
-    "candidateSha": "efd30bcb77eb09bcc4ebe5b5860337628d8afa89",
+    "candidateSha": "ba22a1a1db5a3cd7ca0517c6845be2f4b97f266e",
     "date": "2026-12-19",
-    "enabled": [],
+    "enabled": [
+      "V01",
+      "V02",
+      "V03",
+      "V05",
+      "V06",
+      "V07",
+      "V08",
+      "V09"
+    ],
     "nativeRun": false,
     "overlappingSuites": true,
     "commandsAndExitCodes": [
       {
         "command": "node --test --test-reporter=spec test/vegetation-response/*.test.js",
         "exitCode": 0,
-        "passed": 109,
+        "passed": 133,
         "failed": 0,
         "skipped": 0
       },
       {
-        "command": "node --test --test-reporter=spec test/vegetation-response/*.test.js tests/worldSurfaceContextPr3.test.js test/meadow*.test.js test/postprocessing/*.test.js test/understory-shadow-transmittance.test.js tests/foliageCalibration.test.js tests/biomeContract.test.js test/biome-looks.test.js test/plant-motion.test.js test/perf-qa-*.test.js test/perf-vegetation-census.test.js test/*look*test.js test/ground-contact-*.test.js",
+        "command": "node --test --test-reporter=spec test/vegetation-response/*.test.js tests/worldSurfaceContextPr3.test.js test/meadow*.test.js test/postprocessing/*.test.js test/understory-shadow-transmittance.test.js tests/foliageCalibration.test.js tests/biomeContract.test.js test/biome-looks.test.js test/plant-motion.test.js test/perf-qa-*.test.js test/perf-vegetation-census.test.js test/*look*test.js test/ground-contact-*.test.js test/exact-visual-cache.test.js test/tree-{surface-quality,impostor-bark-light,crown-harmony,surface-effects}.test.js tests/treeImpostorRuntime.test.js test/instance-pool-growth.test.js test/terrain-material-*.test.js test/terrain-provisional-far-color.test.js tests/forestLeafTint.test.js test/{stylized-cluster-hlod,sliced-hlod-builds,derived-cache-hlod,tree-impostor-source-inputs,continuous-lod-integration}.test.js tests/continuousLodTransition.test.js test/tree-atlas-{colors-output,publication}.test.js test/exploration-alpha-coverage.test.js",
         "exitCode": 0,
-        "passed": 472,
+        "passed": 664,
         "failed": 0,
         "skipped": 0
       },
@@ -277,10 +298,44 @@
       {
         "command": "node scripts/run-vegetation-response-qa.mjs --validate-only",
         "exitCode": 0,
-        "syntheticReports": 429,
-        "negativeControls": 1716
+        "syntheticReports": 780,
+        "negativeControls": 3120,
+        "visual": 416,
+        "motion": 364,
+        "perf": 180
+      },
+      {
+        "command": "npm run validate:forest-assets",
+        "exitCode": 0,
+        "note": "90 recipes"
+      },
+      {
+        "command": "npm run validate:bush-proxy-lobes",
+        "exitCode": 0,
+        "note": "23 meshes"
+      },
+      {
+        "command": "npm run validate:impostors",
+        "exitCode": 0,
+        "note": "40 payloads"
+      },
+      {
+        "command": "npm run validate:impostors:required",
+        "exitCode": 1,
+        "note": "14 missing models and eight source digest mismatches"
+      },
+      {
+        "command": "npm run validate:tree-atlas-colors",
+        "exitCode": 1,
+        "note": "14 missing configured scenes"
+      },
+      {
+        "command": "node --test --test-reporter=spec test/exploration-runtime.test.js test/stylized-environment.test.js",
+        "exitCode": 1,
+        "note": "33 passed, prototype 16 mip 5 and two missing rock model checks failed"
       }
     ],
-    "townRoute": "settlement-approach --burg 18"
+    "townRoute": "settlement-approach --burg 18",
+    "widerSuite": "The fast suite stopped at workshop-procedural-shapes. A separate continuation also found asset registry and trail grading failures. No full-suite pass."
   }
 }

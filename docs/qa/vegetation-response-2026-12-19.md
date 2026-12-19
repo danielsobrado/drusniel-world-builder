@@ -4,35 +4,38 @@
 **Machine-readable status** [vegetation-response-status.json](vegetation-response-status.json) · **Native runs** queued as
 [long-run item 68](../long-run-queue-2026-12-19.md#68-vegetation-response--native-acceptance-of-v00-onwards--queued)
 
-`BASE` = `6dccbdc0b13c36b71c1f3c8649e769af128399f5` (the `main` this work started from). Every effect stays off in
-`editor.config.yaml`. The RTX 5050 pass below covers the historical V00 control only. All effect rows still require native evidence.
-The latest CPU-tested code is `efd30bcb77eb09bcc4ebe5b5860337628d8afa89`. The implementation and evidence commits are separate.
+`BASE` = `6dccbdc0b13c36b71c1f3c8649e769af128399f5` (the `main` this work started from).
+The latest CPU-tested code is `ba22a1a1db5a3cd7ca0517c6845be2f4b97f266e`. The RTX 5050 pass below covers the historical V00 control only.
+V01–V03 and V05–V09 are enabled in the shipped configuration. V04 remains off pending queue item 70.
+Use `?vegetationResponse=off` for the control. Native evidence for the current candidate is outstanding.
 
 | ID | Status | Implementation | Blocked by / next |
 |---|---|---|---|
 | V00 | NATIVE_PASS (`laptop-rtx5050`) | controls, selector, runner, release fixture | perf ABBA pass (`92e11f76`); visual `off` against BASE within noise at all 24 views (`d084fd16`); re-verify on `desktop-rtx4080` |
-| V01 | CPU_PASS (routing), native pending | field, filter, palette, receiver routing and seasonal updates (`e862b403`, `e4f05bc2`, `b2302123`) | outdoor actors lack shared fill, native A/B pending |
+| V01 | CPU_PASS (routing), native pending | field, filter, palette, receiver routing and seasonal updates (`e862b403`, `e4f05bc2`, `b2302123`) | outdoor people and animals wired in `dbe4f425`, native A/B pending |
 | V02 | CPU_PASS (field, feed, routing, receivers), native pending | gap field, certifier, wrapper routing (`8c63ce7e`), collision caster feed and WSC job (`ab16d7f7`), receivers (`34bd8749`) | motion, blocker and positive-work gates native |
 | V03 | CPU_PASS, native pending | directional transmission by response class (`770fe73f`) | native visual A/B |
-| V04 | CPU_PASS, native pending | leaf/cluster/crown normals by distance (`f025dbe7`) | impostor row and bake fingerprints; native A/B |
-| V05 | CPU_PASS, native pending | soil pigment from cover, wet-shade moss (`beb1fcd3`) | far/baked terrain and meadow ground keep the old litter step |
+| V04 | CPU_PASS, native pending | leaf/cluster/crown normals by distance (`f025dbe7`) | handoff implemented in `c696cb86`, source check and rebake blocked, native A/B pending |
+| V05 | CPU_PASS, native pending | soil pigment from cover, wet-shade moss (`beb1fcd3`) | all bands wired in `80bc3c73`, native transitions pending |
 | V06 | CPU_PASS, native pending | sheltered motion including flowers and card sheen (`3b60afd1`, `09b03ea9`) | native motion clips |
-| V07 | CPU_PASS, native pending | understory stops toward biome body (`3320203f`) | same stops for V01, proxies, crowns, impostor bake, stand HLOD |
-| V08 | CPU_PASS, native pending | sky fog and quantized reach (`870a0a3e`, `149565e3`) | forest, town and indoor occlusion proofs, measured savings |
-| V09 | CPU_PASS, native pending | flutter and arriving meadow ranks (`53bfbbcf`, `09b03ea9`) | mip sweep, native pan and wind clips |
+| V07 | CPU_PASS, native pending | understory stops toward biome body (`3320203f`) | stand and cache checks in `30d9a88f`, proxy table and native A/B pending |
+| V08 | CPU_PASS, native pending | sky fog and quantized reach (`870a0a3e`, `149565e3`) | town and indoor sightlines, native savings |
+| V09 | CPU_PASS, native pending | flutter and arriving meadow ranks (`53bfbbcf`, `09b03ea9`) | prototype 16 mip 5, native pan and wind clips |
 | V10 | IN PROGRESS | effective selection and paired route scoring (`fe22f9c8`) | controlled scenes, clips, native evidence and review |
 
-**Default state (2026-12-19, user decision):** `stylizedSurface.vegetationResponse` is `enabled: true` with V01–V03 and
-V05–V09 on, ahead of their native acceptance; V04 follows its impostor rebake (long-run queue item 70).
-`?vegetationResponse=off` remains the BASE control.
+## Final-test readiness on 2026-12-19
 
-**Later the same day (CPU only, full suite at the 13 known failures, `qa:environment:cpu` 385/385):**
-V05 reaches baked and medium terrain (`296d98b9`); V07 proven identity on crowns, impostor bake and stand HLOD, so
-no rebake (`ef71538f`); V01 reaches outdoor people and animals (`dbe4f425`); V08 gains a forest sightline proof
-(`ec04c2a3`; town and sealed-room proofs still unproven); V05/V07 switched on (`6ceaecba`); V10 fixture geometry,
-analytic shadow labels, motion clip schedules and scoring (`92a2ac6d`). Still needing the headed browser on an
-acceptance machine: the fixture scene and motion frame driver, item 68's native blocks, item 70's rebake, and review.
+- **Cache and scheduling** (`3bbc1f98`). Restore canopy bytes and validate the seasonal and soil inputs before reuse. Check the sun-shadow budget between caster batches and invalidate unfinished work when terrain changes.
+- **V04** (`c696cb86`). Paired live crowns and cards converge across the complementary fade. The existing per-instance channel carries the overlap flag and snow. Both shader backends build. The bake material omits the live handoff node.
+- **V05** (`296d98b9`, `80bc3c73`). Near, mid, provisional and baked far terrain share the live meadow pigment. Paths, rock, snow and water reduce the available soil. Only the incoming pigment receives the far layer's existing height and wetness shading. No additional texture sample was observed in the test graphs.
+- **V07** (`ef71538f`, `30d9a88f`). A canopy body calibrated toward itself is unchanged. The live instance tint carries that body to the card. Tests compare it with fill and distant lobes for custom IDs 32 and 254. Cache keys now include colour, aridity and snow. Resident placements survive sliced generation without contaminating synthetic entries.
+- **V10** (`92a2ac6d`, `31ceb732`). Each controlled scene, hour, clip and LOD direction gets a separate output key. Invalid noise and zero baseline contrast cannot pass. The temporal percentile uses fixed histogram scratch space. A synthetic 1600 × 900 × 120 sequence returned the expected p95 over 171,360,000 adjacent-pixel comparisons. This reused input buffers and measured no renderer performance.
 
+### Release blockers
+
+1. **TODO · Restore local inputs before item 70.** The 40 existing impostor payloads passed validation. Required provenance failed on 14 missing GLBs (2 alpine, 3 boreal, 2 rainforest, 3 savanna, 4 swamp) and eight changed source files. `dd3f6045` reports them together. `ba22a1a1` stops a partial install from overwriting the proxy colour table. Restore the complete runtime pack, check the proxy colours, then rebake and validate on the acceptance machine. The tracked atlases are unchanged.
+2. **TODO · Reproduce prototype 16 at mip 5.** The 32 × 8 fallback mip has 11 covered texels against 11.59082 expected, or 94.90% of level-zero coverage. The test requires 95%. The next two alpha values are tied at 125 below cutoff 128. Follow V09's frozen-camera sweep with temporal AA disabled before changing assets. No threshold was relaxed.
+3. **TODO · Complete native evidence.** The fixture layout, analytic masks, clip schedules and scoring exist. The production fixture renderer and browser motion driver still block live captures. Town and sealed-room sightlines remain unproven. No hardware run or rollout decision was made here.
 
 ## 2026-12-19 implementation and verification
 
@@ -44,28 +47,30 @@ acceptance machine: the fixture scene and motion frame driver, item 68's native 
 
 ### Reproduce the CPU checks
 
-All four commands exited 0 with no test failures or skips. The first 109 tests are included in the 472 focused tests. The environmental suite overlaps the focused tests.
+All four commands exited 0 with no test failures or skips. The first 133 tests are included in the 664 focused tests. The environmental suite overlaps the focused tests.
 
 ```sh
 node --test --test-reporter=spec test/vegetation-response/*.test.js
-node --test --test-reporter=spec test/vegetation-response/*.test.js tests/worldSurfaceContextPr3.test.js test/meadow*.test.js test/postprocessing/*.test.js test/understory-shadow-transmittance.test.js tests/foliageCalibration.test.js tests/biomeContract.test.js test/biome-looks.test.js test/plant-motion.test.js test/perf-qa-*.test.js test/perf-vegetation-census.test.js test/*look*test.js test/ground-contact-*.test.js
+node --test --test-reporter=spec test/vegetation-response/*.test.js tests/worldSurfaceContextPr3.test.js test/meadow*.test.js test/postprocessing/*.test.js test/understory-shadow-transmittance.test.js tests/foliageCalibration.test.js tests/biomeContract.test.js test/biome-looks.test.js test/plant-motion.test.js test/perf-qa-*.test.js test/perf-vegetation-census.test.js test/*look*test.js test/ground-contact-*.test.js test/exact-visual-cache.test.js test/tree-{surface-quality,impostor-bark-light,crown-harmony,surface-effects}.test.js tests/treeImpostorRuntime.test.js test/instance-pool-growth.test.js test/terrain-material-*.test.js test/terrain-provisional-far-color.test.js tests/forestLeafTint.test.js test/{stylized-cluster-hlod,sliced-hlod-builds,derived-cache-hlod,tree-impostor-source-inputs,continuous-lod-integration}.test.js tests/continuousLodTransition.test.js test/tree-atlas-{colors-output,publication}.test.js test/exploration-alpha-coverage.test.js
 npm run qa:environment:cpu
 node scripts/run-vegetation-response-qa.mjs --validate-only
 ```
 
-The environmental suite passed 385 tests. Manifest validation planned 377 visual entries, 52 motion entries and 180 initial timing runs. It accepted 429 synthetic reports and rejected 1,716 negative controls. These counts describe the plan, including placeholders. ESLint passed on changed JavaScript and `git diff --check` was clean. The full repository suite and native runs were not run in this pass.
+The environmental suite passed 385 tests. Validation planned 416 visual entries, 364 motion entries and 180 initial timing runs. It accepted 780 synthetic reports and rejected 3,120 negative controls. Forest recipes (90), bush proxy meshes (23), changed-file ESLint and whitespace checks passed.
+
+The broader fast suite did not complete at `workshop-procedural-shapes`. Separate runs exposed missing rock assets, the mip failure above, asset registry and trail grading failures. No repository-wide pass is claimed.
 
 ### Next execution order
 
 1. **TODO V02/V08.** Build the controlled occlusion and visibility scenes from the plan with production materials, WSC, collision readiness, region masks and submitted-card census. Test a late collider, a clearing fog bank and a reopened doorway. Keep the sealed-room reduction disabled until the indoor controller can certify every sightline.
 2. **TODO V09.** Record the six deterministic motion clips with the reference jitter sequence. Exercise the missing sun-facing cameras and border traversals. The live motion suite and the two controlled scene jobs still return a blocking failure.
-3. **TODO V10.** Follow queue item 68 with a fresh frozen candidate. Recheck control parity, then V01, V02, V03 and p0. Record positive work, noise, grounding and blocking masks, then run timings, cold starts, resource and compile checks. A passing timing summary alone cannot approve rollout. Keep every feature off while its gates are open.
+3. **TODO V10.** Follow queue item 68 with a fresh frozen candidate. Recheck control parity, then V01, V02, V03 and p0. Record positive work, noise, grounding and blocking masks, then run timings, cold starts, resource and compile checks. A passing timing summary alone cannot approve rollout. Keep V04 off until the item 70 bake is verified.
 
 ## V00 · Controls, baseline and evidence
 
 **What landed.**
 
-- `stylizedSurface.vegetationResponse` in `editor.config.yaml` with the plan's proposed values, `enabled: false` and every
+- `stylizedSurface.vegetationResponse` originally landed in `editor.config.yaml` with `enabled: false` and every
   feature off. Parsed by `src/editor/stylized/forest/vegetationResponseSettings.js`: unknown keys, non-finite and
   out-of-range numbers, wrong ordering (sky canopy pair, sun-height pair, history pixels, normal distances, the wind
   chain `min ≤ floor ≤ edge ≤ crown ≤ exposed ≤ max`) and normal rows not summing to 1 fail with the full YAML path. The
@@ -198,16 +203,16 @@ CPU: V02 18/18 (job: certifies open ground, clears in the frame a wall arrives, 
 
 Blade and card shadows take height from the blade or card root, not the terrain under each vertex. Bark, rocks, exterior settlement masonry and town kits take the gap field through `applySunGapSolidReceiver` (interiors never do). CPU: V02 21/21.
 
-## V03–V09 · Implementation coverage, all off
+## V03–V09 · Implementation history
 
 Each row builds no new node while it is off, so `off` stays the BASE graph; each has its own `test/vegetation-response/Vnn.test.js` with a negative control (another row alone changes nothing). `node --test "test/vegetation-response/*.test.js"`: 93/93. Related suites, run per row: V03 189/189, V04 134/134, V05 230/230, V06 129/129, V07 183/183, V08 142/142, V09 278/278.
 
 - **V03** `forest/leafTransmissionResponse.js`. Response class (broadleaf, needle, fern) from an explicit species key or the family. The gain is from growth, dryness, wetness and snow, and the increment is reserved from direct diffuse. Wired to crowns and impostors (`TreeFoliageSurface`), meadow blades and cards, and understory. Tests cover class order, gain order, zero light, and energy within 2 % over 64 directions.
-- **V04** `forest/distanceNormals.js`. Crowns keep the leaf and puffed cluster normals and gain an unpuffed envelope; shrubs use their lobe normal for both. Rows `normals.near/mid/far` apply by camera distance to the instance pivot (read from the instance matrix). The calibrated blend scales cluster and crown once, and the rest returns to the leaf. Normalized, with a leaf fallback. *Open:* the impostor row at the representation handoff, and the bake fingerprint check before enabling.
-- **V05** `forest/vegetationSoilPigment.js`. One linear step replaces the litter step in `terrainMaterial.js` and, identically, in the WSC CPU evaluator: body by `plantShare·coverage·(1-path)`, then litter by `litterShare·canopy·litter·(1-path)`. Shader twin within 2/255. Rock and bark moss coverage grows by `1 + mossGain·canopy·rainOnObject`, before the coat. *Open:* provisional/baked far terrain and the meadow ground shading.
+- **V04** `forest/distanceNormals.js`. Crowns keep the leaf and puffed cluster normals and gain an unpuffed envelope; shrubs use their lobe normal for both. Rows `normals.near/mid/far` apply by camera distance to the instance pivot (read from the instance matrix). The calibrated blend scales cluster and crown once, and the rest returns to the leaf. Normalized, with a leaf fallback. The live impostor handoff is described above.
+- **V05** `forest/vegetationSoilPigment.js` applies body then litter using the same masked coverage as the terrain evaluator. Rock and bark moss use the existing rain and canopy coverage once.
 - **V06** `weather/wind/windExposure.js` (re-exported by `worldWindState`). The gate values hold: 1/0.65/0.22 at the root, 1.08 crown, 0.45 lee. Applied after stiffness and before each existing clamp, so bounds hold. Covers trunk and crown (shared), the branch and leaf layers (never re-multiplying the sway), rigid plants, tufts and blades. Flower motion and card sheen now use the same exposure field.
-- **V07** `forest/biomePaletteResponse.js`. Green understory stops of biomes without an authored ramp lean toward the biome body. Luminance is kept, saturation change is at most 0.08, and the correction fades with ground snow. *Open:* feeding the same stops to V01, proxy lobes, crown palette, impostor bake and stand HLOD.
-- **V08** `meadow/cardVisibilityReach.js` and `cardVisibility.js`. Per-reason proof, hysteresis, immediate restore on a cut, teleport or fast turn, and the minimum with the regional limit. Tile membership is quantized and the fade continuous. The fog provider is connected. Forest and town occlusion and the indoor certificate remain open.
+- **V07** `forest/biomePaletteResponse.js`. Green understory stops of biomes without an authored ramp lean toward the biome body. Luminance is kept, saturation change is at most 0.08, and the correction fades with ground snow.
+- **V08** `meadow/cardVisibilityReach.js` and `cardVisibility.js`. Per-reason proof, hysteresis, immediate restore on a cut, teleport or fast turn, and the minimum with the regional limit. Tile membership is quantized and the fade continuous. The fog provider is connected. The forest proof landed in `ec04c2a3`. Town and indoor certification remain open.
 - **V09** `forest/foliageReactive.js`. Grass blades, crowns, bushes and understory write their own MRT `material` output with a flutter-aware reactive value. The TAA resolve is unchanged. Meadow publication now changes history locally. The cutout mip sweep and per-species flutter remain open.
 
 ## Acceptance machines (2026-12-18)
