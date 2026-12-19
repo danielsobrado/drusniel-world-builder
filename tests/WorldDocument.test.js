@@ -86,7 +86,7 @@ test('world documents preserve terrain, objects, heights, voxel metadata, and st
   assert.deepEqual(target.voxelStampStore.toDocument(), source.voxelStampStore.toDocument());
 });
 
-test('older dense native documents are rejected', () => {
+test('world document: older dense native documents are rejected', () => {
   const target = createWorld();
   assert.throws(
     () => loadWorldDocument({

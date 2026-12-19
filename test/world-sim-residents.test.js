@@ -8,6 +8,7 @@ import { ResidentMemory } from '../src/editor/actors/ResidentMemory.js';
 import { ResidentNameplate } from '../src/editor/actors/ResidentNameplate.js';
 import { hudInteractionBus } from '../src/editor/player/hud/HudInteractionBus.js';
 import { createSeededRandom } from '../src/editor/wildlife/math.js';
+import { settle } from './helpers/async.js';
 
 const header = { schema: WORLD_SIM_SCHEMA, version: 1, scenarioName: 'Pilot baseline', date: '1213-01-01', stateChecksum: 'sha256:abc' };
 const person = (id, extra) => ({ id, name: `N${id}`, family: 'Vale', role: 'worker', profession: null, workplace: null, mood: 'settled',
@@ -31,10 +32,10 @@ test('the roster loads nothing until asked, then the index, then a settlement on
     load: async url => { asked.push(url); return files[url.replace(/^\//, '')] ?? null; } });
   assert.deepEqual(asked, [], 'nothing at startup');
   assert.equal(roster.settlement(60), null);
-  await new Promise(resolve => setTimeout(resolve));
+  await settle();
   assert.equal(roster.settlement(60), null, 'the file starts loading once the index is in');
   assert.equal(roster.settlement(18), null, 'a town the export does not cover stays cosmetic');
-  await new Promise(resolve => setTimeout(resolve));
+  await settle();
   assert.equal(roster.settlement(60), DOC);
   assert.equal(asked.length, 2);
   roster.retain(new Set([18]));
@@ -46,7 +47,7 @@ test('an export of another schema or version is ignored', async () => {
     load: async () => ({ ...header, version: 99, settlements: [] }) });
   const warn = console.warn; console.warn = () => {};
   roster.settlement(60);
-  await new Promise(resolve => setTimeout(resolve));
+  await settle();
   console.warn = warn;
   assert.equal(roster.index, null);
 });

@@ -23,7 +23,7 @@ function sample(overrides = {}) {
   });
 }
 
-test('same seed and stable index produce identical results', () => {
+test('stone edge wear field: same seed and stable index produce identical results', () => {
   assert.deepEqual(sample(), sample());
 });
 

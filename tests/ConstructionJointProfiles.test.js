@@ -58,7 +58,7 @@ function assertGeneratorRejects(document, messagePart) {
   }
 }
 
-test('generated config matches YAML source values', () => {
+test('construction joint profiles: generated config matches YAML source values', () => {
   const document = yaml.load(readFileSync(YAML_PATH, 'utf8'));
   const defaults = constructionJointProfile('default');
   assert.equal(defaults.headJoint.min, document.defaults.headJoint.min);
@@ -79,12 +79,12 @@ test('generated config matches YAML source values', () => {
   assert.equal(soft.coarseLodMultiplier, softYaml.coarseLodMultiplier);
 });
 
-test('generator --check passes for checked-in output', () => {
+test('construction joint profiles: generator --check passes for checked-in output', () => {
   const result = runGenerator(['--check']);
   assert.equal(result.status, 0, result.stderr || result.stdout);
 });
 
-test('generator output is deterministic', () => {
+test('construction joint profiles: generator output is deterministic', () => {
   // Other test processes import the checked-in module concurrently. Generate
   // in a private directory so readers cannot observe a temporarily empty file.
   const dir = mkdtempSync(join(tmpdir(), 'joint-profile-output-'));
@@ -114,7 +114,7 @@ test('default profile preserves legacy joint dimensions', () => {
   assert.equal(profile, CONSTRUCTION_JOINT_PROFILES.default);
 });
 
-test('soft-limestone-rubble resolves its override', () => {
+test('construction joint profiles: soft-limestone-rubble resolves its override', () => {
   const profile = constructionJointProfile('soft-limestone-rubble');
   assert.equal(profile.headJoint.min, 0.026);
   assert.equal(profile.headJoint.max, 0.04);
@@ -124,7 +124,7 @@ test('soft-limestone-rubble resolves its override', () => {
   assert.notEqual(profile, CONSTRUCTION_JOINT_PROFILES.default);
 });
 
-test('generated objects are frozen', () => {
+test('construction joint profiles: generated objects are frozen', () => {
   assert.equal(Object.isFrozen(CONSTRUCTION_JOINT_PROFILES), true);
   for (const profile of Object.values(CONSTRUCTION_JOINT_PROFILES)) {
     assert.equal(Object.isFrozen(profile), true);
@@ -133,14 +133,14 @@ test('generated objects are frozen', () => {
   }
 });
 
-test('unknown style keys fall back to default', () => {
+test('construction joint profiles: unknown style keys fall back to default', () => {
   assert.equal(
     constructionJointProfile('does-not-exist'),
     CONSTRUCTION_JOINT_PROFILES.default,
   );
 });
 
-test('unknown fields are rejected', () => {
+test('construction joint profiles: unknown fields are rejected', () => {
   assertGeneratorRejects(
     {
       ...validBase,

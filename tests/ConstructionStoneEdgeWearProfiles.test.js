@@ -33,12 +33,12 @@ test('generated config matches YAML and soft limestone is enabled', () => {
   assert.equal(Object.isFrozen(soft.bevel), true);
 });
 
-test('generator --check passes for checked-in output', () => {
+test('construction stone edge wear profiles: generator --check passes for checked-in output', () => {
   const result = runGenerator(['--check']);
   assert.equal(result.status, 0, result.stderr || result.stdout);
 });
 
-test('unknown fields are rejected', () => {
+test('construction stone edge wear profiles: unknown fields are rejected', () => {
   const dir = mkdtempSync(join(tmpdir(), 'edge-wear-'));
   try {
     const path = join(dir, 'stone-edge-wear.yml');

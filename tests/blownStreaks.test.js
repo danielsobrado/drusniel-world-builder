@@ -13,7 +13,7 @@ import {
   streakLift,
 } from '../src/editor/stylized/ambient/BlownStreaks.js';
 
-test('the defaults resolve from an empty ambient block', () => {
+test('blown streaks: the defaults resolve from an empty ambient block', () => {
   // A world that never mentions the streaks still gets them, because the effect
   // is a terrain term that only costs nodes when it is enabled.
   const settings = resolveBlownStreaks();
@@ -27,7 +27,7 @@ test('the defaults resolve from an empty ambient block', () => {
   assert.ok(settings.snow.hardness < settings.sand.hardness);
 });
 
-test('it reads the ambient layer\'s own snow and sand keys', () => {
+test('blown streaks: it reads the ambient layer\'s own snow and sand keys', () => {
   // config/ambient-effects.yaml already carries snowStreaks/sandStreaks; the
   // resolved block keeps enabled and strength on those names, so the shape keys
   // fall back to the defaults here and nothing has to be added to the YAML.

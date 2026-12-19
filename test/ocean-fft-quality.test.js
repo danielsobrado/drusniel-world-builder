@@ -7,6 +7,7 @@ import { OCEAN_FFT_PROFILES, resolveOceanFftProfile } from '../src/editor/water/
 import { resolveRenderEnhancements } from '../src/config/RenderEnhancements.js';
 import { SEA_SWELL_COMPONENTS } from '../src/editor/water/SeaSwell.js';
 import { fakeGpu, fakeRenderer } from './helpers/oceanFftFixtures.js';
+import { settle } from './helpers/async.js';
 
 // PR I phase I.3: tier policy, capability fallback and the per-view controller lifecycle.
 
@@ -83,7 +84,7 @@ test('device loss: the binding falls back to zero; the original sea stays', asyn
   controller.prepare(1);
   assert.equal(controller.binding.available.value, 1);
   fake.loseDevice({ reason: 'unknown', message: 'test' });
-  await new Promise((resolve) => setTimeout(resolve, 0));
+  await settle();
   controller.prepare(2);
   assert.equal(controller.binding.available.value, 0);
   assert.equal(controller.binding.texture.value, controller.binding.fallback);

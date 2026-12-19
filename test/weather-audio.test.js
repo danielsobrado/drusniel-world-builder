@@ -9,6 +9,7 @@ import { soundscapeWeights } from '../src/editor/audio/soundscape_weights.js';
 import { insideBuilding, roofedShare } from '../src/editor/audio/settlement_shelter.js';
 import { WeatherSoundscape } from '../src/editor/audio/weather_soundscape.js';
 import { SampleBank } from '../src/editor/audio/sample_bank.js';
+import { settle } from './helpers/async.js';
 
 const near = (actual, expected, tolerance, label) => assert.ok(Math.abs(actual - expected) <= tolerance, `${label}: ${actual} vs ${expected}`);
 
@@ -138,7 +139,7 @@ test('the weather sub-bus ramps the storm beds and schedules thunder', async () 
   const storm = { rain: 1, snow: 0, wind: 1, lightning: 1 };
   const stormWeights = soundscapeWeights({ tiles: [4], heightAboveSea: 50, rain: 1, wind: 1, night: false, underwater: false });
   weather.update(0.1, { weights: stormWeights, storm, listener });
-  await new Promise((resolve) => setTimeout(resolve, 0));
+  await settle();
   for (let frame = 0; frame < 100; frame += 1) weather.update(0.1, { weights: stormWeights, storm, listener });
   near(weather.beds.get('rainStorm').gain.gain.value, 0.55, 0.01, 'storm rain');
   near(weather.beds.get('windStrong').gain.gain.value, 0.45, 0.01, 'strong wind');
@@ -146,7 +147,7 @@ test('the weather sub-bus ramps the storm beds and schedules thunder', async () 
   assert.ok(loaded.some((url) => url.includes('storm/gust-01.mp3')), 'gust swells are fetched before the first one fires');
 
   weather.update(0.1, { weights: stormWeights, storm, listener, roofed: 1 });
-  await new Promise((resolve) => setTimeout(resolve, 0));
+  await settle();
   for (let frame = 0; frame < 30; frame += 1) weather.update(0.1, { weights: stormWeights, storm, listener, roofed: 1 });
   near(weather.filter.frequency.value, 900, 5, 'roofed lowpass');
   near(weather.beds.get('rainRoof').gain.gain.value, 0.5, 0.02, 'roof rain');
@@ -180,7 +181,7 @@ test('LightningScheduler strikes schedule thunder at distance / 343 s', async ()
   const weather = new WeatherSoundscape({ bank, getContext: () => context, getDestination: () => ({ connect() {} }), random: () => 0.5 });
   // A storm with lightning streams the thunder in; let it decode.
   weather.update(0.1, { weights: {}, storm: { rain: 1, snow: 0, wind: 0.3, lightning: 1 }, listener: { x: 0, z: 0, yaw: 0 } });
-  await new Promise((resolve) => setTimeout(resolve, 0));
+  await settle();
   const scheduler = new LightningScheduler({ seed: 7 });
   const strikes = [];
   scheduler.subscribe((event) => { strikes.push(event); weather.strike(event); });

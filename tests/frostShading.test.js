@@ -9,7 +9,7 @@ import {
   resolveFrost,
 } from '../src/editor/stylized/ambient/FrostShading.js';
 
-test('the defaults resolve from an empty ambient block', () => {
+test('frost shading: the defaults resolve from an empty ambient block', () => {
   const settings = resolveFrost();
   assert.equal(settings.enabled, true);
   assert.equal(settings.strength, DEFAULT_FROST.strength);
@@ -18,7 +18,7 @@ test('the defaults resolve from an empty ambient block', () => {
   assert.deepEqual(settings.facing, [...DEFAULT_FROST.facing]);
 });
 
-test('it reads the ambient layer\'s own frost key', () => {
+test('frost shading: it reads the ambient layer\'s own frost key', () => {
   // config/ambient-effects.yaml already carries `frost`; the resolved block keeps
   // enabled and strength there, and the shape keys fall back to the defaults.
   const settings = resolveFrost({ enabled: true, frost: { enabled: true, strength: 0.55 } });
@@ -29,7 +29,7 @@ test('it reads the ambient layer\'s own frost key', () => {
   assert.equal(resolveFrost({ frost: { strength: 0.9 } }).strength, 0.9);
 });
 
-test('a bad setting fails loudly, naming its path', () => {
+test('frost shading: a bad setting fails loudly, naming its path', () => {
   assert.throws(() => resolveFrost({ frost: { strength: 2 } }),
     /ambientEffects\.frost\.strength must be within \[0, 1\]/);
   assert.throws(() => resolveFrost({ frost: { roughness: -0.5 } }),
@@ -40,7 +40,7 @@ test('a bad setting fails loudly, naming its path', () => {
     /ambientEffects\.frost\.facing must be two numbers in \[0, 1\]/);
 });
 
-test('disabling the layer or the effect compiles nothing', () => {
+test('frost shading: disabling the layer or the effect compiles nothing', () => {
   assert.equal(resolveFrost({ enabled: false }).enabled, false);
   assert.equal(resolveFrost({ frost: { enabled: false } }).enabled, false);
   // A zero strength is the effect off in every sense that matters.

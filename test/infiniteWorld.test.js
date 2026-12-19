@@ -74,7 +74,7 @@ test('sparse overrides survive eviction and document round trip', () => {
   assert.equal(restored.toDocument().chunks.length, document.chunks.length);
 });
 
-test('older dense native documents are rejected', () => {
+test('infinite world: older dense native documents are rejected', () => {
   const store = createStore();
   assert.throws(
     () => store.loadDocument({

@@ -183,7 +183,7 @@ test('native documents reject a mismatched procedural generator', () => {
   mismatched.dispose();
 });
 
-test('older dense native documents are rejected', () => {
+test('worker world store: older dense native documents are rejected', () => {
   const { store } = createStore();
   assert.throws(
     () => store.loadDocument({

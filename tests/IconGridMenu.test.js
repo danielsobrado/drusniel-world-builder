@@ -49,7 +49,7 @@ test('every tile is a labelled menu item', () => {
   assert.ok(markup.includes('title="Pointed arch"'));
 });
 
-test('pressed state is announced only where the caller models one', () => {
+test('icon grid menu: pressed state is announced only where the caller models one', () => {
   const toggles = buildIconGridMarkup({
     groups: [{ items: [{ id: 'a', label: 'A', active: true }, { id: 'b', label: 'B', active: false }] }],
   });
@@ -72,7 +72,7 @@ test('icon markup reaches the tile intact', () => {
   assert.ok(markup.includes('stroke="currentColor"'));
 });
 
-test('labels and ids are escaped rather than injected', () => {
+test('icon grid menu: labels and ids are escaped rather than injected', () => {
   // Icon markup is inserted raw so SVG can reach the page at all, which makes
   // escaping everything else the boundary that keeps that safe.
   const markup = buildIconGridMarkup({

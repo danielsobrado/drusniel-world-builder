@@ -61,7 +61,7 @@ test('world documents include sparse height overrides', () => {
   assert.deepEqual(target.objectMap.objects, source.objectMap.objects);
 });
 
-test('older dense native documents are rejected', () => {
+test('world height document: older dense native documents are rejected', () => {
   const target = createModels();
   assert.throws(
     () => loadWorldDocument({

@@ -75,7 +75,7 @@ function assertGeneratorRejects(document, messagePart) {
   }
 }
 
-test('generated config matches YAML source values', () => {
+test('construction stone relief profiles: generated config matches YAML source values', () => {
   const document = yaml.load(readFileSync(YAML_PATH, 'utf8'));
   const defaults = constructionStoneReliefProfile('default');
   assert.equal(defaults.enabled, document.defaults.enabled);
@@ -94,12 +94,12 @@ test('generated config matches YAML source values', () => {
   assert.equal(soft.saddleStrength, softYaml.saddleStrength);
 });
 
-test('generator --check passes for checked-in output', () => {
+test('construction stone relief profiles: generator --check passes for checked-in output', () => {
   const result = runGenerator(['--check']);
   assert.equal(result.status, 0, result.stderr || result.stdout);
 });
 
-test('generator output is deterministic', () => {
+test('construction stone relief profiles: generator output is deterministic', () => {
   // Other test files import the checked-in module concurrently. Generating
   // into it briefly truncates its exports and makes unrelated imports fail.
   const dir = mkdtempSync(join(tmpdir(), 'stone-relief-determinism-'));
@@ -129,13 +129,13 @@ test('styles without an override fall back to disabled defaults', () => {
   assert.equal(profile, CONSTRUCTION_STONE_RELIEF_PROFILES.default);
 });
 
-test('soft-limestone-rubble resolves its override', () => {
+test('construction stone relief profiles: soft-limestone-rubble resolves its override', () => {
   const profile = constructionStoneReliefProfile('soft-limestone-rubble');
   assert.equal(profile.enabled, true);
   assert.notEqual(profile, CONSTRUCTION_STONE_RELIEF_PROFILES.default);
 });
 
-test('generated objects are frozen', () => {
+test('construction stone relief profiles: generated objects are frozen', () => {
   assert.equal(Object.isFrozen(CONSTRUCTION_STONE_RELIEF_PROFILES), true);
   for (const profile of Object.values(CONSTRUCTION_STONE_RELIEF_PROFILES)) {
     assert.equal(Object.isFrozen(profile), true);
@@ -146,14 +146,14 @@ test('generated objects are frozen', () => {
   }
 });
 
-test('unknown style keys fall back to default', () => {
+test('construction stone relief profiles: unknown style keys fall back to default', () => {
   assert.equal(
     constructionStoneReliefProfile('does-not-exist'),
     CONSTRUCTION_STONE_RELIEF_PROFILES.default,
   );
 });
 
-test('unknown fields are rejected', () => {
+test('construction stone relief profiles: unknown fields are rejected', () => {
   assertGeneratorRejects(
     {
       ...validBase,

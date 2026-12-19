@@ -30,7 +30,7 @@ function build(overrides = {}, extra = {}) {
   });
 }
 
-test('the defaults resolve from an empty ambient block', () => {
+test('jungle mist: the defaults resolve from an empty ambient block', () => {
   // Absent config means the defaults, not no mist — a world that never mentions
   // it still gets jungle mist where the region weight says there is jungle.
   const settings = resolveJungleMistConfig();
@@ -46,7 +46,7 @@ test('the defaults resolve from an empty ambient block', () => {
   assert.ok(settings.nearClear[1] > settings.nearClear[0]);
 });
 
-test('it reads the ambient layer\'s own jungleMist key', () => {
+test('jungle mist: it reads the ambient layer\'s own jungleMist key', () => {
   // config/ambient-effects.yaml carries `jungleMist`; the resolved block keeps
   // the donor's shape keys and presets there.
   const settings = resolveJungleMistConfig({
@@ -75,7 +75,7 @@ test('it reads the ambient layer\'s own jungleMist key', () => {
   assert.deepEqual(resolveJungleMistConfig({ jungleMist: { nearClear: [2, 14] } }).nearClear, [2, 14]);
 });
 
-test('a bad setting fails loudly, naming its path', () => {
+test('jungle mist: a bad setting fails loudly, naming its path', () => {
   assert.throws(() => resolveJungleMistConfig({ jungleMist: { nearEnd: 4, nearStart: 12 } }),
     /ambientEffects\.jungleMist\.nearEnd must be greater than ambientEffects\.jungleMist\.nearStart/);
   assert.throws(() => resolveJungleMistConfig({ jungleMist: { density: -1 } }),
@@ -94,7 +94,7 @@ test('a bad setting fails loudly, naming its path', () => {
     /ambientEffects\.jungleMist\.drift must be an \[across, along\] pair/);
 });
 
-test('disabling the layer or the effect compiles nothing', () => {
+test('jungle mist: disabling the layer or the effect compiles nothing', () => {
   assert.equal(resolveJungleMistConfig({ enabled: false }).enabled, false);
   assert.equal(resolveJungleMistConfig({ jungleMist: { enabled: false } }).enabled, false);
   // The node function returns null, so a material blending it in adds no nodes.
@@ -131,7 +131,7 @@ test('it carries the lit tint and the fog tint through', () => {
   assert.ok(bare?.color);
 });
 
-test('a region weight of zero is a runtime skip, not a rebuild', () => {
+test('jungle mist: a region weight of zero is a runtime skip, not a rebuild', () => {
   const nodes = build({}, { weight: uniform(0) });
   assert.ok(nodes?.amount);
   assert.ok(nodes?.color);

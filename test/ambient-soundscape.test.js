@@ -5,6 +5,7 @@ import { classifyFootstepSurface } from '../src/editor/audio/footstep_surface.js
 import { seaBearing, soundscapeWeights } from '../src/editor/audio/soundscape_weights.js';
 import { AmbientSoundscape, panToward } from '../src/editor/audio/ambient_soundscape.js';
 import { SampleBank } from '../src/editor/audio/sample_bank.js';
+import { settle } from './helpers/async.js';
 
 test('footfalls take their sound from water, snow, the biome row and beach', () => {
   // The biome rows' `footsteps` column (config/biome-looks.yaml) as resolved.
@@ -106,7 +107,7 @@ test('beds fade toward their weights and the fall roar follows distance', async 
   const fall = { x: 50, z: 0, drop: 20 };
 
   soundscape.update(0.1, { weights, listener, fall });
-  await new Promise((resolve) => setTimeout(resolve, 0));
+  await settle();
   for (let frame = 0; frame < 120; frame += 1) soundscape.update(0.1, { weights, listener, fall });
 
   const forest = soundscape.beds.get('forest');

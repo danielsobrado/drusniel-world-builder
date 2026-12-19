@@ -91,7 +91,7 @@ test('it can be switched off entirely, or starved of a height field', () => {
   }), null);
 });
 
-test('a region weight of zero is a runtime skip, not a rebuild', () => {
+test('valley fog: a region weight of zero is a runtime skip, not a rebuild', () => {
   // The region gate fades the mist out where there are no gorges without
   // recompiling; zero is the region weight, and the nodes still exist.
   const nodes = build({}, { weight: uniform(0) });

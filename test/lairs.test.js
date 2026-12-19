@@ -55,7 +55,7 @@ test('lairs keep to their rules: how many, how far from towns, roads and one ano
   assert.deepEqual(placeLairs(world({ sampleGround: (x) => x * 5 }), LAIR_RULES), []);
 });
 
-test('a mistake in the rules is named', () => {
+test('lairs: a mistake in the rules is named', () => {
   const { lairs } = yaml.load(readFileSync('config/region-peoples.yaml', 'utf8'));
   assert.deepEqual(lairsOf(lairs), LAIR_RULES);
   assert.throws(() => lairsOf({ ...lairs, den: { ...lairs.den, perTown: 2 } }), /lairs.den.perTown/);

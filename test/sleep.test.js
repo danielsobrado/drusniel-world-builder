@@ -9,6 +9,7 @@ import { PlayerVitals } from '../src/editor/player/PlayerVitals.js';
 import { Sleep, hoursAsleep } from '../src/editor/sleep/Sleep.js';
 import { WorldSimulatorClient } from '../src/editor/sleep/WorldSimulatorClient.js';
 import { DayNightCycle } from '../src/editor/stylized/sky/dayNightCycle.js';
+import { settle } from './helpers/async.js';
 
 const config = yaml.load(readFileSync('config/sleep.yaml', 'utf8')), { scenario: { id } } = config.simulator;
 const header = (day) => ({ schema: WORLD_SIM_SCHEMA, version: 1, date: `day ${day}`, day, stateChecksum: `c${day}` });
@@ -155,7 +156,7 @@ test('the eyes open again even if something fails', async () => {
   assert.deepEqual([seen.eyes, sleep.asleep], [['shut', 'open'], false]);
 });
 
-const turn = () => new Promise((done) => { setTimeout(done); });
+const turn = settle;
 const disk = { 'index.json': { ...header(0), settlements: [{ sourceId: 60, file: 'settlements/60.json' }] }, 'settlements/60.json': { ...header(0), sourceId: 60 } };
 const roster = (live) => new WorldSimRoster({ baseUrl: '/', settings: { enabled: true, path: 'world-sim' }, live, load: async (url) => disk[url.replace('/world-sim/', '')] ?? null });
 

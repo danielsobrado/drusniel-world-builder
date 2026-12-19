@@ -11,7 +11,7 @@ import {
   resolveHeatShimmerConfig,
 } from '../src/editor/stylized/ambient/HeatShimmer.js';
 
-test('the defaults resolve from an empty ambient block', () => {
+test('heat shimmer: the defaults resolve from an empty ambient block', () => {
   // A world that never mentions the shimmer still gets the nodes, because the
   // effect is a sky term that only costs anything where the region is hot.
   const settings = resolveHeatShimmerConfig();
@@ -26,7 +26,7 @@ test('the defaults resolve from an empty ambient block', () => {
   assert.ok(settings.band[1] > settings.band[0]);
 });
 
-test('it reads the ambient layer\'s own heatShimmer key', () => {
+test('heat shimmer: it reads the ambient layer\'s own heatShimmer key', () => {
   // config/ambient-effects.yaml carries the effect as `heatShimmer`; the resolved
   // block keeps enabled, strength and presets there, and the shape keys fill in
   // from the defaults, so nothing has to be added to the YAML for the nodes.
@@ -49,7 +49,7 @@ test('it reads the ambient layer\'s own heatShimmer key', () => {
   assert.equal(settings.ripple.along, DEFAULT_HEAT_SHIMMER.ripple.along);
 });
 
-test('a bad setting fails loudly, naming its path', () => {
+test('heat shimmer: a bad setting fails loudly, naming its path', () => {
   assert.throws(() => resolveHeatShimmerConfig({ heatShimmer: { strength: 5 } }),
     /ambientEffects\.heatShimmer\.strength must be within \[0, 4\]/);
   assert.throws(() => resolveHeatShimmerConfig({ heatShimmer: { amplitude: -1 } }),

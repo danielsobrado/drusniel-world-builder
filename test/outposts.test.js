@@ -53,7 +53,7 @@ test('there is none in water, on flat or broken ground, or for a people of the s
   assert.deepEqual(placeOutposts(world({ settlements: towns.map((each) => ({ ...each, stateName: 'Contia' })) })), []);
 });
 
-test('a mistake in the rules is named', () => {
+test('outposts: a mistake in the rules is named', () => {
   const broken = (change) => () => { const copy = structuredClone(regions); change(copy); return regionBuildings(copy); };
   assert.throws(broken(({ umbrakor }) => { umbrakor.outposts.kept = 2; }), /umbrakor.outposts.kept needs a share/);
   assert.throws(broken(({ umbrakor }) => { umbrakor.outposts.distance = [900, 600]; }), /umbrakor.outposts.distance needs/);

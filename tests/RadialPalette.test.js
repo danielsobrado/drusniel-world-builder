@@ -91,7 +91,7 @@ test('every petal is a labelled menu item', () => {
   assert.ok(markup.includes('title="Granite masonry"'));
 });
 
-test('labels and ids are escaped rather than injected', () => {
+test('radial palette: labels and ids are escaped rather than injected', () => {
   const markup = buildRadialMarkup({
     rings: [{ items: [{ id: 'a"><script>x()</script>', label: 'Bad "quote" & <tag>' }] }],
   });

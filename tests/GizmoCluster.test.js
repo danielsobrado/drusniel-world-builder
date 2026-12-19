@@ -62,7 +62,7 @@ test('every button is labelled', () => {
   assert.ok(markup.includes('title="Cut an opening"'));
 });
 
-test('pressed state is announced only where the caller models one', () => {
+test('gizmo cluster: pressed state is announced only where the caller models one', () => {
   const toggled = buildGizmoClusterMarkup({
     actions: [{ id: 'move', label: 'Move', slot: 'center', active: true }],
   });
@@ -73,7 +73,7 @@ test('pressed state is announced only where the caller models one', () => {
   assert.ok(!plain.includes('aria-pressed'));
 });
 
-test('labels and ids are escaped rather than injected', () => {
+test('gizmo cluster: labels and ids are escaped rather than injected', () => {
   const markup = buildGizmoClusterMarkup({
     actions: [{ id: 'a"><script>x()</script>', label: 'Bad "quote" & <tag>', slot: 'top' }],
   });
