@@ -1,3 +1,5 @@
+import { closeControl, closeFoliageState } from './closeFoliageSettings.js';
+import { hierarchyNormal } from './closeNormals.js';
 import { InterleavedBufferAttribute } from 'three';
 import { cameraPosition, float, instancedBufferAttribute, mix, modelWorldMatrix, select, smoothstep, vec3, vec4 } from 'three/tsl';
 import { markVegetationResponseConsumer, vegetationResponseEnabled, vegetationResponseUniform } from './vegetationResponse.js';
@@ -46,6 +48,8 @@ export function blendFoliageNormalCpu(leaf, cluster, crown, weights, softness = 
 
 /** Whether V04 builds its graph; false keeps the original mix. */
 export function distanceNormalsEnabled() {
+  const state = closeFoliageState();
+  if (state.prefix !== null || state.omit !== null) return state.effects.hierarchy;
   return vegetationResponseEnabled('V04');
 }
 
@@ -85,7 +89,7 @@ export function blendFoliageNormal(leaf, cluster, crown, weights, softness) {
  */
 export function applyDistanceNormals(material, crown, family) {
   if (!distanceNormalsEnabled() || !material.foliageShapeNormalNode || material.foliageCrownNormalNode) return material;
-  markVegetationResponseConsumer('V04', family);
+  if (vegetationResponseEnabled('V04')) markVegetationResponseConsumer('V04', family);
   material.foliageCrownNormalNode = crown;
   return material;
 }
@@ -107,7 +111,9 @@ export function atlasCrownShare(weights) {
 
 export function atlasNormalShare(signedFade) {
   if (!distanceNormalsEnabled()) return null;
-  markVegetationResponseConsumer('V04', 'treeImpostor');
+  if (vegetationResponseEnabled('V04')) markVegetationResponseConsumer('V04', 'treeImpostor');
+  const config = closeControl('hierarchy')?.normals;
+  if (config) return float(config.atlas[3]);
   return atlasCrownShare(mix(vegetationResponseUniform('normals.far'),
     vegetationResponseUniform('normals.impostor'), signedFade.abs().clamp(0, 1)));
 }
@@ -123,6 +129,8 @@ export function handoffNormalWeights(weights, softness, progress) {
 /** The local normal a V04 material takes in setupPosition before the instance transform. */
 export function distanceBlendedNormal(material, leaf, object) {
   const distance = cameraPosition.distance(instancePivotWorld(object));
+  const config = closeControl('hierarchy')?.normals;
+  if (config) return hierarchyNormal(config, material, object, leaf, distance);
   const weights = distanceNormalWeights(distance);
   const softness = material.foliageNormalBlendNode ?? float(1);
   const progress = material.foliageHandoffNode;

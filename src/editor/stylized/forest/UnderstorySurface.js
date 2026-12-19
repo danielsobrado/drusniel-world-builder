@@ -108,6 +108,7 @@ export function applyUnderstorySurface(material, {
     visibility = near.foliageVisibilityNode;
     material.foliageShapeNormalNode = near.foliageShapeNormalNode;
     material.foliageNormalBlendNode = near.foliageNormalBlendNode;
+    material.foliageCrownNormalNode = near.foliageCrownNormalNode ?? null;
   } else if (share > 0) {
     visibility = mix(float(1), crownInteriorVisibilityNode(bounds, 1 - INTERIOR_DEPTH), share);
     material.foliageShapeNormalNode = shrubNormal(bounds, local);
