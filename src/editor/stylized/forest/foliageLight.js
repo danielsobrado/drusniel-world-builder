@@ -302,7 +302,13 @@ function groundedNormal(material, normal) {
 export function withAuthoredNormalMap(material, geometricNormal) {
   if (!material.normalMap) return geometricNormal;
   const mapped = normalMap(authoredTexture(material.normalMap), vec2(visual.understoryNormalMap.mul(UNDERSTORY_NORMAL_STRENGTH)));
-  return geometricNormal.add(mapped.sub(normalView)).normalize();
+  const offset = mapped.sub(normalView);
+  const optics = closeControl('optics')?.opticsValues;
+  if (optics && material.foliageShapeNormalNode) {
+    material.foliageMapOffsetNode = offset.mul(float(optics.mapLimit).div(offset.length().max(1e-5)).min(1));
+    return geometricNormal;
+  }
+  return geometricNormal.add(offset).normalize();
 }
 
 /**

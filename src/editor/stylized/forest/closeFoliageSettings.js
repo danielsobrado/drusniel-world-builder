@@ -89,4 +89,5 @@ export function closeControl(key) {
   active.add(key);
   return state.settings;
 }
+export const hierarchyOverride = () => state.prefix === null && state.omit === null ? null : state.effects.hierarchy;
 export const closeFoliageState = () => ({ ...state, graphConsumers: [...active].sort() });

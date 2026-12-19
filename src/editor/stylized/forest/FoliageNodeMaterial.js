@@ -1,10 +1,25 @@
-import { diffuseColor, float, mix, normalGeometry, normalLocal, normalView, normalViewGeometry, positionLocal, positionViewDirection, smoothstep, vec3 } from 'three/tsl';
+import { diffuseColor, float, mix, normalGeometry, normalLocal, normalView, normalViewGeometry, positionLocal, positionView, positionViewDirection, smoothstep, vec3 } from 'three/tsl';
 import { foliageLight } from './foliageLight.js';
 import { foliageCalibration } from './foliageCalibration.js';
 import { snowAdjustedGain } from './leafTransmissionResponse.js';
+import { alignedDirection } from './closeNormals.js';
+import { closeControl } from './closeFoliageSettings.js';
 import { distanceBlendedNormal } from './distanceNormals.js';
 
 const classes = new WeakMap();
+
+/** Derivatives follow the deformed blade and include the instance transform. */
+function opticalDirections(material) {
+  const control = material.foliageShapeNormalNode && closeControl('optics');
+  if (!control) return { highlight: normalView, transmission: normalView };
+  const { opticsValues, normals } = control;
+  const fade = smoothstep(normals.metres[1], normals.metres[2], positionView.length()).oneMinus();
+  const face = positionView.dFdx().cross(positionView.dFdy());
+  const oriented = alignedDirection(face.div(face.length().max(1e-8)), normalView);
+  const fine = material.foliageMapOffsetNode ? oriented.add(material.foliageMapOffsetNode).normalize() : oriented;
+  const direction = share => mix(normalView, fine, fade.mul(share)).normalize();
+  return { highlight: direction(opticsValues.highlightDetail), transmission: direction(opticsValues.transmissionDetail) };
+}
 
 /** Thin-sheet gouache scattering: view-to-sun backlighting gated by thin outer canopy edges. */
 export function leafTransmissionResponse(normal, light, view, thickness, visibility = float(1), absorption = float(1.8)) {
@@ -87,6 +102,7 @@ export function foliageMaterialClass(Base) {
       this.foliageBaseRampNode = null;
       this.foliageOriginalRimNode = null;
       this.foliageHeightRatioNode = null;
+      this.foliageMapOffsetNode = null;
     }
 
     copy(source) {
@@ -125,6 +141,7 @@ export function foliageMaterialClass(Base) {
       const model = super.setupLightingModel(builder);
       if (!model || (!this.foliageTransmissionNode && !this.treeSurfaceShadowNode)) return model;
       const direct = model.direct;
+      const optics = opticalDirections(this);
       const baseAmount = this.foliageTransmissionNode ?? float(0);
       const gain = this.foliageTransmissionGainNode;
       const thickness = this.foliageThicknessNode;
@@ -158,11 +175,11 @@ export function foliageMaterialClass(Base) {
           ? { ...data, lightColor: data.lightColor.mul(directScale) }
           : reserve && directional ? { ...data, lightColor: data.lightColor.mul(reserve) } : data, nodeBuilder);
         if (wetness) data.reflectedLight.directSpecular.addAssign(data.lightColor.mul(
-          foliageSurfaceHighlight(normalView, data.lightDirection, positionViewDirection, wetness, needles ?? float(0), roughness ?? float(0.28), needleDirection),
+          foliageSurfaceHighlight(optics.highlight, data.lightDirection, positionViewDirection, wetness, needles ?? float(0), roughness ?? float(0.28), needleDirection),
         ));
         if (!directional) return;
         if (thickness) {
-          const leaf = leafTransmissionResponse(normalView, data.lightDirection, positionViewDirection, thickness, visibility, absorption ?? float(1.8));
+          const leaf = leafTransmissionResponse(optics.transmission, data.lightDirection, positionViewDirection, thickness, visibility, absorption ?? float(1.8));
           const response = mix(leaf, positionViewDirection.negate().dot(data.lightDirection).max(0).pow(2.2), snow);
           const warmTint = mix(tint, vec3(1), snow);
           let extra = response.mul(fraction).mul(warmTint);

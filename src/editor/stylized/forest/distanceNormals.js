@@ -1,4 +1,4 @@
-import { closeControl, closeFoliageState } from './closeFoliageSettings.js';
+import { closeControl, hierarchyOverride } from './closeFoliageSettings.js';
 import { hierarchyNormal } from './closeNormals.js';
 import { InterleavedBufferAttribute } from 'three';
 import { cameraPosition, float, instancedBufferAttribute, mix, modelWorldMatrix, select, smoothstep, vec3, vec4 } from 'three/tsl';
@@ -48,9 +48,7 @@ export function blendFoliageNormalCpu(leaf, cluster, crown, weights, softness = 
 
 /** Whether V04 builds its graph; false keeps the original mix. */
 export function distanceNormalsEnabled() {
-  const state = closeFoliageState();
-  if (state.prefix !== null || state.omit !== null) return state.effects.hierarchy;
-  return vegetationResponseEnabled('V04');
+  return hierarchyOverride() ?? vegetationResponseEnabled('V04');
 }
 
 /** Shader weights at a pivot distance, from the live rows. */
