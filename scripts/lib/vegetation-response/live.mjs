@@ -46,7 +46,7 @@ export async function runLiveSuite(manifest, looks, options, rootUrl) {
 
   try {
     if (options.suite === 'perf') await runPerf({ manifest, options, servers, out, run, captures, failures, machine, scores, releaseIds });
-    else if (options.suite === 'motion') failures.push('BLOCKED: the deterministic motion clip harness (V09) has not landed');
+    else if (options.suite === 'motion') failures.push('BLOCKED: motion clip schedules and scoring are in motionClips.mjs; the browser frame driver still needs native development');
     else await runVisual(manifest, looks, options, servers, out, run, captures, failures, machine);
 
     for (const [name, url] of Object.entries(servers)) {
