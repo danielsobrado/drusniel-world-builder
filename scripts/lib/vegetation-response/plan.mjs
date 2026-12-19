@@ -5,14 +5,19 @@
 const shotName = (pose, weather, hour) => `${pose}-${weather}-${hour}`;
 
 function shotsFor(job) {
-  if (job.fixture) return [{ fixture: job.fixture, hours: job.hours, scenes: job.scenes ?? null }];
+  if (job.fixture) return job.hours.flatMap(hour => (job.scenes ?? [null]).map(scene =>
+    ({ fixture: job.fixture, hour, scene, weather: job.weather })));
   const shots = [];
   for (const pose of job.poses) for (const hour of job.hours) {
     const weather = job.weatherByPose?.[pose] ?? job.weather;
     shots.push({ pose, hour, weather, name: shotName(pose, weather, hour) });
     if (job.pairedClear && weather !== 'off') shots.push({ pose, hour, weather: 'off', name: shotName(pose, 'off', hour) });
   }
-  return shots;
+  if (job.suite !== 'motion') return shots;
+  return shots.flatMap(shot => job.clips.flatMap(clip => {
+    const forward = { ...shot, clip, reverse: false };
+    return clip === 'lodTransition' ? [forward, { ...forward, reverse: true }] : [forward];
+  }));
 }
 
 /** @returns {{key: string, job: string, comparison: string, server: 'base'|'url', arm: string|null, shot: object, output: string}[]} */
@@ -27,7 +32,8 @@ export function planVisualCaptures(manifest, suite, arms) {
   const comparisons = [['control', 'base', null, 'url', 'off'], ...arms.map(arm => [arm, 'url', 'off', 'url', arm])];
   for (const job of manifest.jobs.filter(item => item.suite === suite)) {
     for (const shot of shotsFor(job)) {
-      const label = shot.name ?? `fixture-${shot.fixture}`;
+      const label = shot.clip ? [shot.name, shot.clip, shot.reverse ? 'reverse' : 'forward'].join('-')
+        : shot.name ?? ['fixture', shot.fixture, shot.scene, shot.hour].filter(value => value != null).join('-');
       for (const [comparison, ...sides] of comparisons) {
         for (let side = 0; side < 2; side++) {
           const [server, arm] = sides.slice(side * 2, side * 2 + 2);

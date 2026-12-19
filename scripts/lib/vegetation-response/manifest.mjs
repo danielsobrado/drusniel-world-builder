@@ -1,3 +1,4 @@
+import { MOTION_CLIPS } from './motionClips.mjs';
 import { readFile } from 'node:fs/promises';
 import yaml from 'js-yaml';
 import { expandReleaseMatrix } from '../look-release-matrix.mjs';
@@ -40,6 +41,10 @@ function validateJob(job, poseIds) {
     if (JSON.stringify(job.pattern) !== JSON.stringify(['A1', 'B1', 'B2', 'A2'])) fail(`job ${job.id} must use the ABBA pattern`);
     return;
   }
+  if (job.suite === 'motion' && (!Array.isArray(job.clips) || job.clips.length !== MOTION_CLIPS.length
+    || !MOTION_CLIPS.every(clip => job.clips.includes(clip)))) fail('missing or duplicate motion clips');
+  if (job.fixture === 'visibility' && (!Array.isArray(job.scenes) || job.scenes.length !== 3
+    || !['dense-fog', 'sealed-room', 'open-doorway'].every(scene => job.scenes.includes(scene)))) fail('incomplete visibility scenes');
   if (job.fixture !== undefined) {
     if (!FIXTURES.includes(job.fixture)) fail(`job ${job.id} names unknown fixture ${job.fixture}`);
   } else {
@@ -65,6 +70,10 @@ export function validateVegetationResponseManifest({ manifest, looks }) {
   }
   if (capture.controlArm !== 'off') fail('the control arm must be off');
   validateThresholds(manifest.thresholds);
+  const motion = manifest.thresholds.motion;
+  if (capture.settle?.warmupFrames !== 32 || capture.settle.recordFrames !== 120 || capture.settle.hz !== 60
+    || motion.jitterSamples !== 8 || motion.errorPercentile !== 95 || motion.uncoveredFrames !== 4
+    || motion.edgeLinearLuminanceMin !== 0.08) fail('invalid motion capture or scoring settings');
   validateAcceptanceMachines(manifest.acceptance);
   if (!Array.isArray(manifest.jobs) || manifest.jobs.length === 0) fail('jobs are missing');
   const ids = new Set();
@@ -74,6 +83,10 @@ export function validateVegetationResponseManifest({ manifest, looks }) {
     if (ids.has(job.id)) fail(`duplicate job ${job.id}`);
     ids.add(job.id);
   }
+  for (const fixture of FIXTURES) {
+    if (manifest.jobs.filter(job => job.suite === 'visual' && job.fixture === fixture).length !== 1) fail('missing or duplicate fixture ' + fixture);
+  }
+  if (manifest.jobs.filter(job => job.suite === 'motion').length !== 1) fail('expected one motion job');
   const names = new Set([...looks.shots, ...expandReleaseMatrix(looks.matrix, looks.shots)]
     .map(shot => `${shot.pose}-${shot.weather}-${shot.hour}`));
   for (const { shot } of planVisualCaptures(manifest, 'visual', [])) {

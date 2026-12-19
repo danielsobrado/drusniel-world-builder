@@ -110,3 +110,28 @@ test('a simulated run adds two blocks only to the ambiguous route and stops on f
   await runPerf({ ...options, run });
   assert.match(options.failures[0], /selection/);
 });
+
+test('plan each clip direction, visibility scene and occlusion time as independent evidence', () => {
+  const motion = planVisualCaptures(manifest, 'motion', []).filter(c => !c.arm);
+  const job = manifest.jobs.find(job => job.suite === 'motion');
+  for (const pose of job.poses) {
+    const shots = motion.filter(c => c.shot.pose === pose).map(c => c.shot);
+    assert.deepEqual(new Set(shots.map(s => s.clip)), new Set(job.clips));
+    assert.deepEqual(shots.filter(s => s.clip === 'lodTransition').map(s => s.reverse), [false, true]);
+  }
+  const visual = planVisualCaptures(manifest, 'visual', []).filter(c => !c.arm);
+  assert.deepEqual(visual.filter(c => c.shot.fixture === 'occlusion').map(c => c.shot.hour), [9, 16]);
+  assert.deepEqual(visual.filter(c => c.shot.fixture === 'visibility').map(c => c.shot.scene),
+    ['dense-fog', 'sealed-room', 'open-doorway']);
+  for (const mutate of [
+    m => { m.jobs.find(j => j.suite === 'motion').clips.pop(); },
+    m => { m.jobs.find(j => j.fixture === 'visibility').scenes.pop(); },
+    m => { m.jobs = m.jobs.filter(j => j.fixture !== 'occlusion'); },
+    m => { m.capture.settle.recordFrames--; },
+    m => { m.thresholds.motion.jitterSamples = 1; },
+  ]) {
+    const copy = structuredClone(manifest);
+    mutate(copy);
+    assert.throws(() => validateVegetationResponseManifest({ manifest: copy, looks }));
+  }
+});

@@ -76,3 +76,34 @@ test('edge contrast reads only reference edges, and scoring separates gain, nois
   assert.equal(scoreClip({ control: { error: 0.004, edge: 1 }, candidate: { error: 0.001, edge: 1 }, noise: 0.005 }).verdict, 'NO_GAIN');
   assert.equal(scoreClip({ control: { error: 0, edge: 1 }, candidate: base, noise: 0 }).verdict, 'INVALID');
 });
+
+test('temporal ranks match a full sort, including ties, high dynamic range and sparse masks', () => {
+  const values = Array.from({ length: 2048 }, (_, i) => (i % 7 ? Math.abs(Math.sin(i)) * 2 ** (i % 36 - 20) : .125));
+  values.push(Number.MIN_VALUE, 0, 1 + Number.EPSILON, 1, 1 - Number.EPSILON);
+  const zero = values.map(() => 0);
+  const a = values.map((_, i) => i % 3 === 0);
+  const b = values.map((_, i) => i % 4 === 0);
+  const sorted = values.filter((_, i) => a[i] || b[i]).sort((x, y) => x - y);
+  for (const percentile of [.01, 1, 25, 50, 90, 95, 99, 100]) {
+    const actual = temporalError([zero, values], [zero, zero], [a, b], { percentile });
+    assert.equal(actual, sorted[Math.ceil(sorted.length * percentile / 100) - 1]);
+  }
+});
+
+test('motion evidence cannot pass on corrupt samples, degenerate edges or invalid noise', () => {
+  const control = { edge: 1, error: .1 }, candidate = { edge: .99, error: .05 };
+  for (const patch of [{ noise: -1 }, { noise: NaN }, { control: { ...control, edge: 0 } },
+    { candidate: { ...candidate, error: -1 } }, { control: null }]) {
+    assert.equal(scoreClip({ control, candidate, noise: 0, ...patch }).verdict, 'INVALID');
+  }
+  assert.throws(() => jitterReference([[1], [1, 2]]));
+  assert.throws(() => temporalError([[1], [1, 2]], [[1], [1]], [[true], [true]]));
+  assert.ok(Number.isNaN(temporalError([[1], [NaN]], [[1], [1]], [[true], [true]])));
+  assert.ok(Number.isNaN(temporalError([[1], [1]], [[1], [1]], [[false], [false]])));
+});
+
+test('the return LOD clip crosses the same band in the opposite direction', () => {
+  const reverse = clipSchedule('lodTransition', { lodBandMetres: 50, reverse: true });
+  assert.equal(reverse[0].advance, 55);
+  assert.equal(reverse.at(-1).advance, 45);
+});
