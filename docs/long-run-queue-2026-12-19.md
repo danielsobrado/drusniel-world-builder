@@ -1952,6 +1952,16 @@ were trimmed and levelled offline but not heard in game.
   mist wisps, motes, birds, water reflections and foam, rain); trees, grass, ground and rock match. Not yet judged against
   measured repeat noise: no same-arm repeat was captured, so V00 stays queued until a second `off` capture on the same
   server gives the noise floor. Evidence `tmp/vegetation-response/d084fd16…/laptop-rtx5050/batch-01/v00`.
+- **V00 repeat noise (2026-12-19, `laptop-rtx5050`):** a second `off` capture on the same `d084fd16` server
+  (`v00/visual/off-url-repeat`) got 23 of 24; `stonehold` was lost when Chrome was closed during its 7–8 min biome search
+  (the page is frozen for all of it: 3,000 Stonehold candidates at ~150 ms each, looking for a shore it never finds).
+  Fixed for later runs: searched poses are kept in `scripts/fixtures/environment-look-resolved-poses.json` and re-checked
+  in a few samples (`e1e6a28b`), and the corner text names the shot and its step (`6e0d7b7c`). Control against repeat,
+  mean absolute RGB difference: **21 of 23 within repeat noise** (control ≤ 1.14× repeat). Two real differences:
+  `core-taiga-snow-12` 7.72 against 1.41 (BASE draws a band of blowing ground mist over the ridge and understory that both
+  CAND captures lack) and `coast-off-12` 4.44 against 1.27 (water reflections and foam). Both CAND captures agree with each
+  other, so the change lies in the 39 commits between BASE and CAND; bisect those two shots before V00 passes, and capture
+  `stonehold` again.
 - **Code (2026-12-18):** V02 receivers (`34bd8749`) and V03–V09 (`770fe73f`, `f025dbe7`, `beb1fcd3`, `3b60afd1`,
   `3320203f`, `870a0a3e`, `53bfbbcf`) are on `main`, all off, CPU only. Take `CAND` as the latest `main` for the visual
   and motion suites; V08 has no eligible work until its visibility providers exist.

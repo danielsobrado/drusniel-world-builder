@@ -11,7 +11,7 @@ default.
 
 | ID | Status | Implementation | Blocked by / next |
 |---|---|---|---|
-| V00 | NATIVE_QUEUED, control captured | controls, selector, runner, release fixture | `off` against BASE captured 24/24 on `laptop-rtx5050` (2026-12-19), differences only in transient content; a same-arm repeat for the noise floor (queue item 68) |
+| V00 | NATIVE_QUEUED, control captured | controls, selector, runner, release fixture | `off` against BASE on `laptop-rtx5050`: 21/23 within same-server repeat noise; `core-taiga-snow-12` (ground mist) and `coast-off-12` (water) differ — bisect, and recapture `stonehold` (queue item 68) |
 | V01 | CPU_PASS (routing), native pending | field, filter, palette, receiver routing (`e862b403`, `e4f05bc2`) | actors (no shared fill path); seasonal palette hook unwired; native A/B on the RTX 4080 |
 | V02 | CPU_PASS (field, feed, routing, receivers), native pending | gap field, certifier, wrapper routing (`8c63ce7e`), collision caster feed and WSC job (`ab16d7f7`), receivers (`34bd8749`) | motion, blocker and positive-work gates native |
 | V03 | CPU_PASS, native pending | directional transmission by response class (`770fe73f`) | native visual A/B |
