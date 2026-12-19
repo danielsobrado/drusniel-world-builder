@@ -76,6 +76,7 @@ import { configureFoliageCalibration } from './forest/foliageCalibration.js';
 import { configureVegetationResponse, vegetationResponseEnabled, vegetationResponseSettings } from './forest/vegetationResponse.js';
 import { updateSunGapField } from './forest/sunGapField.js';
 import { vegetationVisualTime } from './VegetationVisualClock.js';
+import { CloseFoliage } from './forest/CloseFoliage.js';
 import { configureCloseFoliage } from './forest/closeFoliageSettings.js';
 import { configureCrownLighting } from './forest/crownLighting.js';
 import { configureFoliageCutoutEdgeAir } from './forest/foliageLight.js';
@@ -116,6 +117,7 @@ export class StylizedSurfaceView {
     const response = configureVegetationResponse(config.vegetationResponse);
     this.closeFoliage = configureCloseFoliage(config.closeFoliage, response.effects.V04);
     const { effects, settings } = this.closeFoliage;
+    this.foliageDetail = effects.shrubDetail || effects.treeDetail ? new CloseFoliage(this, baseUrl) : null;
     configureCrownLighting(effects.tone ? {
       ...config.crownLighting, skyGradient: settings.toneValues.skyGradient, clusterContrast: settings.toneValues.clusterContrast,
     } : config.crownLighting);
@@ -1008,6 +1010,7 @@ export class StylizedSurfaceView {
   beginFrame(timestamp) {
     if (this.lastBeginFrameTimestamp === timestamp) return;
     this.lastBeginFrameTimestamp = timestamp;
+    this.foliageDetail?.restore();
     this.meadowGrass?.beginFrame?.(timestamp);
     const focus = this.terrainView?.focusChunk;
     if (focus && this.preparedPlacement) {
@@ -1298,6 +1301,7 @@ export class StylizedSurfaceView {
 
     this.grassBuildQueue.flush((job) => job.slot.applyPendingRebuild());
     this.sceneryScheduler.flush(this.sceneryConsumers, this.shouldYieldWork);
+    this.foliageDetail?.update(timestamp, camera);
   }
 
   updateForestGroundTextures() {
@@ -1468,6 +1472,7 @@ export class StylizedSurfaceView {
 
   dispose() {
     this.pendingProceduralPrototypes = [];
+    this.foliageDetail?.dispose();
     this.regionalSpatial?.dispose();
     this.spatialDiagnostics?.dispose();
     this.preparedPlacement?.dispose();

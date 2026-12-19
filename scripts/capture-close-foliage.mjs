@@ -27,8 +27,9 @@ try {
   await page.waitForFunction(() => !!window.__worldVisualQa, null, { timeout: 600000 });
   const inventory = await page.evaluate(() => {
     const surface = window.__editor.stylizedSurface;
-    return [surface.config.bushes, surface.config.groundDetail, surface.config.tropicalKit]
-      .flatMap(layer => layer?.enabled ? layer.variants ?? [] : [])
+    const { assets } = surface.config;
+    return [assets.bushVariants, assets.groundDetailVariants, assets.tropicalKitVariants]
+      .flatMap(layer => layer ?? [])
       .filter(v => v.scene && v.motion !== 'rigid' && v.sway !== false).map(v => v.scene);
   });
   inventory.forEach(id => expected.add(id));
