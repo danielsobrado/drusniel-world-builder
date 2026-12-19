@@ -1,3 +1,4 @@
+import { canopyBody } from '../forest/canopyFillPalette.js';
 import { clusterOverrides, watchClusterEdits } from './ClusterEdits.js';
 import { bakeProxyVertices, proxyMaterial } from './BakedProxyMaterial.js';
 import { clusterPublished } from './ProxyCoverage.js';
@@ -39,11 +40,30 @@ const SNOW_CAP_LINEAR = Object.freeze([0.84, 0.88, 0.92]);
 const WORLD_SPHERE_SCRATCH = { x: 0, y: 0, z: 0 };
 const WORLD_AABB_SCRATCH = { minX: 0, maxX: 0, minY: 0, maxY: 0, minZ: 0, maxZ: 0 };
 
-function hexToLinearRgb(hex) {
-  if (typeof hex !== 'string' || hex.length !== 7 || hex[0] !== '#') return [0.16, 0.28, 0.14];
-  const n = Number.parseInt(hex.slice(1), 16);
-  const srgb = [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255];
-  return srgb.map(c => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+/** Stand colours and snow are baked into the cached vertices. */
+export function canopyStandAppearance(biomeLooks, snowBand) {
+  return {
+    canopy: biomeLooks?.canopy ?? null,
+    ramps: biomeLooks?.vegetationRamp ?? null,
+    arid: biomeLooks?.arid ?? null,
+    snow: biomeLooks?.snow?.canopy ?? null,
+    snowLine: Number.isFinite(snowBand?.snowLine) ? snowBand.snowLine : null,
+    snowFade: snowBand?.snowFade ?? null,
+  };
+}
+
+/** Freeze the placement arrays before asynchronous cache reads and sliced generation. */
+export function snapshotStandPlacements(store, rx, rz, cells) {
+  if (!store?.peek) return null;
+  const x = rx * cells, z = rz * cells;
+  let rows = null;
+  for (let dz = 0; dz < cells; dz++) for (let dx = 0; dx < cells; dx++) {
+    const placements = store.peek(x + dx, z + dz);
+    if (placements == null) continue;
+    rows ??= new Array(cells * cells);
+    rows[dz * cells + dx] = placements;
+  }
+  return rows ? (cx, cz) => rows[(cz - z) * cells + cx - x] ?? null : null;
 }
 
 function hash2d(x, z, salt = 0) {
@@ -67,9 +87,8 @@ function biomeForestDensity(tileId, biomeLooks) {
   return DEFAULT_FOREST_BIOMES.has(tileId) ? 0.7 : 0;
 }
 
-function resolveCanopyColorAndSnow(tileId, groundY, groveSeed, biomeLooks, snowBand) {
-  const hex = biomeLooks?.vegetationRamp?.[tileId]?.body ?? biomeLooks?.canopy?.[tileId] ?? '#3b5d33';
-  const base = hexToLinearRgb(hex);
+function resolveCanopyColorAndSnow(tileId, groundY, groveSeed, biomeLooks, snowBand, colors) {
+  const base = colors[tileId] ??= new THREE.Color(canopyBody(biomeLooks, tileId) ?? '#3b5d33').toArray();
   const variation = 0.86 + groveSeed * 0.28;
   const rgb = [base[0] * variation, base[1] * variation, base[2] * (0.9 + groveSeed * 0.2)];
 
@@ -112,6 +131,7 @@ export function* canopyStandClusterSteps({
   const origin = { x: (minX + maxX) * 0.5, z: (minZ + maxZ) * 0.5 };
   const clusterId = `hlod:canopy:L2:${rx}:${rz}`;
 
+  const colors = [];
   const allLobes = [];
   const startCx = rx * clusterCells;
   const startCz = rz * clusterCells;
@@ -174,7 +194,7 @@ export function* canopyStandClusterSteps({
       });
       for (const lobe of lobes) {
         const tileId = typeof sampleTileId === 'function' ? sampleTileId(lobe.x, lobe.z) : 6;
-        const { rgb, snow } = resolveCanopyColorAndSnow(tileId, lobe.y, lobe.groveSeed ?? lobe.seed, biomeLooks, snowBand);
+        const { rgb, snow } = resolveCanopyColorAndSnow(tileId, lobe.y, lobe.groveSeed ?? lobe.seed, biomeLooks, snowBand, colors);
         allLobes.push({ lobe, rgb, snow });
       }
     }
@@ -463,7 +483,10 @@ export class CanopyStandHlodView {
       let cacheKey = null;
       const edits = store?.forestEdits;
       const edited = edits?.felled?.length || edits?.planted?.length || edits?.patches?.length;
-      if (!edited && this.derivedCache?.enabled && store?.generator) {
+      const placements = snapshotStandPlacements(this.stylizedSurface?.treeView?.manifestStore,
+        cluster.rx, cluster.rz, this.clusterCells);
+      // A stand containing resident trees must never overwrite or consume a synthetic-only entry.
+      if (!placements && !edited && this.derivedCache?.enabled && store?.generator) {
         try {
           cacheKey = await createHlodClusterCacheKey({
             kind: 'canopy',
@@ -475,6 +498,7 @@ export class CanopyStandHlodView {
               clusterCells: this.clusterCells,
               cellSizeMeters: this.cellSizeMeters,
               seaLevel,
+              appearance: canopyStandAppearance(biomeLooks, snowBand),
             },
           });
           if (this.disposed || this.epoch !== epoch || this.clusters.get(cluster.key) !== cluster) return;
@@ -490,7 +514,6 @@ export class CanopyStandHlodView {
         }
       }
 
-      const manifestStore = this.stylizedSurface?.treeView?.manifestStore ?? null;
       const { value: payload, cpuMs: generateMs } = await this.builds.run(cluster.key, canopyStandClusterSteps({
         rx: cluster.rx,
         rz: cluster.rz,
@@ -501,7 +524,7 @@ export class CanopyStandHlodView {
         sampleTileId: (x, z) => this.terrainView.tileMap?.get(Math.floor(x / tileSize), Math.floor(-z / tileSize)) ?? 0,
         biomeLooks,
         snowBand,
-        getCachedChunkPlacements: manifestStore ? (cx, cz) => manifestStore.peek?.(cx, cz) ?? null : null,
+        getCachedChunkPlacements: placements,
       }));
       if (this.disposed || this.epoch !== epoch || this.clusters.get(cluster.key) !== cluster) return;
 

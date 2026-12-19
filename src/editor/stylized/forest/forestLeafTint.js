@@ -108,6 +108,7 @@ export function createForestLeafTintTable({
   // (ratio^GRADED_BIOME_STRENGTH), not a recolour — at full strength the saturated biome greens
   // stripped the grade's warm light end back to kelly green.
   const soften = (ratio) => Object.freeze(ratio.map((channel) => channel ** GRADED_BIOME_STRENGTH));
+  const targetsByTile = Object.entries(biomeTargets).map(([id, color]) => [Number(id), new THREE.Color(color)]);
   const buildTables = (baseFor, biomeShape = (ratio) => ratio) => {
     const autumn = new Map();
     for (const [speciesId, targets] of Object.entries(autumnTargets)) {
@@ -121,8 +122,8 @@ export function createForestLeafTintTable({
     for (const speciesId of speciesIds) {
       const base = baseFor(speciesId);
       const byTile = new Map();
-      for (const [tileId, target] of Object.entries(biomeTargets)) {
-        byTile.set(Number(tileId), biomeShape(tintRatio(new THREE.Color(target), base)));
+      for (const [tileId, target] of targetsByTile) {
+        byTile.set(tileId, biomeShape(tintRatio(target, base)));
       }
       biome.set(speciesId, byTile);
     }

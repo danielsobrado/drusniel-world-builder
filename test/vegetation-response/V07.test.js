@@ -93,3 +93,63 @@ test('crowns, impostor bake and stand HLOD need no V07 change: a biome body cali
     }
   }
 });
+
+test('custom biomes keep the same linear body across leaf instances, canopy fill and stand geometry', async t => {
+  const { buildCanopyFillPalette } = await import('../../src/editor/stylized/forest/canopyFillPalette.js');
+  const { createForestLeafTintTable } = await import('../../src/editor/stylized/forest/forestLeafTint.js');
+  const { buildCanopyStandCluster } = await import('../../src/editor/stylized/hlod/CanopyStandHlodView.js');
+  arm('V07');
+  t.after(() => arm('off'));
+  const looks = { canopy: { 32: '#427a4a', 254: '#799232' }, vegetationRamp: { 254: { body: '#799232' } } };
+  const fill = buildCanopyFillPalette(looks);
+  const table = createForestLeafTintTable({ config: { trees: {}, biomeLooks: looks },
+    palettes: { green: { leafTop: '#ffffff' } }, autumnTargets: {} });
+  const cluster = id => buildCanopyStandCluster({ rx: 1, rz: -1, sampleHeight: () => 10,
+    sampleTileId: () => id, biomeLooks: looks });
+  const first = new Map([32, 254].map(id => [id, cluster(id)]));
+  for (const id of [254, 32]) {
+    const { lobeData, lobeStride } = cluster(id);
+    assert.deepEqual(lobeData, first.get(id).lobeData);
+    const tint = table.tintFor('green', .5, id);
+    for (let channel = 0; channel < 3; channel++) {
+      const expected = fill.linear[id * 3 + channel];
+      assert.ok(Math.abs(tint[channel] - expected) < 1e-6);
+      for (let i = 0; i < lobeData.length; i += lobeStride) {
+        const seed = lobeData[i + 7];
+        const variation = channel === 2 ? .9 + seed * .2 : .86 + seed * .28;
+        assert.ok(Math.abs(lobeData[i + 8 + channel] / variation - expected) < 1e-6);
+      }
+    }
+  }
+});
+
+test('derived canopy clusters expire when pigment, aridity or snow changes', async () => {
+  const { canopyStandAppearance } = await import('../../src/editor/stylized/hlod/CanopyStandHlodView.js');
+  const { createHlodClusterCacheKey } = await import('../../src/cache/HlodClusterRecipe.js');
+  const key = (looks, snowLine = 500) => createHlodClusterCacheKey({ kind: 'canopy', clusterId: 'forest',
+    configInput: canopyStandAppearance(looks, { snowLine, snowFade: 200 }) });
+  const looks = { canopy: { 32: '#427a4a', 254: '#799232' } };
+  const initial = await key(looks);
+  assert.deepEqual(await key({ canopy: { 254: '#799232', 32: '#427a4a' } }), initial);
+  for (const change of [{ canopy: { 32: '#348821' } }, { vegetationRamp: { 32: { body: '#43752a' } } },
+    { arid: { sand: [32] } }, { snow: { canopy: new Float32Array([0, .8]) } }]) {
+    assert.notDeepEqual(await key({ ...looks, ...change }), initial);
+  }
+  assert.notDeepEqual(await key(looks, 700), initial);
+});
+
+test('sliced stand generation never crosses resident and synthetic cache identities', async () => {
+  const { snapshotStandPlacements } = await import('../../src/editor/stylized/hlod/CanopyStandHlodView.js');
+  const chunks = new Map();
+  const store = { peek: (x, z) => chunks.get(`${x}:${z}`) };
+  const snapshot = () => snapshotStandPlacements(store, -1, 1, 2);
+  assert.equal(snapshot(), null);
+  const empty = [];
+  chunks.set('-2:3', empty);
+  const before = snapshot();
+  chunks.set('-2:3', [{ stableId: 'new' }]);
+  chunks.set('-1:2', []);
+  assert.equal(before(-2, 3), empty);
+  assert.equal(before(-1, 2), null);
+  assert.equal(snapshot()(-2, 3)[0].stableId, 'new');
+});

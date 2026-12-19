@@ -10,6 +10,10 @@ import * as THREE from 'three';
 export const CANOPY_FILL_PALETTE_SIZE = 256;
 const NEUTRAL = 0.5;
 
+export function canopyBody(biomeLooks, id) {
+  return biomeLooks?.vegetationRamp?.[id]?.body ?? biomeLooks?.canopy?.[id];
+}
+
 /**
  * @param {{vegetationRamp?: Record<number, {body: string}>, canopy?: Record<number, string>} | null} biomeLooks
  * @param {{season?: (rgb: number[], tileId: number) => number[]}} [options]
@@ -20,7 +24,7 @@ export function buildCanopyFillPalette(biomeLooks, { season = null } = {}) {
   const sources = new Array(CANOPY_FILL_PALETTE_SIZE).fill('neutral');
   const colour = new THREE.Color();
   for (let id = 0; id < CANOPY_FILL_PALETTE_SIZE; id++) {
-    const authored = biomeLooks?.vegetationRamp?.[id]?.body ?? biomeLooks?.canopy?.[id];
+    const authored = canopyBody(biomeLooks, id);
     if (authored === undefined) continue;
     colour.set(authored);
     let rgb = [colour.r, colour.g, colour.b];
