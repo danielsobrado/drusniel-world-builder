@@ -66,4 +66,17 @@ test('pre-rename Astalor preferences and sessions migrate to Ilondar', () => {
     startupWorldForUrl(`?settings=${encodeURIComponent('/settings/astalor-authored-natural-world.json')}`),
     'ilondar',
   );
+  // The returning player's path: Continue still launches off the old session.
+  const continuing = memoryStorage({
+    'drusniel.startup.v1': JSON.stringify({ defaultWorld: 'continue', skipMenu: true, quality: '' }),
+    'drusniel.lastSession.v1': JSON.stringify({ world: 'astalor', savedWorld: 'astalor', pose: null }),
+  });
+  assert.deepEqual(resolveStartupLaunch({
+    search: '',
+    preferences: readStartupPreferences(continuing),
+    lastSession: readLastSession(continuing),
+  }), { kind: 'continue' });
+  // And the next write persists the new id over the stored old one.
+  writeStartupPreferences({}, storage);
+  assert.equal(JSON.parse(storage.getItem('drusniel.startup.v1')).defaultWorld, 'ilondar');
 });

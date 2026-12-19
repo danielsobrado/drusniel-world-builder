@@ -77,7 +77,11 @@ test('current queue rejection releases its fence and reports the failure', async
   const pressure = new ReflectionGpuPressure(renderer);
   const errors = PerfCounters.get('reflectionGpuQueueErrors');
   pressure.submitted();
+  const { promise } = pressure.pending;
   q.reject();
+  // The pending promise reports completion, never failure: awaiting it must
+  // not throw into callers that only want to know the fence has cleared.
+  await promise;
   await settle();
   assert.equal(pressure.busy, false);
   assert.equal(PerfCounters.get('reflectionGpuQueueErrors'), errors + 1);

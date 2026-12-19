@@ -150,9 +150,12 @@ test('autumn stays in the temperate biomes', () => {
 
 test('biomes outside the table and unknown species stay untinted', () => {
   const table = createForestLeafTintTable({ config: config(0) });
-  // Glacier, road and farm keep their species palette untouched; the hot and
-  // cold deserts have dusty canopies of their own (biome-looks.yaml).
-  for (const tileId of [0, 11, 13, 14]) {
+  // Derived from the shipped table, not hardcoded: a biome gaining a canopy
+  // colour in biome-looks.yaml (as the hot desert did) must not break this.
+  const untintedTileIds = Array.from({ length: 32 }, (_, tileId) => tileId)
+    .filter((tileId) => !(tileId in FOREST_BIOME_TARGETS));
+  assert.ok(untintedTileIds.length > 0, 'some biomes still keep their species palette');
+  for (const tileId of untintedTileIds) {
     assert.equal(table.tintFor('broadleaf_round', 0.5, tileId), FOREST_LEAF_TINT_UNTINTED);
   }
   assert.equal(table.tintFor('not_a_species', 0.5, 6), FOREST_LEAF_TINT_UNTINTED);

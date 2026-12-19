@@ -56,7 +56,8 @@ const AUTUMN_TARGETS = Object.freeze({
  * These reuse the autumn machinery exactly — a ratio against the species' own
  * lit crown colour — so the crown's height gradient and fbm variation survive
  * and only its hue moves. Biomes absent from the column keep their species
- * palette untouched, which is what deserts, glacier, road and farm want.
+ * palette untouched, which is what glacier, road and farm want. (The deserts
+ * carry dusty canopy colours of their own for their scrub and oasis crowns.)
  */
 
 const UNTINTED = Object.freeze([1, 1, 1]);
