@@ -40,7 +40,7 @@ the desktop-only refs of 2026-12-08..11 are gone). Serve any of them with
 | `refs/qa/shore-bank-012` | `shorelineStrength` back to 0.12 | 48 |
 | `refs/qa/horizon-off` | `hlod.horizonOcclusion.enabled: false` | 53 |
 | `refs/qa/cuttings-off` | `cuttingMaxCutMeters: 0` | 54 |
-| `refs/qa/continuous-lod-off` | `continuousLodTransitions: false` (built on the Phase 1 commit) | 6 |
+| `refs/qa/continuous-lod-off` | `continuousLodTransitions: false`, built on `687632f3` (Phase 1 is `38e91145`) | 6 |
 
 Items 63, 64, 68 and 69 need no arm: `--vista 0`, `hlodOptions=none`, `?vegetationResponse=off` and
 `?crownShadows=0` give their controls on `main`. Item 44's harness arm was not rebuilt (its old arms drew a white
