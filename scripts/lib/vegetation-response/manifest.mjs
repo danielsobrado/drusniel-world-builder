@@ -1,5 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import yaml from 'js-yaml';
+import { expandReleaseMatrix } from '../look-release-matrix.mjs';
+import { planVisualCaptures } from './plan.mjs';
 import { validateAcceptanceMachines } from './machines.mjs';
 
 /** Checked-in capture manifest and thresholds for the vegetation response runner (plan V00). */
@@ -33,6 +35,8 @@ function validateJob(job, poseIds) {
   if (job.suite === 'perf') {
     if (!Array.isArray(job.routes) || job.routes.length === 0) fail(`job ${job.id} needs routes`);
     for (const route of job.routes) if (!poseIds.has(route.pose)) fail(`job ${job.id} route pose ${route.pose} is missing`);
+    if (new Set(job.routes.map(route => route.pose)).size !== job.routes.length) fail('duplicate perf route');
+    if (job.qa !== 'chunk-cross' || JSON.stringify(job.stages) !== JSON.stringify(['p0', 'all', 'release'])) fail('invalid perf stages');
     if (JSON.stringify(job.pattern) !== JSON.stringify(['A1', 'B1', 'B2', 'A2'])) fail(`job ${job.id} must use the ABBA pattern`);
     return;
   }
@@ -41,6 +45,13 @@ function validateJob(job, poseIds) {
   } else {
     if (!Array.isArray(job.poses) || job.poses.length === 0) fail(`job ${job.id} needs poses`);
     for (const pose of job.poses) if (!poseIds.has(pose)) fail(`job ${job.id} pose ${pose} is missing`);
+    if (job.weatherByPose !== undefined) {
+      const pairs = job.weatherByPose;
+      if (job.weather !== undefined || !pairs || Object.keys(pairs).length !== job.poses.length
+        || !job.poses.every(pose => typeof pairs[pose] === 'string' && pairs[pose] !== 'off')) {
+        fail(`job ${job.id} needs one weatherByPose entry per pose`);
+      }
+    } else if (typeof job.weather !== 'string') fail(`job ${job.id} needs weather`);
     if (new Set(job.poses).size !== job.poses.length) fail(`job ${job.id} repeats a pose`);
   }
   if (!Array.isArray(job.hours) || job.hours.length === 0 || !job.hours.every(isHour)) fail(`job ${job.id} needs hours in [0, 24)`);
@@ -63,5 +74,23 @@ export function validateVegetationResponseManifest({ manifest, looks }) {
     if (ids.has(job.id)) fail(`duplicate job ${job.id}`);
     ids.add(job.id);
   }
+  const names = new Set([...looks.shots, ...expandReleaseMatrix(looks.matrix, looks.shots)]
+    .map(shot => `${shot.pose}-${shot.weather}-${shot.hour}`));
+  for (const { shot } of planVisualCaptures(manifest, 'visual', [])) {
+    if (shot.name && !names.has(shot.name)) fail(`missing look shot ${shot.name}`);
+  }
+  const perfJobs = manifest.jobs.filter(job => job.suite === 'perf');
+  if (perfJobs.length !== 1) fail('expected one perf job');
+  for (const route of perfJobs[0].routes) {
+    const pose = looks.poses.find(entry => entry.id === route.pose);
+    if (pose.world === 'procedural' && !route.qa) continue;
+    if (pose.world !== 'astalor' || route.qa !== 'settlement-approach' || !Number.isInteger(route.burg)
+      || route.burg !== pose.burgId || !(route.timeoutMs > 0)) fail(`incompatible perf route for ${route.pose}`);
+  }
+  const limits = manifest.thresholds.performance;
+  for (const key of ['gpuP50Ms', 'gpuP95Ms', 'cpuP95Ms', 'frameP95Ms', 'frameBudgetMs']) {
+    if (!Number.isFinite(limits[key])) fail(`missing performance limit ${key}`);
+  }
+  if (limits.blocks !== 3 || limits.extendedBlocks !== 5 || limits.minPassingOfExtended !== 4) fail('invalid ABBA block counts');
   return manifest;
 }

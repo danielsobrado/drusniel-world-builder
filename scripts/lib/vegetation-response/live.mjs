@@ -5,7 +5,9 @@ import { fileURLToPath } from 'node:url';
 import { captureVisualSource, visualSourceStayedFixed } from '../world-visual-source.mjs';
 import { expandReleaseMatrix } from '../look-release-matrix.mjs';
 import { adapterProblem, findAcceptanceMachine } from './machines.mjs';
-import { planPerfRuns, planVisualCaptures } from './plan.mjs';
+import { runPerf } from './perf.mjs';
+import { effectiveArmProblem } from './effective.mjs';
+import { planVisualCaptures } from './plan.mjs';
 import { summary } from './report.mjs';
 
 /**
@@ -19,8 +21,8 @@ export async function runLiveSuite(manifest, looks, options, rootUrl) {
   await mkdir(path.dirname(out), { recursive: true });
   await mkdir(out); // throws when the batch directory is reused
   const servers = Object.fromEntries(Object.entries({ base: options.base, url: options.url, release: options.release }).filter(([, url]) => url));
-  const commands = [], failures = [], captures = [];
-  const write = status => writeFile(path.join(out, 'summary.json'), `${JSON.stringify(summary({ suite: options.suite, machine, status, commands, captures, failures }), null, 2)}\n`);
+  const commands = [], failures = [], captures = [], scores = [], snapshots = {};
+  const write = status => writeFile(path.join(out, 'summary.json'), `${JSON.stringify({ ...summary({ suite: options.suite, machine, status, commands, captures, failures }), snapshots, scores }, null, 2)}\n`);
   const run = args => {
     const env = { ...process.env };
     if (machine.browserChannel && !env.QA_BROWSER_CHANNEL) env.QA_BROWSER_CHANNEL = machine.browserChannel;
@@ -32,16 +34,26 @@ export async function runLiveSuite(manifest, looks, options, rootUrl) {
   const sources = {};
   for (const [name, url] of Object.entries(servers)) {
     sources[name] = await captureVisualSource(url, root);
+    const { sourceSha, sourceSnapshot } = sources[name];
+    snapshots[name] = { sourceSha, sha256: sourceSnapshot?.sha256, releaseIds: sourceSnapshot?.vegetationReleaseIds };
     if (!sources[name].sourceSnapshot) failures.push(`${name} (${url}) is not a frozen snapshot server`);
+  }
+  const releaseIds = snapshots.release?.releaseIds ?? [];
+  if (servers.release && (!releaseIds.length || snapshots.release.sourceSha !== snapshots.url.sourceSha)) {
+    failures.push('release needs a matching candidate revision and explicit frozen release effects');
   }
   if (failures.length) { await write('FAILED'); return 'FAILED'; }
 
-  if (options.suite === 'perf') await runPerf(manifest, options, servers, out, run, captures, failures, machine);
-  else if (options.suite === 'motion') failures.push('BLOCKED: the deterministic motion clip harness (V09) has not landed');
-  else await runVisual(manifest, looks, options, servers, out, run, captures, failures, machine);
+  try {
+    if (options.suite === 'perf') await runPerf({ manifest, options, servers, out, run, captures, failures, machine, scores, releaseIds });
+    else if (options.suite === 'motion') failures.push('BLOCKED: the deterministic motion clip harness (V09) has not landed');
+    else await runVisual(manifest, looks, options, servers, out, run, captures, failures, machine);
 
-  for (const [name, url] of Object.entries(servers)) {
-    if (!visualSourceStayedFixed(sources[name], await captureVisualSource(url, root))) failures.push(`${name} source drifted during the batch`);
+    for (const [name, url] of Object.entries(servers)) {
+      if (!visualSourceStayedFixed(sources[name], await captureVisualSource(url, root))) failures.push(`${name} source drifted during the batch`);
+    }
+  } catch (error) {
+    failures.push(error.message);
   }
   const status = failures.length ? 'FAILED' : 'PASS';
   await write(status);
@@ -65,32 +77,17 @@ async function runVisual(manifest, looks, options, servers, out, run, captures, 
     if (group.arm) args.push('--vegetationResponse', group.arm);
     if (!run(args)) { failures.push(`look capture ${name} failed`); return; }
     const report = JSON.parse(await readFile(path.join(dir, 'report.json'), 'utf8'));
-    const captured = new Set(report.shots?.map(shot => shot.name));
+    if (!report.passed || report.pageRestarts !== 0) failures.push(`${name} failed look gates or restarted`);
+    const captured = new Set(report.shots?.filter(shot => shot.passed && shot.metrics).map(shot => shot.name));
     const missing = [...group.shots].filter(shot => !captured.has(shot));
     if (missing.length) failures.push(`${name} is missing ${missing.join(', ')}`);
-    if ((report.vegetationResponse?.requested ?? null) !== group.arm) failures.push(`${name} ran arm ${report.vegetationResponse?.requested ?? 'config'}`);
+    for (const shot of report.shots ?? []) {
+      const selection = effectiveArmProblem(group.arm ? shot.vegetationResponse : report.vegetationResponse, group);
+      if (selection) { failures.push(`${name} ${shot.name} ${selection}`); break; }
+    }
     const wrongGpu = adapterProblem(machine, report.adapter);
     if (wrongGpu) failures.push(`${name} ${wrongGpu}`);
     captures.push({ group: name, arm: group.arm, server: group.server, shots: [...group.shots], report: path.relative(out, path.join(dir, 'report.json')) });
     if (failures.length > beforeGroupFailures) return;
-  }
-}
-
-async function runPerf(manifest, options, servers, out, run, captures, failures, machine) {
-  const job = manifest.jobs.find(item => item.suite === 'perf');
-  for (const entry of planPerfRuns(manifest, { stage: options.stage, release: options.release })) {
-    const url = new URL('/', servers[entry.server]);
-    url.searchParams.set('qaEnvironmentLooks', '1');
-    if (entry.arm) url.searchParams.set('vegetationResponse', entry.arm);
-    const file = path.join(out, entry.file);
-    const args = ['scripts/run-perf-qa.mjs', '--headed', '--url', url.href, '--qa', job.qa, '--pose', entry.route.pose,
-      '--viewportWidth', String(job.viewport.width), '--viewportHeight', String(job.viewport.height), '--deviceScaleFactor', String(job.viewport.deviceScaleFactor),
-      '--warmup', String(job.warmup), '--settle', '--settleTimeout', '120', '--duration', String(job.durationSeconds), '--gpuTimings', '1',
-      '--hitchMs', String(job.hitchMs), '--out', file];
-    if (entry.route.density) args.splice(6, 0, '--density', entry.route.density);
-    if (!run(args)) { failures.push(`perf ${entry.file} failed`); return; }
-    const wrongGpu = adapterProblem(machine, JSON.parse(await readFile(file, 'utf8')).adapter);
-    if (wrongGpu) { failures.push(`perf ${entry.file} ${wrongGpu}`); return; }
-    captures.push({ ...entry, report: entry.file });
   }
 }

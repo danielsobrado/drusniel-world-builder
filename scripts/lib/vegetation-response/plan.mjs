@@ -6,11 +6,11 @@ const shotName = (pose, weather, hour) => `${pose}-${weather}-${hour}`;
 
 function shotsFor(job) {
   if (job.fixture) return [{ fixture: job.fixture, hours: job.hours, scenes: job.scenes ?? null }];
-  const weathers = Array.isArray(job.weather) ? job.weather : [job.weather];
   const shots = [];
   for (const pose of job.poses) for (const hour of job.hours) {
-    for (const weather of weathers) shots.push({ pose, hour, weather, name: shotName(pose, weather, hour) });
-    if (job.pairedClear && !weathers.includes('off')) shots.push({ pose, hour, weather: 'off', name: shotName(pose, 'off', hour) });
+    const weather = job.weatherByPose?.[pose] ?? job.weather;
+    shots.push({ pose, hour, weather, name: shotName(pose, weather, hour) });
+    if (job.pairedClear && weather !== 'off') shots.push({ pose, hour, weather: 'off', name: shotName(pose, 'off', hour) });
   }
   return shots;
 }
@@ -44,14 +44,15 @@ export function planVisualCaptures(manifest, suite, arms) {
 }
 
 /** Perf stages: `p0` and `all` compare candidate off/arm; `release` compares BASE and the release server, no overrides. */
-export function planPerfRuns(manifest, { stage = null, release = null } = {}) {
+export function planPerfRuns(manifest, { stage = null, release = null, extended = false } = {}) {
   const job = manifest.jobs.find(item => item.suite === 'perf');
   if (!job) throw new Error('The manifest has no perf job.');
   const stages = stage ? [stage] : job.stages.filter(name => name !== 'release' || release);
+  const count = extended ? manifest.thresholds.performance.extendedBlocks : manifest.thresholds.performance.blocks;
   const runs = [];
   const files = new Set();
   for (const name of stages) {
-    for (const route of job.routes) for (let block = 1; block <= manifest.thresholds.performance.blocks; block++) {
+    for (const route of job.routes) for (let block = 1; block <= count; block++) {
       for (const slot of job.pattern) {
         const control = slot.startsWith('A');
         const server = name === 'release' ? (control ? 'base' : 'release') : 'url';

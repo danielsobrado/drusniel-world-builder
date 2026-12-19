@@ -307,6 +307,7 @@ try {
       await page.evaluate(() => window.__worldVisualQa.setCaptureUi(false));
       images.set(name, actual);
       result.metrics = lookMetrics(actual.data, actual.width, actual.height);
+      if (vegetationResponse) result.vegetationResponse = await readVegetationResponse(page);
       if (before) result.comparison = result.variants.at(-1).comparison;
       // Paired PNGs keep their original pixels for native-resolution comparison.
       if (!compareEdgeAir) await stampShot(png, result.stamp, path.join(out, `${name}.jpg`));

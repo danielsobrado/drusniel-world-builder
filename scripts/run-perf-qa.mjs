@@ -252,7 +252,7 @@ const environmentModule = import(${JSON.stringify(pathToFileURL(path.join(root, 
         vendor: flags.vendor ?? null,
         architecture: flags.architecture ?? null,
         description: flags.description ?? null,
-        fallback: Boolean(found.isFallbackAdapter),
+        fallback: Boolean(flags.isFallbackAdapter ?? found.isFallbackAdapter),
       };
     });
     const softwareHint = [adapter.vendor, adapter.architecture, adapter.description]
@@ -483,6 +483,7 @@ const environmentModule = import(${JSON.stringify(pathToFileURL(path.join(root, 
       if (${drainSeconds} > 0) report.revisit.recovery = revisitRecovery;
     }
     report.adapter = adapter;
+    report.vegetationResponse = await page.evaluate(() => window.__editor?.vegetationResponse?.() ?? null);
     report.capture = {
       viewport: {
         width: ${viewportWidth},
