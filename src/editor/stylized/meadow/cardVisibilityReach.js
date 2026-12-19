@@ -22,10 +22,10 @@ export const FOG_TRANSMITTANCE = 0.02;
 /** The eligible reductions and their factors for one set of signals. */
 export function eligibleCardReductions(signals, cards) {
   const reasons = [];
-  if (Number.isFinite(signals.canopy) && signals.canopy >= FOREST_CANOPY && signals.outerBandOccluded === true) {
+  if (Number.isFinite(signals.canopy) && signals.canopy <= 1 && signals.canopy >= FOREST_CANOPY && signals.outerBandOccluded === true) {
     reasons.push(['forest', cards.forest]);
   }
-  if (Number.isFinite(signals.fogTransmittance) && signals.fogTransmittance <= FOG_TRANSMITTANCE) reasons.push(['fog', cards.fog]);
+  if (Number.isFinite(signals.fogTransmittance) && signals.fogTransmittance >= 0 && signals.fogTransmittance <= FOG_TRANSMITTANCE) reasons.push(['fog', cards.fog]);
   if (signals.townCutoffHidden === true) reasons.push(['town', cards.town]);
   if (signals.noExteriorSightline === true) reasons.push(['enclosed', cards.enclosed]);
   return reasons;
@@ -38,6 +38,7 @@ export class CardVisibilityReach {
     this.factor = 1;
     this.target = 1;
     this.reason = 'none';
+    this.pendingReason = null;
     this.eligibleSeconds = 0;
     this.ineligibleSeconds = 0;
     this.stats = { updates: 0, eligible: 0, immediateRestores: 0, reductions: 0 };
@@ -54,6 +55,7 @@ export class CardVisibilityReach {
     this.stats.updates++;
     if (signals.restoreNow) {
       this.stats.immediateRestores++;
+      this.pendingReason = null;
       this.eligibleSeconds = 0;
       this.ineligibleSeconds = 0;
       this.target = 1;
@@ -64,15 +66,18 @@ export class CardVisibilityReach {
     const reductions = eligibleCardReductions(signals, cards);
     if (reductions.length) {
       this.stats.eligible++;
+      const [reason, factor] = reductions.reduce((best, entry) => (entry[1] < best[1] ? entry : best));
+      if (reason !== this.pendingReason) this.eligibleSeconds = 0;
+      this.pendingReason = reason;
       this.eligibleSeconds += step;
       this.ineligibleSeconds = 0;
       if (this.eligibleSeconds >= cards.enterSeconds) {
-        const [reason, factor] = reductions.reduce((best, entry) => (entry[1] < best[1] ? entry : best));
         if (factor < this.target) this.stats.reductions++;
         this.target = factor;
         this.reason = reason;
       }
     } else {
+      this.pendingReason = null;
       this.eligibleSeconds = 0;
       this.ineligibleSeconds += step;
       if (this.ineligibleSeconds >= cards.restoreSeconds) {

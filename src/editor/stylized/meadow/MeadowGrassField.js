@@ -191,7 +191,7 @@ export class MeadowGrassField {
         // Include tiles in the incoming overlap, including small card tiles
         // entirely inside the blade range.
         selectBand: (nearest, farthest) => {
-          if (nearest >= this.cardDistance ** 2 || farthest <= start ** 2) return null;
+          if (nearest >= this.cards.reach ** 2 || farthest <= start ** 2) return null;
           return templates.horizon && nearest >= far.sparseStart ** 2 ? 'horizon' : 'cards';
         },
         reach: far.distance,
@@ -224,6 +224,7 @@ export class MeadowGrassField {
    */
   setVisibleCardReach(regionalFactor, visibilityFactor) {
     if (!this.cards) return;
+    this.cards.trackCardVisibility = true;
     const { distance, membership } = quantizedCardReach({
       base: this.baseCardDistance, factor: Math.min(regionalFactor, visibilityFactor),
       fadeIn: this.uniforms.cardFadeIn.value.y, tileSize: this.cards.tileSize,
@@ -371,6 +372,12 @@ export class MeadowGrassField {
     // Blades first: the ground under the player matters more than the horizon.
     this.blades.update(canonical, origin, deadline, timestamp / 1000, viewCone, true, this.publicationFrame);
     this.cards?.update(canonical, origin, deadline, timestamp / 1000, viewCone, true, this.publicationFrame);
+    if (this.cards?.trackCardVisibility) {
+      PerfCounters.set('vegetationCardRequested', this.cards.stats.requested ?? 0);
+      PerfCounters.set('vegetationCardPublished', this.cards.stats.stems);
+      PerfCounters.set('vegetationCardTiles', this.cards.stats.tiles);
+      PerfCounters.set('vegetationCardPublicationBytes', this.cards.batchBudget.used);
+    }
     PerfCounters.set('meadowVisibleMissingTiles', this.blades.stats.visibleMissing + (this.cards?.stats.visibleMissing ?? 0));
     PerfCounters.set('meadowVisibleCapacityLagTiles', this.blades.stats.visibleCapacityLag + (this.cards?.stats.visibleCapacityLag ?? 0));
     PerfCounters.set('meadowInViewMissingTiles', this.blades.stats.inViewMissing + (this.cards?.stats.inViewMissing ?? 0));

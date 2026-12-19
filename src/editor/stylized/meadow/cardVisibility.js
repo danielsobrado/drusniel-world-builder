@@ -45,7 +45,11 @@ export function createCardVisibility() {
       last = { time: timestampMs, heading, x: position.x, z: position.z };
       const context = sampleWorldSurfaceContextCpu(position.x, position.z, { canonical: false });
       const signals = { canopy: context.validity > 0 ? context.canopy : Number.NaN, restoreNow };
-      for (const source of sources) Object.assign(signals, source(camera));
+      for (const source of sources) {
+        const sample = source(camera);
+        restoreNow ||= sample?.restoreNow === true;
+        Object.assign(signals, sample);
+      }
       signals.restoreNow = restoreNow || signals.restoreNow === true;
       return reach.update(dt, signals);
     },

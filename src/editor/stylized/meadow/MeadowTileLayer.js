@@ -542,7 +542,7 @@ export class MeadowTileLayer {
     for (const tile of this.tiles.values()) {
       if (tile.band === null || !tile.output || tile.output.count === 0) continue;
       this.batches.add(tile.builtBand, tile);
-      if (this.regionalCardBudgetEnabled) {
+      if (this.regionalCardBudgetEnabled || this.trackCardVisibility) {
         const count = Math.min(tile.output.count, this.templates[tile.builtBand].instanceCount);
         requestedCards += count;
         selectedCards += (tile.regionalCountFactor ?? 1) < 1
@@ -570,6 +570,7 @@ export class MeadowTileLayer {
     this.stats.inViewMissing = inViewMissing;
     this.stats.inViewCapacityLag = inViewCapacityLag;
     this.stats.stems = Object.values(this.stats.bands).reduce((sum, value) => sum + value, 0);
+    if (this.trackCardVisibility) this.stats.requested = requestedCards;
     if (this.regionalCardBudgetEnabled) {
       PerfCounters.set('regionalSpatialCardsRequested', requestedCards);
       PerfCounters.set('regionalSpatialCardsSelected', selectedCards);
