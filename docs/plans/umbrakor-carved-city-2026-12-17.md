@@ -2,7 +2,7 @@
 
 Status, 17 December 2026: all of this plan is built: the carved homes of all 62 cities in four faction styles, the cut
 courts, one home in each city to walk into, and the ruins and towers above ground. It has been seen in software renders
-only; the native look and frame times wait in the [long-run queue](../long-run-queue-2026-12-18.md), items 62 and 65.
+only; the native look and frame times wait in the [long-run queue](../long-run-queue-2026-12-19.md), items 62 and 65.
 
 Owner direction, 17 December 2026: the houses of Umbra'kor should be carved out of the stone. Above ground there may be
 some isolated ruins and towers, but the population lives below. Cities follow their factions, in about four styles

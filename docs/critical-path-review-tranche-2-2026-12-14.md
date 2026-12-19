@@ -52,7 +52,7 @@ The native Node suite, lint, build and hardware/browser runs were unavailable he
 
 ## TODO: native acceptance
 
-Follow [performance QA](perf-qa.md), [existing long-run queue](long-run-queue-2026-12-18.md) and [pipeline precache](pipeline-precache-2026-12-07.md). Do not run headed or timed captures until the PC is explicitly available. Compare the pinned baseline/candidate on matched native WebGPU routes, preserving map, seed, camera path, quality, warmup and backend.
+Follow [performance QA](perf-qa.md), [existing long-run queue](long-run-queue-2026-12-19.md) and [pipeline precache](pipeline-precache-2026-12-07.md). Do not run headed or timed captures until the PC is explicitly available. Compare the pinned baseline/candidate on matched native WebGPU routes, preserving map, seed, camera path, quality, warmup and backend.
 
 - Compare chunk-cross, dense forest, settlement approach and camera reversal/revisit, including backpressure and warmup. Collect p95/p99/max, hitch distribution, CPU phase, upload budgets, preparation backlog and pipeline misses.
 - Confirm timing resets during tab visibility changes and camera cuts never yield negative reserved CPU/bytes or expose missing collision.

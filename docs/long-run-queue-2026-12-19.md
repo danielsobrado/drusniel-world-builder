@@ -1886,7 +1886,7 @@ were trimmed and levelled offline but not heard in game.
 ### 68. Vegetation response · native acceptance of V00 onwards — queued
 
 - Added 2026-12-18. **User policy update (2026-12-18):** laptop is free for native runs and a pass on `laptop-rtx5050` alone is sufficient to switch features on while the RTX 4080 desktop is unavailable (~10 days); re-verify on `desktop-rtx4080` when back. Plan: [vegetation lighting and motion](plans/vegetation-lighting-and-motion-2026-12-18.md);
-  evidence and per-row status: [vegetation response](qa/vegetation-response-2026-12-18.md). `BASE` is
+  evidence and per-row status: [vegetation response](qa/vegetation-response-2026-12-19.md). `BASE` is
   `6dccbdc0b13c36b71c1f3c8649e769af128399f5`; `CAND` is the latest `main` commit that the report names for the rows to
   test. Pass `--machine desktop-rtx4080` or `--machine laptop-rtx5050` to every
   runner command, each with its own BASE and CAND servers. The general preconditions above apply on each machine.
@@ -1910,6 +1910,16 @@ were trimmed and levelled offline but not heard in game.
   `off-url` captured 23 and stopped at `stonehold` (no `finishedAt`): `loadWorld` had no timeout. Fixed in `05a90290`
   (fresh page after a crash, `loadWorld` bounded at 300 s). Scenery readiness took 40–60 s at forest poses and ~150 s at
   `town` (30 scenery generations, 5,335 superseded jobs). Rerun the visual suite from the start.
+- **V00 visual parity rerun (2026-12-19, `laptop-rtx5050`, RTX 5050 Laptop / blackwell, installed Chrome, WebGPU, no fallback):**
+  `BASE = 6dccbdc0`, `CAND = d084fd16` (39 commits apart), both frozen with `QA_ALLOW_LOCAL_ASSETS=1
+  QA_IMPOSTOR_SIGNATURE=tree-impostor-v10-9899ce6a`. `base`, `off` and `p0` each captured **24 of 24**, 0 page restarts,
+  0 errors; exit 1 only from the 24 expected `BLOCKED` jobs (6 climate shots that are not look shots, occlusion and
+  visibility fixtures without a harness). Control `base` against `off`, mean absolute RGB difference (0–255) / pixels over
+  16: 0.65–2.97 and ≤ 1.1 % at 17 poses; coast 4.44 / 9.5 %, taiga 5.10 / 7.9 %, taiga snow 7.72 / 9.0 %, storm 5.57 / 7.9 %,
+  wetland rain 5.27 / 7.2 %, stonehold 10.49 / 17.7 %. Side by side, the outliers differ only in transient content (ground
+  mist wisps, motes, birds, water reflections and foam, rain); trees, grass, ground and rock match. Not yet judged against
+  measured repeat noise: no same-arm repeat was captured, so V00 stays queued until a second `off` capture on the same
+  server gives the noise floor. Evidence `tmp/vegetation-response/d084fd16…/laptop-rtx5050/batch-01/v00`.
 - **Code (2026-12-18):** V02 receivers (`34bd8749`) and V03–V09 (`770fe73f`, `f025dbe7`, `beb1fcd3`, `3b60afd1`,
   `3320203f`, `870a0a3e`, `53bfbbcf`) are on `main`, all off, CPU only. Take `CAND` as the latest `main` for the visual
   and motion suites; V08 has no eligible work until its visibility providers exist.

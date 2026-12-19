@@ -41,7 +41,7 @@ Record exact SHA, Node version, failures and command exit codes. Do not mark the
 
 ## TODO: Native GPU acceptance
 
-Follow [performance QA](perf-qa.md) and [existing long-run queue](long-run-queue-2026-12-18.md). Only run headed or timed tests after explicit PC availability confirmation. This document supplements, rather than replaces, the queue. Do not enable pending ocean or environmental candidates to benchmark unrelated work.
+Follow [performance QA](perf-qa.md) and [existing long-run queue](long-run-queue-2026-12-19.md). Only run headed or timed tests after explicit PC availability confirmation. This document supplements, rather than replaces, the queue. Do not enable pending ocean or environmental candidates to benchmark unrelated work.
 
 Start the dev server using `npm run dev`. Use the same native WebGPU adapter, browser, resolution, quality profile, world, seed, camera path and warmup on baseline and candidate. The WSL setup should use the existing Windows harness as documented. A/B/B/A order is preferable to a single pair.
 

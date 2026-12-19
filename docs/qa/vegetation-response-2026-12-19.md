@@ -2,7 +2,7 @@
 
 **Updated** 2026-12-18 · **Plan** [vegetation lighting and motion](../plans/vegetation-lighting-and-motion-2026-12-18.md) ·
 **Machine-readable status** [vegetation-response-status.json](vegetation-response-status.json) · **Native runs** queued as
-[long-run item 68](../long-run-queue-2026-12-18.md#68-vegetation-response--native-acceptance-of-v00-onwards--queued)
+[long-run item 68](../long-run-queue-2026-12-19.md#68-vegetation-response--native-acceptance-of-v00-onwards--queued)
 
 `BASE` = `6dccbdc0b13c36b71c1f3c8649e769af128399f5` (the `main` this work started from). Every effect stays off in
 `editor.config.yaml`. Nothing here is native GPU acceptance: CPU tests, source checks and synthetic reports only. Status
@@ -11,7 +11,7 @@ default.
 
 | ID | Status | Implementation | Blocked by / next |
 |---|---|---|---|
-| V00 | NATIVE_QUEUED | controls, selector, runner, release fixture | `off` parity against BASE on native hardware (queue item 68) |
+| V00 | NATIVE_QUEUED, control captured | controls, selector, runner, release fixture | `off` against BASE captured 24/24 on `laptop-rtx5050` (2026-12-19), differences only in transient content; a same-arm repeat for the noise floor (queue item 68) |
 | V01 | CPU_PASS (routing), native pending | field, filter, palette, receiver routing (`e862b403`, `e4f05bc2`) | actors (no shared fill path); seasonal palette hook unwired; native A/B on the RTX 4080 |
 | V02 | CPU_PASS (field, feed, routing, receivers), native pending | gap field, certifier, wrapper routing (`8c63ce7e`), collision caster feed and WSC job (`ab16d7f7`), receivers (`34bd8749`) | motion, blocker and positive-work gates native |
 | V03 | CPU_PASS, native pending | directional transmission by response class (`770fe73f`) | native visual A/B |

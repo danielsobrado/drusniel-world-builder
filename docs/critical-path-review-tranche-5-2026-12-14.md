@@ -27,7 +27,7 @@ npm run build
 
 ## TODO: native acceptance
 
-Follow [performance QA](perf-qa.md), the [long-run queue](long-run-queue-2026-12-18.md) and existing environmental acceptance gates. Run only on an explicitly authorized quiet PC with a clean candidate checkout and native WebGPU. Use matched baseline/candidate A/B/A/B runs under standard and dense-forest/dense-mixed density; include chunk crossing, reversal, teleport/rebase, settlement revisit and an edited world. Record p95/p99/max frame time, hitches, worker queue wait/latency, allocation/GC, resident vegetation coverage, publication bytes, recovery and visual parity. Require the previous scenery snapshot to remain intact during cancellation, no duplicate page ownership, no missing instances or stale draw ranges, and no new shader/pipeline failures. Treat theoretical work counts and isolated tests as insufficient for frame-time acceptance.
+Follow [performance QA](perf-qa.md), the [long-run queue](long-run-queue-2026-12-19.md) and existing environmental acceptance gates. Run only on an explicitly authorized quiet PC with a clean candidate checkout and native WebGPU. Use matched baseline/candidate A/B/A/B runs under standard and dense-forest/dense-mixed density; include chunk crossing, reversal, teleport/rebase, settlement revisit and an edited world. Record p95/p99/max frame time, hitches, worker queue wait/latency, allocation/GC, resident vegetation coverage, publication bytes, recovery and visual parity. Require the previous scenery snapshot to remain intact during cancellation, no duplicate page ownership, no missing instances or stale draw ranges, and no new shader/pipeline failures. Treat theoretical work counts and isolated tests as insufficient for frame-time acceptance.
 
 ## Remaining work
 
