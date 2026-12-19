@@ -1,0 +1,48 @@
+[
+  {
+    "kind": "house",
+    "rows": [
+      {
+        "cache": "cold",
+        "workerMs": 572.7000000000116,
+        "roundTrip": 5260,
+        "digest": "057531330f1382f2508d96705ec9ff1eab5fcf6d3eb4117cc2f6de0ef70b18f6"
+      },
+      {
+        "cache": "memory",
+        "workerMs": 1.7000000000116415,
+        "roundTrip": 2.5,
+        "digest": "057531330f1382f2508d96705ec9ff1eab5fcf6d3eb4117cc2f6de0ef70b18f6"
+      },
+      {
+        "cache": "disk",
+        "workerMs": 12.200000000011642,
+        "roundTrip": 1080.4000000000233,
+        "digest": "057531330f1382f2508d96705ec9ff1eab5fcf6d3eb4117cc2f6de0ef70b18f6"
+      }
+    ]
+  },
+  {
+    "kind": "shop",
+    "rows": [
+      {
+        "cache": "cold",
+        "workerMs": 1231.1999999999534,
+        "roundTrip": 1867.7000000000116,
+        "digest": "52bbc9ba77ef1cbd16c0ab1c67c1056950b5b19c90646cd2c97a51381d35e58c"
+      },
+      {
+        "cache": "memory",
+        "workerMs": 5.7000000000116415,
+        "roundTrip": 6.600000000034925,
+        "digest": "52bbc9ba77ef1cbd16c0ab1c67c1056950b5b19c90646cd2c97a51381d35e58c"
+      },
+      {
+        "cache": "disk",
+        "workerMs": 19.100000000034925,
+        "roundTrip": 689.2999999999884,
+        "digest": "52bbc9ba77ef1cbd16c0ab1c67c1056950b5b19c90646cd2c97a51381d35e58c"
+      }
+    ]
+  }
+]
