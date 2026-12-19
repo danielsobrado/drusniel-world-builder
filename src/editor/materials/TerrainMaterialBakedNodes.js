@@ -1,3 +1,4 @@
+import { applyBakedSoilPigment, shadedSoil } from './TerrainBakedSoilPigment.js';
 import { createTerrainSubstrateNodes } from './TerrainSubstrateNodes.js';
 import * as THREE from 'three/webgpu';
 import { terrainMaterialAnalysisChannels } from './TerrainMaterialAnalysisTexture.js';
@@ -20,7 +21,6 @@ import {
 import { createTerrainMaterialFamilyMultiplier } from './TerrainMaterialStochasticNodes.js';
 import { applyTerrainWorldNoiseColor, createTerrainWorldNoiseShaping } from './TerrainMaterialWorldNoiseNodes.js';
 import { bilinearLoad } from './TerrainSlotBindings.js';
-import { applyBakedSoilPigment } from './TerrainBakedSoilPigment.js';
 import { createTerrainMaterialGenome } from './TerrainMaterialGenomeNodes.js';
 import { createTerrainTransitionState } from './TerrainTransitionNodes.js';
 import { withStormSnow } from './TerrainStormSnowNodes.js';
@@ -161,18 +161,22 @@ export function createTerrainMaterialBakedSurface({
    */
   fallbackWeights = null,
   fallbackCanopy = float(0),
+  soil = null,
 }) {
   const materialBake = stylizedConfig.materialBake;
   const render = materialBake.render;
   const families = materialBake.families;
   const fallbackRoughness = float(render.fallbackRoughness);
+  const fallbackSnow = fallbackGroundSnow(tileId, stylizedConfig);
   if (!gpuState) {
+    if (soil) proceduralColor = shadedSoil(proceduralColor, { ...soil, snow: fallbackSnow }, heightShade, 'terrain');
     return { color: proceduralColor, roughness: fallbackRoughness, normal: null };
   }
 
   const samples = sampleBakeTextures(gpuState, terrainUv);
+  const rawWeights = normalizedWeights(samples.materialWeights);
   const transitions = createTerrainTransitionState({
-    weights: normalizedWeights(samples.materialWeights),
+    weights: rawWeights,
     shoreline: samples.wetnessShoreline.g,
     path: pathMask,
     cameraDistance,
@@ -187,6 +191,21 @@ export function createTerrainMaterialBakedSurface({
   const weights = withStormSnow(withStormSand(transitions.weights, sandDrift), samples, field);
   // The snow a storm laid beyond the bake's own (0 in clear weather, so nothing below changes then).
   const stormSnow = weights.a.sub(transitions.weights.a).max(0);
+  const bakeReady = gpuState.ready.greaterThan(0.5);
+  // Multiply/mix by a 0/1 factor instead of branching with select(bakeReady, weights, 0):
+  // TSL emits select() as an if/else and would otherwise emit all 4-tap bilinear bake loads
+  // inside the first if(bakeReady) block and then re-emit them a second time at top level.
+  const bakeReadyFactor = select(bakeReady, float(1), float(0)).toVar();
+  if (soil) {
+    // Unpublished slots can still hold a previous page's masks.
+    soil = {
+      ...soil,
+      rock: rawWeights.b.mul(bakeReadyFactor),
+      snow: mix(fallbackSnow ?? float(0), rawWeights.a.add(stormSnow), bakeReadyFactor),
+      water: max(samples.canopyWater.g, samples.wetnessShoreline.g).mul(bakeReadyFactor),
+    };
+    proceduralColor = shadedSoil(proceduralColor, soil, heightShade, 'terrain');
+  }
   const genome = createTerrainMaterialGenome({
     worldXZ,
     biomeColor: tileColor,
@@ -338,13 +357,11 @@ export function createTerrainMaterialBakedSurface({
       .mul(render.canopyStrength)
       .mul(oneMinus(weights.g)),
   );
-  // V05: plant body and litter pigment on the soil, before wetness and snow (a no-op while off).
   midColor = applyBakedSoilPigment(midColor, {
-    weights, canopy: samples.canopyWater.r, forestFloor: stylizedConfig.trees?.forestFloor,
+    weights, canopy: samples.canopyWater.r, forestFloor: stylizedConfig.trees?.forestFloor, soil,
   });
-  midColor = midColor
-    .mul(float(1).sub(samples.wetnessShoreline.r.mul(render.wetDarkening)))
-    .mul(heightShade);
+  const wetShade = float(1).sub(samples.wetnessShoreline.r.mul(render.wetDarkening));
+  midColor = midColor.mul(wetShade).mul(heightShade);
   // Macro tint, family atlas and lichen are ground pigment: on snow they read as dirty concrete.
   // Storm snow is fresh: it buries the forest floor's tint outright.
   midColor = mix(midColor, snowColor.mul(heightShade), weights.a.mul(SNOW_ALBEDO_PURITY).add(stormSnow.mul(1 - SNOW_ALBEDO_PURITY)));
@@ -387,19 +404,17 @@ export function createTerrainMaterialBakedSurface({
   const farBlend = smoothstep(render.farDistance, farBlendEnd, cameraDistance);
 
   // The far bake predates the storm: lay its snow there too, or the snow stops at the far band.
+  // The stored far colour already includes height and wetness. Shade only the incoming pigment.
+  const farBase = soil ? shadedSoil(samples.farColor.rgb, soil,
+    heightShade.mul(mix(float(1), wetShade, bakeReadyFactor)), 'terrainFar') : samples.farColor.rgb;
   const farColor = mix(
-    applyTerrainWorldNoiseColor(samples.farColor.rgb.mul(genome.colorMultiplier), noiseShaping),
+    applyTerrainWorldNoiseColor(farBase.mul(genome.colorMultiplier), noiseShaping),
     snowColor.mul(heightShade),
     stormSnow,
   );
   const aridCode = samples.macroTint.a;
   const bakedSandShare = aridCode.sub(128 / 255).div(127 / 255).clamp(0, 1);
   const bakedMineralShare = float(128 / 255).sub(aridCode).div(128 / 255).clamp(0, 1);
-  const bakeReady = gpuState.ready.greaterThan(0.5);
-  // Multiply/mix by a 0/1 factor instead of branching with select(bakeReady, weights, 0):
-  // TSL emits select() as an if/else and would otherwise emit all 4-tap bilinear bake loads
-  // inside the first if(bakeReady) block and then re-emit them a second time at top level.
-  const bakeReadyFactor = select(bakeReady, float(1), float(0)).toVar();
   return {
     color: withFreshSandColor(assembleBakedColor({
       nearDetailed,
@@ -412,8 +427,7 @@ export function createTerrainMaterialBakedSurface({
             worldNoise, cameraDistance, families,
           }),
           snowColor.mul(heightShade),
-          tileId,
-          stylizedConfig,
+          fallbackSnow,
         ),
         farColor,
         nearBlend,
@@ -465,11 +479,14 @@ export function createTerrainMaterialBakedSurface({
  * the snow, the unbaked outer ring of resident chunks drew as a flat band of
  * Azgaar's tundra map colour across the snow mountains.
  */
-function snowedFallback(proceduralColor, snowColor, tileId, stylizedConfig) {
+function fallbackGroundSnow(tileId, stylizedConfig) {
   const ground = stylizedConfig.biomeLooks?.snow?.ground;
-  if (!ground || !ground.some((value) => value > 0)) return proceduralColor;
-  const cover = uniformArray(Array.from(ground), 'float').element(clamp(tileId, 0, 255).toInt());
-  return mix(proceduralColor, snowColor, cover);
+  if (!ground || !ground.some((value) => value > 0)) return null;
+  return uniformArray(Array.from(ground), 'float').element(clamp(tileId, 0, 255).toInt());
+}
+
+function snowedFallback(proceduralColor, snowColor, cover) {
+  return cover ? mix(proceduralColor, snowColor, cover) : proceduralColor;
 }
 
 /**

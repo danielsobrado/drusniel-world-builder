@@ -8,7 +8,7 @@ import { markVegetationResponseConsumer, vegetationResponseEnabled, vegetationRe
  * One linear, low-frequency pigment step on the dry base, before final albedo, root coupling,
  * wetness and snow, from raw cover only (never the finished WSC albedo):
  *
- *   free   = 1 - path
+ *   free   = (1 - path) · (1 - rock) · (1 - snow) · (1 - max(water, shoreline))
  *   base  -> body   by plantShare  · coverage · free
  *         -> litter by litterShare · canopy · litter · free
  *
@@ -20,18 +20,26 @@ import { markVegetationResponseConsumer, vegetationResponseEnabled, vegetationRe
 const unit = (value) => Math.min(1, Math.max(0, value));
 const lerp = (a, b, t) => a + (b - a) * t;
 
+/** Shared, allocation-free mask for the evaluator and reference. */
+export function vegetatedSoilShare(path, rock = 0, snow = 0, water = 0) {
+  return (1 - unit(path)) * (1 - unit(rock)) * (1 - unit(snow)) * (1 - unit(water));
+}
+
 /** CPU twin. Colours are linear RGB arrays; returns a new array. */
-export function vegetationSoilPigmentCpu(base, { coverage = 0, canopy = 0, litter = 0, path = 0, body, litterColor }, ground) {
-  const free = 1 - unit(path);
+export function vegetationSoilPigmentCpu(base, { coverage = 0, canopy = 0, litter = 0, path = 0, rock, snow, water, body, litterColor }, ground) {
+  const free = vegetatedSoilShare(path, rock, snow, water);
   const plant = unit(ground.plantShare * unit(coverage) * free);
   const duff = unit(ground.litterShare * unit(canopy) * unit(litter) * free);
   return base.map((value, i) => lerp(lerp(value, body[i], plant), litterColor[i], duff));
 }
 
 /** Shader twin, or null while V05 is off (the caller then keeps its original litter step). */
-export function vegetationSoilPigment(base, { coverage, canopy, litter, free, body, litterColor }, family) {
+export function vegetationSoilPigment(base, { coverage, canopy, litter, free, rock, snow, water, body, litterColor }, family) {
   if (!vegetationResponseEnabled('V05')) return null;
   markVegetationResponseConsumer('V05', family);
+  if (rock) free = free.mul(rock.clamp(0, 1).oneMinus());
+  if (snow) free = free.mul(snow.clamp(0, 1).oneMinus());
+  if (water) free = free.mul(water.clamp(0, 1).oneMinus());
   const plant = vegetationResponseUniform('ground.plantShare').mul(coverage.clamp(0, 1)).mul(free).clamp(0, 1);
   const duff = vegetationResponseUniform('ground.litterShare').mul(canopy.clamp(0, 1)).mul(litter.clamp(0, 1)).mul(free).clamp(0, 1);
   return mix(mix(base, body, plant), litterColor, duff);

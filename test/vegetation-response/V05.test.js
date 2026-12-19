@@ -20,6 +20,8 @@ const CASES = [
   { name: 'grass border', coverage: 1, canopy: 0.1, litter: 0.2, path: 0 },
   { name: 'trampled path', coverage: 0.8, canopy: 0.7, litter: 0.6, path: 1 },
   { name: 'half path', coverage: 0.8, canopy: 0.7, litter: 0.6, path: 0.5 },
+  { name: 'wet bank', coverage: .7, canopy: .3, litter: .1, path: 0, water: .6, rock: .1 },
+  { name: 'storm', coverage: .9, canopy: .8, litter: .95, path: .1, snow: .6, rock: .2 },
 ];
 
 test('an empty field and a trodden path return the original pigment', () => {
@@ -32,6 +34,7 @@ test('the shader twin matches the CPU reference within 2/255 on every case', () 
   for (const c of CASES) {
     const node = vegetationSoilPigment(vec3(...base), {
       coverage: float(c.coverage), canopy: float(c.canopy), litter: float(c.litter), free: float(1 - c.path),
+      rock: float(c.rock ?? 0), snow: float(c.snow ?? 0), water: float(c.water ?? 0),
       body: vec3(...body), litterColor: vec3(...litterColor),
     }, 'terrain');
     const gpu = evaluate(node);
@@ -81,6 +84,22 @@ test('negative control: V01 alone neither tints soil nor grows moss', () => {
   const coverage = float(0.4);
   assert.equal(mossCoverageGain(coverage, { canopy: float(1), wetness: float(1) }, 'rockMoss'), coverage);
   arm('off');
+});
+
+test('the same masked pigment reaches both the near and fully blended mid terrain', () => {
+  const page = { grassWeight: 1, dirtWeight: 0, rockWeight: 0, snowWeight: 0, wetness: .4, shoreline: 0,
+    macroR: 1, macroG: 1, macroB: 1 };
+  for (const nearMaterialBlend of [0, 1]) {
+    const config = { materialBake: { render: { nearMaterialBlend } } };
+    const off = createTerrainSurfaceEvaluator(config);
+    const on = createTerrainSurfaceEvaluator(config, { soilGround: ground });
+    const sample = (evaluator, patch) => evaluator.evaluate({ tileId: 4, tileR: .3, tileG: .26, tileB: .2,
+      grassCoverage: .6, canopy: .9, litter: .8, bakeSample: { ...page, ...patch } }, {});
+    assert.notDeepEqual(sample(on), sample(off));
+    for (const patch of [{ water: 1 }, { shoreline: 1 }, { grassWeight: 0, rockWeight: 1 }, { grassWeight: 0, snowWeight: 1 }]) {
+      assert.deepEqual(sample(on, patch), sample(off, patch));
+    }
+  }
 });
 
 test('baked terrain lays the same step from the bake weights, litter at its mean, and nothing on paths, rock or snow', async () => {

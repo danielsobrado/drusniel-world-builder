@@ -97,7 +97,7 @@ import { TERRAIN_SURFACE_CONSTANTS } from './stylized/worldSurfaceContext/Terrai
 import { surfaceMaskTextureUv } from './world/SurfaceMaskTexture.js';
 import { coatCoverageOf, publishCoatCoverage } from './stylized/surfaceCoatings/CoatCoverage.js';
 import { environmentSurface } from './environment/EnvironmentLookNodes.js';
-import { vegetationSoilPigment } from './stylized/forest/vegetationSoilPigment.js';
+import { vegetationSoilSettings } from './stylized/forest/vegetationSoilPigment.js';
 
 const {
   HEIGHT_SHADE_SCALE,
@@ -311,12 +311,11 @@ export function createTerrainMaterial({
   const litterStrength = forestFloorConfig.litterStrength ?? 0;
   const litterMod = meso ? meso.b.mul(0.32).add(0.84) : float(1);
   // V05 replaces the litter step: plant body by cover, then litter by canopy and litter.
-  const soil = vegetationSoilPigment(groundColor, {
+  const soil = vegetationSoilSettings() ? {
     coverage: grassCoverage, canopy: forestFloor, litter: forestFloorSample.b, free: oneMinus(dirt),
-    body: floorMoss.mul(floorBreakup), litterColor: floorLitter.mul(litterMod),
-  }, 'terrain');
-  if (soil) groundColor = soil;
-  else if (litterStrength > 0) {
+    body: floorMoss, litterColor: floorLitter,
+  } : null;
+  if (!soil && litterStrength > 0) {
     groundColor = mix(
       groundColor,
       floorLitter.mul(litterMod),
@@ -430,6 +429,7 @@ export function createTerrainMaterial({
         : null,
       fallbackWeights: bakeFallbackWeights(grassCoverage, surfaceMask.r),
       fallbackCanopy: forestFloor,
+      soil,
     });
     const grassVolume = farCover?.enabled ? farCover.volume : null;
     if (grassVolume?.enabled) {

@@ -1,3 +1,4 @@
+import { vegetatedSoilShare } from '../forest/vegetationSoilPigment.js';
 import * as THREE from 'three/webgpu';
 import { createMeadowGroundPalette } from '../meadow/meadowGroundPalette.js';
 import { resolveMeadowGroundDetail } from '../meadow/meadowGroundDetailConfig.js';
@@ -333,6 +334,10 @@ export function sampleMaterialBakeChannels(materialBake, u, v, out) {
     out.shoreline = 0;
   }
 
+  const water = channels.canopyWater;
+  out.water = water ? (water[i00 * 2 + 1] * w00 + water[i10 * 2 + 1] * w10
+    + water[i01 * 2 + 1] * w01 + water[i11 * 2 + 1] * w11) * inv255 : 0;
+
   const mt = channels.macroTint;
   if (mt) {
     const o00 = i00 * 4;
@@ -661,10 +666,13 @@ export function createTerrainSurfaceEvaluator(stylizedConfig = {}, { soilGround 
     g = lerp(g, mossG, mossShare);
     b = lerp(b, mossB, mossShare);
 
+    let plant = 0, duff = 0;
     if (soilGround) {
-      // V05 (vegetationSoilPigment.js) replaces the litter step, as the terrain shader does.
-      const plant = clamp01(soilGround.plantShare * cov * dryShare);
-      const duff = clamp01(soilGround.litterShare * can * lit * dryShare);
+      const free = vegetatedSoilShare(dirtMask, bakeSample?.rockWeight,
+        bakeSample ? (bakeSample.snowWeight ?? 0) + stormSnow : Math.max(biomeSnowGround[id], stormSnow),
+        Math.max(bakeSample?.water ?? 0, bakeSample?.shoreline ?? 0));
+      plant = clamp01(soilGround.plantShare * cov * free);
+      duff = clamp01(soilGround.litterShare * can * lit * free);
       r = lerp(lerp(r, mossR, plant), floorLitterTable[o], duff);
       g = lerp(lerp(g, mossG, plant), floorLitterTable[o + 1], duff);
       b = lerp(lerp(b, mossB, plant), floorLitterTable[o + 2], duff);
@@ -827,6 +835,11 @@ export function createTerrainSurfaceEvaluator(stylizedConfig = {}, { soilGround 
     midG = lerp(midG, forestCore[1], midCanopyMix);
     midB = lerp(midB, forestCore[2], midCanopyMix);
 
+    if (soilGround) {
+      midR = lerp(lerp(midR, mossR, plant), floorLitterTable[o], duff);
+      midG = lerp(lerp(midG, mossG, plant), floorLitterTable[o + 1], duff);
+      midB = lerp(lerp(midB, mossB, plant), floorLitterTable[o + 2], duff);
+    }
     const midMul = (1 - wetness * wetDarkening) * heightShade;
     midR *= midMul;
     midG *= midMul;
