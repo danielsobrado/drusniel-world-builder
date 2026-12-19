@@ -241,7 +241,7 @@ output to `tmp/lod-phase-0b/item5-<sha8>/` (`<out>` below).
    `npm run qa:perf -- --headed --url http://localhost:5195 --qa settlement-approach --warmup 8 --duration 12 --settle --revisit --turn-on-revisit --lodSubmissionDiagnostics 1 --out <out>/turn.json`
 6. Flight, 1 run:
    `npm run qa:free-flight -- --url http://localhost:5195 --out <out>/flight`
-7. Snow, coast and mountain, 2 runs each. `qa:perf` runs only the procedural world, so the Astalor `snow-eye` and
+7. Snow, coast and mountain, 2 runs each. `qa:perf` runs only the procedural world, so the Ilondar `snow-eye` and
    `glacier` poses cannot be used. Use item 4's routes: snow on the tundra `--x 1500 --z -9600 --yaw 0`, mountain on
    the glacier relief `--x -7950 --z -5400 --yaw 337`, and coast `--pose coast`. Each takes
    `--qa chunk-cross --warmup 8 --duration 12 --settle --gpuTimings 1 --lodSubmissionDiagnostics 1 --out <out>/<route>-<n>.json`.
