@@ -22,9 +22,16 @@ The latest CPU-tested code is `efd30bcb77eb09bcc4ebe5b5860337628d8afa89`. The im
 | V09 | CPU_PASS, native pending | flutter and arriving meadow ranks (`53bfbbcf`, `09b03ea9`) | mip sweep, native pan and wind clips |
 | V10 | IN PROGRESS | effective selection and paired route scoring (`fe22f9c8`) | controlled scenes, clips, native evidence and review |
 
-**Default state (2026-12-19, user decision):** `stylizedSurface.vegetationResponse` is `enabled: true` with V01, V02,
-V03, V06 and V09 on, ahead of their native acceptance. V05 and V07 follow in the next commits with full testing then;
-V04 waits for its impostor rebake and V08 for its native check. `?vegetationResponse=off` remains the BASE control.
+**Default state (2026-12-19, user decision):** `stylizedSurface.vegetationResponse` is `enabled: true` with V01–V03 and
+V05–V09 on, ahead of their native acceptance; V04 follows its impostor rebake (long-run queue item 70).
+`?vegetationResponse=off` remains the BASE control.
+
+**Later the same day (CPU only, full suite at the 13 known failures, `qa:environment:cpu` 385/385):**
+V05 reaches baked and medium terrain (`296d98b9`); V07 proven identity on crowns, impostor bake and stand HLOD, so
+no rebake (`ef71538f`); V01 reaches outdoor people and animals (`dbe4f425`); V08 gains a forest sightline proof
+(`ec04c2a3`; town and sealed-room proofs still unproven); V05/V07 switched on (`6ceaecba`); V10 fixture geometry,
+analytic shadow labels, motion clip schedules and scoring (`92a2ac6d`). Still needing the headed browser on an
+acceptance machine: the fixture scene and motion frame driver, item 68's native blocks, item 70's rebake, and review.
 
 
 ## 2026-12-19 implementation and verification
