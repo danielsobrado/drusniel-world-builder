@@ -79,7 +79,7 @@ try {
   const page = await browser.newPage({ viewport: { width: 1600, height: 900 }, deviceScaleFactor: 1 });
   page.on('pageerror', error => console.error('pageerror', error.message));
   await page.goto(withVegetationResponse(`${args.url}/?qaVisual=1`, args.arm), { waitUntil: 'domcontentloaded', timeout: 600000 });
-  await page.waitForFunction(() => !!window.__worldVisualQa, null, { timeout: 600000 });
+  await page.waitForFunction(() => !!window.__worldVisualQa, null, { timeout: 600000, polling: 1000 });
   report.vegetationResponse = await readVegetationResponse(page);
   report.adapter = await page.evaluate(async () => {
     const adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance', featureLevel: 'compatibility' });

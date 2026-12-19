@@ -88,5 +88,27 @@ export function applyFoliageReactiveResponse(material, family, motion = {}) {
   const packed = packMaterialDataNode();
   const reactive = foliageReactiveNode(packed.y, { ...flutter, ...motion });
   material.mrtNode = mrt({ material: vec4(packed.x, reactive, packed.z, packed.w) });
+  keepMrtToPassesWithMrt(material);
+  return material;
+}
+
+/**
+ * Three uses a material's own MRT as its whole output when the pass sets none: in a shadow,
+ * reflection or probe pass the colour output vanished and the fragment struct came out empty
+ * (`structures must have at least one member`, every grass, bush and leaf pipeline, native
+ * run 2026-12-19). The reactive mask only belongs in passes that carry an MRT.
+ */
+const passMrtOnly = new WeakSet();
+
+export function keepMrtToPassesWithMrt(material) {
+  if (passMrtOnly.has(material)) return material;
+  passMrtOnly.add(material);
+  const setup = material.setup;
+  material.setup = function setupWithPassMrt(builder) {
+    if (builder.renderer?.getMRT?.() !== null || this.mrtNode === null) return setup.call(this, builder);
+    const own = this.mrtNode;
+    this.mrtNode = null;
+    try { return setup.call(this, builder); } finally { this.mrtNode = own; }
+  };
   return material;
 }

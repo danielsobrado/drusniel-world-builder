@@ -68,3 +68,16 @@ test('negative control: V08 alone leaves the material masks untouched', () => {
   assert.equal(applyFoliageReactiveResponse(material(assignGrassMaterialData), 'grass').mrtNode, null);
   arm('off');
 });
+
+test('V09 keeps its reactive MRT out of passes without an MRT, so the colour output survives', async () => {
+  const { keepMrtToPassesWithMrt } = await import('../../src/editor/stylized/forest/foliageReactive.js');
+  const own = { isMrt: true };
+  const seen = [];
+  const material = { mrtNode: own, userData: {}, setup(builder) { seen.push([builder.renderer.getMRT() ? 'pass' : 'none', this.mrtNode]); return 'built'; } };
+  keepMrtToPassesWithMrt(material);
+  keepMrtToPassesWithMrt(material);
+  assert.equal(material.setup({ renderer: { getMRT: () => null } }), 'built');
+  material.setup({ renderer: { getMRT: () => ({}) } });
+  assert.deepEqual(seen, [['none', null], ['pass', own]]);
+  assert.equal(material.mrtNode, own, 'restored after a pass without MRT');
+});
