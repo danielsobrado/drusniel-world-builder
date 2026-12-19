@@ -33,6 +33,9 @@ for(let offset=0;offset+512<=archive.length;) {
 readArchive(revision,['src','config','scripts','editor.config.yaml','index.html','package.json','package-lock.json','assets/runtime-asset-manifest.json','public/assets/impostors/trees'],name=>!harnessRevision||!isFixture(name));
 if(harnessRevision)readArchive(harnessRevision,['scripts/fixtures'],isFixture);
 if(atlasRevision)readArchive(atlasRevision,['public/assets/impostors/trees'],name=>name.startsWith('public/assets/impostors/trees/'));
+if (execFileSync('git', ['ls-tree', revision, 'public/assets/close-foliage'], {encoding:'utf8'}).trim()) {
+ readArchive(revision, ['public/assets/close-foliage'], name => name.startsWith('public/assets/close-foliage/'));
+}
 const edgeOverride=process.env.DRUSNIEL_QA_FOLIAGE_EDGE_AIR;
 if(edgeOverride!==undefined) {
  const value=Number(edgeOverride),filename='editor.config.yaml',key=normalize(filename);
@@ -134,7 +137,7 @@ const snapshot={name:'immutable-world-visual-snapshot',enforce:'pre',
    if(url.pathname==='/__worldVisualSource'){res.setHeader('Content-Type','application/json');res.end(JSON.stringify(manifest));return;}
    if(url.pathname.startsWith('/assets/')) {
     const file=`public${decodeURIComponent(url.pathname)}`,bytes=files.get(normalize(file));
-    if(!bytes){if(url.pathname.startsWith('/assets/impostors/trees/')){res.statusCode=404;res.end('Atlas missing from frozen revision');return;}next();return;}
+    if(!bytes){if(url.pathname.startsWith('/assets/impostors/trees/') || url.pathname.startsWith('/assets/close-foliage/')){res.statusCode=404;res.end('Atlas missing from frozen revision');return;}next();return;}
     res.setHeader('Content-Type',mime(file));res.end(bytes);return;
    }
    next();

@@ -322,6 +322,39 @@ terrain:
   sculptStrength: 1.25
   smoothFactor: 0.45
 stylizedSurface:
+  # Enable hierarchy with the validated V04 atlas, detail with the published packs.
+  closeFoliage:
+    tone: true
+    edge: true
+    hierarchy: false
+    optics: true
+    shrubDetail: false
+    treeDetail: false
+    toneValues:
+      clusterContrast: 0.20
+      skyGradient: 0.26
+      softness: 0.90
+      newGrowth: 0.42
+      nearCrownHeightGrade: 1.60
+    edgeValues: {air: 0.35, cap: 0.12}
+    normals:
+      metres: [2, 6, 22, 50]
+      rows: [[0.20, 0.35, 0.30, 0.15], [0.12, 0.28, 0.40, 0.20], [0.05, 0.15, 0.45, 0.35], [0, 0.05, 0.30, 0.65]]
+      atlas: [0, 0, 0.20, 0.80]
+      flatLeafCap: 0.08
+    opticsValues: {highlightDetail: 0.30, transmissionDetail: 0.45, mapLimit: 0.20}
+    budget:
+      triangles: 98304
+      gpuBytes: 25165824
+      cpuBytes: 33554432
+      uploadBytesPerFrame: 524288
+      pendingReads: 2
+      extraDraws: 8
+      transitionSeconds: 0.20
+    tiers:
+      tree: {extraTriangles: 6144, count: 8, pixels: [360, 288], metres: [5, 7], prefetch: 12}
+      shrub: {extraTriangles: 1536, count: 32, pixels: [160, 128], metres: [4, 5.5], prefetch: 9}
+      ground: {extraTriangles: 384, count: 48, pixels: [96, 76.8], metres: [2.5, 3.5], prefetch: 6}
   # Live foliage fringe intensity, from 0 to 0.75. QA sweep in config/qa/foliage-cutout-edge-sweep.yaml.
   foliageCutoutEdgeAir: 0
   # Forest-floor leaf colour, sky fill and outward normal blend (0..1).

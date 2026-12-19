@@ -76,6 +76,7 @@ import { configureFoliageCalibration } from './forest/foliageCalibration.js';
 import { configureVegetationResponse, vegetationResponseEnabled, vegetationResponseSettings } from './forest/vegetationResponse.js';
 import { updateSunGapField } from './forest/sunGapField.js';
 import { vegetationVisualTime } from './VegetationVisualClock.js';
+import { configureCloseFoliage } from './forest/closeFoliageSettings.js';
 import { configureCrownLighting } from './forest/crownLighting.js';
 import { configureFoliageCutoutEdgeAir } from './forest/foliageLight.js';
 import { StylizedSceneAssetCache } from './StylizedSceneAssetCache.js';
@@ -112,7 +113,8 @@ export class StylizedSurfaceView {
     this.config = config;
     configureFoliageCalibration(config.trees?.foliageCalibration);
     // Before any vegetation material: structural flags pick the graph once.
-    configureVegetationResponse(config.vegetationResponse);
+    const response = configureVegetationResponse(config.vegetationResponse);
+    this.closeFoliage = configureCloseFoliage(config.closeFoliage, response.effects.V04);
     configureCrownLighting(config.crownLighting);
     const foliageLab = import.meta.env?.DEV && new URLSearchParams(globalThis.location?.search).has('qaVisual', '1');
     configureFoliageCutoutEdgeAir(config.foliageCutoutEdgeAir, foliageLab);
