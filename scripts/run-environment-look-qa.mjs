@@ -122,6 +122,7 @@ const pastMonitors = [];
 /** A world switch that never settles must fail its shot, not stall the run (2026-12-18). */
 const LOAD_WORLD_TIMEOUT_MS = 300000;
 const CRASHED_PAGE = /Target crashed|Target closed|Page crashed|has been closed/i;
+const WORKER_LOST = /World chunk worker failed|ERR_NETWORK_CHANGED/;
 
 function withTimeout(promise, ms, what) {
   let timer;
@@ -177,10 +178,16 @@ try {
   const status = (phase, extra = {}) => page.evaluate(status => window.__worldVisualQa.setRunStatus?.(status), { ...currentStatus, phase, ...extra }).catch(() => {});
   let currentStatus = null;
   for (const [index, shot] of shots.entries()) {
-    const name = nameOf(shot), result = { name, requestedPose: poses.get(shot.pose), gates: [] };
-    report.shots.push(result);
-    console.log(`Capture ${name}`);
+    const name = nameOf(shot);
     currentStatus = { id: name, index: index + 1, total: shots.length };
+    // A shot whose page lost a world worker to a network change (the worker script's load was
+    // aborted: net::ERR_NETWORK_CHANGED on the laptop) is taken once more on a fresh page; the
+    // retry is counted in `networkRetries` and the first failure kept as `retriedAfter`.
+    for (let attempt = 1; ; attempt++) {
+    const result = { name, requestedPose: poses.get(shot.pose), gates: [] };
+    if (attempt === 1) report.shots.push(result);
+    else report.shots[report.shots.findIndex(entry => entry.name === name)] = result;
+    console.log(`Capture ${name}${attempt > 1 ? ` (attempt ${attempt})` : ''}`);
     const phaseStarted = Date.now();
     try {
       let pose = { ...result.requestedPose };
@@ -322,16 +329,26 @@ try {
       // Paired PNGs keep their original pixels for native-resolution comparison.
       if (!compareEdgeAir) await stampShot(png, result.stamp, path.join(out, `${name}.jpg`));
       result.elapsedMs = Date.now() - phaseStarted;
+      if (attempt > 1) result.retriedAfter = report.retriedFailures?.[name];
     } catch (error) {
       result.failure = error.stack;
       result.elapsedMs = Date.now() - phaseStarted;
-      if (page.isClosed() || CRASHED_PAGE.test(error.message) || /timed out/.test(error.message)) {
-        result.pageRestarted = true;
-        report.pageRestarts++;
+      const networkLost = attempt === 1 && !page.isClosed() && WORKER_LOST.test(error.message);
+      if (networkLost || page.isClosed() || CRASHED_PAGE.test(error.message) || /timed out/.test(error.message)) {
+        if (networkLost) {
+          report.networkRetries = (report.networkRetries ?? 0) + 1;
+          (report.retriedFailures ??= {})[name] = error.message.split('\n')[0];
+        } else {
+          result.pageRestarted = true;
+          report.pageRestarts++;
+        }
         await page.close().catch(() => {});
         page = await openWorldPage();
         world = 'procedural';
+        if (networkLost) continue;
       }
+    }
+    break;
     }
     await save();
   }
