@@ -41,7 +41,7 @@ export const DEFAULT_TRAIL_GRADING = Object.freeze({
   /** Closest spacing, along the route, between switchback hairpins. */
   switchbackMinLegMeters: 24,
   /** Deepest cutting through a short spur the cut limit would make the road climb over; 0 turns them off. */
-  cuttingMaxCutMeters: 20,
+  cuttingMaxCutMeters: 0,
   /** Longest run, along the road, that is cut through as a spur rather than climbed. */
   cuttingMaxLengthMeters: 200,
 });
