@@ -78,8 +78,12 @@ try {
     '--disable-features=CalculateNativeWinOcclusion', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding'] });
   const page = await browser.newPage({ viewport: { width: 1600, height: 900 }, deviceScaleFactor: 1 });
   page.on('pageerror', error => console.error('pageerror', error.message));
-  await page.goto(withVegetationResponse(`${args.url}/?qaVisual=1`, args.arm), { waitUntil: 'domcontentloaded', timeout: 600000 });
-  await page.waitForFunction(() => !!window.__worldVisualQa, null, { timeout: 600000, polling: 1000 });
+  for (let attempt = 1; ; attempt++) { // reload after a network change aborted the module requests
+    await page.goto(withVegetationResponse(`${args.url}/?qaVisual=1`, args.arm), { waitUntil: 'domcontentloaded', timeout: 600000 });
+    const loaded = await page.waitForFunction(() => !!window.__worldVisualQa, null, { timeout: 240000, polling: 1000 }).then(() => true, () => false);
+    if (loaded) break;
+    if (attempt >= 3) throw new Error('The QA page did not load in three attempts.');
+  }
   report.vegetationResponse = await readVegetationResponse(page);
   report.adapter = await page.evaluate(async () => {
     const adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance', featureLevel: 'compatibility' });

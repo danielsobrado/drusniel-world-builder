@@ -144,9 +144,19 @@ try {
     const opened = await browser.newPage({ viewport: report.viewport, deviceScaleFactor: report.deviceScaleFactor });
     if (monitor) pastMonitors.push(monitor);
     monitor = createBrowserErrorMonitor(opened);
-    await opened.goto(withVegetationResponse(`${args.url}/?qaVisual=1`, vegetationResponse), { waitUntil: 'domcontentloaded', timeout: 600000 });
-    await opened.waitForFunction(() => !!window.__worldVisualQa, null, { timeout: 600000 });
-    return opened;
+    // A network change on the machine (ERR_NETWORK_CHANGED, seen on the laptop) aborts module
+    // requests even to localhost and leaves the page without its QA API: load it again. Poll on
+    // a timer, not animation frames, so a slow or covered window cannot stall the wait.
+    for (let attempt = 1; ; attempt++) {
+      await opened.goto(withVegetationResponse(`${args.url}/?qaVisual=1`, vegetationResponse), { waitUntil: 'domcontentloaded', timeout: 600000 });
+      try {
+        await opened.waitForFunction(() => !!window.__worldVisualQa, null, { timeout: attempt < 3 ? 240000 : 600000, polling: 1000 });
+        return opened;
+      } catch (error) {
+        if (attempt >= 3) throw error;
+        console.log(`  page load attempt ${attempt} failed (${error.message.split('\n')[0]}), reloading`);
+      }
+    }
   };
   let page = await openWorldPage();
   report.pageRestarts = 0;
