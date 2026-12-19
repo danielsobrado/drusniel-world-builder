@@ -22,6 +22,11 @@ The latest CPU-tested code is `efd30bcb77eb09bcc4ebe5b5860337628d8afa89`. The im
 | V09 | CPU_PASS, native pending | flutter and arriving meadow ranks (`53bfbbcf`, `09b03ea9`) | mip sweep, native pan and wind clips |
 | V10 | IN PROGRESS | effective selection and paired route scoring (`fe22f9c8`) | controlled scenes, clips, native evidence and review |
 
+**Default state (2026-12-19, user decision):** `stylizedSurface.vegetationResponse` is `enabled: true` with V01, V02,
+V03, V06 and V09 on, ahead of their native acceptance. V05 and V07 follow in the next commits with full testing then;
+V04 waits for its impostor rebake and V08 for its native check. `?vegetationResponse=off` remains the BASE control.
+
+
 ## 2026-12-19 implementation and verification
 
 - **V01 and V02** (`b2302123`, `efd30bcb`). The canopy field follows whole simulation days and uses the meadow growth profiles. Palette changes invalidate pending reuse. Upload admission includes the 65,536-byte companion. A blocked corner vetoes the entire four-tap footprint even when its interpolation weight is tiny. Night, a replacement feed, edited margins or terrain invalidate permission. The terrain march tests each interval against the lowest ray height in that interval. A cached bound on the slope of a bilinear heightfield can clear the first interval inside one page. Corrupt or incomplete pages fail closed. Inspect the positive-work gate on slopes and page seams because conservative bounds can suppress visible gaps.

@@ -64,10 +64,12 @@ test('YAML defaults and QA option isolation', () => {
   const defaults = config.hlod.options;
   const all = selectHlodOptions(defaults, 'all');
   for (const key of ['regional','backdropWorker','publishedHandoff','demandHorizon','bakedMaterials','adaptive']) {
-    assert.equal(defaults[key], false);
+    // All six on by the user's decision of 2026-12-19 (queue item 64).
+    assert.equal(defaults[key], true);
     assert.equal(all[key], true);
     assert.equal(selectHlodOptions(all, 'none')[key], false);
   }
   assert.equal(selectHlodOptions(all, 'regional,adaptive').bakedMaterials, false);
+  assert.equal(selectHlodOptions(defaults, 'regional').adaptive, false);
   assert.throws(() => selectHlodOptions(defaults, 'unrecognized'));
 });

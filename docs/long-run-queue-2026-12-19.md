@@ -1559,7 +1559,11 @@ were trimmed and levelled offline but not heard in game.
   within `radius` 0.12 m: check slopes for floating or buried blades.
 - Preconditions: the PC is free; no LM Studio model holding VRAM; same `--warmup` across arms.
 
-### 48. Terrain shoreline band 0.12 → 0.35: look A/B — queued, arms built
+### 48. Terrain shoreline band 0.12 → 0.35: look A/B — queued, on in `main`
+
+- **Decision (2026-12-19):** the user switched it on in `main` ahead of the native run: `render.shorelineStrength` 0.35 in
+  `config/terrain-material-bake.yaml`. The look check below still decides whether it stays; if beaches go olive,
+  try 0.25. Compare `main` against its parent with the line at 0.12.
 
 - Why: scoring the `look-a8c6` matrix with the visual-QA rubric, `savanna-off-12` shows its pond
   meeting dry soil with no bank (placement/materials about 5/10). The bank term exists: a 4-cell
@@ -1843,7 +1847,10 @@ were trimmed and levelled offline but not heard in game.
 - Rock-formation fix `6f7653bd`: not approved; its before/after evidence is only
   needed if the user approves it.
 
-### 63. Azgaar vistas and adaptive horizon geometry · native A/B — queued
+### 63. Azgaar vistas and adaptive horizon geometry · native A/B — queued, on in `main`
+
+- **Decision (2026-12-19):** the user switched it on in `main` ahead of the native run: `world.farTerrain.vista.enabled: true`
+  in `editor.config.yaml`. "Leave the YAML default off" below is superseded; `--vista 0` / `--vista 1` still select the arms.
 
 - Use `4da9dc4f` for both arms. Leave the YAML default off. Follow the queue
   preconditions and lock above. Use the RTX 4080 in the foreground with
@@ -1870,9 +1877,12 @@ were trimmed and levelled offline but not heard in game.
   for that region matched `d61b805e` byte for byte, including nine steep road
   intervals, 26 deep-water road samples and one missing settlement.
 
-### 64. Regional HLOD and horizon cost · native A/B queued
+### 64. Regional HLOD and horizon cost · native A/B queued, on in `main`
 
-- TODO Run the [HLOD comparison](qa/regional-hlod-2026-12-17.md) on one clean
+- **Decision (2026-12-19):** the user switched it on in `main` ahead of the native run: all six `worldPartition.hlod.options`
+  switches are `true`. "Keep all six candidates disabled" below is superseded; `hlodOptions=none` is now the control arm.
+
+- TODO Run the [HLOD comparison](qa/regional-hlod-2026-12-19.md) on one clean
   revision including the regional fallback and QA switches. Follow the lock
   and foreground rules above. Keep all six candidates disabled until accepted.
 - Repeat items 43 and 53 with clean coverage. Frame a visible above-ground
@@ -1935,7 +1945,12 @@ were trimmed and levelled offline but not heard in game.
   `true`; then against `c69465a4` for all of it. Frame-time p95, draws, and hitches when the first animal or person of a
   kind appears.
 
-### 68. Vegetation response · native acceptance of V00 onwards — queued
+### 68. Vegetation response · native acceptance of V00 onwards — queued; V01–V03, V06, V09 on in `main`
+
+- **Decision (2026-12-19):** the user switched it on in `main` ahead of the native run: `stylizedSurface.vegetationResponse`
+  `enabled: true` with V01, V02, V03, V06 and V09. V05 and V07 follow in the next commits, with full testing then;
+  V04 waits for its impostor rebake, V08 for its native check. The `off` arm (`?vegetationResponse=off`) is still the
+  BASE control, so the runner commands below are unchanged.
 
 - Added 2026-12-18. **User policy update (2026-12-18):** laptop is free for native runs and a pass on `laptop-rtx5050` alone is sufficient to switch features on while the RTX 4080 desktop is unavailable (~10 days); re-verify on `desktop-rtx4080` when back. Plan: [vegetation lighting and motion](plans/vegetation-lighting-and-motion-2026-12-18.md);
   evidence and per-row status: [vegetation response](qa/vegetation-response-2026-12-19.md). `BASE` is

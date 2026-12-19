@@ -1,7 +1,8 @@
 # Regional HLOD comparison
 
-All six candidates default to off under `worldPartition.hlod.options` in
-`editor.config.yaml`. Original HLOD and World Partition remain enabled.
+All six candidates are on by default under `worldPartition.hlod.options` in
+`editor.config.yaml` since 2026-12-19, by the user's decision ahead of the native
+comparison below. Original HLOD and World Partition remain enabled.
 Use `hlodOptions=none` as the control, then each option individually, then
 `hlodOptions=all`. Comma-separated names select only the named candidates.
 `hlod=0` disables the HLOD families and is a separate comparison.

@@ -31,6 +31,16 @@ import { withVegetationResponse } from '../../scripts/lib/vegetation-response/ur
 const root = new URL('../../', import.meta.url);
 const configText = readFileSync(new URL('editor.config.yaml', root), 'utf8');
 const configured = yaml.load(configText).stylizedSurface.vegetationResponse;
+// The rows switched on by the user's decision of 2026-12-19 (queue item 68); V04 waits for its
+// impostor rebake, V05 and V07 for later commits, V08 for a native check.
+const SHIPPED = Object.freeze(['V01', 'V02', 'V03', 'V06', 'V09']);
+// The same block with every effect off: the legacy path the `off` arm and absent config share.
+const disabled = { ...configured, enabled: false, features: Object.fromEntries(VEGETATION_RESPONSE_IDS.map(id => [id, false])) };
+const disabledText = configText.replace(
+  /^( {2}vegetationResponse:\r?\n {4}enabled: )true(\r?\n {4}features: )\{[^}\n]*\}/m,
+  `$1false$2{${VEGETATION_RESPONSE_IDS.map(id => `${id}: false`).join(', ')}}`,
+);
+assert.notEqual(disabledText, configText, 'the vegetationResponse block opens with enabled and features');
 const manifest = yaml.load(readFileSync(new URL('config/qa/vegetation-response.yaml', root), 'utf8'));
 const looks = JSON.parse(readFileSync(new URL('scripts/fixtures/environment-look-shots.json', root), 'utf8'));
 const quiet = { info() {} };
@@ -38,7 +48,7 @@ const at = (search, dev = true) => vegetationResponseSelectorFromLocation({ sear
 const clone = value => structuredClone(value);
 
 test('a disabled configuration builds no binding: no control uniform exists before a graph asks', () => {
-  configureVegetationResponse(configured, { selector: at(''), log: quiet });
+  configureVegetationResponse(disabled, { selector: at(''), log: quiet });
   const state = vegetationResponseState();
   assert.deepEqual(state.uniforms, []);
   assert.deepEqual(state.consumers, {});
@@ -46,11 +56,11 @@ test('a disabled configuration builds no binding: no control uniform exists befo
   assert.equal(state.fallbackReason, 'disabled in config');
 });
 
-test('the checked-in block is the proposed defaults, disabled', () => {
+test('the checked-in block is the proposed defaults, with the shipped rows on', () => {
   const parsed = parseVegetationResponseSettings(configured);
-  assert.equal(vegetationResponseDigest(parsed), vegetationResponseDigest(DEFAULT_VEGETATION_RESPONSE_SETTINGS));
-  assert.equal(parsed.enabled, false);
-  assert.ok(VEGETATION_RESPONSE_IDS.every(id => parsed.features[id] === false));
+  assert.equal(vegetationResponseDigest(parseVegetationResponseSettings(disabled)), vegetationResponseDigest(DEFAULT_VEGETATION_RESPONSE_SETTINGS));
+  assert.equal(parsed.enabled, true);
+  assert.deepEqual(VEGETATION_RESPONSE_IDS.filter(id => parsed.features[id]), SHIPPED);
 });
 
 test('absence disables every effect, and a partial block keeps the other defaults', () => {
@@ -115,7 +125,7 @@ test('only QA entry points in development may pick an arm', () => {
   assert.equal(at('?vegetationResponse=all').rejected, 'all');
   assert.equal(at('?qaVisual=1&vegetationResponse=all', false).rejected, 'all');
   assert.throws(() => at('?qaVisual=1&vegetationResponse=V11'), /Invalid vegetationResponse selection/);
-  const rejected = configureVegetationResponse(configured, { selector: at('?vegetationResponse=all'), log: quiet });
+  const rejected = configureVegetationResponse(disabled, { selector: at('?vegetationResponse=all'), log: quiet });
   assert.equal(rejected.activePath, 'legacy');
   assert.match(rejected.fallbackReason, /ignored outside QA entry points/);
 });
@@ -193,15 +203,15 @@ test('the editor configuration boundary rejects an invalid block', async () => {
 test('the release fixture changes only the enabled flags', () => {
   const ids = parseVegetationReleaseIds('V03,V01');
   assert.deepEqual(ids, ['V01', 'V03']);
-  const released = applyVegetationReleaseIds(configText, ids);
+  const released = applyVegetationReleaseIds(disabledText, ids);
   const parsed = parseVegetationResponseSettings(yaml.load(released).stylizedSurface.vegetationResponse);
   assert.equal(parsed.enabled, true);
   assert.deepEqual(VEGETATION_RESPONSE_IDS.filter(id => parsed.features[id]), ['V01', 'V03']);
-  assert.equal(released.split('\n').length, configText.split('\n').length);
-  const changed = released.split('\n').filter((line, index) => line !== configText.split('\n')[index]);
+  assert.equal(released.split('\n').length, disabledText.split('\n').length);
+  const changed = released.split('\n').filter((line, index) => line !== disabledText.split('\n')[index]);
   assert.equal(changed.length, 2);
-  assert.notEqual(vegetationReleaseDigest(released), vegetationReleaseDigest(configText));
-  const expected = yaml.load(configText).stylizedSurface.vegetationResponse;
+  assert.notEqual(vegetationReleaseDigest(released), vegetationReleaseDigest(disabledText));
+  const expected = yaml.load(disabledText).stylizedSurface.vegetationResponse;
   expected.enabled = true; expected.features.V01 = true; expected.features.V03 = true;
   assert.equal(vegetationReleaseDigest(released), vegetationResponseDigest(parseVegetationResponseSettings(expected)));
   for (const bad of ['', 'V01,V01', 'V10', 'V01;V02']) assert.throws(() => parseVegetationReleaseIds(bad), /QA_VEGETATION_RELEASE_IDS/);

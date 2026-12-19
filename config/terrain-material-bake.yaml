@@ -238,7 +238,7 @@ render:
   nearWetnessScale: 0.45
   staleProceduralBlend: 0.35
   wetDarkening: 0.16
-  shorelineStrength: 0.12
+  shorelineStrength: 0.35
   canopyStrength: 0.30
   fallbackRoughness: 0.90
   rockColor: '#5f6975'
