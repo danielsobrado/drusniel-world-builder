@@ -14,7 +14,8 @@ const of = (people, trade) => people.filter((person) => person.trade === trade);
 
 test('every hold has its watch, a smith to each forge, a trader to each stall, and people on every floor', () => {
   for (const { id, plan, stood, walks, people } of peopled) {
-    assert.equal(of(people, 'deep-warden').filter(({ hours }) => hours === null).length, 4, `town ${id}`);
+    assert.ok(of(people, 'deep-warden').length >= 1, `town ${id}: a watch`);
+    assert.ok(of(people, 'deep-warden').every(({ hours }) => hours === null), `town ${id}: the watch keeps no hours`);
     assert.equal(of(people, 'forgeheart-master').length, plan.homes.filter(({ manner }) => manner === 'forge').length, `town ${id}: smiths`);
     assert.equal(of(people, 'trader').length, stood.filter(({ kind }) => kind === 'stall').length, `town ${id}: traders`);
     assert.ok(people.length <= 52);

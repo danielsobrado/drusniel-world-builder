@@ -46,6 +46,6 @@ test('nothing loads until a call is first heard', () => {
   calls.update({}, 0.4, listener, {}, true);
   assert.deepEqual(fetched, []);
   calls.update({ heron: 1 }, 0.4, listener, {}, true);
-  assert.deepEqual(fetched.sort(), ['heron-01.mp3', 'heron-02.mp3', 'heron-03.mp3'].map((f) => `/audio/biome-calls/${f}`));
+  assert.deepEqual(fetched.sort(), Array.from({ length: BIOME_CALL_TAKES }, (_, i) => `/audio/biome-calls/heron-${String(i + 1).padStart(2, '0')}.mp3`));
   calls.dispose();
 });

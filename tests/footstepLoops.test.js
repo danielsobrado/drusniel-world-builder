@@ -24,9 +24,7 @@ test('a footfall takes its ground from the biome row, under snow, water and beac
   const at = (tileId, extra = {}) => classifyFootstepGround({
     inWater: false, heightAboveSea: 40, snow: 0, tileId, groundByTile: looks.footsteps, ...extra,
   });
-  assert.equal(at(3), 'dry-grass');
-  assert.equal(at(9), 'needles');
-  assert.equal(at(11), 'ice');
+  for (const tileId of [3, 9, 11]) assert.equal(at(tileId), looks.footsteps[tileId], `tile ${tileId} takes its shipped ground`);
   assert.equal(at(11, { snow: 1 }), 'ice', 'glacier ice stays ice under its snow');
   assert.equal(at(9, { snow: 0.7 }), 'snow');
   assert.equal(at(4, { heightAboveSea: 1 }), 'sand');

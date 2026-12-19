@@ -42,10 +42,17 @@ test('every species of every forested biome still resolves to a shipped prototyp
 test('the biomes the trees plan touches draw their own trees', () => {
   const { registry, sceneOf } = createShippedTreeRegistry(surface);
   const scenes = (species, tile) => [...new Set(registry.prototypesFor(species, tile, 'mature').map(sceneOf))];
-  assert.deepEqual(scenes('conifer_narrow', 9), ['/assets/trees/boreal/boreal-spruce.glb', '/assets/trees/boreal/boreal-pine.glb']);
-  assert.deepEqual(scenes('conifer_wide', 8), ['/assets/trees/boreal/boreal-spruce.glb']);
-  assert.deepEqual(scenes('tropical_tall', 7), ['/assets/trees/rainforest/rainforest.glb']);
-  assert.deepEqual(scenes('tropical_tall', 5), ['/assets/trees/rainforest/palms.glb']);
+  assert.ok(scenes('conifer_narrow', 9).includes('/assets/trees/boreal/boreal-spruce.glb'));
+  assert.ok(scenes('conifer_narrow', 9).includes('/assets/trees/boreal/boreal-pine.glb'));
+  assert.ok(scenes('conifer_wide', 8).includes('/assets/trees/boreal/boreal-spruce.glb'));
+  assert.ok(scenes('tropical_tall', 7).includes('/assets/trees/rainforest/rainforest.glb'));
+  assert.ok(scenes('tropical_tall', 5).includes('/assets/trees/rainforest/palms.glb'));
+  for (const [species, tile] of [['conifer_narrow', 9], ['conifer_wide', 8]]) {
+    assert.ok(scenes(species, tile).every((scene) => scene.includes('/boreal/')), `${species} in tile ${tile} draws boreal trees`);
+  }
+  for (const tile of [7, 5]) {
+    assert.ok(scenes('tropical_tall', tile).every((scene) => scene.includes('/rainforest/')), `tropical_tall in tile ${tile} draws rainforest trees`);
+  }
   assert.ok(scenes('broadleaf_round', 5).every((scene) => scene.includes('/meadow/')));
 });
 

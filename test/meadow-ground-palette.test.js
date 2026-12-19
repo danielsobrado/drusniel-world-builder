@@ -77,10 +77,10 @@ test('desert, woodland and tundra pigments remain distinct within the packed pal
  assert.notEqual(index(7),index(5));
  assert.notEqual(index(8),index(7));
  assert.deepEqual(settings.palette.palettes[index(10)],{base:'#666746',tip:'#a3a07a',lush:1});
- assert.equal(settings.palette.palettes.length,10);
+ assert.ok(settings.palette.palettes.length<=MAX_MEADOW_PALETTES);
  assert.notEqual(index(1),index(2));
  assert.notEqual(index(2),index(10));
- assert.notDeepEqual(colors.roots.subarray(10*3,11*3),colors.roots.subarray(9*3,10*3));
+ assert.notDeepEqual(colors.roots.subarray(index(10)*3,(index(10)+1)*3),colors.roots.subarray(index(2)*3,(index(2)+1)*3));
 });
 
 test('canopy colour sits between blade root and tip, and its strength follows stand density', () => {

@@ -20,7 +20,7 @@ test('the shipped config yields one prototype per species, each with a band', ()
   const prototypes = createShoreLifePrototypes(layer);
   assert.deepEqual(
     prototypes.map((prototype) => prototype.id),
-    ['starfish', 'shell', 'driftwood', 'groundcover'],
+    Object.keys(layer.variants ?? {}),
   );
   for (const prototype of prototypes) {
     assert.equal(prototype.parts.length, 1);

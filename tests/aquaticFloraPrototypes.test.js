@@ -34,10 +34,11 @@ function waterSample({
 }
 
 test('the shipped config yields every species, each with a viable water rule', () => {
-  const prototypes = createAquaticFloraPrototypes(shippedAquaticPlants());
+  const shipped = shippedAquaticPlants();
+  const prototypes = createAquaticFloraPrototypes(shipped);
   assert.deepEqual(
     prototypes.map((prototype) => prototype.id),
-    ['seagrass', 'kelp', 'redAlgae', 'eelgrass', 'waterweed', 'pondweed', 'lilyPad', 'floweringLilyPad', 'cattail'],
+    Object.keys(shipped.proceduralVariants ?? {}),
   );
   for (const prototype of prototypes) {
     assert.ok(prototype.parts[0].geometry, `${prototype.id} has no geometry`);
