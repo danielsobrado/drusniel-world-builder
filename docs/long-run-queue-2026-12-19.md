@@ -2071,6 +2071,19 @@ were trimmed and levelled offline but not heard in game.
 - If the rim shows grain, raise `CROWN_SHADOW_SHAPE.rimEnd` or the sun's `shadowRadius`; if crowns look too dark under
   closed wood, lower the fill shares.
 
+### 70. Vegetation response V04: impostor rebake, then switch it on — queued
+
+- Added 2026-12-19. V04 (`forest/distanceNormals.js`, live and atlas crown normals converged on paired LOD handoffs
+  in `c696cb86`) is the one built vegetation row still off: its `normals.impostor` row changes baked impostor pixels,
+  and CLAUDE.md requires such a key to land together with a rebake.
+- On a commit with `features.V04: true` in `editor.config.yaml` (and the V00 test's `SHIPPED` list updated), run as
+  item 51 did: `npm run bake:impostors -- --timeout 1800`, then `npm run validate:impostors:required` and
+  `npm run validate:assets:production` (both must pass). On the laptop set `QA_ALLOW_LOCAL_ASSETS=1`.
+- Check: pixel delta against the current atlases (normals only; colour unchanged outside lighting), then item 68's
+  V04 look and ABBA perf rows against `?vegetationResponse=off`. Commit the atlases, the manifest's new
+  `sourceInputs` and the switch together; if the look fails, leave V04 off and keep the old atlases.
+- Preconditions: the PC is free; nothing else is using the GPU.
+
 ## Findings waiting for the 0B report
 
 Recorded 2026-12-01, from reading the code at `1643ea82` (nothing run):
