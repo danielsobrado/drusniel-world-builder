@@ -20,6 +20,7 @@ import { STALE_SIGNATURE, WscRebuildCache, slotChunkSignature } from './wscRebui
 import { createWscTexelWriter, encodeTexelHeight } from './wscTexelWriter.js';
 import { createWscCanopyBuild } from './wscCanopyBuild.js';
 import { clearWscCanopyTexture } from '../worldSurfaceContext/WscCanopyCompanion.js';
+import { vegetationResponseProvider } from '../forest/vegetationResponse.js';
 import { WscSunPermission } from './wscSunPermission.js';
 import { vegetationSoilSettings } from '../forest/vegetationSoilPigment.js';
 
@@ -144,7 +145,9 @@ export class GroundContactField {
     // V01/V02 companion: allocated only when a vegetation response provider reads it.
     this.canopy = createWscCanopyBuild(config, this.rebuildCache);
     // V02 direct-sun permission in the companion's alpha, certified after each published window.
-    this.sunPermission = this.canopy ? new WscSunPermission({ resolution, terrainView, texture: this.canopy.texture }) : null;
+    this.uploadBytes = WSC_UPLOAD_BYTES + (this.canopy?.bytes ?? 0);
+    this.sunPermission = vegetationResponseProvider('sunPermission')
+      ? new WscSunPermission({ resolution, terrainView, texture: this.canopy.texture }) : null;
     this.windowGeneration = 0;
     this.pendingBuild = null;
     this.disposed = false;
@@ -172,6 +175,9 @@ export class GroundContactField {
     const fz = Number(focusCanonical?.z);
     if (!Number.isFinite(fx) || !Number.isFinite(fz)) return false;
 
+    if (this.canopy?.setDay?.(this.terrainView.stylizedSurface?.skyView?.dayCount)) {
+      this.pendingBuild = null;
+    }
     const ox = Number(origin?.x) || 0;
     const oz = Number(origin?.z) || 0;
     const half = this.span * 0.5;
@@ -198,6 +204,7 @@ export class GroundContactField {
 
     this.slotsByChunk.clear();
     let signature = `${targetX}:${targetZ}:n${this.worldNoiseVersion}`;
+    if (this.canopy) signature += '|c' + this.canopy.palette.revision;
     let residentCount = 0;
     for (const slot of this.terrainView.slots) {
       const d = slot.descriptor;
@@ -224,7 +231,7 @@ export class GroundContactField {
     if (signature !== this.lastSlotSignature) {
       // A build held back past the deferral deadline lands this frame, unsliced.
       let overdue = false;
-      if (publicationBudget && !publicationBudget.canPublish(WSC_UPLOAD_BYTES)) {
+      if (publicationBudget && !publicationBudget.canPublish(this.uploadBytes)) {
         this.uploadDeferredAt ??= now;
         if (now - this.uploadDeferredAt < MAX_UPLOAD_DEFERRAL_MS) {
           // Retain the previously published WSC window if it still validly covers
@@ -257,7 +264,7 @@ export class GroundContactField {
       for (const [k, slot] of job.slotsByChunk) {
         this.publishedChunkRevisions.set(k, slot.pageRevision);
       }
-      PerfCounters.inc('textureBytesUploaded', WSC_UPLOAD_BYTES);
+      PerfCounters.inc('textureBytesUploaded', this.uploadBytes);
       PerfCounters.inc('wscUploads');
     }
     this.uploadDeferredAt = null;

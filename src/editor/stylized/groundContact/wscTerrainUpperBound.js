@@ -1,13 +1,32 @@
-/** Per-page vertex maximum, computed once per height buffer. */
+/** Per-page vertex maximum, computed once per height buffer revision. */
 const pageMaxima = new WeakMap();
 
-function pageMax(heights) {
-  let max = pageMaxima.get(heights);
-  if (max !== undefined) return max;
-  max = -Infinity;
+function pageMax(heights, revision) {
+  const cached = pageMaxima.get(heights);
+  if (cached && revision === cached.revision) return cached.max;
+  let max = -Infinity;
   for (let i = 0; i < heights.length; i++) if (heights[i] > max) max = heights[i];
-  pageMaxima.set(heights, max);
+  pageMaxima.set(heights, { revision, max });
   return max;
+}
+
+function resident(slot) {
+  return slot.descriptor && !slot.loading ? slot.page?.heights ?? null : null;
+}
+
+function unchanged(previous, slots) {
+  if (previous.length !== slots.length) return false;
+  for (let i = 0; i < slots.length; i++) {
+    const current = slots[i];
+    const heights = resident(current);
+    const old = previous[i];
+    if (!heights && !old) continue;
+    if (!old || old.heights !== heights || old.revision !== current.pageRevision) return false;
+    const d = current.descriptor;
+    if (d.chunkX !== old.chunkX || d.chunkZ !== old.chunkZ ||
+        d.originCellX !== old.originCellX || d.originCellZ !== old.originCellZ) return false;
+  }
+  return true;
 }
 
 /**
@@ -19,24 +38,27 @@ function pageMax(heights) {
  * cannot raise the bound is skipped. `max` is the highest vertex resident anywhere;
  * `revision` changes whenever a resident page changes, arrives or leaves.
  */
-export function createTerrainUpperBound(terrainView) {
+export function createTerrainUpperBound(terrainView, previous = null) {
   const store = terrainView?.worldStore;
   const chunkSize = store?.chunkSize ?? 64;
   const tileSize = store?.tileSize ?? 2;
   const chunkWorldSize = chunkSize * tileSize;
+  const current = terrainView?.slots ?? [];
+  if (previous && previous.chunkSize === chunkSize && previous.tileSize === tileSize
+      && unchanged(previous.pages, current)) return previous;
   const slots = new Map();
   let max = -Infinity;
-  let revision = 0;
-  for (const slot of terrainView?.slots ?? []) {
-    const d = slot.descriptor;
-    if (!d || !slot.page?.heights || slot.loading) continue;
-    slots.set(`${d.chunkX}:${d.chunkZ}`, slot);
-    max = Math.max(max, pageMax(slot.page.heights));
-    // Order-independent mix of every resident page and its revision.
-    let h = Math.imul((d.chunkX | 0) ^ 0x9e3779b1, 0x85ebca6b) ^ Math.imul((d.chunkZ | 0) + 0x632be5ab, 0xc2b2ae35);
-    h = Math.imul(h ^ ((slot.pageRevision ?? 0) | 0), 0x27d4eb2f);
-    revision = (revision + (h >>> 0)) % 4294967296;
-  }
+  const pages = current.map(slot => {
+    const heights = resident(slot);
+    if (!heights) return null;
+    const { chunkX, chunkZ, originCellX, originCellZ } = slot.descriptor;
+    const top = pageMax(heights, slot.pageRevision);
+    const page = { heights, top, chunkX, chunkZ, originCellX, originCellZ, revision: slot.pageRevision };
+    slots.set(`${chunkX}:${chunkZ}`, page);
+    max = Math.max(max, top);
+    return page;
+  });
+  const revision = (previous?.revision ?? 0) + 1;
 
   const vertexSize = chunkSize + 1;
   function upper(x, z, radius) {
@@ -47,10 +69,9 @@ export function createTerrainUpperBound(terrainView) {
       for (let cx = minChunkX; cx <= maxChunkX; cx++) {
         const slot = slots.get(`${cx}:${cz}`);
         if (!slot) return Number.NaN;
-        const heights = slot.page.heights;
-        const chunkTop = pageMax(heights);
-        if (chunkTop <= bound) continue;
-        const d = slot.descriptor;
+        if (slot.top <= bound) continue;
+        const { heights } = slot;
+        const d = slot;
         const x0 = Math.max(0, Math.floor((x - radius) / tileSize - d.originCellX));
         const x1 = Math.min(chunkSize, Math.ceil((x + radius) / tileSize - d.originCellX));
         const z0 = Math.max(0, Math.floor(-(z + radius) / tileSize - d.originCellZ));
@@ -66,5 +87,5 @@ export function createTerrainUpperBound(terrainView) {
     return bound;
   }
 
-  return { upper, max, revision: `${slots.size}:${revision}` };
+  return { upper, max, revision, pages, chunkSize, tileSize };
 }

@@ -5,7 +5,7 @@ import { foliageLight } from './foliageLight.js';
 import { sunGapSample } from './sunGapField.js';
 import { markVegetationResponseConsumer, vegetationResponseEnabled } from './vegetationResponse.js';
 
-/** Bilinear permission below this is a footprint that is not fully certified: treated as zero. */
+/** Reject the window transition band and any uncertified footprint. */
 const FULLY_CLEAR = 0.999;
 
 /**
@@ -26,7 +26,9 @@ export function sunGapShadowTerms(groundContact, { family, receiverHeight = null
     ?? (groundContact.height ? positionWorld.y.sub(groundContact.height) : float(0));
   const { projected, sample, motion } = sunGapSample(foliageLight, { heightMetres });
   const companion = sampleWscCanopyColour(projected);
-  const permit = step(FULLY_CLEAR, companion.permission).mul(step(FULLY_CLEAR, companion.windowInside));
+  const valid = groundContact.validity ?? float(1);
+  const permit = step(FULLY_CLEAR, companion.permission).mul(step(FULLY_CLEAR, companion.windowInside))
+    .mul(step(FULLY_CLEAR, valid));
   return { sample, motion, permit };
 }
 

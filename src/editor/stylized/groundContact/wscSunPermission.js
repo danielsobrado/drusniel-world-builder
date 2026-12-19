@@ -1,4 +1,5 @@
 import { PerfCounters } from '../../performance/qa/PerfCounters.js';
+import { foliageCalibration } from '../forest/foliageCalibration.js';
 import { foliageLight } from '../forest/foliageLight.js';
 import { sunCasterSource } from '../forest/sunCasterFeed.js';
 import { certifySunPermission, rasterizeCasterShadows, sunAngles, sunBin } from '../forest/sunPermission.js';
@@ -39,6 +40,7 @@ export class WscSunPermission {
   clear() {
     this.job = null;
     this.publishedKey = null;
+    this.resetStats();
     if (this.cleared) return;
     const data = this.texture.image.data;
     for (let i = 3; i < data.length; i += 4) data[i] = 0;
@@ -47,8 +49,17 @@ export class WscSunPermission {
     PerfCounters.inc('textureBytesUploaded', WSC_CANOPY_BYTES);
   }
 
+  resetStats() {
+    this.stats.certified = 0;
+    this.stats.blocked = 0;
+    this.stats.reason = 'uncertified';
+    this.stats.key = null;
+    PerfCounters.set('wscSunPermissionTexels', 0);
+  }
+
   /** The window was republished with its alpha already zeroed: nothing certified stands. */
   windowReplaced() {
+    this.resetStats();
     this.job = null;
     this.publishedKey = null;
     this.cleared = true;
@@ -62,13 +73,22 @@ export class WscSunPermission {
     if (!vegetationResponseEnabled('V02') || !window) { this.clear(); return; }
     const gaps = vegetationResponseSettings().gaps;
     const sun = foliageLight.sunDirection.value;
+    if (!(sun.y > 0) || !Number.isFinite(sun.x + sun.y + sun.z)) { this.clear(); return; }
     const bin = sunBin({ ...sunAngles([sun.x, sun.y, sun.z]), binDegrees: gaps.sunBinDegrees });
     const source = sunCasterSource();
-    const terrain = createTerrainUpperBound(this.terrainView);
-    const key = `${window.generation}|${bin.key}|${source ? `${source.id}:${source.revision()}` : 'none'}|${terrain.revision}`;
+    if (source !== this.source) {
+      this.clear();
+      this.source = source;
+    }
+    if (!source) return;
+    const margin = gaps.blockerMarginMetres + Math.hypot(gaps.branchMetres, gaps.leafMetres)
+      + foliageCalibration.leafShadowEdge.value;
+    const terrain = createTerrainUpperBound(this.terrainView, this.terrain);
+    this.terrain = terrain;
+    const key = `${window.generation}|${bin.key}|${gaps.sunBinDegrees}|${margin}|${source.revision()}|${terrain.revision}`;
     if (key !== this.publishedKey && key !== this.job?.key) {
       this.clear();
-      this.job = this.beginJob(key, window, bin, source, terrain, gaps);
+      this.job = this.beginJob(key, window, bin, source, terrain, margin);
     }
     const job = this.job;
     if (!job) return;
@@ -79,18 +99,17 @@ export class WscSunPermission {
       }
       job.done = true;
     }
-    if (publicationBudget && !publicationBudget.canPublish(WSC_CANOPY_BYTES)) return;
+    if (job.certified && publicationBudget && !publicationBudget.canPublish(WSC_CANOPY_BYTES)) return;
     this.publish(job);
   }
 
-  beginJob(key, window, bin, source, terrain, gaps) {
+  beginJob(key, window, bin, source, terrain, margin) {
     const res = this.resolution;
     const { originX, originZ, step, heights } = window;
     let floorMin = Infinity;
     for (let i = 0; i < heights.length; i++) if (heights[i] < floorMin) floorMin = heights[i];
     const job = { key, row: 0, certified: 0, done: false, reason: 'certifying', blockedCount: 0 };
     const unknown = reason => { job.reason = reason; job.done = true; this.scratch.fill(0); return job; };
-    if (!source) return unknown('no caster source');
     if (!Number.isFinite(floorMin) || !Number.isFinite(terrain.max)) return unknown('terrain not resident');
     if (bin.lowest[1] <= 0) return unknown('sun below the horizon');
     // Every solid that could shade the window: up to MAX_SOLID_CASTER_METRES over the highest
@@ -104,12 +123,17 @@ export class WscSunPermission {
       region.minZ = Math.min(region.minZ, originZ + dir[2] * reach);
       region.maxZ = Math.max(region.maxZ, originZ + res * step + dir[2] * reach);
     }
+    const padding = margin + step * 0.5 + (top - floorMin) * bin.spread / bin.lowest[1];
+    region.minX -= padding;
+    region.maxX += padding;
+    region.minZ -= padding;
+    region.maxZ += padding;
     const casters = source.casters(region);
     if (!casters.ready) return unknown('casters not ready');
     const grid = { resolution: res, originX, originZ, step };
     this.blocked.fill(0);
     job.blockedCount = rasterizeCasterShadows(this.blocked, {
-      ...grid, casters: casters.boxes, bin, floorMin, marginMetres: gaps.blockerMarginMetres,
+      ...grid, casters: casters.boxes, bin, floorMin, marginMetres: margin,
     });
     job.input = {
       ...grid, bin, blocked: this.blocked,
@@ -122,14 +146,16 @@ export class WscSunPermission {
   }
 
   publish(job) {
-    const data = this.texture.image.data;
-    for (let i = 0, j = 3; i < this.scratch.length; i++, j += 4) data[j] = this.scratch[i];
-    this.texture.needsUpdate = true;
+    if (job.certified) {
+      const data = this.texture.image.data;
+      for (let i = 0, j = 3; i < this.scratch.length; i++, j += 4) data[j] = this.scratch[i];
+      this.texture.needsUpdate = true;
+      PerfCounters.inc('textureBytesUploaded', WSC_CANOPY_BYTES);
+    }
     this.cleared = job.certified === 0;
     this.publishedKey = job.key;
     this.job = null;
     this.stats = { certified: job.certified, blocked: job.blockedCount, reason: job.reason, key: job.key };
-    PerfCounters.inc('textureBytesUploaded', WSC_CANOPY_BYTES);
     PerfCounters.set('wscSunPermissionTexels', job.certified);
   }
 }

@@ -3,6 +3,13 @@ import { fract, mix, smoothstep, vec3 } from 'three/tsl';
 import { frameUniform } from '../../../render/FrameUniforms.js';
 
 const seasons = new WeakMap();
+const DRY_TINT = Object.freeze([1.2, 0.86, 0.62]);
+const WINTER_TINT = Object.freeze([0.9, 0.93, 1.24]);
+
+export function seasonalPigmentCpu(rgb, season, response) {
+  return rgb.map((value, i) => value * (1 + (DRY_TINT[i] - 1) * season.y * response)
+    * (1 + (WINTER_TINT[i] - 1) * season.z * response));
+}
 
 /** Bloom, straw and frost follow the simulation calendar, including pause and seek. */
 export function setMeadowDay(target, day, daysPerYear) {
@@ -21,8 +28,8 @@ export function meadowSeason(config) {
 }
 
 export function seasonalPigment(pigment, season, response) {
-  const dry = mix(vec3(1), vec3(1.2, 0.86, 0.62), season.y.mul(response));
-  const winter = mix(vec3(1), vec3(0.9, 0.93, 1.24), season.z.mul(response));
+  const dry = mix(vec3(1), vec3(...DRY_TINT), season.y.mul(response));
+  const winter = mix(vec3(1), vec3(...WINTER_TINT), season.z.mul(response));
   return pigment.mul(dry).mul(winter);
 }
 
