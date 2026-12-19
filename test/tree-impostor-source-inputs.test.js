@@ -44,3 +44,20 @@ test('offline validation detects stale geometry, scanned bark, shader and bake s
     await assert.rejects(validateTreeImpostorSourceInputs(manifest, root, sourceFiles), /configuration changed/);
   } finally { await rm(root, { recursive: true, force: true }); }
 });
+
+test('a single validation reports missing, modified and retired sources without publishing incomplete fingerprints', async () => {
+  const root = await mkdtemp(path.join(tmpdir(), 'tree-incomplete-'));
+  try {
+    await writeFile(path.join(root, 'editor.config.yaml'), JSON.stringify({ stylizedSurface: { trees: {}, assets: {} } }));
+    await writeFile(path.join(root, 'shader.js'), 'before');
+    const sourceInputs = await treeImpostorSourceInputs(root, ['shader.js']);
+    sourceInputs.files['removed.js'] = 'old';
+    await writeFile(path.join(root, 'shader.js'), 'after');
+    const inputs = ['b.glb', 'shader.js', 'a.glb'];
+    await assert.rejects(treeImpostorSourceInputs(root, inputs), /Missing tree impostor inputs \(2\)\na.glb\nb.glb/);
+    await assert.rejects(validateTreeImpostorSourceInputs({ sourceInputs }, root, inputs), error => {
+      for (const name of [...inputs, 'removed.js']) assert.ok(error.message.includes(name));
+      return true;
+    });
+  } finally { await rm(root, { recursive: true, force: true }); }
+});

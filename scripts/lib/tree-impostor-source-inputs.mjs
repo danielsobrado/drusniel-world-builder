@@ -46,7 +46,7 @@ const SOURCES = [
 const hash = value => createHash('sha256').update(value).digest('hex');
 
 /** Offline provenance guards source edits even when geometry counts stay equal. */
-export async function treeImpostorSourceInputs(root = process.cwd(), sourceFiles = SOURCES) {
+async function inspectInputs(root, sourceFiles) {
   const config = yaml.load(await readFile(path.join(root, 'editor.config.yaml'), 'utf8')).stylizedSurface;
   const assets = config.assets;
   const assetPaths = [assets.scene, assets.barkColor, assets.barkAo, assets.barkHeight,
@@ -59,18 +59,41 @@ export async function treeImpostorSourceInputs(root = process.cwd(), sourceFiles
     version: 1,
     configuration: hash(JSON.stringify(treeImpostorBakeConfiguration(config))),
     files: Object.fromEntries(await Promise.all(files.map(async file => {
-      const bytes = await readFile(path.join(root, file));
+      let bytes;
+      try {
+        bytes = await readFile(path.join(root, file));
+      } catch (error) {
+        if (error.code === 'ENOENT') return [file, null];
+        throw error;
+      }
       return [file, hash(sources.has(file) ? bytes.toString('utf8').replaceAll('\r\n', '\n') : bytes)];
     }))),
   };
 }
 
+function missingInputs(files) {
+  const missing = Object.keys(files).filter(file => files[file] === null);
+  return missing.length ? [`Missing tree impostor inputs (${missing.length})`, ...missing] : [];
+}
+
+export async function treeImpostorSourceInputs(root = process.cwd(), sourceFiles = SOURCES) {
+  const inputs = await inspectInputs(root, sourceFiles);
+  const missing = missingInputs(inputs.files);
+  if (missing.length) throw new Error(missing.join('\n'));
+  return inputs;
+}
+
 export async function validateTreeImpostorSourceInputs(manifest, root = process.cwd(), sourceFiles = SOURCES) {
   const expected = manifest.sourceInputs;
   if (!expected || expected.version !== 1) throw new Error('Tree impostors have no source provenance. Run npm run bake:impostors.');
-  const current = await treeImpostorSourceInputs(root, sourceFiles);
-  if (current.configuration !== expected.configuration) throw new Error('Tree impostor bake configuration changed. Run npm run bake:impostors.');
+  const current = await inspectInputs(root, sourceFiles);
+  const issues = missingInputs(current.files);
+  if (current.configuration !== expected.configuration) issues.push('Tree impostor bake configuration changed.');
   for (const [file, digest] of Object.entries(current.files)) {
-    if (expected.files?.[file] !== digest) throw new Error(`Tree impostor source changed: ${file}. Run npm run bake:impostors.`);
+    if (digest && expected.files?.[file] !== digest) issues.push(`Tree impostor source changed: ${file}`);
   }
+  for (const file of Object.keys(expected.files ?? {})) {
+    if (!Object.hasOwn(current.files, file)) issues.push(`Retired tree impostor source: ${file}`);
+  }
+  if (issues.length) throw new Error([...issues, 'Restore missing inputs before running npm run bake:impostors.'].join('\n'));
 }
