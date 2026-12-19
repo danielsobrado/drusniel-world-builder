@@ -9,7 +9,7 @@ import { resolveMountainProfiles } from '../../../src/editor/world/mountains/Mou
 import { registerArchitectureGrammarConfig } from '../../../src/editor/world/settlements/SettlementArchitectureGrammar.js';
 import { createWorldGenerator } from '../../../src/editor/world/WorldGeneratorFactory.js';
 
-const MAP = 'maps/Astalor Full 2026-07-23-20-37.json';
+const MAP = 'maps/Ilondar Full 2026-07-23-20-37.json';
 const load = path => yaml.load(readFileSync(path, 'utf8'));
 
 /** A real map as the game builds it, with no browser: its generator, its towns and a terrain view to place things on. */

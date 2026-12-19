@@ -13,7 +13,7 @@ import { SettlementPlanPreparation } from '../src/editor/world/settlements/view/
 
 const city = {
   id: 18,
-  name: 'Astalor',
+  name: 'Ilondar',
   cellX: 500,
   cellZ: -300,
   population: 26,

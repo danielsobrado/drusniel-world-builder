@@ -84,7 +84,7 @@ export function validateVegetationResponseManifest({ manifest, looks }) {
   for (const route of perfJobs[0].routes) {
     const pose = looks.poses.find(entry => entry.id === route.pose);
     if (pose.world === 'procedural' && !route.qa) continue;
-    if (pose.world !== 'astalor' || route.qa !== 'settlement-approach' || !Number.isInteger(route.burg)
+    if (pose.world !== 'ilondar' || route.qa !== 'settlement-approach' || !Number.isInteger(route.burg)
       || route.burg !== pose.burgId || !(route.timeoutMs > 0)) fail(`incompatible perf route for ${route.pose}`);
   }
   const limits = manifest.thresholds.performance;

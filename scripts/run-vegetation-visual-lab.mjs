@@ -82,7 +82,7 @@ async function main() {
     });
     if (report.adapter.backend !== 'webgpu' || !report.adapter.queue || report.adapter.fallback ||
       /swiftshader|lavapipe|llvmpipe|warp|basic render/i.test(JSON.stringify(report.adapter))) throw new Error('Hardware WebGPU required.');
-    if (site?.world === 'astalor') await page.evaluate(() => window.__worldVisualQa.loadWorld('astalor'));
+    if (site?.world === 'ilondar') await page.evaluate(() => window.__worldVisualQa.loadWorld('ilondar'));
     if (site?.seed !== null && site?.seed !== undefined) {
       const seed = await page.evaluate(() => {
         const e = window.__editor;

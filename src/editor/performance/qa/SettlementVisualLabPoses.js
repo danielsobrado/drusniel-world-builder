@@ -183,7 +183,7 @@ export function resolveSettlementLabPoses({ settlement, plan, tileSize, sampleHe
   const unitX = endpoint[0] / endLen;
   const unitZ = endpoint[1] / endLen;
   const baseMeta = {
-    world: 'astalor',
+    world: 'ilondar',
     burgId: Number(settlement.id),
     burgName: settlement.name ?? plan.name ?? `burg-${settlement.id}`,
   };

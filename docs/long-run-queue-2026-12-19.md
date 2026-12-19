@@ -183,7 +183,7 @@ against an arm as A, both at `cd6e7326` or later.
   One earlier run lost the GPU while Windows was low on
   virtual memory: check the page file and VRAM before starting.
 - **Route (chosen offline 2026-12-19, not yet walked).** `qa:perf` runs only the procedural world, so the
-  Astalor `snow-eye`/`glacier` poses cannot be used, and the procedural world peaks at about 53 m. A scan of its
+  Ilondar `snow-eye`/`glacier` poses cannot be used, and the procedural world peaks at about 53 m. A scan of its
   generator (seed 918273, ±12 km, 150 m grid) for snowy tiles with at least 20 m of relief within 300 m and a
   straight 180 m run, all snow, no water, grade at most 0.4, gave two picks:
   - **Primary, tundra:** spawn `--x 1500 --z -9600 --yaw 0` (heading −z). 53 m of relief around it, max
@@ -578,10 +578,10 @@ against an arm as A, both at `cd6e7326` or later.
 - With `npm run dev` serving on 5173: `npm run qa:mountain:import -- --url
   http://localhost:5173` and `npm run qa:mountain:cache -- --url
   http://localhost:5173`. Check `tmp/mountain-import-browser-qa.json` passes,
-  and record the prepared-import timings (the first real Astalor bake time
+  and record the prepared-import timings (the first real Ilondar bake time
   for the indexed baker).
 - Screenshots: open `http://localhost:5173/?mountainMorphology=1` and `=0` on
-  the same Astalor import, and capture the same mountain views in each (pick
+  the same Ilondar import, and capture the same mountain views in each (pick
   them with `tmp/lod-phase-0b/find-mountain-route.mjs` and
   `mountain-compare.mjs`). Look for seams or uplift ridges along tile edges and
   four-way junctions, and for rivers that climb or stop at a tile boundary.
@@ -592,7 +592,7 @@ against an arm as A, both at `cd6e7326` or later.
   worker repeat and canonical geography, compact-source parity and saved-world reload parity all
   true; no errors). `qa:mountain:cache` passes (initial writes, reload LRU and checksum). Import
   timings from the report (`import.timingsMs`): plain 1.50 s, first prepared bake 4.11 s, repeat
-  2.21 s — the first real Astalor bake with the indexed baker. Screenshots: five views over the
+  2.21 s — the first real Ilondar bake with the indexed baker. Screenshots: five views over the
   prepared region (`tmp/queue1205/mtn.mjs`, `m1-*` vs `m0-*`) differ by under 1 luma on average,
   because `WorldVisualQa.loadWorld` imports on the main thread through `importAzgaarFullJson`,
   which never prepares morphology — the flag only reaches the worker import. The view pairs and
@@ -633,7 +633,7 @@ against an arm as A, both at `cd6e7326` or later.
   (`tmp/mtnfix/audit-unprepared.mjs`): 397 steep intervals, max grade 2.35 — preparation lowers
   them to 236 and 1.54. The 49 "missing" settlements are identical either way (the audit's lookup,
   not the terrain). Every gate this item lists passes, so `regionDefaults.prepareOnImport` is now
-  `true`; a default load of Astalor reads relief 97 m, slope 0.50 in the region. Remaining, not a
+  `true`; a default load of Ilondar reads relief 97 m, slope 0.50 in the region. Remaining, not a
   gate here: road grading through steep terrain (prepared or not) exceeds `maxRoadGrade` 0.14.
   Road grading traced (same day, `tmp/mtnfix/grade-sweep.mjs`, `grade-why.mjs`): the one covered road
   (route 92, 131 km) has 51 recorded steep intervals, 22 at grade 0.14–0.3 and 29 at 0.3–0.6. Most
@@ -667,7 +667,7 @@ against an arm as A, both at `cd6e7326` or later.
   `maxRoadGrade` stays 0.14.
   The 49 "missing" settlements were burgs `SettlementField.onLand` drops map-wide for want of dry
   land nearby; the audit counted them although its scope is the prepared regions. It now counts a
-  dropped burg only inside a prepared region: Astalor's region holds no burgs (0 covered, 0 missing).
+  dropped burg only inside a prepared region: Ilondar's region holds no burgs (0 covered, 0 missing).
   Bridges (same day, `85e1f69c`; the user chose them over deeper fill; `TrailBridges.js`, called
   from `TrailGrading.traceArc`): where an arc's grade-held profile runs more than `maxFillMeters`
   above the ground, the road is carried on a straight deck between the two banks instead of being
@@ -935,7 +935,7 @@ against an arm as A, both at `cd6e7326` or later.
 - Biome transition added to the matrix afterwards (`edge-deciduous-grassland`, deciduous →
   grassland edge, four hours × clear and rain): 8/8 pass on `9bcfd6e3`, `tmp/release/edge`. The
   underwater restore now also adopts a look written while diving (`9bcfd6e3`, tested).
-- Two runner faults found on the way and fixed: once Astalor loads, the procedural world cannot
+- Two runner faults found on the way and fixed: once Ilondar loads, the procedural world cannot
   return (72 shots failed to load; `fcecbd0f` runs procedural shots first), and a clear night
   air view after the rain shots drew white haze that a fresh page did not (`0a348ebc` runs clear
   shots before weather; the night view is clean since).
@@ -1030,7 +1030,7 @@ against an arm as A, both at `cd6e7326` or later.
 - Check: GPU mean and frame p95 of B within run-to-run noise of A (stage budget +0.20 ms);
   hitch counts compared at the same warmup.
 - **2026-12-05 result** (run from the vegetation session on the user's "PC is free";
-  `tmp/item29/`). `--pose town` cannot run: the town pose is in Astalor and `qa:perf` loads
+  `tmp/item29/`). `--pose town` cannot run: the town pose is in Ilondar and `qa:perf` loads
   the procedural world, so the town half used `--qa settlement-approach` (the same burg 18
   main street), alternated A B A B:
   | Arm | GPU mean (ms) | frame p95 (ms) | hitches |
@@ -1067,7 +1067,7 @@ against an arm as A, both at `cd6e7326` or later.
   procedural-world town pose.
 
 - **Town route, 2026-12-05 evening** (run from the vegetation session, `tmp/final2/`):
-  `--pose town` cannot run (Astalor), so `--qa settlement-approach` (burg 18), A B A B:
+  `--pose town` cannot run (Ilondar), so `--qa settlement-approach` (burg 18), A B A B:
   GPU p50 A 2.50/2.68, B 2.57/2.68 ms; frame p95 A 44.5/44.3, B 43.7/44.5; hitches A 89/96,
   B 101/89. Within noise. Pass.
 ### 31. Crown-shade dapple, leafy shadow rims and forest understory tone: look and perf A/B — done, S and U pass, both landed
@@ -1156,7 +1156,7 @@ Ran 2026-12-05 with the PC free (`tmp/rebake/`, `tmp/ringsnow/`).
   Sweep on `d14e73fa` (`tmp/olive/sweep.mjs`): glacier, tundra and snow-eye at storm 0.6 and 1,
   eight yaws each from the ground (48 views): no olive mid-distance pixel anywhere (green-over-blue
   share 0.0 % in the 30–55 % rows); the middle distance reads snow-white or grey in every view.
-  Lake shapes ("those shapes are not smooth"): all eight Astalor lakes from the shore at noon, four
+  Lake shapes ("those shapes are not smooth"): all eight Ilondar lakes from the shore at noon, four
   yaws (`tmp/lakes/lakes.mjs`) — no jagged outline matched the user's shot. Lake 51 (Nargun) showed
   a dark, vertically streaked band along its far shore; hiding scene children puts it on the
   ordinary terrain chunks (`terrain-slot-40/44/48`), and the generator's profile there is a real
@@ -1289,7 +1289,7 @@ were trimmed and levelled offline but not heard in game.
   2 calls. Every call placed 22–49 m from the listener (the 18–50 m design), volume 0.13–0.20 (row
   level × take jitter × weight). Rain in the forest by day hushes the weights to 0.18 and one quiet
   call (0.04) in 45 s. Every decoded take: no clipped samples, first 5 ms under 1 % of its peak (no
-  hard start). Wetland, on Astalor at (0, 2048) (`tmp/audioqa/wetland.mjs`): by day reed-warbler 1
+  hard start). Wetland, on Ilondar at (0, 2048) (`tmp/audioqa/wetland.mjs`): by day reed-warbler 1
   and heron 1, 9 calls at 23–46 m; by night bittern 0.94, 3 calls at 33–48 m; rain hushes to 0.18
   with one quiet call (0.035). That run logged `[audio] Unknown event ID: ui.location.discovered`;
   the cue now has a row (the success chime a fourth lower, 0.42 s). Fetch on first need, from Playwright's
@@ -1313,7 +1313,7 @@ were trimmed and levelled offline but not heard in game.
   only the bridge files reverted). Serve each with
   `node scripts/serve-world-visual-snapshot.mjs <sha> <port>` (e.g. B on 5176, A on 5177).
 - Screenshot (B only): `node tmp/mtnfix/bridge-shot.mjs http://localhost:5176 tmp/mtnfix/bridge.png`.
-  Flies 110 m off the side of the 236 m span on route 92 in Astalor's prepared region (banks
+  Flies 110 m off the side of the 236 m span on route 92 in Ilondar's prepared region (banks
   (-116454, -3647) → (-116226, -3587), deck 394.6 → 352.4 m) and logs the bridge batch's vertex
   count. Check: the deck meets the road at both banks, bents reach the ravine floor without
   floating or sinking, it reads as built timber and coursed stone, the count is non-zero.
@@ -1422,10 +1422,10 @@ were trimmed and levelled offline but not heard in game.
   screenshots at release show no missing ground, trees or town; zero page errors. Watch the
   trees in the 360° turn for vanishing chunks (the stale-manifest fix).
 - Startup menu (B only, headed, a few minutes): open `/?menu`, screenshot the menu and its
-  Settings panel at 1600×900 and 390×844; choose Astalor and confirm the `?settings=` URL and
+  Settings panel at 1600×900 and 390×844; choose Ilondar and confirm the `?settings=` URL and
   that the boot overlay follows; walk somewhere, reload `/?menu`, choose Continue and confirm
   the entry curtain then the player at the same spot and heading; Import World with the
-  Astalor JSON. Check: no page errors, no GPU work before a choice (`performance` entries).
+  Ilondar JSON. Check: no page errors, no GPU work before a choice (`performance` entries).
 - Preconditions: the PC is free; no LM Studio model holding VRAM; the other sessions'
   draw-preparation work (`StreamedDrawPreparation`) either landed or excluded from both arms.
 
@@ -1746,7 +1746,7 @@ were trimmed and levelled offline but not heard in game.
 - B = the commit adding `TrailCuttings.js`; A = `refs/qa/cuttings-off` made from B with
   `cuttingMaxCutMeters: 0` in `DEFAULT_TRAIL_GRADING` (unreferenced commit, see the clean-arm rule).
   Serve each with `node scripts/serve-world-visual-snapshot.mjs <ref> <port>`, `?mountainMorphology=1`.
-- Screenshot both arms, Astalor, noon clear, camera 30 m off route 92 looking along the road at
+- Screenshot both arms, Ilondar, noon clear, camera 30 m off route 92 looking along the road at
   (-55576, 796) and (-56752, 1604) (cell coordinates): the road runs through a notch instead of
   climbing over the spur; the cutting walls read as cut rock and earth, no terrain step at the
   bank's outer edge, no floating scatter on the walls.
@@ -1892,14 +1892,14 @@ were trimmed and levelled offline but not heard in game.
   no new hitches or gameplay regressions. Run the existing
   `npm run qa:mountain:import` and `npm run qa:biomes:appearance` checks separately.
 - Compare matching stills and movement at sunrise, noon, dusk, snow and fog.
-  Inspect Astalor ridges, dunes, open sea, reflections, the material transition
+  Inspect Ilondar ridges, dunes, open sea, reflections, the material transition
   and a full turn before and after a rebase. Use a second import with land
   touching the boundary for desert, alpine and forest continuations. Fly out
   across it. Check for moving landmarks, gaps, cliff walls, false islands,
   nearby decorative relief and shadow or reflection leaks. Record evidence
   before changing defaults.
 - CPU checks at this SHA passed all seven vista tests and generated WGSL and
-  GLSL. At Astalor origin (region -2,2 prepared, camera y=200 facing -Z,
+  GLSL. At Ilondar origin (region -2,2 prepared, camera y=200 facing -Z,
   65° vertical field, aspect 1.77), six sectors intersected the frustum.
   Indexed geometry in view totalled 71,604 triangles versus 81,408 in the
   control. This predicts geometry submission only. The sampled gameplay audit
@@ -2051,7 +2051,7 @@ were trimmed and levelled offline but not heard in game.
 - **CPU follow-up (2026-12-19, candidate `efd30bcb77eb09bcc4ebe5b5860337628d8afa89`).** The 109 vegetation tests, 472
   focused tests and 385 environmental tests passed with overlap. No new native runs. The sky fog provider now drives
   V08. Check submitted cards with the separate census. The visual manifest resolves all named stills. Controlled
-  scenes and motion clips remain blocked. The perf runner uses the Astalor burg 18 approach on both sides of the
+  scenes and motion clips remain blocked. The perf runner uses the Ilondar burg 18 approach on both sides of the
   town comparison because the procedural pose runner rejects imported worlds. It records per-route timing scores
   and extends split comparisons from three to five blocks. Keep all effects disabled pending the gates in the report.
 - Afterwards record in the report: adapter, driver, browser, SHAs, snapshot hashes, commands and exit codes, and per-region

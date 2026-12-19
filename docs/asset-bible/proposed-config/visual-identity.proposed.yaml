@@ -3,8 +3,8 @@ schemaVersion: 1
 catalogId: drusniel-visual-identity-proposal-v1
 status: proposal-not-runtime-consumed
 authority:
-  publishedLore: https://www.drusniel.com/the-regions-of-astalor/
-  map: maps/Astalor Full 2026-07-23-20-37.json
+  publishedLore: https://www.drusniel.com/the-regions-of-ilondar/
+  map: maps/Ilondar Full 2026-07-23-20-37.json
   cultures: config/cultures.yaml
 independentDimensions:
 - narrativeRealm

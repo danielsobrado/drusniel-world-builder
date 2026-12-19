@@ -7,7 +7,7 @@ decision can be re-checked when world scale or draw distances change.
 ## Decision in one paragraph
 
 A baked terrain PVS can only save work on geometry that is (a) drawn, (b) in a
-batch the engine can drop per cell, and (c) behind terrain. On the Astalor map
+batch the engine can drop per cell, and (c) behind terrain. On the Ilondar map
 the three barely overlap: full tree meshes are drawn only within one 128 m chunk
 of the player, where terrain hides **0–1 %** of cells even at the most rugged
 sites; impostors and rock proxies reach 3–5 chunks, where terrain hides **3–15 %**
@@ -56,14 +56,14 @@ Answers to the brief's audit questions:
 
 ### Prior runtime measurement (from `editor.config.yaml`, 2026-09-28)
 
-GPU Hi-Z terrain occlusion, walking, vsync off: in an Astalor valley it hid 5–7
+GPU Hi-Z terrain occlusion, walking, vsync off: in an Ilondar valley it hid 5–7
 draws / ~57 k triangles but cost 1–9 % frame rate (255–270 fps on vs 264–281 off),
 and ~5 % on open ground where it culled nothing (151–154 vs 160–162).
 
 ## Measurement (2026-12-02)
 
 ```sh
-node scripts/measure-terrain-visibility-potential.mjs            # Astalor, 32 m cells, 1536 m
+node scripts/measure-terrain-visibility-potential.mjs            # Ilondar, 32 m cells, 1536 m
 node scripts/measure-terrain-visibility-potential.mjs --cell=64 --radius=1024
 ```
 
@@ -136,7 +136,7 @@ away). Rerun the measurement first. Should it justify adoption, the shape is:
 |---|---|
 | Phase 0 audit with source locations | Implemented (this document) |
 | Conservative terrain occlusion core | Implemented, tested (10 synthetic cases incl. brute-force rays) |
-| Real-map potential measurement | Implemented, run on Astalor (table above) |
+| Real-map potential measurement | Implemented, run on Ilondar (table above) |
 | Hierarchical partitioning (Phase 1) | Rejected — the chunk grid and per-chunk LOD plan already are the handle |
 | Progressive bake, cache, manifest (Phase 3) | Rejected — insufficient benefit measured |
 | Runtime integration (Phase 4) | Rejected — insufficient benefit; integration point documented |

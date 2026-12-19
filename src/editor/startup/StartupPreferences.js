@@ -8,7 +8,7 @@ const LAST_SESSION_KEY = 'drusniel.lastSession.v1';
 
 /** Worlds the menu can start. `settings` is the scene-settings document the boot path loads. */
 export const STARTUP_WORLDS = Object.freeze({
-  astalor: Object.freeze({ id: 'astalor', label: 'Astalor', settings: 'settings/astalor-authored-natural-world.json' }),
+  ilondar: Object.freeze({ id: 'ilondar', label: 'Ilondar', settings: 'settings/ilondar-authored-natural-world.json' }),
   demo: Object.freeze({ id: 'demo', label: 'Demo World', settings: null }),
 });
 export const STARTUP_QUALITIES = Object.freeze(['', 'low', 'balanced', 'high', 'ultra']);

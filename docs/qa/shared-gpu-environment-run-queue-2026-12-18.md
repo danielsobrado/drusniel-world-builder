@@ -101,7 +101,7 @@ and no result is assumed. Use distinct directories on repetitions.
 
 Use the same ABBA runner pattern with one independent flag at a time and
 matching conditions. Example resident route after NPC correctness (the
-existing settlement-approach fixture loads Astalor):
+existing settlement-approach fixture loads Ilondar):
 
 ```powershell
 $base = 'http://127.0.0.1:5198/?residentAnimationTelemetry=1'

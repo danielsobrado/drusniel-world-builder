@@ -2,7 +2,7 @@
 // Phase 0 world-scale baseline: what an Azgaar Full JSON becomes under the
 // current import mapping (AzgaarMacroWorldSource + AzgaarMacroWorldGenerator
 // convertHeight). Reads the map only; changes nothing.
-// Usage: node scripts/world-scale-baseline.mjs "maps/Astalor Full 2026-07-23-20-37.json" [--width-km N]
+// Usage: node scripts/world-scale-baseline.mjs "maps/Ilondar Full 2026-07-23-20-37.json" [--width-km N]
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { parse } from 'yaml';

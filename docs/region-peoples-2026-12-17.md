@@ -17,7 +17,7 @@ the name of the row.
 
 ## What it adds up to
 
-`cd world-simulator/backend && uv run python -m world_sim.cli.peoples`, over the 502 named towns of Astalor.
+`cd world-simulator/backend && uv run python -m world_sim.cli.peoples`, over the 502 named towns of Ilondar.
 Rural people are not counted.
 
 | Region | Setting | Races in its towns |
@@ -33,7 +33,7 @@ Rural people are not counted.
 | Wyrmreach | surface | orc 57 %, goblin 17 %, giant 15 %, rakhnid 5 %, human 3 % |
 
 The owner accepted these shares as a start on 16 December. They come from each culture's weights and the
-[map's populations](reference/astalor-local-cultures-populations.md), with neighbours added where that
+[map's populations](reference/ilondar-local-cultures-populations.md), with neighbours added where that
 reference describes mixed towns.
 
 ## Outlaws and beasts
@@ -63,7 +63,7 @@ Owner decisions, 16 December 2026.
 
 Order of work:
 
-1. **Building shares to YAML.** Done. `buildings` in each region block. All 453 town plans of Astalor are
+1. **Building shares to YAML.** Done. `buildings` in each region block. All 453 town plans of Ilondar are
    byte-identical to before.
 2. **Entrances in the world.** Built, waiting for a native run. Standing under the depth-warden gate of an
    Umbra'kor town offers `Enter <town> below`. `E` opens the town's own city through the loading screen, and its
@@ -115,7 +115,7 @@ The World Simulator decides what a city holds, and the town's seed decides how i
 ![The kept tower, two broken towers, a fallen hall, a buried arch and a sealed stair](images/umbrakor-ruins-2026-12-17.jpg)
 
 Nobody lives above ground in Umbra'kor, but something of the old days is left there: 17 ruins and 6 kept towers on
-Astalor. `outposts` in the region's row sets how many, how far from towns, roads and one another, and what share is kept.
+Ilondar. `outposts` in the region's row sets how many, how far from towns, roads and one another, and what share is kept.
 
 - **Where.** [`SettlementOutposts`](../src/editor/world/settlements/SettlementOutposts.js) looks round each town for a dry
   rise with level ground. The seed picks, so every player finds them in the same places.

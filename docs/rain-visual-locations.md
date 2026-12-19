@@ -2,7 +2,7 @@
 
 ## Rainy town reference
 
-Look along the right edge of the main street beside the lamp posts in Astalor,
+Look along the right edge of the main street beside the lamp posts in Ilondar,
 burg 18. `town-rain-12` captures rain at noon. `town-rain-19` uses the same
 view at 19:00. The runner places the player 35% of the way from the town centre
 to the end of the main street, facing back toward the centre.

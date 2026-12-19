@@ -13,7 +13,7 @@ import { MinHeightPyramid, isTargetTerrainOccluded } from '../src/render/visibil
 
 const args = process.argv.slice(2);
 const flag = (name, fallback) => Number(args.find((a) => a.startsWith(`--${name}=`))?.split('=')[1] ?? fallback);
-const mapPath = args.find((a) => !a.startsWith('--')) ?? 'maps/Astalor Full 2026-07-23-20-37.json';
+const mapPath = args.find((a) => !a.startsWith('--')) ?? 'maps/Ilondar Full 2026-07-23-20-37.json';
 const CELL = flag('cell', 32);
 const RADIUS = flag('radius', 1536);
 const CAMERA_LIFT = [1.6, 4]; // eye height above lowest / highest ground in the cell

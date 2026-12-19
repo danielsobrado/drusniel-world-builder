@@ -56,7 +56,7 @@ test('memory trends compare only repeated settled anchor samples of the same wor
   const run = { phases: [phase('procedural/1/return-anchor/settle', 100, 20),
     phase('procedural/1/forest/motion', 900, 20),
     phase('procedural/2/return-anchor/settle', 120, 20),
-    phase('astalor/1/return-anchor/settle', 300, 20)] };
+    phase('ilondar/1/return-anchor/settle', 300, 20)] };
   const [procedural, imported] = streamingMemoryTrends(run);
   assert.equal(procedural.samples.length, 2);
   assert.equal(procedural.growth.rendererBytes, 20);

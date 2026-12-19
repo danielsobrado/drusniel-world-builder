@@ -40,7 +40,7 @@ export class WorldVisualQa {
     this.world='procedural';this.source='working tree';worldVisualSource().then(source=>{this.source=source;});
     this.stampOverlay=typeof document==='undefined'?null:new WorldVisualStampOverlay(()=>[formatWorldVisualRunStatus(this.runStatus),...this.stampLines()].filter(Boolean)); }
   async loadWorld(name) {
-    if(name!=='astalor')throw new Error(`Unknown visual fixture world: ${name}`);
+    if(name!=='ilondar')throw new Error(`Unknown visual fixture world: ${name}`);
     // Release transient previous-world caches before parsing and importing the
     // large Azgaar map so V8 does not peak over the tab heap limit.
     const e=this.editor;
@@ -53,7 +53,7 @@ export class WorldVisualQa {
     const timings={},lap=(key,start)=>{timings[key]=Math.round(performance.now()-start);return performance.now();};
     let start=performance.now();
     const {prepareAzgaarImport}=await import('../../import/PrepareAzgaarImport.js');
-    const response=await fetch('/maps/Astalor%20Full%202026-07-23-20-37.json');
+    const response=await fetch('/maps/Ilondar%20Full%202026-07-23-20-37.json');
     if(!response.ok)throw new Error('Cannot fetch the frozen imported map.');
     const json=await response.json();start=lap('fetchMs',start);
     this.setRunPhase('preparing import');
@@ -467,7 +467,7 @@ export class WorldVisualQa {
   /** Back to a stamped view: its world, clock and weather, then the camera. */
   async goTo({world='procedural',mode='player',x,z,heightAboveGround=1.7,yaw=0,pitch=0,fov,hour=12,day,weather='off',weatherIntensity=1}) {
     if(world!==this.world) {
-      if(world==='astalor')await this.loadWorld(world);
+      if(world==='ilondar')await this.loadWorld(world);
       else if(world==='synthetic')await this.loadSynthetic();
       else if(world==='wsc')await this.loadWscFixture();
       else throw new Error(`Reload the page to return to the ${world} world.`);

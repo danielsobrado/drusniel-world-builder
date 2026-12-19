@@ -90,14 +90,14 @@ def test_map_rename_keeps_scenarios_and_snapshots_usable(fresh_model):
     assert reloaded.restore(scenario_id, snapshot.id).state.model_dump() == original.state.model_dump()
 
 
-def test_wages_follow_the_configured_month_length(astalor):
+def test_wages_follow_the_configured_month_length(ilondar):
     business = Business(id="b", settlementId="s", kind="farm", name="Farm", sector="agriculture", profession="farmhand",
                         staff=4, wage=3, filled=0)
     _, employment, _ = fill_jobs([business], 4, ["agriculture"], 28)
     assert employment.wageBillPerMonth == 4 * 3 * 28
-    sim = copy.deepcopy(astalor.config.simulation)
+    sim = copy.deepcopy(ilondar.config.simulation)
     sim["calendar"]["daysPerMonth"] = 28
-    model = with_config(astalor, simulation=sim)
+    model = with_config(ilondar, simulation=sim)
     state = baseline_state(model, scenario_id="t", settlement_ids=[r["settlementId"] for r in model.pilot["roles"]], seed=1,
                            start_year=1212)
     for s in state.settlements:
@@ -105,8 +105,8 @@ def test_wages_follow_the_configured_month_length(astalor):
         assert s.economy.food.wanted == s.population * 28, "rations are counted in calendar days too"
 
 
-def test_named_households_live_in_identified_buildings(astalor):
-    state = baseline_state(astalor, scenario_id="t", settlement_ids=[r["settlementId"] for r in astalor.pilot["roles"]], seed=1,
+def test_named_households_live_in_identified_buildings(ilondar):
+    state = baseline_state(ilondar, scenario_id="t", settlement_ids=[r["settlementId"] for r in ilondar.pilot["roles"]], seed=1,
                            start_year=1212)
     cast = state.cast
     homes = {d.id: d for d in cast.dwellings}

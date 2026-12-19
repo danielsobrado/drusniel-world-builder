@@ -219,7 +219,7 @@ in `editor.config.yaml` pending native GPU and visual acceptance.
 - Land touching a map edge continues visually according to that edge's
   biome, elevation, moisture, temperature and seed. The continuation fades
   back into the sea by 60 km beyond the edge. Rivers, lakes and sea edges
-  get no extension. Astalor has ocean borders, so use a land-edge import to
+  get no extension. Ilondar has ocean borders, so use a land-edge import to
   check the continuation. Dune fields can also appear within dry biomes.
 - Decorative relief fades out between 8.5 and 2.5 km from the camera.
   All positions are in world metres after geographic compression. The
@@ -237,7 +237,7 @@ land elevation into dramatic, walkable mountains without shrinking the world or
 altering coastlines:
 
 - `import.azgaarVerticalExaggeration` multiplies land height (default `1`; at
-  `48`, Astalor's peaks reach roughly 2 km).
+  `48`, Ilondar's peaks reach roughly 2 km).
 - `import.azgaarReliefExponent` (default `1`) concentrates height into peaks
   when greater than `1`, so plains stay flat while summits tower.
 

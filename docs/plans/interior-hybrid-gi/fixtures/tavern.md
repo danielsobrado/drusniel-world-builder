@@ -2,7 +2,7 @@
 
 **15 December 2026 · Fixture checks PASS · Visual acceptance and native timing NOT RUN**
 
-This is an opt-in scene for comparing interior changes. It replaces building 102 in Astalor burg 11. The ordinary editor and the [original Marlne controls](README.md) keep their existing rooms. Baseline [5b637f0](https://github.com/danielsobrado/drusniel-world-builder/commit/5b637f0d2a8a9ae6d70089f78569dcb01bb53bbd). The commit introducing this report contains the candidate, tests and captures.
+This is an opt-in scene for comparing interior changes. It replaces building 102 in Ilondar burg 11. The ordinary editor and the [original Marlne controls](README.md) keep their existing rooms. Baseline [5b637f0](https://github.com/danielsobrado/drusniel-world-builder/commit/5b637f0d2a8a9ae6d70089f78569dcb01bb53bbd). The commit introducing this report contains the candidate, tests and captures.
 
 ## What to inspect
 
@@ -28,7 +28,7 @@ The cup reads almost black, the wet patch resembles a flat stain, and the stock 
 
 Run `npm run qa:interiors:check` to import the full map, check the frozen controls, then exercise the store and hall with the character motor. Run `node --test test/room-tavern-fixture.test.js` for the geometry and site lifecycle checks.
 
-For interactive review use `npm run dev` and open the development URL with `?qaVisual=1` in a disposable session. **Loading a state replaces the current document with the frozen Astalor map.** Save other work first. Once the editor is ready use the browser console.
+For interactive review use `npm run dev` and open the development URL with `?qaVisual=1` in a disposable session. **Loading a state replaces the current document with the frozen Ilondar map.** Save other work first. Once the editor is ready use the browser console.
 
 ```js
 const qa = window.__worldVisualQa;

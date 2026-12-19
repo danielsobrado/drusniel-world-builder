@@ -123,7 +123,7 @@ setOptionalQuery(query, 'hlodDomains', readArg('hlodDomains'));
 setOptionalQuery(query, 'districtLod', readArg('districtLod'));
 setOptionalQuery(query, 'collisionDebug', collisionDebug);
 setOptionalQuery(query, 'constructionStyle', constructionStyle);
-// settlement-approach only: visit another Astalor burg (looking at a realm's town, not the perf gate).
+// settlement-approach only: visit another Ilondar burg (looking at a realm's town, not the perf gate).
 setOptionalQuery(query, 'burg', readArg('burg'));
 if (indoor) query.set('tavern', readArg('tavern', 'open'));
 if (hasFlag('settle')) query.set('settle', '1');

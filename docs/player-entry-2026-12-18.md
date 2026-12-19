@@ -97,7 +97,7 @@ art, so no GPU work starts until the player chooses:
 | Choice | What happens (all through existing paths) |
 |---|---|
 | Continue | Reopens the last world; restores the browser save if it was made in that world; puts the player back through `CameraCutCoordinator.cut`, so the entry gate holds them until the spot is ready. |
-| Astalor | Boots `settings/astalor-authored-natural-world.json` through the usual `?settings=` boot (`history.replaceState`, so reload reopens it). |
+| Ilondar | Boots `settings/ilondar-authored-natural-world.json` through the usual `?settings=` boot (`history.replaceState`, so reload reopens it). |
 | Demo World | The built-in deterministic procedural world (bare boot), same renderer and streaming. |
 | Import World | Picks an Azgaar full JSON export, then runs the editor's own `EditorUi.importMapFile`. |
 | Settings | Graphics quality (the post-processing presets), default world, skip the menu. |
@@ -137,7 +137,7 @@ world scale and quality settings and adds no residency of its own.
 Unit tests: `tests/playerEntryTransition.test.js`, `tests/StylizedVariantResidency.test.js`,
 `tests/loadingTracker.test.js`, `tests/movementPrepared.test.js` (stale-manifest case).
 Browser smoke check (2026-12-18, partial laptop checkout with 88/128 runtime GLBs on
-Vite dev server `5174`, Astalor walk-mode entry): completed in ~70 s without timing
+Vite dev server `5174`, Ilondar walk-mode entry): completed in ~70 s without timing
 out, showed real per-step counts, stayed monotonic from 37 % to 100 % with no
 `scenery:meadow` flicker, and reached "Click the world to play". Live timing evidence
 (cold and warm entry, immediate 360° turn, walking off at release, teleport into

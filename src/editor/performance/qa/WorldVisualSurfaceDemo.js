@@ -20,7 +20,7 @@ const PROCEDURAL_SPAN = Object.freeze({ minCellX: -8000, minCellZ: -8000, widthC
 
 /**
  * `sampleTile(cell) === tileId`, asking the generator's cheap `mayBeTile` first when it has
- * one: the same answer, but a small biome on the Astalor map took ~6.5 min of full
+ * one: the same answer, but a small biome on the Ilondar map took ~6.5 min of full
  * samples to find (2026-12-19).
  */
 const isTile = (generator, cellX, cellZ, tileId) =>

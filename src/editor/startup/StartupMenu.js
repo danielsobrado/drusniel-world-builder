@@ -2,7 +2,7 @@ import './startupMenu.css';
 import { STARTUP_QUALITIES, STARTUP_WORLDS, readStartupPreferences, writeStartupPreferences } from './StartupPreferences.js';
 
 const QUALITY_LABELS = { '': 'World default', low: 'Low', balanced: 'Balanced', high: 'High', ultra: 'Ultra' };
-const DEFAULT_WORLD_LABELS = { menu: 'Always show this menu', continue: 'Continue', astalor: 'Astalor', demo: 'Demo World' };
+const DEFAULT_WORLD_LABELS = { menu: 'Always show this menu', continue: 'Continue', ilondar: 'Ilondar', demo: 'Demo World' };
 
 const option = (value, label, selected) => `<option value="${value}"${value === selected ? ' selected' : ''}>${label}</option>`;
 
@@ -26,7 +26,7 @@ export function showStartupMenu({ root = document.body, lastSession, storage = g
         <button type="button" data-choice="continue"${lastSession ? '' : ' disabled'}>
           <strong>Continue</strong><span>${lastSession ? `${STARTUP_WORLDS[lastSession.world].label}${lastSession.pose?.mode === 'player' ? ', where you stood' : ''}` : 'No previous session'}</span>
         </button>
-        <button type="button" data-choice="astalor"><strong>Astalor</strong><span>The full Azgaar world</span></button>
+        <button type="button" data-choice="ilondar"><strong>Ilondar</strong><span>The full Azgaar world</span></button>
         <button type="button" data-choice="demo"><strong>Demo World</strong><span>A small procedural world, quick to load</span></button>
         <button type="button" data-choice="import"><strong>Import World</strong><span>An Azgaar full JSON export</span></button>
         <button type="button" data-choice="settings"><strong>Settings</strong><span>Graphics and startup</span></button>

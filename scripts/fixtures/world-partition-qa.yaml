@@ -27,5 +27,5 @@ rendererPressureMiB: null
 worlds:
   - name: procedural
     poses: [core-rainforest, grassland, core-taiga]
-  - name: astalor
+  - name: ilondar
     poses: [town, snow-eye, tundra]

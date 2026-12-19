@@ -67,9 +67,9 @@ Enforced by `test/azgaar-morphology-acceptance.test.js`:
 | M4 | Drainage networks & stream-power valley erosion | Done in `DrainageNetwork.js` |
 | M5 | Cliffs, talus, foothills & geological detail | Done (`thermalTalusSlope`, strata terraces, craters, `talus` field) |
 | M6 | Altitude/slope/curvature/drainage vegetation & materials | Pending (wire `sampleRegionalMorphology()` into `EnvironmentalField`) |
-| M7 | Regional morphology baking & caching | Core cache done; worker/IndexedDB persistence per Astalor region pending |
+| M7 | Regional morphology baking & caching | Core cache done; worker/IndexedDB persistence per Ilondar region pending |
 | M8 | Far terrain silhouette & LOD consistency | Shared `sampleSharedMacroHeight()` done |
-| M9 | River, road, settlement & navigation validation | Pending full Astalor validation |
+| M9 | River, road, settlement & navigation validation | Pending full Ilondar validation |
 | M10 | Performance & visual acceptance (RTX 4080) | Pending long-run queue capture |
 | M11 | Repeat terrain occlusion & PVS measurements | Deferred until M10 sign-off |
 
@@ -79,7 +79,7 @@ Enforced by `test/azgaar-morphology-acceptance.test.js`:
 Selected regions can now be baked offline and saved as a new playable world document:
 
 ```sh
-node scripts/prepare-azgaar-morphology.mjs "maps/Astalor Full 2026-07-23-20-37.json" tmp/astalor-mountains.json --region=0,0 --region=1,0
+node scripts/prepare-azgaar-morphology.mjs "maps/Ilondar Full 2026-07-23-20-37.json" tmp/ilondar-mountains.json --region=0,0 --region=1,0
 ```
 
 Use `--settlement=<Azgaar burg id>` to select the region containing a named settlement.
@@ -112,7 +112,7 @@ Prepared terrain now exposes its drainage, convexity, slope and talus signals th
 
 The constrained baker now extracts crest nodes and adjoining ridge links from a fixed world-space lattice of the imported elevation, mountainness and valley guidance. The same coordinates are evaluated for adjacent bakes with sufficient geometric margins. A bounded spatial index samples the strongest nearby link instead of summing all links. Uplift is applied before river, pass and settlement constraints and remains multiplied by the land/mountain mask. Lab-only explicit ridge spines are unchanged.
 
-The extraction is a conservative height-field heuristic, not a plate-tectonic simulation or a globally solved watershed network. Configuration lives in `config/mountain-profiles.yaml`. Synthetic regressions cover overlapping bounds, ridge connectivity, and valley exclusion; Astalor-scale profile calibration is still required. Existing v2 prepared documents retain their stored elevation fields, while new bakes receive v3 identities.
+The extraction is a conservative height-field heuristic, not a plate-tectonic simulation or a globally solved watershed network. Configuration lives in `config/mountain-profiles.yaml`. Synthetic regressions cover overlapping bounds, ridge connectivity, and valley exclusion; Ilondar-scale profile calibration is still required. Existing v2 prepared documents retain their stored elevation fields, while new bakes receive v3 identities.
 
 ### Canonical river network (generator v4)
 
@@ -133,27 +133,27 @@ Use `?mountainMorphology=1` to opt into worker preparation for a fresh browser i
 Run the offline audit against a prepared save using the production water-domain generator:
 
 ```sh
-npm run qa:mountain:playability -- tmp/astalor-mountains.json tmp/mountain-playability-report.json --strict
+npm run qa:mountain:playability -- tmp/ilondar-mountains.json tmp/mountain-playability-report.json --strict
 ``
 
 The audit measures final sampled road grades, deep-water crossings, settlement identity and displacement, and uphill water-surface segments. It clips route and river segments against the union of prepared tiles and never compares across uncovered gaps. Its deterministic sample budget, wading and gradient limits are configured in `config/mountain-playability-qa.yaml`. A failure or incomplete report returns a nonzero exit status in strict mode. River samples owned by lakes or other water bodies are reported separately, since mouth transitions can be legitimate. This is a diagnostic of sampled terrain, not a pathfinding, bridge, or character-controller proof. Existing source-map issues are not automatically modified.
 
-TODO: run the real Astalor audit, compare with the unprepared baseline, verify actual traversal and bridges, and perform hardware and visual acceptance before enabling automatic mountain preparation by default.
+TODO: run the real Ilondar audit, compare with the unprepared baseline, verify actual traversal and bridges, and perform hardware and visual acceptance before enabling automatic mountain preparation by default.
 
 ### Repeatable local acceptance commands
 
 ```sh
-node scripts/prepare-azgaar-morphology.mjs "maps/Astalor Full 2026-07-23-20-37.json" tmp/astalor-mountains.json --auto
-npm run qa:mountain:playability -- tmp/astalor-mountains.json tmp/mountain-playability-report.json --strict
+node scripts/prepare-azgaar-morphology.mjs "maps/Ilondar Full 2026-07-23-20-37.json" tmp/ilondar-mountains.json --auto
+npm run qa:mountain:playability -- tmp/ilondar-mountains.json tmp/mountain-playability-report.json --strict
 # With the Vite dev server running:
 npm run qa:mountain:cache -- --url http://localhost:5173
 ```
 
-The browser runner uses a disposable Chromium context, actual IndexedDB and Web Crypto, reload, LRU eviction and corrupted-entry rejection. Dry river samples now fail the playability diagnostic instead of being silently counted as non-river water transitions. These commands are local acceptance tools, not evidence of successful Astalor or browser execution.
+The browser runner uses a disposable Chromium context, actual IndexedDB and Web Crypto, reload, LRU eviction and corrupted-entry rejection. Dry river samples now fail the playability diagnostic instead of being silently counted as non-river water transitions. These commands are local acceptance tools, not evidence of successful Ilondar or browser execution.
 
 ### Real-map browser import acceptance
 
-With Vite running, execute `npm run qa:mountain:import -- --url http://localhost:5173`. The runner loads the frozen Astalor Full JSON by default (override via `--map`), imports an unprepared baseline, imports prepared mountains twice through the actual module worker, compares canonical geography and encoded tiles, checks compact terrain-worker-source parity, then saves and reloads the prepared document through browser persistence. It records preparation timings but does not impose a hardware budget or assert that the repeat used a cache hit. The resulting report is written to `tmp/mountain-import-browser-qa.json`. TODO: execute on the target browser and resolve any failing real-map assertions. Rendering screenshots, character traversal, full-continent hydrology and runtime streaming are separate acceptance gates.
+With Vite running, execute `npm run qa:mountain:import -- --url http://localhost:5173`. The runner loads the frozen Ilondar Full JSON by default (override via `--map`), imports an unprepared baseline, imports prepared mountains twice through the actual module worker, compares canonical geography and encoded tiles, checks compact terrain-worker-source parity, then saves and reloads the prepared document through browser persistence. It records preparation timings but does not impose a hardware budget or assert that the repeat used a cache hit. The resulting report is written to `tmp/mountain-import-browser-qa.json`. TODO: execute on the target browser and resolve any failing real-map assertions. Rendering screenshots, character traversal, full-continent hydrology and runtime streaming are separate acceptance gates.
 
 ### Shared macro catchments (generator v5)
 
@@ -167,4 +167,4 @@ The runtime sampler now builds a sparse world-coordinate index lazily from canon
 
 ### Offline constraint sampling cost
 
-Regional baking now builds bounded spatial buckets for river, road/pass and explicit ridge-spine segments. Each elevation sample evaluates only local candidate segments. Buckets preserve feature and segment order, nearest-point tie behaviour and the original influence radius, with a brute-force fallback when the index reference budget is exceeded. This is intended to reduce baking work without changing elevations or cache identities. Synthetic tests compare candidate results to full scans and verify long polyline locality. Full Astalor timing and bit-exact bake comparison still require local acceptance.
+Regional baking now builds bounded spatial buckets for river, road/pass and explicit ridge-spine segments. Each elevation sample evaluates only local candidate segments. Buckets preserve feature and segment order, nearest-point tie behaviour and the original influence radius, with a brute-force fallback when the index reference budget is exceeded. This is intended to reduce baking work without changing elevations or cache identities. Synthetic tests compare candidate results to full scans and verify long polyline locality. Full Ilondar timing and bit-exact bake comparison still require local acceptance.

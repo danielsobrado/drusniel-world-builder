@@ -22,13 +22,13 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '.
 const catalogSource = yaml.load(readFileSync(path.join(root, 'config', 'cultures.yaml'), 'utf8'));
 const catalog = resolveCultureCatalog(catalogSource);
 
-function astalorCampaign() {
+function ilondarCampaign() {
   return {
     source: {
       type: 'azgaar-campaign-fixture',
-      mapId: 'astalor-test',
-      mapName: 'Astalor',
-      seed: 'astalor-culture-test',
+      mapId: 'ilondar-test',
+      mapName: 'Ilondar',
+      seed: 'ilondar-culture-test',
       sourceWidth: 1000,
       sourceHeight: 800,
     },
@@ -49,8 +49,8 @@ function astalorCampaign() {
   };
 }
 
-test('Astalor culture catalog preserves the Azgaar source-ID compatibility layer', () => {
-  assert.equal(catalog.catalogId, 'astalor-cultures-v1');
+test('Ilondar culture catalog preserves the Azgaar source-ID compatibility layer', () => {
+  assert.equal(catalog.catalogId, 'ilondar-cultures-v1');
   assert.equal(Object.keys(catalog.cultures).length, 7);
   assert.equal(catalog.sourceMappings.length, 14);
   assert.equal(Object.keys(catalog.culturalSeeds).length, 6);
@@ -73,14 +73,14 @@ test('every core culture defines a relation to every other core culture', () => 
   }
 });
 
-test('catalog only applies to configured Astalor source maps', () => {
-  assert.equal(catalogAppliesToCampaign(catalog, astalorCampaign()), true);
+test('catalog only applies to configured Ilondar source maps', () => {
+  assert.equal(catalogAppliesToCampaign(catalog, ilondarCampaign()), true);
   assert.equal(catalogAppliesToCampaign(catalog, { source: { mapName: 'Another World' } }), false);
 });
 
 test('Azgaar projection enriches source cultures without replacing source identity', () => {
   const config = { ...mergeSimulationConfig(), cultureCatalog: catalog };
-  const { definition } = projectAzgaarWorld(astalorCampaign(), { simulationConfig: config });
+  const { definition } = projectAzgaarWorld(ilondarCampaign(), { simulationConfig: config });
 
   assert.equal(definition.cultureCatalog.catalogId, catalog.catalogId);
 
@@ -103,8 +103,8 @@ test('Azgaar projection enriches source cultures without replacing source identi
   assert.equal(wildlands.culturalSeedKey, null);
 });
 
-test('Astalor catalog does not leak into unrelated Azgaar worlds', () => {
-  const campaign = astalorCampaign();
+test('Ilondar catalog does not leak into unrelated Azgaar worlds', () => {
+  const campaign = ilondarCampaign();
   campaign.source.mapName = 'Unrelated World';
   const config = { ...mergeSimulationConfig(), cultureCatalog: catalog };
   const { definition } = projectAzgaarWorld(campaign, { simulationConfig: config });
@@ -115,7 +115,7 @@ test('Astalor catalog does not leak into unrelated Azgaar worlds', () => {
 
 test('culture catalog survives simulation snapshot round-trip', () => {
   const config = { ...mergeSimulationConfig(), cultureCatalog: catalog };
-  const { definition, state } = projectAzgaarWorld(astalorCampaign(), { simulationConfig: config });
+  const { definition, state } = projectAzgaarWorld(ilondarCampaign(), { simulationConfig: config });
   const beforeFingerprint = fingerprintWorldDefinition(definition);
   const snapshot = serializeWorldSnapshot({ definition, state });
   const restored = restoreWorldSnapshot(snapshot);

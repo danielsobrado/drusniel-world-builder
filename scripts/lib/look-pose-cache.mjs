@@ -3,7 +3,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 /**
  * Poses the look harness resolves by searching (a spot inside a biome, a closed canopy
  * near an anchor), kept between runs so a round goes straight to its shots: the Stonehold
- * biome search alone took ~6.5 min on Astalor (2026-12-19). A saved pose is only a hint —
+ * biome search alone took ~6.5 min on Ilondar (2026-12-19). A saved pose is only a hint —
  * the page re-checks it cheaply before use, and a pose that no longer holds is searched
  * again and replaced. Commit the file after a run that adds to it.
  */

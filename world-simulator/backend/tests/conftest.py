@@ -13,16 +13,16 @@ def config(tmp_path_factory):
 
 
 @pytest.fixture(scope="session")
-def astalor(config):
-    """The real Astalor model, built once per test session."""
+def ilondar(config):
+    """The real Ilondar model, built once per test session."""
     return build_world_model(config)
 
 
 @pytest.fixture
-def fresh_model(astalor, tmp_path):
-    """The Astalor model with its own empty scenario storage."""
-    simulation = {**astalor.config.simulation, "storage": str(tmp_path / "scenarios")}
-    return dataclasses.replace(astalor, config=dataclasses.replace(astalor.config, simulation=simulation))
+def fresh_model(ilondar, tmp_path):
+    """The Ilondar model with its own empty scenario storage."""
+    simulation = {**ilondar.config.simulation, "storage": str(tmp_path / "scenarios")}
+    return dataclasses.replace(ilondar, config=dataclasses.replace(ilondar.config, simulation=simulation))
 
 
 def _cell(i):

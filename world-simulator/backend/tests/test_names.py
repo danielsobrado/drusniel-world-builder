@@ -80,9 +80,9 @@ def test_a_newcomer_ancestry_is_named_on_the_spot(naming):
     assert given_name(pool, "orc", "female", random.Random(2), naming) != "Old"
 
 
-def test_the_cast_names_each_person_by_their_own_ancestry(astalor):
-    ids = [r["settlementId"] for r in astalor.pilot["roles"]]
-    state = baseline_state(astalor, scenario_id="t", settlement_ids=ids, seed=1212, start_year=1212)
+def test_the_cast_names_each_person_by_their_own_ancestry(ilondar):
+    ids = [r["settlementId"] for r in ilondar.pilot["roles"]]
+    state = baseline_state(ilondar, scenario_id="t", settlement_ids=ids, seed=1212, start_year=1212)
     households = {h.id: h for h in state.cast.households}
     traders = {t.name for t in state.trade.traders}
     for p in state.cast.people:
@@ -90,5 +90,5 @@ def test_the_cast_names_each_person_by_their_own_ancestry(astalor):
         names = pool.styles[p.identity.ancestryId]
         assert p.role == "trader" and p.name in traders or p.name in getattr(names, p.sex), p
         assert p.family == households[p.householdId].family and p.family
-    again = baseline_state(astalor, scenario_id="t", settlement_ids=ids, seed=1212, start_year=1212)
+    again = baseline_state(ilondar, scenario_id="t", settlement_ids=ids, seed=1212, start_year=1212)
     assert [(p.name, p.family) for p in again.cast.people] == [(p.name, p.family) for p in state.cast.people]

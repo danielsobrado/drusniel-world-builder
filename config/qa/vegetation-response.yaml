@@ -130,7 +130,7 @@ jobs:
       - {pose: core-deciduous, density: dense-forest}
       - {pose: core-taiga, density: dense-forest}
       - {pose: grassland}
-      # Imported Astalor poses cannot use the procedural chunk-cross runner.
+      # Imported Ilondar poses cannot use the procedural chunk-cross runner.
       - {pose: town, qa: settlement-approach, burg: 18, timeoutMs: 900000}
     qa: chunk-cross
     viewport: {width: 1920, height: 1080, deviceScaleFactor: 1}

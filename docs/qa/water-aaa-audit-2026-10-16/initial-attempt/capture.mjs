@@ -26,7 +26,7 @@ try {
   report.sourceSha = source.sourceSha; report.sourceSnapshotSha256 = source.sourceSnapshot?.sha256;
   report.captureScriptSha256 = await fileHash(fileURLToPath(import.meta.url));
   report.selectorSha256 = await fileHash(fileURLToPath(new URL('./select-poses.mjs', import.meta.url)));
-  report.mapSha256 = await fileHash(path.join(root, 'maps/Astalor Full 2026-07-23-20-37.json'));
+  report.mapSha256 = await fileHash(path.join(root, 'maps/Ilondar Full 2026-07-23-20-37.json'));
   browser = await chromium.launch({ headless: false, args: ['--enable-unsafe-webgpu', '--ignore-gpu-blocklist', '--use-angle=default'] });
   page = await browser.newPage({ viewport: report.viewport, deviceScaleFactor: 1 });
   monitor = createBrowserErrorMonitor(page);
@@ -42,8 +42,8 @@ try {
   let replay = null;
   if (option('--manifest', null)) replay = JSON.parse(await readFile(option('--manifest'), 'utf8'));
   const manifest = { schemaVersion: 1, sourceSha: report.sourceSha, selections: [], requestedPoses: [] };
-  for (const world of ['procedural', 'astalor']) {
-    if (world === 'astalor') { console.log('Loading Astalor imported map'); await page.evaluate(() => window.__worldVisualQa.loadWorld('astalor')); }
+  for (const world of ['procedural', 'ilondar']) {
+    if (world === 'ilondar') { console.log('Loading Ilondar imported map'); await page.evaluate(() => window.__worldVisualQa.loadWorld('ilondar')); }
     await page.evaluate(() => window.__worldVisualQa.setLighting());
     const selection = replay ? { poses: replay.requestedPoses.filter(p => p.world === world), replay: true }
       : await page.evaluate(world === 'procedural' ? selectProceduralWaterPoses : selectImportedWaterPoses);

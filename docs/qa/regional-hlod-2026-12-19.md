@@ -65,7 +65,7 @@ npm run qa:perf -- --headed --qa chunk-cross --warmup 40 --duration 12 --gpuTimi
 ```
 
 Repeat with the other switches, the settlement approach and the World
-Partition flight. Use Astalor, both 720p and 1440p, near streets and a high
+Partition flight. Use Ilondar, both 720p and 1440p, near streets and a high
 ridge overlooking woods and an above-ground city. Include sunrise, dusk,
 rain, snow, approach, retreat, a full turn, teleport, sculpt and undo,
 worker failure, a floating-origin change and a return to the same anchor.

@@ -8,27 +8,27 @@ from world_sim.reports.builder import build_reports
 from world_sim.world.model import build_world_model
 
 
-def test_search_reproduces_the_pinned_pilot(astalor, config):
-    searched = select_pilot(audit=astalor.audit, connectivity=astalor.connectivity, budget=astalor.budget,
+def test_search_reproduces_the_pinned_pilot(ilondar, config):
+    searched = select_pilot(audit=ilondar.audit, connectivity=ilondar.connectivity, budget=ilondar.budget,
                             pilot_config={**config.pilot, "pinnedSourceIds": []})
     assert searched["mode"] == "search"
     assert [r["sourceId"] for r in searched["roles"]] == config.pilot["pinnedSourceIds"]
-    assert astalor.pilot["mode"] == "pinned"
-    assert astalor.pilot["roles"] == searched["roles"]
+    assert ilondar.pilot["mode"] == "pinned"
+    assert ilondar.pilot["roles"] == searched["roles"]
     limit = config.pilot["constraints"]["maxRouteDistance"]
-    assert all(0 < p["distancePx"] <= limit for p in astalor.pilot["pairwiseRoutes"])
-    assert all(r["roleStatus"] == "hypothesis" and r["evidence"] for r in astalor.pilot["roles"])
-    assert astalor.pilot["totalNpcs"] == sum(r["npcs"] for r in astalor.pilot["roles"])
+    assert all(0 < p["distancePx"] <= limit for p in ilondar.pilot["pairwiseRoutes"])
+    assert all(r["roleStatus"] == "hypothesis" and r["evidence"] for r in ilondar.pilot["roles"])
+    assert ilondar.pilot["totalNpcs"] == sum(r["npcs"] for r in ilondar.pilot["roles"])
 
 
-def test_unknown_pinned_ids_fail_loudly(astalor, config):
+def test_unknown_pinned_ids_fail_loudly(ilondar, config):
     with pytest.raises(ValueError, match="99999"):
-        select_pilot(audit=astalor.audit, connectivity=astalor.connectivity, budget=astalor.budget,
+        select_pilot(audit=ilondar.audit, connectivity=ilondar.connectivity, budget=ilondar.budget,
                      pilot_config={**config.pilot, "pinnedSourceIds": [1, 2, 99999]})
 
 
-def test_reports_are_byte_identical_across_runs(astalor, config):
-    first, second = build_reports(astalor), build_reports(build_world_model(config))
+def test_reports_are_byte_identical_across_runs(ilondar, config):
+    first, second = build_reports(ilondar), build_reports(build_world_model(config))
     assert sorted(first) == ["connectivity.json", "npc-budget-comparison.json", "pilot-settlements.json",
                              "settlements.json", "world-summary.json"]
     for name, report in first.items():

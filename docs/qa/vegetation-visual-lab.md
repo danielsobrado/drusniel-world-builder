@@ -156,7 +156,7 @@ At the prompt enter `{"id":"try-two","parameters":{"transmission":1.4,"sharedFil
 
 ## 14. Fixed biome sites and warm difference images
 
-The warm lab also accepts `--site B05/C01` in place of `--poses ... --pose ...`. It reuses the existing [WSC camera catalog](world-surface-context/pr-00/cameras.yaml), checks procedural seed and expected biome, and loads Astalor for its fixed imported-world cameras. Dynamic discovery, fixture-only and settlement-relative cameras must first be resolved to saved poses. No new guessed coordinates are introduced.
+The warm lab also accepts `--site B05/C01` in place of `--poses ... --pose ...`. It reuses the existing [WSC camera catalog](world-surface-context/pr-00/cameras.yaml), checks procedural seed and expected biome, and loads Ilondar for its fixed imported-world cameras. Dynamic discovery, fixture-only and settlement-relative cameras must first be resolved to saved poses. No new guessed coordinates are introduced.
 
 ~~~sh
 npm run qa:vegetation:lab -- --url http://localhost:5248 --site B05/C01 --out tmp/veg-lab/taiga-01 --interactive

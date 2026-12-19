@@ -262,7 +262,7 @@
       "selection": "existing coast fixture"
     },
     {
-      "id": "astalor-forest-reverse",
+      "id": "ilondar-forest-reverse",
       "expectedBiomeId": 6,
       "x": -7134127,
       "z": 1081563,
@@ -271,12 +271,12 @@
       "mode": "player",
       "heightAboveGround": 1.7,
       "fov": 68,
-      "world": "astalor",
-      "name": "Astalor Temperate deciduous forest",
+      "world": "ilondar",
+      "name": "Ilondar Temperate deciduous forest",
       "selection": "seeded choice of existing imported biome views"
     },
     {
-      "id": "astalor-taiga",
+      "id": "ilondar-taiga",
       "expectedBiomeId": 9,
       "x": -982683,
       "z": 371387,
@@ -285,12 +285,12 @@
       "mode": "player",
       "heightAboveGround": 1.7,
       "fov": 68,
-      "world": "astalor",
-      "name": "Astalor Taiga",
+      "world": "ilondar",
+      "name": "Ilondar Taiga",
       "selection": "seeded choice of existing imported biome views"
     },
     {
-      "id": "astalor-glacier",
+      "id": "ilondar-glacier",
       "expectedBiomeId": 11,
       "x": -2747061,
       "z": 316061,
@@ -299,12 +299,12 @@
       "mode": "player",
       "heightAboveGround": 1.7,
       "fov": 68,
-      "world": "astalor",
-      "name": "Astalor Glacier",
+      "world": "ilondar",
+      "name": "Ilondar Glacier",
       "selection": "seeded choice of existing imported biome views"
     },
     {
-      "id": "astalor-wetland-reverse",
+      "id": "ilondar-wetland-reverse",
       "expectedBiomeId": 12,
       "x": 993673,
       "z": 1701497,
@@ -313,8 +313,8 @@
       "mode": "player",
       "heightAboveGround": 1.7,
       "fov": 68,
-      "world": "astalor",
-      "name": "Astalor Wetland",
+      "world": "ilondar",
+      "name": "Ilondar Wetland",
       "selection": "seeded choice of existing imported biome views"
     }
   ],

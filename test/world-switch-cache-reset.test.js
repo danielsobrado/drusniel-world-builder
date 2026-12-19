@@ -26,7 +26,7 @@ test('PreparedPlacementStore clears retained placement arrays on world switch (b
 
     // Switch world (bump baseTerrainRevision & swap generator)
     worldStore.baseTerrainRevision = 2;
-    worldStore.generator = { id: 'astalor' };
+    worldStore.generator = { id: 'ilondar' };
     store.setWindow(10, 10, 2);
 
     assert.equal(store.entries.size, 0, 'stale world placement entries must be cleared');

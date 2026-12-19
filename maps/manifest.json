@@ -3,9 +3,9 @@
   "version": 1,
   "maps": [
     {
-      "id": "astalor-2026",
-      "name": "Astalor Full (2026)",
-      "url": "Astalor Full 2026-07-23-20-37.json",
+      "id": "ilondar-2026",
+      "name": "Ilondar Full (2026)",
+      "url": "Ilondar Full 2026-07-23-20-37.json",
       "format": "azgaar-full-json",
       "renamedFrom": {
         "mapId": "eldara-2026",

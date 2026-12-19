@@ -19,8 +19,8 @@ const editor = (mode) => {
 };
 
 test('a stamp holds what goTo needs to return to the view', () => {
-  const walk = worldVisualStamp(editor('player'), 'astalor');
-  assert.deepEqual(walk, { world: 'astalor', mode: 'player', x: 1010, z: -504, yaw: 0.5, pitch: -0.08, fov: 68,
+  const walk = worldVisualStamp(editor('player'), 'ilondar');
+  assert.deepEqual(walk, { world: 'ilondar', mode: 'player', x: 1010, z: -504, yaw: 0.5, pitch: -0.08, fov: 68,
     hour: 21.05, day: 7.4, weather: 'snow', weatherIntensity: 1 });
   const fly = worldVisualStamp(editor('fly'));
   assert.equal(fly.heightAboveGround, 25);
@@ -46,8 +46,8 @@ test('a harness shot keeps its size and gets the stamp in its bottom-left corner
 
 test('the run status names the QA shot, its place in the run, its step and how long it has waited', () => {
   const since = 1_000_000;
-  assert.equal(formatWorldVisualRunStatus({ id: 'stonehold-off-12', index: 24, total: 24, phase: 'loading world astalor', since }, since + 312_400),
-    'QA stonehold-off-12 · 24/24 · loading world astalor · 312 s');
+  assert.equal(formatWorldVisualRunStatus({ id: 'stonehold-off-12', index: 24, total: 24, phase: 'loading world ilondar', since }, since + 312_400),
+    'QA stonehold-off-12 · 24/24 · loading world ilondar · 312 s');
   assert.equal(formatWorldVisualRunStatus({ id: 'forest-off-12' }), 'QA forest-off-12');
   assert.equal(formatWorldVisualRunStatus(null), null);
   assert.equal(formatWorldVisualRunStatus({ phase: 'idle' }), null);

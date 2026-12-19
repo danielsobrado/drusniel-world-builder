@@ -2,11 +2,11 @@
 
 Status: Phase 0 analysis. Nothing in the runtime has changed. The baseline numbers
 come from `scripts/world-scale-baseline.mjs`, run against
-`maps/Astalor Full 2026-07-23-20-37.json` on `main` at `7ab8816b`.
+`maps/Ilondar Full 2026-07-23-20-37.json` on `main` at `7ab8816b`.
 
 ## TL;DR
 
-**There are two problems, and the bigger one is scale.** Astalor is imported 1:1 from
+**There are two problems, and the bigger one is scale.** Ilondar is imported 1:1 from
 Azgaar's units, 3 miles per pixel, so the world is **16,608 × 6,595 km**. Its 27.6 M km² of land is
 close to Africa's area and about 750,000 times Skyrim's. At that size an Azgaar Voronoi cell, which is
 the finest shape the map stores, is **≈90 km across**. A mountain range is a handful of
@@ -31,7 +31,7 @@ and a 420 m placement region**, crossed at a **9 m/s walk / 16.2 m/s run /
 are authored for a 4.4 m/s run. Phase 0 must confirm this visually. It is the
 working hypothesis.
 
-**Recommendation:** use one controlled **geographic compression** of about 1:32, so Astalor
+**Recommendation:** use one controlled **geographic compression** of about 1:32, so Ilondar
 is ≈512 × 203 km and an Azgaar cell is ≈2.8 km. Use Azgaar's own height model scaled to
 ~3 km peaks. Keep **real metres for everything a player can touch**: characters, buildings,
 roads, trees, rivers' physical width, speeds and render distances. Store the compression
@@ -47,7 +47,7 @@ change costs **no extra memory**, because the terrain is procedural from a fixed
 
 | What | Where | Current behaviour |
 |---|---|---|
-| Physical size | `src/editor/import/AzgaarMacroWorldSource.js` `resolvePhysicalDimensions()` (~L143) | `width px × settings.distanceScale × UNIT_METERS[unit]`. Astalor: 3440 px × 3 mi = **16,608 km**. |
+| Physical size | `src/editor/import/AzgaarMacroWorldSource.js` `resolvePhysicalDimensions()` (~L143) | `width px × settings.distanceScale × UNIT_METERS[unit]`. Ilondar: 3440 px × 3 mi = **16,608 km**. |
 | Override | `src/editor/EditorUi.js` `resolveAzgaarImportOptions()` (~L1401) | A `window.prompt` asks for "playable world width in km" on import. The default is the source scale. It is not saved anywhere reusable, and loading from a URL or settings goes through the same prompt (`SceneSettingsRuntimeBase.js` L299, `storage.js` L333). |
 | Atlas resolution | `editor.config.yaml` `import.azgaarAtlasLongEdge: 2000` | 8.3 km per atlas texel at source scale. Raw atlas ≈ 2000×794×40 B ≈ **63 MB**, independent of world size. |
 | Cells | `editor.config.yaml` `map.tileSize: 2` | 2 m cells, so world bounds are 8.3 M × 3.3 M cells (`AzgaarMacroWorldSource.js` ~L510). |
@@ -68,7 +68,7 @@ function convertHeight(raw, t) {               // land
 ```
 
 With `terrain.maxHeight: 48`, `azgaarVerticalExaggeration: 48` and `azgaarReliefExponent: 1.5`,
-a raw 100 gives **1,958 m**. Measured over Astalor's land cells:
+a raw 100 gives **1,958 m**. Measured over Ilondar's land cells:
 
 | Land height | p50 | p90 | p99 | max |
 |---|---:|---:|---:|---:|
@@ -88,14 +88,14 @@ Problems:
 | Biome ID per cell | atlas `biomeId` + `BiomeBoundaryWarp.js` | Warp octaves from 1.5 texels down to 3 cells. Borders move by less than 0.78 texel, so this scales with the atlas automatically. |
 | Micro-climate variation | `config/environmental-fields.yaml` `climate.variation` | macro 280 m, meso 52 m, geology 420 m |
 | Ecotone width | same, `ecotone` | 6–18 cells = **12–36 m**, warp 36 m |
-| Scenery placement regions | `settings/astalor-authored-natural-world.json` `placement.regionSize` | 420 m, 28 m sample spacing |
+| Scenery placement regions | `settings/ilondar-authored-natural-world.json` `placement.regionSize` | 420 m, 28 m sample spacing |
 | Guidance radii | `config/azgaar-guidance.yaml` → `AzgaarWorldGuidance.js resolveTuning()` (~L160) | coast 150 km, river 50 km, ruggedness 8 km, **in game metres** (`metersPerAtlasPixel = physicalWidthMeters / width`) |
 
 Measured Azgaar biome patches (contiguous same-biome land) at source scale: **365 patches,
 median 131 km and p90 371 km on a side**.
 
 **Measured along routes (`scripts/world-scale-route-sampling.mjs`):** sixteen 6 km straight routes, each starting at
-every 25th Astalor burg, sampled every 4 m through the real `AzgaarMacroWorldGenerator` and
+every 25th Ilondar burg, sampled every 4 m through the real `AzgaarMacroWorldGenerator` and
 `sampleEnvironmentalPoint`. On 78 km of land they crossed **zero biome borders**. Road tiles are excluded,
 because they were the only tile-ID changes. Temperature, moisture or fertility moved by the configured swing (0.1)
 **16 times per km**. That is the visible "the place changed" signal, and it does not depend on world scale.
@@ -139,7 +139,7 @@ both the speed change and wider variation.
 ### 1.6 Floating point
 
 - Canonical positions are JS doubles, which is fine at any of these sizes.
-- **float32 on the GPU:** the ULP at 8,300 km (Astalor's half-width at source scale) is **0.5 m**, and at 256 km it is **~1.6 cm**. Every shader that uses absolute world position (noise, triplanar UVs, wind phase) breaks visibly at source scale far from the origin, unless it is re-anchored the way `EnvironmentLookNodes.js` is. Nothing tests this today. Phase 5 adds a far-spawn test.
+- **float32 on the GPU:** the ULP at 8,300 km (Ilondar's half-width at source scale) is **0.5 m**, and at 256 km it is **~1.6 cm**. Every shader that uses absolute world position (noise, triplanar UVs, wind phase) breaks visibly at source scale far from the origin, unless it is re-anchored the way `EnvironmentLookNodes.js` is. Nothing tests this today. Phase 5 adds a far-spawn test.
 
 ### 1.7 Why the mountains look flat: verdict
 
@@ -201,12 +201,12 @@ A single global "world scale" knob would be wrong, because it would shrink house
 | Small hills | 30–150 m | 30–150 m | Landforms plus foothills |
 | Large hills | 150–500 m | 150–600 m | |
 | Mountain prominence | 500–2,000 m | **800–2,200 m** | Prominence is what reads. Absolute height doesn't. |
-| Highest peaks | 1,500–4,000 m | **≈3,000 m** (e ≈ 0.45 for Astalor) | Higher than 3.5 km needs taller snow and rock bands, and leaves the treeline art far below |
+| Highest peaks | 1,500–4,000 m | **≈3,000 m** (e ≈ 0.45 for Ilondar) | Higher than 3.5 km needs taller snow and rock bands, and leaves the treeline art far below |
 | Sustained travel in a major biome | 5–15 min | median patch 4 km, about **13 min at a run** | At g = 1/32 |
 | Nearby villages | 5–20 min | median burg spacing 4.5 km, about **15 min at a run** | Hamlets between them are an optional Phase 4 addition |
 
 Challenge to the brief: **"5–15 min per biome" and "Azgaar burgs 5–20 min apart" pick the
-same compression** (≈1:32 for Astalor). That agreement is the strongest evidence for this model.
+same compression** (≈1:32 for Ilondar). That agreement is the strongest evidence for this model.
 If you want both, you don't need a separate settlement compression.
 
 ### Slope check at g = 1/32
@@ -233,7 +233,7 @@ Ranked by value for the effort:
 What not to do: stretch heights without compression, which gives taller domes that are still flat to the eye, or
 stretch the terrain horizontally, which smears detail.
 
-## 5. Candidate world sizes (Astalor's aspect ratio is 2.52:1, so the first figure is the width)
+## 5. Candidate world sizes (Ilondar's aspect ratio is 2.52:1, so the first figure is the width)
 
 Speeds: walk 1.6, run 5, horse canter 9 m/s. Times are to cross the **width**.
 Feature sizes scale linearly from the source measurement.
@@ -249,7 +249,7 @@ Feature sizes scale linearly from the source measurement.
 | 1,024 km | 1/16 | 5.6 km | 8.1 km | 9.1 km | 178 h / 57 h / 32 h | 31 mm |
 | 16,608 km (today) | 1 | 90 km | 131 km | 147 km | 120 days / 38 days / 21 days | 0.5 m |
 
-Candidates of 128 km and below pack Astalor's 503 burgs closer than 1 km apart, which would
+Candidates of 128 km and below pack Ilondar's 503 burgs closer than 1 km apart, which would
 overlap town footprints. They suit a smaller Azgaar map (fewer cells, a region rather than a
 continent). **Compression is properly a function of the map's cell size, not a fixed km
 width**, so the config should be in "km per Azgaar cell", and the same setting then fits
@@ -278,14 +278,14 @@ Use what exists before adding anything:
 
 | Need | Tool |
 |---|---|
-| Offline map statistics (heights, macro slopes, biome patch sizes, burg spacing) at any width | **`scripts/world-scale-baseline.mjs`** (new, read-only; test `tests/worldScaleBaseline.test.js`). `node scripts/world-scale-baseline.mjs "maps/Astalor Full 2026-07-23-20-37.json" --width-km 512` |
+| Offline map statistics (heights, macro slopes, biome patch sizes, burg spacing) at any width | **`scripts/world-scale-baseline.mjs`** (new, read-only; test `tests/worldScaleBaseline.test.js`). `node scripts/world-scale-baseline.mjs "maps/Ilondar Full 2026-07-23-20-37.json" --width-km 512` |
 | Biome and micro-climate change rate along fixed routes, in seconds per speed | **`scripts/world-scale-route-sampling.mjs`** (new, read-only). `… --width-km 512 --variation 1500,300` |
 | Frame time, percentiles, hitches, heap, startup | `npm run qa:perf` (see `docs/perf-qa.md`), always A/B at the same `--warmup` |
 | Fixed viewpoints, screenshots, walk/sprint motion | `npm run qa:world:visual` (`WorldVisualQa.js`, sequence `walk-sprint-turn-v1`) |
 | Scripted tours | `ScenicTour.js` |
 
 To add, in phases:
-1. **Viewpoint set** `config/world-scale-viewpoints.yaml` with Astalor-relative anchors: the highest peak per state, a valley floor, a pass on a route, a burg, and a biome border. Anchors are defined by Azgaar cell/burg id, not world coordinates, so they survive a change of g. Each anchor has a camera pitch and heading.
+1. **Viewpoint set** `config/world-scale-viewpoints.yaml` with Ilondar-relative anchors: the highest peak per state, a valley floor, a pass on a route, a burg, and a biome border. Anchors are defined by Azgaar cell/burg id, not world coordinates, so they survive a change of g. Each anchor has a camera pitch and heading.
 2. **In-engine statistics** at each anchor: the local relief within 2/5/10 km radius (prominence proxy), slope histogram from the actual chunk heights (the full stack, not just the atlas), and seconds to the next biome change along a fixed heading at run speed.
 3. **Route timing.** For an automated straight-line route between two burgs, record time at walk, run and horse speeds, chunk commits/s and hitch count.
 4. **Hardware numbers.** `qa:perf` already reports frame p50/p95/p99, JS heap and GPU memory estimate. Add **VRAM from `measured-gpu-admission`** where available.
@@ -346,8 +346,8 @@ Each phase lands on its own, keeps tests green, and is A/B'd with `qa:perf` agai
 - Add `config/world-scale.yaml` with its validation. Wire `movement` into `PlayerPhysics.js` (`config.walkSpeed`) and `ExplorationSpeedMode.js`. Re-check `LocomotionBlend` and `gait.js` playback at 1.6 and 5 m/s.
 - Import: derive g from `targetCellKm` in `AzgaarMacroWorldSource.resolvePhysicalDimensions()`. Pass g to `deriveAzgaarWorldGuidance` and the ocean transition.
 - Risks: the walk and sprint QA sequence length uses `walkSpeed` (`WorldVisualSynthetic.js` L25). Perf baselines recorded at 9 m/s are not comparable, so re-baseline.
-- Accept when: re-importing Astalor gives a ≈512 km world. The baseline script and an in-engine measure agree on burg spacing within 5%. All tests pass.
-- Local test: `npm test`; `node scripts/world-scale-baseline.mjs … --width-km 512`; `npm run dev`, import Astalor, then walk between two named burgs.
+- Accept when: re-importing Ilondar gives a ≈512 km world. The baseline script and an in-engine measure agree on burg spacing within 5%. All tests pass.
+- Local test: `npm test`; `node scripts/world-scale-baseline.mjs … --width-km 512`; `npm run dev`, import Ilondar, then walk between two named burgs.
 
 ### Phase 2: elevation and mountain morphology
 - Replace `convertHeight` and `landReliefFraction` with the Azgaar curve × e (`AzgaarMacroWorldGenerator.js` L68–80, and `sampleMacroColumn` for the far terrain). Retune `MountainRidges` amplitude by prominence and add a cell-scaled octave. Clamp the worst macro slopes. Lower saddles along routes for passes (`TrailGrading`).

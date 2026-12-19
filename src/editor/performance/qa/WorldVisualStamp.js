@@ -38,7 +38,7 @@ export function formatWorldVisualStamp(stamp, source = 'working tree') {
 
 /**
  * The look harness's progress, shown above the stamp so a stalled window says which QA
- * shot it is on and what it is waiting for: `QA stonehold-off-12 · 24/24 · loading world astalor · 312 s`.
+ * shot it is on and what it is waiting for: `QA stonehold-off-12 · 24/24 · loading world ilondar · 312 s`.
  */
 export function formatWorldVisualRunStatus(status, now = Date.now()) {
   if (!status?.id) return null;

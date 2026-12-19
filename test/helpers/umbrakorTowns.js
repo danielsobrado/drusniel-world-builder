@@ -7,7 +7,7 @@ import { LOCATION_GENERATORS } from '../../src/editor/locations/generators/index
 import { factionOf } from '../../src/editor/locations/settlementFaction.js';
 import { settlementsFromBurgs } from '../../src/editor/world/settlements/SettlementData.js';
 
-const MAP = 'maps/Astalor Full 2026-07-23-20-37.json';
+const MAP = 'maps/Ilondar Full 2026-07-23-20-37.json';
 const FRAME = { sourceWidth: 1, sourceHeight: 1, bounds: { minCellX: 0, minCellZ: 0, widthCells: 1, heightCells: 1 } };
 const STEP = 0.75;
 

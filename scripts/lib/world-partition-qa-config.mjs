@@ -26,7 +26,7 @@ export function resolveStreamingQaConfig(raw, fixtures, overrides = {}) {
   if (!Array.isArray(config.worlds) || !config.worlds.length) throw new Error('No QA routes.');
   const poses = new Map(fixtures.poses.map(pose => [pose.id, pose]));
   const worlds = config.worlds.map(({ name, poses: ids }) => {
-    if (!['procedural', 'astalor'].includes(name) || !Array.isArray(ids) || ids.length < 2) throw new Error('Invalid QA world.');
+    if (!['procedural', 'ilondar'].includes(name) || !Array.isArray(ids) || ids.length < 2) throw new Error('Invalid QA world.');
     return { name, poses: ids.map(id => {
       const pose = poses.get(id);
       if (!pose || pose.world !== name || pose.mode !== 'player'

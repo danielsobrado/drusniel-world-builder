@@ -81,7 +81,7 @@ for (const name of selected) if (!allShots.some(shot => nameOf(shot) === name)) 
 for (const shot of allShots) if (selected.has(nameOf(shot))) {
   for (const reference of [shot.gates?.against, shot.gates?.distinctFrom]) if (reference) selected.add(reference);
 }
-// The procedural world cannot be reloaded once Astalor replaces it: its shots go first.
+// The procedural world cannot be reloaded once Ilondar replaces it: its shots go first.
 // Within a world, clear air before weather: after a run of rain shots, a clear night air
 // view drew white haze that a fresh page did not (release matrix, 2026-12-04). Stable,
 // and relational gates only reference clear shots, so references still come first.
@@ -230,7 +230,7 @@ try {
       }
       result.pose = pose;
       await status('waiting for scenery');
-      // A world just loaded (Astalor) samples its far-terrain ring from cold: 120 s timed out (2026-12-03).
+      // A world just loaded (Ilondar) samples its far-terrain ring from cold: 120 s timed out (2026-12-03).
       result.preparation = await prepareVisualPose(page, pose, { minimumMs: 6000, timeoutMs: 300000 });
       if (edgeAir !== null || compareEdgeAir) {
         await setEdgeAir(page, compareEdgeAir ? 0 : edgeAir);

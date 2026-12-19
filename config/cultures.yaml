@@ -1,8 +1,8 @@
 schemaVersion: 1
-catalogId: "astalor-cultures-v1"
+catalogId: "ilondar-cultures-v1"
 source:
   mapNames:
-    - "Astalor"
+    - "Ilondar"
   mappingPolicy: "explicit-id"
   unmatchedCulturePolicy: "passthrough"
 principles:

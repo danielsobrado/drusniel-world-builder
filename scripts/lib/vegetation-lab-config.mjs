@@ -85,7 +85,7 @@ export function resolveLabSite(catalog, id) {
   const [locationId, cameraId] = id.split('/');
   const location = catalog.locations?.[locationId];
   const camera = location?.cameras?.[cameraId];
-  if (!camera || !['procedural', 'astalor'].includes(location.world) || location.findBiome || location.stillmeadow) {
+  if (!camera || !['procedural', 'ilondar'].includes(location.world) || location.findBiome || location.stillmeadow) {
     throw new Error('Site needs a previously resolved fixed world camera: ' + id);
   }
   const pose = { ...camera, id: locationId.toLowerCase() + '-' + cameraId.toLowerCase() };

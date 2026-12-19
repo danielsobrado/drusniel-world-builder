@@ -3,7 +3,7 @@
 What may stand where, and who is asked. Everything solid asks a rule for its place before it is put down. If there is
 no room, it takes the nearest free spot or is left out. Nothing is cleaned up afterwards.
 
-`npm run audit:placement` builds the Astalor map without a browser and counts what breaks a rule, over every town and
+`npm run audit:placement` builds the Ilondar map without a browser and counts what breaks a rule, over every town and
 a sample of country. It takes about five minutes and fails if a house stands in water or on a road, or a tree in a
 building or a field. `-- --list` adds places to go and look at, and `-- --towns-only` skips the country.
 
@@ -40,7 +40,7 @@ Doors and windows have [rules of their own](opening-rules-2026-12-17.md), and th
 
 ## What it changed
 
-Counts over all of Astalor's towns, 453 before and 466 after, 16 December 2026.
+Counts over all of Ilondar's towns, 453 before and 466 after, 16 December 2026.
 
 | Fault | Before | After |
 | --- | --- | --- |

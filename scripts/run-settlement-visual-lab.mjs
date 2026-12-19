@@ -255,7 +255,7 @@ try {
   }
 
   const worldLoadStart = Date.now();
-  await page.evaluate(() => window.__worldVisualQa.loadWorld('astalor'));
+  await page.evaluate(() => window.__worldVisualQa.loadWorld('ilondar'));
   report.worldLoadMs = Date.now() - worldLoadStart;
   report.foundationStatus = await page.evaluate((id) => window.__worldVisualQa.settlementLabFoundationStatus(id), burgId);
   const resolvedPoses = cameraMode === 'locked'

@@ -9,7 +9,7 @@ const option = (flag, fallback) => {
   return index < 0 ? fallback : process.argv[index + 1];
 };
 const url = new URL('/__mountain-import-qa', option('--url', 'http://localhost:5173'));
-const map = option('--map', '/maps/Astalor%20Full%202026-07-23-20-37.json');
+const map = option('--map', '/maps/Ilondar%20Full%202026-07-23-20-37.json');
 const output = path.resolve(option('--out', 'tmp/mountain-import-browser-qa.json'));
 const key = `qa-mountain-${randomUUID()}`;
 const report = { passed: false, map, checks: {}, errors: [] };

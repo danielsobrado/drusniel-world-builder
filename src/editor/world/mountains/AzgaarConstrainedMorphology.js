@@ -26,7 +26,7 @@ const catchmentFields = new WeakMap();
 
 const BASE_SMOOTHING_TEXELS = 3;
 // The bake replaces the procedural ridge and alpine relief at full weight; 1.4x profile uplift
-// matches its local relief (97 vs 100 m std, mean slope 0.50 vs 0.47 over Astalor's prepared region).
+// matches its local relief (97 vs 100 m std, mean slope 0.50 vs 0.47 over Ilondar's prepared region).
 const BAKE_UPLIFT_SCALE = 1.4;
 const TENT_WEIGHTS = [1, 2, 3, 2, 1];
 

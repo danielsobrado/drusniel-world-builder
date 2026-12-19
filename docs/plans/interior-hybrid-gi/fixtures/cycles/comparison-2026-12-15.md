@@ -37,7 +37,7 @@ Coordinates are top-left x, y, width, height in the 640 × 360 images. Each trip
 
 ## Repeat the CPU checks
 
-From the repository root with installed npm dependencies and Blender 4.3.2 on PATH, run the following. The exporter checks the [frozen manifest](../marlne.json), imports Astalor and uses the actual generated tavern, floor, room plan, scanned prop atlas, private shell and a warehouse across the entrance. It writes the scene and atlas locally under `tmp/interior-review/cycles`. Re-export on each machine since texture paths are local.
+From the repository root with installed npm dependencies and Blender 4.3.2 on PATH, run the following. The exporter checks the [frozen manifest](../marlne.json), imports Ilondar and uses the actual generated tavern, floor, room plan, scanned prop atlas, private shell and a warehouse across the entrance. It writes the scene and atlas locally under `tmp/interior-review/cycles`. Re-export on each machine since texture paths are local.
 
 ```bash
 npm run qa:interiors:check

@@ -18,7 +18,7 @@ export function surfaceTown(document, burgId) {
  * realm's town in game, e.g. Frostgard 287, Ironpeak/Stonehold 118, Grukmar 199.
  */
 export async function prepareSettlementApproach({ controller, terrainView, config, fetchMap = fetch, burgId = WORKLOAD_BURG }) {
-  const response = await fetchMap('/maps/Astalor%20Full%202026-07-23-20-37.json');
+  const response = await fetchMap('/maps/Ilondar%20Full%202026-07-23-20-37.json');
   if (!response.ok) throw new Error('Settlement QA could not load its frozen Azgaar map.');
   const document = importAzgaarFullJson(await response.json(), config);
   if (burgId === WORKLOAD_BURG) surfaceTown(document, burgId);
@@ -42,7 +42,7 @@ export async function prepareSettlementApproach({ controller, terrainView, confi
     { x: canonicalX, z: canonicalZ }, toCanonical);
   return { route, spawn: { x: canonicalX - origin.x, z: canonicalZ - origin.z },
     yawDegrees: Math.atan2(endpoint[0], -endpoint[1]) * 180 / Math.PI,
-    settlementFixture: { map: 'Astalor Full 2026-07-23-20-37', burgId,
+    settlementFixture: { map: 'Ilondar Full 2026-07-23-20-37', burgId,
       name: entry.settlement.name, requestedBuildings: plan.buildings.length, requestedProps: plan.props.length,
       canonicalX, canonicalZ, townEdgeForward } };
 }

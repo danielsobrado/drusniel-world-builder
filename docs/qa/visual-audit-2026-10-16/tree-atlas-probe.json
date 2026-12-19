@@ -89,7 +89,7 @@
       "atlasSources": []
     },
     {
-      "world": "astalor",
+      "world": "ilondar",
       "backend": "webgpu",
       "settings": {
         "enabled": true,

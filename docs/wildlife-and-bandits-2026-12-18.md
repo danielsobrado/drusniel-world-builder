@@ -12,8 +12,8 @@ bandits with their camps. Seen in software renders only. The native look and the
 | --- | --- | --- |
 | Herds and small game | Open country of every biome, about two thirds of all 84 m squares | Deer, stags, elk, goats, hares, rabbits, foxes, jackals, squirrels, grouse, and now and then boar, wolves or a bear |
 | Town animals | Every town above ground, 5 to 12 near the player | Hens, dogs, cats, goats |
-| Dens | 291 on Astalor, in the country round the towns | One kind each: wolves, bears, boar, rock cats, cave rats, cave spiders; white ones in the north |
-| Bandit camps | 191 on Astalor | 4 to 8 people of the races of that country, one of them the chief |
+| Dens | 291 on Ilondar, in the country round the towns | One kind each: wolves, bears, boar, rock cats, cave rats, cave spiders; white ones in the north |
+| Bandit camps | 191 on Ilondar | 4 to 8 people of the races of that country, one of them the chief |
 
 **Shy** animals run from a person. **Calm** ones step aside. **Fierce** ones, bandits among them, come at whoever is near,
 strike at them, and go home when they are led too far away. Beasts with a den go in and out by its mouth.
@@ -71,7 +71,7 @@ They are drawn by the same `Crowd` as the [stand-in people](mock-people-2026-12-
   simulator: a chief slain, then a whole camp, and four others there a month later.
 - `test/wildlife.test.js`: every animal's mesh and poses, moods, going round obstacles, and 90 seconds of a den in which
   no beast walks through rock.
-- The map of Astalor: no piece of a lair stands in water. Placing all 482 takes about 50 ms, in the settlement worker.
+- The map of Ilondar: no piece of a lair stands in water. Placing all 482 takes about 50 ms, in the settlement worker.
 
 ## Not yet
 
