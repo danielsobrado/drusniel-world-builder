@@ -6,9 +6,9 @@
   "rows": [
     {
       "id": "V00",
-      "status": "NATIVE_QUEUED",
+      "status": "NATIVE_PASS",
       "baseSha": "6dccbdc0b13c36b71c1f3c8649e769af128399f5",
-      "candidateSha": null,
+      "candidateSha": "d084fd1618072c967221351f9daecde5f57668b9",
       "implementationCommits": [],
       "ownersAndCallers": [
         "src/editor/stylized/forest/vegetationResponseSettings.js <- src/config/validateEditorConfig.js, vegetationResponse.js",
@@ -45,17 +45,45 @@
         "skipped": 0
       },
       "native": {
-        "adapter": null,
+        "adapter": "NVIDIA GeForce RTX 5050 Laptop GPU (blackwell), WebGPU, no fallback",
         "driver": null,
-        "browser": null,
-        "snapshot": null,
-        "viewport": null
+        "browser": "installed Chrome (QA_BROWSER_CHANNEL=chrome)",
+        "snapshot": "serve-world-visual-snapshot.mjs with QA_ALLOW_LOCAL_ASSETS=1, QA_IMPOSTOR_SIGNATURE=tree-impostor-v10-9899ce6a",
+        "viewport": "1600x900",
+        "machine": "laptop-rtx5050"
       },
-      "metrics": [],
-      "evidence": [],
+      "metrics": [
+        {
+          "gate": "perf ABBA off vs BASE",
+          "units": "ms",
+          "scene": "core-rainforest dense-forest",
+          "candidate": "92e11f76",
+          "result": "GPU p50 +0.496, GPU p95 -1.169, CPU p95 +0.155, frame p95 -2.345",
+          "pass": true
+        },
+        {
+          "gate": "visual control off vs BASE",
+          "units": "mean abs RGB 0-255",
+          "scene": "24 look shots",
+          "arm": "off",
+          "baseline": "6dccbdc0",
+          "candidate": "d084fd16",
+          "result": "21/23 within same-server repeat noise (<=1.14x); core-taiga-snow-12, coast-off-12 and stonehold-off-12 recaptured fresh on both commits: 1.63, 3.60, 4.54, matching cross-run variation of the same commit (snow 1.41-1.82, coast 3.82, stonehold 4.30)",
+          "pass": true
+        }
+      ],
+      "evidence": [
+        "tmp/vegetation-response/d084fd1618072c967221351f9daecde5f57668b9/laptop-rtx5050/batch-01/v00",
+        "tmp/vegetation-response/bisect-v00",
+        "tmp/vegetation-response/bisect-v00-stonehold",
+        "tmp/vegetation-response/92e11f76/laptop-rtx5050/v00-perf"
+      ],
       "blockedBy": [],
-      "nextCommand": "long-run queue item 68",
-      "reviewerVerdict": "PENDING"
+      "nextCommand": "re-verify on desktop-rtx4080 when back; V01 native A/B (queue item 68)",
+      "reviewerVerdict": "PENDING",
+      "knownLimitations": [
+        "look shots are not independent: ground wetness (0.86 after the rain views) and ocean state carry into later shots, so a long run differs from a fresh one; compare fresh captures for mist and water views"
+      ]
     },
     {
       "id": "V01",

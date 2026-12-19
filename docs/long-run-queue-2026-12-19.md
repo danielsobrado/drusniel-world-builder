@@ -1962,6 +1962,12 @@ were trimmed and levelled offline but not heard in game.
   CAND captures lack) and `coast-off-12` 4.44 against 1.27 (water reflections and foam). Both CAND captures agree with each
   other, so the change lies in the 39 commits between BASE and CAND; bisect those two shots before V00 passes, and capture
   `stonehold` again.
+- **V00 visual control: PASS (2026-12-19, `laptop-rtx5050`).** The commit search found no commit: fresh captures of
+  BASE and CAND (`tmp/vegetation-response/bisect-v00`, `…-stonehold`) agree — `core-taiga-snow-12` 1.63 (same-server
+  repeat 1.41), `coast-off-12` 3.60 (same commit across runs 3.82), `stonehold-off-12` 4.54 (same commit across runs 4.30,
+  mist wisps and motes only). The morning differences were run history: both morning captures of the snow view carried
+  ground wetness 0.86 from the rain views, fresh ones 0. With the perf ABBA pass, V00 is `NATIVE_PASS` on the laptop;
+  re-verify on `desktop-rtx4080`. Known limit: look shots are not independent (wetness, ocean and mist state carry over).
 - **Code (2026-12-18):** V02 receivers (`34bd8749`) and V03–V09 (`770fe73f`, `f025dbe7`, `beb1fcd3`, `3b60afd1`,
   `3320203f`, `870a0a3e`, `53bfbbcf`) are on `main`, all off, CPU only. Take `CAND` as the latest `main` for the visual
   and motion suites; V08 has no eligible work until its visibility providers exist.

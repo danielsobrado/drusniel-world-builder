@@ -4,8 +4,10 @@
     "biome:astalor:32": {
       "x": -90231,
       "z": 8069,
+      "yaw": 2.6044851861421607,
       "groundYaw": -0.7853981633974481,
-      "source": "seeded from d084fd16 off-url report"
+      "water": false,
+      "sampled": 616
     },
     "canopy:procedural:12:-4365:-7367:0.75": {
       "x": -4365,
