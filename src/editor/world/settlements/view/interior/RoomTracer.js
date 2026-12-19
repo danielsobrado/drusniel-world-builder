@@ -199,12 +199,12 @@ export class RoomTracer {
   }
 }
 
-// Reject disjoint slab intervals before computing the entry distance.
+// Combine independent slab comparisons with one branch per rejection stage.
 function entry(bounds, i, ox, oy, oz, ix, iy, iz, x0, y0, z0) {
   const x = (bounds[i + x0] - ox) * ix, endX = (bounds[i + 3 - x0] - ox) * ix;
   const y = (bounds[i + y0] - oy) * iy, endY = (bounds[i + 5 - y0] - oy) * iy;
-  if (x > endY || y > endX || endX < 0 || endY < 0) return FAR;
+  if ((x > endY) | (y > endX) | (endX < 0) | (endY < 0)) return FAR;
   const z = (bounds[i + z0] - oz) * iz, endZ = (bounds[i + 7 - z0] - oz) * iz;
-  if (z > endX || z > endY || x > endZ || y > endZ || endZ < 0) return FAR;
+  if ((z > endX) | (z > endY) | (x > endZ) | (y > endZ) | (endZ < 0)) return FAR;
   return Math.max(x, y, z, 0);
 }

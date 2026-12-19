@@ -52,6 +52,12 @@ export const INTERIOR_MATERIALS = Object.freeze([
   'exteriorStone',
 ]);
 
+// Keep the hot vertex loop uniform across panes, hearths and individual wicks.
+function prepareLight({ at, radius, dir, color, strength, fill, focus, sky, opening, hearth, indirect, gain }) {
+  const limit = radius * RANGE;
+  return { at, radius, dir, color, strength, fill, focus, sky, opening: opening ?? 0, hearth, indirect, gain, limit, limitSquared: limit * limit };
+}
+
 export class InteriorBuilder {
   constructor(options = {}) {
     this.batches = new InteriorBatchStore(options);
@@ -87,7 +93,7 @@ export class InteriorBuilder {
     this.cos = Math.cos(building.yaw);
     this.originX = building.x;
     this.originZ = building.z;
-    this.lights = lights;
+    this.lights = lights.map(prepareLight);
     this.transfer = this.sourceMotion ? new FireTransfer(lights, building.x, building.z) : null;
     this.occlusion = occlusion;
     this.shadow = shadow;
@@ -132,12 +138,11 @@ export class InteriorBuilder {
     const nx = n[0], ny = n[1], nz = n[2];
     for (let index = 0; index < lights.length; index += 1) {
       const source = lights[index];
-      const { at, radius, dir, color } = source;
+      const { at, radius, dir, color, limit } = source;
       const dx = at[0] - px, dy = at[1] - py, dz = at[2] - pz;
       const squared = dx * dx + dy * dy + dz * dz;
-      const limit = radius * RANGE;
       // A pane can project a patch beyond the range of its diffuse light.
-      if (squared >= limit * limit) {
+      if (squared >= source.limitSquared) {
         if (source.sky && source.opening && this.partition?.cast(px, py, pz, dx, dy, dz, 1, true)) this.windowMask &= ~source.opening;
         continue;
       }
@@ -168,7 +173,7 @@ export class InteriorBuilder {
       if (wrap !== WRAP) reach *= (cosine * (1 - wrap) + wrap) / facing;
       if (indirect && source.indirect !== undefined) reach *= source.indirect;
       if (source.gain !== undefined) reach *= source.gain;
-      if (source.sky) light[3 + (source.opening ?? 0)] += reach;
+      if (source.sky) light[3 + source.opening] += reach;
       else {
         transfer?.add(index, color[0] * reach);
         if (this.splitFire && source.hearth) {
