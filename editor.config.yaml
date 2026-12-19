@@ -197,7 +197,7 @@ worldPartition:
       cliffSlope: 0.4
       sliceMs: 0.65
     horizonOcclusion:
-      enabled: true
+      enabled: false
       minDistanceMeters: 512
       maxSubdivisions: 4
     settlements:
