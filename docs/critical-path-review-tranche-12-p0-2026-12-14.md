@@ -140,7 +140,7 @@ npm run build
 ```
 
 Wait for explicit PC availability and follow [perf QA](perf-qa.md),
-[environment acceptance](qa/shared-gpu-environment-acceptance-todo-2026-12-18.md),
+[environment acceptance](qa/shared-gpu-environment-acceptance-todo-2026-12-19.md),
 [environment run queue](qa/shared-gpu-environment-run-queue-2026-12-18.md)
 and [long-run queue](long-run-queue-2026-12-19.md). Freeze SHA, adapter,
 driver, map, seed, route, weather, viewport, quality, warmup and settle.

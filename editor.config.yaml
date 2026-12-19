@@ -3026,12 +3026,12 @@ stylizedSurface:
     rockStrength: 0.8
   # Vegetation lighting and motion response (docs/plans/vegetation-lighting-and-motion-2026-12-18.md).
   # Switched on by the user's decision of 2026-12-19 ahead of native acceptance (queue item 68):
-  # V01-V03, V06 and V09. V05 and V07 follow in later commits, V04 after its impostor rebake, V08 after its
-  # native check. Parsed and validated as a whole even while disabled (forest/vegetationResponseSettings.js); QA thresholds live in
+  # V01-V03, V06, V08 and V09. V05 and V07 follow in later commits, V04 after its impostor rebake
+  # (a key that changes baked impostor pixels lands with the rebake). Parsed and validated as a whole even while disabled (forest/vegetationResponseSettings.js); QA thresholds live in
   # config/qa/vegetation-response.yaml. QA pages pick an arm with ?vegetationResponse=off|V01..V09|p0|all.
   vegetationResponse:
     enabled: true
-    features: {V01: true, V02: true, V03: true, V04: false, V05: false, V06: true, V07: false, V08: false, V09: true}
+    features: {V01: true, V02: true, V03: true, V04: false, V05: false, V06: true, V07: false, V08: true, V09: true}
     sky: {share: 0.14, minCanopy: 0.10, fullCanopy: 0.80, maxChannelShift: 0.18, overcastScale: 0.55}
     gaps: {branchMetres: 0.12, leafMetres: 0.025, branchHz: 0.22, leafHz: 1.30, alongRadiansPerMetre: 0.45, acrossRadiansPerMetre: 1.6, minSunY: 0.12, fullSunY: 0.30, maxReceiverMetres: 6, sunBinDegrees: 2, blockerMarginMetres: 1}
     optics: {young: 1.08, mature: 1.00, dry: 0.82, wet: 0.88, fern: 1.10, needle: 0.90}

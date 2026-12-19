@@ -31,7 +31,7 @@ drawPreparation:
   warmTimeoutMs: 30000
 environmentPasses:
   enabled: true
-  deadlineHygiene: false      # experimental stale request cancellation
+  deadlineHygiene: true       # stale request cancellation; on ahead of native acceptance (2026-12-19)
   windIntervalMs: 13.8
   windMaxDeferralMs: 14
   fieldMaxDeferralMs: 100

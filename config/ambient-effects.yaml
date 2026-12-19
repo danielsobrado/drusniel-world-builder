@@ -19,7 +19,7 @@
 # the terrain's snow line.
 ambientEffects:
   enabled: true
-  matrixFreeParticles: false  # experimental WebGPU analytic instancing
+  matrixFreeParticles: true  # WebGPU analytic instancing; on ahead of native acceptance (2026-12-19)
   screenLod:  # QA-only; ?ambientScreenLod=1 enables explicitly opted-in fields
     fadeStartPixels: 0.15
     fadeEndPixels: 0.75

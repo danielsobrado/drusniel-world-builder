@@ -1,10 +1,15 @@
 # Optional quality features. These are deliberately independent of world generation.
+# Since 2026-12-19 every candidate is on by the user's decision, ahead of its native
+# acceptance (long-run queue). Off only where a measurement found a cost or it is a tool:
+# detailVisibility and r187.depthOnlyOcclusion (Hi-Z prepare outweighs its saving on the
+# CPU-bound routes, docs/qa/three-r187/p2-occlusion-and-requests-2026-11-26.md),
+# regionalLazyTrees (+5.2 s cold boot) and spatialPerformanceOverlay (a debug overlay).
 detailVisibility: false
-# Enable after snow/coast visual and hardware acceptance.
-geologyLod: false
-regionalGeologyAdmission: false
-locationDecorationAdmission: false
-locationStructureStreaming: false
+# On ahead of its snow/coast visual and hardware acceptance (2026-12-19).
+geologyLod: true
+regionalGeologyAdmission: true
+locationDecorationAdmission: true
+locationStructureStreaming: true
 locationStructureBudget:
   cellMeters: 28
   minPropTriangles: 512
@@ -12,7 +17,7 @@ locationStructureBudget:
   idleMs: 5000
   sampleMs: 250
   evictionsPerSample: 2
-  prefetchEnabled: false
+  prefetchEnabled: true
   prefetchExtraMeters: 28
   prefetchLookaheadMs: 1000
   prefetchMaxLeadMeters: 28
@@ -20,63 +25,63 @@ locationStructureBudget:
   prefetchMaxDetachedBytes: 33554432
   prefetchMaxAllocationsPerFrame: 2
   prefetchMaxMs: 1
-  portalEnabled: false
-  portalCull: false
+  portalEnabled: true
+  portalCull: true
   portalCellMeters: 12
   portalMaxCells: 8192
   portalMaxSampleReads: 8000000
-  generationEnabled: false
+  generationEnabled: true
   generationWorker: true
   generationSliceMs: 4
   generationMaxCopyBytes: 67108864
   generationWorkerTimeoutMs: 120000
-  lightingEnabled: false
+  lightingEnabled: true
   lightingSliceMs: 4
-  surfaceReclamationEnabled: false
-  surfaceMeadowReclamationEnabled: false
+  surfaceReclamationEnabled: true
+  surfaceMeadowReclamationEnabled: true
   surfaceMeadowProtectMeters: 32
-  surfaceSceneryReclamationEnabled: false
-  surfaceGpuImpostorReclamationEnabled: false
-  surfaceTownReclamationEnabled: false
-  surfaceTerrainBakeReclamationEnabled: false
-  surfaceOceanFftReclamationEnabled: false
-  surfaceReflectionReclamationEnabled: false
-  surfacePostReclamationEnabled: false
-  surfaceAtmosphereReclamationEnabled: false
-  surfaceShadowReclamationEnabled: false
-  surfaceEnvironmentReclamationEnabled: false
+  surfaceSceneryReclamationEnabled: true
+  surfaceGpuImpostorReclamationEnabled: true
+  surfaceTownReclamationEnabled: true
+  surfaceTerrainBakeReclamationEnabled: true
+  surfaceOceanFftReclamationEnabled: true
+  surfaceReflectionReclamationEnabled: true
+  surfacePostReclamationEnabled: true
+  surfaceAtmosphereReclamationEnabled: true
+  surfaceShadowReclamationEnabled: true
+  surfaceEnvironmentReclamationEnabled: true
   surfaceTownProtectMeters: 96
   surfaceSceneryProtectMeters: 64
   surfaceProtectMeters: 192
   surfaceIdleMs: 5000
   surfaceSampleMs: 500
-  surfaceEarlyLocationRetirementEnabled: false
-  surfaceTransitionGpuGateEnabled: false
+  surfaceEarlyLocationRetirementEnabled: true
+  surfaceTransitionGpuGateEnabled: true
   surfaceTransitionGpuMaxWaitFrames: 8
   surfaceTransitionGpuMaxWaitMs: 200
-  surfaceOceanFftWarmupEnabled: false
-  surfaceOceanFftWarmupComputeEnabled: false
+  surfaceOceanFftWarmupEnabled: true
+  surfaceOceanFftWarmupComputeEnabled: true
   surfaceOceanFftWarmupMaxBytes: 67108864
-  surfaceReflectionWarmupEnabled: false
+  surfaceReflectionWarmupEnabled: true
   surfaceReflectionWarmupMaxBytes: 33554432
   surfaceWaterWarmupMeters: 192
-  surfaceEnvironmentWarmupEnabled: false
+  surfaceEnvironmentWarmupEnabled: true
   surfaceEnvironmentWarmupMaxBytes: 67108864
-  surfaceAtmosphereWarmupEnabled: false
+  surfaceAtmosphereWarmupEnabled: true
   surfaceAtmosphereWarmupMaxBytes: 67108864
   surfaceAtmosphereWarmupMaxTargetBytes: 33554432
   surfaceTargetWarmupMaxBytes: 134217728
-  surfacePostWarmupEnabled: false
+  surfacePostWarmupEnabled: true
   surfacePostWarmupMaxBytes: 134217728
   surfacePostWarmupMaxTargetBytes: 67108864
-  surfaceShadowWarmupEnabled: false
+  surfaceShadowWarmupEnabled: true
   surfaceShadowWarmupMaxBytes: 134217728
   surfaceShadowWarmupMaxTargetBytes: 67108864
-  surfaceExitWarmupEnabled: false
+  surfaceExitWarmupEnabled: true
   surfaceExitWarmupMeters: 12
   surfaceExitWarmupSampleMs: 250
   surfaceExitWarmupMaxBytes: 33554432
-  surfaceAdaptiveReclamationEnabled: false
+  surfaceAdaptiveReclamationEnabled: true
   surfaceAdaptiveHighMiB: 4096
   surfaceAdaptiveLowMiB: 3584
   surfaceAdaptiveMaxMiB: 512
@@ -101,20 +106,20 @@ locationDecorationBudget:
   recoveryMeters: 4
   boundsPaddingMeters: 1
   refreshMeters: 1
-# Opt-in until regional visual and GPU acceptance.
+# On ahead of regional visual and GPU acceptance (2026-12-19); lazy trees stay off (cold boot).
 regionalTerrainProfiles: true
 regionalLazyTrees: false
-regionalTreeSourceRelease: false
-regionalResourceBudget: false
-regionalDensityBudget: false
-regionalSpatialBudget: false
+regionalTreeSourceRelease: true
+regionalResourceBudget: true
+regionalDensityBudget: true
+regionalSpatialBudget: true
 spatialPerformanceOverlay: false
 spatialOverlay:
   refreshMs: 500
   radius: 8
-regionalGeometryCostBudget: false
-regionalAdmissionBudget: false
-regionalInstancePublicationBudget: false
+regionalGeometryCostBudget: true
+regionalAdmissionBudget: true
+regionalInstancePublicationBudget: true
 # LOD Phase 0B readiness combination, on since the user accepted 0B on
 # 2026-12-19 (docs/qa/lod-transitions/phase-0b/README.md).
 rendererAdmissionBudget: true
@@ -131,8 +136,8 @@ instanceSliceBudget:
   maxStagingBytes: 16777216
   maxCopyRanges: 8192
   maxWritesPerSlice: 64
-renderLayerIsolation: false
-gpuComputeAdmission: false
+renderLayerIsolation: true
+gpuComputeAdmission: true
 gpuComputeBudget:
   frameCredits: 32
   mandatoryReserveCredits: 8
@@ -149,11 +154,11 @@ gpuComputeBudget:
     fft: 34
     snow: 34
     occlusion: 100
-farShadowAdmission: false
-reflectionAdmission: false
-townDecorationAdmission: false
-environmentalParticleAdmission: false
-measuredGpuAdmission: false
+farShadowAdmission: true
+reflectionAdmission: true
+townDecorationAdmission: true
+environmentalParticleAdmission: true
+measuredGpuAdmission: true
 gpuAdmissionBudget:
   sampleEvery: 8
   maxAgeMs: 1500
@@ -172,7 +177,7 @@ gpuAdmissionBudget:
     farShadow: 1.5
     cube: 1.5
     planar: 2
-atmosphericPassAdmission: false
+atmosphericPassAdmission: true
 atmosphericPassBudget:
   targetFrameMs: 18
   recoveryFrameMs: 17
@@ -189,8 +194,8 @@ atmosphericPassBudget:
   aoResolutionFactor: 0.75
   aoMinimumResolution: 0.25
   reduceBloomFilter: true
-environmentalFragmentAdmission: false
-coastalSprayCompaction: false
+environmentalFragmentAdmission: true
+coastalSprayCompaction: true
 environmentalFragmentBudget:
   fogStepFactor: 0.5
   fogMinimumSteps: 3
@@ -276,7 +281,7 @@ regionalBudget:
 detailTurnMarginDegrees: 12
 r187:
   depthOnlyOcclusion: false
-  prioritizedRequests: false
+  prioritizedRequests: true
   maxConcurrentRequests: 6
   maxConcurrentDecodes: 2
   requestMaxWaitMs: 500
@@ -299,4 +304,4 @@ shadowCascades: 1
 # stage budget, but turn it off if those poses do not stay above 60 FPS.
 crownShadows: true
 snowRelief: true
-roadsideLanterns: false
+roadsideLanterns: true

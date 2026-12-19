@@ -28,9 +28,11 @@ Use its deterministic harness to compare streaming-sensitive changes.
 ## Shared GPU environmental optimization
 
 Follow the [phased environmental GPU plan](docs/plans/shared-gpu-environment-optimization-2026-12-13.md)
-and [native acceptance TODO](docs/qa/shared-gpu-environment-acceptance-todo-2026-12-18.md)
+and [native acceptance TODO](docs/qa/shared-gpu-environment-acceptance-todo-2026-12-19.md)
 when working on vegetation, weather, snow, sand, particles or shared GPU preparation.
-Use existing owners and keep candidates off until measured native acceptance.
+Use existing owners. Since 2026-12-19 the user wants every candidate on in `main`
+ahead of its native acceptance; the runs decide whether one stays on. Keep off only what a
+measurement found costly or wrong (listed at the top of `config/render-enhancements.yaml`).
 Run headed/long tests only with explicit user approval under the existing queue rules.
 The [ordered environmental acceptance queue](docs/qa/shared-gpu-environment-run-queue-2026-12-18.md)
 is the dedicated supplement to the general long-run queue; use
@@ -41,7 +43,7 @@ materials/animation, shared atmospheric motion and resource lifecycle.
 
 ## Pending ocean GPU acceptance
 
-The [ocean GPU acceptance TODO](docs/qa/ocean-gpu-acceptance-todo-2026-12-18.md)
+The [ocean GPU acceptance TODO](docs/qa/ocean-gpu-acceptance-todo-2026-12-19.md)
 is the dedicated queue for outstanding water/FFT hardware work. Before further
 ocean optimization or enabling experimental flags, read it and check which
 gates have actually passed. When the user explicitly confirms the GPU/PC is
@@ -50,8 +52,8 @@ available for these runs, execute the pending gates in order, following the
 headed tests or long captures without that permission. Record the tested SHA,
 adapter, commands, results, evidence paths and remaining blockers in the TODO;
 update its date and links after editing. CPU tests, theoretical operation counts
-and software WebGPU are not native GPU acceptance. Keep unaccepted candidates
-disabled; fix failures before promoting anything. No GitHub Actions.
+and software WebGPU are not native GPU acceptance. Candidates are on by default
+(user decision 2026-12-19); a failed gate turns its candidate off until fixed. No GitHub Actions.
 
 ## Workshop geometry and building chemistry
 

@@ -4,7 +4,7 @@ Status: in progress (updated 2026-12-18) — Step 0 CPU preflight PASSED (`384/3
 environmental supplement to the [general long-run queue](../long-run-queue-2026-12-19.md).
 Its authorization, quiet-PC, foreground, lock, clean-checkout, GPU and
 evidence rules apply unchanged. Keep all existing queue items and ocean
-acceptance separate. See [detailed phase gates](shared-gpu-environment-acceptance-todo-2026-12-18.md).
+acceptance separate. See [detailed phase gates](shared-gpu-environment-acceptance-todo-2026-12-19.md).
 
 ## 0. CPU preflight (no browser)
 

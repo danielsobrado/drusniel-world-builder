@@ -209,9 +209,9 @@ water:
     # (≈ 2 m and 0.9 m) on open, deep, exposed sea; the fine band stays. Normal
     # and roughness only; wave heights, foam and CPU water queries never change.
     # High and ultra water tiers on WebGPU; `?oceanFft=1` forces it on for QA.
-    # Experimental offshore storm shading; enable for native A/B QA before promotion.
+    # Offshore storm shading. On ahead of native A/B acceptance by the user's decision of 2026-12-19 (ocean GPU TODO P3/P4).
     stormAppearance:
-      enabled: false
+      enabled: true
       shadowStrength: 0.48
       shadowNearMeters: 6
       shadowFarMeters: 18
@@ -221,9 +221,9 @@ water:
       foamDecaySeconds: 1.5
       faceDetailStrength: 0.32
       faceDetailDistanceMeters: 45
-    # Experimental bounded near-camera offshore spray and spindrift.
+    # Bounded near-camera offshore spray and spindrift. On ahead of native A/B acceptance by the user's decision of 2026-12-19 (ocean GPU TODO P3/P4).
     oceanSpray:
-      enabled: false
+      enabled: true
       highMaxDroplets: 384
       ultraMaxDroplets: 1024
       highMaxMist: 48
@@ -246,9 +246,9 @@ water:
       enabled: true
       slopeStrength: 1
       # Candidate cadence throttling only during sustained frame pressure in elevated views.
-      # Keep off until native motion, foam and caustics A/B acceptance.
+      # On ahead of native A/B acceptance by the user's decision of 2026-12-19 (ocean GPU TODO P3/P4).
       adaptive:
-        enabled: false
+        enabled: true
         enterHeightMeters: 60
         exitHeightMeters: 40
         enterFrameMs: 22
@@ -260,13 +260,14 @@ water:
         protectedWindSpeed: 18
       # Four-tap cubic reconstruction for resolved near-field slopes only.
       reconstruction:
-        enabled: false
+        enabled: true
         fullFootprintTexels: 0.35
         fadeFootprintTexels: 1
       # Refine interiors only; chunk boundary vertices stay on the original grid.
       mesh:
-        enabled: false
-        # Experimental visual-only vertex displacement; keep off until physics and normals agree.
+        enabled: true
+        # Visual-only vertex displacement stays off: the CPU water query (physics, swimming)
+        # would no longer agree with the drawn surface.
         shortWaveGeometry: false
         shortWaveMaxHeightMeters: 0.5
         enterMeters: 80
@@ -277,9 +278,9 @@ water:
         updateHz: 5
         maxPromotionsPerStep: 1
         morphSeconds: 0.4
-      # Native GPU and material A/B acceptance required before enabling.
+      # On ahead of native A/B acceptance by the user's decision of 2026-12-19 (ocean GPU TODO P3/P4).
       breakers:
-        enabled: false
+        enabled: true
         chop: 1.25
         onsetJacobian: 0.82
         fullJacobian: 0.35

@@ -1,6 +1,10 @@
 # Ocean GPU acceptance TODO
 
 **Status: IN PROGRESS — P0, P1, P2 PASSED on RTX 5050 Laptop (`ac4488ac`); P3/P4 OPEN.**
+
+**Default state (2026-12-19, user decision):** every candidate below is on in `main` ahead of its native
+gate; the gates now decide whether each stays on. Still off: `offshoreFft.mesh.shortWaveGeometry` (the CPU water
+query would disagree with the drawn surface) and `horizontalChop` 0. The all-off control arm is `refs/qa/candidates-off`.
 Created 2026-12-13, updated 2026-12-18. Last implementation reviewed: `ab440d244a6aeec9bb3215307b8d711bdb48aabc` (P0–P2 run on `ac4488ac7ad1e3fc1ee33ba47afd2ddf38b5638e`).
 This is the dedicated ocean section of the project's long-run queue, linked
 from both root agent instruction files. Follow the

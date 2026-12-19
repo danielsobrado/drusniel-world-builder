@@ -4,7 +4,12 @@ Status: IN PROGRESS — P0/P1 CPU preflight PASSED (`ac4488ac`/`ab440d24`); P2 i
 [roadmap](../plans/shared-gpu-environment-optimization-2026-12-13.md),
 [general long-run queue](../long-run-queue-2026-12-19.md) and
 [performance QA guide](../perf-qa.md). This is separate from the
-[ocean GPU TODO](ocean-gpu-acceptance-todo-2026-12-18.md).
+[ocean GPU TODO](ocean-gpu-acceptance-todo-2026-12-19.md).
+
+**Default state (2026-12-19, user decision):** every candidate below is on in `main` ahead of its native
+gate; the gates now decide whether each stays on. Still off: `detailVisibility`, `r187.depthOnlyOcclusion`,
+`regionalLazyTrees` and `spatialPerformanceOverlay` (reasons in `config/render-enhancements.yaml`). The all-off control arm is `refs/qa/candidates-off`.
+
 
 Implementation reference: `1d16fd3f8b2c8fa033c33a71751434dc1db10906`; test the current clean main including
 the commit adding this fixture. Do not mix snapshots. No new hardware run
