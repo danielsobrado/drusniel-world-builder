@@ -8,6 +8,30 @@ this checkout, and work parked on a side branch has ended up diverging from
 `main` and needing hand-merged conflicts. Pull before starting, and commit
 in-progress work rather than leaving it uncommitted for the next session.
 
+## Tests
+
+Two test directories, both run by `npm test` (`node --test` over
+`test/**/*.test.js` and `tests/**/*.test.js`); `npm run test:coverage` adds
+Node's built-in coverage report.
+
+- `test/` — kebab-case feature/behaviour tests (`derived-cache-core.test.js`);
+  nearly every file there follows this. Subdirectories group areas
+  (`test/towns/`, `test/render/`, …).
+- `tests/` — module/class tests, named after their subject: PascalCase for
+  classes (`ConstructionMasonry.test.js`), camelCase for modules and features
+  (`forestLeafTint.test.js`). `tests/sim/` holds simulator tests.
+- Shared helpers live in `test/helpers/` (async settling/polling in
+  `test/helpers/async.js` — prefer `waitFor` over fixed sleeps);
+  `tests/helpers/` holds a few subject-specific fixtures. Put new shared
+  helpers in `test/helpers/`.
+- New tests: match the naming of neighbouring files for the same subject, and
+  keep one suite per subject — do not split a subject across both directories.
+- Behavioural tests should not hardcode shipped-config contents (biome/species
+  ids, canopy tables) in assertions; derive expectations from the loaded
+  config or use a small fixture, so adding a config entry cannot break them.
+  Contract tests that deliberately assert shipped config matches its YAML are
+  the exception.
+
 ## Azgaar terrain compatibility
 
 Azgaar is the canonical terrain format. Keep its 13 standard biome IDs as the
