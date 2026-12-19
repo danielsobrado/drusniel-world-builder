@@ -38,7 +38,8 @@ import { foliageWindPosition } from './forest/foliageWind.js';
 import { assignTreeFoliageMaterialData } from '../../render/postprocessing/PostProcessingMaterialData.js';
 import { setRuntimeUserData } from '../../render/materials/runtimeUserData.js';
 import { sampleWorldSurfaceContextAt } from './worldSurfaceContext/WorldSurfaceContextState.js';
-import { shadeAuthoredCrown } from './forest/authoredCrownShade.js';
+import { closeControl } from './forest/closeFoliageSettings.js';
+import { liveHeightRatio, shadeAuthoredCrown } from './forest/authoredCrownShade.js';
 import { meanVertexColor } from './forest/meanVertexColor.js';
 import { applyFoliageReactiveResponse } from './forest/foliageReactive.js';
 export { createAuthoredTrunkMaterial, createStylizedTrunkMaterial } from './forest/TreeBarkMaterial.js';
@@ -199,6 +200,9 @@ export function createStylizedLeafMaterial({
         centerXZ,
       })
       : null;
+    const tone = closeControl('tone')?.toneValues;
+    if (tone && canopyGrade) material.foliageHeightRatioNode = liveHeightRatio(normalizedHeight, tone.nearCrownHeightGrade);
+    material.foliageOriginalRimNode = edge?.sky ?? null;
     // Lit less as it takes the sky on, or a sunlit rim would out-shine the sky.
     material.colorNode = edge ? crown.mul(edge.sky.oneMinus()) : crown;
     // Impostors bake clean leaf albedo without edge-sky darkening (they compose air live).

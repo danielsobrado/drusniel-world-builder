@@ -115,7 +115,10 @@ export class StylizedSurfaceView {
     // Before any vegetation material: structural flags pick the graph once.
     const response = configureVegetationResponse(config.vegetationResponse);
     this.closeFoliage = configureCloseFoliage(config.closeFoliage, response.effects.V04);
-    configureCrownLighting(config.crownLighting);
+    const { effects, settings } = this.closeFoliage;
+    configureCrownLighting(effects.tone ? {
+      ...config.crownLighting, skyGradient: settings.toneValues.skyGradient, clusterContrast: settings.toneValues.clusterContrast,
+    } : config.crownLighting);
     const foliageLab = import.meta.env?.DEV && new URLSearchParams(globalThis.location?.search).has('qaVisual', '1');
     configureFoliageCutoutEdgeAir(config.foliageCutoutEdgeAir, foliageLab);
     this.regionalResources = config.enhancements?.regionalResourceBudget ? new RegionalResourceBudget(config.enhancements.regionalBudget) : null;

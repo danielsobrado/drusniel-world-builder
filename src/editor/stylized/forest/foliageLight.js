@@ -1,3 +1,4 @@
+import { closeControl } from './closeFoliageSettings.js';
 import { crownSkyGain, crownSkyWeight } from './crownLighting.js';
 import { normalizeFoliageVisualOverride } from './FoliageVisualParameters.js';
 import { foliageVisualUniforms as visual, syncFoliageVisualUniforms, foliageVisualUniformValues } from './FoliageVisualUniforms.js';
@@ -145,26 +146,37 @@ export function configureFoliageCutoutEdgeAir(value = 0, lab = false) {
 }
 
 export function foliageCutoutEdgeEnabled() {
-  return cutoutEdgeEnabled;
+  return cutoutEdgeEnabled || !!closeControl('edge');
 }
 
 /** Approximate the pixel footprint on the kept side of a stable alpha cutout. */
-export function cutoutFringe(alpha, cut, opacity = alpha) {
+export function cutoutFringe(alpha, cut, opacity = alpha, strength = cutoutEdgeAir) {
   // Keep the original trial at 0.18. Higher settings soften farther into the
   // alpha fringe so the effect survives downscaled views.
-  const spread = cutoutEdgeAir.sub(0.18).div(MAX_FOLIAGE_CUTOUT_EDGE_AIR - 0.18).clamp(0, 1);
+  const spread = strength.sub(0.18).div(MAX_FOLIAGE_CUTOUT_EDGE_AIR - 0.18).clamp(0, 1);
   const width = alpha.fwidth().mul(spread.mul(1.5).add(1)).add(spread.mul(0.09))
     .clamp(1e-4, spread.mul(0.15).add(0.25));
-  return smoothstep(0, width, opacity.sub(cut)).oneMinus().mul(cutoutEdgeAir);
+  return smoothstep(0, width, opacity.sub(cut)).oneMinus().mul(strength);
+}
+
+/** Exchange only the difference from the fringe already mixed into this surface. */
+export function foliageEdgeShare(material, alpha, cut, opacity, mask, original = material.foliageOriginalRimNode) {
+  const edge = closeControl('edge')?.edgeValues;
+  if (!edge) return cutoutFringe(alpha, cut, opacity).mul(mask);
+  const day = smoothstep(-0.2, 0.2, foliageLight.sunDirection.y);
+  const weight = cutoutFringe(alpha, cut, opacity, float(edge.air)).min(edge.cap).mul(day)
+    .mul(mask).mul(material.foliageBaseRampNode ?? float(1));
+  if (!original) return weight;
+  return weight.sub(original).max(0).div(original.oneMinus().max(1e-4)).clamp(0, 1);
 }
 
 /** Shared cutout treatment for the authored mesh paths' foliage texels. */
 export function applyUnderstoryCutoutFringe(material, role = 'auto') {
-  if (!cutoutEdgeEnabled || !material.map || !material.opacityNode || !['auto', 'leaf', 'foliage'].includes(role)) return;
+  if (!foliageCutoutEdgeEnabled() || !material.map || !material.opacityNode || !['auto', 'leaf', 'foliage'].includes(role)) return;
   const sample = authoredTexture(material.map);
   const leaves = role === 'auto' ? authoredGreenMask(sample.rgb) : float(1);
-  const fringe = cutoutFringe(sample.a, material.alphaTest, material.opacityNode)
-    .mul(leaves).mul(material.foliageVisibilityNode ?? float(1));
+  const fringe = foliageEdgeShare(material, sample.a, material.alphaTest, material.opacityNode,
+    leaves.mul(material.foliageVisibilityNode ?? float(1)));
   material.colorNode = material.colorNode.mul(fringe.oneMinus());
   material.emissiveNode = material.emissiveNode.add(foliageFringeLight(fringe));
 }

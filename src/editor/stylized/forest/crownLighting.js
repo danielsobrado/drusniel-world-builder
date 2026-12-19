@@ -2,6 +2,7 @@ import {
   float, int, mix, normalView, normalWorld, positionGeometry, positionView, positionViewDirection,
   smoothstep, texture, varying, vec2, vec3,
 } from 'three/tsl';
+import { closeControl } from './closeFoliageSettings.js';
 import { frameUniform } from '../../../render/FrameUniforms.js';
 import { acquireWorldNoise } from '../worldNoise.js';
 import { WORLD_NOISE_LAYERS } from '../worldNoiseLayout.js';
@@ -52,7 +53,10 @@ export function crownClusterTint(seed) {
   const group = smoothstep(0.30, 0.70, field).mul(2).sub(1);
   const near = smoothstep(18, 50, positionView.length()).oneMinus();
   const amount = varying(group.mul(near).mul(controls.clusterContrast), 'crownClump');
-  return vec3(1).add(vec3(1, 0.76, 0.25).mul(amount));
+  const tint = vec3(1).add(vec3(1, 0.76, 0.25).mul(amount));
+  if (!closeControl('tone')) return tint;
+  const luma = tint.dot(vec3(0.2126, 0.7152, 0.0722));
+  return tint.mul(luma.clamp(0.94, 1.06).div(luma.max(1e-4)));
 }
 
 /** Fold opposite card normals toward the crown, with a continuous fallback where views cancel. */

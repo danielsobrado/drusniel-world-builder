@@ -6,6 +6,11 @@ function heightTone(normalizedHeight, base, top, strength) {
   return vec3(1).add(mix(vec3(...base), vec3(...top), normalizedHeight).mul(strength));
 }
 
+export function liveHeightRatio(height, target) {
+  const grade = strength => heightTone(height, [-0.14, -0.08, -0.06], [0.04, 0.03, -0.04], strength);
+  return grade(target).div(grade(foliageCalibration.crownHeightGrade).max(0.1));
+}
+
 /**
  * How a textured authored crown shades its graded leaf colour: palette
  * brightness, a gentle top-to-base warmth and a cooler shaded core. Near crowns

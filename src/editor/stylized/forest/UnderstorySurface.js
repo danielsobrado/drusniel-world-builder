@@ -2,6 +2,7 @@ import { float, materialAO, mix, positionGeometry, positionWorld, smoothstep, ve
 import { environmentSurface } from '../../environment/EnvironmentLookNodes.js';
 import { sampleWorldSurfaceContextVarying } from '../worldSurfaceContext/WorldSurfaceContextState.js';
 import { applyWorldSurfaceContact } from '../worldSurfaceContext/WorldSurfaceContactNodes.js';
+import { closeControl } from './closeFoliageSettings.js';
 import { shadeUnderstoryVolume } from './authoredCrownShade.js';
 import { understoryAirRim } from './crownEdge.js';
 import { treeFoliageAtmosphereEmission, understorySurfaceEmission } from './foliageLight.js';
@@ -89,6 +90,11 @@ export function applyUnderstorySurface(material, {
   profile = 'understory', near = null, normalWeight = 1, biomeGrade = null, responseClass = 'broadleaf',
 }) {
   const settings = understorySettings(config);
+  const tone = !blossom && closeControl('tone')?.toneValues;
+  if (tone) {
+    settings.newGrowth = tone.newGrowth;
+    settings.softness = tone.softness;
+  }
   const ground = sampleWorldSurfaceContextVarying(positionWorld.xz, profile);
   const span = bounds ? Math.max(0.05, bounds.max[1] - bounds.min[1]) : 0.85;
   const height = bounds ? positionGeometry.y.sub(bounds.min[1]) : float(span);
@@ -125,6 +131,8 @@ export function applyUnderstorySurface(material, {
   const rim = cutoutAlpha ? understoryAirRim(cutoutAlpha, {
     cut: Math.max(0.32, material.alphaTest ?? 0.35), greenMask: leaf,
   }).mul(visibility).mul(baseRamp) : null;
+  material.foliageBaseRampNode = baseRamp;
+  material.foliageOriginalRimNode = rim;
   const surface = rim ? grounded.mul(rim.oneMinus()) : grounded;
   material.colorNode = config ? environmentSurface('understory', surface).color : surface;
   material.aoNode = (material.aoNode ?? materialAO).mul(visibility);

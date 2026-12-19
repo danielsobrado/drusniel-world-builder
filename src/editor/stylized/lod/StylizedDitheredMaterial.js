@@ -6,6 +6,7 @@ import {
   normalViewGeometry,
   normalize,
   positionGeometry,
+  positionView,
   positionWorld,
   step,
   smoothstep,
@@ -13,7 +14,7 @@ import {
 } from 'three/tsl';
 import { authoredTexture } from '../AuthoredTextureNode.js';
 import { balanceCrownLight, crownClusterTint } from '../forest/crownLighting.js';
-import { canopyPainterlyHarmony, crownSkyLight, cutoutFringe, foliageCutoutEdgeEnabled, foliageFringeLight } from '../forest/foliageLight.js';
+import { canopyPainterlyHarmony, crownSkyLight, foliageEdgeShare, foliageCutoutEdgeEnabled, foliageFringeLight } from '../forest/foliageLight.js';
 import { canonicalFromRender } from '../../weather/wind/worldWindState.js';
 import { orientedScreenDitherThreshold } from './screenDither.js';
 import { timedFadeNode } from './timedFade.js';
@@ -120,6 +121,10 @@ export function createDitheredMaterial(sourceMaterial, {
     let variation = leafTint ? leafTint.xyz.mul(colorVariation) : colorVariation;
     if (kind === 'leaf') {
       balanceCrownLight(material);
+      if (material.foliageHeightRatioNode) {
+        const near = smoothstep(8, 18, positionView.length()).oneMinus().mul(signedFade.abs().clamp(0, 1));
+        variation = variation.mul(mix(vec3(1), material.foliageHeightRatioNode, near));
+      }
       variation = variation.mul(canopyPainterlyHarmony({
         canonicalXZ: canonicalFromRender(positionWorld.xz),
         worldPos: positionWorld,
@@ -149,8 +154,8 @@ export function createDitheredMaterial(sourceMaterial, {
         const alpha = authoredTexture(material.map).a;
         const exposure = material.foliageVisibilityNode ?? float(1);
         const skyShare = crownUpNode(crownBounds).clamp(0, 1);
-        const fringe = cutoutFringe(alpha, cut, sourceOpacity).mul(exposure).mul(cap.oneMinus())
-          .mul(skyShare.mul(0.5).add(0.5));
+        const fringe = foliageEdgeShare(material, alpha, cut, sourceOpacity,
+          exposure.mul(cap.oneMinus()).mul(skyShare.mul(0.5).add(0.5)));
         material.colorNode = material.colorNode.mul(fringe.oneMinus());
         const air = foliageFringeLight(fringe, skyShare);
         material.emissiveNode = material.emissiveNode?.add(air) ?? air;

@@ -4,7 +4,7 @@ import { frameUniform } from '../../../render/FrameUniforms.js';
 import { applyJungleMist } from '../ambient/jungleMistOutput.js';
 import { balanceCrownLight, crownAtlasNormal } from '../forest/crownLighting.js';
 import {
-  canopyPainterlyHarmony, crownSkyLight, crownLocalGroundBounce, cutoutFringe, foliageCutoutEdgeEnabled,
+  canopyPainterlyHarmony, crownSkyLight, crownLocalGroundBounce, foliageEdgeShare, foliageCutoutEdgeEnabled,
   foliageFringeLight, treeBarkEmission, treeFoliageAtmosphereEmission, treeFoliageSurfaceEmission,
 } from '../forest/foliageLight.js';
 import { decodeTreeCanopyVisibilityNode, decodeTreeFoliageMaskNode } from './TreeImpostorNormalEncoding.js';
@@ -347,7 +347,7 @@ function createMaterial({ atlas, readTransform, readParameters, readAppearance, 
     wetSurfaceRoughness(float(barkSurface.roughness), barkWet, barkSurface), material.roughnessNode ?? float(0.9), foliageMask,
   );
   if (foliageCutoutEdgeEnabled() && atlas.foliageLighting) {
-    const fringe = cutoutFringe(albedo.a, 0.5).mul(foliageMask).mul(surface.visibility).mul(cap.oneMinus());
+    const fringe = foliageEdgeShare(material, albedo.a, 0.5, albedo.a, foliageMask.mul(surface.visibility).mul(cap.oneMinus()), null);
     snowed.color = snowed.color.mul(fringe.oneMinus());
     snowed.emissive = snowed.emissive.add(foliageFringeLight(fringe, worldNormal.y.clamp(0, 1)));
   }

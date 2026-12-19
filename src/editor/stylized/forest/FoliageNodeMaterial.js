@@ -84,6 +84,9 @@ export function foliageMaterialClass(Base) {
       this.treeBarkHeightNode = null;
       this.foliageSnowNode = null;
       this.foliageAtmosphereNode = null;
+      this.foliageBaseRampNode = null;
+      this.foliageOriginalRimNode = null;
+      this.foliageHeightRatioNode = null;
     }
 
     copy(source) {
