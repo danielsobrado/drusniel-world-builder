@@ -1,6 +1,7 @@
 import {
   cameraNear, cameraProjectionMatrix, deltaTime, float, max, mix, mrt, positionView, screenSize, smoothstep, vec4,
 } from 'three/tsl';
+import { NodeMaterial } from 'three/webgpu';
 import { MATERIAL_DATA_CATEGORIES, packMaterialDataNode } from '../../../render/postprocessing/PostProcessingMaterialData.js';
 import { markVegetationResponseConsumer, vegetationResponseEnabled, vegetationResponseUniform } from './vegetationResponse.js';
 
@@ -96,19 +97,26 @@ export function applyFoliageReactiveResponse(material, family, motion = {}) {
  * Three uses a material's own MRT as its whole output when the pass sets none: in a shadow,
  * reflection or probe pass the colour output vanished and the fragment struct came out empty
  * (`structures must have at least one member`, every grass, bush and leaf pipeline, native
- * run 2026-12-19). The reactive mask only belongs in passes that carry an MRT.
+ * run 2026-12-19). The reactive mask only belongs in passes that carry an MRT, so a material
+ * holding one of these MRT nodes (clones included: they share the node) builds without it there.
  */
 const passMrtOnly = new WeakSet();
+let setupPatched = false;
 
 export function keepMrtToPassesWithMrt(material) {
-  if (passMrtOnly.has(material)) return material;
-  passMrtOnly.add(material);
-  const setup = material.setup;
-  material.setup = function setupWithPassMrt(builder) {
-    if (builder.renderer?.getMRT?.() !== null || this.mrtNode === null) return setup.call(this, builder);
+  if (material.mrtNode) passMrtOnly.add(material.mrtNode);
+  if (setupPatched) return material;
+  setupPatched = true;
+  NodeMaterial.prototype.setup = setupWithPassMrt(NodeMaterial.prototype.setup);
+  return material;
+}
+
+/** Wraps a material `setup`: a marked MRT node is withheld while the pass has no MRT. */
+export function setupWithPassMrt(setup) {
+  return function setupWithPassMrt(builder) {
     const own = this.mrtNode;
+    if (!own || !passMrtOnly.has(own) || builder.renderer?.getMRT?.() !== null) return setup.call(this, builder);
     this.mrtNode = null;
     try { return setup.call(this, builder); } finally { this.mrtNode = own; }
   };
-  return material;
 }

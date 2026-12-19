@@ -69,15 +69,22 @@ test('negative control: V08 alone leaves the material masks untouched', () => {
   arm('off');
 });
 
-test('V09 keeps its reactive MRT out of passes without an MRT, so the colour output survives', async () => {
-  const { keepMrtToPassesWithMrt } = await import('../../src/editor/stylized/forest/foliageReactive.js');
-  const own = { isMrt: true };
+test('V09 keeps its reactive MRT out of passes without an MRT, clones included', async () => {
+  const { NodeMaterial } = await import('three/webgpu');
+  const { keepMrtToPassesWithMrt, setupWithPassMrt } = await import('../../src/editor/stylized/forest/foliageReactive.js');
+  const own = { isMrt: true }, foreign = { isMrt: true };
+  const material = new NodeMaterial();
+  material.mrtNode = own;
+  keepMrtToPassesWithMrt(material);
+  assert.equal(NodeMaterial.prototype.setup.name, 'setupWithPassMrt');
+  const clone = material.clone();
+  assert.equal(clone.mrtNode, own, 'a clone shares the marked node');
   const seen = [];
-  const material = { mrtNode: own, userData: {}, setup(builder) { seen.push([builder.renderer.getMRT() ? 'pass' : 'none', this.mrtNode]); return 'built'; } };
-  keepMrtToPassesWithMrt(material);
-  keepMrtToPassesWithMrt(material);
-  assert.equal(material.setup({ renderer: { getMRT: () => null } }), 'built');
-  material.setup({ renderer: { getMRT: () => ({}) } });
-  assert.deepEqual(seen, [['none', null], ['pass', own]]);
-  assert.equal(material.mrtNode, own, 'restored after a pass without MRT');
+  const wrapped = setupWithPassMrt(function (builder) { seen.push([builder.renderer.getMRT() ? 'pass' : 'none', this.mrtNode]); return 'built'; });
+  const build = (target, passMrt) => wrapped.call(target, { renderer: { getMRT: () => passMrt } });
+  assert.equal(build(clone, null), 'built');
+  build(clone, {});
+  build({ mrtNode: foreign }, null);
+  assert.deepEqual(seen, [['none', null], ['pass', own], ['none', foreign]]);
+  assert.equal(clone.mrtNode, own, 'restored after a pass without MRT');
 });
