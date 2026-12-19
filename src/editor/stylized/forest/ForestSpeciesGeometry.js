@@ -236,7 +236,9 @@ function limb({
       },
     });
   }
-  return tubeFromRings(rings, radialSegments, 1, length);
+  const tube = tubeFromRings(rings, radialSegments, 1, length);
+  tube.userData.twigTip = end.toArray();
+  return tube;
 }
 
 /**
@@ -768,6 +770,10 @@ export function createSpeciesPrototypeGeometry(speciesId, { cardsPerLobe = 0, ca
     finalizeGeometry(mergeParts(lobes.map((lobe) => lobe.geometry))),
     { strength: CROWN_NORMAL_SPHERIFY },
   );
+  leafGeometry.userData.closeLobes = lobes.map(({ x, y, z, radiusX, radiusY, radiusZ }) => ({
+    center: [x, y, z], radii: [radiusX, radiusY, radiusZ],
+  }));
+  leafGeometry.userData.closeTips = skeletonParts.map(part => part.userData.twigTip).filter(Boolean);
   const crownCenter = leafGeometry.boundingBox.getCenter(new THREE.Vector3());
   const cards = [];
   for (let index = 0; index < lobes.length; index += 1) {

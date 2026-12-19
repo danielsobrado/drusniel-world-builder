@@ -337,6 +337,10 @@ export class StylizedGroundDetailView {
               ambientEffects: this.config.ambientEffects,
             }),
             kind: 'detail',
+            closeSource: foliage ? definition.scene : null,
+            closeFamily: definition.motion,
+            closeIndex: groupIndex,
+            closeRole: definition.materialRoles?.[sourceMaterial.name],
             instanceBiomeLook: foliage,
           };
           prototype.push(part);

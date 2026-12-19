@@ -612,6 +612,8 @@ export class StylizedTreeView {
             material,
             kind: part.kind,
             sourceMap,
+            closeSource: sceneUrl ?? sourceLabel,
+            closeFamily: crownProfile ?? species,
             bole: part.bole,
           };
         });
@@ -667,6 +669,8 @@ export class StylizedTreeView {
       const parts = prototype.parts.map((part) => ({
         geometry: part.geometry,
         kind: part.kind,
+        closeSource: 'generated/' + prototype.speciesId,
+        closeFamily: prototype.speciesId,
         sourceMap: part.card ? foliageCard : null,
         material: part.kind === 'leaf'
           ? createStylizedLeafMaterial({

@@ -1,0 +1,45 @@
+schema: 1
+growth:
+  iterations: 10
+  segments: 32
+  maxDepth: 8
+  kill: 0.20
+  radius: 0.85
+  spacing: 0.08
+  maxLobes: {tree: 12, shrub: 6, ground: 6}
+  stemRadius: 0.006
+  length: [0.04, 0.18, 0.36]
+  width: 0.42
+  fold: 0.10
+  twistDegrees: 12
+  radialContraction: 0.08
+  bend: 0.045
+  rows: {small: 2, temperate: 3, tropical: 4, large: 5}
+profiles:
+  temperate: {points: 48, step: 0.16, up: 0.20, droop: 0.12, angle: 137.508, leaves: 7}
+  tropical: {points: 56, step: 0.15, up: 0.28, droop: 0.24, angle: 137.508, leaves: 5}
+  boreal: {points: 36, step: 0.18, up: 0.06, droop: 0.32, angle: 72, leaves: 6}
+  dry: {points: 24, step: 0.20, up: 0.10, droop: 0.09, angle: 144, leaves: 5}
+  savanna: {points: 28, step: 0.18, up: 0.03, droop: 0.06, angle: 120, leaves: 5}
+  wetland: {points: 40, step: 0.16, up: 0.18, droop: 0.34, angle: 137.508, leaves: 7}
+  alpine: {points: 24, step: 0.14, up: 0.04, droop: 0.18, angle: 90, leaves: 5}
+  tundra: {points: 18, step: 0.13, up: 0.02, droop: 0.08, angle: 120, leaves: 4}
+families:
+  savannaThorn: savanna
+  borealJuniper: boreal
+  swampButtonbush: wetland
+  tallCane: tropical
+  broadleafCrown: tropical
+  uprightSapling: temperate
+  lowMound: tundra
+  conifer: boreal
+  default: temperate
+patterns:
+  alpine: 'alpine|glacier'
+  boreal: 'conifer|taiga|boreal|pine|spruce|fir-'
+  tropical: 'rainforest|tropical|palm|banana|jungle'
+  wetland: 'wetland|swamp|willow|mangrove'
+  savanna: 'savanna|acacia'
+  dry: 'steppe|desert|mediterranean|dry'
+  tundra: 'tundra'
+coverage: {size: 256, elevations: [0, 30], views: 8, medianTolerance: 0.05, viewTolerance: 0.10}
