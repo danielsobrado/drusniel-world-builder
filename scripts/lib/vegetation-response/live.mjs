@@ -6,6 +6,7 @@ import { captureVisualSource, visualSourceStayedFixed } from '../world-visual-so
 import { expandReleaseMatrix } from '../look-release-matrix.mjs';
 import { adapterProblem, findAcceptanceMachine } from './machines.mjs';
 import { runPerf } from './perf.mjs';
+import { runMotion } from './motion.mjs';
 import { effectiveArmProblem } from './effective.mjs';
 import { planVisualCaptures } from './plan.mjs';
 import { summary } from './report.mjs';
@@ -46,7 +47,7 @@ export async function runLiveSuite(manifest, looks, options, rootUrl) {
 
   try {
     if (options.suite === 'perf') await runPerf({ manifest, options, servers, out, run, captures, failures, machine, scores, releaseIds });
-    else if (options.suite === 'motion') failures.push('BLOCKED: motion clip schedules and scoring are in motionClips.mjs; the browser frame driver still needs native development');
+    else if (options.suite === 'motion') await runMotion({ manifest, options, servers, out, run, captures, failures, machine, scores });
     else await runVisual(manifest, looks, options, servers, out, run, captures, failures, machine);
 
     for (const [name, url] of Object.entries(servers)) {

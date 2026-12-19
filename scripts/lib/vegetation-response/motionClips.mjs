@@ -17,7 +17,7 @@ export function clipSchedule(clip, { recordFrames = 120, hz = 60, lodBandMetres 
     const frame = { frame: f, time: f / hz, yaw: 0, advance: 0, wind: clip === 'calm' ? 0 : 1, rebase: false };
     if (clip === 'pan') frame.yaw = (Math.PI / 6) * s;
     if (clip === 'turn') frame.yaw = Math.PI * Math.min(1, f / 29);
-    if (clip === 'rebase') frame.rebase = f === 60;
+    if (clip === 'rebase') frame.rebase = f === Math.floor(recordFrames / 2);
     if (clip === 'lodTransition') frame.advance = (lodBandMetres - 5) + 10 * (reverse ? 1 - s : s);
     frames.push(frame);
   }
@@ -65,4 +65,32 @@ export function scoreClip({ control, candidate, noise }, { gain = 0.10, regressi
   if (control.error <= noise) return { verdict: 'NO_GAIN', reason: 'baseline at the noise floor', change, edge };
   if (-change >= gain && control.error - candidate.error > noise) return { verdict: 'PASS', change, edge };
   return { verdict: 'NO_GAIN', change, edge };
+}
+
+/** Material families (D24 colours) that count as foliage for the temporal masks. */
+export const FOLIAGE_FAMILY_RGB = Object.freeze([
+  [118, 255, 3], [238, 255, 65], [0, 176, 255], [0, 229, 255], [255, 196, 0], [255, 145, 0], [174, 234, 0], [255, 64, 129],
+]);
+
+const toLinear = c => { const v = c / 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+const LINEAR = Float32Array.from({ length: 256 }, (_, i) => toLinear(i));
+
+/** Linear luminance from 8-bit sRGB pixels (`channels` per pixel). */
+export function linearLuminance(pixels, channels = 4) {
+  const out = new Float32Array(pixels.length / channels);
+  for (let i = 0, p = 0; i < out.length; i++, p += channels) {
+    out[i] = 0.2126 * LINEAR[pixels[p]] + 0.7152 * LINEAR[pixels[p + 1]] + 0.0722 * LINEAR[pixels[p + 2]];
+  }
+  return out;
+}
+
+/** Foliage mask from a D24 material-family frame: nearest family colour within `tolerance`. */
+export function foliageMask(pixels, channels = 4, { tolerance = 24, families = FOLIAGE_FAMILY_RGB } = {}) {
+  const out = new Uint8Array(pixels.length / channels);
+  for (let i = 0, p = 0; i < out.length; i++, p += channels) {
+    for (const [r, g, b] of families) {
+      if (Math.abs(pixels[p] - r) <= tolerance && Math.abs(pixels[p + 1] - g) <= tolerance && Math.abs(pixels[p + 2] - b) <= tolerance) { out[i] = 1; break; }
+    }
+  }
+  return out;
 }
