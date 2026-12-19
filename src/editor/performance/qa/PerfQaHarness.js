@@ -3,6 +3,7 @@ import { LongAnimationFrameObserver } from './LongAnimationFrameObserver.js';
 import { PerfCounters } from './PerfCounters.js';
 import { LodBaselineDiagnostics, lodRendererFrame } from './LodBaselineDiagnostics.js';
 import { GpuPassProfiler } from './GpuPassProfiler.js';
+import { buildLodTransitionEvidence } from './LodTransitionEvidence.js';
 import { PerfQaSettleGate } from './PerfQaSettleGate.js';
 import { QaRouteWalker } from './QaRouteWalker.js';
 import { buildPerfReport, downloadPerfReport } from './buildPerfReport.js';
@@ -555,6 +556,10 @@ export class PerfQaHarness {
     }
     this.report.samplingMisses = [...this.samplingMisses];
     this.report.gpuRender = this.gpuProfiler.report();
+    if (this.config.lodSubmissionDiagnostics) {
+      this.report.lodTransitionEvidence = buildLodTransitionEvidence(this.profiler.getFrames(),
+        this.report.gpuRender?.frames ?? []);
+    }
     this.report.longAnimationFrames = this.loafObserver.summarize();
     // After the report, which records the speeds the route ran at.
     this.playerController.speedMode?.pinSpeeds(null);

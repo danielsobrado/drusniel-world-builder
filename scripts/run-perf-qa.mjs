@@ -75,6 +75,10 @@ const outPath = path.resolve(readArg('out', path.join(outDir, 'perf-qa-latest.js
 const videoArg = readArg('video-dir');
 const videoDir = videoArg === null ? null : path.resolve(videoArg);
 const screenshotArg = readArg('screenshot');
+// Revisit coverage shots (lod-revisit only): diagnostic, since screenshots stall the page.
+const coverageArg = readArg('coverage');
+if (coverageArg !== null && scenario !== 'lod-revisit') throw new Error('--coverage needs --qa lod-revisit.');
+const coverageDir = coverageArg === null ? null : path.resolve(coverageArg);
 const screenshotPath = screenshotArg === null ? null : path.resolve(screenshotArg);
 const screenshotReportPath = screenshotPath === null
   ? null
@@ -349,9 +353,14 @@ const environmentModule = import(${JSON.stringify(pathToFileURL(path.join(root, 
         rockManifests: describe(surface?.rockView?.manifestStore?.queue),
         treeManifests: describe(surface?.treeView?.manifestStore?.queue) };
     });
+    const coverageModule = ${coverageDir === null ? 'null' : `await import(${JSON.stringify(pathToFileURL(path.join(root, 'scripts/lib/lod-revisit-coverage.mjs')).href)})`};
+    const coverageCapture = coverageModule?.captureRevisitCoverage(page, { dir: ${JSON.stringify(coverageDir?.replace(/\\/g, '/') ?? null)},
+      intervalMs: ${Number(readArg('coverage-interval-ms', '250'))}, maxFrames: ${Number(readArg('coverage-frames', '40'))} })
+      .catch(error => ({ error: String(error?.message ?? error) }));
     await page.waitForFunction(() => window.__perfQa?.status === 'done', null, {
       timeout: ${timeoutMs},
     });
+    const coverageShots = coverageCapture ? await coverageCapture : null;
     if (heapCdp) fs.writeFileSync(${JSON.stringify(heapProfilePath)},
       JSON.stringify((await heapCdp.send('HeapProfiler.stopSampling')).profile));
     const detailVisibilityAtStop = await page.evaluate(() => window.__editor.stylizedSurface.detailViews
@@ -368,6 +377,8 @@ const environmentModule = import(${JSON.stringify(pathToFileURL(path.join(root, 
     const recovery = ${drainSeconds} > 0 ? await observeRecovery() : null;
     const report = await page.evaluate(() => window.__perfQa.getReport());
     report.detailVisibilityAtStop = detailVisibilityAtStop;
+    if (coverageShots) report.revisitCoverage = coverageShots.error ? { available: false, reason: coverageShots.error }
+      : await coverageModule.analyzeRevisitCoverage(coverageShots);
     report.preparationQueuesDuringWarmup = await page.evaluate(() => window.__perfQaWarmupQueues);
     report.preparationQueuesAtStart = preparationQueuesAtStart;
     if (${hasFlag('resources') && scenario === 'lod-revisit'}) {
@@ -494,7 +505,7 @@ const environmentModule = import(${JSON.stringify(pathToFileURL(path.join(root, 
       screenshot: ${JSON.stringify(screenshotReportPath)},
       video: page.video() ? await page.video().path() : null,
       visualOnly: ${videoDir !== null},
-      diagnosticOnly: ${videoDir !== null || cpuProfilePath !== null || heapProfilePath !== null || (hasFlag('resources') && scenario === 'lod-revisit') || ['', '1', 'true'].includes(target.searchParams.get('lodSubmissionDiagnostics'))},
+      diagnosticOnly: ${videoDir !== null || coverageDir !== null || cpuProfilePath !== null || heapProfilePath !== null || (hasFlag('resources') && scenario === 'lod-revisit') || ['', '1', 'true'].includes(target.searchParams.get('lodSubmissionDiagnostics'))},
       cpuProfile: ${JSON.stringify(cpuProfileReportPath)},
       heapProfile: ${JSON.stringify(heapProfilePath === null ? null : path.relative(root, heapProfilePath).replaceAll('\\', '/'))},
     };

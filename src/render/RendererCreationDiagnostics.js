@@ -1,4 +1,5 @@
 import { LodDirectSubmissionDiagnostics } from './LodDirectSubmissionDiagnostics.js';
+import { TerrainSubmissionTiming } from './TerrainSubmissionTiming.js';
 import { PerfCounters } from '../editor/performance/qa/PerfCounters.js';
 import { RENDER_CREATION_COUNTERS, RENDER_REFRESH_COUNTERS } from '../editor/performance/qa/renderSpikeReport.js';
 import { isPreparingDraws } from './preparation/DrawPreparation.js';
@@ -110,11 +111,16 @@ export class RendererCreationDiagnostics {
         else delete target[name];
       });
     };
-    const submission = lodSubmission ? new LodDirectSubmissionDiagnostics() : null;
+    const submission = lodSubmission
+      ? new LodDirectSubmissionDiagnostics(() => (Number.isFinite(renderer.info?.frame) ? renderer.info.frame : null)) : null;
     if (submission) wrap(renderer.backend, 'draw', function (original, args) {
       const result = original.apply(this, args);
       submission.observe(args[0]);
       return result;
+    });
+    const terrainTiming = new TerrainSubmissionTiming(clock);
+    if (renderer.isRenderer) wrap(renderer, '_renderObjectDirect', function (original, args) {
+      return terrainTiming.measure(args[0], () => original.apply(this, args));
     });
     const creation = (target, name, counter, bytes = false) => wrap(target, name, function (original, args) {
       const start = clock();
