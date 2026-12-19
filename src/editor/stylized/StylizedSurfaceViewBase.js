@@ -94,6 +94,7 @@ import { resolveMeadowGrassConfig } from './meadow/meadowGrassConfig.js';
 import { resolveForestSeed } from './forest/ForestRuntimeConfig.js';
 import { assetStartupTelemetry } from '../performance/AssetStartupTelemetry.js';
 import { skyCardFogSource } from './meadow/cardFogVisibility.js';
+import { forestCardSource } from './meadow/cardForestVisibility.js';
 import { createCardVisibility } from './meadow/cardVisibility.js';
 
 export class StylizedSurfaceView {
@@ -163,6 +164,8 @@ export class StylizedSurfaceView {
     if (this.cardVisibility && this.skyView) {
       this.cardVisibility.addSignalSource(skyCardFogSource(this, terrainView.scene.fog));
     }
+    // V08 forest proof: closed canopy along every sightline, eye below the crowns.
+    this.cardVisibility?.addSignalSource(forestCardSource(this));
     const sunDirection = this.skyView?.sunDirection ?? vec3(0.35, 0.85, 0.25);
     this.icebergView = this.enabled && !this.impostorBakeMode && this.skyView && config.icebergs?.enabled !== false
       ? new IcebergView({
