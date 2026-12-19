@@ -381,7 +381,12 @@ finally {
   const snapshots = [...pastMonitors, monitor].filter(Boolean).map(entry => entry.snapshot());
   report.errors = snapshots.length < 2 ? snapshots[0] ?? { count: 0, errors: [] }
     : { count: snapshots.reduce((sum, entry) => sum + (entry.count ?? 0), 0), errors: snapshots.flatMap(entry => entry.errors ?? []),
-      truncated: snapshots.some(entry => entry.truncated) };
+      truncated: snapshots.some(entry => entry.truncated),
+      networkChanged: snapshots.reduce((sum, entry) => sum + (entry.networkChanged ?? 0), 0),
+      byMessage: snapshots.reduce((all, entry) => {
+        for (const [key, n] of Object.entries(entry.byMessage ?? {})) all[key] = (all[key] ?? 0) + n;
+        return all;
+      }, {}) };
   try { await browser?.close(); } finally { release(); }
   report.finishedAt = new Date().toISOString();
   report.passed = !report.failure && report.errors.count === 0

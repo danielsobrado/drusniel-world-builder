@@ -18,3 +18,17 @@ test('capture errors include caught console failures and uncaught exceptions, wi
   assert.match(result.errors[0].message, /missing builder/);
   assert.equal(result.errors[1].message, 'texture decoder failed');
 });
+
+test('network-change aborts are counted apart, and every distinct message is tallied', () => {
+  const page = new EventEmitter();
+  const monitor = createBrowserErrorMonitor(page, 1);
+  for (let i = 0; i < 3; i++) page.emit('console', { type: () => 'error', text: () => 'Failed to load resource: net::ERR_NETWORK_CHANGED' });
+  page.emit('console', { type: () => 'error', text: () => 'shader failed' });
+  page.emit('console', { type: () => 'error', text: () => 'shader failed' });
+  page.emit('console', { type: () => 'error', text: () => 'texture missing' });
+  const result = monitor.snapshot();
+  assert.equal(result.count, 3);
+  assert.equal(result.networkChanged, 3);
+  assert.equal(result.errors.length, 1);
+  assert.deepEqual(result.byMessage, { 'console: shader failed': 2, 'console: texture missing': 1 });
+});
