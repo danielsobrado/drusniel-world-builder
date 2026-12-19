@@ -1,0 +1,8 @@
+# Sweep across the Marlne tabletop view in render space relative to the floor.
+resolution: [720, 420]
+fov: 63
+clip: [0.01, 100]
+eye: [0.9, 1.7, 1.55]
+target: [-0.35, 0.82, 0.08]
+frames: 16
+stepX: -0.015

@@ -56,15 +56,17 @@ export function plankFloor(b, x0, x1, z0, z1, y, tint, seed, path = null, spec =
   // Below the deck retain diffuse fill but exclude the projected pane and its reflection.
   const panes = b.panes;
   if (b.sealFloor) b.panes = 0;
-  b.slab(x0, x1, z0, z1, bottom, true, backing, spec.density);
+  const overlap = b.sealFloor ? spec.gap : 0;
+  b.slab(x0 - overlap, x1 + overlap, z0 - overlap, z1 + overlap, bottom, true, backing, spec.density);
   if (b.sealFloor) {
-    // Close the joist void where the boards meet the wall or threshold.
-    const edge = (ax, az, bx, bz, n) => b.quad([ax, bottom, az], [bx, bottom, bz],
-      [bx, y, bz], [ax, y, az], n, backing, spec.density, undefined, Infinity);
-    edge(x0, z0, x1, z0, [0, 0, 1]);
-    edge(x0, z1, x1, z1, [0, 0, -1]);
-    edge(x0, z0, x0, z1, [1, 0, 0]);
-    edge(x1, z0, x1, z1, [-1, 0, 0]);
+    // Recess the seal behind the wall and overlap both surfaces to cover subpixel cracks.
+    const inset = overlap / 2;
+    const edge = (ax, az, bx, bz, n) => b.quad([ax, bottom - inset, az], [bx, bottom - inset, bz],
+      [bx, y + inset, bz], [ax, y + inset, az], n, backing, spec.density, undefined, Infinity);
+    edge(x0 - inset, z0 - inset, x1 + inset, z0 - inset, [0, 0, 1]);
+    edge(x0 - inset, z1 + inset, x1 + inset, z1 + inset, [0, 0, -1]);
+    edge(x0 - inset, z0 - inset, x0 - inset, z1 + inset, [1, 0, 0]);
+    edge(x1 + inset, z0 - inset, x1 + inset, z1 + inset, [-1, 0, 0]);
     b.panes = panes;
   }
   const alongX = x1 - x0 >= z1 - z0;

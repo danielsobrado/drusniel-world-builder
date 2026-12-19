@@ -137,6 +137,9 @@ test('the sealed deck alone closes every fitted wall and blocks direct pane ligh
   const { x0, x1, back, inner } = shell;
   const counts = [0, 0, 0, 0];
   const near = (a, c) => Math.abs(a - c) < 1e-5;
+  const overhang = PLANK_FLOOR.gap, setback = overhang / 2;
+  const edges = [x0 - setback, x1 + setback, -back + setback, -inner - setback];
+  const extent = [Infinity, -Infinity, -Infinity, Infinity];
   let lit = 0, backing = 0;
   for (const { materialKey, colors, positions, indices, windowFrame } of builder.arrays()) {
     if (!windowFrame) continue;
@@ -146,18 +149,27 @@ test('the sealed deck alone closes every fitted wall and blocks direct pane ligh
       const under = j => near(positions[j * 3 + 1], -PLANK_FLOOR.void);
       if (corners.every(under)) {
         backing++;
+        for (const j of corners) {
+          extent[0] = Math.min(extent[0], positions[j * 3]);
+          extent[1] = Math.max(extent[1], positions[j * 3]);
+          extent[2] = Math.max(extent[2], positions[j * 3 + 2]);
+          extent[3] = Math.min(extent[3], positions[j * 3 + 2]);
+        }
         assert.ok(corners.every(j => !mask(j)));
       }
       if (materialKey === 'wood' && corners.every(j => Math.abs(positions[j * 3 + 1]) < 0.012 && mask(j))) lit++;
-      if (!corners.some(under) || corners.every(under)) continue;
-      for (const [k, edge] of [x0, x1, -back, -inner].entries()) {
+      if (!corners.some(j => positions[j * 3 + 1] < -PLANK_FLOOR.void - 1e-5)) continue;
+      assert.ok(corners.some(j => positions[j * 3 + 1] > 0), 'seal reaches behind the wall');
+      assert.ok(corners.every(j => !mask(j)));
+      for (const [k, edge] of edges.entries()) {
         if (corners.every(j => near(positions[j * 3 + (k < 2 ? 0 : 2)], edge))) {
           counts[k]++;
-          assert.ok(corners.every(j => !mask(j)));
         }
       }
     }
   }
   assert.ok(lit && backing);
+  assert.ok(extent[0] < edges[0] && extent[1] > edges[1] && extent[2] > edges[2] && extent[3] < edges[3],
+    'backing extends past all four seals');
   assert.deepEqual(counts, [2, 2, 2, 2]);
 });
