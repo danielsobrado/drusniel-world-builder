@@ -2156,6 +2156,27 @@ were trimmed and levelled offline but not heard in game.
 - Afterwards record in the report: adapter, driver, browser, SHAs, snapshot hashes, commands and exit codes, and per-region
   repeat noise. Later rows add their arms to this item as they reach `CPU_PASS`.
 
+- **Native run (2026-12-19, `laptop-rtx5050`, RTX 5050 Laptop / blackwell, installed Chrome, WebGPU, no fallback;
+  BASE `6dccbdc0`, CAND `6058a5ad`, frozen with `QA_ALLOW_LOCAL_ASSETS=1 QA_IMPOSTOR_SIGNATURE=tree-impostor-v10-9899ce6a`).**
+  The candidate had first been `98bf9889`, then `eefa7b3a`; two native gates failed on the way and were switched off:
+  `continuousLodTransitions` (item 6, collision never owner-ready at grassland) and the HLOD `publishedHandoff` (item 64,
+  stand slabs over near forest). The laptop's network keeps changing under Chrome (`net::ERR_NETWORK_CHANGED` aborts even
+  localhost requests), so the runners now reload a page that lost its load (`8a0024db`), count those aborts apart
+  (`00335d4c`) and retake a shot whose world worker they killed (`310feeb9`). Per-shot comparison:
+  `node scripts/compare-vegetation-visual.mjs --a <off> --b <arm> --repeat <second off>`; a change counts only above
+  max(1, 3 × repeat noise). Repeat noise between two `off` runs of the candidate: 0.6–4.4 mean RGB.
+  - Control: candidate `off` **24 of 24**, 0 errors, 0 restarts (`batch-03/p0/visual/off-url`). BASE captured 21; it predates
+    the ilondar visual world, so glacier, town and stonehold fail there only (`9362b6b0` lets the candidate run on).
+  - **V01:** 24 of 24, every shot within repeat noise: no regression. Its own gate (neutral stone under green canopy) needs
+    the fixture harness: BLOCKED.
+  - **V02: FAILED, switched off.** Six canopy shots change visibly (deciduous 7.0 vs noise 1.6, rainforest 6.0 vs 1.5,
+    wetland 8.8 vs 1.8, temperate rainforest, rainforest 07:00, deciduous–grassland edge) and in every one the dappled sun
+    under the canopy is gone: the forest floor is evenly shaded, only open paths stay lit (`pair-V02.png`). Live at the
+    deciduous pose the permission job completes with 4,603 texels certified and 10,117 blocked: each trunk collider's
+    sun sweep starts at the window's lowest floor and is padded by `blockerMarginMetres` plus the wave reach (≈ 1.4 m a
+    side), which covers most of a dense forest floor, and a blocked texel takes raw solid shadow with zero breakup, so the
+    leaf breakup that `off` and BASE draw disappears. Fix: keep the existing breakup on a blocked texel (withhold only the
+    new motion and transmission), and sweep each caster from the floor under its own shadow instead of the window minimum.
 ### 69. Soft crown shadows · native look and frame cost — queued
 
 - Added 2026-12-19. Near tree crowns now cast one soft-rimmed ellipsoid each (`src/editor/stylized/forest/crownShadowCaster.js`)
