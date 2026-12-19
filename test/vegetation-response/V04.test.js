@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { float, vec3 } from 'three/tsl';
+import { evaluateShaderNode as evaluate } from '../helpers/evaluateShaderNode.js';
 
 import { DEFAULT_VEGETATION_RESPONSE_SETTINGS } from '../../src/editor/stylized/forest/vegetationResponseSettings.js';
 import { configureVegetationResponse, vegetationResponseSelectorFromLocation, vegetationResponseState } from '../../src/editor/stylized/forest/vegetationResponse.js';
 import {
-  applyDistanceNormals, blendFoliageNormalCpu, distanceNormalWeightsCpu, softenedWeightsCpu,
+  atlasOverlapNodes, atlasNormalShare, handoffNormalWeights, applyDistanceNormals, blendFoliageNormalCpu, distanceNormalWeightsCpu, softenedWeightsCpu,
 } from '../../src/editor/stylized/forest/distanceNormals.js';
 
 const arm = mode => configureVegetationResponse(undefined, { selector: vegetationResponseSelectorFromLocation({ search: `?qaVisual=1&vegetationResponse=${mode}` }, true), log: { info() {} } });
@@ -77,4 +78,23 @@ test('negative control: V03 alone adds no crown envelope', () => {
   applyDistanceNormals(material, vec3(0, 1, 0), 'crown');
   assert.equal(material.foliageCrownNormalNode, undefined);
   arm('off');
+});
+
+test('only paired geometry converges on the card, in both directions, preserving snow', t => {
+  arm('V04');
+  t.after(() => arm('off'));
+  const weights = vec3(...normals.far);
+  for (const snow of [0, .35, 1]) for (const fade of [-1, -.4, 0, .4, 1]) {
+    const paired = atlasOverlapNodes(float(-1 - snow), float(fade));
+    const single = atlasOverlapNodes(float(snow), float(fade));
+    assert.ok(Math.abs(evaluate(paired.snow) - snow) < 1e-6);
+    assert.equal(evaluate(single.snow), snow);
+    assert.equal(evaluate(single.progress), 0);
+    const live = softenedWeightsCpu(normals.far, .7);
+    const share = evaluate(atlasNormalShare(float(1)));
+    assert.ok(Math.abs(share - normals.impostor[2] / (normals.impostor[1] + normals.impostor[2])) < 1e-6);
+    const target = [0, 1 - share, share];
+    const expected = live.map((value, i) => value * Math.abs(fade) + target[i] * (1 - Math.abs(fade)));
+    assert.ok(close(evaluate(handoffNormalWeights(weights, float(.7), paired.progress)), expected, 1e-6));
+  }
 });

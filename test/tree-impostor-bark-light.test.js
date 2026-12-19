@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { configureVegetationResponse } from '../src/editor/stylized/forest/vegetationResponse.js';
 import * as THREE from 'three/webgpu';
 import { float, normalWorld, positionGeometry, positionView, vec3, vec4 } from 'three/tsl';
 import { blendImpostorViews, createCpuTreeImpostorMaterial, treeImpostorBarkEmission } from '../src/editor/stylized/impostor/TreeImpostorMaterial.js';
 import { decodeTreeCanopyVisibilityNode, decodeTreeFoliageMaskNode } from '../src/editor/stylized/impostor/TreeImpostorNormalEncoding.js';
 import { treeBarkEmission, syncFoliageLight } from '../src/editor/stylized/forest/foliageLight.js';
 import { evaluateShaderNode as evaluate } from './helpers/evaluateShaderNode.js';
-import { buildShader } from './helpers/buildShader.js';
+import { buildShader, shaderTestRenderer } from './helpers/buildShader.js';
 
 const atlas = { width: 4, height: 20, centerY: 10, columns: 1, rows: 1, tileSize: 16,
   lowElevationDegrees: 12, highElevationDegrees: 58, foliageLighting: true, barkLighting: true,
@@ -24,13 +25,17 @@ test('impostor bark gets the live fill at prototype height, and foliage never re
   syncFoliageLight(null);
 });
 
-test('impostor bark lighting generates valid WGSL with the existing instance layout', () => {
+test('impostor bark lighting generates valid WGSL and GLSL with V04 with the existing instance layout', t => {
+  configureVegetationResponse({ enabled: true, features: { V04: true } });
+  t.after(() => configureVegetationResponse());
   const { material } = createCpuTreeImpostorMaterial(atlas);
   const geometry = new THREE.PlaneGeometry(1, 1);
   for (const [name, data] of Object.entries({ instanceTransform: [0, 10, 0, 1], instanceImpostorParams: [0, 1, .5, 0], instanceImpostorAppearance: [1, 1, 1, 1] })) {
     geometry.setAttribute(name, new THREE.InstancedBufferAttribute(new Float32Array(data), 4));
   }
-  buildShader(new THREE.InstancedMesh(geometry, material, 1));
+  for (const forceWebGL of [false, true]) {
+    buildShader(new THREE.InstancedMesh(geometry, material, 1), shaderTestRenderer({ forceWebGL }));
+  }
 });
 
 test('coverage-weighted view blending preserves crown rim color, normal, and foliage mask', () => {

@@ -1,3 +1,4 @@
+import { distanceNormalsEnabled, atlasOverlapNodes } from '../forest/distanceNormals.js';
 import {
   attribute,
   float,
@@ -130,7 +131,9 @@ export function createDitheredMaterial(sourceMaterial, {
     if (material.emissiveNode) material.emissiveNode = material.emissiveNode.mul(variation);
     if (leafTint) {
       // Snow on the crown's upward faces; w is the tree's canopy snow.
-      const cap = canopySnowCap(withStormSnow(leafTint.w), crownUpNode(crownBounds));
+      const overlap = distanceNormalsEnabled() ? atlasOverlapNodes(leafTint.w, signedFade) : null;
+      if (overlap && material.foliageCrownNormalNode) material.foliageHandoffNode = overlap.progress;
+      const cap = canopySnowCap(withStormSnow(overlap?.snow ?? leafTint.w), crownUpNode(crownBounds));
       const snowed = applyCanopySnow({
         color: material.colorNode,
         emissive: material.emissiveNode,

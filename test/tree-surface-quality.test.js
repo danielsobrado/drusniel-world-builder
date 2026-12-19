@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { configureVegetationResponse } from '../src/editor/stylized/forest/vegetationResponse.js';
 import { readFileSync } from 'node:fs';
 import yaml from 'js-yaml';
 import * as THREE from 'three/webgpu';
@@ -9,7 +10,7 @@ import { createDitheredMaterial } from '../src/editor/stylized/lod/StylizedDithe
 import { createTreeImpostorBakeMaterial, createBakeGeometry } from '../src/editor/stylized/impostor/TreeImpostorBaker.js';
 import { createProceduralBarkTextures } from '../src/editor/stylized/forest/ProceduralBarkTextures.js';
 import { resolveBarkWeathering } from '../src/editor/stylized/barkWeathering.js';
-import { buildShader } from './helpers/buildShader.js';
+import { buildShader, shaderTestRenderer } from './helpers/buildShader.js';
 import { evaluateShaderNode } from './helpers/evaluateShaderNode.js';
 
 const config = yaml.load(readFileSync(new URL('../editor.config.yaml', import.meta.url), 'utf8')).stylizedSurface;
@@ -93,4 +94,21 @@ test('normal baking evaluates surface detail and uses the live crown cutout', ()
   source.normalNode = vec3(0, 1, 0);
   const custom = createTreeImpostorBakeMaterial(part, true);
   assert.deepEqual(evaluateShaderNode(custom.setupNormal()), [0, 1, 0]);
+});
+
+test('live handoff survives LOD cloning and stays out of both atlas bake passes', t => {
+  configureVegetationResponse({ enabled: true, features: { V04: true } });
+  t.after(() => configureVegetationResponse());
+  const material = createStylizedLeafMaterial({ source: new THREE.MeshPhysicalMaterial({ map: map(), alphaTest: .4 }),
+    config, time: uniform(0), bounds: { minY: -5, maxY: 5 }, canopyBounds: { min: [-1, -5, -1], max: [1, 5, 1] } });
+  const clone = createDitheredMaterial(material, { tinted: true, kind: 'leaf' });
+  assert.ok(clone.foliageHandoffNode && clone.foliageCrownNormalNode);
+  for (const forceWebGL of [false, true]) {
+    buildShader(new THREE.InstancedMesh(geometry(), clone, 1), shaderTestRenderer({ forceWebGL }));
+  }
+  for (const normal of [false, true]) {
+    const bake = createTreeImpostorBakeMaterial({ kind: 'leaf', sourceMap: material.map, material }, normal);
+    assert.ok(!bake.foliageHandoffNode && !bake.foliageCrownNormalNode);
+    buildShader(new THREE.Mesh(createBakeGeometry(geometry()), bake));
+  }
 });

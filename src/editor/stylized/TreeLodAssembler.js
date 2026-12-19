@@ -1,3 +1,4 @@
+import { distanceNormalsEnabled } from './forest/distanceNormals.js';
 import * as THREE from 'three/webgpu';
 import { completeIterator } from './ResumableIterator.js';
 import { PerfCounters } from '../performance/qa/PerfCounters.js';
@@ -237,6 +238,7 @@ function* assembleTreeLod({
   retainManifests = active => manifestStore.setActive(active),
 }) {
   PerfCounters.inc('treeRebuilds');
+  const blendAtlas = distanceNormalsEnabled();
   const leaf = { tint: resolveLeafTint, snow: resolveLeafSnow };
   const near = createInstances(prototypeCount);
   const proxy = createInstances(prototypeCount);
@@ -278,6 +280,7 @@ function* assembleTreeLod({
       drawGroups,
     });
 
+    const atlasOverlap = blendAtlas && entry.representations.some(row => row.band === 'impostor' && row.fade > 0);
     for (const representation of entry.representations) {
       if (representation.band === 'culled' || representation.fade <= 0) continue;
       const ditherDirection = representation.ditherDirection ?? 1;
@@ -403,6 +406,9 @@ function* assembleTreeLod({
           leaf,
           representation.band !== 'near' && !authoredLodIndices?.has(prototypeIndex),
         );
+        if (atlasOverlap && impostorAtlases[prototypeIndex]
+          && isImpostorBatchReady(impostorBatches[prototypeIndex], preparation)
+          && isTreeImpostorMorphologyCompatible(placement)) instance.impostorOverlap = true;
         const target = representation.band === 'near' ? near : proxy;
         drawGroups?.[representation.band === 'near' ? 'near' : 'proxy'].add(prototypeIndex);
         target[prototypeIndex].push(instance);

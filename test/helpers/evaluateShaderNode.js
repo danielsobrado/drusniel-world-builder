@@ -16,7 +16,7 @@ export function evaluateShaderNode(node, { values = new Map(), derivatives = {} 
     return result.length === 1 ? result[0] : result;
   }
   if (node.isOperatorNode) {
-    const operations = { '+': (a, b) => a + b, '-': (a, b) => a - b, '*': (a, b) => a * b, '/': (a, b) => a / b, '>': (a, b) => a > b };
+    const operations = { '+': (a, b) => a + b, '-': (a, b) => a - b, '*': (a, b) => a * b, '/': (a, b) => a / b, '>': (a, b) => a > b, '<': (a, b) => a < b };
     if (operations[node.op]) return map(operations[node.op], evaluate(node.aNode), evaluate(node.bNode));
   }
   if (node.condNode) return evaluate(evaluate(node.condNode) ? node.ifNode : node.elseNode);

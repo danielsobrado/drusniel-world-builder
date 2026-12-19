@@ -1,3 +1,4 @@
+import { atlasNormalShare, distanceNormalsEnabled } from '../forest/distanceNormals.js';
 import { environmentSurface } from '../../environment/EnvironmentLookNodes.js';
 import { frameUniform } from '../../../render/FrameUniforms.js';
 import { applyJungleMist } from '../ambient/jungleMistOutput.js';
@@ -105,6 +106,7 @@ function createPlaceholderAtlas(templateAtlas) {
 export function impostorMaterialCacheKey(atlas, mode) {
   return JSON.stringify([
     mode,
+    distanceNormalsEnabled(),
     Boolean(atlas.foliageLighting),
     Boolean(atlas.barkLighting),
     atlas.albedo?.colorSpace ?? null,
@@ -270,7 +272,7 @@ function createMaterial({ atlas, readTransform, readParameters, readAppearance, 
   const foliageMask = decodeTreeFoliageMaskNode(normalSample.a);
   const decoded = normalSample.rgb.mul(2).sub(1);
   const viewNormal = atlas.foliageLighting
-    ? crownAtlasNormal(decoded, uv(), foliageMask, atlas.foliageSurface?.crownProfile === 'conifer', overhead)
+    ? crownAtlasNormal(decoded, uv(), foliageMask, atlas.foliageSurface?.crownProfile === 'conifer', overhead, atlasNormalShare(parameters.y))
     : decoded;
   const worldNormal = normalize(
     right.mul(viewNormal.x)

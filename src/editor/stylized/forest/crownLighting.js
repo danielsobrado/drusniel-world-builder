@@ -56,13 +56,15 @@ export function crownClusterTint(seed) {
 }
 
 /** Fold opposite card normals toward the crown, with a continuous fallback where views cancel. */
-export function crownAtlasNormal(normal, coords, mask, conifer, overhead) {
+export function crownAtlasNormal(normal, coords, mask, conifer, overhead, crownShare = null) {
   const x = coords.x.mul(2).sub(1);
   const vertical = coords.y.mul(2).sub(1);
   const y = conifer ? mix(float(0.42), vertical, overhead) : vertical.sub(overhead.oneMinus().mul(0.2));
   const outward = vec3(x, y, 0.62);
   const alignment = normal.dot(outward).mul(3).clamp(-1, 1);
   const folded = normal.mul(alignment);
-  const soft = mix(folded, outward, controls.atlasSoftness.max(alignment.abs().oneMinus()));
+  const soft = crownShare
+    ? mix(folded, outward.normalize(), crownShare.max(alignment.abs().oneMinus()))
+    : mix(folded, outward, controls.atlasSoftness.max(alignment.abs().oneMinus()));
   return mix(normal, soft, mask);
 }

@@ -1,5 +1,5 @@
 import { InterleavedBufferAttribute } from 'three';
-import { cameraPosition, float, instancedBufferAttribute, mix, modelWorldMatrix, select, smoothstep, vec4 } from 'three/tsl';
+import { cameraPosition, float, instancedBufferAttribute, mix, modelWorldMatrix, select, smoothstep, vec3, vec4 } from 'three/tsl';
 import { markVegetationResponseConsumer, vegetationResponseEnabled, vegetationResponseUniform } from './vegetationResponse.js';
 
 /**
@@ -90,10 +90,42 @@ export function applyDistanceNormals(material, crown, family) {
   return material;
 }
 
-/** The local normal a V04 material takes in `setupPosition`, given the leaf normal and its mesh. */
-export function distanceBlendedNormal(material, leaf, object) {
-  const distance = cameraPosition.distance(instancePivotWorld(object));
-  return blendFoliageNormal(leaf, material.foliageShapeNormalNode, material.foliageCrownNormalNode,
-    distanceNormalWeights(distance), material.foliageNormalBlendNode ?? float(1));
+/** Both directions of the crossfade have complementary absolute coverage. */
+export function atlasOverlapNodes(packedSnow, signedFade) {
+  const paired = packedSnow.lessThan(0);
+  return {
+    snow: select(paired, packedSnow.negate().sub(1), packedSnow),
+    progress: select(paired, signedFade.abs().clamp(0, 1).oneMinus(), float(0)),
+  };
 }
 
+/** The atlas has no separate leaf detail. Redistribute it between the two available lobes. */
+export function atlasCrownShare(weights) {
+  const sum = weights.y.add(weights.z);
+  return select(sum.greaterThan(1e-6), weights.z.div(sum.max(1e-6)), float(1));
+}
+
+export function atlasNormalShare(signedFade) {
+  if (!distanceNormalsEnabled()) return null;
+  markVegetationResponseConsumer('V04', 'treeImpostor');
+  return atlasCrownShare(mix(vegetationResponseUniform('normals.far'),
+    vegetationResponseUniform('normals.impostor'), signedFade.abs().clamp(0, 1)));
+}
+
+export function handoffNormalWeights(weights, softness, progress) {
+  const s = softness.clamp(0, 1);
+  const cluster = weights.y.mul(s), crown = weights.z.mul(s);
+  const live = vec3(cluster.add(crown).oneMinus(), cluster, crown);
+  const share = atlasCrownShare(vegetationResponseUniform('normals.impostor'));
+  return mix(live, vec3(0, share.oneMinus(), share), progress);
+}
+
+/** The local normal a V04 material takes in setupPosition before the instance transform. */
+export function distanceBlendedNormal(material, leaf, object) {
+  const distance = cameraPosition.distance(instancePivotWorld(object));
+  const weights = distanceNormalWeights(distance);
+  const softness = material.foliageNormalBlendNode ?? float(1);
+  const progress = material.foliageHandoffNode;
+  return blendFoliageNormal(leaf, material.foliageShapeNormalNode, material.foliageCrownNormalNode,
+    progress ? handoffNormalWeights(weights, softness, progress) : weights, progress ? float(1) : softness);
+}

@@ -424,7 +424,9 @@ export function* iterateInstanceWrites(renderers, instancesByPrototype, anchor =
           LEAF_TINT[0] = tint[0];
           LEAF_TINT[1] = tint[1];
           LEAF_TINT[2] = tint[2];
-          LEAF_TINT[3] = instance.leafSnow ?? 0;
+          // Negative values tag a real atlas overlap, including snow-free crowns.
+          const snow = instance.leafSnow ?? 0;
+          LEAF_TINT[3] = instance.impostorOverlap ? -1 - snow : snow;
           writeVector4Instance(tints, index, LEAF_TINT, tintRange, stage);
         }
         if (morphologies) {
