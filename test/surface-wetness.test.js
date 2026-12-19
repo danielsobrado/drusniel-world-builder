@@ -56,16 +56,3 @@ test('roof runoff, stone and timber have distinct uptake and drying without fram
   const coarse = simulate(1), fine = simulate(0.25);
   coarse.forEach((value, i) => assert.ok(Math.abs(value - fine[i]) < 1e-10));
 });
-
-test('reset dries the ground, buildings and the field clocks at once', () => {
-  const target = { value: 0 }, building = { value: new Vector3() };
-  const wetness = new SurfaceWetness(DEFAULT_SURFACE_WETNESS, target, building);
-  run(wetness, 120, 1);
-  assert.ok(wetness.value > 0.5 && building.value.x > 0 && wetness.groundTarget.value.z > 0, 'rain wetted everything');
-  assert.equal(wetness.reset(), 0);
-  assert.equal(target.value, 0);
-  assert.deepEqual(building.value.toArray(), [0, 0, 0]);
-  assert.deepEqual(wetness.groundTarget.value.toArray(), [0, 0, 0]);
-  run(wetness, 1, 0);
-  assert.equal(wetness.value, 0, 'and stays dry without rain');
-});

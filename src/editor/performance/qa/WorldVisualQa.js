@@ -604,17 +604,18 @@ export class WorldVisualQa {
     this.vegetationFrameCapture?.afterFrame(this.visualFrameSerial, timestamp);
   }
   /**
-   * Ground weather as a fresh page has it: dry, no snow or sand lying, the GPU fields redrawn.
-   * Called before each look shot, so a shot no longer inherits the rain of the shots before it
-   * (a snow view carried wetness 0.86 from two rain views and drew a mist band a fresh page did not, 2026-12-19).
-   * A cover held for QA (`frozen`) stays held.
+   * Ground weather at the steady state of the shot's own weather: wetness for its rain, snow and
+   * sand lying for its storm, the GPU fields redrawn — the `?stormSnap=1` look, for a frame or two.
+   * Called before each look shot, so a shot no longer inherits the rain of the shots before it (a
+   * snow view carried wetness 0.86 from two rain views and drew a mist band a fresh page did not,
+   * 2026-12-19), nor depends on how long its scenery took to stream. A cover held for QA stays held.
    */
-  resetWeatherState() {
+  async resetWeatherState() {
     const e=this.editor;
-    e.surfaceWetness?.reset?.();
-    e.snowCover?.snap?.(0);
-    e.sandCover?.snap?.(0);
+    if(!e.requestWeatherSnap)return null;
+    e.requestWeatherSnap(2);
     e.wetnessField?.settle?.();e.snowField?.settle?.();
+    await frame();await frame();await frame();
     return {wetness:e.surfaceWetness?.value??null,snowCover:e.snowCover?.value??null,sandCover:e.sandCover?.value??null};
   }
   async warmWeather(seconds=20) {

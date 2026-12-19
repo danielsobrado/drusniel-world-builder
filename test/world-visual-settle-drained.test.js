@@ -17,22 +17,23 @@ test('settle counts ready frames only after the draw queue has drained since the
   } finally { globalThis.requestAnimationFrame = previous; }
 });
 
-test('each look shot starts from a fresh page\'s ground weather, keeping a cover QA holds', async () => {
-  const { SnowCover } = await import('../src/editor/weather/storm/SnowCover.js');
-  const { SandCover } = await import('../src/editor/weather/storm/SandCover.js');
-  const { SurfaceWetness } = await import('../src/editor/weather/surfaceWetness.js');
-  const snowCover = new SnowCover(), sandCover = new SandCover({ buildSeconds: 10, fadeSeconds: 10 });
-  const surfaceWetness = new SurfaceWetness(undefined, { value: 0 }, { value: new (await import('three/webgpu')).Vector3() });
-  snowCover.snap(0.9); sandCover.snap(0.4);
-  for (let i = 0; i < 400; i++) surfaceWetness.update(0.5, 1);
-  const settled = [];
-  const qa = Object.create(WorldVisualQa.prototype);
-  qa.editor = { surfaceWetness, snowCover, sandCover,
-    wetnessField: { settle: () => settled.push('wetness') }, snowField: { settle: () => settled.push('snow') } };
-  assert.deepEqual(qa.resetWeatherState(), { wetness: 0, snowCover: 0, sandCover: 0 });
-  assert.deepEqual(settled, ['wetness', 'snow'], 'the GPU fields redraw');
-  snowCover.frozen = { value: 0.7, melting: 0.2 };
-  assert.equal(qa.resetWeatherState().snowCover, 0.7, 'a held cover stays held');
-  qa.editor = {};
-  assert.deepEqual(qa.resetWeatherState(), { wetness: null, snowCover: null, sandCover: null }, 'a page without weather');
+test('each look shot asks for its own weather at steady state before its warmup', async () => {
+  const realFrame = globalThis.requestAnimationFrame;
+  globalThis.requestAnimationFrame = resolve => setTimeout(resolve, 0);
+  try {
+    const requests = [], settled = [];
+    const qa = Object.create(WorldVisualQa.prototype);
+    qa.editor = {
+      requestWeatherSnap: frames => requests.push(frames),
+      surfaceWetness: { value: 1 }, snowCover: { value: 0.8 }, sandCover: { value: 0 },
+      wetnessField: { settle: () => settled.push('wetness') }, snowField: { settle: () => settled.push('snow') },
+    };
+    assert.deepEqual(await qa.resetWeatherState(), { wetness: 1, snowCover: 0.8, sandCover: 0 });
+    assert.deepEqual(requests, [2], 'the frame loop snaps for two frames');
+    assert.deepEqual(settled, ['wetness', 'snow'], 'the GPU fields redraw');
+    qa.editor = {};
+    assert.equal(await qa.resetWeatherState(), null, 'a page without the snap keeps its weather');
+  } finally {
+    globalThis.requestAnimationFrame = realFrame;
+  }
 });

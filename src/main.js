@@ -1301,6 +1301,9 @@ const settlementGroundBounce = new SettlementGroundBounce(
   if (snowField) resources.own(snowField);
   // A snapped storm (?stormSnap=1) shows the ground it leaves at steady state.
   const groundSnap = readStormOverride(typeof window === 'undefined' ? '' : window.location.search)?.snap === true;
+  // QA asks for the same steady state for a frame or two (each look shot starts from its own weather).
+  let weatherSnapFrames = 0;
+  const requestWeatherSnap = (frames = 2) => { weatherSnapFrames = Math.max(weatherSnapFrames, frames); };
   let lastWetnessSeconds = null;
   let lastBiomeSurfaceSeconds = null;
   // Time of day, greyed by the weather; the far haze follows the fog colour.
@@ -1767,6 +1770,7 @@ const settlementGroundBounce = new SettlementGroundBounce(
       waterfallMist,
       worldSoundscape,
       surfaceWetness,
+      requestWeatherSnap,
       wetnessField,
       snowCover,
       sandCover,
@@ -2596,16 +2600,18 @@ const settlementGroundBounce = new SettlementGroundBounce(
     const frameDelta = lastWetnessSeconds === null ? 0 : Math.min(1, frameSeconds - lastWetnessSeconds);
     lastWetnessSeconds = frameSeconds;
     const groundStorm = stormFrame();
-    surfaceWetness.update(groundSnap ? 1e6 : frameDelta, frameWeatherAudio.rain, stylizedSurface.skyView?.sunDirectionValue?.y);
+    const weatherSnap = groundSnap || weatherSnapFrames > 0;
+    if (weatherSnapFrames > 0) weatherSnapFrames -= 1;
+    surfaceWetness.update(weatherSnap ? 1e6 : frameDelta, frameWeatherAudio.rain, stylizedSurface.skyView?.sunDirectionValue?.y);
     wetnessField?.update(viewModeController.camera.position, frameOrigin, deferredWork, environmentPasses);
     wetnessField?.render(terrainView.renderer, frameSeconds, stylizedSurface.skyView?.sunDirectionValue, frameOrigin, environmentPasses, deferredWork);
-    stormSnowCoverUniform.value = groundSnap
+    stormSnowCoverUniform.value = weatherSnap
       ? snowCover.snap(groundStorm.snow)
       : snowCover.update(frameDelta, groundStorm.snow, groundStorm.snowShare);
     const sandstorm = weatherController?.sandstorm ?? 0;
-    stormSandCoverUniform.value = groundSnap ? sandCover.snap(sandstorm) : sandCover.update(frameDelta, sandstorm);
+    stormSandCoverUniform.value = weatherSnap ? sandCover.snap(sandstorm) : sandCover.update(frameDelta, sandstorm);
     snowField?.update(frameDelta, viewModeController.camera.position, frameOrigin,
-      { cover: snowCover.value, melting: snowCover.melting, snowFall: Math.min(1, groundStorm.snow), snap: groundSnap,
+      { cover: snowCover.value, melting: snowCover.melting, snowFall: Math.min(1, groundStorm.snow), snap: weatherSnap,
         // A held cover (QA) holds its streaks still too.
         sandCover: sandCover.value, sandFall: sandCover.frozen ? 0 : Math.min(1, sandstorm) }, environmentPasses, deferredWork);
     snowField?.render(terrainView.renderer, environmentPasses, deferredWork);
