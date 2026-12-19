@@ -89,6 +89,8 @@ async function runVisual(manifest, looks, options, servers, out, run, captures, 
     const wrongGpu = adapterProblem(machine, report.adapter);
     if (wrongGpu) failures.push(`${name} ${wrongGpu}`);
     captures.push({ group: name, arm: group.arm, server: group.server, shots: [...group.shots], report: path.relative(out, path.join(dir, 'report.json')) });
-    if (failures.length > beforeGroupFailures) return;
+    // A BASE shot the older revision cannot load (a world it predates) fails only the control:
+    // the candidate's off/arm groups still run, and the failure stays in the summary.
+    if (failures.length > beforeGroupFailures && group.server !== 'base') return;
   }
 }
