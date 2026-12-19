@@ -1973,8 +1973,14 @@ were trimmed and levelled offline but not heard in game.
   look for two frames). Checked on `laptop-rtx5050` (`tmp/vegetation-response/reset-check-6f8af656`): `core-taiga-snow-12`
   alone against after `forest-storm-12` and `wetland-rain-12` differs by 1.48 (same-server repeat 1.41; 7.72 without the
   reset); its wetness is 0 and its snow cover 1 either way. Rain views now show steady-state wetness (1, was ~0.2 after
-  the 8 s warmup), so compare only captures taken by runners at or after this commit. Still varying between runs: coast
-  water and foam, and drifting ground mist.
+  the 8 s warmup), so compare only captures taken by runners at or after this commit. Coast water and drifting mist: fixed below.
+- **Capture clock holds foam, swash, spindrift and mist (2026-12-19, `0210c047`):** ambient particles, ridge plumes and
+  GPU spindrift ran on the renderer's real time, and foam, swash, particle drift and spindrift kept whatever history a
+  frozen clock left. Ambient effects now share one clock (`ambientClock.js`), and the look runner calls
+  `replayVisualTime`: forget the motion so far, replay the last 4 s on a fixed 1/60 s step, hold. Two separate runs of
+  one commit on `laptop-rtx5050` (`tmp/vegetation-response/clock-check-0210c047`): `coast-off-12` 1.12 (was 3.82),
+  `stonehold-off-12` 1.18 (was 4.30), 0.00 % of pixels over 16. Stonehold took 115–118 s with a pose-cache hit, against
+  8–10 min with the search.
 - **Code (2026-12-18):** V02 receivers (`34bd8749`) and V03–V09 (`770fe73f`, `f025dbe7`, `beb1fcd3`, `3b60afd1`,
   `3320203f`, `870a0a3e`, `53bfbbcf`) are on `main`, all off, CPU only. Take `CAND` as the latest `main` for the visual
   and motion suites; V08 has no eligible work until its visibility providers exist.
