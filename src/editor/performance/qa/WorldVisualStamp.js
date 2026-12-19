@@ -36,6 +36,17 @@ export function formatWorldVisualStamp(stamp, source = 'working tree') {
   return [`${source} | ${where} | ${view} | ${when}`, `goTo(${JSON.stringify(stamp)})`];
 }
 
+/**
+ * The look harness's progress, shown above the stamp so a stalled window says which QA
+ * shot it is on and what it is waiting for: `QA stonehold-off-12 · 24/24 · loading world astalor · 312 s`.
+ */
+export function formatWorldVisualRunStatus(status, now = Date.now()) {
+  if (!status?.id) return null;
+  const count = Number.isFinite(status.index) && Number.isFinite(status.total) ? ` · ${status.index}/${status.total}` : '';
+  const seconds = Number.isFinite(status.since) ? ` · ${Math.max(0, Math.round((now - status.since) / 1000))} s` : '';
+  return `QA ${status.id}${count}${status.phase ? ` · ${status.phase}` : ''}${seconds}`;
+}
+
 /** The frozen snapshot's revision, or the working tree under a live dev server. */
 export async function worldVisualSource() {
   try {

@@ -4,7 +4,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import sharp from 'sharp';
-import { formatWorldVisualStamp, worldVisualStamp } from '../src/editor/performance/qa/WorldVisualStamp.js';
+import { formatWorldVisualRunStatus, formatWorldVisualStamp, worldVisualStamp } from '../src/editor/performance/qa/WorldVisualStamp.js';
 import { stampShot } from '../scripts/lib/world-visual-stamp.mjs';
 
 const editor = (mode) => {
@@ -42,4 +42,13 @@ test('a harness shot keeps its size and gets the stamp in its bottom-left corner
     const at = (x, y) => data[(y * 640 + x) * 3 + 1];
     assert.ok(at(600, 355) < 0x60 && at(600, 10) === 0xa0, 'darkened band at the bottom only');
   } finally { await rm(dir, { recursive: true, force: true }); }
+});
+
+test('the run status names the QA shot, its place in the run, its step and how long it has waited', () => {
+  const since = 1_000_000;
+  assert.equal(formatWorldVisualRunStatus({ id: 'stonehold-off-12', index: 24, total: 24, phase: 'loading world astalor', since }, since + 312_400),
+    'QA stonehold-off-12 · 24/24 · loading world astalor · 312 s');
+  assert.equal(formatWorldVisualRunStatus({ id: 'forest-off-12' }), 'QA forest-off-12');
+  assert.equal(formatWorldVisualRunStatus(null), null);
+  assert.equal(formatWorldVisualRunStatus({ phase: 'idle' }), null);
 });

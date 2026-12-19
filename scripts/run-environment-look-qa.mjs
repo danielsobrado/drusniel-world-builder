@@ -157,14 +157,23 @@ try {
     || /swiftshader|lavapipe|llvmpipe|warp|basic render/i.test(JSON.stringify(report.adapter))) throw new Error('Hardware WebGPU required.');
   if (args['material-lab']) report.materialLab = await captureMaterialLab(page, out);
   let world = 'procedural';
-  for (const shot of shots) {
+  // The corner text names the shot and its step, so a window that seems stuck says where.
+  // Older snapshot servers have no setter: their pages simply show no status.
+  const status = (phase, extra = {}) => page.evaluate(status => window.__worldVisualQa.setRunStatus?.(status), { ...currentStatus, phase, ...extra }).catch(() => {});
+  let currentStatus = null;
+  for (const [index, shot] of shots.entries()) {
     const name = nameOf(shot), result = { name, requestedPose: poses.get(shot.pose), gates: [] };
     report.shots.push(result);
     console.log(`Capture ${name}`);
+    currentStatus = { id: name, index: index + 1, total: shots.length };
+    const phaseStarted = Date.now();
     try {
       let pose = { ...result.requestedPose };
       if (pose.world !== world) {
-        await withTimeout(page.evaluate(world => window.__worldVisualQa.loadWorld(world), pose.world), LOAD_WORLD_TIMEOUT_MS, `loadWorld(${pose.world})`);
+        await status(`loading world ${pose.world}`);
+        console.log(`  loading world ${pose.world}`);
+        result.worldLoad = await withTimeout(page.evaluate(world => window.__worldVisualQa.loadWorld(world), pose.world), LOAD_WORLD_TIMEOUT_MS, `loadWorld(${pose.world})`);
+        console.log(`  world ${pose.world} loaded in ${Math.round((Date.now() - phaseStarted) / 1000)} s ${JSON.stringify(result.worldLoad ?? {})}`);
         world = pose.world;
       }
       // A town pose names its burg: world-scale changes move towns, and fixed coordinates
@@ -191,11 +200,13 @@ try {
         pose = { ...pose, ...resolvedCanopies.get(key) };
       }
       result.pose = pose;
+      await status('waiting for scenery');
       // A world just loaded (Astalor) samples its far-terrain ring from cold: 120 s timed out (2026-12-03).
       result.preparation = await prepareVisualPose(page, pose, { minimumMs: 6000, timeoutMs: 300000 });
       if (edgeAir !== null || compareEdgeAir) {
         await setEdgeAir(page, compareEdgeAir ? 0 : edgeAir);
       }
+      await status('settling light');
       await page.evaluate(shot => window.__worldVisualQa.setLighting(shot), shot);
       // The sky eases between looks: unsettled, a night shot read 22 after noon and 44 after dusk.
       const lighting = await page.evaluate(() => window.__worldVisualQa.settleLighting());
@@ -256,13 +267,17 @@ try {
         actual = await readLook(png);
       }
       await page.evaluate(() => window.__worldVisualQa.setVegetationLabTime(null));
+      // Show the corner text again between shots; it is hidden only while one is taken.
+      await page.evaluate(() => window.__worldVisualQa.setCaptureUi(false));
       images.set(name, actual);
       result.metrics = lookMetrics(actual.data, actual.width, actual.height);
       if (before) result.comparison = result.variants.at(-1).comparison;
       // Paired PNGs keep their original pixels for native-resolution comparison.
       if (!compareEdgeAir) await stampShot(png, result.stamp, path.join(out, `${name}.jpg`));
+      result.elapsedMs = Date.now() - phaseStarted;
     } catch (error) {
       result.failure = error.stack;
+      result.elapsedMs = Date.now() - phaseStarted;
       if (page.isClosed() || CRASHED_PAGE.test(error.message) || /timed out/.test(error.message)) {
         result.pageRestarted = true;
         report.pageRestarts++;

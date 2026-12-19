@@ -31,14 +31,14 @@ import { getSettlementVisualQualityHash } from '../../../config/SettlementVisual
 import { sampleGroundContactCpu, groundContactUniforms } from '../../stylized/groundContact/GroundContactState.js';
 import { setFoliageVisualOverride, foliageVisualState } from '../../stylized/forest/foliageLight.js';
 import { setVegetationResponseOverride, vegetationResponseState } from '../../stylized/forest/vegetationResponse.js';
-import { formatWorldVisualStamp, worldVisualSource, worldVisualStamp, WorldVisualStampOverlay } from './WorldVisualStamp.js';
+import { formatWorldVisualRunStatus, formatWorldVisualStamp, worldVisualSource, worldVisualStamp, WorldVisualStampOverlay } from './WorldVisualStamp.js';
 const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
 
 /** Dev-only browser adapter. Navigation uses the engine's transaction, never private predictor fields. */
 export class WorldVisualQa {
   constructor(editor, { gpuProfiler = null } = {}) { this.editor=editor; this.gpuProfiler=gpuProfiler; this.disposed=false;this.weatherSimulationSeconds=0;this.motionSchemaVersion=WORLD_VISUAL_MOTION_SCHEMA_VERSION;this.layers=new WorldVisualLayerControls(editor);this.visualDiagnostics=new WorldVisualDiagnostics(editor);
     this.world='procedural';this.source='working tree';worldVisualSource().then(source=>{this.source=source;});
-    this.stampOverlay=typeof document==='undefined'?null:new WorldVisualStampOverlay(()=>this.stampLines()); }
+    this.stampOverlay=typeof document==='undefined'?null:new WorldVisualStampOverlay(()=>[formatWorldVisualRunStatus(this.runStatus),...this.stampLines()].filter(Boolean)); }
   async loadWorld(name) {
     if(name!=='astalor')throw new Error(`Unknown visual fixture world: ${name}`);
     // Release transient previous-world caches before parsing and importing the
@@ -49,13 +49,23 @@ export class WorldVisualQa {
     e.stylizedSurface?.treeView?.manifestStore?.invalidateAll?.();
     e.terrainView?.worldStore?.derivedCache?.memory?.clear?.();
     // Same preparation as the import worker, so ?mountainMorphology=1 reaches visual QA.
+    // Each step is timed: a world switch that took ~7 min (2026-12-19) must say where.
+    const timings={},lap=(key,start)=>{timings[key]=Math.round(performance.now()-start);return performance.now();};
+    let start=performance.now();
     const {prepareAzgaarImport}=await import('../../import/PrepareAzgaarImport.js');
     const response=await fetch('/maps/Astalor%20Full%202026-07-23-20-37.json');
     if(!response.ok)throw new Error('Cannot fetch the frozen imported map.');
-    const document=await prepareAzgaarImport(await response.json(),this.editor.config);
-    await this.editor.controller.loadDocument(document);
+    const json=await response.json();start=lap('fetchMs',start);
+    this.setRunPhase('preparing import');
+    const document=await prepareAzgaarImport(json,this.editor.config);start=lap('prepareMs',start);
+    this.setRunPhase('loading document');
+    await this.editor.controller.loadDocument(document);lap('loadDocumentMs',start);
     this.world=name;
+    return timings;
   }
+  /** What the look harness is doing, for the corner text; null clears it. */
+  setRunStatus(status) { this.runStatus=status?{...status,since:Date.now()}:null; return this.runStatus; }
+  setRunPhase(phase) { if(this.runStatus)this.runStatus={...this.runStatus,phase,since:Date.now()}; }
   async loadSynthetic() {
     const {createVisualSyntheticDocument,selectVisualSyntheticRoute,VISUAL_SYNTHETIC}=await import('./WorldVisualSynthetic.js');
     await this.editor.controller.loadDocument(createVisualSyntheticDocument(this.editor.controller.toDocument()));
