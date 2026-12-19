@@ -213,3 +213,16 @@ test('negative control: an effect other than V01 leaves the receivers untouched'
   for (const node of Object.values(receivers())) assert.equal(texturesIn(node).has('wsc-canopy-companion'), false);
   arm('off');
 });
+
+test('outdoor people and animals take the canopy fill at their root while V01 is on, and nothing while off', async () => {
+  const { createWorldPersonMaterial } = await import('../../src/editor/people/worldPersonMaterial.js');
+  arm('off');
+  const plain = createWorldPersonMaterial();
+  assert.equal(plain.emissiveNode, null, 'off builds no fill term');
+  arm('V01');
+  const lit = createWorldPersonMaterial();
+  assert.ok(lit.emissiveNode, 'V01 lays the canopy fill on the body');
+  assert.ok(vegetationResponseState().consumers.V01.includes('people'));
+  plain.dispose(); lit.dispose();
+  arm('off');
+});
