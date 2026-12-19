@@ -127,7 +127,25 @@ including the RTX 5050 laptop (checkout `C:\Development\drusniel-world-builder`)
   darker grass and different foreground blades on `1643ea82`, with different
   near-grass band counts; nothing was missing in any of the 8 screenshots.
 
-### 4. Snow caps against P1's limit — queued, route chosen 2026-12-19
+### 4. Snow caps against P1's limit — ran 2026-12-19, p95 +1.5 %, GPU unchanged; decision open
+
+- **Ran 2026-12-19 on `laptop-rtx5050`** (RTX 5050 Laptop, installed Chrome via `QA_BROWSER_CHANNEL=chrome`, the
+  bundled Chromium would not launch). Both snapshots served with `QA_ALLOW_LOCAL_ASSETS=1
+  QA_IMPOSTOR_SIGNATURE=tree-impostor-v10-57bc4cb9`; scenery needed `--settle` (bush and ground-detail jobs were
+  still queued at 40 s). Smoke on B: the player runs about 190 m, stays grounded, snow-capped rocks on the
+  ridge ahead (`tmp/snowcaps/B-smoke.png`). Five alternating pairs, `--warmup 40 --settle --duration 12`.
+  A-1 lost foreground focus and was rerun after the batch (rejected run kept as `A-1-rejected-focus.json`).
+- **Every run is flagged invalid for browser errors only:** six 404s for the meadow flower textures
+  (`assets/textures/flower/` and `flower3/`, absent from this checkout's `public/` and not part of the
+  frozen archive) and one empty page error, identical in both arms; the route is snow with no meadow.
+- Medians, A (`a0d354d2`) → B (`001789d0`): FPS 70.51 → 69.89 (−0.9 %), p95 30.68 → 31.14 ms (+1.5 %),
+  p99 41.6 → 43.5 ms (+4.6 %), max 65.3 → 69.0 ms, hitches 22 → 26, GPU p50 11.07 → 11.07 ms (+0.1 %).
+  Paired p95 B/A: +0.7, +4.0, +2.4, +4.1, +0.4 % (median +2.4 %): B is slower in all five pairs.
+- Reading: the cost is CPU side (GPU unchanged), smaller than the 3.4 % of the earlier diagnostic, and
+  consistent in direction. "P1's limit" is not written down as a number anywhere found; against the LOD
+  plan's investigation thresholds, GPU (≤2 %) passes. Whether +1.5–2.4 % p95 is acceptable for the caps it
+  restores (144 → 1,473 drawn in the diagnostic) is the user's call. Evidence `tmp/snowcaps/`
+  (`compare.mjs` prints the table).
 
 - `001789d0` showed p95 3.4% worse in a 3-run diagnostic. P1's limit needs at
   least five alternating pairs, and no acceptance route covers the mountain.
