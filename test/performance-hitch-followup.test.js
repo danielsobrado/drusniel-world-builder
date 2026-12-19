@@ -45,7 +45,7 @@ test('GPU pressure coalesces submissions and clears asynchronously', async () =>
   pressure.submitted(); pressure.submitted();
   assert.equal(count, 1); assert.equal(pressure.busy, true);
   const pending = pressure.pending;
-  now = 7; resolve(); await pending;
+  now = 7; resolve(); await pending.promise;
   assert.equal(pressure.busy, false); assert.equal(pressure.latencyMs, 7);
   pressure.dispose(); pressure.submitted(); assert.equal(count, 1);
 });

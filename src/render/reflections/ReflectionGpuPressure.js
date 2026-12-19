@@ -30,7 +30,7 @@ export class ReflectionGpuPressure {
       return;
     }
     this.pending = job;
-    Promise.resolve(submitted).then(() => {
+    job.promise = Promise.resolve(submitted).then(() => {
       if (!this.isCurrent(job)) return;
       this.latencyMs = Math.max(0, this.now() - job.started);
       PerfCounters.set('reflectionGpuQueueLatencyMs', this.latencyMs);
