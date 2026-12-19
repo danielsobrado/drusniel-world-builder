@@ -32,8 +32,8 @@ const root = new URL('../../', import.meta.url);
 const configText = readFileSync(new URL('editor.config.yaml', root), 'utf8');
 const configured = yaml.load(configText).stylizedSurface.vegetationResponse;
 // The rows switched on by the user's decision of 2026-12-19 (queue item 68); V04 waits for its
-// impostor rebake, V05 and V07 for later commits.
-const SHIPPED = Object.freeze(['V01', 'V02', 'V03', 'V06', 'V08', 'V09']);
+// impostor rebake (queue item 70).
+const SHIPPED = Object.freeze(['V01', 'V02', 'V03', 'V05', 'V06', 'V07', 'V08', 'V09']);
 // The same block with every effect off: the legacy path the `off` arm and absent config share.
 const disabled = { ...configured, enabled: false, features: Object.fromEntries(VEGETATION_RESPONSE_IDS.map(id => [id, false])) };
 const disabledText = configText.replace(
