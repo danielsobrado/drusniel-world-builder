@@ -3,7 +3,6 @@ import test from 'node:test';
 import { Group, Scene } from 'three/webgpu';
 import { DrawPreparationPriority } from '../src/render/preparation/DrawPreparationPriority.js';
 import { StreamedTextureWarmup } from '../src/render/preparation/StreamedTextureWarmup.js';
-import { ReflectionGpuPressure } from '../src/render/reflections/ReflectionGpuPressure.js';
 import { ReflectionShadowRegistry } from '../src/render/reflections/ReflectionShadowRegistry.js';
 import { CellResidency, CELL_PENDING } from '../src/editor/stylized/lod/CellResidency.js';
 import { StylizedVariantResidency } from '../src/editor/stylized/StylizedVariantResidency.js';
@@ -34,20 +33,6 @@ test('texture warmup admits large maps without changing material state', () => {
   assert.equal(warmup.advance({}, material, 2 ** 20, () => false, null, 0).bytes, 0);
   assert.equal(uploaded.length, 1);
   assert.equal(material.map, texture);
-});
-
-test('GPU pressure coalesces submissions and clears asynchronously', async () => {
-  let resolve, count = 0, now = 0;
-  const renderer = { backend: { isWebGPUBackend: true, device: { queue: { onSubmittedWorkDone() {
-    count++; return new Promise(done => { resolve = done; });
-  } } } } };
-  const pressure = new ReflectionGpuPressure(renderer, () => now);
-  pressure.submitted(); pressure.submitted();
-  assert.equal(count, 1); assert.equal(pressure.busy, true);
-  const pending = pressure.pending;
-  now = 7; resolve(); await pending.promise;
-  assert.equal(pressure.busy, false); assert.equal(pressure.latencyMs, 7);
-  pressure.dispose(); pressure.submitted(); assert.equal(count, 1);
 });
 
 test('overlay retag reconciliation is bounded and discovers late tags', () => {

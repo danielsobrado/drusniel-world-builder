@@ -66,6 +66,8 @@ test('obsolete queue rejection and disposed completion do not pollute current co
   assert.equal(PerfCounters.get('reflectionGpuQueueErrors'), errors);
   pressure.dispose();
   assert.equal(pressure.busy, false);
+  pressure.submitted();
+  assert.equal(current.calls, 1, 'a disposed pressure admits no new fence');
   current.reject();
   await settle();
   assert.equal(PerfCounters.get('reflectionGpuQueueErrors'), errors);
