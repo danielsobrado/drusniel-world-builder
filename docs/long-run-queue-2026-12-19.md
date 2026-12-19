@@ -269,6 +269,13 @@ output to `tmp/lod-phase-0b/item5-<sha8>/` (`<out>` below).
 
 ### 6. LOD Phase 1 smoke pair and A/B — queued, code on in `main`, arm built
 
+- **Native gate failed (2026-12-19, `laptop-rtx5050`, candidate `98bf9889`): switched off in `eefa7b3a`.** With it on,
+  the grassland look pose's collision chunk (`-15:31`) never became owner-ready, so every camera cut and player entry
+  there timed out after 120 s (`Camera cut collision preparation timed out`), with vegetation response `off` too. BASE
+  `6dccbdc0` passed the same shot. Bisecting the URL overrides of the 31 switches on since BASE isolated
+  `continuousLodTransitions`: `?continuousLodTransitions=0` alone restores readiness, every other combination tested
+  agrees. Probe: `tmp/probe/probe5.mjs` and `tmp/probe/bisect.sh` (untracked). Fix the stall, then run this item.
+
 - **Code (2026-12-19):** `continuousLodTransitions` (`config/render-enhancements.yaml`, on by the all-on policy;
   `?continuousLodTransitions=0|1` overrides it) gives trees, rocks, bushes and placed objects one fixed A/B pair per
   fade. A reversal keeps coverage and each band's mask, a third band bridges to the nearest end instead of
@@ -1991,6 +1998,14 @@ were trimmed and levelled offline but not heard in game.
   intervals, 26 deep-water road samples and one missing settlement.
 
 ### 64. Regional HLOD and horizon cost · native A/B queued, on in `main`
+
+- **`publishedHandoff` failed its native look (2026-12-19, `laptop-rtx5050`, candidate `eefa7b3a`): off since the
+  next commit.** With it on, flat dark green stand slabs stood in place of near forest in the look shots
+  (`forest-off-12`, `core-deciduous-off-12`, `core-temperate-rainforest-off-12`), vegetation response `off`; BASE
+  `6dccbdc0` drew trees there. At the `forest-off-12` pose, `?hlodOptions=` with each option alone isolated it:
+  only `publishedHandoff` brings the slab; `none`, `regional`, `bakedMaterials`, `demandHorizon`, `backdropWorker`
+  and `adaptive` do not. Evidence `tmp/probe/slab-*.png` (untracked). Fix the handoff, then rerun this item.
+  Seen in passing: with `?hlod=0` trees and bushes at that pose drew white and untextured after settle.
 
 - **Decision (2026-12-19):** the user switched it on in `main` ahead of the native run: all six `worldPartition.hlod.options`
   switches are `true`. "Keep all six candidates disabled" below is superseded; `hlodOptions=none` is now the control arm.

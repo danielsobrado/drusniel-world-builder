@@ -64,8 +64,9 @@ test('YAML defaults and QA option isolation', () => {
   const defaults = config.hlod.options;
   const all = selectHlodOptions(defaults, 'all');
   for (const key of ['regional','backdropWorker','publishedHandoff','demandHorizon','bakedMaterials','adaptive']) {
-    // All six on by the user's decision of 2026-12-19 (queue item 64).
-    assert.equal(defaults[key], true);
+    // On by the user's decision of 2026-12-19 (queue item 64), except publishedHandoff, off
+    // after its native gate drew stand slabs over near forest.
+    assert.equal(defaults[key], key !== 'publishedHandoff');
     assert.equal(all[key], true);
     assert.equal(selectHlodOptions(all, 'none')[key], false);
   }
