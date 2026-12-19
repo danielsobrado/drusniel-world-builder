@@ -20,6 +20,7 @@ import {
 import { createTerrainMaterialFamilyMultiplier } from './TerrainMaterialStochasticNodes.js';
 import { applyTerrainWorldNoiseColor, createTerrainWorldNoiseShaping } from './TerrainMaterialWorldNoiseNodes.js';
 import { bilinearLoad } from './TerrainSlotBindings.js';
+import { applyBakedSoilPigment } from './TerrainBakedSoilPigment.js';
 import { createTerrainMaterialGenome } from './TerrainMaterialGenomeNodes.js';
 import { createTerrainTransitionState } from './TerrainTransitionNodes.js';
 import { withStormSnow } from './TerrainStormSnowNodes.js';
@@ -337,6 +338,10 @@ export function createTerrainMaterialBakedSurface({
       .mul(render.canopyStrength)
       .mul(oneMinus(weights.g)),
   );
+  // V05: plant body and litter pigment on the soil, before wetness and snow (a no-op while off).
+  midColor = applyBakedSoilPigment(midColor, {
+    weights, canopy: samples.canopyWater.r, forestFloor: stylizedConfig.trees?.forestFloor,
+  });
   midColor = midColor
     .mul(float(1).sub(samples.wetnessShoreline.r.mul(render.wetDarkening)))
     .mul(heightShade);

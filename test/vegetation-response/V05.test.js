@@ -82,3 +82,24 @@ test('negative control: V01 alone neither tints soil nor grows moss', () => {
   assert.equal(mossCoverageGain(coverage, { canopy: float(1), wetness: float(1) }, 'rockMoss'), coverage);
   arm('off');
 });
+
+test('baked terrain lays the same step from the bake weights, litter at its mean, and nothing on paths, rock or snow', async () => {
+  const { applyBakedSoilPigment, BAKED_LITTER_MEAN } = await import('../../src/editor/materials/TerrainBakedSoilPigment.js');
+  const floor = { groundCoreColor: '#273c25', litterColor: '#5c4a30' };
+  const weights = (r, g, b, a) => ({ r: float(r), g: float(g), b: float(b), a: float(a) });
+  const color = vec3(...base);
+  arm('off');
+  assert.equal(applyBakedSoilPigment(color, { weights: weights(1, 0, 0, 0), canopy: float(1), forestFloor: floor }), color);
+  arm('V05');
+  const { Color } = await import('three/webgpu');
+  const lin = hex => { const c = new Color(hex); return [c.r, c.g, c.b]; };
+  const cpu = vegetationSoilPigmentCpu(base, { coverage: 1, canopy: 0.9, litter: BAKED_LITTER_MEAN, path: 0, body: lin(floor.groundCoreColor), litterColor: lin(floor.litterColor) }, ground);
+  const gpu = evaluate(applyBakedSoilPigment(color, { weights: weights(1, 0, 0, 0), canopy: float(0.9), forestFloor: floor }));
+  for (let i = 0; i < 3; i++) assert.ok(Math.abs(gpu[i] - cpu[i]) <= 2 / 255, `vegetated channel ${i}`);
+  for (const w of [weights(0, 1, 0, 0), weights(0, 0, 1, 0), weights(0, 0, 0, 1)]) {
+    const kept = evaluate(applyBakedSoilPigment(color, { weights: { ...w, r: float(1) }, canopy: float(1), forestFloor: floor }));
+    for (let i = 0; i < 3; i++) assert.ok(Math.abs(kept[i] - base[i]) < 1e-6, `bare channel ${i}`);
+  }
+  assert.ok(vegetationResponseState().consumers.V05.includes('terrain-baked'));
+  arm('off');
+});
