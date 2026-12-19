@@ -87,7 +87,7 @@ world:
     # On by the user's decision of 2026-12-19, ahead of the native A/B (queue item 63).
     # Distances are rendered metres after import.
     vista:
-      enabled: true
+      enabled: false
       splitMeters: 15000
       materialBlendMeters: 4000
       sectors: 12
@@ -177,16 +177,16 @@ worldPartition:
     # Independent native A/B switches. All six on by the user's decision of 2026-12-19, ahead of
     # hardware acceptance (queue item 64); turn one off here to isolate it.
     options:
-      demandHorizon: true
-      backdropWorker: true
-      publishedHandoff: true
+      demandHorizon: false
+      backdropWorker: false
+      publishedHandoff: false
       rockIndexRatio: 0.5
-      bakedMaterials: true
-      adaptive: true
+      bakedMaterials: false
+      adaptive: false
       frameTargetMs: 16.67
       responseFrames: 45
       maxErrorScale: 1.6
-      regional: true
+      regional: false
       regionMeters: 2048
       samplesPerSide: 8
       outerMeters: 12000
@@ -3030,8 +3030,8 @@ stylizedSurface:
   # (a key that changes baked impostor pixels lands with the rebake). Parsed and validated as a whole even while disabled (forest/vegetationResponseSettings.js); QA thresholds live in
   # config/qa/vegetation-response.yaml. QA pages pick an arm with ?vegetationResponse=off|V01..V09|p0|all.
   vegetationResponse:
-    enabled: true
-    features: {V01: true, V02: true, V03: true, V04: false, V05: false, V06: true, V07: false, V08: true, V09: true}
+    enabled: false
+    features: {V01: false, V02: false, V03: false, V04: false, V05: false, V06: false, V07: false, V08: false, V09: false}
     sky: {share: 0.14, minCanopy: 0.10, fullCanopy: 0.80, maxChannelShift: 0.18, overcastScale: 0.55}
     gaps: {branchMetres: 0.12, leafMetres: 0.025, branchHz: 0.22, leafHz: 1.30, alongRadiansPerMetre: 0.45, acrossRadiansPerMetre: 1.6, minSunY: 0.12, fullSunY: 0.30, maxReceiverMetres: 6, sunBinDegrees: 2, blockerMarginMetres: 1}
     optics: {young: 1.08, mature: 1.00, dry: 0.82, wet: 0.88, fern: 1.10, needle: 0.90}
