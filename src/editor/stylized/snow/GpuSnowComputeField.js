@@ -10,8 +10,11 @@ import * as THREE from 'three/webgpu';
 import {
   Fn, If, abs, atan, cameraPosition, cameraWorldMatrix, clamp, cos, dot, float, floor, fract, hash, instancedArray,
   instanceIndex, length, max, mix, normalize, positionGeometry, positionWorld, select, sin, smoothstep, texture,
-  time as globalTime, uniform, uv, vec2, vec3, vec4,
+  uniform, uv, vec2, vec3, vec4,
 } from 'three/tsl';
+// The ambient clock, not the renderer's real time: a held QA capture shows the same spindrift each run.
+import { ambientVisualTime as globalTime } from '../ambient/ambientClock.js';
+import { vegetationVisualTimeOverride } from '../VegetationVisualClock.js';
 import { frameUniform } from '../../../render/FrameUniforms.js';
 import { worldWindUniforms } from '../../weather/wind/worldWindState.js';
 import { noise2 } from '../SnowNoiseNodes.js';
@@ -350,6 +353,8 @@ export class GpuSnowComputeField {
       return;
     }
 
+    // A frozen QA clock holds the flakes where they are; a replaying one steps them like play.
+    if (vegetationVisualTimeOverride() !== null && !(delta > 0)) { this.pendingDelta = 0; return; }
     const elapsed = Math.min(Math.max(Number(delta) || 0.016, 0.001), 0.08);
     const dt = Math.min(this.pendingDelta + elapsed, 0.08);
     const activeCount = this.population ? this.population.next(dt) : this.count;
@@ -409,6 +414,9 @@ export class GpuSnowComputeField {
     }
     PerfCounters.inc('gpuSnow.simulatedParticles', activeCount);
   }
+
+  /** Start the flakes afresh (QA, before a capture replays its last seconds). */
+  restartVisualHistory() { this.invalidateSimulation(); }
 
   invalidateSimulation() {
     this.population?.reset();

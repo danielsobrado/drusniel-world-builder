@@ -3,7 +3,7 @@ import { frameUniform } from '../../../render/FrameUniforms.js';
 import * as THREE from 'three/webgpu';
 import {
   abs, cameraPosition, cameraWorldMatrix, color, cos, cross, dot, float, floor, fract, hash,
-  instanceIndex, max, mix, normalize, positionGeometry, positionWorld, sin, smoothstep, time as globalTime,
+  instanceIndex, max, mix, normalize, positionGeometry, positionWorld, sin, smoothstep,
   cameraProjectionMatrix, cameraViewMatrix, uv, varying, vec2, vec3, vec4, viewportSize,
 } from 'three/tsl';
 
@@ -15,6 +15,7 @@ import { particleWaterDepthMask } from './ParticleWaterDepth.js';
 import { stylizedFbm2 } from '../StylizedNoiseNodes.js';
 import { particleBurstNodes } from './ParticleBurst.js';
 import { waterVisualClock } from '../../water/WaterVisualClock.js';
+import { ambientVisualTime } from './ambientClock.js';
 
 const TWO_PI = Math.PI * 2;
 /** Below this a field is not drawn at all. */
@@ -88,7 +89,7 @@ export class AmbientParticleField {
   constructor({ name, settings, ground, levels, light, sun, puffTexture = null, clock = null, matrixFree = false, discBillboards = false, screenLod = null }) {
     this.name = name;
     this.settings = settings;
-    this.clock = clock ?? (settings.burst && settings.waterDepth ? waterVisualClock : globalTime);
+    this.clock = clock ?? (settings.burst && settings.waterDepth ? waterVisualClock : ambientVisualTime);
     this.intensity = frameUniform(0);
     this.current = 0;
     this.target = 0;

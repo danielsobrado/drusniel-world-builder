@@ -186,6 +186,13 @@ export class CoastalSwashField {
     coastalSwashUniforms.fadeFraction.value = this.settings.boundaryFadeMeters / this.span;
   }
 
+  /** Start the swash afresh at the next update (QA, before a capture replays its last seconds). */
+  restartVisualHistory() {
+    this.lastTime = null;
+    this.accumulator = 0;
+    this.initialized = false;
+  }
+
   update(camera, timeSeconds) {
     if (!this.supported || this.disposed || !camera || !Number.isFinite(timeSeconds)) return;
     const canonical = this.terrainView.floatingOrigin.toCanonical(camera.position.x, camera.position.z);

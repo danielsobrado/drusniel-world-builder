@@ -2,8 +2,10 @@ import { frameUniform } from '../../../render/FrameUniforms.js';
 import * as THREE from 'three/webgpu';
 import {
   attribute, cameraPosition, cameraWorldMatrix, color, cos, dot, float, fract, mix, normalize, positionGeometry,
-  positionWorld, sin, smoothstep, texture, time, uv, vec3,
+  positionWorld, sin, smoothstep, texture, uv, vec3,
 } from 'three/tsl';
+// The ambient clock, not the renderer's real time: a held QA capture shows the same plumes each run.
+import { ambientVisualTime as time } from './ambientClock.js';
 
 import { presetWeight, windFactor } from './ambientEffectsConfig.js';
 

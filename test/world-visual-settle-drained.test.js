@@ -37,3 +37,30 @@ test('each look shot asks for its own weather at steady state before its warmup'
     globalThis.requestAnimationFrame = realFrame;
   }
 });
+
+test('a capture replays its last seconds on a fixed step after forgetting the motion so far', async () => {
+  const realFrame = globalThis.requestAnimationFrame;
+  const { vegetationVisualTimeOverride, setVegetationVisualTime } = await import('../src/editor/stylized/VegetationVisualClock.js');
+  const { waterVisualClock, setWaterTimeOverride } = await import('../src/editor/water/WaterVisualClock.js');
+  const seen = [];
+  globalThis.requestAnimationFrame = resolve => { seen.push(vegetationVisualTimeOverride()); setTimeout(resolve, 0); };
+  try {
+    const restarted = [];
+    const qa = Object.create(WorldVisualQa.prototype);
+    qa.editor = {
+      worldAmbience: { system: { restartVisualHistory: start => restarted.push(['ambient', start]) } },
+      stylizedSurface: { oceanFft: { restartVisualHistory: () => restarted.push(['foam']) } },
+      terrainView: { coastalSwash: { restartVisualHistory: () => restarted.push(['swash']) } },
+    };
+    assert.equal(await qa.replayVisualTime(600, { replaySeconds: 0.1, step: 0.05 }), 600);
+    assert.deepEqual(restarted, [['ambient', 599.9], ['foam'], ['swash']]);
+    assert.deepEqual(seen.map(t => Math.round(t * 100) / 100), [599.9, 599.95, 600]);
+    assert.equal(vegetationVisualTimeOverride(), 600, 'then holds');
+    assert.equal(waterVisualClock.value, 600);
+    await assert.rejects(qa.replayVisualTime(Number.NaN), /Invalid visual replay/);
+  } finally {
+    globalThis.requestAnimationFrame = realFrame;
+    setVegetationVisualTime(null);
+    setWaterTimeOverride(null);
+  }
+});

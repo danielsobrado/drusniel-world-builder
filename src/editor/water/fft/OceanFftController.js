@@ -83,6 +83,9 @@ export class OceanFftController {
   }
 
   /** Finish any transition now (startup, QA captures): the spectrum is exactly the current wind's. */
+  /** Reseed the breaker foam history at the next prepare (QA, before a capture replays its last seconds). */
+  restartVisualHistory() { this.runtime.resources?.breakers?.invalidate(); }
+
   settleWeather() {
     const spectra = this.spectrum.settle(this.wind);
     if (spectra) { this.upload(spectra); this.forceNextPrepare = true; }

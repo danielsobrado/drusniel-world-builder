@@ -513,6 +513,27 @@ export class WorldVisualQa {
     setWaterTimeOverride(seconds);
     return vegetationVisualTimeOverride();
   }
+  /**
+   * Hold the vegetation and water clocks at `seconds` the same way every run: forget the motion so
+   * far (ambient drift and fades, spindrift, breaker foam, coastal swash), replay the last
+   * `replaySeconds` on a fixed 1/60 s step, then hold. A plain freeze kept whatever those had when
+   * it fell, so coast foam and drifting mist differed between runs of one commit (2026-12-19).
+   */
+  async replayVisualTime(seconds,{replaySeconds=4,step=1/60}={}) {
+    if(this.disposed)throw new Error('Visual QA is disposed.');
+    if(!Number.isFinite(seconds)||!(replaySeconds>=0)||!(step>0))throw new Error('Invalid visual replay.');
+    const e=this.editor,start=Math.max(0,seconds-replaySeconds);
+    e.worldAmbience?.system?.restartVisualHistory?.(start);
+    e.stylizedSurface?.oceanFft?.restartVisualHistory?.();
+    e.terrainView?.coastalSwash?.restartVisualHistory?.();
+    const frames=Math.round((seconds-start)/step);
+    for(let index=0;index<=frames&&!this.disposed;index+=1) {
+      const t=Math.min(seconds,start+index*step);
+      setVegetationVisualTime(t);setWaterTimeOverride(t);
+      await frame();
+    }
+    return this.setVegetationLabTime(seconds);
+  }
   vegetationLabTime() {return vegetationVisualTimeOverride();}
   setVegetationLabParameters(values = null) {
     if(this.disposed)throw new Error('Visual QA is disposed.');

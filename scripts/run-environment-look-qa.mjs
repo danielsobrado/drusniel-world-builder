@@ -246,7 +246,11 @@ try {
       await page.evaluate(() => { window.__worldVisualQa.setCaptureUi(true); window.__worldVisualQa.setAvatarVisible(false); });
       // Clouds, wind, sway and water on one frozen clock: an A/B across servers then differs
       // only by its change, not by a drifting cloud shadow (±5 % floor luma, 2026-12-04).
-      await page.evaluate(seconds => window.__worldVisualQa.setVegetationLabTime(seconds), CAPTURE_CLOCK_SECONDS);
+      // Replay the last seconds up to the capture time on a fixed step, so foam, swash, spindrift
+      // and drifting mist reach it the same way every run (older pages only freeze).
+      await page.evaluate(seconds => window.__worldVisualQa.replayVisualTime
+        ? window.__worldVisualQa.replayVisualTime(seconds)
+        : window.__worldVisualQa.setVegetationLabTime(seconds), CAPTURE_CLOCK_SECONDS);
       await page.waitForTimeout(1500);
       result.lightingSettle = lighting;
       Object.assign(result, await page.evaluate(async ({ x, z }) => {

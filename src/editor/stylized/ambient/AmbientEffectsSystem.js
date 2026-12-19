@@ -1,4 +1,4 @@
-import { vegetationVisualTimeOverride } from '../VegetationVisualClock.js';
+import { stepAmbientClock } from './ambientClock.js';
 import { particlePrefix } from '../../performance/EnvironmentalParticleBudget.js';
 import { offeredParticleInstances, particleTelemetryRequested, recordParticleWork } from '../../performance/qa/ParticleWorkTelemetry.js';
 import { frameUniform } from '../../../render/FrameUniforms.js';
@@ -17,7 +17,6 @@ import { jungleMistUniforms } from './JungleMist.js';
 import { LocalGroundHeight } from './LocalGroundHeight.js';
 
 const TWO_PI = Math.PI * 2;
-const MAX_STEP_SECONDS = 0.1;
 /** A focus jump longer than this is a teleport: weights snap instead of easing. */
 const SNAP_DISTANCE = 60;
 /** 1/s: how fast the jungle mist's ground level follows the ground under the view. */
@@ -73,6 +72,7 @@ export class AmbientEffectsSystem {
     this.regionTimer = Infinity;
     this.lastFocus = null;
     this.elapsed = 0;
+    this.clock = { elapsed: 0, lastVisual: null };
     this.wind = { x: 0, z: 0 };
     this.focusGround = Number.NaN;
     this.root = new THREE.Group();
@@ -99,6 +99,22 @@ export class AmbientEffectsSystem {
   }
 
   /** Something else driven by the ambient weights: `update(delta, state)`, `dispose()`. */
+  /**
+   * Forget the motion so far, as if the effects started at `startSeconds` (QA, before a capture
+   * replays its last seconds on a fixed step): drift, streak travel and fades start afresh, and
+   * extras with a simulation of their own restart it.
+   */
+  restartVisualHistory(startSeconds) {
+    this.clock.elapsed = startSeconds;
+    this.clock.lastVisual = startSeconds;
+    this.elapsed = startSeconds;
+    this.lastFocus = null;
+    for (const field of this.fields) { field.drift.x = 0; field.drift.z = 0; }
+    blownStreakUniforms.snowTravel.value = 0;
+    blownStreakUniforms.sandTravel.value = 0;
+    for (const extra of this.extras) extra.restartVisualHistory?.(startSeconds);
+  }
+
   addExtra(extra) {
     this.extras.push(extra);
     if (extra.mesh) this.root.add(extra.mesh);
@@ -192,9 +208,10 @@ export class AmbientEffectsSystem {
   update(deltaSeconds, state) {
     if (!this.enabled || !state.focus) return;
     const { focus, origin, presetName, wind, snowCountry = 0, seaLevel = 0 } = state;
-    // A frozen vegetation-lab clock (QA only) holds the particles where they are.
-    const delta = vegetationVisualTimeOverride() === null ? Math.min(Math.max(Number(deltaSeconds) || 0, 0), MAX_STEP_SECONDS) : 0;
-    this.elapsed += delta;
+    // A held vegetation-lab clock (QA only) steps the particles by its own advance: none when
+    // frozen, fixed steps while a capture replays its last seconds (ambientClock.js).
+    const delta = stepAmbientClock(this.clock, deltaSeconds);
+    this.elapsed = this.clock.elapsed;
     this.levels.sea.value = seaLevel;
     if (!state.groundPrepared) {
       const prepare = (gate = state.budget?.shouldYield) => this.ground.update(focus, origin, gate, state.budget);
