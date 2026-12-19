@@ -1913,6 +1913,7 @@ stylizedSurface:
     # keeps the per-chunk clump slots below, for A/B.
     system: meadow
     meadow:
+      clump: { blades: 4 }
       tileSize: 8
       maxDistance: 50
       # Days per year, starting in late spring. Zero disables seasonal variation.
