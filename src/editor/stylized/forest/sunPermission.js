@@ -59,17 +59,22 @@ export function rayHitsBox(origin, dir, box, pad) {
  * bound on the terrain within `radius` of (x, z) (NaN where any of it is not resident); past
  * `maxTerrain` nothing can rise above the ray, so the march stops. Pass the bin's lowest ray.
  */
-export function terrainClear(origin, dir, { terrainUpper, maxTerrain, stepMetres, spread = 0 }) {
+export function terrainClear(origin, dir, { terrainUpper, maxTerrain, stepMetres, spread = 0, clearStart }) {
+  if (!Number.isFinite(maxTerrain) || !(stepMetres > 0) || !(dir[1] > 0)) return false;
   const horizontal = Math.hypot(dir[0], dir[2]);
-  if (horizontal < 1e-6) return true;
+  if (horizontal === 0) return true;
   const rise = dir[1] / horizontal;
   const reach = (maxTerrain - origin[1]) / rise;
-  for (let d = stepMetres; d <= reach + stepMetres; d += stepMetres) {
+  if (!Number.isFinite(reach)) return false;
+  // Bound each complete interval against its lowest ray height, including the first half step.
+  for (let start = 0; start <= Math.max(0, reach); start += stepMetres) {
+    const end = start + stepMetres;
+    if (!start && clearStart?.(origin, rise, end)) continue;
+    const d = start + stepMetres * 0.5;
     const x = origin[0] + dir[0] / horizontal * d, z = origin[2] + dir[2] / horizontal * d;
-    // An upper bound over every point the bin's rays can cross at this distance.
-    const upper = terrainUpper(x, z, d * spread + stepMetres * 0.5);
+    const upper = terrainUpper(x, z, end * spread + stepMetres * 0.5);
     if (!Number.isFinite(upper)) return false;
-    if (upper >= origin[1] + rise * d) return false;
+    if (start ? upper >= origin[1] + rise * start : upper > origin[1]) return false;
   }
   return true;
 }
@@ -131,7 +136,7 @@ export function rasterizeCasterShadows(blocked, { resolution, originX, originZ, 
  */
 export function certifySunPermission(out, {
   resolution, originX, originZ, step, floorHeight, canopyKnown, blocked, bin,
-  terrainUpper, maxTerrain, rayStepMetres = 4, rowStart = 0, rowEnd = resolution,
+  terrainUpper, maxTerrain, clearStart, rayStepMetres = 4, rowStart = 0, rowEnd = resolution,
 }) {
   let certified = 0;
   for (let iz = rowStart; iz < rowEnd; iz++) {
@@ -141,7 +146,7 @@ export function certifySunPermission(out, {
       let open = blocked !== null && !blocked[index] && Number.isFinite(h) && canopyKnown(ix, iz);
       if (open) {
         const origin = [originX + (ix + 0.5) * step, h, originZ + (iz + 0.5) * step];
-        open = terrainClear(origin, bin.lowest, { terrainUpper, maxTerrain, stepMetres: rayStepMetres, spread: bin.spread });
+        open = terrainClear(origin, bin.lowest, { terrainUpper, maxTerrain, clearStart, stepMetres: rayStepMetres, spread: bin.spread });
       }
       out[index] = open ? 255 : 0;
       if (open) certified++;

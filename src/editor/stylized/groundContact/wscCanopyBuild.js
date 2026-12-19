@@ -1,4 +1,4 @@
-import { Vector3 } from 'three';
+import { Vector3 } from 'three/webgpu';
 import { resolveMeadowGrowth } from '../meadow/meadowGrowthProfiles.js';
 import { seasonalPigmentCpu, setMeadowDay } from '../meadow/meadowSeasons.js';
 import { buildCanopyFillPalette } from '../forest/canopyFillPalette.js';

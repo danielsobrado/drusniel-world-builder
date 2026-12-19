@@ -1,13 +1,24 @@
-/** Per-page vertex maximum, computed once per height buffer revision. */
-const pageMaxima = new WeakMap();
+import { sampleHeight } from '../scatterMath.js';
 
-function pageMax(heights, revision) {
-  const cached = pageMaxima.get(heights);
-  if (cached && revision === cached.revision) return cached.max;
-  let max = -Infinity;
-  for (let i = 0; i < heights.length; i++) if (heights[i] > max) max = heights[i];
-  pageMaxima.set(heights, { revision, max });
-  return max;
+/** Adjacent vertex differences bound both partial derivatives of a bilinear cell. */
+const pageBounds = new WeakMap();
+
+function measurePage(heights, revision, size) {
+  const cached = pageBounds.get(heights);
+  if (cached && revision === cached.revision && cached.size === size) return cached;
+  const stride = size + 1;
+  let max = -Infinity, dx = 0, dz = 0;
+  if (heights.length !== stride * stride) return { max: Number.NaN, gradient: Infinity };
+  for (let i = 0; i < heights.length; i++) {
+    const h = heights[i];
+    if (!Number.isFinite(h)) return { max: Number.NaN, gradient: Infinity };
+    max = Math.max(max, h);
+    if (i % stride) dx = Math.max(dx, Math.abs(h - heights[i - 1]));
+    if (i >= stride) dz = Math.max(dz, Math.abs(h - heights[i - stride]));
+  }
+  const bounds = { revision, size, max, gradient: Math.hypot(dx, dz) };
+  pageBounds.set(heights, bounds);
+  return bounds;
 }
 
 function resident(slot) {
@@ -52,13 +63,23 @@ export function createTerrainUpperBound(terrainView, previous = null) {
     const heights = resident(slot);
     if (!heights) return null;
     const { chunkX, chunkZ, originCellX, originCellZ } = slot.descriptor;
-    const top = pageMax(heights, slot.pageRevision);
-    const page = { heights, top, chunkX, chunkZ, originCellX, originCellZ, revision: slot.pageRevision };
+    const { max: top, gradient } = measurePage(heights, slot.pageRevision, chunkSize);
+    const page = { heights, top, slope: gradient / tileSize, chunkX, chunkZ, originCellX, originCellZ, revision: slot.pageRevision };
     slots.set(`${chunkX}:${chunkZ}`, page);
     max = Math.max(max, top);
     return page;
   });
   const revision = (previous?.revision ?? 0) + 1;
+
+  // The ray starts on the floor. A maximum alone cannot certify even a gentle slope.
+  function clearStart(origin, rise, radius) {
+    const [x, y, z] = origin;
+    const slot = slots.get(`${Math.floor(x / chunkWorldSize)}:${Math.floor(-z / chunkWorldSize)}`);
+    if (!slot || !(slot.slope < rise)) return false;
+    const u = x / tileSize - slot.originCellX, v = -z / tileSize - slot.originCellZ;
+    if (Math.min(u, v, chunkSize - u, chunkSize - v) * tileSize <= radius) return false;
+    return sampleHeight(slot, u, v, chunkSize) <= y;
+  }
 
   const vertexSize = chunkSize + 1;
   function upper(x, z, radius) {
@@ -68,7 +89,7 @@ export function createTerrainUpperBound(terrainView, previous = null) {
     for (let cz = minChunkZ; cz <= maxChunkZ; cz++) {
       for (let cx = minChunkX; cx <= maxChunkX; cx++) {
         const slot = slots.get(`${cx}:${cz}`);
-        if (!slot) return Number.NaN;
+        if (!slot || !Number.isFinite(slot.top)) return Number.NaN;
         if (slot.top <= bound) continue;
         const { heights } = slot;
         const d = slot;
@@ -87,5 +108,5 @@ export function createTerrainUpperBound(terrainView, previous = null) {
     return bound;
   }
 
-  return { upper, max, revision, pages, chunkSize, tileSize };
+  return { upper, clearStart, max, revision, pages, chunkSize, tileSize };
 }

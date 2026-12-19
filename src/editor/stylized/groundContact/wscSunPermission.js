@@ -140,7 +140,7 @@ export class WscSunPermission {
       floorHeight: (ix, iz) => heights[iz * res + ix],
       // A texel with a floor is a texel the WSC evaluated, canopy included.
       canopyKnown: (ix, iz) => Number.isFinite(heights[iz * res + ix]),
-      terrainUpper: terrain.upper, maxTerrain: terrain.max,
+      terrainUpper: terrain.upper, maxTerrain: terrain.max, clearStart: terrain.clearStart,
     };
     return job;
   }

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { terrainClear } from '../../src/editor/stylized/forest/sunPermission.js';
 import yaml from 'js-yaml';
 import { GroundContactField } from '../../src/editor/stylized/groundContact/GroundContactField.js';
 import { WscSunPermission } from '../../src/editor/stylized/groundContact/wscSunPermission.js';
@@ -102,4 +103,32 @@ test('terrain bounds track in-place edits, replaced buffers and unloaded cells',
   assert.equal(replaced.max, 13);
   slot.loading = true;
   assert.ok(Number.isNaN(createTerrainUpperBound(view, replaced).upper(0.5, -0.5, 0.2)));
+});
+
+test('terrain permission covers the whole ray segment, including the first metres and late ridges', () => {
+  const seesSun = (x, height) => terrainClear([0, 0, 0], [1, 1, 0], {
+    terrainUpper: (centre, z, radius) => Math.abs(centre - x) <= radius ? height : 0,
+    maxTerrain: height, stepMetres: 4,
+  });
+  assert.equal(seesSun(1, 1.5), false);
+  assert.equal(seesSun(6.5, 7), false);
+  assert.equal(seesSun(7, 3), true);
+  assert.equal(seesSun(0, 0), true);
+  assert.equal(seesSun(1, Number.NaN), false);
+});
+
+test('missing vertices invalidate the terrain proof, gentle continuous slopes remain eligible', () => {
+  const view = flatTerrain();
+  const slot = view.slots.at(-1);
+  slot.page.heights = Float32Array.from(slot.page.heights, (_, i) => (i % 65) * 0.1);
+  const bounds = createTerrainUpperBound(view);
+  const ray = { terrainUpper: bounds.upper, maxTerrain: bounds.max, stepMetres: 4, clearStart: bounds.clearStart };
+  assert.equal(terrainClear([10, 0.5, -12], [1, 1, 0], ray), true);
+  assert.equal(terrainClear([10, 0, -12], [1, 1, 0], ray), false);
+  slot.page.heights[0] = Number.NaN;
+  slot.pageRevision++;
+  const invalid = createTerrainUpperBound(view, bounds);
+  assert.ok(Number.isNaN(invalid.max));
+  slot.page.heights = new Float32Array(20);
+  assert.ok(Number.isNaN(createTerrainUpperBound(view, invalid).max));
 });
