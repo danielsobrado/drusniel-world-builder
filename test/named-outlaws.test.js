@@ -14,6 +14,7 @@ import { PlayerVitals } from '../src/editor/player/PlayerVitals.js';
 import { LAIR_RULES } from '../src/worldIdentity/RegionBuildings.generated.js';
 import { placeLairs, townOfLair } from '../src/editor/world/settlements/SettlementLairs.js';
 import { parts, wardrobe } from './helpers/people.js';
+import { waitFor } from './helpers/async.js';
 
 const read = (file) => JSON.parse(readFileSync(`public/world-sim/${file}`, 'utf8'));
 const documents = read('index.json').settlements.map(({ file }) => read(file)), TILE = 2, { bandits } = wardrobe;
@@ -72,7 +73,7 @@ test('an outlaw with a name who is slain lies there, is named no more, and never
   const config = yaml.load(readFileSync('config/combat.yaml', 'utf8')), slainPeople = new SlainPeople(null), combat = new Combat({ config, vitals: new PlayerVitals(), level: 'normal', slainPeople });
   const terrainView = { getCanonicalHeight: () => 0, getCanonicalWater: () => null, floatingOrigin: { toRender: (x, z) => ({ x, z }) } };
   const npcs = new NpcSystem({ scene: new Group(), terrainView, combat, assets: { dispose() {} }, people: { open: async () => ({ parts, wardrobe }) }, farAnimationLod: false, sharedClips: false, animationTelemetry: false });
-  const band = bandOf(sshanderi), show = async () => { for (let round = 0; round < band.length; round += 1) { npcs.setManifest(band); await new Promise((done) => setTimeout(done, 5)); } };
+  const band = bandOf(sshanderi), show = async () => { for (let round = 0; round < band.length; round += 1) { npcs.setManifest(band); await waitFor(() => npcs.entries.size >= round + 1, { label: 'outlaw to arrive' }); } };
   combat.foes = () => npcs.foes();
   await show();
   const [chief] = npcs.entries.values(), nearest = () => ResidentNameplate.prototype.nearest.call({ settings: { nameplateMeters: 4 } }, [chief], chief);

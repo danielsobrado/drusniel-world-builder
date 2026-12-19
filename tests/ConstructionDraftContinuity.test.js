@@ -13,6 +13,7 @@ import { planConstruction } from '../src/editor/construction/planning/Constructi
 import { disposeConstructionMaterials } from '../src/editor/construction/render/ConstructionMaterials.js';
 import { ConstructionView } from '../src/editor/construction/render/ConstructionView.js';
 import { advanceConstructionFrames } from './helpers/constructionFrames.js';
+import { settle } from '../test/helpers/async.js';
 
 /**
  * Continuity of a drag preview (phase 11 §8, finding 4, the W3 gate).
@@ -283,7 +284,7 @@ test('a commit keeps the seed, the materials and the plan the preview promised',
   assert.equal(view.previewMesh.visible, true, 'the replacement is not ready yet');
 
   compiler.requests.at(-1).resolve();
-  await flushAsync();
+  await settle();
   drainBuildQueue(view, planConstruction(store.get(record.id)), camera);
 
   assert.deepEqual(moduleHashes(entry).map((part) => part.split(':')[1]), promised);
@@ -329,7 +330,7 @@ test('the preview covers the replaced arc at every hand-over step', async () => 
   assert.equal(view.previewMesh.visible, true, 'the replacement plan has not landed yet');
 
   compiler.requests.at(-1).resolve();
-  await flushAsync();
+  await settle();
   drainBuildQueue(view, planConstruction(store.get(record.id)), camera);
 
   assert.equal(view.previewMesh.visible, false);
@@ -380,13 +381,13 @@ test('a stale compile for the pre-drag shape cannot overwrite the committed plan
   const committedRequest = compiler.requests.at(-1);
   assert.notEqual(committedRequest, staleRequest);
   committedRequest.resolve();
-  await flushAsync();
+  await settle();
   drainBuildQueue(view, planConstruction(store.get(record.id)), camera);
   const committedHashes = moduleHashes(entry);
 
   // The worker answers the abandoned request last.
   staleRequest.resolve();
-  await flushAsync();
+  await settle();
   view.update();
 
   assert.deepEqual(moduleHashes(entry), committedHashes, 'the older shape must not come back');
@@ -469,8 +470,3 @@ function createDeferredCompiler() {
   };
 }
 
-function flushAsync() {
-  return new Promise((resolve) => {
-    setTimeout(resolve, 0);
-  });
-}

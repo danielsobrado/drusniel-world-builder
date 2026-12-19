@@ -11,6 +11,7 @@ import { enrichPageRenderPixels } from '../src/editor/world/ChunkRenderPixels.js
 import { createEditedChunkSampling } from '../src/editor/world/EditedChunkSampling.js';
 import { WaterTerrainModel } from '../src/editor/water/WaterTerrainModel.js';
 import { resolveWaterDomainConfig } from '../src/editor/water/WaterConfig.js';
+import { waitFor } from './helpers/async.js';
 
 const tick = () => new Promise(resolve => setImmediate(resolve));
 function fixture({ hold = false, contentProvider = null } = {}) {
@@ -122,7 +123,7 @@ test('an edit during generation supersedes the stale worker result before cachin
   const pending = store.requestChunk(0, 0); await tick();
   store.setTile(1, 1, 9); jobs[0].release(); await tick();
   // The worker waits for the configured edit-quiet period before replacing it.
-  for (let turn = 0; jobs.length < 2 && turn < 400; turn++) await new Promise(resolve => setTimeout(resolve, 5));
+  await waitFor(() => jobs.length >= 2, { timeoutMs: 2000, label: 'replacement worker job' });
   assert.equal(jobs.length, 2); assert.equal(store.cache.size, 0);
   jobs[1].release(); const page = await pending;
   assert.equal(page.tiles[5], 9); assert.equal(store.cache.get('0:0'), page);

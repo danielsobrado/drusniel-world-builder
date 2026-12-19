@@ -11,6 +11,7 @@ import { disposeConstructionMaterials } from '../src/editor/construction/render/
 import { ConstructionView } from '../src/editor/construction/render/ConstructionView.js';
 import { BUILTIN_WORKSHOP_MATERIAL_PRESETS } from '../src/editor/workshop/ProceduralWorkshopMaterialConfig.js';
 import { advanceConstructionFrames } from './helpers/constructionFrames.js';
+import { settle } from '../test/helpers/async.js';
 
 function wallRecord() {
   return normalizeConstructionRecord({
@@ -62,11 +63,6 @@ function createDeferredCompiler() {
   };
 }
 
-function flushAsync() {
-  return new Promise((resolve) => {
-    setTimeout(resolve, 0);
-  });
-}
 
 /** Frame-loop equivalent: `document.hidden` keeps rAF from firing in the pane. */
 function drainBuildQueue(view, plan) {
@@ -95,7 +91,7 @@ test('ground growth can be toggled during compilation and undone without rebuild
   const edit = executeConstructionCommand(store, { type: 'set_growth', constructionId: record.id, growth: 'none' });
   assert.equal(compiler.requests.length, 1);
   compiler.requests[0].resolve();
-  await flushAsync();
+  await settle();
   const entry = view.entries.get(record.id);
   drainBuildQueue(view, entry.plan);
   const masonry = [...entry.modules.values()].flatMap(resident => resident.meshes.map(mesh => mesh.geometry));
@@ -137,7 +133,7 @@ test('a material-only change does not strand the in-flight structural compile', 
   assert.equal(compiler.requests.length, 1, 'painting must not request a second compile');
 
   compiler.requests[0].resolve();
-  await flushAsync();
+  await settle();
 
   const entry = view.entries.get(record.id);
   assert.ok(entry.plan, 'the pending structural plan must still be accepted');
@@ -165,7 +161,7 @@ test('an appearance-only change does not rebuild layout or cancel a queued build
   const record = wallRecord();
   store.add(record);
   compiler.requests[0].resolve();
-  await flushAsync();
+  await settle();
 
   const entry = view.entries.get(record.id);
   const plan = entry.plan;
@@ -228,7 +224,7 @@ test('an appearance-only change updates the resident stone material', async () =
   const record = wallRecord();
   store.add(record);
   compiler.requests[0].resolve();
-  await flushAsync();
+  await settle();
 
   const entry = view.entries.get(record.id);
   drainBuildQueue(view, entry.plan);
@@ -272,14 +268,14 @@ test('an older plan is not applied after a newer structural edit', async () => {
 
   // The newer structural result lands first, then the superseded one arrives.
   compiler.requests[1].resolve();
-  await flushAsync();
+  await settle();
   const entry = view.entries.get(record.id);
   const accepted = entry.plan;
   assert.ok(accepted);
   assert.equal(accepted.constructionRevision, 2);
 
   compiler.requests[0].resolve();
-  await flushAsync();
+  await settle();
   assert.equal(entry.plan, accepted, 'the stale plan must not replace the accepted one');
   assert.equal(entry.plan.constructionRevision, 2);
   view.dispose();

@@ -16,6 +16,7 @@ import { createWorldGenerator } from '../src/editor/world/WorldGeneratorFactory.
 import { WorkerBackedWorldStore } from '../src/editor/world/WorkerBackedWorldStore.js';
 import { PreparedPlacementStore } from '../src/editor/world/PreparedPlacementStore.js';
 import { createSurfaceMaskConfig } from '../src/editor/world/ChunkRenderPixels.js';
+import { waitFor } from './helpers/async.js';
 
 function createInMemoryPersistentStore() {
   const map = new Map();
@@ -372,15 +373,10 @@ test('PreparedPlacementStore serves revisit-after-eviction from persistent DDC a
   });
   placementStore.setWindow(0, 0, 1);
 
-  const waitUntilReady = async (cx, cz) => {
-    for (let i = 0; i < 40; i += 1) {
-      placementStore.flush();
-      const page = placementStore.get(cx, cz);
-      if (page) return page;
-      await new Promise((r) => setTimeout(r, 5));
-    }
-    throw new Error(`Timed out waiting for placement chunk (${cx}, ${cz})`);
-  };
+  const waitUntilReady = (cx, cz) => waitFor(() => {
+    placementStore.flush();
+    return placementStore.get(cx, cz);
+  }, { label: `placement chunk (${cx}, ${cz})` });
 
   // Cold miss -> worker generates and publishes to persistent DDC.
   placementStore.request(0, 0, 0);

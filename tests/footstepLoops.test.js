@@ -6,6 +6,7 @@ import { load } from 'js-yaml';
 import { resolveBiomeLooks } from '../src/editor/biomes/BiomeLooks.js';
 import { FOOTSTEP_GROUNDS, classifyFootstepGround } from '../src/editor/audio/footstep_surface.js';
 import { FOOTSTEP_GAITS, FootstepLoops, gaitWeights } from '../src/editor/audio/footstep_loops.js';
+import { settle } from '../test/helpers/async.js';
 
 const looks = resolveBiomeLooks(load(readFileSync(new URL('../config/biome-looks.yaml', import.meta.url), 'utf8')).biomeLooks);
 const loopFile = (ground, gait) => new URL(`../public/audio/footstep-loops/${ground}-${gait}.mp3`, import.meta.url);
@@ -64,7 +65,7 @@ test('loops load on the first step onto a ground and crossfade to the next', asy
   const walk = () => { t += 0.1; loops.update(t, { x: t * 9, z: 0, grounded: true }); };
   for (let i = 0; i < 10; i += 1) walk();
   assert.deepEqual(fetched, ['/audio/footstep-loops/sand-walk.mp3']);
-  await new Promise((resolve) => setTimeout(resolve, 0));
+  await settle();
   for (let i = 0; i < 10; i += 1) walk();
   assert.ok(loops.covers('sand'));
   const sand = loops.beds.get('sand.walk').gain.gain;

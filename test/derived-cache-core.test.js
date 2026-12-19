@@ -31,6 +31,7 @@ import {
 } from '../src/cache/DerivedCacheMetrics.js';
 import { PerfCounters } from '../src/editor/performance/qa/PerfCounters.js';
 import { validateDerivedCacheConfig } from '../src/config/validateDerivedCacheConfig.js';
+import { waitFor } from './helpers/async.js';
 
 function createFakeIndexedDb({ failQuotaOnPut = false } = {}) {
   const stores = new Map();
@@ -502,8 +503,8 @@ test('DerivedCache enforces write backpressure, deduplication, clear(), and repo
   assert.equal(metrics.snapshot().totals.writeBackpressureDrops, 1);
   assert.deepEqual([...(await cache.get(k2, simpleBinaryCodec))], [...bytes]);
 
-  // Wait a microtask for encode + writeGate entry, then release slowStore.put.
-  await new Promise((r) => setTimeout(r, 10));
+  // Wait for encode + writeGate entry, then release slowStore.put.
+  await waitFor(() => persistentPutCalls === 1, { label: 'persistent write to start' });
   releaseWrite?.();
   assert.equal(await p1, true);
   assert.equal(persistentPutCalls, 1);
@@ -641,7 +642,7 @@ test('DerivedCache prevents in-flight writes from repopulating after clear() and
   });
   const key = await createDerivedCacheKey({ domain: CACHE_DOMAINS.TERRAIN_PAGE, schema: 1, chunk: [7, 7] });
   const pendingWrite = cache.putAsync(key, new Uint8Array([1, 2, 3]), simpleBinaryCodec, { generateMs: 10 });
-  await new Promise((r) => setTimeout(r, 10));
+  await waitFor(() => releaseWrite, { label: 'in-flight write to reach the store' });
   await cache.clear();
   releaseWrite?.();
   assert.equal(await pendingWrite, false);

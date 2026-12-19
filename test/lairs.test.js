@@ -23,6 +23,7 @@ import { planSettlement } from '../src/editor/world/settlements/SettlementPlanne
 import { LAIR, SETTLEMENT_STYLES, settlementProfile } from '../src/editor/world/settlements/SettlementProfile.js';
 import { buildSettlementMeshData } from '../src/editor/world/settlements/view/SettlementMeshData.js';
 import { settlementSkylineArrays } from '../src/editor/world/settlements/view/SettlementSkylineGeometry.js';
+import { waitFor } from './helpers/async.js';
 
 const TILE = 2, ROAD_X = 900, KINDS = Object.keys(LAIRS);
 const town = (id, cellX, cellZ, extra = {}) => ({ id, name: `Town ${id}`, culture: 1, stateName: 'Lumeshire', population: 2, citadel: true, cellX, cellZ, ...extra });
@@ -138,7 +139,7 @@ test('bandits come at a stranger, hurt them, can be slain, and stay dead when th
   const npcs = new NpcSystem({ scene: new Group(), terrainView, combat, assets: { dispose() {} }, people: { open: async () => ({ parts, wardrobe: clothes }) }, farAnimationLod: false, sharedClips: false, animationTelemetry: false });
   const settlement = { ...town(3_000_001, 0, 0), outpost: 'camp', population: 0 }, band = banditBand(settlement, { tileSize: TILE, worldSeed: 5, spots: null, wardrobe: clothes });
   combat.foes = () => npcs.foes();
-  for (let round = 0; round < band.length; round += 1) { npcs.setManifest(band); await new Promise((done) => setTimeout(done, 5)); }
+  for (let round = 0; round < band.length; round += 1) { npcs.setManifest(band); await waitFor(() => npcs.entries.size >= round + 1, { label: 'bandit to arrive' }); }
   assert.equal(npcs.entries.size, band.length);
   const run = (seconds, stranger) => { for (let at = 0; at < seconds; at += 1 / 30) { npcs.update(1 / 30, null, stranger); combat.update(1 / 30); } };
   run(12, { x: 8, y: 0, z: 0 });
@@ -151,7 +152,6 @@ test('bandits come at a stranger, hurt them, can be slain, and stay dead when th
   assert.ok(slain.length > 0 && vitals.xp.total > 0);
   run(combat.config.foes.lies + 3, null);
   npcs.setManifest(band);
-  await new Promise((done) => setTimeout(done, 5));
-  assert.ok(slain.every((id) => !npcs.entries.has(id)));
+  await waitFor(() => slain.every((id) => !npcs.entries.has(id)), { label: 'slain bandits to stay gone' });
   npcs.dispose();
 });

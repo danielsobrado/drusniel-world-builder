@@ -10,6 +10,7 @@ import { createHlodClusterCacheKey } from '../src/cache/HlodClusterRecipe.js';
 import { SettlementField } from '../src/editor/world/settlements/SettlementField.js';
 import { generateSettlementPlan } from '../src/editor/world/settlements/SettlementPlanRequest.js';
 import { SettlementPlanPreparation } from '../src/editor/world/settlements/view/SettlementPlanPreparation.js';
+import { waitFor } from './helpers/async.js';
 
 const city = {
   id: 18,
@@ -167,10 +168,7 @@ test('SettlementPlanPreparation serves warm reloads from DerivedCache with 0 wor
   const prep1 = new SettlementPlanPreparation();
   prep1.configure(field1, makeStore());
   prep1.get(field1.entries[0], 10);
-  while (prep1.pending) {
-    await new Promise(r => setTimeout(r, 5));
-    prep1.advance(() => false);
-  }
+  await waitFor(() => { prep1.advance(() => false); return !prep1.pending; }, { label: 'settlement preparation to finish' });
   await cache.flushWrites();
   assert.equal(workerCalls, 1);
   assert.ok(field1.entries[0].plan);
@@ -181,10 +179,7 @@ test('SettlementPlanPreparation serves warm reloads from DerivedCache with 0 wor
   const prep2 = new SettlementPlanPreparation();
   prep2.configure(field2, makeStore());
   prep2.get(field2.entries[0], 10);
-  while (prep2.pending) {
-    await new Promise(r => setTimeout(r, 5));
-    prep2.advance(() => false);
-  }
+  await waitFor(() => { prep2.advance(() => false); return !prep2.pending; }, { label: 'settlement preparation to finish' });
   assert.equal(workerCalls, 1, 'warm reload served from DDC without touching worker');
   assert.deepEqual(field2.entries[0].skyline.positions, field1.entries[0].skyline.positions);
 
@@ -195,9 +190,6 @@ test('SettlementPlanPreparation serves warm reloads from DerivedCache with 0 wor
   const prep3 = new SettlementPlanPreparation();
   prep3.configure(field3, makeStore());
   prep3.get(field3.entries[0], 10);
-  while (prep3.pending) {
-    await new Promise(r => setTimeout(r, 5));
-    prep3.advance(() => false);
-  }
+  await waitFor(() => { prep3.advance(() => false); return !prep3.pending; }, { label: 'settlement preparation to finish' });
   assert.equal(workerCalls, 2, 'local terrain override deterministically invalidated only the edited settlement');
 });

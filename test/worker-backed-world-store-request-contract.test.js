@@ -5,6 +5,7 @@ import { ProceduralWorldGenerator } from '../src/editor/world/ProceduralWorldGen
 import { WorkerBackedWorldStore } from '../src/editor/world/WorkerBackedWorldStore.js';
 import { createEditedChunkSampling } from '../src/editor/world/EditedChunkSampling.js';
 import { createWaterField } from '../src/editor/water/WaterField.js';
+import { waitFor } from './helpers/async.js';
 
 const CHUNK_SIZE = 8;
 
@@ -263,8 +264,7 @@ test('continuous edits coalesce into one quiet-period regeneration and preserve 
     requests[1].resolve(); await turn();
     assert.equal(requests.length, 2, 'stale completions do not immediately start another worker');
     assert.equal(store.cache.get('0:0'), visible);
-    await new Promise(resolve => setTimeout(resolve, 100));
-    assert.equal(requests.length, 3);
+    await waitFor(() => requests.length === 3, { label: 'coalesced edit to start a worker' });
     assert.deepEqual(requests[2].options.terrainOverrides.tiles, [[0, 0, 10]]);
     requests[2].resolve();
     const latest = await pending;
