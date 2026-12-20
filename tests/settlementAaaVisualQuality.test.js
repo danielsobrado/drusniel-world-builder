@@ -186,8 +186,14 @@ test('6. Rendering & collision parity + outward normals across rotations and per
     assert.ok(fhMax - fhMin > 0.2, 'per-vertex footHeight must vary across sloped foundation');
     drainJob(prepareSurfaceJob(arrays, true));
     const p = planned.plinths[0];
-    const plinthCenter = new THREE.Vector3(p.x, (p.bottomY + (p.topY - FOUNDATION_SPEC.capHeight)) * 0.5, -p.z);
-    assertOutwardBoxWinding(arrays, plinthCenter, 0, 10);
+    const plinthTop = p.topY - FOUNDATION_SPEC.capHeight;
+    const plinthCenter = new THREE.Vector3(p.x, (p.bottomY + plinthTop) * 0.5, -p.z);
+    // The plinth is drawn first; with craft masonry its skin precedes its faces, so its
+    // triangles run until the first one that rises above its top, where the cap box starts.
+    const rises = (t) => [0, 1, 2].some((k) => arrays.positions[arrays.indices[t * 3 + k] * 3 + 1] > plinthTop + 1e-4);
+    let plinthTriangles = 0;
+    while (plinthTriangles * 3 < arrays.indices.length && !rises(plinthTriangles)) plinthTriangles += 1;
+    assertOutwardBoxWinding(arrays, plinthCenter, 0, plinthTriangles);
   }
 });
 
