@@ -21,8 +21,8 @@ export function pack(mesh, source, variant) {
   }
   const bytes = Buffer.concat([Buffer.from(indices.buffer), Buffer.from(values.buffer),
     Buffer.from(new Int8Array(mesh.anchors).buffer), Buffer.from(motion)]);
-  const record = { key: source.key, variant, sourceHash: source.hash, source: source.source, tier: source.tier,
-    profile: mesh.profile, layout, count, triangles: mesh.indices.length / 3, baseTriangles: source.index.length / 3,
+  const record = { key: source.key, variant, sourceHash: source.hash, prototypeHash: source.prototypeHash, source: source.source, tier: source.tier,
+    profile: mesh.profile, family: source.family, route: mesh.route, exposure: variant ? 'open' : 'sheltered', layout, count, triangles: mesh.indices.length / 3, baseTriangles: source.index.length / 3,
     replaced: mesh.replaced, hash: digest(bytes), bytes: bytes.length };
   const geometry = verifyPack(bytes, record);
   record.bounds = [geometry.boundingBox.min.toArray(), geometry.boundingBox.max.toArray()];

@@ -55,7 +55,8 @@ async function build() {
           const mesh = convert(source, cfg, variant, budget, limit);
           if (!mesh.replaced) {
             if (Number.isFinite(limit) || source.lobes.length) throw new Error('No supported replacement within budget/coverage');
-            preserved.push({ key, reason: 'No disconnected planar cards or generated lobes' });
+            preserved.push({ key, family: source.family, triangles: source.index.length / 3,
+              reason: source.role === 'auto' ? 'No confirmed leafy card pair in mixed material' : 'No disconnected planar cards or generated lobes' });
             break;
           }
           if (source.mapped && source.cut > 0 && !texture) throw new Error('Missing alpha coverage plane');
@@ -88,7 +89,7 @@ async function validate() {
   const index = readDetailIndex(manifest);
   for (const record of index.values()) {
     const source = sources.get(record.key);
-    if (source?.hash !== record.sourceHash || !index.has(record.key + ':' + (1 - record.variant))
+    if (source?.hash !== record.sourceHash || source.prototypeHash !== record.prototypeHash || !index.has(record.key + ':' + (1 - record.variant))
       || !record.provenance || !(record.coverage?.median <= cfg.coverage.medianTolerance)
       || !(record.coverage?.max <= cfg.coverage.viewTolerance)) throw new Error('Incomplete record ' + record.key);
     verifyPack(await readFile(stage(record.hash + '.bin')), record).dispose();

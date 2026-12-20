@@ -13,7 +13,7 @@ cases:
   neutral: {pose: forest, tier: tree, distances: [2], hours: [12, 21], diagnosticDistance: 2}
   controls: {pose: grassland}
   glacier: {pose: glacier}
-  town: {pose: town}
+  townControl: {pose: town}
   stonehold: {pose: stonehold}
 motion:
   walk: {poses: [core-rainforest, edge-deciduous-grassland], clips: [calm, gust, pan, lodTransition]}

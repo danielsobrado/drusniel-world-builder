@@ -1,4 +1,6 @@
 import { InstancedBufferAttribute, InstancedMesh } from 'three';
+import { attribute, modelWorldMatrix, positionLocal, sin, vec3, vec4 } from 'three/tsl';
+import { sampleWorldWind } from '../../weather/wind/worldWindState.js';
 import { decodeDetail } from './closePack.js';
 
 function upload(attr, offset, count) {
@@ -30,6 +32,13 @@ export function createDetailBatch(source, record, buffer, capacity, preparation,
   const material = source.material.clone();
   // Preserve the morphology wrapper assigned to the live LOD material.
   if (Object.hasOwn(source.material, 'setupPosition')) material.setupPosition = source.material.setupPosition;
+  if (material.positionNode) {
+    const motion = attribute('foliageMotion', 'vec4');
+    const wind = sampleWorldWind(modelWorldMatrix.mul(vec4(positionLocal, 1)).xz);
+    const wave = sin(motion.x.mul(2 * Math.PI).add(wind.gust.mul(2)));
+    const tip = wind.direction.mul(wave.mul(motion.y.pow(2)).mul(wind.envelope.clamp(0, 2)).mul(0.006));
+    material.positionNode = material.positionNode.add(vec3(tip.x, 0, tip.y));
+  }
   const mesh = new InstancedMesh(geometry, material, capacity);
   mesh.name = source.name + '-close-' + record.variant;
   mesh.layers.mask = source.layers.mask;

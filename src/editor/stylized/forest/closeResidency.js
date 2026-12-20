@@ -1,11 +1,18 @@
-import { digestBytes, sourceData } from './closeSource.js';
+import { digestBytes, prototypeDigest } from './closeSource.js';
 import { readDetailIndex } from './closePack.js';
 import { createDetailBatch, detailBytes } from './closeDetailBatch.js';
 
 async function fetchData(url, signal) {
-  const reply = await fetch(url, { signal });
-  if (!reply.ok) throw new Error('Detail HTTP ' + reply.status);
-  return reply;
+  for (let attempt = 0; ; ++attempt) {
+    try {
+      const reply = await fetch(url, { signal });
+      if (reply.ok) return reply;
+      if (reply.status >= 500 && attempt === 0) continue;
+      throw new Error('Detail HTTP ' + reply.status);
+    } catch (error) {
+      if (signal.aborted || attempt || !(error instanceof TypeError)) throw error;
+    }
+  }
 }
 
 export class CloseResidency {
@@ -56,7 +63,11 @@ export class CloseResidency {
     const capacity = this.settings.tiers[row.tier].count;
     const bytes = detailBytes(row.mesh, record, capacity);
     if (!capacity || bytes > budget.uploadBytesPerFrame || bytes > Math.min(budget.cpuBytes, budget.gpuBytes)) return;
-    if (this.stats.pendingBytes + bytes > budget.cpuBytes) return;
+    for (const [old, batch] of [...this.cache].sort((a,b) => a[1].used - b[1].used || a[0].localeCompare(b[0]))) {
+      if (this.stats.residentBytes + this.stats.pendingBytes + bytes <= budget.cpuBytes) break;
+      if (!batch.pinned) this.evict(old);
+    }
+    if (this.stats.residentBytes + this.stats.pendingBytes + bytes > budget.cpuBytes) return;
     this.pending.set(key, bytes);
     this.stats.pendingBytes += bytes;
     this.load(row, key, record, bytes, capacity).catch(error => {
@@ -66,12 +77,12 @@ export class CloseResidency {
   }
 
   async load(row, key, record, bytes, capacity) {
-    let hash = this.sources.get(row.part.geometry);
+    let hash = this.sources.get(row.part);
     if (!hash) {
-      hash = digestBytes(new TextEncoder().encode(JSON.stringify(sourceData(row))));
-      this.sources.set(row.part.geometry, hash);
+      hash = prototypeDigest(row);
+      this.sources.set(row.part, hash);
     }
-    if (await hash !== record.sourceHash) throw new Error('Stale prototype');
+    if (await hash !== record.prototypeHash) throw new Error('Stale prototype');
     if (!this.current() || !row.mesh.parent) return this.release(key);
     const response = await fetchData(new URL(record.hash + '.bin', this.base), this.abort.signal);
     const data = await response.arrayBuffer();

@@ -25,10 +25,12 @@ function cards(source) {
     }
   }
   const found = [];
+  const allowed = source.role === 'auto' ? new Set(source.leafTriangles ?? []) : null;
   for (const [i, tri] of triangles.entries()) {
     const pair = new Set(tri.flatMap(v => neighbours.get(v)));
     if (pair.size !== 2 || Math.min(...pair) !== i) continue;
     const j = Math.max(...pair), other = triangles[j];
+    if (allowed && (!allowed.has(i) || !allowed.has(j))) continue;
     const corners = [...new Set([...tri, ...other])];
     if (corners.length !== 4 || corners.some(v => neighbours.get(v).length > 2)) continue;
     const p = corners.map(id => position(source, id));
@@ -146,5 +148,5 @@ export function convert(source, config, variant, budget, limit = Infinity) {
       if (!selected.has(Math.floor(j / 3))) out.indices.push(out.original(source.index[j]));
     }
   }
-  return { ...out, replaced, profile: name };
+  return { ...out, replaced, profile: name, route: source.lobes.length && !source.mapped ? 'growth' : 'curved-card' };
 }

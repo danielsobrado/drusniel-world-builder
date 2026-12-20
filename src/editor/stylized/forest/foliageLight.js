@@ -178,7 +178,8 @@ export function applyUnderstoryCutoutFringe(material, role = 'auto') {
   const fringe = foliageEdgeShare(material, sample.a, material.alphaTest, material.opacityNode,
     leaves.mul(material.foliageVisibilityNode ?? float(1)));
   material.colorNode = material.colorNode.mul(fringe.oneMinus());
-  material.emissiveNode = material.emissiveNode.add(foliageFringeLight(fringe));
+  const air = foliageFringeLight(fringe);
+  material.emissiveNode = material.emissiveNode?.add(air) ?? air;
 }
 
 /**

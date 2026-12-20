@@ -8,8 +8,10 @@ export function readDetailIndex(manifest) {
   const result = new Map();
   for (const row of manifest.records) {
     const id = row.key + ':' + row.variant;
-    if (result.has(id) || !row.key || ![0, 1].includes(row.variant) || !hash.test(row.hash)
-      || !hash.test(row.sourceHash) || !Number.isSafeInteger(row.bytes) || row.bytes <= 0
+    if (!['tree','shrub','ground'].includes(row.tier) || !row.key?.startsWith(row.tier + '|')
+      || !Number.isSafeInteger(row.baseTriangles) || row.baseTriangles < 1
+      || result.has(id) || ![0, 1].includes(row.variant) || !hash.test(row.hash)
+      || !hash.test(row.sourceHash) || !hash.test(row.prototypeHash) || !Number.isSafeInteger(row.bytes) || row.bytes <= 0
       || !Number.isSafeInteger(row.triangles) || row.triangles <= 0) throw new Error('Invalid detail record ' + id);
     result.set(id, row);
   }
