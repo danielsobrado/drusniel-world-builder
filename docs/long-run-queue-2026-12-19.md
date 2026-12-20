@@ -2221,6 +2221,11 @@ were trimmed and levelled offline but not heard in game.
 - TODO on a free PC in the authorized GPU window — capture donors, check deterministic geometry and coverage, coordinate item 70, stage compatible data and switches, then run one integrated A/B campaign. Prefer desktop-rtx4080, otherwise laptop-rtx5050. Keep raw files in `tmp/close-foliage/<CAND>/<machine>/integrated`. No automatic second campaign.
 - Tone, edge and optics are configured on. V02 stays off. Hierarchy and close geometry remain off pending validation. No new native evidence for items 68–70.
 
+### 72. Procedural craftsmanship P0–P9 · native comparison pending
+
+- Added 2026-12-20. Follow the [implementation and QA handoff](qa/procedural-craftsmanship-2026-12-20.md) for the frozen control `1db723659770527d451144e8e47a16bcfc5f781b` and candidate `3dced3f4e38ec94bb9d502ef4521e537ca89a575`. All craft groups are enabled. Focused CPU evidence only.
+- TODO on a free PC in the authorized GPU window — review the Marlne candidate without replacing the golden, inspect the workshop and world cases, check room streaming and storage, then run one integrated A/B campaign. Keep evidence under `tmp/procedural-craftsmanship/<CAND>/<machine>/integrated`. Isolate only failures. Leave existing foliage and lighting verdicts unchanged.
+
 ## Findings waiting for the 0B report
 
 Recorded 2026-12-01, from reading the code at `1643ea82` (nothing run):
