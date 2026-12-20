@@ -1,8 +1,13 @@
 # Close foliage · testing handoff for the next AI
 
-**20 December 2026 · PARTIAL VERIFICATION · asset publication and native acceptance pending**
+**20 December 2026 · CPU CHECKS & DONOR CAPTURE COMPLETE (`afa2eae8`) · shrub tier coverage & native A/B pending**
 
-Read the [implementation plan](../plans/close-foliage-geometry-and-lighting-2026-12-19.md), [queue items 68–70](../long-run-queue-2026-12-19.md) and repository instructions first. The objective is to remove hard lighting seams at arm’s length, keep leaf structure and gaps against the sky, and preserve the original placements, distant forest and near-to-far transitions. Run the integrated comparison once. Do extra work only on a demonstrated failure or missing measurement. Do not start GitHub Actions.
+- **2026-12-20 update (`laptop-rtx5050`, `afa2eae8`):**
+  - All §1 CPU checks passed: `test/close-foliage/*.test.js` + `tests/biomeContract.test.js` (23/23), `run-close-foliage-qa.mjs --validate-only`, `validate:impostors` (40/40), `validate:tree-atlas-colors` (47 scenes), `validate:bush-proxy-lobes` (23 meshes).
+  - Fixed `distanceNormals.js` (`c21109b2`, shared with `hierarchy`) so `instancePivotWorld` reads `StorageInstancedBufferAttribute` via storage instead of vertex buffer, and fixed `capture-close-foliage.mjs` (`afa2eae8`) to exclude blossom-only variants (`flower-01.glb`, `flower-02.glb`).
+  - `capture:close-foliage` exited 0 (`0` missing). `build:close-foliage` produced **50 converted records (all `tree` tier)**, **68 preserved**, and **`0` blocked**. `validate:close-foliage` failed with `Error: No detail for required tier shrub` because every bush/shrub donor was preserved (`No confirmed leafy card pair in mixed material`). Keep `shrubDetail`, `treeDetail`, and `hierarchy` off until shrub donor coverage and item 70 atlas parity are resolved.
+
+Read the [implementation plan](../plans/close-foliage-geometry-and-lighting-2026-12-19.md), [queue items 68–70](../long-run-queue-2026-12-20.md) and repository instructions first. The objective is to remove hard lighting seams at arm’s length, keep leaf structure and gaps against the sky, and preserve the original placements, distant forest and near-to-far transitions. Run the integrated comparison once. Do extra work only on a demonstrated failure or missing measurement. Do not start GitHub Actions.
 
 ## What is actually on main
 

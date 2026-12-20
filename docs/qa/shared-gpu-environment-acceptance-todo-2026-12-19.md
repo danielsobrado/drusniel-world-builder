@@ -2,9 +2,9 @@
 
 Status: IN PROGRESS — P0/P1 CPU preflight PASSED (`ac4488ac`/`ab440d24`); P2 isolated impostor compaction PASSED correctness after fixing 2 GPU bugs (`ab440d24`) and REJECTED for promotion on RTX 5050 (~15–25% slower); P3+ OPEN. Updated 2026-12-18. See
 [roadmap](../plans/shared-gpu-environment-optimization-2026-12-13.md),
-[general long-run queue](../long-run-queue-2026-12-19.md) and
+[general long-run queue](../long-run-queue-2026-12-20.md) and
 [performance QA guide](../perf-qa.md). This is separate from the
-[ocean GPU TODO](ocean-gpu-acceptance-todo-2026-12-19.md).
+[ocean GPU TODO](ocean-gpu-acceptance-todo-2026-12-20.md).
 
 **Default state (2026-12-19, user decision):** every candidate below is on in `main` ahead of its native
 gate; the gates now decide whether each stays on. Still off: `detailVisibility`, `r187.depthOnlyOcclusion`

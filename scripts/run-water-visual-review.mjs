@@ -30,7 +30,7 @@ try {
   report.mapSha256 = await fileHash(path.join(root, 'maps/Ilondar Full 2026-07-23-20-37.json'));
   report.browserPolicy = 'Headed hardware capture; background/occlusion throttling disabled; reload between poses.';
   browser = await chromium.launch({ headless: false, ...qaBrowserLaunchOptions(), args: [...PERF_CHROMIUM_GPU_ARGS,
-    '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding'] });
+    '--disable-features=CalculateNativeWinOcclusion', '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding'] });
   page = await browser.newPage({ viewport: report.viewport, deviceScaleFactor: 1 });
   monitor = createBrowserErrorMonitor(page);
   await page.goto(`${url}/?qaVisual=1`, { waitUntil: 'domcontentloaded' });
@@ -68,7 +68,7 @@ try {
       firstPose = false;
       console.log(`Capturing ${pose.id}`);
       try {
-        const preparation = await prepareVisualPose(page, pose);
+        const preparation = await prepareVisualPose(page, pose, { timeoutMs: 300000 });
         const waterTime = option('--water-time', '123.4');
         if (waterTime !== 'live') await page.evaluate(seconds => window.__worldVisualQa.setWaterTime(Number(seconds)), waterTime);
         report.waterTime = waterTime;

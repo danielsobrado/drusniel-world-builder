@@ -33,7 +33,7 @@ strict validation, appropriate logging and bounded resource ownership.
 
 ### Required reading / existing ownership
 
-- [Ocean GPU acceptance TODO](../qa/ocean-gpu-acceptance-todo-2026-12-19.md):
+- [Ocean GPU acceptance TODO](../qa/ocean-gpu-acceptance-todo-2026-12-20.md):
   hardware gate for the source techniques; do not promote them by association.
 - [Ocean phase II](ocean-storm-phase-ii-2026-12-12.md).
 - [Player movement performance QA](../perf-qa.md).
@@ -46,7 +46,7 @@ strict validation, appropriate logging and bounded resource ownership.
   [auxiliary admission](../auxiliary-pass-admission-2026-11-26.md).
 - [Pipeline precache](../pipeline-precache-2026-12-07.md).
 - [Surface coatings](../surface-coatings-2026-12-08.md).
-- [Long-run queue](../long-run-queue-2026-12-19.md): native runs require explicit
+- [Long-run queue](../long-run-queue-2026-12-20.md): native runs require explicit
   user permission for this run, quiet GPU and no other checkout edits.
 - Read relevant canonical .agents skills before touching shaders, art or QA.
 

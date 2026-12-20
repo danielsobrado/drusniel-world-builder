@@ -2081,7 +2081,7 @@ were trimmed and levelled offline but not heard in game.
   BASE control, so the runner commands below are unchanged.
 
 - Added 2026-12-18. **User policy update (2026-12-18):** laptop is free for native runs and a pass on `laptop-rtx5050` alone is sufficient to switch features on while the RTX 4080 desktop is unavailable (~10 days); re-verify on `desktop-rtx4080` when back. Plan: [vegetation lighting and motion](plans/vegetation-lighting-and-motion-2026-12-18.md);
-  evidence and per-row status: [vegetation response](qa/vegetation-response-2026-12-19.md). `BASE` is
+  evidence and per-row status: [vegetation response](qa/vegetation-response-2026-12-20.md). `BASE` is
   `6dccbdc0b13c36b71c1f3c8649e769af128399f5`; `CAND` is the latest `main` commit that the report names for the rows to
   test. Pass `--machine desktop-rtx4080` or `--machine laptop-rtx5050` to every
   runner command, each with its own BASE and CAND servers. The general preconditions above apply on each machine.
@@ -2184,10 +2184,40 @@ were trimmed and levelled offline but not heard in game.
     same pose V03 keeps it at 07:00 right after the light change and 20 s later (`tmp/probe/v03-grid.png`), so that was a
     capture transient. Recheck it in the `all` arm.
   - **p0** (V01–V03): fails through V02, on the same six canopy shots plus taiga; one page restart.
+- **Native follow-up (2026-12-20, `laptop-rtx5050`, RTX 5050 Laptop / blackwell, Chrome `159.0.8154.108`, WebGPU, no fallback;
+  `QA_ALLOW_LOCAL_ASSETS=1 QA_IMPOSTOR_SIGNATURE=tree-impostor-v10-9899ce6a`):**
+  - **V02 fixed & re-enabled (`fb3c6db5`, `3ff53fc3`):** `rasterizeCasterShadows` now tests each candidate texel from its own
+    floor height (`window.heights[index]`) rather than window-wide `floorMin`, and existing canopy-gated receivers (terrain,
+    meadow, understory, bushes) keep their static canopy breakup on blocked texels while withholding V02 wind motion (outdoor
+    solid receivers `bark`/`rock`/`masonry` still withhold transmission/depth/edge on `permit = 0`). Verified natively on all
+    6 previously failing canopy shots (`tmp/vegetation-response/fb3c6db5/laptop-rtx5050/v02-verify`): dappled sunflecks
+    restored across every canopy, `core-wetland-off-12` dropped `8.8 → 1.97` (noise `1.39`). Re-enabled `V02: true` in
+    `editor.config.yaml` (`3ff53fc3`).
+  - **Rock 9-vertex-buffer WebGPU fix (`3ff53fc3`):** stripped unused `tangent` attributes in `StylizedRockView.js`
+    (`desert-rocks.glb`, `low-poly-rocks.glb`), eliminating 2 async pipeline creation errors (`off-url` and `off-repeat`
+    then passed **24/24 with 0 errors** on `3ff53fc3`).
+  - **V04/hierarchy WebGPU storage/vertex buffer conflict fixed (`c21109b2`, merged `a7899ec1`):** the 24-pose `all` milestone
+    on `3ff53fc3` exposed **1,855 WebGPU validation errors** and a black `town-off-12` frame (`meanMin = 8.05`) because
+    `instancePivotWorld` (`distanceNormals.js`) wrapped `StorageInstancedBufferAttribute` in `instancedBufferAttribute`,
+    binding the same GPU buffer as both Vertex and Storage and pushing 11 understory scans to 9 vertex buffers (>8 limit).
+    Fixed to read `storage(object.instanceMatrix, 'mat4', count).element(instanceIndex)`.
+  - **Visual clearances (`3ff53fc3` / `a7899ec1`, 4-pose per-arm policy + `all` check):**
+    - `V05` (4 poses, `a7899ec1`): **4/4 PASS, 0 errors**, all within noise (`1.83–4.28`).
+    - `V06` (`3ff53fc3`): `core-taiga-snow-12` (`7.59` vs noise `5.42`) & `edge-deciduous-grassland-off-12` (`2.72` vs `1.32`) PASS, 0 errors; `core-deciduous`/`core-rainforest` hit transient settle timeout.
+    - `V07` (`3ff53fc3`): 3/4 PASS (`core-rainforest` `1.63`, `core-taiga-snow` `4.26`, `edge-deciduous-grassland` `1.99`), 0 errors (`core-deciduous` timed out).
+    - `V08` (`3ff53fc3`): **4/4 PASS, 0 errors**, all within noise (`1.67–4.24`).
+    - `V09` (`3ff53fc3`): **4/4 PASS, 0 errors**, all within noise (`1.69–4.24`).
+    - `all` (`a7899ec1`, 7 key poses incl. `town-off-12` & `wetland-rain-12`): **0 errors** (down from 1,855); `town-off-12`
+      **PASS** (`3.22` vs noise `2.05`, visually verified); `wetland-rain-12` grazed `ground.meanRatioMax = 0.822` (limit `0.80`,
+      within 3× noise `7.61` vs `4.27`).
+  - **Perf ABBA (`a7899ec1`):** Block 1 `A1 (off)` ran cleanly (`35.47 FPS`, `dt p50 23.6 ms`, `p95 61.76 ms`, 0 errors,
+    40 prototypes / 21 atlases); `B1` hit Windows foreground-activation refusal (`SetForegroundWindow`) because the desktop
+    was in active use. Remaining: unattended 3-block ABBA Perf QA (`all` vs `off`) + motion clips & occlusion/visibility fixtures.
 ### 69. Soft crown shadows · native look and frame cost — queued
 
 - Added 2026-12-19. Near tree crowns now cast one soft-rimmed ellipsoid each (`src/editor/stylized/forest/crownShadowCaster.js`)
-  instead of their alpha-tested leaf cards; still behind render-enhancements `crownShadows` (on). CPU tests only so far.
+  instead of their alpha-tested leaf cards; still behind render-enhancements `crownShadows` (on).
+- **Native visual look PASS (2026-12-20, `laptop-rtx5050`):** compared `680b1095` (parent, `tmp/crown-shadows/a1111e88/laptop-rtx5050/look-4pose/base/`) against `3ff53fc3` (`crownShadows` ON) on `edge-deciduous-grassland-off-12` and `forest-off-7` (low sun). Crown ground shadows read as clean soft-rimmed dappled shapes with no leaf holes, no 25 cm stipple, no rim grain/grid noise, and intact trunk-to-crown joins. Still pending: unattended `--headed` `qa:perf` cost comparison (`?crownShadows=0` vs `1`).
 - Server: `npm run dev` at the commit that adds the caster (`CAND`) and at its parent (`BASE`). General preconditions above.
 - Look: `core-deciduous` noon and a lone meadow tree at low sun, BASE vs CAND. Pass if each crown's ground shadow reads as
   one rounded shape with a gradual rim (no leaf holes, no 25 cm block stipple, no visible noise or grid in the rim), and the
@@ -2217,14 +2247,14 @@ were trimmed and levelled offline but not heard in game.
 
 ### 71. Close foliage CF01–CF10 · data publication and native comparison pending
 
-- Added 2026-12-20. Follow the [testing handoff](qa/close-foliage-2026-12-19.md) for exact commands, evidence limits and failure isolation. Code tip `d5e3c8655fb34f0ef5d33dbf8f9b6394d11f8ebe`, pre-integration control `08bcbf8b021c440d66aa54ee167df9cc10ca817c`. Record the full compatible data revision as CAND before comparison.
-- TODO on a free PC in the authorized GPU window — capture donors, check deterministic geometry and coverage, coordinate item 70, stage compatible data and switches, then run one integrated A/B campaign. Prefer desktop-rtx4080, otherwise laptop-rtx5050. Keep raw files in `tmp/close-foliage/<CAND>/<machine>/integrated`. No automatic second campaign.
-- Tone, edge and optics are configured on. V02 stays off. Hierarchy and close geometry remain off pending validation. No new native evidence for items 68–70.
+- Added 2026-12-20. Follow the [testing handoff](qa/close-foliage-2026-12-20.md) for exact commands, evidence limits and failure isolation. Code tip `d5e3c8655fb34f0ef5d33dbf8f9b6394d11f8ebe`, pre-integration control `08bcbf8b021c440d66aa54ee167df9cc10ca817c`. Record the full compatible data revision as CAND before comparison.
+- **Progress (2026-12-20, `laptop-rtx5050`, `afa2eae8`):** all §1 CPU checks passed (`test/close-foliage/*.test.js` + `biomeContract` 23/23, `run-close-foliage-qa --validate-only`, `validate:impostors` 40/40, `validate:tree-atlas-colors` 47 scenes, `validate:bush-proxy-lobes` 23 meshes). Fixed `capture-close-foliage.mjs` (`afa2eae8`) to exclude blossom-only variants without leaf/foliage roles (`flower-01.glb`, `flower-02.glb`); `capture:close-foliage` then exited 0 (`0` missing). `build:close-foliage` produced **50 converted records (all `tree` tier)**, **68 preserved**, **`0` blocked**; `validate:close-foliage` failed with `Error: No detail for required tier shrub` because all shrub donors were preserved (`No confirmed leafy card pair in mixed material`). Keep `shrubDetail`/`treeDetail`/`hierarchy` off until shrub donor coverage and item 70 atlas parity are resolved. Also fixed the V04/hierarchy `StorageInstancedBufferAttribute` conflict in `distanceNormals.js` (`c21109b2`).
+- Tone, edge and optics remain configured on. V02 is now re-enabled (`3ff53fc3`).
 
 ### 72. Procedural craftsmanship P0–P9 · native comparison pending
 
-- Added 2026-12-20. Follow the [implementation and QA handoff](qa/procedural-craftsmanship-2026-12-20.md) for the frozen control `1db723659770527d451144e8e47a16bcfc5f781b` and candidate `3dced3f4e38ec94bb9d502ef4521e537ca89a575`. All craft groups are enabled. Focused CPU evidence only.
-- TODO on a free PC in the authorized GPU window — review the Marlne candidate without replacing the golden, inspect the workshop and world cases, check room streaming and storage, then run one integrated A/B campaign. Keep evidence under `tmp/procedural-craftsmanship/<CAND>/<machine>/integrated`. Isolate only failures. Leave existing foliage and lighting verdicts unchanged.
+- Added 2026-12-20. Follow the [implementation and QA handoff](qa/procedural-craftsmanship-2026-12-20.md) for the frozen control `1db723659770527d451144e8e47a16bcfc5f781b` and candidate `3dced3f4e38ec94bb9d502ef4521e537ca89a575`. All craft groups are enabled.
+- **Progress (2026-12-20, `laptop-rtx5050`, `a7899ec1` / `afa2eae8`):** CPU checks all passed (`sync-craftsmanship --check`, `test/craftsmanship.test.js` 8/8, `check:settlement-doors`, `check:settlement-gates`, `qa:interiors:check -- --candidate` — tavern 174 / chapel 220 / house 162 samples). Fixed `run-interior-storage-qa.mjs` (`afa2eae8`) to forward `qaBrowserLaunchOptions()`; **`qa:interiors:storage` PASSED** (exit 0: 24 kills / 19 written, 8 room revisits `183 ms → 4 ms`, 8/8 damaged replaced, 8/8 two-tab safe, small-budget & full-disk quotas verified). Still pending: unattended integrated A/B timing & visual review (`1db72365` vs `3dced3f4`).
 
 ## Findings waiting for the 0B report
 

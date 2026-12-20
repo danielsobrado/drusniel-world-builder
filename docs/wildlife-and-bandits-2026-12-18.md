@@ -2,7 +2,7 @@
 
 Built 17 December 2026, at the owner's request: beasts in small caves, the small animals one expects in the open, and
 bandits with their camps. Seen in software renders only. The native look and the cost wait in the
-[long-run queue](long-run-queue-2026-12-19.md), item 67.
+[long-run queue](long-run-queue-2026-12-20.md), item 67.
 
 ![A bandit camp from the air and from inside, wolves before their den, and a row of wild animals](images/wildlife-and-bandits-2026-12-17.jpg)
 

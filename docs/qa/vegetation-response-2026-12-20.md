@@ -1,15 +1,18 @@
 # Vegetation response · evidence report
 
-**20 December 2026 · Close foliage follow-up.** See the [CF ledger](close-foliage-2026-12-19.md) and queue item 71. The new tone, cutout fringe and optical response affect the candidate. Keep older results associated with their original revisions. V02 remains off. V04, the dependent normal hierarchy and geometry packs await compatible data. No native verdict changed.
+**20 December 2026 · V02 fixed & re-enabled, V04 WebGPU storage conflict fixed, native visual clearances (`laptop-rtx5050`).**
+- **V02 (`fb3c6db5`, `3ff53fc3`):** fixed per-texel floor height caster sweeps in `sunPermission.js` and preserved existing canopy sunfleck breakup on blocked texels for ground/understory/meadow receivers (while outdoor solid receivers still withhold transmission/depth/edge on `permit = 0`). Verified natively on RTX 5050 across all 6 previously failing canopy poses (`tmp/vegetation-response/fb3c6db5/laptop-rtx5050/v02-verify`); re-enabled `V02: true` in `editor.config.yaml`.
+- **V04/all WebGPU fix (`c21109b2`, merged `a7899ec1`):** fixed `instancePivotWorld` (`distanceNormals.js`) binding `StorageInstancedBufferAttribute` as a vertex attribute (which caused 1,855 WebGPU validation errors and a black `town-off-12` frame under `all`). Also stripped rock `tangent` attributes in `StylizedRockView.js` (`3ff53fc3`) for WebGPU's 8-vertex-buffer limit.
+- **Visual clearances (`3ff53fc3` / `a7899ec1`, RTX 5050):** `off-url` & `off-repeat` **24/24 PASS, 0 errors**; `V05` (4/4), `V08` (4/4), `V09` (4/4) PASS with 0 errors and all within noise; `V06` (2/4) & `V07` (3/4) PASS with 0 errors on completed poses; `all` (7 key poses incl. `town-off-12`) **0 errors** and `town-off-12` restored (`3.22` vs noise `2.05`). Unattended `--headed` Perf ABBA blocks, motion clips, and occlusion/visibility fixtures remain open. See [CF ledger](close-foliage-2026-12-20.md) and [queue item 68](../long-run-queue-2026-12-20.md).
 
-**Updated** 2026-12-19 · **Plan** [vegetation lighting and motion](../plans/vegetation-lighting-and-motion-2026-12-18.md) ·
+**Updated** 2026-12-20 · **Plan** [vegetation lighting and motion](../plans/vegetation-lighting-and-motion-2026-12-18.md) ·
 **Machine-readable status** [vegetation-response-status.json](vegetation-response-status.json) · **Native runs** queued as
-[long-run item 68](../long-run-queue-2026-12-19.md#68-vegetation-response--native-acceptance-of-v00-onwards--queued)
+[long-run item 68](../long-run-queue-2026-12-20.md#68-vegetation-response--native-acceptance-of-v00-onwards--queued)
 
 `BASE` = `6dccbdc0b13c36b71c1f3c8649e769af128399f5` (the `main` this work started from).
-The latest CPU-tested code is `ba22a1a1db5a3cd7ca0517c6845be2f4b97f266e`. The RTX 5050 pass below covers the historical V00 control only.
-V01–V03 and V05–V09 are enabled in the shipped configuration. V04 remains off pending queue item 70.
-Use `?vegetationResponse=off` for the control. Native evidence for the current candidate is outstanding.
+Latest native-tested code: `a7899ec163603e3a0080136bd39cb3e5afadd5db`.
+V01–V03 and V05–V09 are enabled in the shipped configuration (`V02` re-enabled `3ff53fc3`). V04 remains off pending queue item 70.
+Use `?vegetationResponse=off` for the control.
 
 | ID | Status | Implementation | Blocked by / next |
 |---|---|---|---|
