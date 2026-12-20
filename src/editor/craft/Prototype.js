@@ -1,11 +1,13 @@
 import { Surface } from './Surface.js';
 import { craft } from './settings.generated.js';
 import { bed, banner, rug, sack } from './Textiles.js';
+import { bucket, basket, crate, tableware, stool, bench } from './Housewares.js';
 import { chest, firewood, cask } from './Joinery.js';
 import { anvil, candle, chain } from './Hardware.js';
 
-const generators = { bed, banner, rug, sack, chest, firewood, cask, anvil, candle, chain };
+const generators = { bucket, basket, crate, tableware, stool, bench, bed, banner, rug, sack, chest, firewood, cask, anvil, candle, chain };
 export const families = Object.freeze({
+  bucket:'joinery', basket:'textiles', crate:'joinery', tableware:'metalwork', stool:'joinery', bench:'joinery',
   bed:'textiles', banner:'textiles', rug:'textiles', sack:'textiles',
   chest:'joinery', firewood:'joinery', cask:'joinery',
   anvil:'metalwork', candle:'metalwork', chain:'metalwork',

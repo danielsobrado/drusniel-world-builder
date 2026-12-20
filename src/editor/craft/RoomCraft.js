@@ -41,9 +41,10 @@ function emit(b,type,p,x,y,z,scale = unitScale,yaw = 0,links = 0) {
 
 export function drawCraftPiece(b,p,floor) {
   if (!Object.hasOwn(families,p.type) || p.type === 'candle' || p.type === 'chain') return false;
-  const scale = p.type === 'rug' ? [p.width,1,p.depth] : unitScale;
+  if (p.type === 'bench' && !p.back) return false;
+  const scale = p.type === 'rug' ? [p.width,1,p.depth] : p.type === 'bench' ? [p.length,1,1] : unitScale;
   const yaw = p.type === 'banner' ? Math.atan2(p.facing[0],p.facing[1]) : 0;
-  return emit(b,p.type,p,p.x,floor+(p.type === 'banner' ? p.y : 0),p.z,scale,yaw);
+  return emit(b,p.type,p,p.x,floor+(p.type === 'banner' || p.type === 'tableware' ? p.y : 0),p.z,scale,yaw);
 }
 
 export function wax(b,x,z,base,wick) {

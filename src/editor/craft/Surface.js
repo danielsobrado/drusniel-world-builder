@@ -80,7 +80,13 @@ export function lathe(mesh, rings, sides, { deform = p => p, tint, bottom = true
     const [y, r] = rings[Math.round(v*last)];
     return deform([r*Math.cos(TAU*u),y,r*Math.sin(TAU*u)],u,v);
   };
-  mesh.grid(sides,last,point,radial,tint,{ wrap:true, width:TAU*rings[0][1], height:rings[last][0]-rings[0][0] });
+  // A hollow lip turns back down the inside. Orient by the profile tangent on both walls.
+  const outward = (u,v) => {
+    const i = Math.round(v*last);
+    const [y0,r0] = rings[Math.max(0,i-1)], [y1,r1] = rings[Math.min(last,i+1)];
+    return [(y1-y0)*Math.cos(TAU*u),r0-r1,(y1-y0)*Math.sin(TAU*u)];
+  };
+  mesh.grid(sides,last,point,outward,tint,{ wrap:true, width:TAU*rings[0][1], height:rings[last][0]-rings[0][0] });
   for (const v of [0,1]) {
     if (v ? !top : !bottom) continue;
     const rim = Array.from({length:sides},(_,i) => point(i/sides,v));
