@@ -12,7 +12,7 @@ under the [long-run queue](../long-run-queue-2026-12-20.md) rules.
 |---|---|---|
 | P0 contract and control | CPU_PASS. WebGPU and WebGL: PLANNED (no consumer yet) | `6ee91796` |
 | P1 recipes | CPU_PASS (offline bake, 16 families, 18 variants). Runtime use: PLANNED with P2 | see P1 |
-| P2 surface sampling | PLANNED | — |
+| P2 surface sampling | Town kit: CPU_PASS, shader generation WebGPU and WebGL. Off parity: byte-identical. Runtime: BLOCKED (bakes not served). Terrain receiver: PLANNED | see P2 |
 | P3 surface conditions | PLANNED | — |
 | P4 indirect lighting | PLANNED | — |
 | P5 atmosphere | PLANNED | — |
@@ -119,3 +119,77 @@ under the [long-run queue](../long-run-queue-2026-12-20.md) rules.
   - The wear geometry (chips, knots, hammer marks) is untouched.
 - **next action:** P2 surface sampling (`sampleRealismSurface`): load the baked planes on approach, decorrelate
   repeats with hex tiling, and match the town and terrain paths.
+
+## P2 · Surface evaluation and repetition control
+
+- **baseSHA:** `2295053e`. **implementationSHA:** the commit that records this section.
+- **changedOwners:**
+  - The chapter constants and the town kit's material-to-variant rows are in `config/visual-realism.yaml` under
+    `parameters.P2`.
+  - New code is in `src/render/realism/surface/`:
+    - `surfaceSampling` is the CPU reference: mip LOD, footprint and fine-detail weights, macro pigment, albedo,
+      roughness and occlusion composition, two-copy frames and the height-aware weight, projection bases, the
+      triplanar blend, the reoriented detail normal, attenuation, the roughness filter mirror and the screen-height
+      weight.
+    - `realismSurfaceNodes` is the TSL mirror: a dominant-axis projection of a stable local frame, two-copy sampling
+      of planes A and B with one set of base gradients, and the textured-host terms.
+    - `resolveSurfaceTable` validates the P2 rows.
+    - `RealismSurfaceLibrary` loads on approach: it verifies each payload digest, fetches a bad copy again once, then
+      drops it and falls back. It honours `limits.surfaces` and reports resident bytes.
+  - The town kit wiring is `src/editor/towns/TownKitRealism.js` and `TownRealismSource.js`. `TownKitMaterial` gains
+    a `realism` option, `TownMaterialPalette` keys its cache by realism revision, and `TownRuntime` requests the
+    planes when a town is pending or resident and releases them with the kit on idle eviction.
+  - `scripts/bake-visual-surfaces.mjs` gains `--only`.
+- **behaviour:**
+  - Only near tiers with resident planes build the realism terms. Isotropic kit rows (stone, granite, plaster,
+    flagstone, cobble) take the textured share `w = .28` of the recipe's gain, roughness and relief, plus macro
+    pigment in 24 m and 7 m frames.
+  - Timber, roof, thatch and cloth keep their host look, because the kit has no stable board or course frame for
+    them.
+  - The recipe normal's perturbation is added to the view-space host normal once, before the moss and snow coats.
+    Its xy joins the existing `filterSpecularRoughness` input, so the filter is still applied once.
+  - Occlusion goes to `aoNode`, which applies to indirect diffuse only.
+  - Albedo is capped at 1 except where the host was already brighter. The kit's look lift can exceed 1 and is left
+    as it was.
+- **commands:**
+  - `node --test test/visual-realism/` gave 37/37 passing, including 11 in `surface.test.js`.
+  - `tmp/visual-realism/p2-parity.mjs` compares against the committed `TownKitMaterial`. Without realism, the
+    WebGPU and WebGL fragment and vertex shaders are byte-identical for near and far tiers.
+  - `tmp/visual-realism/p2-mip-drift.mjs` measures the mip drift described below.
+- **results:**
+  - The height blend endpoints and the .72 worked vector hold, and the frame hand-over at an integer index is
+    seamless.
+  - All six projection sides are right-handed and unflipped, and there is no seam across 0.
+  - Neutral detail is the identity, three flat charts return Ng, the footprint and mip limits hold, and the
+    roughness filter matches the .260429069 vector.
+  - Packed planes are within 2/255 of the float reference, with normals at dot ≥ .9999.
+  - Generated WGSL uses `textureSampleGrad` and GLSL uses `textureGrad`, with no derivatives in the vertex stage.
+    Far tiers compile identically with or without realism. The library's verify, refetch-once, drop and
+    missing-file fallback paths are tested.
+- **deviation (r187 limitation):** Three r187 uploads custom mips only for 2D data textures. A `DataArrayTexture`
+  takes level 0 and lets the GPU build the box-filtered mips; the compressed-array path rejects RGBA8. The planes
+  therefore use GPU mips, and the baked chain stays the CPU reference and integrity payload.
+  - Measured on the four town variants, roughness drifts by at most .012 (mean ≤ .0024).
+  - Normals drift ≤ 2° at the first mip on granite, cobble and plaster, and up to 7.8° on limestone's crack edges.
+    Every variant is under 1.5° from the third mip on.
+  - The mask tile keeps its baked mips.
+- **evidencePaths:** `tmp/visual-realism/p2-parity.mjs` and `tmp/visual-realism/p2-mip-drift.mjs` (rerunnable).
+  `tmp/visual-realism/town-bakes/` holds the four town variants and the mask, 11,184,800 + 1,398,100 bytes.
+- **fallback:** with `?realismOff=surfaceDetail`, a profile without it, or missing or bad files, kit materials keep
+  their host graph. `townRuntime.realismStatus` gives the reasons.
+- **blockers:**
+  - **Bakes are not served.** The library loads `public/assets/textures/visual-realism/`, which holds nothing yet,
+    so the realism terms build in tests but never in the game. Publishing the town set
+    (`node scripts/bake-visual-surfaces.mjs --out public/assets/textures/visual-realism --only cobble.modelled,granite,limestone,plaster`,
+    about 12.6 MB) is the user's decision.
+  - **Native look and cost need an approved run.** Queue item to add: serve the published set, visit a heartland
+    town and an imperial one, compare `?realismOff=surfaceDetail` against on at the 4 key poses, and record
+    `qa:perf` GPU time and pipeline misses. It was not added to `docs/long-run-queue-2026-12-20.md` because another
+    session has uncommitted edits in that file.
+  - **Swapping live towns' materials.** A town built before the planes were resident keeps its host material until
+    the kit's idle eviction. Swapping it live goes through `StreamedDrawPreparation`.
+  - **Not built yet.** The terrain receiver (bake into `TerrainMaterialBake` layers, never the megashader), the
+    screen-height modulation S(24,48,h), and the HLOD dry-average bake.
+  - **Kept as is.** Paving keeps its own two-copy untiler, as the spec requires.
+- **next action:** P3 surface conditions (`resolveSurfaceConditions`), and the user's decision on publishing the
+  town bakes.

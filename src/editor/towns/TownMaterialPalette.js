@@ -89,10 +89,12 @@ export class TownMaterialPalette {
   /**
    * @param {object} assets TownKitAssets (its atlas and glass source must be loaded)
    * @param {{createKit: Function, createGlass: Function}} factories material constructors
+   * @param {{ realism?: () => object|null }} [options] the P2 realism new near kit materials build with
    */
-  constructor(assets, factories) {
+  constructor(assets, factories, { realism = () => null } = {}) {
     this.assets = assets;
     this.factories = factories;
+    this.realism = realism;
     this.cache = new Map();
     this.glass = null;
   }
@@ -100,15 +102,19 @@ export class TownMaterialPalette {
   /** The shared opaque town material for a look. */
   kitMaterial(look) {
     const resolved = resolveLook(look);
-    if (!this.cache.has(resolved.key)) {
-      this.cache.set(resolved.key, this.factories.createKit(this.assets.atlas, resolved));
+    const realism = this.realism();
+    // A look made before the realism planes were resident keeps its material; the next one gets them.
+    const key = realism ? `${resolved.key}|realism${realism.revision}` : resolved.key;
+    if (!this.cache.has(key)) {
+      this.cache.set(key, this.factories.createKit(this.assets.atlas, resolved, realism ? { realism } : undefined));
     }
-    return this.cache.get(resolved.key);
+    return this.cache.get(key);
   }
 
   /** A per-town opaque kit material sharing the atlas and pipeline, with independent LOD fade uniforms. */
   createKitMaterial(look, tier = 'near') {
-    return this.factories.createKit(this.assets.atlas, resolveLook(look), { tier });
+    const realism = tier === 'far' ? null : this.realism();
+    return this.factories.createKit(this.assets.atlas, resolveLook(look), realism ? { tier, realism } : { tier });
   }
 
   glassMaterial() {

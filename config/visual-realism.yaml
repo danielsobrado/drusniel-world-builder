@@ -96,3 +96,42 @@ parameters:
       - { id: soil, repeatM: 2, reliefMm: 18, roughness: 0.91, metallicFraction: 0, porosityFraction: 0.95, height: { base: 0.31, t: 0.43, q: 0.17, pore: -0.12 }, defect: t, defectInverted: true }
     # Generic semantic names, resolved only when no family matches exactly.
     aliases: { stone: limestone, wood: oak, timber: oak, metal: iron, cloth: fabric, tile: roof, earth: soil, mortar: plaster }
+  # P2 · surface evaluation and repetition control (docs/plans/visual-realism/03-surface-shading-2026-12-20.md).
+  # src/render/realism/surface/; town kit wiring in src/editor/towns/TownKitRealism.js.
+  P2:
+    # Served bakes of P1 (`npm run bake:visual-surfaces -- --out public/<url>`), loaded on a town's approach.
+    library:
+      url: assets/textures/visual-realism/
+    macro:
+      largeM: 24
+      smallM: 7
+      largeGain: 0.14
+      smallGain: 0.07
+    twoCopy:
+      frames: 8
+      largeShare: 0.7
+      heightBias: 0.55
+    # Textured hosts take this share of the recipe's gain, roughness and relief.
+    texturedWeight: 0.28
+    footprint:
+      detailRange: [0.25, 0.5]
+    fineDetail:
+      frequency: 8
+      weight: 0.18
+      distanceRange: [3, 7]
+    screenHeightRange: [24, 48]
+    # Town kit material → baked variant. Isotropic rows only: timber, roof, thatch and cloth
+    # have no stable board or course frame on the kit, so they keep their host look.
+    townKit:
+      M_stone: limestone
+      M_stone_ashlar: limestone
+      M_stone_dressed: limestone
+      M_hold_warm_stone: limestone
+      M_stone_flag: limestone
+      M_stone_granite: granite
+      M_stone_basalt: granite
+      M_rock: granite
+      M_rock_cliff: granite
+      M_hold_wet_rock: granite
+      M_plaster: plaster
+      M_cobble: cobble.modelled

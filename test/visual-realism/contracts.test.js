@@ -192,9 +192,12 @@ test('terrain wiring resolves from the loaded block and the water quality tier',
   assert.equal(resolveTerrainVisualProfile({}, { backend: 'webgpu' }), null);
 });
 
-test('off parity: P0 adds no render consumer outside the profile wiring', () => {
+test('off parity: no render consumer outside the profile wiring and the listed, parity-tested ones', () => {
   const cwd = fileURLToPath(root);
-  const allowed = new Set(['src/config/loadEditorConfig.js', 'src/editor/InfiniteTerrainView.js']);
+  // Each consumer below lands with its own off-parity test:
+  // town kit (P2) → test/visual-realism/surface.test.js.
+  const allowed = new Set(['src/config/loadEditorConfig.js', 'src/editor/InfiniteTerrainView.js',
+    'src/editor/towns/TownKitRealism.js', 'src/editor/towns/TownRealismSource.js']);
   let listed = '';
   try {
     listed = execFileSync('git', ['grep', '-l', '--untracked', 'render/realism/', '--', 'src'], { cwd, encoding: 'utf8' });

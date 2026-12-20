@@ -8,6 +8,7 @@ import { createTownGlassMaterial } from './TownGlassMaterial.js';
 import { TownKitAssets } from './TownKitAssets.js';
 import { createTownKitMaterial, townKitShared } from './TownKitMaterial.js';
 import { TownMaterialPalette } from './TownMaterialPalette.js';
+import { TownRealismSource } from './TownRealismSource.js';
 import { TownStreamer } from './TownStreamer.js';
 
 export const TOWN_INTERACT_CODE = 'KeyE';
@@ -40,10 +41,12 @@ export function createTownRuntime({
   sampleSnow = null,
 }) {
   const assets = new TownKitAssets({ baseUrl });
+  // P2 surface detail (visual realism profile); null when the profile turns it off.
+  const realism = TownRealismSource.fromTerrainView(terrainView, baseUrl);
   const palette = new TownMaterialPalette(assets, {
     createKit: createTownKitMaterial,
     createGlass: createTownGlassMaterial,
-  });
+  }, { realism: () => realism?.context() ?? null });
   const regional = terrainView.stylizedConfig?.enhancements;
   const decorationSettings = regional?.townDecorationAdmission ? regional.townDecorationBudget : null;
   const streamer = new TownStreamer({
@@ -78,6 +81,10 @@ export function createTownRuntime({
   return {
     streamer,
     doors,
+    /** P2 realism planes: ready, reasons for any fallback, resident bytes. */
+    get realismStatus() {
+      return realism?.status ?? { ready: false, reasons: ['surfaceDetail:off'], residentBytes: 0 };
+    },
     /** Live town shading knobs (albedo lift, saturation, crevice depth, relief) for tuning. */
     shading: townKitShared,
     getPreparationStatus() {
@@ -93,12 +100,15 @@ export function createTownRuntime({
       townKitShared.dusk.value = duskProvider();
       if (decorationSettings) walker = getWalkerCanonical();
       streamer.update(timestamp, getFocusCanonical(), budget, decorationSettings ? [getCameraCanonical?.(), walker] : []);
+      // Approach: a town is pending or resident.
+      if (realism && (streamer.towns.size || streamer.pending.size)) realism.request();
       if (streamer.towns.size || streamer.pending.size || streamer.buildJob || !assets.ready) idleSince = null;
       else {
         idleSince ??= timestamp;
         if (timestamp - idleSince >= idleMs && !budget?.shouldYield?.()) {
           palette.dispose();
           assets.releaseResident();
+          realism?.release();
           idleSince = null;
           PerfCounters.inc('regionalTownKitEvictions');
         }
@@ -124,6 +134,7 @@ export function createTownRuntime({
       atmosphere.dispose();
       streamer.dispose();
       palette.dispose();
+      realism?.release();
       assets.dispose();
     },
   };

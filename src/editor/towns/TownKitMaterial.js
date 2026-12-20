@@ -48,6 +48,9 @@ import { publishCoatCoverage } from '../stylized/surfaceCoatings/CoatCoverage.js
 import { orientedScreenDitherThreshold } from '../stylized/lod/screenDither.js';
 import { TIMED_FADE_SECONDS, timedFadeNode } from '../stylized/lod/timedFade.js';
 import { applySunGapOutdoorSolid } from '../stylized/forest/understoryShadowTransmittance.js';
+import {
+  realismAlbedo, realismFilterDetail, realismNormal, realismRoughness, sampleTownKitRealism, townKitRealismRows,
+} from './TownKitRealism.js';
 
 /**
  * The one material every opaque town surface draws with.
@@ -115,15 +118,18 @@ const swayOffset = Fn(([weight]) => {
 /**
  * @param {import('./TownKitAtlas.js').TownKitAtlas} atlas
  * @param {object} look resolved look (TownMaterialPalette.resolveLook)
- * @param {{ tier?: 'near' | 'far' }} [options]
+ * @param {{ tier?: 'near' | 'far', realism?: object|null }} [options] `realism` from
+ *   createTownKitRealism: near tiers with resident planes add the P2 surface terms
  */
-export function createTownKitMaterial(atlas, look, { tier = 'near' } = {}) {
+export function createTownKitMaterial(atlas, look, { tier = 'near', realism = null } = {}) {
   const count = Math.max(1, atlas.rows.length);
   const table = () => uniformArray(new Array(count).fill(0).map(() => new THREE.Vector4()), 'vec4');
   const layers = table();
   const tints = table();
   const kinds = table();
   const relief = table();
+  // Far tiers never bind the realism planes; nor does a material made before they were resident.
+  const realismRows = realism?.resources && tier !== 'far' ? townKitRealismRows(count) : null;
   const snow = uniform(0);
   // x: encoded timedFade (1 = static opaque, 0 = hidden, >=2 = GPU-clock fade),
   // y: mode (0 = timed whole-town swap, 1 = GPU distance split ring),
@@ -135,7 +141,7 @@ export function createTownKitMaterial(atlas, look, { tier = 'near' } = {}) {
   // The kit has open panes (lunettes, oriel facets, roof cheeks) authored one-sided.
   material.side = THREE.DoubleSide;
   material.alphaToCoverage = true;
-  material.userData.townKit = { layers, tints, kinds, relief, snow, lodFade, lodFocus, tier };
+  material.userData.townKit = { layers, tints, kinds, relief, snow, lodFade, lodFocus, tier, realism: realismRows ? realism : null, realismRows };
   writeLook(material, atlas, look);
 
   const data = attribute(KIT_DATA_ATTRIBUTE, 'vec4');
@@ -242,6 +248,8 @@ export function createTownKitMaterial(atlas, look, { tier = 'near' } = {}) {
   // Broad drift so long walls and roofs are never one flat tone.
   const drift = mx_noise_float(place.mul(0.09)).mul(0.08).add(1);
   colour = colour.mul(houseTint).mul(drift).mul(data.x);
+  const realismSample = realismRows ? sampleTownKitRealism(realism, realismRows.element(id), place, normalLocal) : null;
+  if (realismSample) colour = realismAlbedo(colour, realismSample);
 
   const up = normalWorld.y;
   // The same weather as SettlementView's houses: moss on ledges and slates, rain runs down faces, warm dust on tops.
@@ -265,8 +273,10 @@ export function createTownKitMaterial(atlas, look, { tier = 'near' } = {}) {
   const hold = normalWorldGeometry.y.add(wearNoise.mul(0.12));
   const snowCover = smoothstep(thin.add(0.38), thin.add(0.72), hold).mul(smoothstep(0, 0.12, snow)).mul(kind.y);
   const strength = surface.x.mul(townKitShared.reliefScale).mul(float(1).sub(snowCover.mul(0.7)));
-  const reliefNormal = normalMap(normalSample, vec2(strength));
-  const dryRoughness = row.z.mul(surfaceSample.a);
+  const hostNormal = normalMap(normalSample, vec2(strength));
+  const reliefNormal = realismSample ? realismNormal(hostNormal, realismSample) : hostNormal;
+  const hostRoughness = row.z.mul(surfaceSample.a);
+  const dryRoughness = realismSample ? realismRoughness(hostRoughness, realismSample) : hostRoughness;
   // A grounded wall's foot meets its ground as SettlementView's houses do: soil, and the
   // paving's light (WSC); only vertices near a grounded foot fetch the WSC.
   const footing = groundTownFoundation({ color: weathered.color, roughness: dryRoughness }, { height });
@@ -300,7 +310,9 @@ export function createTownKitMaterial(atlas, look, { tier = 'near' } = {}) {
   material.colorNode = vec4(colour, 1);
   material.normalNode = snowed.normal;
   const roughness = snowed.roughness.add(wear.mul(0.05)).add(crevice.mul(0.08));
-  material.roughnessNode = filterSpecularRoughness(roughness, normalSample.mul(2).sub(1).mul(vec3(strength, strength, 1)));
+  const hostDetail = normalSample.mul(2).sub(1).mul(vec3(strength, strength, 1));
+  material.roughnessNode = filterSpecularRoughness(roughness, realismSample ? realismFilterDetail(hostDetail, realismSample) : hostDetail);
+  if (realismSample) material.aoNode = realismSample.occlusion;
   material.metalnessNode = snowed.metalness;
   const flameHeartBoost = vec3(1.0, 0.88, 0.56).mul(smoothstep(0.42, 0.92, luma).mul(0.42).mul(flame));
   const selfEmissive = sample.mul(tint.rgb).add(flameHeartBoost).mul(tint.w).mul(mix(float(1), flicker, flame));
@@ -312,7 +324,7 @@ export function createTownKitMaterial(atlas, look, { tier = 'near' } = {}) {
 
 /** Writes a look's table values into a town material (no recompilation). */
 export function writeLook(material, atlas, look) {
-  const { layers, tints, kinds, relief, snow } = material.userData.townKit;
+  const { layers, tints, kinds, relief, snow, realism, realismRows } = material.userData.townKit;
   const stoneLayer = atlas.albedoLayer('M_stone');
   for (const row of atlas.rows) {
     const surface = surfaceOf(row.name);
@@ -327,6 +339,7 @@ export function writeLook(material, atlas, look) {
     kinds.array[row.index].set(role, snowy, stoneLayer, role === ROLE.plaster ? look.wear : 0);
     const shaped = surfaceOf(source.name);
     relief.array[row.index].set(shaped.normal, shaped.cavity, shaped.parallax, shaped.gain);
+    if (realismRows) realismRows.array[row.index].set(...realism.rowFor(source.name));
   }
   snow.value = look.snow;
 }
