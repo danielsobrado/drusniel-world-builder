@@ -75,6 +75,8 @@ function geometryTriangles(geometry) {
 
 /** Where a prototype meets the ground once placementMatrix sinks it, in its own space. */
 function rockGroundLine(geometry, burial) {
+  // Stay within WebGPU's 8-vertex-buffer limit once snow normal + instancing attributes attach.
+  if (geometry.attributes?.tangent) geometry.deleteAttribute('tangent');
   bakeSnowNormal(geometry);
   geometry.computeBoundingBox();
   const { min, max } = geometry.boundingBox;
