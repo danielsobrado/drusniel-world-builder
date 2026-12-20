@@ -12,6 +12,7 @@ import { BOARD_LEVELS, BOARD_THICKNESS, SHELF_HEIGHT, SIDE_THICKNESS } from './R
 import { chippedStone } from './ChippedStone.js';
 import { CHIMNEY_DEPTH, MANTEL_TOP } from './HearthLayout.js';
 import { candleFlame, hearthFire } from './HearthFire.js';
+import { drawCraftPiece, suspension, wax } from '../../../../craft/RoomCraft.js';
 import { drawPropPiece } from './RoomProps.js';
 
 const OAK = [0.56, 0.38, 0.24];
@@ -22,7 +23,6 @@ const IRON = [0.1, 0.1, 0.11];
 const BLACKENED = [0.025, 0.022, 0.02];
 const LINEN = [0.62, 0.58, 0.5];
 const FUR = [0.42, 0.33, 0.24];
-const TALLOW = [0.85, 0.8, 0.62];
 const BONE = [0.66, 0.6, 0.48];
 /** Madder, woad and weld-and-woad green: vegetable dyes, never paint-box colours. */
 const BANNERS = [[0.3, 0.12, 0.08], [0.13, 0.15, 0.21], [0.15, 0.2, 0.12]];
@@ -82,7 +82,7 @@ const DRAW = {
     // Blackened iron: it hangs half a metre over the hottest light in the room.
     b.prism(p.x, p.z, 0.2, floor + 0.62, floor + 0.92, BLACKENED, { sides: 24, belly: 0.25 });
     // Hung from a chain over the fire.
-    b.box(p.x - 0.012, p.x + 0.012, p.z - 0.012, p.z + 0.012, floor + 0.92, floor + 1.25, BLACKENED);
+    suspension(b, p.x, p.z, floor + 0.92, floor + 1.25, BLACKENED);
   },
   firewood(b, p, floor) {
     b.use('wood');
@@ -225,7 +225,7 @@ const DRAW = {
     const y = floor + p.y;
     b.use('plain');
     b.prism(p.x, p.z, 0.06, y, y + 0.02, IRON, { sides: 8 });
-    b.prism(p.x, p.z, 0.022, y + 0.02, y + 0.2, TALLOW, { sides: 6 });
+    wax(b, p.x, p.z, y + 0.02, y + 0.2);
     candleFlame(b, p.x, y + 0.2, p.z);
   },
   /** An iron bracket on a wall and the candle it carries. */
@@ -236,7 +236,7 @@ const DRAW = {
     b.use('plain');
     b.box(Math.min(p.x, cx) - 0.015, Math.max(p.x, cx) + 0.015, Math.min(p.z, cz) - 0.015, Math.max(p.z, cz) + 0.015, y - 0.03, y, IRON, { underside: true });
     b.prism(cx, cz, 0.05, y, y + 0.015, IRON, { sides: 6 });
-    b.prism(cx, cz, 0.022, y + 0.015, y + 0.17, TALLOW, { sides: 6 });
+    wax(b, cx, cz, y + 0.015, y + 0.17);
     candleFlame(b, cx, y + 0.17, cz);
   },
   /** Antlers on a plaque, hung on the back wall. */
@@ -265,7 +265,7 @@ const DRAW = {
   },
   chandelier(b, p, floor, ceiling) {
     const y = floor + ceiling - CHANDELIER_DROP;
-    b.use('plain').box(p.x - 0.012, p.x + 0.012, p.z - 0.012, p.z + 0.012, y + 0.08, floor + ceiling, IRON);
+    suspension(b, p.x, p.z, y + 0.07, floor + ceiling, IRON);
     b.use('wood');
     // A wheel of timber on its chain, a candle at each spoke.
     for (const [dx, dz] of [[0.5, 0.04], [0.04, 0.5]]) b.box(p.x - dx, p.x + dx, p.z - dz, p.z + dz, y, y + 0.07, DARK_OAK, { underside: true });
@@ -277,7 +277,7 @@ const DRAW = {
       b.quad(rim(a0, 0.5, 0), rim(a1, 0.5, 0), rim(a1, 0.42, 0), rim(a0, 0.42, 0), [0, -1, 0], DARK_OAK);
     }
     for (const [cx, wick, cz] of chandelierWicks(p, ceiling)) {
-      b.use('plain').prism(cx, cz, 0.02, y + 0.07, floor + wick, TALLOW, { sides: 6 });
+      wax(b, cx, cz, y + 0.07, floor + wick);
       candleFlame(b, cx, floor + wick, cz);
     }
   },
@@ -303,7 +303,8 @@ const DRAW = {
 export function drawPiece(builder, piece, floor, ceiling, props = null) {
   const draw = DRAW[piece.type];
   if (!draw) throw new Error(`Unknown room piece: ${piece.type}.`);
-  if (!drawPropPiece(builder, piece, floor, props)) draw(builder, piece, floor, ceiling);
+  if (drawPropPiece(builder, piece, floor, props) || drawCraftPiece(builder, piece, floor)) return;
+  draw(builder, piece, floor, ceiling);
 }
 
 export const ROOM_PIECE_TYPES = Object.freeze(Object.keys(DRAW));

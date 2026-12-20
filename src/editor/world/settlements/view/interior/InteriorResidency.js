@@ -1,7 +1,7 @@
 import { worktopHeights } from './Worktops.js';
 import { PerfCounters } from '../../../../performance/qa/PerfCounters.js';
 import { WAIT_FOR_DRAW_PREPARATION } from '../../../../../render/preparation/StagedDrawPublication.js';
-import { interiorContext, interiorFinish, validateFinish } from './InteriorFinish.js';
+import { craftBuilding, interiorContext, interiorFinish, validateFinish } from './InteriorFinish.js';
 import { InteriorRoomIndex } from './InteriorRoomIndex.js';
 import { lightPatch } from './InteriorLightRanges.js';
 import { selectPortal } from './InteriorPortal.js';
@@ -109,7 +109,7 @@ export class InteriorResidency {
 
   start(state) {
     const { building, site } = state.room;
-    const message = { token: state.token, building, limits: this.settings.finish, lighting: site.cellStreamer?.lightingOf(site, [building]) ?? null,
+    const message = { token: state.token, building: craftBuilding(site, building), limits: this.settings.finish, lighting: site.cellStreamer?.lightingOf(site, [building]) ?? null,
       refine: Boolean(site.cellStreamer?.refinement), lightOnly: Boolean(this.settings.lightOnly),
       recipe: this.settings.lightOnly ? { worktops: worktopHeights(this.settings) } : interiorFinish(building, site.roomIndex.context, this.settings) };
     if (!this.worker) {

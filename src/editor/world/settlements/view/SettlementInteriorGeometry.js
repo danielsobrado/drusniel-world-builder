@@ -1,3 +1,4 @@
+import { startCraftRoom } from '../../../craft/RoomCraft.js';
 import { buildingEntry } from '../SettlementBuildingCatalog.js';
 import { JOIST_DROP } from './interior/HearthLayout.js';
 import { SIDE_PANE, roomWindowFrame } from './interior/WindowFrame.js';
@@ -272,6 +273,7 @@ export function addRoom(b, building, shell, props, layout = null, mood = NEUTRAL
     sideWindow(b, x0, 1, shell, floor + SIDE_PANE.sill, Boolean(layout?.drawFrame));
     if (!plan.partition) sideWindow(b, x1, -1, shell, floor + SIDE_PANE.sill, Boolean(layout?.drawFrame));
   }
+  startCraftRoom(b, building, Boolean(layout?.drawFrame));
   const draw = layout?.drawPiece ?? drawPiece;
   b.parts = b.collectContacts ?? b.contacts;
   for (let i = 0; i < pieces.length; i++) {

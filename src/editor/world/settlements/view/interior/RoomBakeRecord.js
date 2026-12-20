@@ -1,8 +1,9 @@
+import { craft } from '../../../../craft/settings.generated.js';
 import { sha256Hex, hexToBytes } from '../../../../../cache/DerivedCacheKey.js';
 import { encodeDerivedRecord, decodeDerivedRecord } from '../../../../../cache/DerivedCacheRecord.js';
 
 const TYPES = [Float32Array, Uint32Array, Uint16Array, Uint8Array, Uint8ClampedArray];
-const SCHEMA = 11;
+const SCHEMA = 12;
 const TYPE = 5;
 
 export async function propDigest(pack) {
@@ -20,7 +21,7 @@ export async function propDigest(pack) {
 }
 
 export function bakeDigest({ building, lighting, recipe, limits, lightOnly }, props) {
-  return sha256Hex(JSON.stringify([SCHEMA, props, building, lighting, recipe, limits, lightOnly]));
+  return sha256Hex(JSON.stringify([SCHEMA, craft, props, building, lighting, recipe, limits, lightOnly]));
 }
 
 /** A small manifest followed by exact typed array bytes. Keep worker transfers independently owned. */

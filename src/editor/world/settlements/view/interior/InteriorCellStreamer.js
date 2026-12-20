@@ -1,5 +1,6 @@
 import { PerfCounters } from '../../../../performance/qa/PerfCounters.js';
 import { WAIT_FOR_DRAW_PREPARATION } from '../../../../../render/preparation/StagedDrawPublication.js';
+import { craftBuilding } from './InteriorFinish.js';
 import { worktopHeights } from './Worktops.js';
 import { interiorCellJob } from './InteriorCellBake.js';
 import { validateResponse } from './RoomReflection.js';
@@ -123,7 +124,7 @@ export class InteriorCellStreamer {
   }
 
   *mainThreadJob({ site, cell, preparation }) {
-    const baked = yield* interiorCellJob(cell.buildings, site.props, this.settings.size, null, Boolean(this.refinement), worktopHeights(this.refinement?.settings));
+    const baked = yield* interiorCellJob(cell.buildings.map(b => craftBuilding(site, b)), site.props, this.settings.size, null, Boolean(this.refinement), worktopHeights(this.refinement?.settings));
     yield* stageCell(site, cell, baked, preparation);
   }
 
@@ -141,7 +142,7 @@ export class InteriorCellStreamer {
           if (worker === this.worker) this.fallBack(event.message ?? 'Interior cell worker failed');
         };
       }
-      const message = { token: active.token, buildings: cell.buildings, cellMetres: this.settings.size,
+      const message = { token: active.token, buildings: cell.buildings.map(b => craftBuilding(site, b)), cellMetres: this.settings.size,
         refine: Boolean(this.refinement), worktops: worktopHeights(this.refinement?.settings),
         lighting: this.refinement ? null : this.lightingOf(site, cell.buildings) };
       // Clone only the scan geometry once. Textures and GPU resources stay site-owned.

@@ -1,3 +1,4 @@
+import { finishFor } from '../../../../craft/finish.js';
 import { hashInts } from '../../SettlementProfile.js';
 import { seeded } from './RoomPlan.js';
 
@@ -25,6 +26,23 @@ export function interiorContext({ generator, settlement, plan, tileSize }) {
       return climate?.valid ? climate : null;
     },
   };
+}
+
+/** Clone only the worker payload. Both tiers must receive identical loose furniture. */
+export function craftBuilding(site, building) {
+  const context = site.roomIndex?.context;
+  const climate = context?.sample?.(building);
+  const wet = context?.wetland ? 0.88 : context?.port ? 0.68 : 0.4;
+  const traffic = clamp(finite(context?.rank ?? site.plan?.profile?.rank, 2) / 5);
+  const care = finite(building.grammar?.maintenance, 0.55);
+  const craftFinish = finishFor(building, {
+    cultureSeed: context?.cultureSeed ?? site.settlement?.cultureKey,
+    ancestry: context?.ancestry ?? site.settlement?.primaryAncestry,
+    moisture: finite(climate?.moisture, wet),
+    quality: 0.72*care + 0.28*traffic,
+    wear: 0.46*(1-care) + 0.54*traffic,
+  });
+  return { ...building, craftFinish };
 }
 
 /** Resolve one immutable recipe from canonical data. No camera, current weather or draw order. */
