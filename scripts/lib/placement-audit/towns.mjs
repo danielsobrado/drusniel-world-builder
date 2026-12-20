@@ -9,6 +9,8 @@ const ROAD = 0.5;
 const WATER = [null, 'the sea', 'a lake', 'a river'];
 /** Stands on a road by design. */
 const GATES = new Set(['gatehouse', 'gateBanner']);
+/** Authored yard props (SettlementYardProps) are counted apart; a wharf stands in water by design. */
+const YARD_LABELS = Object.freeze({ haystack: 'town yard prop', woodpile: 'town yard prop', farmCart: 'town yard prop', wharf: 'town wharf' });
 
 /** Walls stand on a footprint far deeper than they are thick. */
 const THIN = new Set(['wall']);
@@ -48,7 +50,7 @@ export function auditTowns({ generator, field, tileSize }, tally) {
     for (const prop of plan.props) {
       if (!Object.hasOwn(SETTLEMENT_BUILDINGS, prop.kind)) continue;
       const [width, depth] = buildingEntry(prop.kind, prop.variant).footprint;
-      inspect('town furniture', corners({ ...prop, width, depth }));
+      inspect(YARD_LABELS[prop.kind] ?? 'town furniture', corners({ ...prop, width, depth }));
     }
   }
 }

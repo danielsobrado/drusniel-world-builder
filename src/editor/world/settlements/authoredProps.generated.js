@@ -232,7 +232,8 @@ export const authoredProps = {
       "landing": 2.5,
       "reach": 9,
       "deck": 2.7,
-      "freeboard": 0.25
+      "freeboard": 0.25,
+      "drop": 1
     }
   }
 };

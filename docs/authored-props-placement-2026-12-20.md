@@ -80,8 +80,10 @@ spot before it tries the next.
 - **Woodpiles.** 30% of houses, townhouses, farmhouses, smithies and bakeries stack logs against a
   gable wall, toward the back.
 - **Wharves.** A port (`quayBearing`) gets one wharf, or two from rank 2. Each runs from the last dry
-  ground along the quay bearing (or ±0.32 rad off it), 2.5 m on land and the rest over the water. Its
-  far end must be over water. `sink` sets its deck 0.25 m above the shore, wherever the seabed lies.
+  ground along the quay bearing (or ±0.32 rad off it), 2.5 m on land and the rest over the water.
+  Past the shore, the ground under it must stay unbuildable and fall at least `drop` (1 m) below the
+  shore before its far end. Dry ground that is only too steep to build on does not count. `sink` sets
+  its deck 0.25 m above the shore, wherever the seabed lies.
 
 The view loads each variant's scene on first request (`SettlementAuthoredLoads`, at most two at a
 time). It installs one variant per `advance` as a single tier, and grades and snows it as its
@@ -111,6 +113,10 @@ keeps one lantern, a brazier and a torch stand.
   the door, and the sync check.
 - `test/settlement-yard-props.test.js`: yards, overlaps, wharves over water, draw ranges, the pool's
   load-and-install path, and the capture poses.
-- `npm run audit:placement`.
+- `npm run audit:placement`, which counts yard props and wharves apart from other furniture. In
+  Ilondar on 2026-12-20 it found 76,721 yard props, one of them touching a river; the other town
+  furniture held its own counts. It found 14 wharves, 10 of them reaching the sea at the audit's
+  sample points. The other 4 reach water only past the shrunken corners the audit samples. Before the
+  `drop` rule there were 112 wharves, 43 of them on dry, unbuildable ground.
 - Screenshots: `scripts/capture-authored-props.mjs`, which runs from the
   [long-run queue](long-run-queue-2026-12-20.md), item 73.

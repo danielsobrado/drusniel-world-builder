@@ -102,14 +102,21 @@ function wharves({ profile, occupancy, props, quayBearing, isBuildable, sampleHe
     if (shore === null) continue;
     const middle = shore + length / 2 - WHARVES.landing;
     const [x, z] = [dir[0] * middle, dir[1] * middle];
-    // Its far end must reach water, not a spit of land beyond the shore.
-    const end = shore + length - WHARVES.landing - 0.5;
-    if (isBuildable(dir[0] * end, dir[1] * end)) continue;
     const shoreHeight = sampleHeight(dir[0] * shore, dir[1] * shore);
+    // Its far end must stand in water: past the shore the ground falls away under it, not a
+    // beach margin or a slope too steep to build on that happens to be dry.
+    const end = shore + length - WHARVES.landing;
+    let wet = false;
+    for (let distance = shore + 1; distance <= end - 1; distance += 0.5) {
+      const [px, pz] = [dir[0] * distance, dir[1] * distance];
+      if (isBuildable(px, pz)) { wet = false; break; }
+      if (sampleHeight(px, pz) <= shoreHeight - WHARVES.drop) wet = true;
+    }
+    if (!wet) continue;
     // The placement stands it on the ground under its middle less `sink`: put its deck at the shore instead.
     const sink = sampleHeight(x, z) - shoreHeight - WHARVES.freeboard + WHARVES.deck;
     placeAt(occupancy, props, 'wharf', 0, x, z, bearing,
-      { clearance: 0.4, ignoreStreets: true, ground: false, ignoreRoads: true }, { sink });
+      { clearance: 0.4, ignoreStreets: true, ground: false }, { sink });
   }
 }
 

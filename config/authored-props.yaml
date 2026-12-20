@@ -89,3 +89,5 @@ settlement:
     # The deck's height above the scene's lowest point (its piles), and how far above the shore it stands.
     deck: 2.7
     freeboard: 0.25
+    # How far below the shore the ground under its seaward half must fall: water, not a beach.
+    drop: 1

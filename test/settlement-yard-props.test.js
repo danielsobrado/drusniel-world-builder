@@ -11,8 +11,10 @@ import { SettlementAuthoredLoads } from '../src/editor/world/settlements/view/Se
 
 const ground = (x, z) => Math.sin(x * 0.01) * 2 + Math.cos(z * 0.013) * 2;
 const YARD_KINDS = ['haystack', 'woodpile', 'farmCart', 'wharf'];
+/** The sea floor falls away east of the shore at x = 60. */
+const seabed = (x, z) => ground(x, z) - Math.max(0, x - 58) * 0.8;
 const plan = (settlement, isBuildable = () => true) =>
-  planSettlement({ settlement, worldSeed: 1234, routeBearings: [0.4, 2.3, 3.9, 5.2], sampleHeight: ground, isBuildable });
+  planSettlement({ settlement, worldSeed: 1234, routeBearings: [0.4, 2.3, 3.9, 5.2], sampleHeight: seabed, isBuildable });
 const TOWN = { id: 7, name: 'Hollin', cellX: 40, cellZ: 70, population: 4 };
 const PORT = { id: 9, name: 'Saltmere', cellX: 40, cellZ: 70, population: 6, port: true };
 /** Land west of x = 60 in plan space, sea east of it. */
@@ -53,6 +55,9 @@ test('a port runs its wharves from the shore out over its water, decks at the sh
     assert.ok(Number.isFinite(wharf.sink) && wharf.sink > 1, 'its piles stand below the deck');
   }
   assert.equal(yards(plan(TOWN)).filter(({ kind }) => kind === 'wharf').length, 0, 'an inland town has none');
+  // Ground too steep to build on, but dry, is no harbour.
+  const cliff = planSettlement({ settlement: PORT, worldSeed: 1234, routeBearings: [0.4, 2.3, 3.9, 5.2], sampleHeight: ground, isBuildable: coast });
+  assert.equal(yards(cliff).filter(({ kind }) => kind === 'wharf').length, 0, 'a wharf over dry ground');
 });
 
 test('yard props are drawn close by, the wharf from as far as its town', () => {
