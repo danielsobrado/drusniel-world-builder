@@ -1,6 +1,8 @@
 # Close foliage geometry and lighting
 
-**Implementation brief for the next AI · 19 December 2026 · READY TO IMPLEMENT**
+**Implementation brief · 19 December 2026 · PARTIAL VERIFICATION**
+
+20 December update — CF01–CF10 code is present. Start with the [testing handoff and commit ledger](../qa/close-foliage-2026-12-19.md). The geometry packs, V04 bake, production switches dependent on those assets and native acceptance remain open. The specification below is the target for review.
 
 Reviewed on main at `6d115d51c787577c11197368bb4b2bb42e1501ef`. This document specifies a candidate. All settings and new limits below are engineering decisions for the first integrated build. None is a measured speedup or a claim that the reported defect has been reproduced.
 

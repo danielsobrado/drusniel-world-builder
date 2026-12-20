@@ -1,5 +1,7 @@
 # Vegetation response · evidence report
 
+**20 December 2026 · Close foliage follow-up.** See the [CF ledger](close-foliage-2026-12-19.md) and queue item 71. The new tone, cutout fringe and optical response affect the candidate. Keep older results associated with their original revisions. V02 remains off. V04, the dependent normal hierarchy and geometry packs await compatible data. No native verdict changed.
+
 **Updated** 2026-12-19 · **Plan** [vegetation lighting and motion](../plans/vegetation-lighting-and-motion-2026-12-18.md) ·
 **Machine-readable status** [vegetation-response-status.json](vegetation-response-status.json) · **Native runs** queued as
 [long-run item 68](../long-run-queue-2026-12-19.md#68-vegetation-response--native-acceptance-of-v00-onwards--queued)
