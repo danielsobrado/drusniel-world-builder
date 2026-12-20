@@ -560,6 +560,20 @@ export const AUTHORED_ASSET_EXTRACTIONS = Object.freeze([
   source('interior-megakit-book-stack', 'assets/props/fantasy-megakit/Book_Stack_1.glb', 'assets/extracted/props/interior', [
     grouped({ name: 'book-stack', roots: ['Book_Stack_1'], height: 0.16, triangles: 208, textureSize: 512 }),
   ]),
+  // Floor pieces of cellars, smithies and tables: a city lays some 1,500 casks, so the cask's budget is a ware's.
+  source('interior-megakit-cask', 'assets/props/fantasy-megakit/Barrel.glb', 'assets/extracted/props/interior', [
+    grouped({ name: 'cask', roots: ['Barrel'], height: 0.78, triangles: 320, sloppy: true, textureSize: 512 }),
+  ]),
+  source('interior-megakit-anvil', 'assets/props/fantasy-megakit/Anvil.glb', 'assets/extracted/props/interior', [
+    // The iron alone: it stands on the plan's own stump (RoomFurnishings).
+    grouped({ name: 'anvil', roots: ['Anvil'], height: 0.28, triangles: 480, textureSize: 512 }),
+  ]),
+  source('interior-megakit-stool', 'assets/props/fantasy-megakit/Stool.glb', 'assets/extracted/props/interior', [
+    grouped({ name: 'stool', roots: ['Stool'], height: 0.46, triangles: 152, textureSize: 512 }),
+  ]),
+  source('interior-megakit-bucket', 'assets/props/fantasy-megakit/Bucket_Wooden_1.glb', 'assets/extracted/props/interior', [
+    grouped({ name: 'bucket', roots: ['Bucket_Wooden_1'], height: 0.24, triangles: 300, textureSize: 512 }),
+  ]),
 
   // --- Sketchfab town, farm and harbour props, drawn by the settlement view ---
   source('settlement-haystacks', 'assets/props/haystack_1.glb', 'assets/extracted/props/settlement', [

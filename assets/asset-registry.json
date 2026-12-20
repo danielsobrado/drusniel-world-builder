@@ -2251,6 +2251,64 @@
    "generator": "SimCity-DnD fallback asset builder"
   },
   {
+   "path": "assets/extracted/props/interior/anvil.glb",
+   "role": "extracted",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Anvil",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/props/fantasy-megakit/Anvil.glb",
+   "upstream": null,
+   "madeBy": "scripts/extract-authored-assets.mjs",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 118344,
+   "sha256": "770d259a30ee8acfdc3ee93ee6ef9d0c77e9c36fb77b811bbd91aea74815c2a4",
+   "triangles": 478,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.545,
+    0.28,
+    0.202
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Metal_ORM",
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": "T_Trim_Metal_Normal",
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": "T_Trim_Metal_BaseColor",
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    }
+   ],
+   "maxTextureSize": 512,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "SimCity-DnD authored asset extractor"
+  },
+  {
    "path": "assets/extracted/props/interior/bar.glb",
    "role": "extracted",
    "onDisk": true,
@@ -2983,6 +3041,82 @@
    "generator": "SimCity-DnD authored asset extractor"
   },
   {
+   "path": "assets/extracted/props/interior/bucket.glb",
+   "role": "extracted",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Bucket_Wooden_1",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/props/fantasy-megakit/Bucket_Wooden_1.glb",
+   "upstream": null,
+   "madeBy": "scripts/extract-authored-assets.mjs",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 229368,
+   "sha256": "d7febc000da00fae20165fc006dbdae2056b558ef7404e32b45d7b60232b967a",
+   "triangles": 338,
+   "meshes": 1,
+   "materials": 2,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.356,
+    0.24,
+    0.312
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Metal_ORM",
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": "T_Trim_Metal_Normal",
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": "T_Trim_Metal_BaseColor",
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": "T_Trim_Furniture_ORM",
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": "T_Trim_Furniture_Normal",
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": "T_Trim_Furniture_BaseColor",
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    }
+   ],
+   "maxTextureSize": 512,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "SimCity-DnD authored asset extractor"
+  },
+  {
    "path": "assets/extracted/props/interior/cabinet.glb",
    "role": "extracted",
    "onDisk": true,
@@ -3137,6 +3271,82 @@
     }
    ],
    "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "SimCity-DnD authored asset extractor"
+  },
+  {
+   "path": "assets/extracted/props/interior/cask.glb",
+   "role": "extracted",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Barrel",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/props/fantasy-megakit/Barrel.glb",
+   "upstream": null,
+   "madeBy": "scripts/extract-authored-assets.mjs",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 267560,
+   "sha256": "758fc276daa76ac306af41756ea92d03287d62fc2936c9a79afb0742f583f4f7",
+   "triangles": 526,
+   "meshes": 1,
+   "materials": 2,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.606,
+    0.78,
+    0.606
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Metal_ORM",
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": "T_Trim_Metal_Normal",
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": "T_Trim_Metal_BaseColor",
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": "T_Trim_Furniture_ORM",
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": "T_Trim_Furniture_Normal",
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": "T_Trim_Furniture_BaseColor",
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    }
+   ],
+   "maxTextureSize": 512,
    "extensions": [
     "EXT_texture_webp"
    ],
@@ -4328,6 +4538,64 @@
     },
     {
      "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    }
+   ],
+   "maxTextureSize": 512,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "SimCity-DnD authored asset extractor"
+  },
+  {
+   "path": "assets/extracted/props/interior/stool.glb",
+   "role": "extracted",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Stool",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/props/fantasy-megakit/Stool.glb",
+   "upstream": null,
+   "madeBy": "scripts/extract-authored-assets.mjs",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 125688,
+   "sha256": "587b84de66b63bf4d1062febbe7fb7cdca1591173b60734a5ebf136520ed3110",
+   "triangles": 152,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.371,
+    0.46,
+    0.371
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Furniture_ORM",
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": "T_Trim_Furniture_Normal",
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": "T_Trim_Furniture_BaseColor",
      "format": "webp",
      "width": 512,
      "height": 512
@@ -7128,7 +7396,9 @@
    "derivedFrom": null,
    "upstream": null,
    "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
-   "outputs": [],
+   "outputs": [
+    "assets/extracted/props/interior/anvil.glb"
+   ],
    "usedBy": [],
    "biomes": [],
    "bytes": 271156,
@@ -7754,7 +8024,9 @@
    "derivedFrom": null,
    "upstream": null,
    "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
-   "outputs": [],
+   "outputs": [
+    "assets/extracted/props/interior/cask.glb"
+   ],
    "usedBy": [],
    "biomes": [],
    "bytes": 600488,
@@ -9192,7 +9464,9 @@
    "derivedFrom": null,
    "upstream": null,
    "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
-   "outputs": [],
+   "outputs": [
+    "assets/extracted/props/interior/bucket.glb"
+   ],
    "usedBy": [],
    "biomes": [],
    "bytes": 575700,
@@ -12638,7 +12912,9 @@
    "derivedFrom": null,
    "upstream": null,
    "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
-   "outputs": [],
+   "outputs": [
+    "assets/extracted/props/interior/stool.glb"
+   ],
    "usedBy": [],
    "biomes": [],
    "bytes": 309044,
@@ -41251,10 +41527,10 @@
     "src/editor/world/settlements/view/interior/RoomProps.js"
    ],
    "biomes": [],
-   "bytes": 1244096,
-   "sha256": "06f9e7bd3b46e56d30103d3969dca7d52a088d01aceecc5943f107718909e07d",
-   "triangles": 13862,
-   "meshes": 44,
+   "bytes": 1316028,
+   "sha256": "2bc0e75b13d7bb0eca5154ce739513c8021d401242905b2003fbf898df3acdcd",
+   "triangles": 15109,
+   "meshes": 48,
    "materials": 1,
    "animations": 0,
    "skinned": false,

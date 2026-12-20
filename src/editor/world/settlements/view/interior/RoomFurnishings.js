@@ -17,6 +17,9 @@ import { facingYaw, hash, place } from './RoomProps.js';
 
 const { standIns, pieces: PIECES, rooms: ROOMS } = authoredProps.interior;
 const SALT = 0x6f;
+/** The anvil's stump, as the plan's own anvil stands on one, and its wood: a tint over the town's timber. */
+const ANVIL_STUMP = 0.44;
+const STUMP = [0.36, 0.23, 0.14];
 
 /** Spot-picked key of `keys` that the pack holds, or null. */
 function pick(pack, keys, p, salt = 0) {
@@ -168,6 +171,33 @@ const STAND_IN = {
     const plate = pack.has('plate') && place(b, pack, 'plate', p.x, y, p.z, { yaw: turn, width: 0.22 });
     const mug = pack.has('mug') && place(b, pack, 'mug', p.x + 0.2, y, p.z - 0.06, { yaw: turn + 1.3, height: 0.1 });
     return Boolean(plate || mug);
+  },
+  // Floor pieces, each inside the plan's own solid or loose footprint (RoomPlan): they never move it.
+  cask(b, p, floor, pack) {
+    if (!takes(standIns.cask, p, 18)) return false;
+    const key = pick(pack, standIns.cask.props, p);
+    // 0.58 m across, under the 0.6 m solid; staves turned by spot, so a row is not one cask repeated.
+    return Boolean(key && place(b, pack, key, p.x, floor, p.z, { yaw: hash(p.x, p.z, 18) * 6, width: 0.58, height: 0.78 }));
+  },
+  anvil(b, p, floor, pack) {
+    if (!takes(standIns.anvil, p, 19)) return false;
+    const key = pick(pack, standIns.anvil.props, p);
+    if (!key) return false;
+    // The iron on its stump, its horn along the room's x as the solid runs, its face at the solid's 0.7 m.
+    b.use('wood').prism(p.x, p.z, 0.19, floor, floor + ANVIL_STUMP, STUMP, { sides: 10 });
+    return Boolean(place(b, pack, key, p.x, floor + ANVIL_STUMP, p.z, { yaw: hash(p.x, p.z, 19) < 0.5 ? 0 : Math.PI, width: 0.56, height: 0.7 - ANVIL_STUMP }));
+  },
+  stool(b, p, floor, pack) {
+    if (!takes(standIns.stool, p, 20)) return false;
+    const key = pick(pack, standIns.stool.props, p);
+    // Inside the stool's 0.38 m of loose floor, a seat's height.
+    return Boolean(key && place(b, pack, key, p.x, floor, p.z, { yaw: hash(p.x, p.z, 20) * 6, width: 0.37, height: 0.46 }));
+  },
+  bucket(b, p, floor, pack) {
+    if (!takes(standIns.bucket, p, 21)) return false;
+    const key = pick(pack, standIns.bucket.props, p);
+    // Its handle laid down within the bucket's 0.3 m of loose floor.
+    return Boolean(key && place(b, pack, key, p.x, floor, p.z, { yaw: hash(p.x, p.z, 21) * 6, width: 0.3, height: 0.3 }));
   },
   rug(b, p, floor, pack) {
     if (p.fur || !takes(standIns.rug, p, 10)) return false;

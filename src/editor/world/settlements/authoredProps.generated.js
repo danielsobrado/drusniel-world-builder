@@ -76,6 +76,30 @@ export const authoredProps = {
           "mug"
         ],
         "share": 0.6
+      },
+      "cask": {
+        "props": [
+          "cask"
+        ],
+        "share": 0.4
+      },
+      "anvil": {
+        "props": [
+          "anvil"
+        ],
+        "share": 0.75
+      },
+      "stool": {
+        "props": [
+          "stool"
+        ],
+        "share": 0.5
+      },
+      "bucket": {
+        "props": [
+          "bucket"
+        ],
+        "share": 0.5
       }
     },
     "pieces": {

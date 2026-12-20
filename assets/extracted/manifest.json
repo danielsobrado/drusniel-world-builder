@@ -4654,6 +4654,193 @@
       ]
     },
     {
+      "key": "interior-megakit-cask",
+      "input": "assets/props/fantasy-megakit/Barrel.glb",
+      "sha256": "750ccac8f881cbb711a51539ead6beaf6f465ee394d5f5e579f27f55dd651037",
+      "bytes": 600488,
+      "sourceAsset": {
+        "title": "Fantasy Props MegaKit (Standard): Barrel",
+        "author": "Quaternius (https://quaternius.com)",
+        "license": "CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.0/)",
+        "source": "https://quaternius.com",
+        "changes": "glTF+bin converted to GLB; textures re-encoded as 1024 px WebP"
+      },
+      "outputs": [
+        {
+          "name": "cask",
+          "roots": [
+            "Barrel"
+          ],
+          "scale": 0.868637,
+          "height": 0.78,
+          "triangleBudget": 320,
+          "sourceTriangles": 824,
+          "output": "assets/extracted/props/interior/cask.glb",
+          "published": null,
+          "simplifyRatio": 0.3883495145631068,
+          "sha256": "758fc276daa76ac306af41756ea92d03287d62fc2936c9a79afb0742f583f4f7",
+          "bytes": 267560,
+          "nodes": 2,
+          "meshes": 1,
+          "materials": 2,
+          "textures": 6,
+          "triangles": 526,
+          "bounds": {
+            "min": [
+              -0.303168,
+              0,
+              -0.303168
+            ],
+            "max": [
+              0.303168,
+              0.78,
+              0.303168
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "interior-megakit-anvil",
+      "input": "assets/props/fantasy-megakit/Anvil.glb",
+      "sha256": "f0b128d5cab77a805ef033c2a725694cc3b96e024570493ac51369abc0149dfe",
+      "bytes": 271156,
+      "sourceAsset": {
+        "title": "Fantasy Props MegaKit (Standard): Anvil",
+        "author": "Quaternius (https://quaternius.com)",
+        "license": "CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.0/)",
+        "source": "https://quaternius.com",
+        "changes": "glTF+bin converted to GLB; textures re-encoded as 1024 px WebP"
+      },
+      "outputs": [
+        {
+          "name": "anvil",
+          "roots": [
+            "Anvil"
+          ],
+          "scale": 0.503553,
+          "height": 0.28,
+          "triangleBudget": 480,
+          "sourceTriangles": 750,
+          "output": "assets/extracted/props/interior/anvil.glb",
+          "published": null,
+          "simplifyRatio": 0.64,
+          "sha256": "770d259a30ee8acfdc3ee93ee6ef9d0c77e9c36fb77b811bbd91aea74815c2a4",
+          "bytes": 118344,
+          "nodes": 2,
+          "meshes": 1,
+          "materials": 1,
+          "textures": 3,
+          "triangles": 478,
+          "bounds": {
+            "min": [
+              -0.272312,
+              0,
+              -0.101101
+            ],
+            "max": [
+              0.272312,
+              0.28,
+              0.101101
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "interior-megakit-stool",
+      "input": "assets/props/fantasy-megakit/Stool.glb",
+      "sha256": "2d59136defe847a6864cf9191a2fabba0bebff9fd8040db815da95da2eeb6d07",
+      "bytes": 309044,
+      "sourceAsset": {
+        "title": "Fantasy Props MegaKit (Standard): Stool",
+        "author": "Quaternius (https://quaternius.com)",
+        "license": "CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.0/)",
+        "source": "https://quaternius.com",
+        "changes": "glTF+bin converted to GLB; textures re-encoded as 1024 px WebP"
+      },
+      "outputs": [
+        {
+          "name": "stool",
+          "roots": [
+            "Stool"
+          ],
+          "scale": 0.781352,
+          "height": 0.46,
+          "triangleBudget": 152,
+          "sourceTriangles": 152,
+          "output": "assets/extracted/props/interior/stool.glb",
+          "published": null,
+          "sha256": "587b84de66b63bf4d1062febbe7fb7cdca1591173b60734a5ebf136520ed3110",
+          "bytes": 125688,
+          "nodes": 2,
+          "meshes": 1,
+          "materials": 1,
+          "textures": 3,
+          "triangles": 152,
+          "bounds": {
+            "min": [
+              -0.185418,
+              0,
+              -0.185418
+            ],
+            "max": [
+              0.185418,
+              0.46,
+              0.185418
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "interior-megakit-bucket",
+      "input": "assets/props/fantasy-megakit/Bucket_Wooden_1.glb",
+      "sha256": "3fac56e905e56c1afe5c93767d01b8e569ca0026f54000afba9354294a8f5c4f",
+      "bytes": 575700,
+      "sourceAsset": {
+        "title": "Fantasy Props MegaKit (Standard): Bucket_Wooden_1",
+        "author": "Quaternius (https://quaternius.com)",
+        "license": "CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.0/)",
+        "source": "https://quaternius.com",
+        "changes": "glTF+bin converted to GLB; textures re-encoded as 1024 px WebP"
+      },
+      "outputs": [
+        {
+          "name": "bucket",
+          "roots": [
+            "Bucket_Wooden_1"
+          ],
+          "scale": 0.819704,
+          "height": 0.24,
+          "triangleBudget": 300,
+          "sourceTriangles": 976,
+          "output": "assets/extracted/props/interior/bucket.glb",
+          "published": null,
+          "simplifyRatio": 0.3073770491803279,
+          "sha256": "d7febc000da00fae20165fc006dbdae2056b558ef7404e32b45d7b60232b967a",
+          "bytes": 229368,
+          "nodes": 2,
+          "meshes": 1,
+          "materials": 2,
+          "textures": 6,
+          "triangles": 338,
+          "bounds": {
+            "min": [
+              -0.177847,
+              0,
+              -0.156027
+            ],
+            "max": [
+              0.177847,
+              0.24,
+              0.156027
+            ]
+          }
+        }
+      ]
+    },
+    {
       "key": "settlement-haystacks",
       "input": "assets/props/haystack_1.glb",
       "sha256": "7730dff3bb30e42bcba0c4430466ed42a2b95141e1285449b265bdd4e9ec8e2e",

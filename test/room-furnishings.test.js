@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import test from 'node:test';
 import { InteriorBuilder } from '../src/editor/world/settlements/view/interior/InteriorBuilder.js';
 import { drawPiece, ROOM_PIECE_TYPES } from '../src/editor/world/settlements/view/interior/RoomFurnitureMesh.js';
-import { planRoom } from '../src/editor/world/settlements/view/interior/RoomPlan.js';
+import { floorFootprint, planRoom } from '../src/editor/world/settlements/view/interior/RoomPlan.js';
 import { authoredProps } from '../src/editor/world/settlements/authoredProps.generated.js';
 
 /** A unit cube from y 0 to 1, as the furnishings pack stores a piece. */
@@ -25,6 +25,22 @@ function cube(size = [1, 1, 1]) {
   }
   return { positions: new Float32Array(positions), normals: new Float32Array(normals), uvs: new Float32Array(uvs),
     indices: new Uint16Array(indices), size, shelves: [], slot: 'furnishings' };
+}
+
+/** An upright 16-sided drum in the box `size`, as a round piece of the pack. */
+function drum(size) {
+  const prop = cube(size);
+  const positions = [], indices = [];
+  for (let side = 0; side < 16; side += 1) {
+    const angle = side / 16 * Math.PI * 2;
+    const [x, z] = [Math.cos(angle) * size[0] / 2, Math.sin(angle) * size[2] / 2];
+    positions.push(x, 0, z, x, size[1], z);
+    const next = (side + 1) % 16;
+    indices.push(side * 2, next * 2, next * 2 + 1, side * 2, next * 2 + 1, side * 2 + 1);
+  }
+  const count = positions.length / 3;
+  return { ...prop, positions: new Float32Array(positions), normals: new Float32Array(count * 3).fill(0).map((_, i) => (i % 3 === 1 ? 1 : 0)),
+    uvs: new Float32Array(count * 2), indices: new Uint16Array(indices) };
 }
 
 const KEYS = ['bed', 'chest-01', 'chest-02', 'table-old', 'table-long', 'bench', 'church-bench', 'bar', 'cauldron', 'candles',
@@ -143,6 +159,41 @@ test('MegaKit clutter: a place laid at tables, goods on a shop counter, a cup on
   const withoutCup = { props: new Map([...pack().props].filter(([key]) => key !== 'chalice')) };
   drawPiece(bare, { type: 'book', x: 0, z: 0, y: 1 }, 0, 2.6, withoutCup);
   assert.ok(batch(altar, 'furnishings').positions.length > batch(bare, 'furnishings').positions.length, 'the chalice beside the Book');
+});
+
+test('MegaKit floor pieces stand inside the plan\'s own solid or loose floor, for their share', () => {
+  // Sizes as the pack bakes them (interior-furnishings.json).
+  const sizes = { cask: [0.606, 0.78, 0.606], anvil: [0.545, 0.28, 0.202], stool: [0.371, 0.46, 0.371], bucket: [0.356, 0.24, 0.312] };
+  // Casks, stools and buckets are round, turned by spot; the anvil is a box, turned end for end.
+  const floorPack = () => ({ props: new Map(Object.entries(sizes).map(([key, size]) => [key, key === 'anvil' ? cube(size) : drum(size)])) });
+  const pieceAt = {
+    cask: (x) => ({ type: 'cask', x, z: 1, solid: [x - 0.3, x + 0.3, 0.7, 1.3, 0.8] }),
+    anvil: (x) => ({ type: 'anvil', x, z: 1, solid: [x - 0.3, x + 0.3, 0.8, 1.2, 0.7] }),
+    stool: (x) => ({ type: 'stool', x, z: 1 }),
+    bucket: (x) => ({ type: 'bucket', x, z: 1 }),
+  };
+  for (const [type, at] of Object.entries(pieceAt)) {
+    let taken = 0;
+    const spots = 80;
+    for (let index = 0; index < spots; index += 1) {
+      const piece = at(index * 0.41);
+      const builder = room();
+      drawPiece(builder, piece, 0, 2.6, floorPack());
+      const furnished = batch(builder, 'furnishings');
+      if (!furnished) continue;
+      taken += 1;
+      const [x0, x1, z0, z1] = floorFootprint(piece);
+      const height = piece.solid?.[4] ?? 0.5;
+      for (let i = 0; i < furnished.positions.length; i += 3) {
+        // The room's z is mirrored into the world's (InteriorBuilder.enter).
+        const [x, y, z] = [furnished.positions[i], furnished.positions[i + 1], -furnished.positions[i + 2]];
+        assert.ok(x >= x0 - 0.01 && x <= x1 + 0.01 && z >= z0 - 0.01 && z <= z1 + 0.01 && y <= height + 0.01,
+          `${type} at ${piece.x} leaves its floor: ${x.toFixed(3)}, ${y.toFixed(3)}, ${z.toFixed(3)}`);
+      }
+    }
+    const share = authoredProps.interior.standIns[type].share;
+    assert.ok(Math.abs(taken / spots - share) < 0.2, `${type} took ${taken} of ${spots}, its share is ${share}`);
+  }
 });
 
 test('the generated settings are in step with config/authored-props.yaml', () => {

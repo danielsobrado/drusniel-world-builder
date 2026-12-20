@@ -49,9 +49,10 @@ test('extraction manifest covers the complete offline library and runtime subset
   // (donor-rock-pebbles). Then 33 Sketchfab downloads (2026-12-20): 35 room
   // furnishings baked into one pack (unpublished), five town, farm and harbour
   // props, two stones and a dead tree (published). Then three Sketchfab grass
-  // packs, six grouped ground-cover files (published).
-  assert.equal(manifest.sources.length, 55);
-  assert.equal(outputs.length, 145);
+  // packs, six grouped ground-cover files (published). Then four MegaKit floor
+  // pieces for the same pack: cask, anvil, stool and bucket (unpublished).
+  assert.equal(manifest.sources.length, 59);
+  assert.equal(outputs.length, 149);
   assert.equal(published.length, 52);
   assert.equal(wholeScene.outputs.filter((output) => output.name.startsWith('tree-')).length, 23);
   assert.ok(outputs.every((output) => Math.abs(output.bounds.min[1]) < 0.0001));

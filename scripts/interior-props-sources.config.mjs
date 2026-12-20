@@ -122,4 +122,10 @@ export const furnishings = [
   furnish('potion-02', 'goods', 300, { ...KIT, saturation: 0.4 }),
   furnish('coin-pile', 'goods', 300, { ...KIT, saturation: 0.45 }),
   furnish('book-stack', 'book', 208, KIT),
+  // MegaKit floor pieces: a cellar's casks, a smithy's anvil, a table's stools, the hearth's bucket.
+  furnish('cask', 'cask', 320, { ...KIT, saturation: 0.24 }),
+  // The trim sheet's iron is a pale lilac grey: darkened to the forge's blackened iron.
+  furnish('anvil', 'anvil', 480, { ...KIT, saturation: 0.08, tone: [0.4, 0.38, 0.36] }),
+  furnish('stool', 'stool', 152, KIT),
+  furnish('bucket', 'bucket', 300, KIT),
 ];

@@ -526,5 +526,53 @@
       0.16,
       0.169
     ]
+  },
+  {
+    "key": "cask",
+    "role": "cask",
+    "file": "assets/extracted/props/interior/cask.glb",
+    "sourceTriangles": 526,
+    "triangles": 320,
+    "sizeMetres": [
+      0.606,
+      0.78,
+      0.606
+    ]
+  },
+  {
+    "key": "anvil",
+    "role": "anvil",
+    "file": "assets/extracted/props/interior/anvil.glb",
+    "sourceTriangles": 478,
+    "triangles": 478,
+    "sizeMetres": [
+      0.545,
+      0.28,
+      0.202
+    ]
+  },
+  {
+    "key": "stool",
+    "role": "stool",
+    "file": "assets/extracted/props/interior/stool.glb",
+    "sourceTriangles": 152,
+    "triangles": 152,
+    "sizeMetres": [
+      0.371,
+      0.46,
+      0.371
+    ]
+  },
+  {
+    "key": "bucket",
+    "role": "bucket",
+    "file": "assets/extracted/props/interior/bucket.glb",
+    "sourceTriangles": 338,
+    "triangles": 299,
+    "sizeMetres": [
+      0.356,
+      0.24,
+      0.312
+    ]
   }
 ]

@@ -23,6 +23,12 @@ interior:
     rug: { props: [carpet], share: 0.6, wealth: [prosperous, noble] }
     # A place laid at a table: a plate and a mug (MegaKit).
     tableware: { props: [plate, mug], share: 0.6 }
+    # Floor pieces (MegaKit): a share of the cellar's casks, the smithy's anvil on its
+    # stump, a table's stools and the hearth's bucket; the rest stay scans or drawn.
+    cask: { props: [cask], share: 0.4 }
+    anvil: { props: [anvil], share: 0.75 }
+    stool: { props: [stool], share: 0.5 }
+    bucket: { props: [bucket], share: 0.5 }
   # Pieces the room plans add (RoomPlan): drawn only from the pack.
   pieces:
     wardrobe: [closet, drawer, cabinet]

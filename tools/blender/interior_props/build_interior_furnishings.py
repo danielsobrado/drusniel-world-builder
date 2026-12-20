@@ -151,8 +151,11 @@ def remap_uvs(obj, strips, rect, margin):
 
 def vertex_palette(obj, prop, pixels, atlas_px, atlas):
     """A piece coloured per vertex (the MegaKit's *_Vertex trims): its face colours, graded, as up to
-    16 swatches in its own rect, each face's UVs on its swatch. False if the mesh has no colours."""
+    16 swatches in its own rect, each face's UVs on its swatch. False if the mesh has no colours, or
+    if they ride on textured trims (the Barrel's and Stool's): those keep their slots' strips."""
     mesh = obj.data
+    if not any(slot.material and '_Vertex' in slot.material.name for slot in obj.material_slots):
+        return False
     attribute = mesh.color_attributes.active_color or (mesh.color_attributes[0] if len(mesh.color_attributes) else None)
     if attribute is None:
         return False
