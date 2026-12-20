@@ -38,21 +38,38 @@ export function sunAngles([x, y, z]) {
   return { azimuthDegrees: ((Math.atan2(x, z) / DEG) + 360) % 360, elevationDegrees: Math.asin(y / length) / DEG };
 }
 
-/** Ray from `origin` along `dir` (t ≥ 0) against an axis-aligned box inflated by `pad` metres. */
-export function rayHitsBox(origin, dir, box, pad) {
+function rayHitsBoxCoords(ox, oy, oz, dx, dy, dz, box, pad) {
   let near = 0, far = Infinity;
-  const lo = [box.minX - pad, box.minY - pad, box.minZ - pad], hi = [box.maxX + pad, box.maxY + pad, box.maxZ + pad];
-  for (let axis = 0; axis < 3; axis++) {
-    if (Math.abs(dir[axis]) < 1e-9) {
-      if (origin[axis] < lo[axis] || origin[axis] > hi[axis]) return false;
-      continue;
-    }
-    let t0 = (lo[axis] - origin[axis]) / dir[axis], t1 = (hi[axis] - origin[axis]) / dir[axis];
+  if (Math.abs(dx) < 1e-9) {
+    if (ox < box.minX - pad || ox > box.maxX + pad) return false;
+  } else {
+    let t0 = (box.minX - pad - ox) / dx, t1 = (box.maxX + pad - ox) / dx;
+    if (t0 > t1) [t0, t1] = [t1, t0];
+    near = Math.max(near, t0); far = Math.min(far, t1);
+    if (near > far) return false;
+  }
+  if (Math.abs(dy) < 1e-9) {
+    if (oy < box.minY - pad || oy > box.maxY + pad) return false;
+  } else {
+    let t0 = (box.minY - pad - oy) / dy, t1 = (box.maxY + pad - oy) / dy;
+    if (t0 > t1) [t0, t1] = [t1, t0];
+    near = Math.max(near, t0); far = Math.min(far, t1);
+    if (near > far) return false;
+  }
+  if (Math.abs(dz) < 1e-9) {
+    if (oz < box.minZ - pad || oz > box.maxZ + pad) return false;
+  } else {
+    let t0 = (box.minZ - pad - oz) / dz, t1 = (box.maxZ + pad - oz) / dz;
     if (t0 > t1) [t0, t1] = [t1, t0];
     near = Math.max(near, t0); far = Math.min(far, t1);
     if (near > far) return false;
   }
   return true;
+}
+
+/** Ray from `origin` along `dir` (t ≥ 0) against an axis-aligned box inflated by `pad` metres. */
+export function rayHitsBox(origin, dir, box, pad) {
+  return rayHitsBoxCoords(origin[0], origin[1], origin[2], dir[0], dir[1], dir[2], box, pad);
 }
 
 /**
@@ -81,43 +98,63 @@ export function terrainClear(origin, dir, { terrainUpper, maxTerrain, stepMetres
 }
 
 /**
- * Marks (1) every texel a solid caster's shadow can reach on a floor no lower than `floorMin`,
- * for any sun direction of the bin. Each box is grown by `marginMetres` and half a texel and
- * swept down-sun from itself to where its top meets `floorMin`, once per bin corner; the arc
- * between corners bulges by at most the sweep length × the bin's spread, which is padded too.
- * Row by row, so a forest of thin trunks marks thin strips, not their bounding squares.
- * Returns the count of marked texels.
+ * Marks (1) every texel a solid caster's shadow can reach for any sun direction of the bin.
+ * A coarse strip along `bin.centre` down to `floorMin` bounds the candidate rows and columns;
+ * each candidate texel is then tested from its own floor height (`heights[index]`, or
+ * `floorMin` when flat/omitted) against the caster inflated by `marginMetres + step / 2 +
+ * tMax * bin.spread`, where `tMax = max(0, box.maxY - h) / bin.lowest[1]`. That guarantees
+ * every exact shadow point across the 2° bin is marked without stretching a ridge trunk's
+ * shadow down to a distant valley's `floorMin`. Returns the count of marked texels.
  */
-export function rasterizeCasterShadows(blocked, { resolution, originX, originZ, step, casters, bin, floorMin, marginMetres }, start = 0, end = casters.length) {
+export function rasterizeCasterShadows(
+  blocked,
+  { resolution, originX, originZ, step, casters, bin, floorMin, heights = null, marginMetres },
+  start = 0,
+  end = casters.length,
+) {
   let marked = 0;
+  const dir = bin.centre;
+  const dx = dir[0], dy = dir[1], dz = dir[2];
+  const minYDir = bin.lowest[1];
+  const basePad = marginMetres + step * 0.5;
   for (let i = start; i < end; i++) {
     const box = casters[i];
-    const drop = box.maxY - floorMin;
-    if (!(drop > 0)) continue;
-    for (const dir of bin.corners) {
-      const lx = -dir[0] / dir[1] * drop, lz = -dir[2] / dir[1] * drop;
-      const pad = marginMetres + step * 0.5 + Math.hypot(lx, lz) * bin.spread;
-      const x0 = box.minX - pad, x1 = box.maxX + pad, z0 = box.minZ - pad, z1 = box.maxZ + pad;
-      const rowLo = Math.max(0, Math.floor((Math.min(z0, z0 + lz) - originZ) / step - 0.5));
-      const rowHi = Math.min(resolution - 1, Math.ceil((Math.max(z1, z1 + lz) - originZ) / step - 0.5));
-      for (let iz = rowLo; iz <= rowHi; iz++) {
-        const zc = originZ + (iz + 0.5) * step;
-        let t0, t1;
-        if (Math.abs(lz) < 1e-9) {
-          if (zc < z0 || zc > z1) continue;
-          t0 = 0; t1 = 1;
-        } else {
-          const a = (zc - z1) / lz, b = (zc - z0) / lz;
-          t0 = Math.max(0, Math.min(a, b)); t1 = Math.min(1, Math.max(a, b));
-          if (t0 > t1) continue;
-        }
-        const xa = lx >= 0 ? x0 + t0 * lx : x0 + t1 * lx;
-        const xb = lx >= 0 ? x1 + t1 * lx : x1 + t0 * lx;
-        const colLo = Math.max(0, Math.ceil((xa - originX) / step - 0.5));
-        const colHi = Math.min(resolution - 1, Math.floor((xb - originX) / step - 0.5));
-        for (let ix = colLo; ix <= colHi; ix++) {
-          const index = iz * resolution + ix;
-          if (!blocked[index]) { blocked[index] = 1; marked++; }
+    const maxDrop = box.maxY - floorMin;
+    if (!(maxDrop + basePad > 0)) continue;
+    const coarsePad = basePad + (Math.max(0, maxDrop) / minYDir) * bin.spread;
+    const sweepDrop = Math.max(0, maxDrop) + coarsePad;
+    const lx = -dx / dy * sweepDrop, lz = -dz / dy * sweepDrop;
+    const x0 = box.minX - coarsePad, x1 = box.maxX + coarsePad;
+    const z0 = box.minZ - coarsePad, z1 = box.maxZ + coarsePad;
+    const rowLo = Math.max(0, Math.floor((Math.min(z0, z0 + lz) - originZ) / step - 0.5));
+    const rowHi = Math.min(resolution - 1, Math.ceil((Math.max(z1, z1 + lz) - originZ) / step - 0.5));
+    for (let iz = rowLo; iz <= rowHi; iz++) {
+      const zc = originZ + (iz + 0.5) * step;
+      let t0, t1;
+      if (Math.abs(lz) < 1e-9) {
+        if (zc < z0 || zc > z1) continue;
+        t0 = 0; t1 = 1;
+      } else {
+        const a = (zc - z1) / lz, b = (zc - z0) / lz;
+        t0 = Math.max(0, Math.min(a, b)); t1 = Math.min(1, Math.max(a, b));
+        if (t0 > t1) continue;
+      }
+      const xa = lx >= 0 ? x0 + t0 * lx : x0 + t1 * lx;
+      const xb = lx >= 0 ? x1 + t1 * lx : x1 + t0 * lx;
+      const colLo = Math.max(0, Math.ceil((xa - originX) / step - 0.5));
+      const colHi = Math.min(resolution - 1, Math.floor((xb - originX) / step - 0.5));
+      for (let ix = colLo; ix <= colHi; ix++) {
+        const index = iz * resolution + ix;
+        if (blocked[index]) continue;
+        const h = heights ? heights[index] : floorMin;
+        if (!Number.isFinite(h)) continue;
+        const drop = box.maxY - h;
+        if (drop + basePad <= 0) continue;
+        const pad = basePad + (Math.max(0, drop) / minYDir) * bin.spread;
+        const xc = originX + (ix + 0.5) * step;
+        if (rayHitsBoxCoords(xc, h, zc, dx, dy, dz, box, pad)) {
+          blocked[index] = 1;
+          marked++;
         }
       }
     }

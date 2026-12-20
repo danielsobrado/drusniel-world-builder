@@ -105,6 +105,7 @@ export function sunGapSample(sky, { heightMetres = float(0), worldXZ = positionW
   const motion = smoothstep(gaps('minSunY'), gaps('fullSunY'), sun.y).mul(float(1).sub(stormLevelUniform.clamp(0, 1)));
   const gain = prevailingStrength.div(referenceStrength.max(1e-5)).clamp(0, 1).mul(motion);
   const offset = prevailing.mul(gaps('branchMetres').mul(sin(a))).add(perp.mul(gaps('leafMetres').mul(sin(b)))).mul(gain);
-  return { projected, sample: projected.add(sunGapUniforms.originWrapped).add(offset), motion };
+  const staticSample = projected.add(sunGapUniforms.originWrapped);
+  return { projected, staticSample, offset, sample: staticSample.add(offset), motion };
 }
 

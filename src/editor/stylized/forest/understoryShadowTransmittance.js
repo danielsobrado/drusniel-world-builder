@@ -89,6 +89,7 @@ export function applyCanopyGatedLeafShadowTransmittance(material, groundContact 
   noise = worldNoiseField(WORLD_NOISE_LAYERS.shade),
   family = 'ground',
   receiverHeight = null,
+  outdoorSolid = false,
 } = {}) {
   if (material.userData.leafShadowTransmittance) return material;
   const previous = material.receivedShadowNode;
@@ -108,15 +109,18 @@ export function applyCanopyGatedLeafShadowTransmittance(material, groundContact 
     const moving = sunGapShadowTerms(groundContact, { family, receiverHeight });
     const xz = moving?.sample ?? sunProjectedXZ(height);
     let gap = (fleck ?? sunFleckField(xz, { noise })).mul(foliageCalibration.leafSunFleck);
-    if (moving) gap = gap.mul(moving.motion);
+    if (moving) gap = gap.mul(mix(float(1), moving.motion, moving.permit));
     effectiveTau = mix(tau, float(SUN_FLECK_TRANSMITTANCE), gap).mul(gate);
-    // V02: an uncertified floor point keeps the raw solid shadow (no transmission, depth or edge).
-    if (moving) effectiveTau = effectiveTau.mul(moving.permit);
+    // V02: newly added outdoor solid receivers (bark, rocks, exterior masonry) withhold all
+    // transmission, extra shade depth and leafy edge breakup when uncertified. Existing
+    // canopy-gated receivers (terrain, meadow, understory) keep their static breakup on
+    // blocked texels and withhold only the V02 wind motion (already gated in `moving.sample`).
+    if (moving && outdoorSolid) effectiveTau = effectiveTau.mul(moving.permit);
     // A closed crown shades deeper than the global shadow intensity allows for a wall or a
     // rock: between flecks the occlusion grows by `leafShadeDepth`, so flecks read as sun.
     // Only where the canopy is known: outside the WSC window the gate assumes forest, depth does not.
     let known = groundContact.validity ? underCanopy.mul(groundContact.validity.clamp(0, 1)) : underCanopy;
-    if (moving) known = known.mul(moving.permit);
+    if (moving && outdoorSolid) known = known.mul(moving.permit);
     depth = mix(float(1), foliageCalibration.leafShadeDepth, known.mul(gap.oneMinus()));
     if (noise && !material.receivedShadowPositionNode) material.receivedShadowPositionNode = leafEdgeShadowPosition(xz, noise, known);
   }

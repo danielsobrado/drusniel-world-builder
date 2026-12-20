@@ -146,7 +146,7 @@ export class WscSunPermission {
     const grid = { resolution: res, originX, originZ, step };
     this.blocked.fill(0);
     job.cursor = 0;
-    job.raster = { ...grid, casters: casters.boxes, bin, floorMin, marginMetres: margin };
+    job.raster = { ...grid, casters: casters.boxes, bin, floorMin, heights, marginMetres: margin };
     job.input = {
       ...grid, bin, blocked: this.blocked,
       floorHeight: (ix, iz) => heights[iz * res + ix],

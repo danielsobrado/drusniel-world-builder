@@ -1,8 +1,9 @@
 // Small interpreter for the actual arithmetic TSL graphs in material tests.
 // Derivatives and shader properties are supplied by the test, not simulated.
-export function evaluateShaderNode(node, { values = new Map(), derivatives = {} } = {}) {
-  const evaluate = (child) => evaluateShaderNode(child, { values, derivatives });
+export function evaluateShaderNode(node, { values = new Map(), derivatives = {}, textures = new Map() } = {}) {
+  const evaluate = (child) => evaluateShaderNode(child, { values, derivatives, textures });
   if (values.has(node)) return values.get(node);
+  if (node.isTextureNode && textures.has(node.value)) return textures.get(node.value);
   const map = (fn, ...args) => {
     const vector = args.find(Array.isArray);
     return vector ? vector.map((_, i) => fn(...args.map(a => Array.isArray(a) ? a[i] : a))) : fn(...args);
@@ -30,6 +31,7 @@ export function evaluateShaderNode(node, { values = new Map(), derivatives = {} 
       oneMinus: a => 1 - a, negate: a => -a, sin: Math.sin, cos: Math.cos, floor: Math.floor, pow: Math.pow,
       abs: Math.abs, fract: a => a - Math.floor(a), exp: Math.exp, sqrt: Math.sqrt, reciprocal: a => 1 / a,
       min: (a, b) => Math.min(a, b), max: (a, b) => Math.max(a, b), clamp,
+      step: (edge, x) => (x < edge ? 0 : 1),
       mix: (a, b, t) => a * (1 - t) + b * t,
       smoothstep: (lo, hi, x) => { const t = clamp((x - lo) / (hi - lo), 0, 1); return t * t * (3 - 2 * t); },
     };

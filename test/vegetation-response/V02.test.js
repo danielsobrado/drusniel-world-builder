@@ -328,3 +328,74 @@ test('a receiver-known height wins over the WSC floor; without either it is zero
   assert.equal(reaches(none.sample, v => v === marker), false);
   arm('off');
 });
+
+test('a ridge trunk sweeps against its own floor height, not a distant valley minimum', () => {
+  const heights = new Float64Array(RES * RES).fill(30);
+  // One valley corner 20 m lower than the ridge sets window floorMin = 10.
+  heights[0] = 10;
+  const trunk = { minX: 4 - 0.2, maxX: 4 + 0.2, minY: 30, maxY: 39, minZ: -0.2, maxZ: 0.2 };
+  const byLocalFloor = new Uint8Array(RES * RES);
+  const markedLocal = rasterizeCasterShadows(byLocalFloor, {
+    resolution: RES, originX: ORIGIN, originZ: ORIGIN, step: STEP,
+    casters: [trunk], bin, floorMin: 10, heights, marginMetres: 1,
+  });
+  // Directly down-sun of the 9 m trunk on the 30 m plateau (~3 m away) must be blocked.
+  const nearX = 4 - SUN[0] / SUN[1] * 5, nearZ = -SUN[2] / SUN[1] * 5;
+  const nearIx = Math.floor((nearX - ORIGIN) / STEP), nearIz = Math.floor((nearZ - ORIGIN) / STEP);
+  assert.equal(byLocalFloor[nearIz * RES + nearIx], 1, 'local shadow right behind trunk is blocked');
+  // 16 m height-drop down-sun (~9.6 m away) is past the 9 m trunk shadow on the 30 m plateau.
+  const farX = 4 - SUN[0] / SUN[1] * 16, farZ = -SUN[2] / SUN[1] * 16;
+  const farIx = Math.floor((farX - ORIGIN) / STEP), farIz = Math.floor((farZ - ORIGIN) / STEP);
+  assert.equal(byLocalFloor[farIz * RES + farIx], 0, 'ridge floor past local trunk shadow stays clear');
+  assert.ok(markedLocal > 0 && markedLocal < RES * RES * 0.12, `compact local strip: ${markedLocal}`);
+  // If that far texel actually drops into a cliff/valley (h = 18 -> drop 21 m), it IS blocked.
+  heights[farIz * RES + farIx] = 18;
+  const withValley = new Uint8Array(RES * RES);
+  rasterizeCasterShadows(withValley, {
+    resolution: RES, originX: ORIGIN, originZ: ORIGIN, step: STEP,
+    casters: [trunk], bin, floorMin: 10, heights, marginMetres: 1,
+  });
+  assert.equal(withValley[farIz * RES + farIx], 1, 'cliff drop into trunk shadow is still blocked');
+});
+
+test('V02 blocked texels keep existing canopy breakup on ground/understory while withholding it on outdoor solids', async () => {
+  const { positionWorld } = await import('three/tsl');
+  const { setFoliageCalibrationOverride } = await import('../../src/editor/stylized/forest/foliageCalibration.js');
+  const { ensureWscCanopyTexture } = await import('../../src/editor/stylized/worldSurfaceContext/WscCanopyCompanion.js');
+  const { wscUniforms } = await import('../../src/editor/stylized/worldSurfaceContext/WorldSurfaceContextState.js');
+  arm('V02');
+  setFoliageCalibrationOverride({ leafShadowTransmittance: 0.15, leafSunFleck: 1, leafShadeDepth: 1 });
+  foliageLight.sunDirection.value.set(...SUN);
+  wscUniforms.renderOrigin.value.set(-64, -64);
+  wscUniforms.inverseSpan.value = 1 / 128;
+  wscUniforms.active.value = 1;
+  const companionTex = ensureWscCanopyTexture();
+  try {
+    const uCanopy = uniform(1);
+    const uValidity = uniform(1);
+    const uShadow = uniform(0);
+    const baseValues = new Map([[uShadow, 0], [uCanopy, 1], [uValidity, 1], [positionWorld, [0, 0, 0]]]);
+
+    const existingMat = { userData: {}, receivedShadowNode: null, receivedShadowPositionNode: null };
+    applyCanopyGatedLeafShadowTransmittance(existingMat, { canopy: uCanopy, validity: uValidity }, float(1), { noise: null, family: 'terrain' });
+    const existingBlocked = evaluate(existingMat.receivedShadowNode(uShadow), {
+      values: baseValues, textures: new Map([[companionTex, [0, 0, 0, 0]]]),
+    });
+    assert.ok(Math.abs(existingBlocked - 0.9) < 1e-4, `existing receiver keeps sunfleck breakup when blocked: got ${existingBlocked}`);
+
+    const solidMat = { userData: {}, receivedShadowNode: null, receivedShadowPositionNode: null };
+    applyCanopyGatedLeafShadowTransmittance(solidMat, { canopy: uCanopy, validity: uValidity }, float(1), { noise: null, family: 'masonry', outdoorSolid: true });
+    const solidBlocked = evaluate(solidMat.receivedShadowNode(uShadow), {
+      values: baseValues, textures: new Map([[companionTex, [0, 0, 0, 0]]]),
+    });
+    assert.ok(Math.abs(solidBlocked - 0) < 1e-4, `outdoor solid receiver withholds breakup when blocked: got ${solidBlocked}`);
+    const solidClear = evaluate(solidMat.receivedShadowNode(uShadow), {
+      values: baseValues, textures: new Map([[companionTex, [0, 0, 0, 1]]]),
+    });
+    assert.ok(Math.abs(solidClear - 0.9) < 1e-4, `outdoor solid receiver receives shafts when certified: got ${solidClear}`);
+  } finally {
+    wscUniforms.active.value = 0;
+    setFoliageCalibrationOverride(null);
+    arm('off');
+  }
+});
