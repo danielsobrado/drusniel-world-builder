@@ -83,6 +83,12 @@ export class WorldVisualQa {
     await this.settle({minimumMs:8000});
     return {fixture:WSC_FIXTURE,cameras:WSC_FIXTURE_CAMERAS};
   }
+  /** Vegetation response V10 occlusion/visibility fixture: stages one scene (vegetationFixture/). */
+  async loadVegetationFixture(options) {
+    const {stageVegetationFixture}=await import('./vegetationFixture/VegetationFixtureStage.js');
+    return stageVegetationFixture(this,options);
+  }
+  vegetationFixtureState() { return this.vegetationFixture?.describe()??null; }
   async setInteriorConstruction(enabled, scope = 'all') {
     if (typeof enabled !== 'boolean' || !['all', 'nearby'].includes(scope)) throw new Error('Invalid interior construction mode');
     const request = this.constructionRequest = Symbol();
@@ -680,5 +686,5 @@ export class WorldVisualQa {
     throw new Error('Static sky, lights and fog failed to converge.');
   }
 
-  dispose() {this.partitionFlight?.stop(new Error('Visual flight disposed.'));this.vegetationGraph?.restore();this.vegetationFrameCapture?.cancel();setVegetationVisualTime(null);setFoliageVisualOverride(null);this.visualDiagnostics?.dispose();this.layers.restore();setWaterTimeOverride(null);this.motion?.stop(new Error('Visual motion disposed.'));this.disposed=true;this.editor.playerController.setHarnessKeys([]);this.setCaptureUi(false);this.stampOverlay?.dispose();}
+  dispose() {this.partitionFlight?.stop(new Error('Visual flight disposed.'));this.vegetationFixture?.dispose();this.vegetationFixture=null;this.vegetationGraph?.restore();this.vegetationFrameCapture?.cancel();setVegetationVisualTime(null);setFoliageVisualOverride(null);this.visualDiagnostics?.dispose();this.layers.restore();setWaterTimeOverride(null);this.motion?.stop(new Error('Visual motion disposed.'));this.disposed=true;this.editor.playerController.setHarnessKeys([]);this.setCaptureUi(false);this.stampOverlay?.dispose();}
 }

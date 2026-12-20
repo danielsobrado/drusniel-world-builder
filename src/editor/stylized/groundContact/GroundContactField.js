@@ -20,6 +20,7 @@ import { STALE_SIGNATURE, WscRebuildCache, slotChunkSignature } from './wscRebui
 import { createWscTexelWriter, encodeTexelHeight } from './wscTexelWriter.js';
 import { createWscCanopyBuild } from './wscCanopyBuild.js';
 import { clearWscCanopyTexture } from '../worldSurfaceContext/WscCanopyCompanion.js';
+import { wscCanopyOverlay, wscCanopyOverlayRevision } from './wscCanopyOverlay.js';
 import { vegetationResponseProvider } from '../forest/vegetationResponse.js';
 import { WscSunPermission } from './wscSunPermission.js';
 import { vegetationSoilSettings } from '../forest/vegetationSoilPigment.js';
@@ -128,6 +129,7 @@ export class GroundContactField {
     this.labConfigIdentity = wscLabConfigIdentity(config);
     this.worldNoisePixels = null;
     this.worldNoiseVersion = 0;
+    this.canopyOverlayRevision = wscCanopyOverlayRevision();
     this.cancelNoiseSubscription = acquireWorldNoise(import.meta.env?.BASE_URL?.replace(/\/$/, '') ?? '').whenLoaded((pixels) => {
       if (this.disposed) return;
       this.worldNoisePixels = pixels;
@@ -215,6 +217,12 @@ export class GroundContactField {
     const maxChunkZ = Math.floor(-(targetZ - half - this.texelMeters) / chunkWorldSize);
 
     this.slotsByChunk.clear();
+    // A QA canopy overlay changes texels of unchanged chunks: treat it as new derived input.
+    const overlayRevision = wscCanopyOverlayRevision();
+    if (overlayRevision !== this.canopyOverlayRevision) {
+      this.canopyOverlayRevision = overlayRevision;
+      this.worldNoiseVersion += 1;
+    }
     let signature = `${targetX}:${targetZ}:n${this.worldNoiseVersion}`;
     if (this.canopy) signature += '|c' + this.canopy.palette.revision;
     let residentCount = 0;
@@ -372,7 +380,7 @@ export class GroundContactField {
         soilTable: this.soilTable, forestLitter: this.forestLitter,
         forestGrassCoreDensity: this.forestGrassCoreDensity, surfaceEvaluator: this.surfaceEvaluator,
         worldNoisePixels: this.worldNoisePixels, slotsByChunk, chunkSize, tileSize, chunkWorldSize, step,
-        canopyPaletteBytes: this.canopy?.palette.bytes ?? null,
+        canopyPaletteBytes: this.canopy?.palette.bytes ?? null, canopyOverlay: wscCanopyOverlay(),
       }),
     };
     prepareWscLabBuild(this, job, chunkSize, tileSize);

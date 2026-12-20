@@ -2093,9 +2093,9 @@ were trimmed and levelled offline but not heard in game.
   Check `Invoke-RestMethod http://127.0.0.1:5270/__worldVisualSource` and the same on 5271 before and after.
 - V00 gate first, before any effect is compared: `node scripts/run-vegetation-response-qa.mjs --base http://127.0.0.1:5270
   --url http://127.0.0.1:5271 --suite visual --arms p0 --out tmp/vegetation-response/$CAND/<machine>/batch-01/v00 --machine <machine>`. Only the
-  `control` comparison (BASE against candidate `off`) is judged here: it must sit within repeat noise. Fixture and
-  missing-shot jobs report `BLOCKED` until their harness lands; that exit code is expected for now, the captured shots are
-  still compared.
+  `control` comparison (BASE against candidate `off`) is judged here: it must sit within repeat noise. Missing-shot jobs
+  report `BLOCKED`; that exit code is expected for now, the captured shots are still compared. The occlusion and
+  visibility fixture jobs have a capture harness since 2026-12-20 (see the fixture bullet at the end of this item).
 - Then `npm run qa:perf -- --headed --url "http://127.0.0.1:5271/?qaEnvironmentLooks=1&vegetationResponse=off" --qa chunk-cross
   --pose core-rainforest --density dense-forest --warmup 40 --settle --duration 20 --gpuTimings 1 --hitchMs 16.667` against
   the same on 5270 without the parameter, A B B A, to show `off` costs nothing.
@@ -2213,6 +2213,38 @@ were trimmed and levelled offline but not heard in game.
   - **Perf ABBA (`a7899ec1`):** Block 1 `A1 (off)` ran cleanly (`35.47 FPS`, `dt p50 23.6 ms`, `p95 61.76 ms`, 0 errors,
     40 prototypes / 21 atlases); `B1` hit Windows foreground-activation refusal (`SetForegroundWindow`) because the desktop
     was in active use. Remaining: unattended 3-block ABBA Perf QA (`all` vs `off`) + motion clips & occlusion/visibility fixtures.
+- **Occlusion and visibility fixtures · queued (harness added 2026-12-20; nothing captured yet).** These are the only
+  captures that judge V01's own gate (green shift on neutral ground and stone under the canopy, none in the open), V02's
+  blocker and positive-permission gates (09:00 and 16:00) and V08's sealed-room, fog and doorway gates.
+  `window.__worldVisualQa.loadVegetationFixture({scene, hour})` loads a flat grassland world at canonical
+  (6144, −6144), places the plan's roof, wall, stones or room (production masonry and stone shade terms; their boxes join the
+  collision caster feed) and the 12 m canopy patch at 8 m (a shadow caster and a WSC canopy overlay at coverage 0.9,
+  linear [0.12, 0.42, 0.09]). `scripts/run-vegetation-fixture-qa.mjs` takes three repeats per scene and writes the analytic
+  region mask beside them; the live suite then scores BASE↔`off` and `off`↔arm per region (`fixtureLive.mjs`), and a
+  required region under 256 pixels makes the comparison invalid.
+  - **CAND:** the `main` commit that adds `scripts/run-vegetation-fixture-qa.mjs` or later. The frozen BASE
+    (`6dccbdc0`) predates the fixture, so its `base-base` group fails with "no vegetation fixture scene": only the `control`
+    comparison fails, and `off`↔arm is still scored. Judge the arms from that until a BASE with the harness is frozen.
+  - **Preconditions:** the user has said in chat that the PC is free; the item's general preconditions and servers above
+    (CAND on 5271, BASE on 5270); kill leftover QA servers and Playwright browsers first; on the laptop
+    `$env:QA_BROWSER_CHANNEL='chrome'` and `$env:QA_ALLOW_LOCAL_ASSETS='1'`.
+  - **Smoke (one arm, estimated 10 min):** `node scripts/run-vegetation-fixture-qa.mjs --url http://127.0.0.1:5271
+    --scenes occlusion@9,occlusion@16,dense-fog@12,sealed-room@12,open-doorway@12 --repeats 3 --vegetationResponse off
+    --out tmp/vegetation-response/$CAND/laptop-rtx5050/fixture-smoke/off`.
+  - **Acceptance:** `node scripts/run-vegetation-response-qa.mjs --base http://127.0.0.1:5270 --url http://127.0.0.1:5271
+    --suite visual --arms V01,V02,V08 --out tmp/vegetation-response/$CAND/laptop-rtx5050/batch-fixture-01 --machine laptop-rtx5050`
+    (runs the look jobs first, then the fixture groups `base-base`, `off-url`, `V01-url`, `V02-url`, `V08-url`).
+  - **Check afterwards:** in the smoke `report.json`, every shot `passed`, `regionCounts` of `ground:clear`, `ground:leaf`
+    and `ground:opaque` ≥ 256 in both occlusion shots and `doorway:beyond` ≥ 256 in `open-doorway`; the `-mask.png` lies on
+    the rendered roof shadow and canopy patch (if it does not, the recorded camera or sun is wrong: stop);
+    `description.casterSource` is `vegetation-fixture` wrapping `collision`; `description.sunPermission.reason` is
+    `complete` with `certified > 0` in the V02 arm. In the batch `summary.json` `scores` (kind `fixture`):
+    V01 `readings.canopyGreenShift` true; V02 `readings.opaqueUnchanged` true and the `ground:clear` patch with permission;
+    V08 `cardVisibility` eligible > 0 and fewer submitted far cards in `dense-fog` and `sealed-room` than `off`, and
+    `readings.beyondOpeningUnchanged` true in `open-doorway`. Record each reading in the vegetation response report.
+    Known gap: stones use the production stone shade term but not the terrain's V02 leaf-gap wrapper, and grassland
+    trees hidden from view still join the caster feed; report a stone or clear-patch failure with that in mind.
+  - Stop both servers when done and check no QA ports are left open.
 ### 69. Soft crown shadows · native look and frame cost — queued
 
 - Added 2026-12-19. Near tree crowns now cast one soft-rimmed ellipsoid each (`src/editor/stylized/forest/crownShadowCaster.js`)

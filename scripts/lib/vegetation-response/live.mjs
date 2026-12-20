@@ -10,6 +10,7 @@ import { runMotion } from './motion.mjs';
 import { effectiveArmProblem } from './effective.mjs';
 import { planVisualCaptures } from './plan.mjs';
 import { summary } from './report.mjs';
+import { runFixtureCaptures } from './fixtureLive.mjs';
 
 /**
  * Live suites: verify both frozen servers, drive the existing runners one child at a time,
@@ -48,7 +49,7 @@ export async function runLiveSuite(manifest, looks, options, rootUrl) {
   try {
     if (options.suite === 'perf') await runPerf({ manifest, options, servers, out, run, captures, failures, machine, scores, releaseIds });
     else if (options.suite === 'motion') await runMotion({ manifest, options, servers, out, run, captures, failures, machine, scores });
-    else await runVisual(manifest, looks, options, servers, out, run, captures, failures, machine);
+    else await runVisual(manifest, looks, options, servers, out, run, captures, failures, machine, scores);
 
     for (const [name, url] of Object.entries(servers)) {
       if (!visualSourceStayedFixed(sources[name], await captureVisualSource(url, root))) failures.push(`${name} source drifted during the batch`);
@@ -61,11 +62,13 @@ export async function runLiveSuite(manifest, looks, options, rootUrl) {
   return status;
 }
 
-async function runVisual(manifest, looks, options, servers, out, run, captures, failures, machine) {
+async function runVisual(manifest, looks, options, servers, out, run, captures, failures, machine, scores) {
   const available = new Set([...looks.shots, ...expandReleaseMatrix(looks.matrix, looks.shots)].map(shot => `${shot.pose}-${shot.weather}-${shot.hour}`));
   const groups = new Map();
+  const fixtures = [];
   for (const capture of planVisualCaptures(manifest, 'visual', options.arms)) {
-    if (!capture.shot.name) { failures.push(`BLOCKED: fixture ${capture.shot.fixture} (${capture.job}) has no capture harness yet`); continue; }
+    // The occlusion/visibility fixture has its own driver (run-vegetation-fixture-qa.mjs).
+    if (capture.shot.fixture) { fixtures.push(capture); continue; }
     if (!available.has(capture.shot.name)) { failures.push(`BLOCKED: ${capture.shot.name} (${capture.job}) is not a look shot`); continue; }
     const group = `${capture.arm ?? 'base'}-${capture.server}`;
     if (!groups.has(group)) groups.set(group, { server: capture.server, arm: capture.arm, shots: new Set() });
@@ -92,5 +95,12 @@ async function runVisual(manifest, looks, options, servers, out, run, captures, 
     // A BASE shot the older revision cannot load (a world it predates) fails only the control:
     // the candidate's off/arm groups still run, and the failure stays in the summary.
     if (failures.length > beforeGroupFailures && group.server !== 'base') return;
+  }
+  const beforeFixtures = failures.length;
+  await runFixtureCaptures({ captures: fixtures, manifest, servers, out, run, failures, machine, scores });
+  if (failures.length === beforeFixtures) {
+    for (const group of new Set(fixtures.map(capture => `${capture.arm ?? 'base'}-${capture.server}`))) {
+      captures.push({ group: `fixture-${group}`, report: path.join('visual', 'fixture', group, 'report.json') });
+    }
   }
 }

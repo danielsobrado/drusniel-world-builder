@@ -62,10 +62,11 @@ export function encodeTexelHeight(height, baseHeight) {
  * Returns `write(slot, chunkX, chunkZ, worldX, worldZ, geo, base, eco, offset, baseHeight, canopyOut)`,
  * which fills one texel and returns its raw height (NaN when the texel is invalid). `canopyOut`
  * is the optional V01 companion buffer (WscCanopyCompanion.js), written from the texel's tile.
+ * `canopyOverlay` is the optional QA canopy patch (wscCanopyOverlay.js).
  */
 export function createWscTexelWriter({
   soilTable, forestLitter, forestGrassCoreDensity, surfaceEvaluator, worldNoisePixels,
-  slotsByChunk, chunkSize, tileSize, chunkWorldSize, step, canopyPaletteBytes = null,
+  slotsByChunk, chunkSize, tileSize, chunkWorldSize, step, canopyPaletteBytes = null, canopyOverlay = null,
 }) {
   const halfStep = step * 0.5;
   const bakeScratch = {
@@ -136,6 +137,9 @@ export function createWscTexelWriter({
       contact = ffScratch[1];
       litter = ffScratch[2];
     }
+    // A registered QA canopy patch (wscCanopyOverlay.js) replaces the forest floor's canopy.
+    const overlaid = canopyOverlay ? canopyOverlay.coverageAt(worldX, worldZ) : Number.NaN;
+    if (overlaid >= 0) canopy = overlaid;
 
     const cellIdx = Math.floor(localZ) * chunkSize + Math.floor(localX);
     const tileId = slot.page.tiles ? slot.page.tiles[cellIdx] : 0;
@@ -205,7 +209,10 @@ export function createWscTexelWriter({
     eco[offset + 1] = Math.round(clamp01(canopy) * 255);
     eco[offset + 2] = Math.round(clamp01(litter) * 255);
     eco[offset + 3] = Math.round(effectiveVeg * 255);
-    if (canopyOut) writeWscCanopyTexel(canopyOut, offset, canopyPaletteBytes, tileId, true);
+    if (canopyOut) {
+      const palette = overlaid >= 0 && canopyPaletteBytes ? canopyOverlay.paletteBytes : canopyPaletteBytes;
+      writeWscCanopyTexel(canopyOut, offset, palette, tileId, true);
+    }
     return h;
   };
 }
