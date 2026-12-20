@@ -247,6 +247,77 @@ export const AUTHORED_ASSET_EXTRACTIONS = Object.freeze([
     ],
   ),
   source(
+    // Sketchfab "Free Pack - Stylized Grass" (CC BY 4.0): nine tufts on one
+    // cutout texture. The fuller six go out as one file of six prototype
+    // groups, so the texture downloads once.
+    'free-stylized-grass-pack',
+    'assets/grass/free_pack_-_stylized_grass.glb',
+    'assets/extracted/ground/free-stylized-grass',
+    [
+      grouped({
+        name: 'tufts',
+        roots: ['SM_Grass_04', 'SM_Grass_05', 'SM_Grass_06', 'SM_Grass_07', 'SM_Grass_08', 'SM_Grass_09'],
+        height: 0.42,
+        textureSize: 512,
+        publishDir: 'public/assets/ground/free-stylized-grass',
+      }),
+    ],
+  ),
+  source(
+    // Sketchfab "Grass pack lowpoly game-ready" (CC BY 4.0): fresh, dry and
+    // aged short tufts and tall reeds. Its showroom ground and scale figure
+    // are not exported.
+    'lowpoly-grass-pack',
+    'assets/grass/grass_pack_lowpoly_game-ready.glb',
+    'assets/extracted/ground/lowpoly-grass-pack',
+    [
+      grouped({
+        name: 'short-fresh',
+        roots: ['Grass main fresh', 'Grass main fresh.001', 'Grass main fresh.002'],
+        height: 0.32,
+        textureSize: 512,
+        publishDir: 'public/assets/ground/lowpoly-grass-pack',
+      }),
+      grouped({
+        name: 'short-dry',
+        roots: ['Grass main dry', 'Grass main dry.001', 'Grass main aged', 'Grass main aged.001'],
+        height: 0.32,
+        textureSize: 512,
+        publishDir: 'public/assets/ground/lowpoly-grass-pack',
+      }),
+      grouped({
+        name: 'tall',
+        roots: ['Grass tall high', 'Grass tall high.001', 'Grass tall low'],
+        height: 0.95,
+        textureSize: 512,
+        publishDir: 'public/assets/ground/lowpoly-grass-pack',
+      }),
+    ],
+  ),
+  source(
+    // Sketchfab "Lowpoly Fall Foliage Pack" (CC BY 4.0): dead grass, a curly
+    // weed and two dead sunflowers for dry and autumn ground.
+    'fall-foliage-pack',
+    'assets/grass/lowpoly_fall_foliage_pack.glb',
+    'assets/extracted/ground/fall-foliage',
+    [
+      grouped({
+        name: 'dead-grass',
+        roots: ['DeadGrass1', 'DeadGrass2', 'DeadGrass3'],
+        height: 0.6,
+        textureSize: 512,
+        publishDir: 'public/assets/ground/fall-foliage',
+      }),
+      grouped({
+        name: 'dry-weeds',
+        roots: ['CurlyWeed1', 'DeadSunflower2', 'DeadSunflower3'],
+        height: 0.9,
+        textureSize: 256,
+        publishDir: 'public/assets/ground/fall-foliage',
+      }),
+    ],
+  ),
+  source(
     'weeds-and-grass',
     'assets/grass/weeds_and_grass.glb',
     'assets/extracted/ground/weeds-and-grass',

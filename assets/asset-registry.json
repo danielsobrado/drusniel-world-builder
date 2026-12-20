@@ -967,7 +967,7 @@
     "public/assets/ground/deadwood/dead-tree-01.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[27]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[33]"
    ],
    "biomes": [
     "Cold desert",
@@ -1008,6 +1008,177 @@
     }
    ],
    "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "SimCity-DnD authored asset extractor"
+  },
+  {
+   "path": "assets/extracted/ground/fall-foliage/dead-grass.glb",
+   "role": "extracted",
+   "onDisk": true,
+   "source": "grass-packs",
+   "title": "Lowpoly Fall Foliage Pack",
+   "author": "EvanLegrand (https://sketchfab.com/evan4129)",
+   "url": "https://sketchfab.com/3d-models/lowpoly-fall-foliage-pack-a309cea592804e37af83aed7b99240ad",
+   "licence": "CC-BY-4.0",
+   "style": "stylized vegetation",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/grass/lowpoly_fall_foliage_pack.glb",
+   "upstream": null,
+   "madeBy": "scripts/extract-authored-assets.mjs",
+   "outputs": [
+    "public/assets/ground/fall-foliage/dead-grass.glb"
+   ],
+   "usedBy": [
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[9]"
+   ],
+   "biomes": [
+    "Cold desert",
+    "Savanna",
+    "Tundra"
+   ],
+   "bytes": 55240,
+   "sha256": "0c9d13ff248f3929f8cc9e539fd8d2f445e3781177bc2041279d31e87f96162d",
+   "triangles": 18,
+   "meshes": 3,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    1.233,
+    0.6,
+    0.56
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    }
+   ],
+   "maxTextureSize": 512,
+   "extensions": [
+    "EXT_texture_webp",
+    "KHR_materials_specular"
+   ],
+   "generator": "SimCity-DnD authored asset extractor"
+  },
+  {
+   "path": "assets/extracted/ground/fall-foliage/dry-weeds.glb",
+   "role": "extracted",
+   "onDisk": true,
+   "source": "grass-packs",
+   "title": "Lowpoly Fall Foliage Pack",
+   "author": "EvanLegrand (https://sketchfab.com/evan4129)",
+   "url": "https://sketchfab.com/3d-models/lowpoly-fall-foliage-pack-a309cea592804e37af83aed7b99240ad",
+   "licence": "CC-BY-4.0",
+   "style": "stylized vegetation",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/grass/lowpoly_fall_foliage_pack.glb",
+   "upstream": null,
+   "madeBy": "scripts/extract-authored-assets.mjs",
+   "outputs": [
+    "public/assets/ground/fall-foliage/dry-weeds.glb"
+   ],
+   "usedBy": [
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[10]"
+   ],
+   "biomes": [
+    "Grassland",
+    "Savanna"
+   ],
+   "bytes": 46092,
+   "sha256": "9ec6658441cffe8d4711bdf6604fdef558ea01a8ae77d64792702cfec2bbf417",
+   "triangles": 14,
+   "meshes": 3,
+   "materials": 3,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    1.568,
+    0.9,
+    0.668
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "webp",
+     "width": 256,
+     "height": 256
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 256,
+     "height": 256
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 256,
+     "height": 256
+    }
+   ],
+   "maxTextureSize": 256,
+   "extensions": [
+    "EXT_texture_webp",
+    "KHR_materials_specular"
+   ],
+   "generator": "SimCity-DnD authored asset extractor"
+  },
+  {
+   "path": "assets/extracted/ground/free-stylized-grass/tufts.glb",
+   "role": "extracted",
+   "onDisk": true,
+   "source": "grass-packs",
+   "title": "Free Pack - Stylized Grass",
+   "author": "PolyOne Studio (https://sketchfab.com/polyone)",
+   "url": "https://sketchfab.com/3d-models/free-pack-stylized-grass-94d59aa1c7414a4c9fa2ea1646ab1758",
+   "licence": "CC-BY-4.0",
+   "style": "stylized vegetation",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/grass/free_pack_-_stylized_grass.glb",
+   "upstream": null,
+   "madeBy": "scripts/extract-authored-assets.mjs",
+   "outputs": [
+    "public/assets/ground/free-stylized-grass/tufts.glb"
+   ],
+   "usedBy": [
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[5]"
+   ],
+   "biomes": [
+    "Grassland",
+    "Temperate deciduous forest"
+   ],
+   "bytes": 142156,
+   "sha256": "641ceecb8e54eb5c2c6ed3ed5b420364bba5f3db7159a8c6a074652cc548ad88",
+   "triangles": 124,
+   "meshes": 6,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    2.513,
+    0.42,
+    1.355
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    }
+   ],
+   "maxTextureSize": 512,
    "extensions": [
     "EXT_texture_webp"
    ],
@@ -1098,6 +1269,200 @@
    "generator": "SimCity-DnD fallback asset builder"
   },
   {
+   "path": "assets/extracted/ground/lowpoly-grass-pack/short-dry.glb",
+   "role": "extracted",
+   "onDisk": true,
+   "source": "grass-packs",
+   "title": "Grass pack (lowpoly, game-ready)",
+   "author": "LOLIPOP (https://sketchfab.com/lolipop_1707)",
+   "url": "https://sketchfab.com/3d-models/grass-pack-lowpoly-game-ready-422f42f618d342c6958b02613dc57403",
+   "licence": "CC-BY-4.0",
+   "style": "stylized vegetation",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/grass/grass_pack_lowpoly_game-ready.glb",
+   "upstream": null,
+   "madeBy": "scripts/extract-authored-assets.mjs",
+   "outputs": [
+    "public/assets/ground/lowpoly-grass-pack/short-dry.glb"
+   ],
+   "usedBy": [
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[7]"
+   ],
+   "biomes": [
+    "Cold desert",
+    "Savanna"
+   ],
+   "bytes": 222556,
+   "sha256": "4261f74834fb859ddbdcfe840021b0059432c399a36084528b94145b48bd1430",
+   "triangles": 106,
+   "meshes": 4,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.864,
+    0.32,
+    1.081
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    }
+   ],
+   "maxTextureSize": 512,
+   "extensions": [
+    "EXT_texture_webp",
+    "KHR_materials_specular"
+   ],
+   "generator": "SimCity-DnD authored asset extractor"
+  },
+  {
+   "path": "assets/extracted/ground/lowpoly-grass-pack/short-fresh.glb",
+   "role": "extracted",
+   "onDisk": true,
+   "source": "grass-packs",
+   "title": "Grass pack (lowpoly, game-ready)",
+   "author": "LOLIPOP (https://sketchfab.com/lolipop_1707)",
+   "url": "https://sketchfab.com/3d-models/grass-pack-lowpoly-game-ready-422f42f618d342c6958b02613dc57403",
+   "licence": "CC-BY-4.0",
+   "style": "stylized vegetation",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/grass/grass_pack_lowpoly_game-ready.glb",
+   "upstream": null,
+   "madeBy": "scripts/extract-authored-assets.mjs",
+   "outputs": [
+    "public/assets/ground/lowpoly-grass-pack/short-fresh.glb"
+   ],
+   "usedBy": [
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[6]"
+   ],
+   "biomes": [
+    "Temperate rainforest",
+    "Wetland"
+   ],
+   "bytes": 219740,
+   "sha256": "795068e89891fba4f35f211d427aaa1e751b02a715e6fe574b075e153e9dd7eb",
+   "triangles": 89,
+   "meshes": 3,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    1.12,
+    0.32,
+    0.389
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    }
+   ],
+   "maxTextureSize": 512,
+   "extensions": [
+    "EXT_texture_webp",
+    "KHR_materials_specular"
+   ],
+   "generator": "SimCity-DnD authored asset extractor"
+  },
+  {
+   "path": "assets/extracted/ground/lowpoly-grass-pack/tall.glb",
+   "role": "extracted",
+   "onDisk": true,
+   "source": "grass-packs",
+   "title": "Grass pack (lowpoly, game-ready)",
+   "author": "LOLIPOP (https://sketchfab.com/lolipop_1707)",
+   "url": "https://sketchfab.com/3d-models/grass-pack-lowpoly-game-ready-422f42f618d342c6958b02613dc57403",
+   "licence": "CC-BY-4.0",
+   "style": "stylized vegetation",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/grass/grass_pack_lowpoly_game-ready.glb",
+   "upstream": null,
+   "madeBy": "scripts/extract-authored-assets.mjs",
+   "outputs": [
+    "public/assets/ground/lowpoly-grass-pack/tall.glb"
+   ],
+   "usedBy": [
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[8]"
+   ],
+   "biomes": [
+    "Wetland"
+   ],
+   "bytes": 247396,
+   "sha256": "e86bc549a9a519f93786a680e6500bcc02f281cecc585f3878a8357315f5b25e",
+   "triangles": 156,
+   "meshes": 3,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    1.344,
+    0.95,
+    1.569
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    }
+   ],
+   "maxTextureSize": 512,
+   "extensions": [
+    "EXT_texture_webp",
+    "KHR_materials_specular"
+   ],
+   "generator": "SimCity-DnD authored asset extractor"
+  },
+  {
    "path": "assets/extracted/ground/simple-grass-chunks/chunk-05.glb",
    "role": "extracted",
    "onDisk": true,
@@ -1117,7 +1482,7 @@
     "public/assets/ground/grass-chunks/chunk-05.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[15]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[21]"
    ],
    "biomes": [
     "Cold desert",
@@ -1162,7 +1527,7 @@
     "public/assets/ground/grass-chunks/chunk-06.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[16]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[22]"
    ],
    "biomes": [
     "Cold desert",
@@ -1423,7 +1788,7 @@
     "public/assets/ground/weeds/flower-01.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[13]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[19]"
    ],
    "biomes": [
     "Grassland",
@@ -1466,7 +1831,7 @@
     "public/assets/ground/weeds/flower-02.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[14]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[20]"
    ],
    "biomes": [
     "Grassland",
@@ -1509,7 +1874,7 @@
     "public/assets/ground/weeds/grass-blade-01.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[8]",
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[14]",
     "src/editor/ui/loadingSources.js"
    ],
    "biomes": [
@@ -1557,7 +1922,7 @@
     "public/assets/ground/weeds/grass-blade-02.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[12]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[18]"
    ],
    "biomes": [
     "Grassland",
@@ -1603,7 +1968,7 @@
     "public/assets/ground/weeds/grass-blade-03.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[9]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[15]"
    ],
    "biomes": [
     "Taiga",
@@ -1650,7 +2015,7 @@
     "public/assets/ground/weeds/grass-blade-04.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[10]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[16]"
    ],
    "biomes": [
     "Cold desert",
@@ -1694,7 +2059,7 @@
     "public/assets/ground/weeds/grass-blade-05.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[11]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[17]"
    ],
    "biomes": [
     "Hot desert",
@@ -4203,7 +4568,7 @@
     "public/assets/rocks/donor/pebbles.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[17]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[23]"
    ],
    "biomes": [
     "terrain 13"
@@ -5663,7 +6028,7 @@
     "public/assets/ground/tree-scene/grass-dense.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[5]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[11]"
    ],
    "biomes": [
     "Grassland",
@@ -5706,7 +6071,7 @@
     "public/assets/ground/tree-scene/grass-small.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[6]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[12]"
    ],
    "biomes": [
     "Grassland",
@@ -5745,9 +6110,16 @@
    "derivedFrom": null,
    "upstream": null,
    "madeBy": null,
-   "outputs": [],
-   "usedBy": [],
-   "biomes": [],
+   "outputs": [
+    "assets/extracted/ground/free-stylized-grass/tufts.glb"
+   ],
+   "usedBy": [
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[5]"
+   ],
+   "biomes": [
+    "Grassland",
+    "Temperate deciduous forest"
+   ],
    "bytes": 2153460,
    "sha256": "d1d2a9e3a602efbc35248ef8b0ac05321cbdd665b84a01fdd6947f717b6ffcc6",
    "triangles": 182,
@@ -5788,9 +6160,22 @@
    "derivedFrom": null,
    "upstream": null,
    "madeBy": null,
-   "outputs": [],
-   "usedBy": [],
-   "biomes": [],
+   "outputs": [
+    "assets/extracted/ground/lowpoly-grass-pack/short-dry.glb",
+    "assets/extracted/ground/lowpoly-grass-pack/short-fresh.glb",
+    "assets/extracted/ground/lowpoly-grass-pack/tall.glb"
+   ],
+   "usedBy": [
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[6]",
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[7]",
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[8]"
+   ],
+   "biomes": [
+    "Cold desert",
+    "Savanna",
+    "Temperate rainforest",
+    "Wetland"
+   ],
    "bytes": 4644636,
    "sha256": "70a3fd36f105c487a77e94282c4dfcf6e84efd852a5b8aa904b5bfa269a7191f",
    "triangles": 543,
@@ -5915,9 +6300,20 @@
    "derivedFrom": null,
    "upstream": null,
    "madeBy": null,
-   "outputs": [],
-   "usedBy": [],
-   "biomes": [],
+   "outputs": [
+    "assets/extracted/ground/fall-foliage/dead-grass.glb",
+    "assets/extracted/ground/fall-foliage/dry-weeds.glb"
+   ],
+   "usedBy": [
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[10]",
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[9]"
+   ],
+   "biomes": [
+    "Cold desert",
+    "Grassland",
+    "Savanna",
+    "Tundra"
+   ],
    "bytes": 1504704,
    "sha256": "ea164bafc11f8b1df35cf6984f63e3ba907c298de5f6d0f84db4c8fe72fba244",
    "triangles": 32,
@@ -5983,8 +6379,8 @@
     "assets/extracted/ground/simple-grass-chunks/chunk-06.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[15]",
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[16]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[21]",
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[22]"
    ],
    "biomes": [
     "Cold desert",
@@ -6088,13 +6484,13 @@
     "editor.config.yaml: stylizedSurface.assets.aquaticVariants[1]",
     "editor.config.yaml: stylizedSurface.assets.aquaticVariants[2]",
     "editor.config.yaml: stylizedSurface.assets.aquaticVariants[3]",
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[10]",
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[11]",
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[12]",
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[13]",
     "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[14]",
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[8]",
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[9]",
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[15]",
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[16]",
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[17]",
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[18]",
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[19]",
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[20]",
     "src/editor/ui/loadingSources.js"
    ],
    "biomes": [
@@ -16420,7 +16816,7 @@
     "public/assets/ground/alpine/alpine-edelweiss-stone-01.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[51]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[57]"
    ],
    "biomes": [
     "Taiga",
@@ -16481,7 +16877,7 @@
     "public/assets/ground/alpine/glacier-ice-spires-01.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[48]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[54]"
    ],
    "biomes": [
     "Glacier"
@@ -16541,7 +16937,7 @@
     "public/assets/ground/alpine/glacier-moraine-cairn-01.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[49]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[55]"
    ],
    "biomes": [
     "Glacier",
@@ -16602,7 +16998,7 @@
     "public/assets/ground/alpine/steppe-feathergrass-01.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[50]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[56]"
    ],
    "biomes": [
     "Cold desert",
@@ -20930,7 +21326,7 @@
     "public/assets/ground/boreal/taiga-berry-moss-01.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[42]",
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[48]",
     "src/editor/stylized/StylizedGroundDetailView.js"
    ],
    "biomes": [
@@ -20992,7 +21388,7 @@
     "public/assets/ground/boreal/taiga-deadfall-01.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[26]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[32]"
    ],
    "biomes": [
     "Taiga",
@@ -21054,7 +21450,7 @@
     "public/assets/ground/boreal/tundra-cushion-01.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[43]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[49]"
    ],
    "biomes": [
     "Tundra"
@@ -21114,7 +21510,7 @@
     "public/assets/ground/boreal/tundra-dwarf-willow-01.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[44]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[50]"
    ],
    "biomes": [
     "Taiga",
@@ -21175,7 +21571,7 @@
     "public/assets/ground/coastal/coastal-dune-oats-01.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[45]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[51]"
    ],
    "biomes": [
     "Marine",
@@ -21236,7 +21632,7 @@
     "public/assets/ground/coastal/coastal-shipwreck-ribs-01.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[47]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[53]"
    ],
    "biomes": [
     "Marine",
@@ -21297,7 +21693,7 @@
     "public/assets/ground/coastal/coastal-tidepool-coral-01.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[46]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[52]"
    ],
    "biomes": [
     "Marine",
@@ -21898,7 +22294,7 @@
     "public/assets/ground/savanna/savanna-sunbleached-ribcage-01.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[53]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[59]"
    ],
    "biomes": [
     "Cold desert",
@@ -21961,7 +22357,7 @@
     "public/assets/ground/savanna/savanna-termite-mound-01.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[52]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[58]"
    ],
    "biomes": [
     "Savanna"
@@ -22022,7 +22418,7 @@
     "public/assets/ground/scans/badlands-trunk-01.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[41]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[47]"
    ],
    "biomes": [
     "Cold desert",
@@ -22080,7 +22476,7 @@
     "public/assets/ground/scans/desert-iceplant-01.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[37]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[43]"
    ],
    "biomes": [
     "Cold desert",
@@ -22137,7 +22533,7 @@
     "public/assets/ground/scans/desert-succulent-01.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[36]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[42]"
    ],
    "biomes": [
     "Cold desert",
@@ -22244,7 +22640,7 @@
     "public/assets/ground/scans/forest-fern-02.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[18]",
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[24]",
     "src/editor/stylized/StylizedGroundDetailView.js"
    ],
    "biomes": [
@@ -22311,7 +22707,7 @@
     "public/assets/ground/scans/forest-log-01.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[28]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[34]"
    ],
    "biomes": [
     "Taiga",
@@ -22370,7 +22766,7 @@
     "public/assets/ground/scans/forest-log-02.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[29]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[35]"
    ],
    "biomes": [
     "Temperate deciduous forest",
@@ -22477,7 +22873,7 @@
     "public/assets/ground/scans/forest-nettle-01.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[21]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[27]"
    ],
    "biomes": [
     "Grassland",
@@ -22536,7 +22932,7 @@
     "public/assets/ground/scans/forest-periwinkle-01.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[20]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[26]"
    ],
    "biomes": [
     "Temperate deciduous forest",
@@ -22593,7 +22989,7 @@
     "public/assets/ground/scans/forest-roots-01.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[25]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[31]"
    ],
    "biomes": [
     "Taiga",
@@ -22651,7 +23047,7 @@
     "public/assets/ground/scans/forest-sorrel-01.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[19]",
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[25]",
     "src/editor/stylized/StylizedGroundDetailView.js"
    ],
    "biomes": [
@@ -22758,7 +23154,7 @@
     "public/assets/ground/scans/meadow-bermuda-01.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[34]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[40]"
    ],
    "biomes": [
     "Grassland",
@@ -22814,7 +23210,7 @@
     "public/assets/ground/scans/meadow-celandine-01.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[31]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[37]"
    ],
    "biomes": [
     "Grassland",
@@ -22872,7 +23268,7 @@
     "public/assets/ground/scans/meadow-dandelion-01.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[30]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[36]"
    ],
    "biomes": [
     "Grassland",
@@ -22929,7 +23325,7 @@
     "public/assets/ground/scans/meadow-flower-01.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[35]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[41]"
    ],
    "biomes": [
     "Grassland",
@@ -22986,7 +23382,7 @@
     "public/assets/ground/scans/meadow-grass-01.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[32]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[38]"
    ],
    "biomes": [
     "Grassland",
@@ -23042,7 +23438,7 @@
     "public/assets/ground/scans/meadow-grass-02.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[33]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[39]"
    ],
    "biomes": [
     "Grassland",
@@ -23099,7 +23495,7 @@
     "public/assets/ground/scans/meadow-weed-02.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[22]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[28]"
    ],
    "biomes": [
     "Grassland",
@@ -23156,7 +23552,7 @@
     "public/assets/ground/scans/savanna-empodium-01.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[40]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[46]"
    ],
    "biomes": [
     "Grassland",
@@ -23212,7 +23608,7 @@
     "public/assets/ground/scans/savanna-gazania-01.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[38]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[44]"
    ],
    "biomes": [
     "Hot desert",
@@ -23268,7 +23664,7 @@
     "public/assets/ground/scans/steppe-ursinia-01.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[39]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[45]"
    ],
    "biomes": [
     "Cold desert",
@@ -23326,7 +23722,7 @@
     "public/assets/ground/scans/tropical-anthurium-01.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[24]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[30]"
    ],
    "biomes": [
     "Tropical rainforest",
@@ -23388,7 +23784,7 @@
     "public/assets/ground/scans/tropical-calathea-01.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[23]",
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[29]",
     "src/editor/stylized/StylizedGroundDetailView.js"
    ],
    "biomes": [
@@ -23450,7 +23846,7 @@
     "public/assets/ground/structures/structure-bog-fetish-totem-01.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[58]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[64]"
    ],
    "biomes": [
     "Wetland"
@@ -23510,7 +23906,7 @@
     "public/assets/ground/structures/structure-dwarven-cairn-01.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[57]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[63]"
    ],
    "biomes": [
     "terrain 32"
@@ -23570,7 +23966,7 @@
     "public/assets/ground/structures/structure-rainforest-idol-01.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[59]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[65]"
    ],
    "biomes": [
     "Tropical rainforest"
@@ -23630,7 +24026,7 @@
     "public/assets/ground/structures/structure-roadside-milestone-01.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[56]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[62]"
    ],
    "biomes": [
     "terrain 13",
@@ -23691,7 +24087,7 @@
     "public/assets/ground/structures/structure-ruined-column-01.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[55]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[61]"
    ],
    "biomes": [
     "Grassland",
@@ -23753,7 +24149,7 @@
     "public/assets/ground/structures/structure-waystone-shrine-01.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[54]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[60]"
    ],
    "biomes": [
     "Taiga",
@@ -23943,7 +24339,7 @@
     "public/assets/ground/swamp/swamp-knees-01.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[7]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[13]"
    ],
    "biomes": [
     "Wetland"
@@ -25580,7 +25976,7 @@
     "public/assets/rocks/donor/rocks.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[17]",
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[23]",
     "editor.config.yaml: stylizedSurface.assets.rockVariants[donor-rocks-faceted]",
     "editor.config.yaml: stylizedSurface.assets.rockVariants[donor-rocks-squat]",
     "editor.config.yaml: stylizedSurface.assets.rockVariants[donor-rocks-upright]"
@@ -26938,7 +27334,7 @@
     "assets/extracted/ground/deadwood/dead-tree-01.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[27]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[33]"
    ],
    "biomes": [
     "Cold desert",
@@ -27158,8 +27554,8 @@
     "assets/extracted/trees/low-poly-tree-scene/grass-small.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[5]",
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[6]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[11]",
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[12]"
    ],
    "biomes": [
     "Grassland",
@@ -32840,7 +33236,7 @@
     "assets/runtime-sources/rocks/donor/rocks.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[17]",
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[23]",
     "editor.config.yaml: stylizedSurface.assets.rockVariants[donor-rocks-faceted]",
     "editor.config.yaml: stylizedSurface.assets.rockVariants[donor-rocks-squat]",
     "editor.config.yaml: stylizedSurface.assets.rockVariants[donor-rocks-upright]"
@@ -35394,7 +35790,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[51]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[57]"
    ],
    "biomes": [
     "Taiga",
@@ -35458,7 +35854,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[48]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[54]"
    ],
    "biomes": [
     "Glacier"
@@ -35521,7 +35917,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[49]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[55]"
    ],
    "biomes": [
     "Glacier",
@@ -35585,7 +35981,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[50]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[56]"
    ],
    "biomes": [
     "Cold desert",
@@ -35908,7 +36304,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[42]",
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[48]",
     "src/editor/stylized/StylizedGroundDetailView.js"
    ],
    "biomes": [
@@ -35973,7 +36369,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[26]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[32]"
    ],
    "biomes": [
     "Taiga",
@@ -36038,7 +36434,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[43]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[49]"
    ],
    "biomes": [
     "Tundra"
@@ -36101,7 +36497,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[44]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[50]"
    ],
    "biomes": [
     "Taiga",
@@ -36165,7 +36561,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[45]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[51]"
    ],
    "biomes": [
     "Marine",
@@ -36229,7 +36625,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[47]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[53]"
    ],
    "biomes": [
     "Marine",
@@ -36293,7 +36689,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[46]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[52]"
    ],
    "biomes": [
     "Marine",
@@ -36358,7 +36754,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[27]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[33]"
    ],
    "biomes": [
     "Cold desert",
@@ -36408,6 +36804,180 @@
    "generator": "gltfpack 1.2"
   },
   {
+   "path": "public/assets/ground/fall-foliage/dead-grass.glb",
+   "role": "runtime",
+   "onDisk": true,
+   "source": "grass-packs",
+   "title": "Lowpoly Fall Foliage Pack",
+   "author": "EvanLegrand (https://sketchfab.com/evan4129)",
+   "url": "https://sketchfab.com/3d-models/lowpoly-fall-foliage-pack-a309cea592804e37af83aed7b99240ad",
+   "licence": "CC-BY-4.0",
+   "style": "stylized vegetation",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/extracted/ground/fall-foliage/dead-grass.glb",
+   "upstream": null,
+   "madeBy": "scripts/optimize-runtime-assets.mjs",
+   "outputs": [],
+   "usedBy": [
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[9]"
+   ],
+   "biomes": [
+    "Cold desert",
+    "Savanna",
+    "Tundra"
+   ],
+   "bytes": 73532,
+   "sha256": "d26b1ab8f6d8fe1e54a1841d759668102a7114178b06577e61aea0ac5c5401dd",
+   "triangles": 18,
+   "meshes": 3,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    1.233,
+    0.6,
+    0.56
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "ktx2",
+     "width": 512,
+     "height": 512
+    }
+   ],
+   "maxTextureSize": 512,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_materials_specular",
+    "KHR_mesh_quantization",
+    "KHR_texture_basisu",
+    "KHR_texture_transform"
+   ],
+   "generator": "gltfpack 1.2"
+  },
+  {
+   "path": "public/assets/ground/fall-foliage/dry-weeds.glb",
+   "role": "runtime",
+   "onDisk": true,
+   "source": "grass-packs",
+   "title": "Lowpoly Fall Foliage Pack",
+   "author": "EvanLegrand (https://sketchfab.com/evan4129)",
+   "url": "https://sketchfab.com/3d-models/lowpoly-fall-foliage-pack-a309cea592804e37af83aed7b99240ad",
+   "licence": "CC-BY-4.0",
+   "style": "stylized vegetation",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/extracted/ground/fall-foliage/dry-weeds.glb",
+   "upstream": null,
+   "madeBy": "scripts/optimize-runtime-assets.mjs",
+   "outputs": [],
+   "usedBy": [
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[10]"
+   ],
+   "biomes": [
+    "Grassland",
+    "Savanna"
+   ],
+   "bytes": 64316,
+   "sha256": "23d0769b11d9b15419114ef02013ad5ef095b5009037325593d7a2c6742ffd73",
+   "triangles": 14,
+   "meshes": 3,
+   "materials": 3,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    1.568,
+    0.9,
+    0.668
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "ktx2",
+     "width": 256,
+     "height": 256
+    },
+    {
+     "name": null,
+     "format": "ktx2",
+     "width": 256,
+     "height": 256
+    },
+    {
+     "name": null,
+     "format": "ktx2",
+     "width": 256,
+     "height": 256
+    }
+   ],
+   "maxTextureSize": 256,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_materials_specular",
+    "KHR_mesh_quantization",
+    "KHR_texture_basisu",
+    "KHR_texture_transform"
+   ],
+   "generator": "gltfpack 1.2"
+  },
+  {
+   "path": "public/assets/ground/free-stylized-grass/tufts.glb",
+   "role": "runtime",
+   "onDisk": true,
+   "source": "grass-packs",
+   "title": "Free Pack - Stylized Grass",
+   "author": "PolyOne Studio (https://sketchfab.com/polyone)",
+   "url": "https://sketchfab.com/3d-models/free-pack-stylized-grass-94d59aa1c7414a4c9fa2ea1646ab1758",
+   "licence": "CC-BY-4.0",
+   "style": "stylized vegetation",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/extracted/ground/free-stylized-grass/tufts.glb",
+   "upstream": null,
+   "madeBy": "scripts/optimize-runtime-assets.mjs",
+   "outputs": [],
+   "usedBy": [
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[5]"
+   ],
+   "biomes": [
+    "Grassland",
+    "Temperate deciduous forest"
+   ],
+   "bytes": 155632,
+   "sha256": "98b67772281973d7ef0ffea82a290de7efc47009bb1d27173c92869c2d79d8bc",
+   "triangles": 124,
+   "meshes": 6,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    2.513,
+    0.42,
+    1.355
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "ktx2",
+     "width": 512,
+     "height": 512
+    }
+   ],
+   "maxTextureSize": 512,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_mesh_quantization",
+    "KHR_texture_basisu",
+    "KHR_texture_transform"
+   ],
+   "generator": "gltfpack 1.2"
+  },
+  {
    "path": "public/assets/ground/grass-chunks/chunk-05.glb",
    "role": "runtime",
    "onDisk": true,
@@ -36425,7 +36995,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[15]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[21]"
    ],
    "biomes": [
     "Cold desert",
@@ -36471,7 +37041,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[16]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[22]"
    ],
    "biomes": [
     "Cold desert",
@@ -36500,6 +37070,203 @@
    "generator": "gltfpack 1.2"
   },
   {
+   "path": "public/assets/ground/lowpoly-grass-pack/short-dry.glb",
+   "role": "runtime",
+   "onDisk": true,
+   "source": "grass-packs",
+   "title": "Grass pack (lowpoly, game-ready)",
+   "author": "LOLIPOP (https://sketchfab.com/lolipop_1707)",
+   "url": "https://sketchfab.com/3d-models/grass-pack-lowpoly-game-ready-422f42f618d342c6958b02613dc57403",
+   "licence": "CC-BY-4.0",
+   "style": "stylized vegetation",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/extracted/ground/lowpoly-grass-pack/short-dry.glb",
+   "upstream": null,
+   "madeBy": "scripts/optimize-runtime-assets.mjs",
+   "outputs": [],
+   "usedBy": [
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[7]"
+   ],
+   "biomes": [
+    "Cold desert",
+    "Savanna"
+   ],
+   "bytes": 438116,
+   "sha256": "95580b72245ab12b9b492705224b8d337480fb55a4f43f32be52883ba4ee4b12",
+   "triangles": 106,
+   "meshes": 4,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.864,
+    0.32,
+    1.081
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "ktx2",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "ktx2",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "ktx2",
+     "width": 512,
+     "height": 512
+    }
+   ],
+   "maxTextureSize": 512,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_materials_specular",
+    "KHR_mesh_quantization",
+    "KHR_texture_basisu",
+    "KHR_texture_transform"
+   ],
+   "generator": "gltfpack 1.2"
+  },
+  {
+   "path": "public/assets/ground/lowpoly-grass-pack/short-fresh.glb",
+   "role": "runtime",
+   "onDisk": true,
+   "source": "grass-packs",
+   "title": "Grass pack (lowpoly, game-ready)",
+   "author": "LOLIPOP (https://sketchfab.com/lolipop_1707)",
+   "url": "https://sketchfab.com/3d-models/grass-pack-lowpoly-game-ready-422f42f618d342c6958b02613dc57403",
+   "licence": "CC-BY-4.0",
+   "style": "stylized vegetation",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/extracted/ground/lowpoly-grass-pack/short-fresh.glb",
+   "upstream": null,
+   "madeBy": "scripts/optimize-runtime-assets.mjs",
+   "outputs": [],
+   "usedBy": [
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[6]"
+   ],
+   "biomes": [
+    "Temperate rainforest",
+    "Wetland"
+   ],
+   "bytes": 436844,
+   "sha256": "55c39d64926626f35ea87725592ca59c2d0e18b3651b0132a720b2c59c3f0fbc",
+   "triangles": 89,
+   "meshes": 3,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    1.12,
+    0.32,
+    0.389
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "ktx2",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "ktx2",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "ktx2",
+     "width": 512,
+     "height": 512
+    }
+   ],
+   "maxTextureSize": 512,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_materials_specular",
+    "KHR_mesh_quantization",
+    "KHR_texture_basisu",
+    "KHR_texture_transform"
+   ],
+   "generator": "gltfpack 1.2"
+  },
+  {
+   "path": "public/assets/ground/lowpoly-grass-pack/tall.glb",
+   "role": "runtime",
+   "onDisk": true,
+   "source": "grass-packs",
+   "title": "Grass pack (lowpoly, game-ready)",
+   "author": "LOLIPOP (https://sketchfab.com/lolipop_1707)",
+   "url": "https://sketchfab.com/3d-models/grass-pack-lowpoly-game-ready-422f42f618d342c6958b02613dc57403",
+   "licence": "CC-BY-4.0",
+   "style": "stylized vegetation",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/extracted/ground/lowpoly-grass-pack/tall.glb",
+   "upstream": null,
+   "madeBy": "scripts/optimize-runtime-assets.mjs",
+   "outputs": [],
+   "usedBy": [
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[8]"
+   ],
+   "biomes": [
+    "Wetland"
+   ],
+   "bytes": 488052,
+   "sha256": "2b800964766f27235ab7d9ceeeeac1dba0d2f0ae812c8302d546c908b6970af6",
+   "triangles": 156,
+   "meshes": 3,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    1.344,
+    0.95,
+    1.569
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "ktx2",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "ktx2",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "ktx2",
+     "width": 512,
+     "height": 512
+    }
+   ],
+   "maxTextureSize": 512,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_materials_specular",
+    "KHR_mesh_quantization",
+    "KHR_texture_basisu",
+    "KHR_texture_transform"
+   ],
+   "generator": "gltfpack 1.2"
+  },
+  {
    "path": "public/assets/ground/savanna/savanna-sunbleached-ribcage-01.glb",
    "role": "runtime",
    "onDisk": true,
@@ -36516,7 +37283,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[53]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[59]"
    ],
    "biomes": [
     "Cold desert",
@@ -36582,7 +37349,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[52]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[58]"
    ],
    "biomes": [
     "Savanna"
@@ -36646,7 +37413,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[41]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[47]"
    ],
    "biomes": [
     "Cold desert",
@@ -36707,7 +37474,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[37]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[43]"
    ],
    "biomes": [
     "Cold desert",
@@ -36767,7 +37534,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[36]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[42]"
    ],
    "biomes": [
     "Cold desert",
@@ -36828,7 +37595,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[18]",
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[24]",
     "src/editor/stylized/StylizedGroundDetailView.js"
    ],
    "biomes": [
@@ -36898,7 +37665,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[28]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[34]"
    ],
    "biomes": [
     "Taiga",
@@ -36960,7 +37727,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[29]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[35]"
    ],
    "biomes": [
     "Temperate deciduous forest",
@@ -37021,7 +37788,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[21]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[27]"
    ],
    "biomes": [
     "Grassland",
@@ -37083,7 +37850,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[20]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[26]"
    ],
    "biomes": [
     "Temperate deciduous forest",
@@ -37143,7 +37910,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[25]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[31]"
    ],
    "biomes": [
     "Taiga",
@@ -37204,7 +37971,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[19]",
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[25]",
     "src/editor/stylized/StylizedGroundDetailView.js"
    ],
    "biomes": [
@@ -37265,7 +38032,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[34]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[40]"
    ],
    "biomes": [
     "Grassland",
@@ -37324,7 +38091,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[31]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[37]"
    ],
    "biomes": [
     "Grassland",
@@ -37385,7 +38152,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[30]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[36]"
    ],
    "biomes": [
     "Grassland",
@@ -37445,7 +38212,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[35]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[41]"
    ],
    "biomes": [
     "Grassland",
@@ -37505,7 +38272,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[32]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[38]"
    ],
    "biomes": [
     "Grassland",
@@ -37564,7 +38331,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[33]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[39]"
    ],
    "biomes": [
     "Grassland",
@@ -37624,7 +38391,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[22]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[28]"
    ],
    "biomes": [
     "Grassland",
@@ -37684,7 +38451,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[40]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[46]"
    ],
    "biomes": [
     "Grassland",
@@ -37743,7 +38510,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[38]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[44]"
    ],
    "biomes": [
     "Hot desert",
@@ -37802,7 +38569,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[39]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[45]"
    ],
    "biomes": [
     "Cold desert",
@@ -37863,7 +38630,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[24]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[30]"
    ],
    "biomes": [
     "Tropical rainforest",
@@ -37928,7 +38695,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[23]",
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[29]",
     "src/editor/stylized/StylizedGroundDetailView.js"
    ],
    "biomes": [
@@ -37993,7 +38760,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[58]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[64]"
    ],
    "biomes": [
     "Wetland"
@@ -38056,7 +38823,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[57]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[63]"
    ],
    "biomes": [
     "terrain 32"
@@ -38119,7 +38886,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[59]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[65]"
    ],
    "biomes": [
     "Tropical rainforest"
@@ -38182,7 +38949,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[56]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[62]"
    ],
    "biomes": [
     "terrain 13",
@@ -38246,7 +39013,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[55]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[61]"
    ],
    "biomes": [
     "Grassland",
@@ -38311,7 +39078,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[54]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[60]"
    ],
    "biomes": [
     "Taiga",
@@ -38597,7 +39364,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[7]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[13]"
    ],
    "biomes": [
     "Wetland"
@@ -38661,7 +39428,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[5]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[11]"
    ],
    "biomes": [
     "Grassland",
@@ -38705,7 +39472,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[6]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[12]"
    ],
    "biomes": [
     "Grassland",
@@ -39049,7 +39816,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[13]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[19]"
    ],
    "biomes": [
     "Grassland",
@@ -39093,7 +39860,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[14]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[20]"
    ],
    "biomes": [
     "Grassland",
@@ -39137,7 +39904,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[8]",
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[14]",
     "src/editor/ui/loadingSources.js"
    ],
    "biomes": [
@@ -39186,7 +39953,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[12]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[18]"
    ],
    "biomes": [
     "Grassland",
@@ -39233,7 +40000,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[9]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[15]"
    ],
    "biomes": [
     "Taiga",
@@ -39281,7 +40048,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[10]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[16]"
    ],
    "biomes": [
     "Cold desert",
@@ -39326,7 +40093,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[11]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[17]"
    ],
    "biomes": [
     "Hot desert",
@@ -39370,7 +40137,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[17]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[23]"
    ],
    "biomes": [
     "terrain 13"

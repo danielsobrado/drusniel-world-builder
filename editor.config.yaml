@@ -1132,6 +1132,87 @@ stylizedSurface:
         canopy: open
         prototypeGroups:
           - [source-02]
+      # --- Sketchfab grass packs (CC BY 4.0, assets/README.md), one file and texture each.
+      # Rounded painted tufts for grassland and deciduous clearings.
+      - scene: /assets/ground/free-stylized-grass/tufts.glb
+        materialRoles: { Grass_M: foliage }
+        motion: grass-tuft
+        scale: 1
+        weight: 0.5
+        tileIds: [4, 6]
+        character: meadow
+        canopy: open
+        prototypeGroups:
+          - [SM_Grass_04]
+          - [SM_Grass_05]
+          - [SM_Grass_06]
+          - [SM_Grass_07]
+          - [SM_Grass_08]
+          - [SM_Grass_09]
+      # Fresh short tufts on wet ground; dry and aged ones on savanna and steppe.
+      - scene: /assets/ground/lowpoly-grass-pack/short-fresh.glb
+        materialRoles: { Grass_Mat: foliage }
+        motion: grass-tuft
+        scale: 1
+        weight: 0.45
+        tileIds: [8, 12]
+        character: meadow
+        canopy: open
+        prototypeGroups:
+          - ['Grass main fresh']
+          - ['Grass main fresh.001']
+          - ['Grass main fresh.002']
+      - scene: /assets/ground/lowpoly-grass-pack/short-dry.glb
+        materialRoles: { Grass_Mat: foliage }
+        motion: grass-tuft
+        scale: 1
+        weight: 0.5
+        tileIds: [2, 3]
+        character: scrub
+        canopy: any
+        prototypeGroups:
+          - ['Grass main dry']
+          - ['Grass main dry.001']
+          - ['Grass main aged']
+          - ['Grass main aged.001']
+      # Tall reed-like grass: wetland margins only.
+      - scene: /assets/ground/lowpoly-grass-pack/tall.glb
+        materialRoles: { Tall_grass_Mat: foliage }
+        motion: grass-tuft
+        scale: 1
+        weight: 0.35
+        tileIds: [12]
+        character: meadow
+        canopy: open
+        prototypeGroups:
+          - ['Grass tall high']
+          - ['Grass tall high.001']
+          - ['Grass tall low']
+      # Dead grass, a curly weed and dead sunflowers: drought on savanna, cold desert and tundra.
+      - scene: /assets/ground/fall-foliage/dead-grass.glb
+        materialRoles: { DeadGrassATLAS: foliage }
+        motion: grass-tuft
+        scale: 1
+        weight: 0.4
+        tileIds: [2, 3, 10]
+        character: scrub
+        canopy: any
+        prototypeGroups:
+          - [DeadGrass1]
+          - [DeadGrass2]
+          - [DeadGrass3]
+      - scene: /assets/ground/fall-foliage/dry-weeds.glb
+        materialRoles: { CurlyWeed1: foliage, DeadSunflower2: foliage, DeadSunflower3: foliage }
+        motion: flexible-stem
+        scale: 1
+        weight: 0.15
+        tileIds: [3, 4]
+        character: scrub
+        canopy: open
+        prototypeGroups:
+          - [CurlyWeed1]
+          - [DeadSunflower2]
+          - [DeadSunflower3]
       # --- Broad low patches: open savanna & grassland tussocks.
       - scene: /assets/ground/tree-scene/grass-dense.glb
         motion: grass-tuft

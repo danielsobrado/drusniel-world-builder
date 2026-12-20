@@ -1606,6 +1606,238 @@
       ]
     },
     {
+      "key": "free-stylized-grass-pack",
+      "input": "assets/grass/free_pack_-_stylized_grass.glb",
+      "sha256": "d1d2a9e3a602efbc35248ef8b0ac05321cbdd665b84a01fdd6947f717b6ffcc6",
+      "bytes": 2153460,
+      "sourceAsset": {
+        "author": "PolyOne Studio (https://sketchfab.com/polyone)",
+        "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+        "source": "https://sketchfab.com/3d-models/free-pack-stylized-grass-94d59aa1c7414a4c9fa2ea1646ab1758",
+        "title": "Free Pack - Stylized Grass"
+      },
+      "outputs": [
+        {
+          "name": "tufts",
+          "roots": [
+            "SM_Grass_04",
+            "SM_Grass_05",
+            "SM_Grass_06",
+            "SM_Grass_07",
+            "SM_Grass_08",
+            "SM_Grass_09"
+          ],
+          "scale": 0.611617,
+          "height": 0.42,
+          "output": "assets/extracted/ground/free-stylized-grass/tufts.glb",
+          "published": "public/assets/ground/free-stylized-grass/tufts.glb",
+          "sha256": "641ceecb8e54eb5c2c6ed3ed5b420364bba5f3db7159a8c6a074652cc548ad88",
+          "bytes": 142156,
+          "nodes": 13,
+          "meshes": 6,
+          "materials": 1,
+          "textures": 1,
+          "triangles": 124,
+          "bounds": {
+            "min": [
+              -1.256333,
+              0,
+              -0.677521
+            ],
+            "max": [
+              1.256333,
+              0.42,
+              0.677521
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "lowpoly-grass-pack",
+      "input": "assets/grass/grass_pack_lowpoly_game-ready.glb",
+      "sha256": "70a3fd36f105c487a77e94282c4dfcf6e84efd852a5b8aa904b5bfa269a7191f",
+      "bytes": 4644636,
+      "sourceAsset": {
+        "author": "LOLIPOP (https://sketchfab.com/lolipop_1707)",
+        "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+        "source": "https://sketchfab.com/3d-models/grass-pack-lowpoly-game-ready-422f42f618d342c6958b02613dc57403",
+        "title": "Grass pack (lowpoly, game-ready)"
+      },
+      "outputs": [
+        {
+          "name": "short-fresh",
+          "roots": [
+            "Grass main fresh",
+            "Grass main fresh.001",
+            "Grass main fresh.002"
+          ],
+          "scale": 1.2243,
+          "height": 0.32,
+          "output": "assets/extracted/ground/lowpoly-grass-pack/short-fresh.glb",
+          "published": "public/assets/ground/lowpoly-grass-pack/short-fresh.glb",
+          "sha256": "795068e89891fba4f35f211d427aaa1e751b02a715e6fe574b075e153e9dd7eb",
+          "bytes": 219740,
+          "nodes": 7,
+          "meshes": 3,
+          "materials": 1,
+          "textures": 3,
+          "triangles": 89,
+          "bounds": {
+            "min": [
+              -0.560089,
+              0,
+              -0.194552
+            ],
+            "max": [
+              0.560089,
+              0.32,
+              0.194552
+            ]
+          }
+        },
+        {
+          "name": "short-dry",
+          "roots": [
+            "Grass main dry",
+            "Grass main dry.001",
+            "Grass main aged",
+            "Grass main aged.001"
+          ],
+          "scale": 1.203982,
+          "height": 0.32,
+          "output": "assets/extracted/ground/lowpoly-grass-pack/short-dry.glb",
+          "published": "public/assets/ground/lowpoly-grass-pack/short-dry.glb",
+          "sha256": "4261f74834fb859ddbdcfe840021b0059432c399a36084528b94145b48bd1430",
+          "bytes": 222556,
+          "nodes": 9,
+          "meshes": 4,
+          "materials": 1,
+          "textures": 3,
+          "triangles": 106,
+          "bounds": {
+            "min": [
+              -0.432225,
+              0,
+              -0.540706
+            ],
+            "max": [
+              0.432225,
+              0.32,
+              0.540706
+            ]
+          }
+        },
+        {
+          "name": "tall",
+          "roots": [
+            "Grass tall high",
+            "Grass tall high.001",
+            "Grass tall low"
+          ],
+          "scale": 0.932937,
+          "height": 0.95,
+          "output": "assets/extracted/ground/lowpoly-grass-pack/tall.glb",
+          "published": "public/assets/ground/lowpoly-grass-pack/tall.glb",
+          "sha256": "e86bc549a9a519f93786a680e6500bcc02f281cecc585f3878a8357315f5b25e",
+          "bytes": 247396,
+          "nodes": 7,
+          "meshes": 3,
+          "materials": 1,
+          "textures": 3,
+          "triangles": 156,
+          "bounds": {
+            "min": [
+              -0.67184,
+              0,
+              -0.784431
+            ],
+            "max": [
+              0.67184,
+              0.95,
+              0.784431
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "fall-foliage-pack",
+      "input": "assets/grass/lowpoly_fall_foliage_pack.glb",
+      "sha256": "ea164bafc11f8b1df35cf6984f63e3ba907c298de5f6d0f84db4c8fe72fba244",
+      "bytes": 1504704,
+      "sourceAsset": {
+        "author": "EvanLegrand (https://sketchfab.com/evan4129)",
+        "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+        "source": "https://sketchfab.com/3d-models/lowpoly-fall-foliage-pack-a309cea592804e37af83aed7b99240ad",
+        "title": "Lowpoly Fall Foliage Pack"
+      },
+      "outputs": [
+        {
+          "name": "dead-grass",
+          "roots": [
+            "DeadGrass1",
+            "DeadGrass2",
+            "DeadGrass3"
+          ],
+          "scale": 0.370439,
+          "height": 0.6,
+          "output": "assets/extracted/ground/fall-foliage/dead-grass.glb",
+          "published": "public/assets/ground/fall-foliage/dead-grass.glb",
+          "sha256": "0c9d13ff248f3929f8cc9e539fd8d2f445e3781177bc2041279d31e87f96162d",
+          "bytes": 55240,
+          "nodes": 7,
+          "meshes": 3,
+          "materials": 1,
+          "textures": 1,
+          "triangles": 18,
+          "bounds": {
+            "min": [
+              -0.616649,
+              0,
+              -0.279846
+            ],
+            "max": [
+              0.616649,
+              0.6,
+              0.279846
+            ]
+          }
+        },
+        {
+          "name": "dry-weeds",
+          "roots": [
+            "CurlyWeed1",
+            "DeadSunflower2",
+            "DeadSunflower3"
+          ],
+          "scale": 0.775349,
+          "height": 0.9,
+          "output": "assets/extracted/ground/fall-foliage/dry-weeds.glb",
+          "published": "public/assets/ground/fall-foliage/dry-weeds.glb",
+          "sha256": "9ec6658441cffe8d4711bdf6604fdef558ea01a8ae77d64792702cfec2bbf417",
+          "bytes": 46092,
+          "nodes": 7,
+          "meshes": 3,
+          "materials": 3,
+          "textures": 3,
+          "triangles": 14,
+          "bounds": {
+            "min": [
+              -0.784188,
+              0,
+              -0.334016
+            ],
+            "max": [
+              0.784188,
+              0.9,
+              0.334016
+            ]
+          }
+        }
+      ]
+    },
+    {
       "key": "weeds-and-grass",
       "input": "assets/grass/weeds_and_grass.glb",
       "sha256": "c90779a6fe6a87d463c763c5ed9f9e186341dc9124c13704cdc2e78d734c7088",
