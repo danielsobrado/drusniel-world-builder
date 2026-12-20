@@ -1,3 +1,5 @@
+import { detailedEnvelope, runoff, shadeVertices } from '../../craft/Weathering.js';
+import { craft } from '../../craft/settings.generated.js';
 import * as THREE from 'three/webgpu';
 import {
   applyWorkshopProjectedUv,
@@ -179,8 +181,11 @@ function addTiles(kit, faces, slantLength) {
         ));
         tile.applyMatrix4(wobble);
         tile.applyMatrix4(basis);
-        tile.translate(...position.addScaledVector(normal, TILE_THICKNESS / 2 + 0.012).toArray());
-        kit.add('roof', kit.shade(tile, 'roof', 1 - r));
+        const damp = detailedEnvelope(kit.recipe) ? runoff(kit.recipe.seed,s*span,r,kit.recipe.age ?? 0.4) : 0;
+        tile.translate(...position.addScaledVector(normal, TILE_THICKNESS / 2 + 0.012 + damp*craft.wear.tileLift).toArray());
+        kit.shade(tile,'roof',1-r);
+        if (damp) shadeVertices(tile,() => damp);
+        kit.add('roof',tile);
         kit.stats.roofTiles += 1;
       }
     }

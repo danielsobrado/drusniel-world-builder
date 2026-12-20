@@ -1,3 +1,4 @@
+import { detailedEnvelope, runoff } from '../../craft/Weathering.js';
 import { shapeRandom } from './ShapeMesh.js';
 import { planShapeRoofTiles } from './ShapeRoofLayout.js';
 import { irregularityAmount } from '../ProceduralWorkshopIrregularity.js';
@@ -39,7 +40,8 @@ export function buildShapeRoofTiles(plan, mesh, surface, recipe, hidden) {
         : [value * 0.93, value, value * 1.05];
       // Old roofs gather moss on some tiles and soot on others; a fresh roof stays clean.
       const weathered = random('moss') < age * 0.28 ? [0.8, 0.9, 0.72] : random('soot') < age * 0.12 ? [0.78, 0.77, 0.76] : [1, 1, 1];
-      const tint = base.map((v, i) => v * weathered[i]);
+      const wet = detailedEnvelope(recipe) ? runoff(recipe.seed,left,bottom,age) : 0;
+      const tint = base.map((v,i) => v*weathered[i]*(1-wet*(i === 1 ? 0.72 : 1)));
       // The host can fold a tile around a rounded gable end; each triangle retains upward winding.
       if (area > 0) points = points.toReversed();
       for (let i = 1; i < points.length - 1; i++) {

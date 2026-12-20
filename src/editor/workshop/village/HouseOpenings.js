@@ -1,3 +1,6 @@
+import { detailedEnvelope, glassRipples } from '../../craft/Weathering.js';
+import { noise } from '../../craft/finish.js';
+import { craft } from '../../craft/settings.generated.js';
 import * as THREE from 'three/webgpu';
 import { archedPanel, beveledBox, leaf, quarterTurnUv } from '../ProceduralWorkshopGeometry.js';
 import { FOLIAGE_BASE_COLOR } from '../ProceduralWorkshopMaterials.js';
@@ -26,7 +29,7 @@ function frameOf(facade, opening) {
 }
 
 /** An arched or rectangular panel lying in the facade plane at depth `d`. */
-function panel(facade, frame, d, depth, { inset = 0 } = {}) {
+function panel(facade, frame, d, depth, { inset = 0, glass = null } = {}) {
   const width = Math.max(0.1, frame.width - inset * 2);
   const geometry = frame.arched
     ? archedPanel({
@@ -44,6 +47,7 @@ function panel(facade, frame, d, depth, { inset = 0 } = {}) {
       detail: 1,
       bevelRatio: 0.06,
     });
+  if (glass !== null) glassRipples(geometry,glass);
   // Door and shutter leaves are upright boards: grain up the leaf.
   return quarterTurnUv(geometry.applyMatrix4(facadeMatrix(facade)));
 }
@@ -202,21 +206,24 @@ function stoneDressings(kit, facade, frame, thickness, { sill, door = false }) {
   }
 }
 
-function shutterPair(facade, frame, d) {
+function shutterPair(facade, frame, d, recipe) {
   const pieces = [];
   const width = frame.width / 2;
   const height = frame.springY - frame.bottom;
   for (const side of [-1, 1]) {
     const u = frame.u + side * (frame.width / 2 + FRAME + width / 2 + 0.02);
-    pieces.push(['wood', beveledBox({
-      width,
-      height,
-      depth: 0.045,
-      position: facadePoint(facade, u, frame.bottom + height / 2, d),
-      rotation: [0, facade.yaw, 0],
-      detail: 1,
-      bevelRatio: 0.1,
-    })]);
+    const planks = detailedEnvelope(recipe) ? Math.max(2,Math.min(6,Math.round(width/0.145))) : 1;
+    const pitch = width/planks;
+    for (let i=0; i<planks; ++i) {
+      const centre = u-width/2+(i+0.5)*pitch;
+      const chip = planks > 1 ? craft.wear.shutterBow*noise(recipe.seed,frame.u,side,i) : 0;
+      pieces.push(['wood', beveledBox({
+        width: pitch*(planks === 1 ? 1 : 0.974),
+        height: height-chip, depth:0.045,
+        position: facadePoint(facade,centre,frame.bottom+(height+chip)/2,d+chip*0.25),
+        rotation: [0,facade.yaw,0], detail:1, bevelRatio:0.1,
+      })]);
+    }
     for (const ledge of [0.2, 0.8]) {
       const y = frame.bottom + height * ledge;
       pieces.push(['wood', facadeBeam(
@@ -309,16 +316,17 @@ export function buildWindow(kit, facade, opening, {
 } = {}) {
   const frame = frameOf(facade, opening);
   const pieces = [];
+  const glass = detailedEnvelope(kit.recipe) ? [kit.recipe.seed,opening.componentId ?? frame.u] : null;
   if (wall === 'stone') {
     const d = -thickness * 0.6;
-    pieces.push(['recess', panel(facade, frame, d, 0.04)]);
+    pieces.push(['recess', panel(facade, frame, d, 0.04, { glass })]);
     for (const bar of glazingBars(facade, frame, opening, d + 0.03)) pieces.push(['wood', bar]);
     if (!frame.arched) {
       for (const beam of timberSurround(facade, frame, 0.015, FRAME * 0.85, { sill: true })) pieces.push(['wood', beam]);
     }
     stoneDressings(kit, facade, frame, thickness, { sill: true, door: false });
   } else {
-    pieces.push(['recess', panel(facade, frame, 0.015, 0.03)]);
+    pieces.push(['recess', panel(facade, frame, 0.015, 0.03, { glass })]);
     for (const beam of timberSurround(facade, frame, 0.03, FRAME, { sill: true })) pieces.push(['wood', beam]);
     for (const bar of glazingBars(facade, frame, opening, 0.04)) pieces.push(['wood', bar]);
     pieces.push(['wood', beveledBox({
@@ -330,7 +338,7 @@ export function buildWindow(kit, facade, opening, {
       detail: 1,
     })]);
     if (shutters && !frame.arched) {
-      pieces.push(...shutterPair(facade, frame, 0.05));
+      pieces.push(...shutterPair(facade, frame, 0.05, kit.recipe));
     }
   }
   if (flowers && !opening.door) pieces.push(...flowerBox(kit, facade, frame, wall === 'stone' ? 0.02 : 0.05));

@@ -1,3 +1,4 @@
+import { craft } from '../../craft/settings.generated.js';
 import { pointInShape } from './ShapeEnvelope.js';
 import { shapeStoneTint, shapeStoneTone } from './ShapeMasonryCourses.js';
 
@@ -30,9 +31,10 @@ function taperedBox(mesh, [cx, y0, cz], [w0, d0], [w1, d1], height, color, detai
 }
 
 function addFlaredCap(meshes, [cx, topY, cz], [w, d], tint, fx, fz, tx, tz, detail) {
+  const bore = craft.groups.envelope && detail >= 2;
   // Stepped necking band + flared crown + open recessed flue well
   taperedBox(meshes.trim, [cx, topY - 0.14, cz], [w * 1.04, d * 1.04], [w * 1.18, d * 1.18], 0.09, tint.map((c) => c * 0.94), detail, [fx, fz], [tx, tz]);
-  taperedBox(meshes.trim, [cx, topY - 0.05, cz], [w * 1.18, d * 1.18], [w * 1.34, d * 1.34], 0.11, tint.map((c) => c * 1.04), detail, [fx, fz], [tx, tz]);
+  taperedBox(meshes.trim, [cx, topY - 0.05, cz], [w * 1.18, d * 1.18], [w * 1.34, d * 1.34], 0.11, tint.map((c) => c * 1.04), bore ? 1 : detail, [fx, fz], [tx, tz]);
   // Dark flue interior plate seated just inside the crown
   const flueW = Math.max(0.18, w * 0.56), flueD = Math.max(0.18, d * 0.56);
   const hw = flueW / 2, hd = flueD / 2;
@@ -43,6 +45,20 @@ function addFlaredCap(meshes, [cx, topY, cz], [w, d], tint, fx, fz, tx, tz, deta
     [cx - tx * hw + fx * hd, topY + 0.055, cz - tz * hw + fz * hd],
   ];
   const darkMesh = meshes.roof ?? meshes.glazing ?? meshes.trim;
+  if (bore) {
+    const outer = [[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b]) =>
+      [cx+0.67*(tx*w*a+fx*d*b),topY+0.06,cz+0.67*(tz*w*a+fz*d*b)]);
+    const inside = pts.map(([x,,z]) => [x,topY+0.06,z]);
+    for (const p of pts) p[1] = topY-0.045;
+    const up = tx*fz-tz*fx < 0;
+    for (let i=0; i<4; ++i) {
+      const j = (i+1)%4;
+      const lip = [outer[i],outer[j],inside[j],inside[i]];
+      const lining = [inside[i],inside[j],pts[j],pts[i]];
+      meshes.trim.quad(...(up ? lip : lip.toReversed()),tint.map(v => v*(1-craft.wear.soot*0.52)));
+      darkMesh.quad(...(up ? lining : lining.toReversed()),tint.map(v => v*0.31));
+    }
+  }
   darkMesh.quad(...(tx * fz - tz * fx < 0 ? pts : pts.toReversed()), [0.09, 0.09, 0.09]);
 }
 

@@ -1,4 +1,6 @@
 import { shapeOpeningRise, shapeOpeningTop } from './ShapeOpenings.js';
+import { craft } from '../../craft/settings.generated.js';
+import { detailedEnvelope } from '../../craft/Weathering.js';
 import { shapeRandom } from './ShapeMesh.js';
 import { addWallPatch } from './ShapeWallSurface.js';
 
@@ -96,7 +98,9 @@ export function buildShapeShutters(plan, meshes, recipe, surface) {
         const x0 = width * i / planks + 0.003, x1 = width * (i + 1) / planks - 0.003;
         const y0 = opening.bottom + 0.045, y1 = [x0, x1].map((x) => top(side * (opening.width / 2 - x)));
         if (Math.min(...y1) <= y0) continue;
-        const front = [point(x0, y0, 0.027), point(x1, y0, 0.027), point(x1, y1[1], 0.027), point(x0, y1[0], 0.027)];
+        const warp = detailedEnvelope(recipe) ? craft.wear.shutterBow*
+          (shapeRandom(recipe.seed,plan.id,'shutter-cup',[opening.id,side,i].join(':'))-0.5) : 0;
+        const front = [point(x0,y0,0.027+warp),point(x1,y0,0.027-warp),point(x1,y1[1],0.027+warp),point(x0,y1[0],0.027-warp)];
         const back = [point(x0, y0, -0.027), point(x1, y0, -0.027), point(x1, y1[1], -0.027), point(x0, y1[0], -0.027)];
         const winding = (direction[2] * normal[0] - direction[0] * normal[2]) < 0;
         prism(meshes.inserts, winding ? front : front.toReversed(), winding ? back : back.toReversed(), tint(i));

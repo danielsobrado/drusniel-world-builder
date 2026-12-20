@@ -1,3 +1,4 @@
+import { detailedEnvelope, runoff } from '../../craft/Weathering.js';
 import { createShapeWallSurface, addWallPatch, wallSolidBands } from './ShapeWallSurface.js';
 import { createShapeRoofSurface } from './ShapeRoofSurface.js';
 import { shapeRandom } from './ShapeMesh.js';
@@ -29,7 +30,9 @@ export function buildShapeFacade(plan, meshes, recipe) {
           return roof ? Math.min(y, roof.heightAt(base[0], base[2]) - p.elevation - 0.06) : y;
         });
         if (high.some((y, k) => y <= band.bottom[k])) continue;
-        addWallPatch(wood, surface, a, b, band.bottom, high, offset, 0.09, color, {
+        const wet = detailedEnvelope(recipe) ? runoff(recipe.seed,a,1-y0/Math.max(0.1,p.height),p.age ?? 0.35) : 0;
+        const tint = wet ? color.map((v,k) => v*(1-wet*(k === 1 ? 0.7 : 1))) : color;
+        addWallPatch(wood, surface, a, b, band.bottom, high, offset, 0.09, tint, {
           start: i === 0,
           end: i === steps - 1,
           back: false,

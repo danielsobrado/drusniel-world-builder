@@ -1,4 +1,6 @@
 import { beveledBox, cylinder } from '../ProceduralWorkshopGeometry.js';
+import { detailedEnvelope, shadeVertices } from '../../craft/Weathering.js';
+import { craft } from '../../craft/settings.generated.js';
 import { addForgeAnvil, detailedProp } from '../CraftGeometry.js';
 import { buildWallCourses, stackCourses } from '../ProceduralWorkshopMasonry.js';
 import { createRandom, mixSeed } from '../ProceduralRandom.js';
@@ -96,23 +98,30 @@ export function buildChimney(kit, { x, z, width = 0.9, depth = 0.9, y0, y1, pots
   for (let index = 0; index < pots; index += 1) {
     const offset = pots === 1 ? 0 : (index / (pots - 1) - 0.5) * width * 0.5;
     const px = x + offset;
-    kit.add('stone', kit.shade(cylinder({
+    const pot = geometry => {
+      kit.shade(geometry,'stone',1);
+      if (detailedEnvelope(kit.recipe)) {
+        shadeVertices(geometry,(_,y) => craft.wear.soot*Math.max(0,(y-y1-0.18)/0.42)**2);
+      }
+      kit.add('stone',geometry);
+    };
+    pot(cylinder({
       radius: 0.1,
       radiusTop: 0.09,
       radiusBottom: 0.12,
       height: 0.44,
       position: [px, y1 + 0.36, z],
       sides: 18,
-    }), 'stone', 1));
+    }));
     // Flared clay/stone chimney pot collar rim.
-    kit.add('stone', kit.shade(cylinder({
+    pot(cylinder({
       radius: 0.12,
       radiusTop: 0.125,
       radiusBottom: 0.105,
       height: 0.07,
       position: [px, y1 + 0.57, z],
       sides: 18,
-    }), 'stone', 1));
+    }));
     // Forged iron rain/spark hood on the primary flue pot.
     if (index === 0) {
       for (const [sx, sz] of [[-0.08, -0.08], [0.08, -0.08], [0.08, 0.08], [-0.08, 0.08]]) {
