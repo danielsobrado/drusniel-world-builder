@@ -1,4 +1,5 @@
 import { beveledBox, cylinder } from '../ProceduralWorkshopGeometry.js';
+import { addForgeAnvil, detailedProp } from '../CraftGeometry.js';
 import { buildWallCourses, stackCourses } from '../ProceduralWorkshopMasonry.js';
 import { createRandom, mixSeed } from '../ProceduralRandom.js';
 import { beamBetween, boxFacades, facadeBeam, facadePoint } from './HouseFacade.js';
@@ -292,6 +293,7 @@ export function buildForge(kit, facade, u, reach) {
     }));
   }
   const anvil = facadePoint(facade, u + 1.6, 0, reach * 0.55);
+  if (detailedProp(kit)) return addForgeAnvil(kit,anvil,facade.yaw);
   kit.add('wood', cylinder({ radius: 0.24, height: 0.5, position: [anvil[0], 0.25, anvil[2]], sides: 10 }));
   kit.add('metal', beveledBox({ width: 0.22, height: 0.2, depth: 0.5, position: [anvil[0], 0.6, anvil[2]], rotation: [0, facade.yaw, 0], detail: 1 }));
   kit.add('metal', beveledBox({ width: 0.3, height: 0.12, depth: 0.72, position: [anvil[0], 0.76, anvil[2]], rotation: [0, facade.yaw, 0], detail: 1 }));

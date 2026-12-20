@@ -1,5 +1,6 @@
 import { beveledBox, cylinder } from '../ProceduralWorkshopGeometry.js';
 import { beamBetween } from '../village/HouseFacade.js';
+import { detailedProp, addFasteners } from '../CraftGeometry.js';
 import { barrel, crate, wheel } from './PropParts.js';
 
 const BED_LENGTH = 1.9;
@@ -13,6 +14,16 @@ const WHEEL_RADIUS = 0.55;
 export function buildCart(kit) {
   const bedY = WHEEL_RADIUS + 0.12;
   const planks = 5;
+  if (detailedProp(kit)) {
+    const pins = [];
+    for (const side of [-1,1]) for (const end of [-1,1]) {
+      const x = side*BED_WIDTH/2, z = end*(BED_LENGTH/2-0.085);
+      kit.add('metal', beveledBox({ width:0.052,height:0.34,depth:0.058,
+        position:[x,bedY+0.18,z], detail:1, bevelRatio:0.09 }));
+      for (const dy of [0.07,0.29]) pins.push([x+side*0.028,bedY+dy,z]);
+    }
+    addFasteners(kit,pins,0);
+  }
   for (let index = 0; index < planks; index += 1) {
     const x = -BED_WIDTH / 2 + BED_WIDTH * (index + 0.5) / planks;
     kit.add('wood', beveledBox({ width: BED_WIDTH / planks * 0.94, height: 0.05, depth: BED_LENGTH, position: [x, bedY, 0], detail: 1, bevelRatio: 0.1 }));

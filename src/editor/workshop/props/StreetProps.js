@@ -1,3 +1,4 @@
+import { crossRail, detailedProp, addFasteners } from '../CraftGeometry.js';
 import * as THREE from 'three/webgpu';
 import {
   applyWorkshopProjectedUv,
@@ -23,7 +24,7 @@ export function buildBench(kit, recipe) {
   kit.add('wood', beamBetween([-length / 2 + 0.22, 0.18, 0], [length / 2 - 0.22, 0.18, 0], 0.05));
 }
 
-function arrowBoard(length, height, thickness) {
+function arrowBoard(length, height, thickness, worn) {
   const shape = new THREE.Shape();
   const tip = height * 0.55;
   shape.moveTo(0, -height / 2);
@@ -32,7 +33,7 @@ function arrowBoard(length, height, thickness) {
   shape.lineTo(length - tip, height / 2);
   shape.lineTo(0, height / 2);
   shape.closePath();
-  const geometry = new THREE.ExtrudeGeometry(shape, { depth: thickness, bevelEnabled: false });
+  const geometry = new THREE.ExtrudeGeometry(shape, { depth: thickness, bevelEnabled: worn, bevelThickness:0.004, bevelSize:0.005, bevelSegments:1 });
   geometry.translate(0.06, 0, -thickness / 2);
   return normalizeGeometry(geometry);
 }
@@ -47,7 +48,7 @@ export function buildSignpost(kit, recipe) {
     const y = height - 0.28 - index * 0.32;
     const yaw = (index % 2 === 0 ? 0 : Math.PI) + (kit.random() - 0.5) * 1.2;
     kit.add('wood', applyWorkshopProjectedUv(transformGeometry(
-      arrowBoard(0.7 + kit.random() * 0.25, 0.2, 0.04),
+      arrowBoard(0.7 + kit.random() * 0.25, 0.2, 0.04, detailedProp(kit)),
       { position: [0, y, 0], rotation: [0, yaw, (kit.random() - 0.5) * 0.06] },
     )));
   }
@@ -65,11 +66,16 @@ export function buildFence(kit, recipe) {
     posts.push([x, top]);
     kit.add('wood', beamBetween([x, -0.25, 0], [x + (kit.random() - 0.5) * 0.04, top, 0], 0.12));
   }
+  if (detailedProp(kit)) addFasteners(kit,posts.flatMap(([x]) => [[x,0.45,0.13],[x,0.85,0.13]]),2);
   for (let index = 1; index < posts.length; index += 1) {
     const [x0] = posts[index - 1];
     const [x1] = posts[index];
     for (const y of [0.45, 0.85]) {
       const sag = (kit.random() - 0.5) * 0.06;
+      if (detailedProp(kit)) {
+        kit.add('wood',crossRail(x0-0.05,x1+0.05,y,sag,kit.recipe.seed+index+y));
+        continue;
+      }
       kit.add('wood', beamBetween([x0 - 0.05, y + sag, 0.08], [x1 + 0.05, y - sag, 0.08], 0.08, { depth: 0.1 }));
     }
   }

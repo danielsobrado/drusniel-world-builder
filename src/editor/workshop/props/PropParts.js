@@ -1,3 +1,4 @@
+import { addCooperage, detailedProp, addFasteners } from '../CraftGeometry.js';
 import * as THREE from 'three/webgpu';
 import {
   applyWorkshopProjectedUv,
@@ -42,6 +43,7 @@ export function ring({ inner, outer, height, position = [0, 0, 0], rotation = [0
  * turns it on its side along X.
  */
 export function barrel(kit, { x = 0, y = 0, z = 0, radius = 0.3, height = 0.8, lying = false, yaw = 0 }) {
+  if (detailedProp(kit)) return addCooperage(kit, x, y, z, radius, height, lying, yaw);
   const bulge = radius;
   const end = radius * 0.84;
   const profile = [];
@@ -161,6 +163,14 @@ export function lantern(kit, { x = 0, top = 1, z = 0, size = 0.28, height = 0.44
 /** A spoked cart wheel standing in the YZ plane, centred at (x, radius, z). */
 export function wheel(kit, { x, z, radius = 0.55, width = 0.09, spokes = 8 }) {
   const centre = [x, radius, z];
+  if (detailedProp(kit)) {
+    const face = x + Math.sign(x || 1)*width;
+    addFasteners(kit, [[face,radius,z]], 0, 0.03);
+    for (const side of [-1,1]) {
+      kit.add('metal', ring({ inner:0.086, outer:0.099, height:0.021,
+        position:[x+side*width*0.77,radius,z], rotation:[0,0,Math.PI/2], sides:16 }));
+    }
+  }
   kit.add('wood', ring({ inner: radius - 0.07, outer: radius, height: width, position: centre, rotation: [0, 0, Math.PI / 2], sides: 28 }));
   kit.add('metal', ring({ inner: radius - 0.005, outer: radius + 0.015, height: width * 0.8, position: centre, rotation: [0, 0, Math.PI / 2], sides: 28 }));
   kit.add('wood', cylinder({ radius: 0.09, height: width * 2, position: centre, rotation: [0, 0, Math.PI / 2], sides: 12 }));

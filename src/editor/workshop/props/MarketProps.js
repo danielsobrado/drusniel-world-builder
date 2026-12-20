@@ -1,6 +1,7 @@
 import { beveledBox } from '../ProceduralWorkshopGeometry.js';
 import { beamBetween } from '../village/HouseFacade.js';
 import { clamp } from '../village/HouseDesign.js';
+import { addValance, detailedProp } from '../CraftGeometry.js';
 import { buildRoof } from '../village/HouseRoof.js';
 import { barrel, crate, lantern } from './PropParts.js';
 
@@ -25,6 +26,7 @@ export function buildMarketStall(kit, recipe) {
     const bx = -width / 2 + 0.1 + (width - 0.2) * (index + 0.5) / boards;
     kit.add('wood', beveledBox({ width: (width - 0.2) / boards * 0.95, height: 0.86, depth: 0.04, position: [bx, 0.46, z + 0.04], detail: 1, bevelRatio: 0.1 }));
   }
+  if (detailedProp(kit)) addValance(kit,width,eave,z);
   buildRoof(kit, {
     x0: -width / 2,
     x1: width / 2,
