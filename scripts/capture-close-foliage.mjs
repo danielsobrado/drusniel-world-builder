@@ -41,7 +41,9 @@ try {
     residency.rescan();
     return [assets.bushVariants, assets.groundDetailVariants, assets.tropicalKitVariants]
       .flatMap(layer => layer ?? [])
-      .filter(v => v.scene && !['rigid','grass-tuft'].includes(v.motion) && v.sway !== false).map(v => v.scene);
+      .filter(v => v.scene && !['rigid','grass-tuft'].includes(v.motion) && v.sway !== false
+        && (!v.materialRoles || Object.values(v.materialRoles).some(role => ['auto', 'leaf', 'foliage'].includes(role))))
+      .map(v => v.scene);
   });
   inventory.forEach(id => expected.add(id));
   await page.waitForFunction(() => window.__editor.stylizedSurface.variantResidency.getPreparationStatus().pending === 0,

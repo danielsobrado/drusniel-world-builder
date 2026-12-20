@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 import yaml from 'js-yaml';
+import { qaBrowserLaunchOptions } from './lib/perf-environment.mjs';
 import { SETTLEMENT_BUILDINGS, buildingDoor } from '../src/editor/world/settlements/SettlementBuildingCatalog.js';
 import { SETTLEMENT_STYLES } from '../src/editor/world/settlements/SettlementProfile.js';
 import { houseShell } from '../src/editor/world/settlements/view/SettlementInteriorGeometry.js';
@@ -108,7 +109,7 @@ function install() {
   window.qa = { Room, once, stored, damage, empty, pause };
 }
 
-const browser = await chromium.launch();
+const browser = await chromium.launch({ ...qaBrowserLaunchOptions() });
 const report = {};
 try {
   const errors = [];
