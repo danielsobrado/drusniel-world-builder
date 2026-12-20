@@ -523,6 +523,10 @@ recorded per file in the registry.
   Files: `assets/extracted/rocks/sketchfab/desert-rocks.glb`, `assets/rocks/desert_rocks.glb`, `public/assets/rocks/sketchfab/desert-rocks.glb`.
 - “Free Pack - Rocks Stylized” by PolyOne Studio (https://sketchfab.com/polyone), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/free-pack-rocks-stylized-7c60b4d1b8ab4187965f30c5e0212fc0)
   Files: `assets/extracted/rocks/donor-pebbles/pebbles.glb`, `assets/runtime-sources/rocks/donor/rocks.glb`, `public/assets/gods-end/Assets/terrain/fantasy/rocks.glb`, `public/assets/gods-end/Assets/terrain/props/free_pack_-_rocks_stylized.glb`, `public/assets/rocks/donor/pebbles.glb`, `public/assets/rocks/donor/rocks.glb`.
+- “Free Pack - Stylized Grass” by PolyOne Studio (https://sketchfab.com/polyone), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/free-pack-stylized-grass-94d59aa1c7414a4c9fa2ea1646ab1758)
+  Files: `assets/grass/free_pack_-_stylized_grass.glb`.
+- “Grass pack (lowpoly, game-ready)” by LOLIPOP (https://sketchfab.com/lolipop_1707), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/grass-pack-lowpoly-game-ready-422f42f618d342c6958b02613dc57403)
+  Files: `assets/grass/grass_pack_lowpoly_game-ready.glb`.
 - “Haystack 1” by Frice (https://sketchfab.com/Frice), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/haystack-1-a1bbf38e91b74b08aba7851a00917843)
   Files: `assets/extracted/props/settlement/haystack-01.glb`, `assets/props/haystack_1.glb`, `public/assets/settlement-props/authored/haystack-01.glb`.
 - “Haystack 2” by Frice (https://sketchfab.com/Frice), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/haystack-2-b0f9bf31bec0474fb20f3d911f427a8c)
@@ -541,6 +545,8 @@ recorded per file in the registry.
   Files: `public/assets/gods-end/Assets/terrain/understories/low_poly_stylized_plants_pack_free.glb`.
 - “Low Poly Tree Scene Free” by Nicholas-3D (https://sketchfab.com/Nicholas01), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/low-poly-tree-scene-free-89daa5e21f0d4f08a59dba0d566e88bd)
   Files: `assets/extracted/trees/low-poly-tree-scene/grass-dense.glb`, `assets/extracted/trees/low-poly-tree-scene/grass-small.glb`, `assets/trees/low_poly_tree_scene_free.glb`, `public/assets/ground/tree-scene/grass-dense.glb`, `public/assets/ground/tree-scene/grass-small.glb`.
+- “Lowpoly Fall Foliage Pack” by EvanLegrand (https://sketchfab.com/evan4129), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/lowpoly-fall-foliage-pack-a309cea592804e37af83aed7b99240ad)
+  Files: `assets/grass/lowpoly_fall_foliage_pack.glb`.
 - “Medieval Door Pack” by Thangzy (https://sketchfab.com/thangzy), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/medieval-door-pack-7359ae35ee664739aaaab25726ca4792)
   Files: `assets/extracted/props/interior/door.glb`, `assets/props/interior/medieval_door_pack.glb`.
 - “Medieval Drawer” by Zambur (https://sketchfab.com/Zambur), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/medieval-drawer-4f1e62dcea4a4c2588bc80b0b8c034f3)

@@ -5730,6 +5730,136 @@
    "generator": "SimCity-DnD fallback asset builder"
   },
   {
+   "path": "assets/grass/free_pack_-_stylized_grass.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "grass-packs",
+   "title": "Free Pack - Stylized Grass",
+   "author": "PolyOne Studio (https://sketchfab.com/polyone)",
+   "url": "https://sketchfab.com/3d-models/free-pack-stylized-grass-94d59aa1c7414a4c9fa2ea1646ab1758",
+   "licence": "CC-BY-4.0",
+   "style": "stylized vegetation",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": null,
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 2153460,
+   "sha256": "d1d2a9e3a602efbc35248ef8b0ac05321cbdd665b84a01fdd6947f717b6ffcc6",
+   "triangles": 182,
+   "meshes": 9,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    4.108,
+    0.687,
+    2.902
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "png",
+     "width": 2048,
+     "height": 2048
+    }
+   ],
+   "maxTextureSize": 2048,
+   "extensions": [],
+   "generator": "Sketchfab-0.32.0"
+  },
+  {
+   "path": "assets/grass/grass_pack_lowpoly_game-ready.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "grass-packs",
+   "title": "Grass pack (lowpoly, game-ready)",
+   "author": "LOLIPOP (https://sketchfab.com/lolipop_1707)",
+   "url": "https://sketchfab.com/3d-models/grass-pack-lowpoly-game-ready-422f42f618d342c6958b02613dc57403",
+   "licence": "CC-BY-4.0",
+   "style": "stylized vegetation",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": null,
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 4644636,
+   "sha256": "70a3fd36f105c487a77e94282c4dfcf6e84efd852a5b8aa904b5bfa269a7191f",
+   "triangles": 543,
+   "meshes": 17,
+   "materials": 4,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    6,
+    6,
+    4
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 2048,
+     "height": 2048
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 2048,
+     "height": 2048
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 2048,
+     "height": 2048
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 2048,
+     "height": 2048
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 512,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 2048,
+   "extensions": [
+    "KHR_materials_specular"
+   ],
+   "generator": "Sketchfab-0.13.0"
+  },
+  {
    "path": "assets/grass/lotus.glb",
    "role": "download",
    "onDisk": false,
@@ -5768,6 +5898,69 @@
    "maxTextureSize": null,
    "extensions": null,
    "generator": null
+  },
+  {
+   "path": "assets/grass/lowpoly_fall_foliage_pack.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "grass-packs",
+   "title": "Lowpoly Fall Foliage Pack",
+   "author": "EvanLegrand (https://sketchfab.com/evan4129)",
+   "url": "https://sketchfab.com/3d-models/lowpoly-fall-foliage-pack-a309cea592804e37af83aed7b99240ad",
+   "licence": "CC-BY-4.0",
+   "style": "stylized vegetation",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": null,
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 1504704,
+   "sha256": "ea164bafc11f8b1df35cf6984f63e3ba907c298de5f6d0f84db4c8fe72fba244",
+   "triangles": 32,
+   "meshes": 6,
+   "materials": 4,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    5.603,
+    1.62,
+    1.511
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "png",
+     "width": 2048,
+     "height": 2048
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 2048,
+   "extensions": [
+    "KHR_materials_specular"
+   ],
+   "generator": "Sketchfab-15.45.0"
   },
   {
    "path": "assets/grass/simple_grass_chunks.glb",
@@ -33257,10 +33450,12 @@
    "upstream": null,
    "madeBy": "tools/blender/interior_props/build_interior_furnishings.py",
    "outputs": [],
-   "usedBy": [],
+   "usedBy": [
+    "src/editor/world/settlements/view/interior/RoomProps.js"
+   ],
    "biomes": [],
    "bytes": 1090156,
-   "sha256": "c03b4f8a7e26911f1906418fdee3cbf7770479073c8442d8d2dcb7bc3f70cd62",
+   "sha256": "2eb37a528bc76944e30f9c09ea6b6fb12f44c75b8770f94aeb05a56dbb8f2b4e",
    "triangles": 11416,
    "meshes": 35,
    "materials": 1,

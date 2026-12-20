@@ -292,6 +292,9 @@ registry records each one's real triangle and texture cost.
 | [LOTUS](https://sketchfab.com/3d-models/lotus-5627ae9572ce419fac75b68a2ac54594) | `assets/grass/lotus.glb` | CC BY 4.0 | 13 individual lotus assets; two runtime selections |
 | [Clover Grass](https://sketchfab.com/3d-models/clover-grass-beeff00b4496409da82b7c1a9705039e) | `assets/grass/clover_grass.glb` | CC BY 4.0 | Offline individual clover; 10 912 triangles, too heavy to stream |
 | [Simple grass chunks](https://sketchfab.com/3d-models/simple-grass-chunks-eb4f6dc9d4e3455ea3435385faf58b60) | `assets/grass/simple_grass_chunks.glb` | CC BY 4.0 | Eight chunks; the three under 40 triangles publish, the 2 681-52 188 triangle patches stay offline |
+| [Grass pack (lowpoly, game-ready)](https://sketchfab.com/3d-models/grass-pack-lowpoly-game-ready-422f42f618d342c6958b02613dc57403) by LOLIPOP | `assets/grass/grass_pack_lowpoly_game-ready.glb` | CC BY 4.0 | None yet (added 2026-12-20) |
+| [Free Pack - Stylized Grass](https://sketchfab.com/3d-models/free-pack-stylized-grass-94d59aa1c7414a4c9fa2ea1646ab1758) by PolyOne Studio | `assets/grass/free_pack_-_stylized_grass.glb` | CC BY 4.0 | None yet (added 2026-12-20) |
+| [Lowpoly Fall Foliage Pack](https://sketchfab.com/3d-models/lowpoly-fall-foliage-pack-a309cea592804e37af83aed7b99240ad) by EvanLegrand | `assets/grass/lowpoly_fall_foliage_pack.glb` | CC BY 4.0 | None yet (added 2026-12-20) |
 
 The published ground cover is chosen by triangle budget, not by preference: every
 ambient detail prototype stays under 350 triangles, which
