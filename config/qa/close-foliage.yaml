@@ -15,6 +15,7 @@ cases:
   glacier: {pose: glacier}
   townControl: {pose: town}
   stonehold: {pose: stonehold}
+approach: {case: shrub, outer: 9, inner: 0.75, seconds: 20, warmup: 40, hitchMs: 16.667}
 motion:
   walk: {poses: [core-rainforest, edge-deciduous-grassland], clips: [calm, gust, pan, lodTransition]}
   handoff: {poses: [canopy-sky], clips: [pan, lodTransition, rebase]}

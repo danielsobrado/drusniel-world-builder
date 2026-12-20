@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { chromium } from 'playwright';
 import sharp from 'sharp';
@@ -7,16 +7,17 @@ import { qaBrowserLaunchOptions } from '../perf-environment.mjs';
 import { waitForPerfRunLock } from '../../perf-run-lock.mjs';
 import { adapterProblem } from '../vegetation-response/machines.mjs';
 import { foliageMask, linearLuminance } from '../vegetation-response/motionClips.mjs';
+import { collectApproach, contactSheet } from './review.mjs';
 import { repeatNoise, seamScore } from './scoring.mjs';
 
 /** Runs in both snapshots using only base renderer fields available before CF01. */
-function findTarget(tier) {
+function findTarget({ tier, pinned }) {
   const e = window.__editor, s = e.stylizedSurface, camera = e.viewModeController.camera;
   const views = tier === 'tree' ? [s.treeView] : tier === 'shrub' ? [s.bushView] : [s.groundDetailView,s.tropicalKitView];
   const direction = camera.getWorldDirection(camera.position.clone());
   let best;
   for (const view of views) for (const parts of view?.renderers ?? view?.meshes ?? []) for (const mesh of parts ?? []) {
-    if (!mesh?.visible || !mesh.count || !mesh.material.foliageVisibilityNode) continue;
+    if (!mesh?.visible || !mesh.count || !mesh.material.foliageVisibilityNode || !mesh.geometry.attributes.instanceDither) continue;
     if (!mesh.geometry.boundingSphere) mesh.geometry.computeBoundingSphere();
     const matrix = mesh.matrixWorld.clone();
     for (let i = 0; i < mesh.count; i++) {
@@ -26,9 +27,11 @@ function findTarget(tier) {
       if (delta.dot(direction) <= 0 || !sphere.radius) continue;
       const distance = delta.length();
       const seed = mesh.geometry.attributes.instanceDither.getY(i);
-      if (best && distance >= best.distance) continue;
-      best = { ...e.terrainView.floatingOrigin.toCanonical(sphere.center.x, sphere.center.z),
-        y: sphere.center.y, radius: sphere.radius, name: mesh.name, seed, distance };
+      const point = e.terrainView.floatingOrigin.toCanonical(sphere.center.x, sphere.center.z);
+      if (pinned && (seed !== pinned.seed || mesh.name !== pinned.name ||
+        Math.hypot(point.x - pinned.x, point.z - pinned.z, sphere.center.y - pinned.y, sphere.radius - pinned.radius) > 0.001)) continue;
+      if (best && (distance > best.distance || (distance === best.distance && seed >= best.seed))) continue;
+      best = { ...point, y: sphere.center.y, radius: sphere.radius, name: mesh.name, seed, distance };
     }
   }
   if (!best) throw new Error('No visible ' + tier + ' target');
@@ -91,7 +94,12 @@ export async function capturePair({ cfg, options, sides, machine, report }) {
           }
           if (base.find === 'biome') Object.assign(base, await page.evaluate(tile => window.__worldVisualQa.findBiomeSurfacePose(tile),base.tileId));
           await prepareVisualPose(page, base, { timeoutMs: 300000 });
-          if (spec.tier && side === 'A') targets.set(id, await page.evaluate(findTarget, spec.tier));
+          if (spec.tier) {
+            const pinned = targets.get(id);
+            if (side === 'B' && !pinned) throw new Error('Missing reference target');
+            const observed = await page.evaluate(findTarget, { tier: spec.tier, pinned });
+            if (side === 'A') targets.set(id, observed);
+          }
           const target = targets.get(id);
           if (spec.tier && !target) throw new Error('No pinned control placement');
           for (const distance of spec.distances ?? [0]) for (const angle of spec.angles ?? [0]) {
@@ -129,6 +137,7 @@ export async function capturePair({ cfg, options, sides, machine, report }) {
                     const qa = window.__worldVisualQa;
                     qa.setDiagnosticMode(mode);
                     await qa.settle({ minimumMs: 500, timeoutMs: 120000 });
+                    await qa.waitVegetationLabFrames({ frames: 32, timeoutMs: 120000 });
                     if (!document.hasFocus() || document.hidden) throw new Error('Capture lost focus');
                   }, mode);
                   const file = path.join(dir,key+'-'+mode+'.png');
@@ -151,10 +160,14 @@ export async function capturePair({ cfg, options, sides, machine, report }) {
               report.shots.push({ side, key, pose, target, stats, noise: repeats.length ? repeatNoise(repeats) : null });
             }
           }
+          if (id === cfg.approach.case) {
+            await collectApproach({ page, base, target, side, cfg, report, out: options.out });
+          }
         } catch (error) { report.errors.push(side + '/' + id + ' ' + error.message); }
       }
       await page.close();
     }
+    await contactSheet(options.out, report);
     for (const key of diagnostics) {
       const result = await compare(options.out,key,cfg);
       report.seams[key] = result;
