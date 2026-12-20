@@ -1,7 +1,7 @@
 import { closeControl, hierarchyOverride } from './closeFoliageSettings.js';
 import { hierarchyNormal } from './closeNormals.js';
 import { InterleavedBufferAttribute } from 'three';
-import { cameraPosition, float, instancedBufferAttribute, mix, modelWorldMatrix, select, smoothstep, vec3, vec4 } from 'three/tsl';
+import { cameraPosition, float, instanceIndex, instancedBufferAttribute, mix, modelWorldMatrix, select, smoothstep, storage, vec3, vec4 } from 'three/tsl';
 import { markVegetationResponseConsumer, vegetationResponseEnabled, vegetationResponseUniform } from './vegetationResponse.js';
 
 /**
@@ -60,12 +60,19 @@ export function distanceNormalWeights(distance) {
 }
 
 /**
- * The instance pivot in world space: the instance's translation (a view of the instance
- * matrix's last column, sharing its GPU buffer as Three's own instancing does), or the
- * mesh's origin when not instanced.
+ * The instance pivot in world space: the instance's translation (read through a storage
+ * binding when `instanceMatrix` is a `StorageInstancedBufferAttribute` so WebGPU never
+ * binds the same GPU buffer as both vertex and storage or adds a 9th vertex buffer slot,
+ * otherwise a column view of the interleaved matrix attribute), or the mesh's origin when
+ * not instanced.
  */
 export function instancePivotWorld(object) {
   if (object?.isInstancedMesh && object.instanceMatrix) {
+    if (object.instanceMatrix.isStorageInstancedBufferAttribute || object.instanceMatrix.isStorageBufferAttribute) {
+      const count = Math.max(object.instanceMatrix.count, 1);
+      const localOrigin = storage(object.instanceMatrix, 'mat4', count).element(instanceIndex).mul(vec4(0, 0, 0, 1));
+      return modelWorldMatrix.mul(vec4(localOrigin.xyz, 1)).xyz;
+    }
     const translation = instancedBufferAttribute(new InterleavedBufferAttribute(object.instanceMatrix, 4, 12));
     return modelWorldMatrix.mul(vec4(translation.xyz, 1)).xyz;
   }

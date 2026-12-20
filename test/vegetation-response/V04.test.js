@@ -98,3 +98,22 @@ test('only paired geometry converges on the card, in both directions, preserving
     assert.ok(close(evaluate(handoffNormalWeights(weights, float(.7), paired.progress)), expected, 1e-6));
   }
 });
+
+test('instancePivotWorld reads StorageInstancedBufferAttribute via storage, not vertex attribute', async () => {
+  const THREE = await import('three/webgpu');
+  const { instancePivotWorld } = await import('../../src/editor/stylized/forest/distanceNormals.js');
+  const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial(), 4);
+  mesh.instanceMatrix = new THREE.StorageInstancedBufferAttribute(mesh.instanceMatrix.array, 16);
+  const node = instancePivotWorld(mesh);
+  const seen = new Set();
+  const types = [];
+  const walk = v => {
+    if (!v || typeof v !== 'object' || seen.has(v)) return;
+    seen.add(v);
+    if (v.isNode) types.push(v.constructor.name);
+    for (const k of Object.keys(v)) if (k !== 'parents') walk(v[k]);
+  };
+  walk(node);
+  assert.ok(types.includes('StorageBufferNode'), `expected StorageBufferNode, got ${types.join(', ')}`);
+  assert.ok(!types.includes('BufferAttributeNode'), `must not bind storage matrix as vertex BufferAttributeNode`);
+});
