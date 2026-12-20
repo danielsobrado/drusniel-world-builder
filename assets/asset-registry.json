@@ -6176,6 +6176,6478 @@
    "generator": "Sketchfab-17.14.0"
   },
   {
+   "path": "assets/props/fantasy-megakit/Anvil.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Anvil",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 271156,
+   "sha256": "f0b128d5cab77a805ef033c2a725694cc3b96e024570493ac51369abc0149dfe",
+   "triangles": 750,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    1.082,
+    0.556,
+    0.402
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Metal_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/Anvil_Log.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Anvil_Log",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 1161448,
+   "sha256": "014a8cfbf37111f4ea11763b992ce6521cf3769853d7f27322046319085fac66",
+   "triangles": 3808,
+   "meshes": 1,
+   "materials": 3,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.929,
+    1.073,
+    0.821
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Furniture_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/Axe_Bronze.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Axe_Bronze",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 519668,
+   "sha256": "2fbf3e2462c4b90a15a5cad5b147b84f283f4c16997d58448df807ee369d752f",
+   "triangles": 826,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.294,
+    0.827,
+    0.046
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Props_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/Bag.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Bag",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 521232,
+   "sha256": "cb67bcfcccc91a3d96d41039c895170adfacd03efbe0cc0fd94530428929fddb",
+   "triangles": 858,
+   "meshes": 1,
+   "materials": 2,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.655,
+    0.799,
+    0.544
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Cloth_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Cloth_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Cloth_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/Banner_1.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Banner_1",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 761096,
+   "sha256": "009ffe839dbfa05a250a635f17b9384f7a753e43923f0fdc4e6e8455880d2688",
+   "triangles": 448,
+   "meshes": 1,
+   "materials": 3,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    1.613,
+    2.392,
+    0.191
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Furniture_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Cloth_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Cloth_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Cloth_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/Banner_1_Cloth.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Banner_1_Cloth",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 449920,
+   "sha256": "3c7565c171e027fc4c7dcc24f4b2a47e578e4d7cbe6ae47bfb16622cc6c6a080",
+   "triangles": 138,
+   "meshes": 1,
+   "materials": 2,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.81,
+    2.246,
+    0.057
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Metal_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Cloth_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Cloth_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Cloth_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/Banner_2.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Banner_2",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 759396,
+   "sha256": "f706000d35ca135433faae2a50e6f2578feb6ff0a1cb0645bd2e6b42d09dc65b",
+   "triangles": 429,
+   "meshes": 1,
+   "materials": 3,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    1.613,
+    2.077,
+    0.191
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Furniture_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Cloth_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Cloth_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Cloth_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/Banner_2_Cloth.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Banner_2_Cloth",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 448228,
+   "sha256": "5dcfa76b7c0fe957f91831aa57aec0d6756b8d1552da7be3a42e5bd56a3cc42b",
+   "triangles": 119,
+   "meshes": 1,
+   "materials": 2,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.81,
+    1.931,
+    0.057
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Metal_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Cloth_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Cloth_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Cloth_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/Barrel.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Barrel",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 600488,
+   "sha256": "750ccac8f881cbb711a51539ead6beaf6f465ee394d5f5e579f27f55dd651037",
+   "triangles": 824,
+   "meshes": 1,
+   "materials": 2,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.698,
+    0.898,
+    0.698
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Furniture_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/Barrel_Apples.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Barrel_Apples",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 1135516,
+   "sha256": "9af3cfe5c03b91e58d823371d5bd1f79d6330828c02e821d0ce68592c89224b8",
+   "triangles": 2480,
+   "meshes": 1,
+   "materials": 3,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.698,
+    0.898,
+    0.698
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Furniture_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/Barrel_Holder.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Barrel_Holder",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 705188,
+   "sha256": "29140758b93cbe7565337bf8d5bcfa175f2146b0e620b3562b0d56ca0544ff4c",
+   "triangles": 2676,
+   "meshes": 1,
+   "materials": 2,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    1.359,
+    1.257,
+    0.741
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Furniture_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/Bed_Twin1.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Bed_Twin1",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 817200,
+   "sha256": "96c3ea755e23c13bd308927683c62249047650b26c3f36e9a080e39a46411454",
+   "triangles": 1600,
+   "meshes": 1,
+   "materials": 3,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    1.876,
+    0.805,
+    2.412
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Furniture_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Cloth_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Cloth_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Cloth_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/Bed_Twin2.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Bed_Twin2",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 816464,
+   "sha256": "8ac883291e17f52ce917ebc216c0e88dd0f93aa2e925298ef7a9a83a1b11dcd0",
+   "triangles": 1584,
+   "meshes": 1,
+   "materials": 3,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    1.876,
+    0.76,
+    2.412
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Furniture_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Cloth_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Cloth_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Cloth_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/Bench.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Bench",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 562640,
+   "sha256": "712e7770e5ce6d108f62e23f6f1203f202d762521e08ad0d0fcdeedc1981ae96",
+   "triangles": 404,
+   "meshes": 1,
+   "materials": 2,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    2.777,
+    0.533,
+    0.534
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Furniture_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/BookGroup_Medium_1.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): BookGroup_Medium_1",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 513932,
+   "sha256": "5694eb871a6de530765bb4570d5c8179fa8690a4b4c62900104bf4a7ecc80f42",
+   "triangles": 416,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    1.063,
+    0.298,
+    0.247
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Props_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/BookGroup_Medium_2.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): BookGroup_Medium_2",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 517128,
+   "sha256": "0030546fd026aae1c702070b9c0fde601f3f2e2986b109e8352b52765cb29692",
+   "triangles": 468,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    1.105,
+    0.295,
+    0.247
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Props_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/BookGroup_Medium_3.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): BookGroup_Medium_3",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 517128,
+   "sha256": "e7c55c708528ceb80e1e8a2847adaf2712738c82a714b4e13fd9e6ced3588515",
+   "triangles": 468,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    1.042,
+    0.295,
+    0.247
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Props_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/BookGroup_Small_1.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): BookGroup_Small_1",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 494776,
+   "sha256": "51a6eaa68cc3c4682e54436ba684153cc9db4d72c77dfe618ed4619c97dc3653",
+   "triangles": 104,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.289,
+    0.298,
+    0.226
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Props_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/BookGroup_Small_2.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): BookGroup_Small_2",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 494780,
+   "sha256": "fa7d95a0fff22b702825beca01fbd0684546771b08a5f5bce0c94badbbaffbdc",
+   "triangles": 104,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.228,
+    0.283,
+    0.237
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Props_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/BookGroup_Small_3.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): BookGroup_Small_3",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 496376,
+   "sha256": "c46dda00264c45044aa29af76930aada6d87ff87d018b7ea78fc935585719734",
+   "triangles": 130,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.245,
+    0.277,
+    0.237
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Props_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/BookStand.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): BookStand",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 359496,
+   "sha256": "d67a766c579a9cf5b7222bdeb87f84028cc12fdf85cef524720a517b64d3f251",
+   "triangles": 1526,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.507,
+    1.447,
+    0.511
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Furniture_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/Book_5.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Book_5",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 494228,
+   "sha256": "acefd0aa3741c5aa5cccbe56386edc486dc10303c0b769d53b414caa374eb9ba",
+   "triangles": 96,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.213,
+    0.064,
+    0.287
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Props_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/Book_7.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Book_7",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 766812,
+   "sha256": "884c7945ab630dfb08c01288d778d8c43a4a6acbbfebd5ef970ee84d501391a5",
+   "triangles": 724,
+   "meshes": 1,
+   "materials": 2,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.247,
+    0.068,
+    0.333
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Props_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/Book_Simplified_Single.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Book_Simplified_Single",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 491596,
+   "sha256": "95283e06982b6a74447afdf150b948ec7334b2961c112ec09ba40de610202fe3",
+   "triangles": 52,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.065,
+    0.268,
+    0.21
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Props_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/Book_Stack_1.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Book_Stack_1",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 501156,
+   "sha256": "3d3fe17ff22ca5a74b1aa7e31f7b66f449f646269f8a505f7b4612ab71c17f25",
+   "triangles": 208,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.285,
+    0.214,
+    0.226
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Props_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/Book_Stack_2.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Book_Stack_2",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 758128,
+   "sha256": "1cede2d5e06658d0820f18b5de7f5b82cc234b4303ac2706a3b82ce14b65928b",
+   "triangles": 446,
+   "meshes": 1,
+   "materials": 2,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.274,
+    0.198,
+    0.227
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Props_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/Bookcase_2.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Bookcase_2",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 636328,
+   "sha256": "4e8682dcde656aa999c35dc9bc3f6083494cd7c20f54bce559a80a9cd738176b",
+   "triangles": 2148,
+   "meshes": 1,
+   "materials": 2,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    1.461,
+    2.545,
+    0.429
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Furniture_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/Bottle_1.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Bottle_1",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 502336,
+   "sha256": "1f1c31d57c61437af9e3d6f8d7abf010fc17f76a61a80491082d04f9d8e29de9",
+   "triangles": 312,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.113,
+    0.365,
+    0.113
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Props_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/Bucket_Metal.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Bucket_Metal",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 265356,
+   "sha256": "dc3790b7678c404aa1d3e8a496d343c6a6026ed918de7f507708f52ce15e2fac",
+   "triangles": 540,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.485,
+    0.365,
+    0.449
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Metal_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/Bucket_Wooden_1.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Bucket_Wooden_1",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 575700,
+   "sha256": "3fac56e905e56c1afe5c93767d01b8e569ca0026f54000afba9354294a8f5c4f",
+   "triangles": 976,
+   "meshes": 1,
+   "materials": 2,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.434,
+    0.293,
+    0.383
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Furniture_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/Cabinet.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Cabinet",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 658124,
+   "sha256": "4417fb7ea17944b9ffbbdece049a4474bf15c66d500b45655be2bb6338d584ed",
+   "triangles": 2388,
+   "meshes": 1,
+   "materials": 2,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    1.362,
+    0.997,
+    0.357
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Furniture_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/Cage_Small.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Cage_Small",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 418380,
+   "sha256": "1a6021ab13b38fcc23a0cc270482da05f4c3c4d1a42d08b5e83b965863c1d47e",
+   "triangles": 4588,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.855,
+    0.805,
+    0.884
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Metal_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/CandleStick.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): CandleStick",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 267960,
+   "sha256": "d11732afca9cf8efa355b47d294b1bab682ef1dcdbb109d2c909c1bb5b23a6cf",
+   "triangles": 730,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.261,
+    0.155,
+    0.179
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Metal_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/CandleStick_Stand.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): CandleStick_Stand",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 960416,
+   "sha256": "7b67f4b1ee1396ef6e6fbf562bc87e56d3ea6a29c03b530a08f8235760552722",
+   "triangles": 5738,
+   "meshes": 1,
+   "materials": 2,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.732,
+    1.313,
+    0.731
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Metal_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/CandleStick_Triple.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): CandleStick_Triple",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 808332,
+   "sha256": "716c5c5a7f740c32734153e1db9cf1171c7c79f95433b1f8b917353bcb051794",
+   "triangles": 2528,
+   "meshes": 1,
+   "materials": 2,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.442,
+    0.463,
+    0.136
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Metal_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/Candle_1.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Candle_1",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 494464,
+   "sha256": "8bb4666b07c0c01b38115cba0c38317484cc5897af72568c59a38f4941bc869a",
+   "triangles": 212,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.094,
+    0.132,
+    0.108
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Props_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/Candle_2.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Candle_2",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 494392,
+   "sha256": "7ba318b47a35ff512262898290e4f517da8acf6654d6c62a501a612d445531e7",
+   "triangles": 210,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.094,
+    0.251,
+    0.098
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Props_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/Carrot.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Carrot",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 510628,
+   "sha256": "803839894288ecab93c5c707978cea834689fce6fdea4430c0d72ff7cb733d0c",
+   "triangles": 634,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.18,
+    0.566,
+    0.222
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Props_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/Cauldron.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Cauldron",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 309232,
+   "sha256": "3c8b21e1f9a39ebbb28820e00398b1f7db52bd35f19e79dc82add2784c79c676",
+   "triangles": 2020,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.989,
+    0.816,
+    0.944
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Metal_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/Chain_Coil.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Chain_Coil",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 440304,
+   "sha256": "8e61f27c708f18fc0b16c7fc24d20d51b121f228ff23ed85a515f8ce8f00eb0c",
+   "triangles": 3744,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    1.07,
+    0.087,
+    0.908
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Metal_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/Chair_1.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Chair_1",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 571444,
+   "sha256": "e386fd846b0f40559bd6e7a01b66e2a67161dfaf0ab71dc91956f337f3f263d1",
+   "triangles": 496,
+   "meshes": 1,
+   "materials": 2,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.581,
+    1.123,
+    0.549
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Furniture_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/Chalice.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Chalice",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 262164,
+   "sha256": "1dab9cb67631dbb5f58f4c9d75e1e2c4aabd4dda3afb1dce02a51e73724c3367",
+   "triangles": 458,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.118,
+    0.257,
+    0.125
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Metal_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/Chandelier.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Chandelier",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 1297600,
+   "sha256": "cb9c6f64da862d843fd67ac5b7dcfaaec11b7abe3983caabd46b8d3f810720a2",
+   "triangles": 5680,
+   "meshes": 1,
+   "materials": 3,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    1.303,
+    1.458,
+    1.303
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Metal_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/Chest_Wood.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Chest_Wood",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 737428,
+   "sha256": "9e71387ff501ba4d47706c569228c8f5bf5c542a6b989bdcbe968a93570fddd9",
+   "triangles": 2546,
+   "meshes": 2,
+   "materials": 2,
+   "animations": 4,
+   "skinned": true,
+   "sizeMeters": [
+    1.276,
+    0.715,
+    0.755
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Furniture_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/Coin.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Coin",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 261096,
+   "sha256": "72b35dad16ef9e54cecc733a2026103c26df7ec766bf8e43cfa259fba138024f",
+   "triangles": 304,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.068,
+    0.068,
+    0.015
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Metal_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/Coin_Pile.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Coin_Pile",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 294164,
+   "sha256": "57abb79c96c10708c3efe5fedb2ec8cb2b231d4cd07aabe27a475c4011cdb5d9",
+   "triangles": 960,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.197,
+    0.073,
+    0.154
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Metal_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/Coin_Pile_2.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Coin_Pile_2",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 299256,
+   "sha256": "d08d48c47d056fbc0e8125eca625aec9d08cf847c595fe72e60d9366057363df",
+   "triangles": 1062,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.279,
+    0.058,
+    0.2
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Metal_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/Crate_Metal.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Crate_Metal",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 670200,
+   "sha256": "6fa8c20bad262cde3dfc25d412f76378d422e1cac55cbc0180960b5622435f03",
+   "triangles": 2738,
+   "meshes": 1,
+   "materials": 2,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.864,
+    0.868,
+    0.866
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Furniture_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/Crate_Wooden.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Crate_Wooden",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 609920,
+   "sha256": "01f60a288fd2d5144b0c6c7980a92afbee830edc7422e159956824f05211b59c",
+   "triangles": 1576,
+   "meshes": 1,
+   "materials": 2,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.842,
+    0.931,
+    0.908
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Furniture_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/Dummy.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Dummy",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 820496,
+   "sha256": "6bbc97689b1416737edf087324b9fcbf8149bde22fd9144a58dfd9f32f15ca32",
+   "triangles": 2858,
+   "meshes": 1,
+   "materials": 3,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.809,
+    1.863,
+    0.585
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Furniture_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Cloth_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Cloth_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Cloth_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/FarmCrate_Apple.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): FarmCrate_Apple",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 1165420,
+   "sha256": "07138c4f38cdbacac7828b871ba8417572cba2b708c111862b54d4b7e8944e33",
+   "triangles": 4028,
+   "meshes": 1,
+   "materials": 3,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.714,
+    0.244,
+    0.414
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Furniture_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/FarmCrate_Carrot.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): FarmCrate_Carrot",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 1235236,
+   "sha256": "33402aa5543e22b04c3602b478739c3b92afa97325fba86fefb1911d4525401d",
+   "triangles": 5262,
+   "meshes": 1,
+   "materials": 3,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.714,
+    0.411,
+    0.567
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Props_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/FarmCrate_Empty.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): FarmCrate_Empty",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 597860,
+   "sha256": "3f64f95b4550732d2e4f0495e3ce2dee9733dc60855b2975ae643bb96e1acf60",
+   "triangles": 1928,
+   "meshes": 1,
+   "materials": 2,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.714,
+    0.244,
+    0.414
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Furniture_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/Key_Gold.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Key_Gold",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 305272,
+   "sha256": "8416876c9e6ef24b5d5df99e04b837edc32c93779337054dcad727e94d01347d",
+   "triangles": 1366,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.058,
+    0.012,
+    0.122
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Metal_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/Key_Metal.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Key_Metal",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 265860,
+   "sha256": "153ae978ddb55abb2f79cba0461f1d444248404d8c966d3e883d325bcfbc47c3",
+   "triangles": 546,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.048,
+    0.012,
+    0.111
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Metal_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/Lantern_Wall.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Lantern_Wall",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 366560,
+   "sha256": "1db4523f61dbe3a5618dc9ae667e8a71c002f3306f81103aa982579fa3aadfaa",
+   "triangles": 2822,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.357,
+    1.337,
+    1.302
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Metal_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/Mug.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Mug",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 555616,
+   "sha256": "a9ee395b78d201a19dc18795a3a61112ef1dc3e2295aa9b47e8680b47d4c8e39",
+   "triangles": 268,
+   "meshes": 1,
+   "materials": 2,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.192,
+    0.184,
+    0.147
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Metal_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/Nightstand_Shelf.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Nightstand_Shelf",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 319012,
+   "sha256": "05358bc11e466a34ab174c0f94c8daeb3530cd93d0354e26aa434817b09799df",
+   "triangles": 262,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.693,
+    1.216,
+    0.393
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Furniture_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/Peg_Rack.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Peg_Rack",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 569804,
+   "sha256": "c5f48b0b789b285b8dbbdb85ca265abe125ce78f7c841d6a1b7325862d40336d",
+   "triangles": 712,
+   "meshes": 1,
+   "materials": 2,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    1.184,
+    0.348,
+    0.096
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Furniture_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/Pickaxe_Bronze.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Pickaxe_Bronze",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 519128,
+   "sha256": "920129efb06bfa794fbb85a81bbced6fe82d762e6652faddd73aa807398fc44b",
+   "triangles": 776,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.813,
+    1.198,
+    0.136
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Props_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/Pot_1.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Pot_1",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 283668,
+   "sha256": "fe1ab1b0129607b62452bbc9b6a45b16156c6fef8d332660ccd186fedf1d0a0c",
+   "triangles": 1068,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.539,
+    0.224,
+    0.486
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Metal_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/Pot_1_Lid.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Pot_1_Lid",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 292640,
+   "sha256": "4b9e5b339d5a2b3aaec909f1c563804b6393989d0c61ccc94a7d1ae5e5845974",
+   "triangles": 1292,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.539,
+    0.28,
+    0.486
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Metal_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/Potion_1.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Potion_1",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 506588,
+   "sha256": "45431a6a04169edabe0d76a7b37b891d820447d20d314b8402d3239d03e9ee3c",
+   "triangles": 440,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.114,
+    0.14,
+    0.114
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Props_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/Potion_2.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Potion_2",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 508060,
+   "sha256": "9b6fe1a3478f31f0e9bebfe899bec13fc102cd25f413ea424b2a3dd7adcfc8a7",
+   "triangles": 472,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.127,
+    0.262,
+    0.127
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Props_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/Potion_4.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Potion_4",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 510924,
+   "sha256": "3727ef8b1f7a3eb34bfddd86eb487726fb83cedeef5d6347819aa3a585b5ee6b",
+   "triangles": 536,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.148,
+    0.201,
+    0.148
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Props_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/Pouch_Large.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Pouch_Large",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 765748,
+   "sha256": "b9f08cc863f62ea453345354409eb64277e7a60e1234925f5a2390a5c881a615",
+   "triangles": 730,
+   "meshes": 1,
+   "materials": 2,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.225,
+    0.159,
+    0.12
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Props_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/Rope_1.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Rope_1",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 339096,
+   "sha256": "f42e5b7adcf1e2dc53e6b445ee3ac48dbabb5f25d8d0b68495e2a468170dccbd",
+   "triangles": 1748,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.557,
+    0.098,
+    0.606
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Furniture_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/Rope_2.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Rope_2",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 332380,
+   "sha256": "447bfaca4f72cc1a7ae4f7cdc48f06c8e2a45e793c5f9b7414b97a9f324408af",
+   "triangles": 1460,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.808,
+    0.124,
+    0.845
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Furniture_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/Rope_3.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Rope_3",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 339096,
+   "sha256": "b06c3989538bfe86684fd7431151c0ff99bcdfe472c765d5841c7bd6aeb9aa43",
+   "triangles": 1748,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    1.228,
+    0.102,
+    0.951
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Furniture_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/Scroll_1.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Scroll_1",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 571456,
+   "sha256": "04e5094a06912164c15634e73bc220ea525e6cc268fd122ba46d35b14ae78ccf",
+   "triangles": 512,
+   "meshes": 1,
+   "materials": 2,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.244,
+    0.059,
+    0.063
+   ],
+   "textures": [
+    {
+     "name": "T_Page_Noise",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/Scroll_2.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Scroll_2",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 579744,
+   "sha256": "73967ff221c41a1e488823b03b9f6c3d7619446cbd56dbd02cf4d75c43dfed66",
+   "triangles": 672,
+   "meshes": 1,
+   "materials": 2,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.233,
+    0.059,
+    0.064
+   ],
+   "textures": [
+    {
+     "name": "T_Page_Noise",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/Shelf_Arch.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Shelf_Arch",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 608196,
+   "sha256": "ce32ce3249fbc7adfebf00e8ddc50f1637fbce6e96b648ca4abd32c3bd61f865",
+   "triangles": 1286,
+   "meshes": 1,
+   "materials": 2,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    1.245,
+    1.589,
+    0.312
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Metal_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/Shelf_Simple.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Shelf_Simple",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 319492,
+   "sha256": "4e5c03c0411c2dae04052101209d515bbfee48221ddf62590b35569c7fcf6e54",
+   "triangles": 480,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    1.184,
+    0.309,
+    0.292
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Furniture_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/Shelf_Small_Bottles.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Shelf_Small_Bottles",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 1260420,
+   "sha256": "f2f4a9e04ab8aed2081db87182ec661e120862a9328a04b41c1a8a10899ce1af",
+   "triangles": 5234,
+   "meshes": 1,
+   "materials": 3,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    1.137,
+    0.647,
+    0.285
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Props_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/Shield_Wooden.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Shield_Wooden",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 1095100,
+   "sha256": "deb29109ac371a18201bbd3ff676cd505625a6f08ff81e70cc30da8b5648e942",
+   "triangles": 1404,
+   "meshes": 1,
+   "materials": 3,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.615,
+    0.621,
+    0.179
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Furniture_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/SmallBottle.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): SmallBottle",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 494068,
+   "sha256": "ff92282fd19164a87487df0c6fc2ab4b63af0186e6c06a83898cc9014a744658",
+   "triangles": 130,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.06,
+    0.119,
+    0.049
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Props_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/SmallBottles_1.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): SmallBottles_1",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 508952,
+   "sha256": "0970dc197dc81df0211c7bb4838e17235d3c1e4c493986075e3b8c794f788ae4",
+   "triangles": 486,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.215,
+    0.145,
+    0.056
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Props_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/Stall_Cart_Empty.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Stall_Cart_Empty",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 977428,
+   "sha256": "bd78bc1dddf37291918ce8b57a18791de17237769aabe4b335a5630a7e7c3054",
+   "triangles": 3936,
+   "meshes": 1,
+   "materials": 3,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    3.021,
+    2.632,
+    1.06
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Metal_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Cloth_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Cloth_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Cloth_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/Stall_Empty.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Stall_Empty",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 828304,
+   "sha256": "c4081b7098b38dfbd6d375936cd0323af047d7799caa4cd95069c4aa1e626753",
+   "triangles": 1496,
+   "meshes": 1,
+   "materials": 3,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    1.845,
+    2.627,
+    0.932
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Metal_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Cloth_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Cloth_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Cloth_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/Stool.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Stool",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 309044,
+   "sha256": "2d59136defe847a6864cf9191a2fabba0bebff9fd8040db815da95da2eeb6d07",
+   "triangles": 152,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.475,
+    0.589,
+    0.475
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Furniture_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/Sword_Bronze.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Sword_Bronze",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 558320,
+   "sha256": "ff63daef319d2ae34f40b414a5342e0eb74594253b3b58fee237427d3fc5d859",
+   "triangles": 1540,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.267,
+    1.132,
+    0.065
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Props_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/Table_Fork.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Table_Fork",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 251452,
+   "sha256": "71a2f01042335155319caa3ddc4f744bc7715c0182e762f859dd639e170568ea",
+   "triangles": 108,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.05,
+    0.006,
+    0.263
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Metal_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/Table_Knife.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Table_Knife",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 248692,
+   "sha256": "5396277c4061c1bea28429533ec186f7567bb11b065b8628bc90fc39a5ba3d68",
+   "triangles": 54,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.042,
+    0.006,
+    0.287
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Metal_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/Table_Large.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Table_Large",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 599752,
+   "sha256": "dc71e9340a740dfbf0a786f29873b751bc78b33c2455d824385e147a46227c50",
+   "triangles": 986,
+   "meshes": 1,
+   "materials": 2,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    2.848,
+    0.813,
+    1.097
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Furniture_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/Table_Plate.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Table_Plate",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 253320,
+   "sha256": "df61f4543b911d2bce866425be712cc13dbdd41392204aabda2a8833c4027b51",
+   "triangles": 172,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.333,
+    0.02,
+    0.337
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Metal_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/Table_Spoon.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Table_Spoon",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 251376,
+   "sha256": "af2980eaac53f0546caad3f918eb63837eb4fc28b6432d28cff3bcfdfe4c2285",
+   "triangles": 164,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.046,
+    0.018,
+    0.272
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Metal_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/Torch_Metal.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Torch_Metal",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 285624,
+   "sha256": "34a9672d0737d28c35617368e388a2402521fb757718a67cc2c70847b5a2dc9c",
+   "triangles": 970,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.223,
+    0.648,
+    0.388
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Metal_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/Vase_2.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Vase_2",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 509568,
+   "sha256": "59073977049bb1aff561a49a43df6d3571a5338923d35b45e40f5b547b15282d",
+   "triangles": 598,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.695,
+    0.516,
+    0.695
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Props_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/Vase_4.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Vase_4",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 510412,
+   "sha256": "740dcdbb954eca7199ffcc89649242059d65e0bb0fe8622a8af34963ffdcf1b5",
+   "triangles": 598,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.36,
+    0.485,
+    0.36
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Props_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/Vase_Rubble_Medium.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Vase_Rubble_Medium",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 574376,
+   "sha256": "26fbf2441dfd102e20b662482d1c4800b9a42c192ba1d599a3ec317680ebbae0",
+   "triangles": 1113,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.797,
+    0.175,
+    0.598
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Props_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/WeaponStand.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): WeaponStand",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 619456,
+   "sha256": "2e7ded35b532f04e810a66692e7ede0c827b67bfd6689f134c1cfb9eb999ce2f",
+   "triangles": 2084,
+   "meshes": 1,
+   "materials": 2,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    1.386,
+    1.109,
+    0.983
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Furniture_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/Whetstone.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Whetstone",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 1090168,
+   "sha256": "d424a98af6b23ac442ce3935f2d28b5e34d4c8ed12008c324445366f580ee55e",
+   "triangles": 1100,
+   "meshes": 1,
+   "materials": 3,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    1.141,
+    1.17,
+    0.902
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Furniture_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Props_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/Workbench.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Workbench",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 606760,
+   "sha256": "a33f94b765901fdef9be26471fd15aa3aef502293e593be1c69b08dc18539f8a",
+   "triangles": 1368,
+   "meshes": 1,
+   "materials": 2,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    2.019,
+    0.895,
+    1.024
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Furniture_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/props/fantasy-megakit/Workbench_Drawers.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Workbench_Drawers",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 560180,
+   "sha256": "111e65ab6436ad8c6a507c418deb40bfb3b3d450f0f716e768ae10247b8c13e2",
+   "triangles": 364,
+   "meshes": 1,
+   "materials": 2,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.423,
+    0.242,
+    0.299
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Furniture_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Furniture_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_Normal",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_BaseColor",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": "T_Trim_Metal_ORM",
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
    "path": "assets/props/harbour/the_wharf___lake_sea.glb",
    "role": "download",
    "onDisk": true,

@@ -123,6 +123,11 @@ sources:
   - { id: props, match: ['assets/props/*.glb'], style: stylized game-ready prop }
   - { id: interior-props, match: ['assets/props/interior/*.glb'], style: medieval interior prop }
   - { id: harbour-props, match: ['assets/props/harbour/*.glb'], style: weathered timber harbour }
+  - id: fantasy-props-megakit
+    match: ['assets/props/fantasy-megakit/*.glb']
+    style: stylized chunky fantasy prop
+    builder: converted from the kit's glTF export (Exports/glTF) with gltf-transform
+    notes: Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.
   - { id: grass-packs, match: ['assets/grass/*.glb'], style: stylized vegetation }
   - id: polyone-rocks
     match: [public/assets/gods-end/Assets/terrain/props/free_pack_-_rocks_stylized.glb, public/assets/gods-end/Assets/terrain/fantasy/rocks.glb]

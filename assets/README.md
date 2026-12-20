@@ -248,6 +248,16 @@ the asset registry credits it in `THIRD_PARTY_NOTICES.md`.
 | [Wooden Cart](https://sketchfab.com/3d-models/wooden-cart-eb41c6490a5546269055916029e623ee) by Filip | `assets/props/wooden_cart.glb` | CC BY 4.0 |
 | [Low Poly Chopped Logs](https://sketchfab.com/3d-models/low-poly-chopped-logs-164-tris-game-ready-18aeae1eb9d249bd8c276c46f33ab689) by QubikPosh | `assets/props/chopped_logs.glb` (downloaded as `low_poly_chopped_logs__164_tris__game_ready.glb`) | CC BY 4.0 |
 
+### Fantasy Props MegaKit (CC0)
+
+Added on 2026-12-20: the free Standard edition of Quaternius's
+[Fantasy Props MegaKit](https://quaternius.com), 94 models, CC0 1.0. Unzip
+`Fantasy Props MegaKit[Standard].zip` outside the repository and convert
+`Exports/glTF/*.gltf` to `assets/props/fantasy-megakit/<Name>.glb`, re-encoding the
+shared trim textures as 1024 px WebP (about 51 MB for all 94; the raw per-model
+GLBs would be about 620 MB). Its chunky, warm style suits stylized props more
+than the realistic town walls.
+
 ### Interior and harbour props
 
 Added on 2026-12-20 from a Sketchfab collection of medieval furniture, lights
