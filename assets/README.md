@@ -248,6 +248,41 @@ the asset registry credits it in `THIRD_PARTY_NOTICES.md`.
 | [Wooden Cart](https://sketchfab.com/3d-models/wooden-cart-eb41c6490a5546269055916029e623ee) by Filip | `assets/props/wooden_cart.glb` | CC BY 4.0 |
 | [Low Poly Chopped Logs](https://sketchfab.com/3d-models/low-poly-chopped-logs-164-tris-game-ready-18aeae1eb9d249bd8c276c46f33ab689) by QubikPosh | `assets/props/chopped_logs.glb` (downloaded as `low_poly_chopped_logs__164_tris__game_ready.glb`) | CC BY 4.0 |
 
+### Interior and harbour props
+
+Added on 2026-12-20 from a Sketchfab collection of medieval furniture, lights
+and a pier. Keep each file's downloaded name. Most need splitting and reducing
+before room use (doors average about 10,000 triangles, lights about 2,600); the
+registry records each one's real triangle and texture cost.
+
+| Download | Place downloaded GLB at | Licence |
+|---|---|---|
+| [12 Old Books](https://sketchfab.com/3d-models/12-old-books-d845597f22d8454cb9775dc8018bc5a8) by Pedro Silva | `assets/props/interior/12_old_books.glb` | CC BY 4.0 |
+| [Candles - Low Poly](https://sketchfab.com/3d-models/candles-low-poly-b7afa149101548caafa1e5f3da01ec94) by gravyart | `assets/props/interior/candles_-_low_poly.glb` | CC BY 4.0 |
+| [Church bench](https://sketchfab.com/3d-models/church-bench-bec41018cdae4280994ce6eed629a312) by Sololopenko | `assets/props/interior/church_bench.glb` | CC BY 4.0 |
+| [Library wooden - 18MB](https://sketchfab.com/3d-models/library-wooden-18mb-36b68cbe33b5402faf7e65dc870bb9fa) by Mehdi Shahsavan | `assets/props/interior/library_wooden_-_18mb.glb` | CC BY 4.0 |
+| [Medieval Door Pack](https://sketchfab.com/3d-models/medieval-door-pack-7359ae35ee664739aaaab25726ca4792) by Thangzy | `assets/props/interior/medieval_door_pack.glb` | CC BY 4.0 |
+| [Medieval Drawer](https://sketchfab.com/3d-models/medieval-drawer-4f1e62dcea4a4c2588bc80b0b8c034f3) by Zambur | `assets/props/interior/medieval_drawer.glb` | CC BY 4.0 |
+| [Medieval Open Book 1](https://sketchfab.com/3d-models/medieval-open-book-1-b30b6a9018f842e7b12622387979b0fa) by J0Y | `assets/props/interior/medieval_open_book_1.glb` | CC BY 4.0 |
+| [Medieval Table (Free)](https://sketchfab.com/3d-models/medieval-table-free-6d4f897c019f4a55aeda23cda6e6fb57) by wolfgar74 | `assets/props/interior/medieval_table_free.glb` | CC BY 4.0 |
+| [Mega Lights Pack](https://sketchfab.com/3d-models/mega-lights-pack-64f05bccecee49ebb7f26c5b949c92e3) by burnedhrum | `assets/props/interior/mega_lights_pack.glb` | CC BY 4.0 |
+| [mirror](https://sketchfab.com/3d-models/mirror-3efcb2a41d7a43c3ad0388292bb7e409) by hynuysuu | `assets/props/interior/mirror.glb` | CC BY 4.0 |
+| [Old / Ancient Scroll](https://sketchfab.com/3d-models/old-ancient-scroll-73e9333251c7490786f99e67beb41d6e) by Kigha | `assets/props/interior/old__ancient_scroll.glb` | CC BY 4.0 |
+| [Old Closet](https://sketchfab.com/3d-models/old-closet-58e00bad070e496bb73604b80229b23e) by Farkhad | `assets/props/interior/old_closet.glb` | CC BY 4.0 |
+| [Old Forged Fire Cauldron](https://sketchfab.com/3d-models/old-forged-fire-cauldron-1ecacae62f8e47a887c324a542ef6dbe) by Incg5764 | `assets/props/interior/old_forged_fire_cauldron.glb` | CC BY 4.0 |
+| [Old Wooden Table](https://sketchfab.com/3d-models/old-wooden-table-e53a5ef2faf84edcaddf49d4d27f366c) by GameDev Nick | `assets/props/interior/old_wooden_table.glb` | CC BY 4.0 |
+| [Ottoman Pillow and Carpets](https://sketchfab.com/3d-models/ottoman-pillow-and-carpets-05a589b28b6946d6912160f9075a2534) by gauvain_boiche | `assets/props/interior/ottoman_pillow_and_carpets.glb` | CC BY 4.0 |
+| [Savonarola Chair](https://sketchfab.com/3d-models/savonarola-chair-5edd06eea6924a259524151452389878) by exiS7-Gs | `assets/props/interior/savonarola_chair.glb` | CC BY 4.0 |
+| [Tall Wooden Medieval Shelf](https://sketchfab.com/3d-models/tall-wooden-medieval-shelf-b6a608be31e943f6a7c06b4134573a91) by Oliver Triplett | `assets/props/interior/tall_wooden_medieval_shelf.glb` | CC BY 4.0 |
+| [Vessel pack](https://sketchfab.com/3d-models/vessel-pack-e7f4be89823641d49223005a71525acf) by MCStudios | `assets/props/interior/vessel_pack.glb` | CC BY 4.0 |
+| [Wall candle](https://sketchfab.com/3d-models/wall-candle-593098a9230d4438a40688957784237d) by Valo Niskanen | `assets/props/interior/wall_candle.glb` | CC BY 4.0 |
+| [Wood_cabinet](https://sketchfab.com/3d-models/wood-cabinet-9d7cdd212918484eb83591f25cfd78f7) by XialiMu.Bell | `assets/props/interior/wood_cabinet.glb` | CC BY 4.0 |
+| [Wooden Bed](https://sketchfab.com/3d-models/wooden-bed-a12d3ae76e3944428f14e5b15d4f0efd) by toAflame | `assets/props/interior/wooden_bed.glb` | CC BY 4.0 |
+| [Wooden bench](https://sketchfab.com/3d-models/wooden-bench-c251ba8077434a4396d6c677ffba3a7d) by VVMGames | `assets/props/interior/wooden_bench.glb` | CC BY 4.0 |
+| [Wooden Bookcases with Books](https://sketchfab.com/3d-models/wooden-bookcases-with-books-d0618ac16b2a4a87b9b6c7d5e6765626) by Matthew Collings | `assets/props/interior/wooden_bookcases_with_books.glb` | CC BY 4.0 |
+| [Worn Medieval Bar](https://sketchfab.com/3d-models/worn-medieval-bar-46e66c46ad7748e2b7dfafaca5d33dfa) by LewisBaker | `assets/props/interior/worn_medieval_bar.glb` | CC BY 4.0 |
+| [the wharf   Lake Sea](https://sketchfab.com/3d-models/the-wharf-lake-sea-289e2b2c08eb41fcaf14535e03e8deda) by adventurer | `assets/props/harbour/the_wharf___lake_sea.glb` | CC BY 4.0 |
+
 ## Ground cover used by extraction
 
 | Download | Place downloaded GLB at | Licence | Extraction |

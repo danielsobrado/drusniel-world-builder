@@ -121,6 +121,8 @@ sources:
   - { id: tree-scene, match: [assets/trees/low_poly_tree_scene_free.glb], style: stylized low-poly }
   - { id: dead-tree, match: [assets/trees/dead_tree.glb], style: stylized low-poly }
   - { id: props, match: ['assets/props/*.glb'], style: stylized game-ready prop }
+  - { id: interior-props, match: ['assets/props/interior/*.glb'], style: medieval interior prop }
+  - { id: harbour-props, match: ['assets/props/harbour/*.glb'], style: weathered timber harbour }
   - { id: grass-packs, match: ['assets/grass/*.glb'], style: stylized vegetation }
   - id: polyone-rocks
     match: [public/assets/gods-end/Assets/terrain/props/free_pack_-_rocks_stylized.glb, public/assets/gods-end/Assets/terrain/fantasy/rocks.glb]

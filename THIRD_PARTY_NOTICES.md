@@ -497,6 +497,8 @@ Generated from `assets/asset-registry.json`: every committed GLB whose licence a
 attribution. Changes made to each model (extraction, regrounding, optimisation) are
 recorded per file in the registry.
 
+- “12 Old Books” by Pedro Silva (https://sketchfab.com/pxdrosilva), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/12-old-books-d845597f22d8454cb9775dc8018bc5a8)
+  Files: `assets/props/interior/12_old_books.glb`.
 - “3D Scan Rock” by Trey Brown (https://sketchfab.com/treythepunkid), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/3d-scan-rock-48a05d2336014bd0bd91eb71e68fcb60)
   Files: `assets/rocks/3d_scan_rock.glb`, `assets/runtime-sources/rocks/3d_scan_rock.glb`.
 - “A Simple Rock” by Ozonek (https://sketchfab.com/ozonek), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/a-simple-rock-bcfc084c997f4c019d404bb92dcc4d2c)
@@ -509,6 +511,10 @@ recorded per file in the registry.
   Files: `assets/runtime-sources/bushes/bush.glb`, `public/assets/bushes/bush.glb`.
 - “Bush” by 7thFlare (https://sketchfab.com/7thFlare), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/bush-6f1920d84d5445f9857da7ba8238fd38)
   Files: `assets/runtime-sources/bushes/bush2.glb`, `public/assets/bushes/bush2.glb`.
+- “Candles - Low Poly” by gravyart (https://sketchfab.com/gravyart), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/candles-low-poly-b7afa149101548caafa1e5f3da01ec94)
+  Files: `assets/props/interior/candles_-_low_poly.glb`.
+- “Church bench” by Sololopenko (https://sketchfab.com/Sololopenko), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/church-bench-bec41018cdae4280994ce6eed629a312)
+  Files: `assets/props/interior/church_bench.glb`.
 - “Coastal jungle and tropical kit” by Daniel Sobrado, licensed [MIT License](https://opensource.org/license/mit).
   Files: `assets/runtime-sources/ground/tropical/banana-understory.glb`, `assets/runtime-sources/ground/tropical/broad-leaf-module.glb`, `assets/runtime-sources/ground/tropical/elephant-ear.glb`, `assets/runtime-sources/ground/tropical/fern-frond-module.glb`, `assets/runtime-sources/ground/tropical/jungle-grass-broad.glb`, `assets/runtime-sources/ground/tropical/jungle-grass-short.glb` and 63 more.
 - “Dead Tree” by MaX3Dd (https://sketchfab.com/MaX3Dd), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/dead-tree-33ccce6111604656a4b5709483670ec3)
@@ -521,6 +527,8 @@ recorded per file in the registry.
   Files: `assets/props/haystack_1.glb`.
 - “Haystack 2” by Frice (https://sketchfab.com/Frice), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/haystack-2-b0f9bf31bec0474fb20f3d911f427a8c)
   Files: `assets/props/haystack_2.glb`.
+- “Library wooden - 18MB” by Mehdi Shahsavan (https://sketchfab.com/ahmagh2e), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/library-wooden-18mb-36b68cbe33b5402faf7e65dc870bb9fa)
+  Files: `assets/props/interior/library_wooden_-_18mb.glb`.
 - “LOTUS” by Amagi_Arts (https://sketchfab.com/natsuboy304), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/lotus-5627ae9572ce419fac75b68a2ac54594)
   Files: `assets/extracted/ground/lotus/lotus-04.glb`, `assets/extracted/ground/lotus/lotus-11.glb`, `assets/grass/lotus.glb`, `public/assets/ground/aquatic/lotus-04.glb`, `public/assets/ground/aquatic/lotus-11.glb`.
 - “Low Poly Chopped Logs ( 164 tris | Game Ready)” by QubikPosh (https://sketchfab.com/ar_paby), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/low-poly-chopped-logs-164-tris-game-ready-18aeae1eb9d249bd8c276c46f33ab689)
@@ -533,10 +541,34 @@ recorded per file in the registry.
   Files: `public/assets/gods-end/Assets/terrain/understories/low_poly_stylized_plants_pack_free.glb`.
 - “Low Poly Tree Scene Free” by Nicholas-3D (https://sketchfab.com/Nicholas01), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/low-poly-tree-scene-free-89daa5e21f0d4f08a59dba0d566e88bd)
   Files: `assets/extracted/trees/low-poly-tree-scene/grass-dense.glb`, `assets/extracted/trees/low-poly-tree-scene/grass-small.glb`, `assets/trees/low_poly_tree_scene_free.glb`, `public/assets/ground/tree-scene/grass-dense.glb`, `public/assets/ground/tree-scene/grass-small.glb`.
+- “Medieval Door Pack” by Thangzy (https://sketchfab.com/thangzy), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/medieval-door-pack-7359ae35ee664739aaaab25726ca4792)
+  Files: `assets/props/interior/medieval_door_pack.glb`.
+- “Medieval Drawer” by Zambur (https://sketchfab.com/Zambur), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/medieval-drawer-4f1e62dcea4a4c2588bc80b0b8c034f3)
+  Files: `assets/props/interior/medieval_drawer.glb`.
+- “Medieval Open Book 1” by J0Y (https://sketchfab.com/lloydrostek), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/medieval-open-book-1-b30b6a9018f842e7b12622387979b0fa)
+  Files: `assets/props/interior/medieval_open_book_1.glb`.
+- “Medieval Table (Free)” by wolfgar74 (https://sketchfab.com/wolfgar74), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/medieval-table-free-6d4f897c019f4a55aeda23cda6e6fb57)
+  Files: `assets/props/interior/medieval_table_free.glb`.
+- “Mega Lights Pack” by burnedhrum (https://sketchfab.com/burnedhrum), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/mega-lights-pack-64f05bccecee49ebb7f26c5b949c92e3)
+  Files: `assets/props/interior/mega_lights_pack.glb`.
+- “mirror” by hynuysuu (https://sketchfab.com/hynuysuu), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/mirror-3efcb2a41d7a43c3ad0388292bb7e409)
+  Files: `assets/props/interior/mirror.glb`.
 - “Obj_Nat_Rock_01” by SaschaHenrichs (https://sketchfab.com/SaschaHenrichs), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/obj-nat-rock-01-62d63fd7d1dd416aac1496eb19c43cc0)
   Files: `assets/rocks/obj_nat_rock_01.glb`, `assets/runtime-sources/rocks/obj_nat_rock_01.glb`.
+- “Old / Ancient Scroll” by Kigha (https://sketchfab.com/Kigha), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/old-ancient-scroll-73e9333251c7490786f99e67beb41d6e)
+  Files: `assets/props/interior/old__ancient_scroll.glb`.
+- “Old Closet” by Farkhad (https://sketchfab.com/farik2311), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/old-closet-58e00bad070e496bb73604b80229b23e)
+  Files: `assets/props/interior/old_closet.glb`.
+- “Old Forged Fire Cauldron” by Incg5764 (https://sketchfab.com/incg5764), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/old-forged-fire-cauldron-1ecacae62f8e47a887c324a542ef6dbe)
+  Files: `assets/props/interior/old_forged_fire_cauldron.glb`.
+- “Old Wooden Table” by GameDev Nick (https://sketchfab.com/GameDevNick), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/old-wooden-table-e53a5ef2faf84edcaddf49d4d27f366c)
+  Files: `assets/props/interior/old_wooden_table.glb`.
+- “Ottoman Pillow and Carpets” by gauvain_boiche (https://sketchfab.com/gauvain_boiche), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/ottoman-pillow-and-carpets-05a589b28b6946d6912160f9075a2534)
+  Files: `assets/props/interior/ottoman_pillow_and_carpets.glb`.
 - “Ruined rock fence” by VladNeko (https://sketchfab.com/vlad.neko), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/ruined-rock-fence-75e2716c378e4a68bac3577303671921)
   Files: `assets/extracted/rocks/ruined-rock-fence/stone-01.glb`, `assets/extracted/rocks/ruined-rock-fence/stone-02.glb`, `assets/extracted/rocks/ruined-rock-fence/stone-03.glb`, `assets/extracted/rocks/ruined-rock-fence/stone-04.glb`, `assets/extracted/rocks/ruined-rock-fence/stone-05.glb`, `assets/extracted/rocks/ruined-rock-fence/stone-06.glb` and 4 more.
+- “Savonarola Chair” by exiS7-Gs (https://sketchfab.com/exiS7-Gs), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/savonarola-chair-5edd06eea6924a259524151452389878)
+  Files: `assets/props/interior/savonarola_chair.glb`.
 - “Seagull – Stylized Animated 3D Model” by AnimalMesh 3D (https://sketchfab.com/AnimalMesh3D), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/seagull-stylized-animated-3d-model-b331b360c0064536a6e517c1a93a349d)
   Files: `assets/animals/seagull__stylized_animated_3d_model.glb`, `assets/extracted/animals/seagull-flight.glb`, `public/assets/animals/seagull-flight.glb`.
 - “Simple grass chunks” by 3dhdscan (https://sketchfab.com/3dhdscan), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/simple-grass-chunks-eb4f6dc9d4e3455ea3435385faf58b60)
@@ -549,13 +581,31 @@ recorded per file in the registry.
   Files: `assets/extracted/ground/stylized-grass/clump-01.glb`, `assets/extracted/ground/stylized-grass/clump-02.glb`, `assets/extracted/ground/stylized-grass/clump-03.glb`, `assets/extracted/ground/stylized-grass/source-01.glb`, `assets/extracted/ground/stylized-grass/source-02.glb`, `assets/grass/stylized_grass.glb` and 5 more.
 - “stylized-components grass and pine scene” by Christian Ortiz (Cortiz), licensed [MIT License](https://opensource.org/license/mit). [Source](https://github.com/cortiz2894/stylized-components)
   Files: `assets/runtime-sources/grass-scene.glb`, `public/assets/grass-scene.glb`.
+- “Tall Wooden Medieval Shelf” by Oliver Triplett (https://sketchfab.com/OliverTriplett), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/tall-wooden-medieval-shelf-b6a608be31e943f6a7c06b4134573a91)
+  Files: `assets/props/interior/tall_wooden_medieval_shelf.glb`.
+- “the wharf   Lake Sea” by adventurer (https://sketchfab.com/ahmagh2e), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/the-wharf-lake-sea-289e2b2c08eb41fcaf14535e03e8deda)
+  Files: `assets/props/harbour/the_wharf___lake_sea.glb`.
 - “Treasure chests asset pack” by radioape (https://sketchfab.com/radioape), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/treasure-chests-asset-pack-0db556d9681e4ae4bd8f5dd8646d725b)
   Files: `assets/props/treasure_chests_asset_pack.glb`.
+- “Vessel pack” by MCStudios (https://sketchfab.com/mcstudios), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/vessel-pack-e7f4be89823641d49223005a71525acf)
+  Files: `assets/props/interior/vessel_pack.glb`.
+- “Wall candle” by Valo Niskanen (https://sketchfab.com/Valo.Niskanen), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/wall-candle-593098a9230d4438a40688957784237d)
+  Files: `assets/props/interior/wall_candle.glb`.
 - “Weeds and grass” by spoon420 (https://sketchfab.com/spoon420), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/weeds-and-grass-7e2b98aab6064d63bb2fc3fda8450c27)
   Files: `assets/extracted/ground/weeds-and-grass/flower-01.glb`, `assets/extracted/ground/weeds-and-grass/flower-02.glb`, `assets/extracted/ground/weeds-and-grass/grass-blade-01.glb`, `assets/extracted/ground/weeds-and-grass/grass-blade-02.glb`, `assets/extracted/ground/weeds-and-grass/grass-blade-03.glb`, `assets/extracted/ground/weeds-and-grass/grass-blade-04.glb` and 17 more.
+- “Wood_cabinet” by XialiMu.Bell (https://sketchfab.com/XialiMu.Bell), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/wood-cabinet-9d7cdd212918484eb83591f25cfd78f7)
+  Files: `assets/props/interior/wood_cabinet.glb`.
+- “Wooden Bed” by toAflame (https://sketchfab.com/toAflame), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/wooden-bed-a12d3ae76e3944428f14e5b15d4f0efd)
+  Files: `assets/props/interior/wooden_bed.glb`.
+- “Wooden bench” by VVMGames (https://sketchfab.com/vvmgames), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/wooden-bench-c251ba8077434a4396d6c677ffba3a7d)
+  Files: `assets/props/interior/wooden_bench.glb`.
+- “Wooden Bookcases with Books” by Matthew Collings (https://sketchfab.com/mtcollings), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/wooden-bookcases-with-books-d0618ac16b2a4a87b9b6c7d5e6765626)
+  Files: `assets/props/interior/wooden_bookcases_with_books.glb`.
 - “Wooden Cart” by Filip (https://sketchfab.com/filip.hans.nyberg), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/wooden-cart-eb41c6490a5546269055916029e623ee)
   Files: `assets/props/wooden_cart.glb`.
 - “Wooden lantern (Gods' End)” by Daniel Sobrado; rock texture by PolyOne Studio (https://sketchfab.com/polyone), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/free-pack-rocks-stylized-7c60b4d1b8ab4187965f30c5e0212fc0)
   Files: `public/assets/gods-end/Assets/terrain/fantasy/lantern.glb`, `public/assets/gods-end/Assets/terrain/props/lantern.glb`.
+- “Worn Medieval Bar” by LewisBaker (https://sketchfab.com/LewisBaker), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/worn-medieval-bar-46e66c46ad7748e2b7dfafaca5d33dfa)
+  Files: `assets/props/interior/worn_medieval_bar.glb`.
 
 <!-- asset-registry:credits:end -->

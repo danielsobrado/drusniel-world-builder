@@ -3483,6 +3483,61 @@
    "generator": "Sketchfab-17.14.0"
   },
   {
+   "path": "assets/props/harbour/the_wharf___lake_sea.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "harbour-props",
+   "title": "the wharf   Lake Sea",
+   "author": "adventurer (https://sketchfab.com/ahmagh2e)",
+   "url": "https://sketchfab.com/3d-models/the-wharf-lake-sea-289e2b2c08eb41fcaf14535e03e8deda",
+   "licence": "CC-BY-4.0",
+   "style": "weathered timber harbour",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": null,
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 14893292,
+   "sha256": "2cb2804d90e10b50295f7c5014e620865fa6be12f97cdb12ff6df0f6651a8ed5",
+   "triangles": 572,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    4.26,
+    3.5,
+    8.605
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "png",
+     "width": 2048,
+     "height": 2048
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 2048,
+     "height": 2048
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 2048,
+     "height": 2048
+    }
+   ],
+   "maxTextureSize": 2048,
+   "extensions": [],
+   "generator": "Sketchfab-15.70.0"
+  },
+  {
    "path": "assets/props/haystack_1.glb",
    "role": "download",
    "onDisk": true,
@@ -3579,6 +3634,1658 @@
    "maxTextureSize": 1024,
    "extensions": [],
    "generator": "Sketchfab-15.55.0"
+  },
+  {
+   "path": "assets/props/interior/12_old_books.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "interior-props",
+   "title": "12 Old Books",
+   "author": "Pedro Silva (https://sketchfab.com/pxdrosilva)",
+   "url": "https://sketchfab.com/3d-models/12-old-books-d845597f22d8454cb9775dc8018bc5a8",
+   "licence": "CC-BY-4.0",
+   "style": "medieval interior prop",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": null,
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 24043540,
+   "sha256": "b50da42080fdfa4651546a829c380c1bc849ff66e9a2a4163308cf0e2a58b515",
+   "triangles": 708,
+   "meshes": 12,
+   "materials": 12,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    1.207,
+    0.108,
+    1.166
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [],
+   "generator": "Sketchfab-12.66.0"
+  },
+  {
+   "path": "assets/props/interior/candles_-_low_poly.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "interior-props",
+   "title": "Candles - Low Poly",
+   "author": "gravyart (https://sketchfab.com/gravyart)",
+   "url": "https://sketchfab.com/3d-models/candles-low-poly-b7afa149101548caafa1e5f3da01ec94",
+   "licence": "CC-BY-4.0",
+   "style": "medieval interior prop",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": null,
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 1622724,
+   "sha256": "e3e5134fabc8c855b9e42a8ff9476b1a22fc4bc1d94b92839916c8bc4908ad03",
+   "triangles": 6625,
+   "meshes": 6,
+   "materials": 2,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.322,
+    0.232,
+    0.321
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "KHR_materials_specular"
+   ],
+   "generator": "Sketchfab-15.56.0"
+  },
+  {
+   "path": "assets/props/interior/church_bench.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "interior-props",
+   "title": "Church bench",
+   "author": "Sololopenko (https://sketchfab.com/Sololopenko)",
+   "url": "https://sketchfab.com/3d-models/church-bench-bec41018cdae4280994ce6eed629a312",
+   "licence": "CC-BY-4.0",
+   "style": "medieval interior prop",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": null,
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 9204532,
+   "sha256": "1a4d5f1a60fc83385658f3603e37c0efb9e330cb0881cc0ceee11cd12d6101a1",
+   "triangles": 5598,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.73,
+    1.338,
+    2.079
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "png",
+     "width": 2048,
+     "height": 2048
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 2048,
+     "height": 2048
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 2048,
+     "height": 2048
+    }
+   ],
+   "maxTextureSize": 2048,
+   "extensions": [],
+   "generator": "Sketchfab-13.81.0"
+  },
+  {
+   "path": "assets/props/interior/library_wooden_-_18mb.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "interior-props",
+   "title": "Library wooden - 18MB",
+   "author": "Mehdi Shahsavan (https://sketchfab.com/ahmagh2e)",
+   "url": "https://sketchfab.com/3d-models/library-wooden-18mb-36b68cbe33b5402faf7e65dc870bb9fa",
+   "licence": "CC-BY-4.0",
+   "style": "medieval interior prop",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": null,
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 8753468,
+   "sha256": "3bad582d9ca1b1834a36975cf3ceeaf0b791e819f0360b407a8224929ead4284",
+   "triangles": 213,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.522,
+    2.345,
+    1.243
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "png",
+     "width": 2048,
+     "height": 2048
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 2048,
+     "height": 2048
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 2048,
+     "height": 2048
+    }
+   ],
+   "maxTextureSize": 2048,
+   "extensions": [],
+   "generator": "Sketchfab-16.15.0"
+  },
+  {
+   "path": "assets/props/interior/medieval_door_pack.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "interior-props",
+   "title": "Medieval Door Pack",
+   "author": "Thangzy (https://sketchfab.com/thangzy)",
+   "url": "https://sketchfab.com/3d-models/medieval-door-pack-7359ae35ee664739aaaab25726ca4792",
+   "licence": "CC-BY-4.0",
+   "style": "medieval interior prop",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": null,
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 17700144,
+   "sha256": "58e91df7a612fae17248a232b8399795d23a3b3779c742402db69ebd36c135fe",
+   "triangles": 50978,
+   "meshes": 5,
+   "materials": 5,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    10.909,
+    3.693,
+    0.399
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [],
+   "generator": "Sketchfab-12.68.0"
+  },
+  {
+   "path": "assets/props/interior/medieval_drawer.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "interior-props",
+   "title": "Medieval Drawer",
+   "author": "Zambur (https://sketchfab.com/Zambur)",
+   "url": "https://sketchfab.com/3d-models/medieval-drawer-4f1e62dcea4a4c2588bc80b0b8c034f3",
+   "licence": "CC-BY-4.0",
+   "style": "medieval interior prop",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": null,
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 2844552,
+   "sha256": "44ca80f6604d5ec46755c6ad5ece33ff2b9e7cd0391107131f527d2df4ff4268",
+   "triangles": 3448,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    4.169,
+    5.163,
+    6.972
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "jpeg",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [],
+   "generator": "Sketchfab-14.77.0"
+  },
+  {
+   "path": "assets/props/interior/medieval_open_book_1.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "interior-props",
+   "title": "Medieval Open Book 1",
+   "author": "J0Y (https://sketchfab.com/lloydrostek)",
+   "url": "https://sketchfab.com/3d-models/medieval-open-book-1-b30b6a9018f842e7b12622387979b0fa",
+   "licence": "CC-BY-4.0",
+   "style": "medieval interior prop",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": null,
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 8517636,
+   "sha256": "efb571e9889db68b30445ca8583fbabd44d56885b51aee0904ee7b240b2546d8",
+   "triangles": 513,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    2,
+    1.558,
+    0.252
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "jpeg",
+     "width": 2048,
+     "height": 2048
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 2048,
+     "height": 2048
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 2048,
+     "height": 2048
+    }
+   ],
+   "maxTextureSize": 2048,
+   "extensions": [],
+   "generator": "Sketchfab-12.67.0"
+  },
+  {
+   "path": "assets/props/interior/medieval_table_free.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "interior-props",
+   "title": "Medieval Table (Free)",
+   "author": "wolfgar74 (https://sketchfab.com/wolfgar74)",
+   "url": "https://sketchfab.com/3d-models/medieval-table-free-6d4f897c019f4a55aeda23cda6e6fb57",
+   "licence": "CC-BY-4.0",
+   "style": "medieval interior prop",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": null,
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 11575516,
+   "sha256": "583319edd3caf88e092f795ddb1313d2563bcdb7b616d37f9dcae80d27f26944",
+   "triangles": 2138,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    99.47,
+    82.535,
+    239.526
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "png",
+     "width": 2048,
+     "height": 2048
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 2048,
+     "height": 2048
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 2048,
+     "height": 2048
+    }
+   ],
+   "maxTextureSize": 2048,
+   "extensions": [],
+   "generator": "Sketchfab-12.68.0"
+  },
+  {
+   "path": "assets/props/interior/mega_lights_pack.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "interior-props",
+   "title": "Mega Lights Pack",
+   "author": "burnedhrum (https://sketchfab.com/burnedhrum)",
+   "url": "https://sketchfab.com/3d-models/mega-lights-pack-64f05bccecee49ebb7f26c5b949c92e3",
+   "licence": "CC-BY-4.0",
+   "style": "medieval interior prop",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": null,
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 11396616,
+   "sha256": "a1439cfbc7362a0e4efa1d8e9f069ec5abeb5b650f5e65380b8b7bd0a5b9ef10",
+   "triangles": 108723,
+   "meshes": 104,
+   "materials": 4,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    4712.148,
+    1486.89,
+    1360.447
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "png",
+     "width": 2048,
+     "height": 2048
+    }
+   ],
+   "maxTextureSize": 2048,
+   "extensions": [],
+   "generator": "Sketchfab-16.59.0"
+  },
+  {
+   "path": "assets/props/interior/mirror.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "interior-props",
+   "title": "mirror",
+   "author": "hynuysuu (https://sketchfab.com/hynuysuu)",
+   "url": "https://sketchfab.com/3d-models/mirror-3efcb2a41d7a43c3ad0388292bb7e409",
+   "licence": "CC-BY-4.0",
+   "style": "medieval interior prop",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": null,
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 6100960,
+   "sha256": "3aa4a24c5c45c6d7e17cf2fc99d2e6844aa98af900ecd72e521d95735afb3cbe",
+   "triangles": 346,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    12.655,
+    0.757,
+    27.71
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "png",
+     "width": 2048,
+     "height": 2048
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 2048,
+     "height": 2048
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 2048,
+     "height": 2048
+    }
+   ],
+   "maxTextureSize": 2048,
+   "extensions": [],
+   "generator": "Sketchfab-12.73.0"
+  },
+  {
+   "path": "assets/props/interior/old__ancient_scroll.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "interior-props",
+   "title": "Old / Ancient Scroll",
+   "author": "Kigha (https://sketchfab.com/Kigha)",
+   "url": "https://sketchfab.com/3d-models/old-ancient-scroll-73e9333251c7490786f99e67beb41d6e",
+   "licence": "CC-BY-4.0",
+   "style": "medieval interior prop",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": null,
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 2416504,
+   "sha256": "c2e8f0d6d223454f35f49d54765b7c91667e28852f40f819cc28837e450aa0de",
+   "triangles": 1280,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    30.887,
+    3.853,
+    4.228
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [],
+   "generator": "Sketchfab-12.67.0"
+  },
+  {
+   "path": "assets/props/interior/old_closet.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "interior-props",
+   "title": "Old Closet",
+   "author": "Farkhad (https://sketchfab.com/farik2311)",
+   "url": "https://sketchfab.com/3d-models/old-closet-58e00bad070e496bb73604b80229b23e",
+   "licence": "CC-BY-4.0",
+   "style": "medieval interior prop",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": null,
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 3285128,
+   "sha256": "4894f4c9173956a8c867bd85de8f9446778656cb9fd0b0e3f27aff0f47222dd5",
+   "triangles": 1164,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    1.317,
+    2.118,
+    0.692
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [],
+   "generator": "Sketchfab-14.63.0"
+  },
+  {
+   "path": "assets/props/interior/old_forged_fire_cauldron.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "interior-props",
+   "title": "Old Forged Fire Cauldron",
+   "author": "Incg5764 (https://sketchfab.com/incg5764)",
+   "url": "https://sketchfab.com/3d-models/old-forged-fire-cauldron-1ecacae62f8e47a887c324a542ef6dbe",
+   "licence": "CC-BY-4.0",
+   "style": "medieval interior prop",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": null,
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 3663752,
+   "sha256": "8ac5de24ccd82db3ef3f07a5e522d34271f69ce77611a9ca469e370b6dc0e9a3",
+   "triangles": 4316,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    2.567,
+    3.23,
+    2.213
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "jpeg",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [],
+   "generator": "Sketchfab-14.32.0"
+  },
+  {
+   "path": "assets/props/interior/old_wooden_table.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "interior-props",
+   "title": "Old Wooden Table",
+   "author": "GameDev Nick (https://sketchfab.com/GameDevNick)",
+   "url": "https://sketchfab.com/3d-models/old-wooden-table-e53a5ef2faf84edcaddf49d4d27f366c",
+   "licence": "CC-BY-4.0",
+   "style": "medieval interior prop",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": null,
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 2504088,
+   "sha256": "06f4950b5db8db5d193aa0217d5c1215b1a06032f630974fd02cee35cddff9d2",
+   "triangles": 300,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    3.199,
+    3.238,
+    5.917
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "jpeg",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "jpeg",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [],
+   "generator": "Sketchfab-12.68.0"
+  },
+  {
+   "path": "assets/props/interior/ottoman_pillow_and_carpets.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "interior-props",
+   "title": "Ottoman Pillow and Carpets",
+   "author": "gauvain_boiche (https://sketchfab.com/gauvain_boiche)",
+   "url": "https://sketchfab.com/3d-models/ottoman-pillow-and-carpets-05a589b28b6946d6912160f9075a2534",
+   "licence": "CC-BY-4.0",
+   "style": "medieval interior prop",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": null,
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 6666304,
+   "sha256": "bd13771f3f7f2d93e6809646fcb9c5f0a055108d549379c3240a69e553282a8f",
+   "triangles": 336,
+   "meshes": 2,
+   "materials": 2,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    541.973,
+    26.146,
+    772.88
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [],
+   "generator": "Sketchfab-12.68.0"
+  },
+  {
+   "path": "assets/props/interior/savonarola_chair.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "interior-props",
+   "title": "Savonarola Chair",
+   "author": "exiS7-Gs (https://sketchfab.com/exiS7-Gs)",
+   "url": "https://sketchfab.com/3d-models/savonarola-chair-5edd06eea6924a259524151452389878",
+   "licence": "CC-BY-4.0",
+   "style": "medieval interior prop",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": null,
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 13249432,
+   "sha256": "0809eba256a621b0bfb25064351e74ec4fbd5721da3a712402aaa51d123e53a3",
+   "triangles": 5356,
+   "meshes": 5,
+   "materials": 5,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    2.713,
+    5.276,
+    4.22
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [],
+   "generator": "Sketchfab-15.38.0"
+  },
+  {
+   "path": "assets/props/interior/tall_wooden_medieval_shelf.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "interior-props",
+   "title": "Tall Wooden Medieval Shelf",
+   "author": "Oliver Triplett (https://sketchfab.com/OliverTriplett)",
+   "url": "https://sketchfab.com/3d-models/tall-wooden-medieval-shelf-b6a608be31e943f6a7c06b4134573a91",
+   "licence": "CC-BY-4.0",
+   "style": "medieval interior prop",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": null,
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 11677400,
+   "sha256": "fa90749a852ffece4cce33c8aaa651949b9a24553b3dc2b8f1d48f0ebb550501",
+   "triangles": 3666,
+   "meshes": 4,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    1.022,
+    2.135,
+    0.876
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "jpeg",
+     "width": 2048,
+     "height": 2048
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 2048,
+     "height": 2048
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 2048,
+     "height": 2048
+    }
+   ],
+   "maxTextureSize": 2048,
+   "extensions": [],
+   "generator": "Sketchfab-12.66.0"
+  },
+  {
+   "path": "assets/props/interior/vessel_pack.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "interior-props",
+   "title": "Vessel pack",
+   "author": "MCStudios (https://sketchfab.com/mcstudios)",
+   "url": "https://sketchfab.com/3d-models/vessel-pack-e7f4be89823641d49223005a71525acf",
+   "licence": "CC-BY-4.0",
+   "style": "medieval interior prop",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": null,
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 2682436,
+   "sha256": "cd056cf85c9ba15fdc067bc65097ae6ecbc43746fe46661ab2e2527ebd8affc1",
+   "triangles": 26220,
+   "meshes": 41,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    8172.963,
+    1161.736,
+    5642.529
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "jpeg",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [],
+   "generator": "Sketchfab-12.66.0"
+  },
+  {
+   "path": "assets/props/interior/wall_candle.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "interior-props",
+   "title": "Wall candle",
+   "author": "Valo Niskanen (https://sketchfab.com/Valo.Niskanen)",
+   "url": "https://sketchfab.com/3d-models/wall-candle-593098a9230d4438a40688957784237d",
+   "licence": "CC-BY-4.0",
+   "style": "medieval interior prop",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": null,
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 3821724,
+   "sha256": "cb3ef4cb2a2e51959c5aedabea910ff26e7288b6dbfabf3d7c2ce2146fb56177",
+   "triangles": 2985,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    2.383,
+    2.624,
+    1.805
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "png",
+     "width": 2048,
+     "height": 2048
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 2048,
+     "height": 2048
+    }
+   ],
+   "maxTextureSize": 2048,
+   "extensions": [],
+   "generator": "Sketchfab-12.67.0"
+  },
+  {
+   "path": "assets/props/interior/wood_cabinet.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "interior-props",
+   "title": "Wood_cabinet",
+   "author": "XialiMu.Bell (https://sketchfab.com/XialiMu.Bell)",
+   "url": "https://sketchfab.com/3d-models/wood-cabinet-9d7cdd212918484eb83591f25cfd78f7",
+   "licence": "CC-BY-4.0",
+   "style": "medieval interior prop",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": null,
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 9552168,
+   "sha256": "90c759dc2213afab4eeb2772c5a255fded03fc60818dc853b25a295d4f605ac2",
+   "triangles": 1316,
+   "meshes": 6,
+   "materials": 2,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    1272.724,
+    889.456,
+    227.817
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "png",
+     "width": 2048,
+     "height": 2048
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 2048,
+     "height": 2048
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 2048,
+     "height": 2048
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 2048,
+     "height": 2048
+    }
+   ],
+   "maxTextureSize": 2048,
+   "extensions": [],
+   "generator": "Sketchfab-12.67.0"
+  },
+  {
+   "path": "assets/props/interior/wooden_bed.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "interior-props",
+   "title": "Wooden Bed",
+   "author": "toAflame (https://sketchfab.com/toAflame)",
+   "url": "https://sketchfab.com/3d-models/wooden-bed-a12d3ae76e3944428f14e5b15d4f0efd",
+   "licence": "CC-BY-4.0",
+   "style": "medieval interior prop",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": null,
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 7511472,
+   "sha256": "f536b541509b7e69a4576214184d0e7af03fc51dd8581741fa6247ff784ca091",
+   "triangles": 532,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    8.443,
+    4.583,
+    14.057
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "png",
+     "width": 2048,
+     "height": 2048
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 2048,
+     "height": 2048
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 2048,
+     "height": 2048
+    }
+   ],
+   "maxTextureSize": 2048,
+   "extensions": [],
+   "generator": "Sketchfab-12.68.0"
+  },
+  {
+   "path": "assets/props/interior/wooden_bench.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "interior-props",
+   "title": "Wooden bench",
+   "author": "VVMGames (https://sketchfab.com/vvmgames)",
+   "url": "https://sketchfab.com/3d-models/wooden-bench-c251ba8077434a4396d6c677ffba3a7d",
+   "licence": "CC-BY-4.0",
+   "style": "medieval interior prop",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": null,
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 12334696,
+   "sha256": "b2050ee592a56a9ae5bb99f0c3b9655b68955b4f180b16c19fae2b573a59acfa",
+   "triangles": 244,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    1.5,
+    0.45,
+    0.349
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "png",
+     "width": 2048,
+     "height": 2048
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 2048,
+     "height": 2048
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 2048,
+     "height": 2048
+    }
+   ],
+   "maxTextureSize": 2048,
+   "extensions": [],
+   "generator": "Sketchfab-16.59.0"
+  },
+  {
+   "path": "assets/props/interior/wooden_bookcases_with_books.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "interior-props",
+   "title": "Wooden Bookcases with Books",
+   "author": "Matthew Collings (https://sketchfab.com/mtcollings)",
+   "url": "https://sketchfab.com/3d-models/wooden-bookcases-with-books-d0618ac16b2a4a87b9b6c7d5e6765626",
+   "licence": "CC-BY-4.0",
+   "style": "medieval interior prop",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": null,
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 3044792,
+   "sha256": "2985accec8c78525eb33c8a11b6e8df0c35d6edcb1b30910ef83e5c4bb5cbe2a",
+   "triangles": 7076,
+   "meshes": 16,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    1.971,
+    1.954,
+    0.962
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [],
+   "generator": "Sketchfab-15.30.0"
+  },
+  {
+   "path": "assets/props/interior/worn_medieval_bar.glb",
+   "role": "download",
+   "onDisk": true,
+   "source": "interior-props",
+   "title": "Worn Medieval Bar",
+   "author": "LewisBaker (https://sketchfab.com/LewisBaker)",
+   "url": "https://sketchfab.com/3d-models/worn-medieval-bar-46e66c46ad7748e2b7dfafaca5d33dfa",
+   "licence": "CC-BY-4.0",
+   "style": "medieval interior prop",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": null,
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 1321644,
+   "sha256": "15e29d5f03293fe7613933073311345e7ce5551bb5792e8944620b345a768c80",
+   "triangles": 221,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    811.708,
+    223.397,
+    163.255
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "jpeg",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [],
+   "generator": "Sketchfab-12.68.0"
   },
   {
    "path": "assets/props/treasure_chests_asset_pack.glb",
