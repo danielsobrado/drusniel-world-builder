@@ -8,11 +8,9 @@ import { validateEditorConfig } from '../src/config/validateEditorConfig.js';
 const ROOT = path.resolve(import.meta.dirname, '..');
 const ASSET_PATHS = Object.freeze([
   'public/assets/grass-scene.glb',
-  'public/assets/rocks/rock.glb',
-  'public/assets/rocks/obj_nat_rock_01.glb',
-  'public/assets/rocks/a_simple_rock.glb',
-  'public/assets/rocks/ruined-fence/stone-01.glb',
-  'public/assets/rocks/forest-pack/rock-02.glb',
+  // The configured rocks (editor.config.yaml rockVariants); the former Sketchfab set is library-only.
+  'public/assets/rocks/donor/rocks.glb',
+  'public/assets/rocks/donor/pebbles.glb',
   'public/assets/trees/boreal/boreal-spruce.glb',
   'public/assets/trees/rainforest/rainforest.glb',
   'public/assets/ground/stylized-grass/clump-01.glb',
