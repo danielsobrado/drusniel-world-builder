@@ -18,3 +18,19 @@ Vite serves this whole folder during development. Production builds emit only
 remain here for authoring without being deployed. Manifest URLs resolve against
 `manifest.json` itself, so plain relative filenames are preferred over
 root-absolute paths.
+
+## Azgaar version warning (2026-12-20)
+
+The checked-in Ilondar export was made with Azgaar Fantasy Map Generator
+**v1.138.0**. Azgaar **v1.163.0** reworked climate (winds, currents,
+seasons, Köppen classes). Tested on a copy on 2026-12-20: the map loads
+in v1.163 with geography, biomes, rivers and burgs unchanged, and this
+repo's importer reads the v1.163 export fine — but saving/exporting from
+v1.163 rewrites the economy layer (goods distribution/deposits, deals,
+treasuries, prosperity). Goods/markets/deals are campaign metadata only
+here, so builder behaviour is unaffected; the risk is to the Azgaar-side
+data. Adopting v1.163 should be a deliberate migration, not a casual
+re-save. Until then, avoid climate-recalculation triggers in newer Azgaar
+versions: changing climate settings, moving the map on the globe, editing
+the heightmap, or clicking Apply in the Climate Editor — the first
+recalculation regenerates temperature, precipitation, rivers and biomes.
