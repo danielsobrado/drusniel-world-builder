@@ -1,3 +1,6 @@
+import { craft } from '../../../craft/settings.generated.js';
+import { finishFor, tone } from '../../../craft/finish.js';
+import { plinthSkin, wornCap } from '../../../craft/Masonry.js';
 import { FORMED_KINDS } from '../formed/FormedKinds.js';
 import { typedArrayJob } from '../SettlementArrayJobs.js';
 
@@ -100,7 +103,7 @@ class FoundationBuffer {
    * Appends an oriented 3D box in a building's local frame `(cx, cz, yaw)` with
    * outward normals and per-vertex ground-relative `footHeight`.
    */
-  orientedBox(cx, cz, yaw, lx0, lx1, lz0, lz1, y0, y1, colorBottom, colorTop, heightAt) {
+  orientedBox(cx, cz, yaw, lx0, lx1, lz0, lz1, y0, y1, colorBottom, colorTop, heightAt, finish, role) {
     const sin = Math.sin(yaw);
     const cos = Math.cos(yaw);
     const toPlan = (lx, lz) => [cx + cos * lx + sin * lz, cz - sin * lx + cos * lz];
@@ -110,6 +113,16 @@ class FoundationBuffer {
       const fh = Number.isFinite(ground) ? Math.max(0, y - ground) : 0;
       return { p: [px, y, -pz], fh };
     };
+    const top = y1;
+    const textured = craft.groups.foundations && y1-y0 > craft.wear.nose*2;
+    const cap = textured && role !== 'plinth';
+    if (cap) y1 -= Math.min(craft.wear.nose,(lx1-lx0)*0.09,(lz1-lz0)*0.09);
+    const quad = ([a,b,c,d], low, high) => this.quad(a.p,b.p,c.p,d.p,low,high,a.fh,b.fh,c.fh,d.fh);
+    if (textured && !cap) {
+      plinthSkin(corner,quad,[lx0,lx1,lz0,lz1,y0,y1],finish,colorTop);
+      colorTop = tone(colorTop,0.68);
+      colorBottom = tone(colorBottom,0.76);
+    }
     const v000 = corner(lx0, y0, lz0);
     const v100 = corner(lx1, y0, lz0);
     const v101 = corner(lx1, y0, lz1);
@@ -126,6 +139,7 @@ class FoundationBuffer {
     this.quad(v100.p, v101.p, v111.p, v110.p, colorBottom, colorTop, v100.fh, v101.fh, v111.fh, v110.fh);
     // Left (-lx plan → outward -X at yaw=0)
     this.quad(v001.p, v000.p, v010.p, v011.p, colorBottom, colorTop, v001.fh, v000.fh, v010.fh, v011.fh);
+    if (cap) return wornCap(corner,quad,[lx0,lx1,lz0,lz1,top],finish,colorTop,role === 'step');
     // Top (+y → outward +Y)
     this.quad(v010.p, v110.p, v111.p, v011.p, colorTop, colorTop, v010.fh, v110.fh, v111.fh, v011.fh);
   }
@@ -340,6 +354,7 @@ export function* settlementFoundationJob(plan, heightAt) {
   const { plinths, steps } = yield* planBuildingFoundationsJob(plan, heightAt);
   for (let index = 0; index < plinths.length; index += 1) {
     const p = plinths[index];
+    const finish = finishFor(plan.buildings?.[p.buildingIndex] ?? p, plan.profile);
     buffer.orientedBox(
       p.x,
       p.z,
@@ -352,7 +367,7 @@ export function* settlementFoundationJob(plan, heightAt) {
       p.topY - FOUNDATION_SPEC.capHeight,
       STONE_DARK,
       STONE_BASE,
-      heightAt,
+      heightAt, finish, 'plinth',
     );
     buffer.orientedBox(
       p.x,
@@ -366,7 +381,7 @@ export function* settlementFoundationJob(plan, heightAt) {
       p.topY,
       STONE_BASE,
       CAP_STONE,
-      heightAt,
+      heightAt, finish, 'cap',
     );
     if (index % 12 === 11) yield;
   }
@@ -384,7 +399,7 @@ export function* settlementFoundationJob(plan, heightAt) {
       s.topY,
       STONE_DARK,
       CAP_STONE,
-      heightAt,
+      heightAt, finishFor(plan.buildings?.[s.buildingIndex] ?? s, plan.profile), 'step',
     );
     if (index % 24 === 23) yield;
   }

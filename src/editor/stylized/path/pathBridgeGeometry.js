@@ -1,3 +1,4 @@
+import { deckBoard } from '../../craft/BridgeCraft.js';
 import { bridgeDeckElevationAtT } from './pathBridgeField.js';
 import { BRIDGE_STONE, BRIDGE_WOOD, BridgeMeshBuilder } from './bridgeMeshBuilder.js';
 
@@ -172,7 +173,7 @@ function addDeckPlanksAndCurbs(builder, bridge, seed) {
       baseTint[1] * (0.94 + h * 0.12),
       baseTint[2] * (0.94 + h * 0.12),
     ];
-    builder.addBox(bridge, along, plankHalfLen, botY, topY, 0, latExtend, tint);
+    deckBoard(builder, bridge, along, plankHalfLen, botY, topY, latExtend, tint, i);
   }
 
   // Wheel-guard curbs along both deck sides
