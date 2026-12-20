@@ -191,7 +191,7 @@ export class DeferredWorkBudget {
     surface.hasPublicationPressure = () => this.remainingUploadBytes() < this.maxUploadBytes / 2;
     surface.publicationBudget = this;
     const enhancements = surface.config?.enhancements;
-    const renderer = surface.terrainView.renderer;
+    const renderer = surface.terrainView?.renderer;
     const slicing = enhancements?.slicedInstancePublication && renderer?.backend?.isWebGPUBackend;
     if (this.slicedInstanceUploads && (!slicing || this.slicedInstanceUploads.renderer !== renderer)) {
       this.slicedInstanceUploads.dispose();

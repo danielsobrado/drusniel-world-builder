@@ -216,6 +216,8 @@ test('TrailGrading cuts deeper mountain pass saddles when passMaxCutMeters is co
     maxFillMeters: 4,
     shoulderMeters: 3,
     bankSlope: 1.4,
+    // Spur cuttings would also cut through this short ridge; isolate the pass cut.
+    cuttingMaxCutMeters: 0,
   };
   const lowlandOnly = new TrailGrading({ source, sampleTerrainHeight: ridgeProfile, grading: baseGrading });
   const withPassCut = new TrailGrading({

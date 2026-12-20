@@ -73,7 +73,7 @@ test('an outlaw with a name who is slain lies there, is named no more, and never
   const config = yaml.load(readFileSync('config/combat.yaml', 'utf8')), slainPeople = new SlainPeople(null), combat = new Combat({ config, vitals: new PlayerVitals(), level: 'normal', slainPeople });
   const terrainView = { getCanonicalHeight: () => 0, getCanonicalWater: () => null, floatingOrigin: { toRender: (x, z) => ({ x, z }) } };
   const npcs = new NpcSystem({ scene: new Group(), terrainView, combat, assets: { dispose() {} }, people: { open: async () => ({ parts, wardrobe }) }, farAnimationLod: false, sharedClips: false, animationTelemetry: false });
-  const band = bandOf(sshanderi), show = async () => { for (let round = 0; round < band.length; round += 1) { npcs.setManifest(band); await waitFor(() => npcs.entries.size >= round + 1, { label: 'outlaw to arrive' }); } };
+  const band = bandOf(sshanderi), show = async (arrivals = band.length) => { for (let round = 0; round < arrivals; round += 1) { npcs.setManifest(band); await waitFor(() => npcs.entries.size >= round + 1, { label: 'outlaw to arrive' }); } };
   combat.foes = () => npcs.foes();
   await show();
   const [chief] = npcs.entries.values(), nearest = () => ResidentNameplate.prototype.nearest.call({ settings: { nameplateMeters: 4 } }, [chief], chief);
@@ -87,7 +87,9 @@ test('an outlaw with a name who is slain lies there, is named no more, and never
   assert.ok(npcs.entries.has(chief.record.id), 'the body is not taken away at once');
   for (let at = 0; at < config.foes.lies + 3; at += 1 / 30) { npcs.update(1 / 30, null, null); combat.update(1 / 30); }
   combat.seconds += config.foes.returns * 3;
-  await show();
+  // The blight takes the whole camp; only those still living come back, and no one slain does.
+  await show(band.filter(({ id }) => !slainPeople.has(id)).length);
+  npcs.setManifest(band);
   assert.ok(!npcs.entries.has(chief.record.id));
   npcs.dispose();
 });

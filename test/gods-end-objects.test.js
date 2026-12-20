@@ -14,11 +14,17 @@ import { disposeModelParts } from '../src/editor/assets/modelParts.js';
 import { TILE_BY_KEY } from '../src/editor/tileCatalog.js';
 import { ObjectMap } from '../src/editor/ObjectMap.js';
 
+// Rounded to a micrometre before hashing: the recipe's trigonometry differs in its last bits between
+// JavaScript engines, and the golden should catch a changed house, not a changed Node.
+const GOLDEN_PRECISION = 1e6;
+const roundForGolden = (_key, value) => (typeof value === 'number' ? Math.round(value * GOLDEN_PRECISION) / GOLDEN_PRECISION || 0 : value);
+const houseRecipeDigest = (builder) => Object.fromEntries([...builder.parts].map(([name, data]) => [name,
+  createHash('sha256').update(JSON.stringify(data, roundForGolden)).digest('hex')]));
+
 test('all five house recipes retain the donor’s geometry, UVs, vertex colors and surface batches', () => {
   for (const [id, expected] of Object.entries(golden)) {
     const builder = createHouseBuilder(id);
-    const actual = Object.fromEntries([...builder.parts].map(([name, data]) => [name,
-      createHash('sha256').update(JSON.stringify(data)).digest('hex')]));
+    const actual = houseRecipeDigest(builder);
     assert.deepEqual(actual, expected, id);
     const entry = catalog.objects.find((entry) => entry.asset.design === id);
     const parts = createGodsEndHouseParts(entry.asset);
