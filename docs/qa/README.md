@@ -1,5 +1,6 @@
 # QA evidence
 
+- [New assets before and after](new-assets-visual-2026-12-20.md) — where the 2026-12-20 GLBs stand and the scenes to compare; captures queued (long-run item 73), verdicts pending (2026-12-20).
 - [LOD transitions phase 0 baseline](lod-transitions/phase-00/README.md) — RTX 4080 off/on diagnostics matrix, static checks, vegetation LOD suite and known defects; verdict PARTIAL (2026-11-27).
 - [Visual realism ledger](visual-realism-2026-12-20.md) — P0–P12 status per backend and fixture for the [visual realism programme](../plans/visual-realism/00-start-2026-12-20.md); P0 CPU_PASS (2026-12-20).
 - [October 16 random biome visual audit](visual-audit-2026-10-16/README.md) — 18 fresh views, original clean/HUD screenshots, confirmed tree-atlas fallback, and a detailed [AAA look-and-feel plan](../plans/aaa-look-and-feel-plan-2026-10-16.md).

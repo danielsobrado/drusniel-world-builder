@@ -2295,7 +2295,9 @@ were trimmed and levelled offline but not heard in game.
 - **Commands:**
   1. `node scripts/capture-authored-props.mjs --url http://localhost:5174 --label after` picks the first port with a wharf and the first farm town with a tavern in `ilondar`, or takes `--burgs 18,<id>`.
   2. `node scripts/capture-authored-props.mjs --url http://localhost:5175 --label before --poses docs/qa/authored-props/<date>/after/report.json` uses the same poses.
-  3. For the biome props, run the biome release matrix (item 25) for hot desert, cold desert, savanna, tundra and glacier only.
+  3. For the biome props (rocks and dead tree, `fa6cd863`; grass packs, `d73e4cda`), run the look harness for these shots only, on the candidate and on a separate checkout of `9681d91d` served on `5176`. `682b98f9` already holds the rocks and the dead tree, so it cannot be their before:
+     `node scripts/run-environment-look-qa.mjs --url http://localhost:<port> --no-gates --out docs/qa/screenshots/new-assets-2026-12-20/<before|after>/biomes --only desert-off-12,cold-desert-off-12,savanna-off-12,tundra-off-12,glacier-off-12,grassland-off-12,wetland-off-12,core-wetland-off-12,core-deciduous-off-12,core-temperate-rainforest-off-12,edge-deciduous-grassland-off-12,town-off-12,marine-shore-off-12`
+  4. Convert to JPEG (quality 85, under 1 MB each) and copy the pairs to `docs/qa/screenshots/new-assets-2026-12-20/{before,after}/<scene>.jpg`. Then fill in the verdicts in [new assets visual QA](qa/new-assets-visual-2026-12-20.md).
 - **Output:** `docs/qa/authored-props/<date>/{before,after}/`: one PNG and one JPG for each pose, at midday and at dusk, plus `report.json` with the poses, readiness and browser errors.
 - **Check afterwards:**
   - Every pose has an image and no browser errors.
