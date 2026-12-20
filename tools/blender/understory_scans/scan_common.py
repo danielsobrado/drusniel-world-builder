@@ -22,8 +22,10 @@ def activate(obj):
     bpy.context.view_layer.objects.active = obj
 
 
-def import_scan_parts(gltf_path):
-    """Import a glTF and return its individual mesh objects with identity transforms."""
+def import_scan_parts(gltf_path, keep_colors=False):
+    """Import a glTF and return its individual mesh objects with identity transforms.
+
+    Colour attributes are dropped unless `keep_colors`: a caller that bakes them keeps them."""
     before = set(bpy.data.objects)
     bpy.ops.import_scene.gltf(filepath=gltf_path)
     new = [o for o in bpy.data.objects if o not in before]
@@ -34,7 +36,7 @@ def import_scan_parts(gltf_path):
         bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
         for layer in list(o.data.uv_layers)[1:]:
             o.data.uv_layers.remove(layer)
-        for attr in list(o.data.color_attributes):
+        for attr in [] if keep_colors else list(o.data.color_attributes):
             o.data.color_attributes.remove(attr)
     for o in new:
         if o.type != 'MESH':

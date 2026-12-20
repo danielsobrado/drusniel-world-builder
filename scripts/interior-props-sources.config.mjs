@@ -120,6 +120,6 @@ export const furnishings = [
   furnish('bottles', 'goods', 300, KIT),
   furnish('potion-01', 'goods', 300, { ...KIT, saturation: 0.4 }),
   furnish('potion-02', 'goods', 300, { ...KIT, saturation: 0.4 }),
-  furnish('coin-pile', 'goods', 300, { ...KIT, saturation: 0.25 }),
+  furnish('coin-pile', 'goods', 300, { ...KIT, saturation: 0.45 }),
   furnish('book-stack', 'book', 208, KIT),
 ];

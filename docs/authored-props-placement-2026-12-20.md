@@ -110,7 +110,11 @@ Nine of its 94 models are small clutter in the same furnishings pack: mug, plate
 bottles, two potions, a coin pile and a book stack. They are extracted and sized by
 `scripts/authored-asset-extraction.config.mjs` (`interior-megakit-*`) and baked as quarter cells of a
 fourth atlas row. Their painted trim sheets are bright and warm, so the bake tones them by
-`[0.82, 0.78, 0.74]`, caps saturation at 0.3 (0.4 for potions) and never lifts them. The rest of the
+`[0.82, 0.78, 0.74]`, caps saturation at 0.3 (0.4 for potions, 0.45 for the coin) and never lifts
+them. Six of them (bottles, potions, coin, book stack) are coloured per vertex (`*_Vertex` trims):
+the bake keeps their colour attribute (`import_scan_parts(..., keep_colors=True)`) and lays their
+face colours, graded, as up to 16 swatches in their cell, each face's UVs on its swatch
+(`vertex_palette`). The pack itself carries no vertex colours. The rest of the
 kit stays unplaced. Its furniture, barrels and crates would compete with the Sketchfab pieces and
 the craft work, and the CandleStick was dropped because it is 0.44 m wide.
 

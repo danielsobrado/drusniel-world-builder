@@ -149,6 +149,49 @@ def remap_uvs(obj, strips, rect, margin):
     mesh.uv_layers[0].data.foreach_set('uv', uv.ravel())
 
 
+def vertex_palette(obj, prop, pixels, atlas_px, atlas):
+    """A piece coloured per vertex (the MegaKit's *_Vertex trims): its face colours, graded, as up to
+    16 swatches in its own rect, each face's UVs on its swatch. False if the mesh has no colours."""
+    mesh = obj.data
+    attribute = mesh.color_attributes.active_color or (mesh.color_attributes[0] if len(mesh.color_attributes) else None)
+    if attribute is None:
+        return False
+    values = np.empty(len(attribute.data) * 4, np.float32)
+    attribute.data.foreach_get('color', values)
+    values = values.reshape(-1, 4)[:, :3]
+    if attribute.domain == 'POINT':
+        verts = np.empty(len(mesh.loops), np.int32)
+        mesh.loops.foreach_get('vertex_index', verts)
+        values = values[verts]
+    starts = np.empty(len(mesh.polygons), np.int32)
+    totals = np.empty(len(mesh.polygons), np.int32)
+    mesh.polygons.foreach_get('loop_start', starts)
+    mesh.polygons.foreach_get('loop_total', totals)
+    face = np.repeat(np.arange(len(starts)), totals)
+    sums = np.zeros((len(starts), 3), np.float32)
+    np.add.at(sums, face, values)
+    colours = srgb(sums / totals[:, None])
+    # Sixteen at most: the most used, every other face on its nearest.
+    keys, inverse, counts = np.unique(np.round(colours * 12) / 12, axis=0, return_inverse=True, return_counts=True)
+    inverse = inverse.ravel()
+    order = np.argsort(-counts)[:16]
+    kept = keys[order]
+    nearest = np.argmin(((keys[:, None, :] - kept[None, :, :]) ** 2).sum(-1), axis=1)
+    swatch = nearest[inverse]
+    graded = grade(kept[None, :, :].copy(), prop)[0]
+    px, py, size = pixels
+    side = size // 4
+    width, height = atlas['cols'] * atlas['cell'], atlas['rows'] * atlas['cell']
+    centres = np.zeros((len(kept), 2), np.float32)
+    for index, rgb in enumerate(graded):
+        x0, y0 = px + (index % 4) * side, py + (index // 4) * side
+        atlas_px[y0:y0 + side, x0:x0 + side, :3] = rgb
+        centres[index] = ((x0 + side / 2) / width, (y0 + side / 2) / height)
+    uv = centres[swatch][face]
+    mesh.uv_layers[0].data.foreach_set('uv', uv.ravel())
+    return True
+
+
 def rects(props, atlas):
     """Each piece's rect in atlas UVs and pixels: full cells first, then quarter cells four to a cell."""
     cols, rows, cell = atlas['cols'], atlas['rows'], atlas['cell']
@@ -172,7 +215,7 @@ def rects(props, atlas):
 
 
 def build(prop, rect, pixels, atlas_px, material, atlas):
-    parts = import_scan_parts(os.path.join(ROOT, prop['file']))
+    parts = import_scan_parts(os.path.join(ROOT, prop['file']), keep_colors=True)
     obj = join_mesh_objects(parts) if len(parts) > 1 else parts[0]
     source = tri_count(obj)
     px, py, size = pixels
@@ -186,7 +229,12 @@ def build(prop, rect, pixels, atlas_px, material, atlas):
         mod.decimate_type, mod.use_collapse_triangulate, mod.ratio = 'COLLAPSE', True, prop['triangles'] / final
         bpy.ops.object.modifier_apply(modifier=mod.name)
         final = tri_count(obj)
-    remap_uvs(obj, strips, rect, 6 / (atlas['cols'] * atlas['cell']))
+    # A piece coloured per vertex gets its palette in its rect; any other its slots' strips.
+    if not vertex_palette(obj, prop, pixels, atlas_px, atlas):
+        remap_uvs(obj, strips, rect, 6 / (atlas['cols'] * atlas['cell']))
+    # The colours are in the atlas now; the pack carries none.
+    for attr in list(obj.data.color_attributes):
+        obj.data.color_attributes.remove(attr)
     # Rooms cull back faces: every face outward, smooth, split normals welded.
     mesh = bmesh.new()
     mesh.from_mesh(obj.data)
