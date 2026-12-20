@@ -519,6 +519,7 @@ export class PerfQaHarness {
         href: typeof location !== 'undefined' ? location.href : null,
         visibilityState: typeof document !== 'undefined' ? document.visibilityState : null,
         renderer: this.terrainView.rendererCapabilities ?? null,
+        visualProfile: this.terrainView.visualProfile ?? null,
         occlusionColorAttachments: this.terrainView.occlusion?.target?.textures.length ?? null,
         sceneAssetRequests: this.terrainView.stylizedSurface?.sceneAssets?.getRequestStatus?.() ?? null,
       },

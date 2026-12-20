@@ -78,6 +78,7 @@ import { createSlotGeometry, fitSlotBounds } from './world/TerrainSlotBounds.js'
 import { StreamingMetrics } from '../world-partition/StreamingMetrics.js';
 import { PRIORITY_TIER } from '../world-partition/CellPriority.js';
 import { partitionCellKey } from '../world-partition/CellRecord.js';
+import { resolveTerrainVisualProfile } from '../render/realism/resolveTerrainVisualProfile.js';
 
 // Water refraction / transmission sample viewport colour+depth via
 // ViewportTextureNode, which clones FramebufferTexture/DepthTexture per render
@@ -534,6 +535,7 @@ export class InfiniteTerrainView {
     // Material graphs must follow the actual backend when device creation falls back.
     this.stylizedConfig = terrainRendererProfile(this.stylizedConfig, { forceWebGL: this.rendererBackendStatus.webgl });
     configureEnvironmentLookBackend(this, this.rendererBackendStatus.webgpu);
+    this.visualProfile = resolveTerrainVisualProfile(this.stylizedConfig, this.rendererCapabilities);
     const sharedMaterial = createSharedTerrainMaterialSource({
       worldStore: this.worldStore,
       stylizedConfig: this.stylizedConfig,

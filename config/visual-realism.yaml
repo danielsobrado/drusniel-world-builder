@@ -1,0 +1,30 @@
+# Visual realism programme (docs/plans/visual-realism/00-start-2026-12-20.md).
+# P0 contract: the profile resolver (src/render/realism/resolveVisualProfile.js) turns this,
+# the device's capabilities and runtime overrides into one frozen profile. Overrides only
+# reduce: `?realism=0`, `?realismProfile=reduced|fallback`, `?realismOff=relief,atmosphere`.
+# A feature that is off does no work beyond reading this file.
+#
+# `parameters` holds the chapter tables of P1–P11 keyed by row ID, added as each phase lands.
+# Validation conventions by key suffix: *Fraction/*Percent in [0,1]; *Side/*Resolution a power
+# of two; *MiB/*KiB/*Bytes/*Ms/*Budget non-negative; *Range an ordered [min, max] pair.
+# Lists of rows carry unique `id`s. Unknown keys and non-finite numbers are rejected.
+schemaVersion: 1
+enabled: true
+profile: auto
+features:
+  recipes: true
+  surfaceDetail: true
+  conditions: true
+  spatialLight: true
+  atmosphere: true
+  relief: true
+  roomEnvironment: true
+  optics: true
+  plantResponse: true
+  effects: true
+  stability: true
+limits:
+  desktop: { extraMiB: 96, uploadKiB: 512, workerJobs: 2, surfaces: 4, localProbes: 2, fxSlots: 1024 }
+  reduced: { extraMiB: 48, uploadKiB: 256, workerJobs: 1, surfaces: 2, localProbes: 1, fxSlots: 384 }
+  fallback: { extraMiB: 24, uploadKiB: 128, workerJobs: 1, surfaces: 1, localProbes: 0, fxSlots: 128 }
+parameters: {}

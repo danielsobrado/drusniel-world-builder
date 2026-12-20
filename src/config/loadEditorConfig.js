@@ -1,6 +1,9 @@
 import { selectHlodOptions } from '../world-partition/HlodOptions.js';
 import enhancementsSource from '../../config/render-enhancements.yaml?compiled';
 import { resolveRenderEnhancements } from './RenderEnhancements.js';
+import visualRealismSource from '../../config/visual-realism.yaml?compiled';
+import { validateVisualRealismConfig } from '../render/realism/validateVisualRealismConfig.js';
+import { parseVisualOverrides } from '../render/realism/parseVisualOverrides.js';
 import ambientEffectsConfigSource from '../../config/ambient-effects.yaml?compiled';
 import azgaarGuidanceConfigSource from '../../config/azgaar-guidance.yaml?compiled';
 import biomeLooksConfigSource from '../../config/biome-looks.yaml?compiled';
@@ -133,6 +136,11 @@ export function loadEditorConfig() {
   config.simulation.cultureCatalog = resolveCultureCatalog(structuredClone(culturesConfigSource));
   config.stylizedSurface.enhancements = resolveRenderEnhancements(structuredClone(enhancementsSource), runtimeSearch(),
     { mobile: typeof window !== 'undefined' && window.innerWidth < 768 });
+  // Resolved against the device once the renderer exists (InfiniteTerrainView.visualProfile).
+  config.stylizedSurface.visualRealism = Object.freeze({
+    source: validateVisualRealismConfig(structuredClone(visualRealismSource)),
+    overrides: parseVisualOverrides(runtimeSearch(), { mobile: typeof window !== 'undefined' && window.innerWidth < 768 }),
+  });
   config.exploration = resolveExplorationConfig(structuredClone(explorationConfigSource));
   config.weatherEffects = resolveWeatherEffects(structuredClone(weatherEffectsConfigSource));
   config.weatherEffects.snowField = resolveSnowFieldConfig(structuredClone(weatherEffectsConfigSource?.snowField), runtimeSearch());

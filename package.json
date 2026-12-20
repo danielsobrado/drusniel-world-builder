@@ -70,6 +70,7 @@
     "test:fast": "node scripts/run-fast-tests.mjs",
     "test:coverage": "node --experimental-test-coverage --test \"test/**/*.test.js\" \"tests/**/*.test.js\"",
     "qa:environment:cpu": "node scripts/run-environmental-optimization-cpu-qa.mjs",
+    "qa:visual-realism:inventory": "node scripts/visual-realism-inventory.mjs",
     "qa:perf": "node scripts/run-perf-qa.mjs",
     "qa:perf:windows": "node scripts/run-perf-qa-windows.mjs",
     "qa:perf:matrix": "node scripts/run-perf-matrix.mjs",
