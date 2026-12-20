@@ -83,6 +83,14 @@ hitch count tracks how much chunk streaming is still in flight — always compar
 runs at the same `--warmup`, and prefer an A/B against the unmodified code over
 comparing to the recorded baseline on a different machine.
 
+Before starting any QA run, check for and kill stalled or leftover QA servers
+(`serve-world-visual-snapshot.mjs`, idle `vite`/`npm run dev` servers on QA
+ports such as `5173`/`5174`/`5270–5279`) and orphaned Playwright browser
+processes (`playwright_chromiumdev_profile-*`) without touching the user's own
+browser windows. Always stop every dev or snapshot server you start when a QA
+run finishes, fails, times out, or is interrupted, and verify no QA servers or
+ports remain open afterwards.
+
 Treat every `viewport*Texture` TSL node as a whole-scene, per-frame cost, never a
 per-pixel one. Sampling `viewportDepthTexture` or `viewportOpaqueMipTexture` makes
 the renderer copy the colour buffer, copy the depth buffer and build a mip chain

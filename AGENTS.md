@@ -63,6 +63,14 @@ Before changing terrain generation, chunk streaming, rendering, or residency
 behavior, read and follow the [player movement performance QA guide](docs/perf-qa.md).
 Use its deterministic harness to compare streaming-sensitive changes.
 
+Before starting any QA run, check for and kill stalled or leftover QA servers
+(`serve-world-visual-snapshot.mjs`, idle `vite`/`npm run dev` servers on QA
+ports such as `5173`/`5174`/`5270–5279`) and orphaned Playwright browser
+processes (`playwright_chromiumdev_profile-*`) without touching the user's own
+browser windows. Always stop every dev or snapshot server you start when a QA
+run finishes, fails, times out, or is interrupted, and verify no QA servers or
+ports remain open afterwards.
+
 ## Shared GPU environmental optimization
 
 Follow the [phased environmental GPU plan](docs/plans/shared-gpu-environment-optimization-2026-12-13.md)
