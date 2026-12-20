@@ -230,7 +230,7 @@ sources:
 # The test fails for any other committed GLB whose licence does not allow it.
 review:
   - match: ['public/assets/gods-end/Assets/terrain/foliage/game_ready_grass.glb', 'public/assets/gods-end/Assets/terrain/props/sunken-chest.glb']
-    why: Sketchfab Standard licence, committed before the registry; decide whether to remove them from git.
+    why: Sketchfab Standard licence, committed before the registry; kept for now by the owner's decision of 2026-12-20.
   - match: ['public/assets/gods-end/Assets/terrain/trees/*.glb', 'public/assets/gods-end/Assets/terrain/fantasy/tree*.glb', 'assets/runtime-sources/trees/meadow/*.glb', 'public/assets/trees/meadow/*.glb']
     why: The original Gods' End tree source is not recorded; find it or replace the trees.
   - match: ['public/assets/gods-end/Assets/terrain/{colliders,fauna,landscape,structures,vegetation-lods,zones}/**', 'public/assets/gods-end/Assets/terrain/props/stone.glb', 'public/assets/dragon-balls-model.glb', 'public/assets/feather.glb']
