@@ -27,4 +27,72 @@ limits:
   desktop: { extraMiB: 96, uploadKiB: 512, workerJobs: 2, surfaces: 4, localProbes: 2, fxSlots: 1024 }
   reduced: { extraMiB: 48, uploadKiB: 256, workerJobs: 1, surfaces: 2, localProbes: 1, fxSlots: 384 }
   fallback: { extraMiB: 24, uploadKiB: 128, workerJobs: 1, surfaces: 1, localProbes: 0, fxSlots: 128 }
-parameters: {}
+parameters:
+  # P1 · deterministic material recipes (docs/plans/visual-realism/02-material-recipes-2026-12-20.md).
+  # Baked offline by `npm run bake:visual-surfaces`; see src/render/realism/recipes/.
+  P1:
+    bake:
+      textureSide: 512
+      librarySeed: 1
+      noiseLibrary: assets/source-library/noise
+      attribution: Screaming Brain Studios Noise Texture Pack, CC0 (assets/source-library/noise/LICENSE-screaming-brain-studios.txt)
+      # Shared runtime mask tile: these three noises packed into linear R, G, B.
+      maskChannels: [perlin, cracks, streak]
+    # N(name, a, b): wrapped bilinear red of the first sorted PNG in each directory.
+    signals:
+      p: { source: perlin, scale: [1, 1] }
+      q: { source: super-noise, scale: [4, 4] }
+      f: { source: grainy, scale: [8, 8] }
+      g: { source: streak, scale: [1, 8] }
+      b: { source: vein, scale: [2, 2] }
+      # cracks-01 draws dark cracks on white (mean 0.94); inverted so fracture marks the crack lines.
+      k: { source: cracks, scale: [2, 2], invert: true }
+      c: { source: voronoi, scale: [2, 2] }
+      t: { source: turbulence, scale: [2, 2] }
+    shaping:
+      # Spec [.65, .90] assumed bright cracks; on the inverted cracks-01 that caught under 1% of
+      # texels. Ramps over its brightest ~13% (crack lines), full on the top 3% (cores).
+      fractureRange: [0.12, 0.35]
+      poreRange: [0.78, 0.96]
+      veinRange: [0.68, 0.92]
+      jointRange: [0.025, 0.085]
+      bandCycles: 8
+      bandWarp: { p: 0.35, t: 0.12 }
+      ringCycles: 14
+      ringWarp: { p: 0.8, g: 0.45 }
+      weaveCycles: 64
+      stoneColumns: 4
+      stoneRows: 6
+      endGrainCycles: 12
+      endGrainWarp: { p: 0.2 }
+      endGrainCosine: 0.85
+    derived:
+      cavityGain: 3
+      cavityDefect: 0.30
+      aoStrength: 0.40
+      gainWeights: { p: 0.18, q: 0.10, z: -0.12 }
+      gainRange: [0.70, 1.20]
+      roughnessWeights: { f: 0.09, cavity: 0.10 }
+      roughnessRange: [0.045, 1]
+      gainEncodeScale: 1.25
+    # Repeat in metres, relief in mm, dry perceptual roughness, metallic, porosity,
+    # height = base + sum(weight * signal), defect mask (inverted = 1 - signal).
+    families:
+      - { id: limestone, repeatM: 1, reliefMm: 8, roughness: 0.79, metallicFraction: 0, porosityFraction: 0.72, height: { base: 0.52, p: 0.21, band: 0.14, pore: -0.23, fracture: -0.35 }, defect: pore }
+      - { id: granite, repeatM: 1, reliefMm: 5, roughness: 0.67, metallicFraction: 0, porosityFraction: 0.25, height: { base: 0.49, c: 0.22, f: 0.18, fracture: -0.31 }, defect: fracture }
+      - { id: sandstone, repeatM: 1.5, reliefMm: 12, roughness: 0.84, metallicFraction: 0, porosityFraction: 0.81, height: { base: 0.42, band: 0.31, t: 0.15, fracture: -0.22 }, defect: band, defectInverted: true }
+      - { id: marble, repeatM: 1, reliefMm: 1, roughness: 0.29, metallicFraction: 0, porosityFraction: 0.12, height: { base: 0.55, p: 0.09, vein: -0.05, q: 0.04 }, defect: vein }
+      - { id: cobble, repeatM: 1.6, reliefMm: 24, roughness: 0.73, metallicFraction: 0, porosityFraction: 0.48, height: { base: 0.72, p: 0.13, q: 0.09, joint: -0.60, pore: -0.12 }, defect: joint, modelled: true }
+      - { id: oak, repeatM: 1, reliefMm: 3, roughness: 0.56, metallicFraction: 0, porosityFraction: 0.43, height: { base: 0.42, ring: 0.20, g: 0.18, fracture: -0.12 }, defect: ring, defectInverted: true }
+      - { id: oldTimber, repeatM: 1, reliefMm: 7, roughness: 0.81, metallicFraction: 0, porosityFraction: 0.74, height: { base: 0.45, ring: 0.17, g: 0.23, fracture: -0.39 }, defect: fracture }
+      - { id: iron, repeatM: 0.5, reliefMm: 1.2, roughness: 0.41, metallicFraction: 1, porosityFraction: 0.04, height: { base: 0.53, c: 0.17, q: 0.08, pore: -0.15 }, defect: pore }
+      - { id: copper, repeatM: 0.5, reliefMm: 0.6, roughness: 0.32, metallicFraction: 1, porosityFraction: 0.03, height: { base: 0.54, g: 0.14, pore: -0.09 }, defect: vein }
+      - { id: leather, repeatM: 0.4, reliefMm: 1.5, roughness: 0.57, metallicFraction: 0, porosityFraction: 0.35, height: { base: 0.47, c: 0.22, f: 0.16, fracture: -0.16 }, defect: fracture }
+      - { id: fabric, repeatM: 0.25, reliefMm: 0.7, roughness: 0.88, metallicFraction: 0, porosityFraction: 0.64, height: { base: 0.32, weave: 0.46, f: 0.08 }, defect: weave, defectInverted: true }
+      - { id: plaster, repeatM: 1.5, reliefMm: 5, roughness: 0.85, metallicFraction: 0, porosityFraction: 0.69, height: { base: 0.59, p: 0.15, q: 0.10, fracture: -0.33 }, defect: fracture }
+      - { id: ceramic, repeatM: 0.5, reliefMm: 0.45, roughness: 0.23, metallicFraction: 0, porosityFraction: 0.09, height: { base: 0.64, p: 0.04, fracture: -0.09 }, defect: fracture }
+      - { id: bone, repeatM: 0.4, reliefMm: 1.2, roughness: 0.62, metallicFraction: 0, porosityFraction: 0.40, height: { base: 0.58, g: 0.10, pore: -0.14 }, defect: pore }
+      - { id: roof, repeatM: 1.2, reliefMm: 9, roughness: 0.72, metallicFraction: 0, porosityFraction: 0.55, height: { base: 0.62, band: 0.14, q: 0.08, joint: -0.43 }, defect: joint, modelled: true }
+      - { id: soil, repeatM: 2, reliefMm: 18, roughness: 0.91, metallicFraction: 0, porosityFraction: 0.95, height: { base: 0.31, t: 0.43, q: 0.17, pore: -0.12 }, defect: t, defectInverted: true }
+    # Generic semantic names, resolved only when no family matches exactly.
+    aliases: { stone: limestone, wood: oak, timber: oak, metal: iron, cloth: fabric, tile: roof, earth: soil, mortar: plaster }

@@ -11,7 +11,7 @@ under the [long-run queue](../long-run-queue-2026-12-20.md) rules.
 | Phase | Status | Implementation |
 |---|---|---|
 | P0 contract and control | CPU_PASS. WebGPU and WebGL: PLANNED (no consumer yet) | `6ee91796` |
-| P1 recipes | PLANNED | — |
+| P1 recipes | CPU_PASS (offline bake, 16 families, 18 variants). Runtime use: PLANNED with P2 | see P1 |
 | P2 surface sampling | PLANNED | — |
 | P3 surface conditions | PLANNED | — |
 | P4 indirect lighting | PLANNED | — |
@@ -70,3 +70,52 @@ under the [long-run queue](../long-run-queue-2026-12-20.md) rules.
     reasons, belong to P11.
   - The contract-test cases for missing channels and late jobs apply once P1/P2 data and workers exist.
 - **next action:** P1 recipe compiler (`bakeSurfaceRecipe`), with its parameter rows under `parameters.P1`.
+
+## P1 · Deterministic material recipes
+
+- **baseSHA:** `1050f8d8`. **implementationSHA:** the commit that records this section.
+- **changedOwners:**
+  - The chapter tables are in `config/visual-realism.yaml` under `parameters.P1`: bake settings, the eight signals,
+    shaping, derived channels, 16 family rows and the aliases.
+  - New code is in `src/render/realism/recipes/`:
+    - `resolveRecipeTable` validates the rows, derives the variants and works out which sources each family reads.
+    - `recipeSignals` does the wrapped bilinear N(), the shaped patterns, staggered joints and end grain.
+    - `bakeSurfaceRecipe` builds level 0, the derived channels and the digests.
+    - `surfaceMips` builds the mips (normals renormalized with a +Z fallback, roughness averaged by its fourth power)
+      and packs the planes, A mips then B mips.
+    - `bakeNoiseMask` builds the shared perlin/cracks/streak tile.
+    - `resolveRecipeFamily` picks an exact family first, then an alias, otherwise null so the host keeps its material.
+  - The baker is `scripts/bake-visual-surfaces.mjs` (`npm run bake:visual-surfaces`), with sources decoded by
+    `scripts/lib/visual-surface-sources.mjs` (sharp). The existing PTL recipes and the staged baker are unchanged.
+- **commands:**
+  - `npm run bake:visual-surfaces` baked 18 variants totalling 50,331,600 bytes, as the 12-examples vector predicts,
+    plus the mask, into `tmp/visual-realism/bakes`.
+  - `npm run bake:visual-surfaces -- --check` regenerated in memory and found all 39 files byte-identical.
+  - `node --test test/visual-realism/` gave 27/27 passing (16 recipe tests plus the P0 contract tests).
+- **results:** every family repeats exactly at u+1 and v+1. The six-row half-stone stagger repeats over the tile.
+  Modelled cobble and roof carry no joints. The flat synthetic tile has no relief, and its normal decodes within .006.
+  The worked vectors hold: du .4096, B bytes [204,201,0,255], and the mip sizes 349,525 texels, 2,796,200 bytes and
+  11,184,800 bytes. Changing one source changes the recipe digest of exactly the families that read it. A missing
+  source blocks its recipe, keeps the old files and fails `--check`.
+- **deviation (data conflict):** `cracks-01.png`, the first sorted cracks texture, draws dark cracks on white
+  (mean 0.94). With the spec's `fracture = S(.65,.90,k)` the fracture mask covered 97% of every surface, and the
+  cracks baked as raised ridges.
+  - `signals.k.invert: true` makes the cracks the high values.
+  - The spec's `[.65,.90]` then caught the crack cores on under 1% of texels, so `fractureRange` is `[0.12, 0.35]`.
+    It ramps over the brightest ~13% of the inverted texture and is full on the top 3%.
+  - Both changes are commented in the YAML. The cracks now bake as grooves (contact sheet:
+    `tmp/visual-realism/bakes-plane-a-sheet.png`).
+- **observation:** the 8× `grainy` pore signal (N(grainy,8,8)) shows as a visible 64-texel repeat in limestone.
+  P2's repetition control covers this; the P1 row is left as specified.
+- **evidencePaths:** `tmp/visual-realism/bakes/` holds `manifest.json`, one `.bin` and `.json` sidecar per variant,
+  and `noise-mask.*`. The contact sheets are `tmp/visual-realism/bakes-height-sheet.png` and
+  `bakes-plane-a-sheet.png`.
+- **fallback:** nothing loads these at runtime yet; every material keeps its host textures.
+- **blockers / handed to P2:**
+  - Runtime loading through the existing residency and manifest handling, the DDC integrity check, and "evict once
+    and fall back" on a mismatch all land with P2's sampler, which is their first consumer.
+  - So do selecting the end-grain cap by `usesEndGrain`, keeping authored scan channels and PTL ARM, and the
+    `hasHeight` gate.
+  - The wear geometry (chips, knots, hammer marks) is untouched.
+- **next action:** P2 surface sampling (`sampleRealismSurface`): load the baked planes on approach, decorrelate
+  repeats with hex tiling, and match the town and terrain paths.
