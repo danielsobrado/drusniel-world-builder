@@ -17,7 +17,7 @@ below has been taken yet, and no verdict has been given. Fill each one in from t
 | low-poly and desert rocks | cold open ground (2, 10, 11), hot desert and savanna (1, 3) | `fa6cd863` | `rockVariants` with `tileIds`, keep-clear field |
 | the dead tree | deserts, savanna, tundra (1, 2, 3, 10) | `fa6cd863` | `groundDetailVariants` with `tileIds` |
 | three grass packs (CC BY) | grassland and deciduous clearings (4, 6), wet ground (8, 12), dry ground (2, 3), wetland reeds (12), drought (2, 3, 10) | `d73e4cda` | `groundDetailVariants` with `tileIds` |
-| Fantasy Props MegaKit (Quaternius, CC0): 9 small pieces | tableware on home and tavern tables, potions, bottles and coin on shop counters, bottles on the tavern bar, a chalice by the chapel Book, a book stack in studies | this commit | the room plan (`RoomFurnishingPlan`), worktop-bound pieces |
+| Fantasy Props MegaKit (Quaternius, CC0): 9 small pieces | tableware on home and tavern tables, potions, bottles and coin on shop counters, bottles on the tavern bar, a chalice by the chapel Book, a book stack in studies | `30e48cfb`, `0dabc01c` | the room plan (`RoomFurnishingPlan`), worktop-bound pieces |
 
 Lamps, braziers and torches are virtual fire lights, never scene lights. Placement is checked with
 `npm run audit:placement`.
