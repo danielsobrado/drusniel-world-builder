@@ -21,20 +21,24 @@ const unit = (value, fallback) => Number.isFinite(value) ? clamp(value) : fallba
 
 /** Uses only persistent settlement inputs. Never sample the moving camera or current rain. */
 export function finishFor(item, region = {}) {
-  const { grammar = {}, kind, variant, seed, x, z } = item;
+  region ??= {};
+  const { kind, variant, seed, x, z } = item;
+  const grammar = item.grammar ?? {};
+  const r = craft.regional;
   const id = seedOf(seed, kind, variant, x, z);
   const local = craft.groups.regional;
-  const heritage = local ? seedOf(region.cultureSeed, region.ancestry, grammar.style) : 0;
-  const quality = local ? unit(region.quality, unit(grammar.maintenance, 0.55)) : 0.55;
-  const moisture = local ? unit(region.moisture, 0.4) : 0.4;
+  const heritage = local ? seedOf(region.cultureSeed ?? region.identity?.cultureKey, region.ancestry ?? region.identity?.primaryAncestry, grammar.style) : 0;
+  const quality = local ? unit(region.quality, unit(grammar.maintenance, r.quality)) : r.quality;
+  const moisture = local ? unit(region.moisture, region.identity?.geography?.isWetland ? r.wetland
+    : region.identity?.geography?.hasWaterAccess ? r.waterfront : r.neutral) : r.neutral;
   const traffic = local ? unit(region.wear, 0.45) : 0.45;
   const age = unit(item.age, 0.2 + 0.7 * noise(id, 'age'));
-  const work = local && ['smithy','bakery','tavern','market'].includes(kind);
+  const work = local && Object.hasOwn(r.heat, kind);
   return {
     id, heritage, quality, moisture, age,
-    wear: clamp(0.42 * traffic + 0.32 * age + 0.26 * (1 - quality) + (work ? 0.15 : 0)),
-    damp: clamp(moisture * (1 - 0.55 * quality) + unit(region.moss, 0) * 0.3),
-    soot: work ? (kind === 'smithy' ? 1 : 0.63) : 0.25,
+    wear: clamp(r.traffic * traffic + r.age * age + r.neglect * (1 - quality) + (work ? r.tradeWear : 0)),
+    damp: clamp(moisture * (1 - r.protection * quality) + (local ? unit(region.moss, 0) * r.moss : 0)),
+    soot: work ? r.heat[kind] : 0.25,
   };
 }
 

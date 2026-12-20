@@ -57,8 +57,8 @@ export function cooperage(wood,metal,radius,height,count,seed) {
   }
 }
 
-export function cask(part,{ seed, near }) {
-  cooperage(part('wood','oak'),part('plain','iron'),0.293,0.78,near ? 16 : 12,seed);
+export function cask(part,{ seed }) {
+  cooperage(part('wood','oak'),part('plain','iron'),0.293,0.78,12,seed);
 }
 
 export function firewood(part,{ seed, near }) {
@@ -66,12 +66,16 @@ export function firewood(part,{ seed, near }) {
   const sides = near ? 10 : 8;
   const r = 0.091;
   for (let row=0; row<3; row++) for (let i=0; i<3-row; i++) {
-    const x = (2*i+row-2)*r, y = r+Math.sqrt(3)*r*row;
+    const x = (2*i+row-2)*r;
+    const radiusAt = (u,v) => r*(1-0.025*v+0.018*Math.sin(seed+TAU*u*3));
+    const rest = row ? r : Math.max(...Array.from({ length:sides },(_,j) =>
+      -radiusAt(j/sides,0)*Math.sin(TAU*j/sides)));
+    const y = rest+Math.sqrt(3)*r*row;
     const length = 0.41+0.06*noise(seed,row,i);
     const split = noise(seed,row,i,'split') > 0.4;
     const rim = (u,v) => {
       const dx = Math.cos(TAU*u), dy = Math.sin(TAU*u);
-      const radius = r*(1-0.025*v+0.018*Math.sin(seed+TAU*u*3));
+      const radius = radiusAt(u,v);
       return [x+radius*dx,y+radius*(split && row===2 ? Math.min(0.52,dy) : dy),
         0.195-length*(1-v)-craft.wear.railSplit*Math.cos(3*TAU*u+seed)];
     };

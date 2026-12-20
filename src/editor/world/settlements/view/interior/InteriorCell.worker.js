@@ -1,3 +1,4 @@
+import { craftStats } from '../../../../craft/RoomCraft.js';
 import { drainJob } from '../../SettlementArrayJobs.js';
 import { interiorCellJob } from './InteriorCellBake.js';
 import { batchBuffers } from './InteriorTransfer.js';
@@ -9,7 +10,7 @@ self.onmessage = ({ data }) => {
     if ('props' in data) props = data.props;
     const start = performance.now();
     const baked = drainJob(interiorCellJob(buildings, props, cellMetres, lighting, data.refine, data.worktops));
-    self.postMessage({ token, baked, ms: performance.now() - start }, batchBuffers(baked.groups));
+    self.postMessage({ token, baked, craft: craftStats(), ms: performance.now() - start }, batchBuffers(baked.groups));
   } catch (error) {
     self.postMessage({ token, error: String(error) });
   }

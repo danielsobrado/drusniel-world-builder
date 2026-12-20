@@ -1,3 +1,4 @@
+import { craftStats } from '../../../../craft/RoomCraft.js';
 import { RoomBakeStorage } from './RoomBakeStorage.js';
 import { bakeRoomUpdate } from './InteriorFrameBake.js';
 import { batchBuffers } from './InteriorTransfer.js';
@@ -10,7 +11,7 @@ self.onmessage = async ({ data }) => {
     if ('props' in data) props = data.props;
     const start = performance.now();
     const { groups, channels, cacheHit = false, diskHit = false } = await cache.bake(data, () => bakeRoomUpdate(data, props));
-    self.postMessage({ token, groups, channels, cacheHit, diskHit, cacheBytes: cache.memory.bytes, ms: performance.now() - start }, batchBuffers([...(groups ?? []), ...(channels ?? [])]));
+    self.postMessage({ token, groups, channels, craft: craftStats(), cacheHit, diskHit, cacheBytes: cache.memory.bytes, ms: performance.now() - start }, batchBuffers([...(groups ?? []), ...(channels ?? [])]));
   } catch (error) {
     self.postMessage({ token, error: String(error) });
   }

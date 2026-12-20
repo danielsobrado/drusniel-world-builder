@@ -3,6 +3,7 @@ import { finishFor, patina, seedOf } from './finish.js';
 import { families, PrototypeCache } from './Prototype.js';
 
 const cache = new PrototypeCache();
+let generatedTriangles = 0, peakRoomTriangles = 0;
 const unitScale = [1,1,1];
 
 export function startCraftRoom(builder, building, detailed) {
@@ -12,12 +13,12 @@ export function startCraftRoom(builder, building, detailed) {
 
 export function craftStats() {
   const { hits, misses, evictions, bytes, entries } = cache;
-  return { hits, misses, evictions, bytes, prototypes:entries.size };
+  return { hits, misses, evictions, bytes, prototypes:entries.size, generatedTriangles, peakRoomTriangles };
 }
 
 function emit(b,type,p,x,y,z,scale = unitScale,yaw = 0,links = 0) {
   const room = b.craftRoom;
-  if (!room || !craft.groups[families[type]]) return false;
+  if (!room || !room.remaining || !craft.groups[families[type]]) return false;
   const f = room.finish;
   const seed = seedOf(f.id, f.heritage, type, p.x, p.z, p.y, p.hue, links);
   const near = Boolean(room.detailed && ['chest','firewood','bed'].includes(type));
@@ -31,18 +32,18 @@ function emit(b,type,p,x,y,z,scale = unitScale,yaw = 0,links = 0) {
       grain:mesh.slot === 'wood' ? f.quality-0.5 : 0 });
     b.use(mesh.slot).mesh(mesh,x,y,z,yaw,scale,tint);
   }
+  room.remaining--;
   room.triangles += prototype.triangles;
+  generatedTriangles += prototype.triangles;
+  peakRoomTriangles = Math.max(peakRoomTriangles, room.triangles);
   return true;
 }
 
 export function drawCraftPiece(b,p,floor) {
-  const room = b.craftRoom;
-  if (!room || !room.remaining || !Object.hasOwn(families,p.type) || p.type === 'candle') return false;
+  if (!Object.hasOwn(families,p.type) || p.type === 'candle' || p.type === 'chain') return false;
   const scale = p.type === 'rug' ? [p.width,1,p.depth] : unitScale;
   const yaw = p.type === 'banner' ? Math.atan2(p.facing[0],p.facing[1]) : 0;
-  const drawn = emit(b,p.type,p,p.x,floor+(p.type === 'banner' ? p.y : 0),p.z,scale,yaw);
-  if (drawn) room.remaining--;
-  return drawn;
+  return emit(b,p.type,p,p.x,floor+(p.type === 'banner' ? p.y : 0),p.z,scale,yaw);
 }
 
 export function wax(b,x,z,base,wick) {

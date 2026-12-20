@@ -1,3 +1,4 @@
+import { craft } from '../../../../craft/settings.generated.js';
 import { finishFor } from '../../../../craft/finish.js';
 import { hashInts } from '../../SettlementProfile.js';
 import { seeded } from './RoomPlan.js';
@@ -32,15 +33,18 @@ export function interiorContext({ generator, settlement, plan, tileSize }) {
 export function craftBuilding(site, building) {
   const context = site.roomIndex?.context;
   const climate = context?.sample?.(building);
-  const wet = context?.wetland ? 0.88 : context?.port ? 0.68 : 0.4;
-  const traffic = clamp(finite(context?.rank ?? site.plan?.profile?.rank, 2) / 5);
-  const care = finite(building.grammar?.maintenance, 0.55);
+  const r = craft.regional;
+  const wet = context?.wetland ? r.wetland : context?.port ? r.waterfront : r.neutral;
+  const moisture = clamp(finite(climate?.moisture, wet));
+  const warmth = clamp(1 - finite(climate?.temperature, 0) / r.coldLimit);
+  const traffic = clamp(finite(context?.rank ?? site.plan?.profile?.rank, 2) / r.rankMax);
+  const care = clamp(finite(building.grammar?.maintenance, r.quality));
   const craftFinish = finishFor(building, {
     cultureSeed: context?.cultureSeed ?? site.settlement?.cultureKey,
     ancestry: context?.ancestry ?? site.settlement?.primaryAncestry,
-    moisture: finite(climate?.moisture, wet),
-    quality: 0.72*care + 0.28*traffic,
-    wear: 0.46*(1-care) + 0.54*traffic,
+    moisture, moss: moisture * warmth * (1-care),
+    quality: lerp([care, traffic], r.townQuality),
+    wear: lerp([1-care, traffic], r.townWear),
   });
   return { ...building, craftFinish };
 }

@@ -18,6 +18,22 @@ limits:
   wallBlocks: 9
   bridgeBoards: 80
   highDetail: 2
+regional:
+  quality: 0.55
+  wetland: 0.88
+  waterfront: 0.68
+  neutral: 0.4
+  coldLimit: -12
+  rankMax: 5
+  townQuality: 0.28
+  townWear: 0.54
+  traffic: 0.42
+  age: 0.32
+  neglect: 0.26
+  tradeWear: 0.15
+  protection: 0.55
+  moss: 0.3
+  heat: { smithy: 1, bakery: 0.82, tavern: 0.63, market: 0.4 }
 wear:
   traffic: 0.18
   moisture: 0.22

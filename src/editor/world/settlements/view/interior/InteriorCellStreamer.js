@@ -1,3 +1,4 @@
+import { recordCraftStats } from './CraftTelemetry.js';
 import { PerfCounters } from '../../../../performance/qa/PerfCounters.js';
 import { WAIT_FOR_DRAW_PREPARATION } from '../../../../../render/preparation/StagedDrawPublication.js';
 import { craftBuilding } from './InteriorFinish.js';
@@ -100,13 +101,14 @@ export class InteriorCellStreamer {
     PerfCounters.set('interiorCellResidentBytes', this.residentBytes);
   }
 
-  receive({ token, baked, error, ms }) {
+  receive({ token, baked, error, ms, craft }) {
     const { active } = this;
     if (!active || active.job || active.token !== token) return;
     if (!baked) {
       this.fallBack(error);
       return;
     }
+    recordCraftStats('interiorCell', craft);
     PerfCounters.inc('interiorCellBakeMs', ms);
     active.job = stageCell(active.site, active.cell, baked, active.preparation);
   }

@@ -33,6 +33,7 @@ export function candle(part,{seed}) {
 
 export function chain(part,{ links }) {
   const iron = part('plain','iron');
+  if (!Number.isInteger(links) || links < 1 || links > 11) throw new RangeError('Invalid suspension length');
   const step = 1/links;
   for (let i=0; i<links; ++i) {
     const alongX = i%2 === 0;

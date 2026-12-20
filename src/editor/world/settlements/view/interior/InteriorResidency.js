@@ -1,4 +1,5 @@
 import { worktopHeights } from './Worktops.js';
+import { recordCraftStats } from './CraftTelemetry.js';
 import { PerfCounters } from '../../../../performance/qa/PerfCounters.js';
 import { WAIT_FOR_DRAW_PREPARATION } from '../../../../../render/preparation/StagedDrawPublication.js';
 import { craftBuilding, interiorContext, interiorFinish, validateFinish } from './InteriorFinish.js';
@@ -90,6 +91,7 @@ export class InteriorResidency {
       this.fail(state, data.error ?? 'No suitable frame for this room');
       return;
     }
+    recordCraftStats('interiorFrame', data.craft);
     PerfCounters.inc('interiorFrameBakeMs', data.ms);
     state.job = this.stage(state, data);
   }

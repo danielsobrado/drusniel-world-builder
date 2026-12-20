@@ -117,5 +117,7 @@ export function sack(part,{ seed }) {
   };
   lathe(cloth,[[0,0.165],[0.045,0.223],[0.2,0.26],[0.36,0.23],[0.48,0.125],[0.51,0.062],[0.59,0.097]],14,
     { deform, tint:(u,v) => 0.78+0.16*v+0.06*Math.sin(u*TAU*5) });
-  lathe(part('cloth','ochre'),[[0.502,0.096],[0.523,0.097],[0.531,0.094]],12,{bottom:false,top:false});
+  lathe(part('cloth','ochre'),[[0.499,0.091],[0.51,0.073],[0.521,0.077]],14,{
+    deform:([x,y,z]) => [x+0.012,y,z*0.86], bottom:false, top:false,
+  });
 }
