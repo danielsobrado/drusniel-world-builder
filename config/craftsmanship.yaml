@@ -1,0 +1,62 @@
+schema: 1
+groups:
+  textiles: true
+  joinery: true
+  metalwork: true
+  foundations: true
+  bridges: true
+  street: true
+  envelope: true
+  regional: true
+limits:
+  prototypes: 96
+  cpuBytes: 4194304
+  pieceTriangles: 1400
+  detailedPieces: 16
+  variants: 5
+  wallCourses: 4
+  wallBlocks: 9
+  bridgeBoards: 80
+  highDetail: 2
+wear:
+  traffic: 0.18
+  moisture: 0.22
+  soot: 0.32
+  grain: 0.085
+  bevel: 0.009
+  twist: 0.006
+  railSplit: 0.007
+  shutterBow: 0.009
+  tileLift: 0.012
+  joint: 0.012
+  course: 0.31
+  block: 0.71
+  nose: 0.022
+fabric:
+  iterations: 6
+  gravity: 0.004
+  folds: 3
+  depth: 0.018
+  curl: 0.009
+  squash: 0.022
+  cut: 0.014
+  columns: 12
+  rows: 8
+profiles:
+  oak: [0.56, 0.38, 0.24]
+  heartwood: [0.37, 0.24, 0.15]
+  sapwood: [0.72, 0.53, 0.33]
+  bark: [0.26, 0.16, 0.09]
+  iron: [0.115, 0.115, 0.124]
+  steel: [0.21, 0.215, 0.22]
+  brass: [0.52, 0.34, 0.13]
+  wax: [0.85, 0.8, 0.62]
+  linen: [0.62, 0.58, 0.5]
+  fur: [0.42, 0.33, 0.24]
+  ochre: [0.48, 0.36, 0.17]
+  dyes: [[0.3, 0.12, 0.08], [0.13, 0.15, 0.21], [0.15, 0.2, 0.12]]
+finish:
+  iron: [0.64, 0.75]
+  steel: [0.36, 0.92]
+  brass: [0.43, 0.84]
+  wax: [0.52, 0]
