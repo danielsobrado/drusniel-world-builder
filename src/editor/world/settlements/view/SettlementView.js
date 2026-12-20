@@ -101,7 +101,7 @@ export class SettlementView {
     this.pavingRoot.name = 'settlement-paving';
     terrainView.scene.add(this.root, this.pavingRoot);
     this.prototypeBudget = getSettlementVisualQualityConfig().prototypes;
-    this.pool = new SettlementPrototypePool({ budget: this.prototypeBudget, root: this.root, renderer: terrainView.renderer,
+    this.pool = new SettlementPrototypePool({ budget: this.prototypeBudget, root: this.root, renderer: terrainView.renderer, baseUrl,
       getDrawPreparation: () => terrainView.drawPreparation });
     const rawDistrictLod = getSettlementVisualQualityConfig().districtLod;
     const settlementHlod = hlodConfig?.enabled !== false && hlodConfig?.settlements?.enabled !== false

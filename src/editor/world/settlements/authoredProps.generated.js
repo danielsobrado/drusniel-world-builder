@@ -188,8 +188,8 @@ export const authoredProps = {
           {
             "scene": "/assets/settlement-props/authored/cart.glb",
             "footprint": [
-              1.8,
-              4.6
+              4.6,
+              1.8
             ],
             "family": "wood"
           }
@@ -230,7 +230,9 @@ export const authoredProps = {
     "wharves": {
       "max": 2,
       "landing": 2.5,
-      "reach": 9
+      "reach": 9,
+      "deck": 2.7,
+      "freeboard": 0.25
     }
   }
 };

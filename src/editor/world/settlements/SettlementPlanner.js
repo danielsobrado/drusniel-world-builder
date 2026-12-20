@@ -23,6 +23,7 @@ import { LAIR_PLANS } from './SettlementLairPlan.js';
 import { planOutpost } from './SettlementOutpostPlan.js';
 import { planTrim } from './SettlementTrim.js';
 import { planWallDressing } from './SettlementWallDressing.js';
+import { planYardProps } from './SettlementYardProps.js';
 import { planRandom, planStreets } from './SettlementStreets.js';
 
 export { SETTLEMENT_PLAN_VERSION };
@@ -42,6 +43,7 @@ const RNG_TAGS = Object.freeze({
   trimLivestock: 0x117e,
   trimWeeds: 0xfeed,
   gates: 0x6a7e,
+  yards: 0x9a2d,
 });
 
 const NO_FOUNDATIONS = Object.freeze({ plinths: Object.freeze([]), steps: Object.freeze([]), unresolvedEntrances: Object.freeze([]) });
@@ -201,6 +203,9 @@ export function planSettlement({
   const gateProfile = gateProfileFor(profile);
   const gateways = planGateApproaches({ streets, defences: resolvedDefences, occupancy, gateProfile, random: gateSeed });
   const wallDressing = planWallDressing({ defences: resolvedDefences, wall: gateProfile.wall, occupancy, random: gateSeed });
+  // Last, from their own stream: haystacks, carts, woodpiles and wharves move nothing planned before them.
+  const yards = planYardProps({ profile, occupancy, buildings: [...resolvedBuildings, ...resolvedFarms],
+    random: stream(RNG_TAGS.yards), quayBearing, isBuildable, sampleHeight: gradedHeight });
   return Object.freeze({
     version: SETTLEMENT_PLAN_VERSION,
     id: settlement.id,
@@ -217,7 +222,7 @@ export function planSettlement({
     unresolvedAccessRoutes: entranceAccess.unresolved,
     buildings: allBuildings,
     foundationPlan,
-    props: [...props, ...stones, ...trim, ...gateways.props, ...wallDressing],
+    props: [...props, ...stones, ...trim, ...gateways.props, ...wallDressing, ...yards],
     // Worn ground in front of each gate: { points, halfWidths }, gate first.
     approaches: gateways.approaches,
     fields,

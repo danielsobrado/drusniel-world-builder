@@ -13,6 +13,7 @@
  */
 
 import { FORMED_KINDS, formedEntries } from './formed/FormedKinds.js';
+import { AUTHORED_KINDS, authoredEntries } from './SettlementAuthoredKinds.js';
 import { openingZones } from '../../architecture/openingZones.js';
 import { SETTLEMENT_DOORS } from './SettlementDoors.generated.js';
 import { SETTLEMENT_UPPER_WINDOWS } from './SettlementUpperWindows.generated.js';
@@ -74,6 +75,8 @@ export const SETTLEMENT_BUILDINGS = Object.freeze({
   bollards: Object.freeze([prop('bollards', 4.5, 2, [4.8, 0.6])]),
   // Grown homes and the ruins of Umbra'kor: the settlement view makes these meshes itself, from their forms (formed/).
   ...Object.fromEntries(FORMED_KINDS.map((kind) => [kind, formedEntries(kind)])),
+  // Haystacks, woodpiles, a farm cart and wharves: downloaded scenes the settlement view loads itself (SettlementAuthoredKinds).
+  ...Object.fromEntries(AUTHORED_KINDS.map((kind) => [kind, authoredEntries(kind)])),
 });
 
 /** The way into one pooled building in its footprint's frame, or null: its entry's own, or a house's main door (SettlementDoors.generated). */

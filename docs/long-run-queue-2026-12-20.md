@@ -2256,6 +2256,23 @@ were trimmed and levelled offline but not heard in game.
 - Added 2026-12-20. Follow the [implementation and QA handoff](qa/procedural-craftsmanship-2026-12-20.md) for the frozen control `1db723659770527d451144e8e47a16bcfc5f781b` and candidate `3dced3f4e38ec94bb9d502ef4521e537ca89a575`. All craft groups are enabled.
 - **Progress (2026-12-20, `laptop-rtx5050`, `a7899ec1` / `afa2eae8`):** CPU checks all passed (`sync-craftsmanship --check`, `test/craftsmanship.test.js` 8/8, `check:settlement-doors`, `check:settlement-gates`, `qa:interiors:check -- --candidate` — tavern 174 / chapel 220 / house 162 samples). Fixed `run-interior-storage-qa.mjs` (`afa2eae8`) to forward `qaBrowserLaunchOptions()`; **`qa:interiors:storage` PASSED** (exit 0: 24 kills / 19 written, 8 room revisits `183 ms → 4 ms`, 8/8 damaged replaced, 8/8 two-tab safe, small-budget & full-disk quotas verified). Still pending: unattended integrated A/B timing & visual review (`1db72365` vs `3dced3f4`).
 
+### 73. Authored Sketchfab props · screenshots of every scene they stand in — queued
+
+- Added 2026-12-20 (see [authored props placement](authored-props-placement-2026-12-20.md)). Control: `682b98f9` (before the room furnishings). Candidate: the `main` commit that adds `scripts/capture-authored-props.mjs`. Record both SHAs when the item is run.
+- **Preconditions:** the user has said in chat that the PC is free. Hardware WebGPU (the script refuses a fallback adapter). Kill leftover QA servers and Playwright browsers first. Serve the candidate on `5174` (`npm run dev -- --port 5174`) and the control from a separate checkout of `682b98f9` on `5175`. Never switch branches in the shared checkout.
+- **Commands:**
+  1. `node scripts/capture-authored-props.mjs --url http://localhost:5174 --label after` picks the first port with a wharf and the first farm town with a tavern in `ilondar`, or takes `--burgs 18,<id>`.
+  2. `node scripts/capture-authored-props.mjs --url http://localhost:5175 --label before --poses docs/qa/authored-props/<date>/after/report.json` uses the same poses.
+  3. For the biome props, run the biome release matrix (item 25) for hot desert, cold desert, savanna, tundra and glacier only.
+- **Output:** `docs/qa/authored-props/<date>/{before,after}/`: one PNG and one JPG for each pose, at midday and at dusk, plus `report.json` with the poses, readiness and browser errors.
+- **Check afterwards:**
+  - Every pose has an image and no browser errors.
+  - Furnished rooms read as one set: no bright or saturated outlier next to craft pieces, flames sit on wicks and in bowls, and nothing floats or clips through walls.
+  - Haystacks, the cart and woodpiles stand on the ground, clear of doors and streets, and take snow in snowy towns.
+  - The wharf deck meets the shore, and its piles reach the water.
+  - Show the before and after pairs side by side to the user.
+- Stop both servers when done, and check that no QA ports are left open.
+
 ## Findings waiting for the 0B report
 
 Recorded 2026-12-01, from reading the code at `1643ea82` (nothing run):

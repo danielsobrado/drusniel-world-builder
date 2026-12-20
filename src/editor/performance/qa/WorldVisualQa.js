@@ -1,3 +1,4 @@
+import { resolveAuthoredPropPoses } from './AuthoredPropPoses.js';
 import { GpuVisualSampleWindow } from './GpuVisualSampleWindow.js';
 import { VegetationGraphExperiment, validateVegetationGraphMode } from './VegetationGraphExperiment.js';
 import { VegetationFrameCapture } from './VegetationFrameCapture.js';
@@ -232,6 +233,28 @@ export class WorldVisualQa {
     const tileSize=store.tileSize??this.editor.config.map.tileSize;
     const sampleHeight=(px,pz)=>store.generator.sampleHeight(entry.settlement.cellX+px/tileSize,entry.settlement.cellZ+pz/tileSize);
     return resolveSettlementLabPoses({settlement:entry.settlement,plan,tileSize,sampleHeight});
+  }
+  /** Poses of the scenes the authored props stand in, for one burg (AuthoredPropPoses). */
+  authoredPropPoses(burgId=18) {
+    const store=this.editor.terrainView.worldStore;
+    const field=store.generator.ensureSettlementField();
+    const entry=field.entries.find(item=>Number(item.settlement.id)===Number(burgId));
+    if(!entry)throw new Error(`Burg ${burgId} is absent from the loaded world.`);
+    const {plan}=field.ensurePlan(entry);
+    return resolveAuthoredPropPoses({settlement:entry.settlement,plan,tileSize:store.tileSize??this.editor.config.map.tileSize});
+  }
+  /** The first burgs, in the field's order, whose plans hold a wharf and a farmyard: the capture's default towns. */
+  authoredPropBurgs({limit=400}={}) {
+    const field=this.editor.terrainView.worldStore.generator.ensureSettlementField();
+    const found={};
+    for(const entry of field.entries.slice(0,limit)) {
+      if(found.port&&found.farm)break;
+      const {plan}=field.ensurePlan(entry);
+      const id=Number(entry.settlement.id);
+      if(!found.port&&plan.props?.some(p=>p.kind==='wharf'))found.port=id;
+      if(!found.farm&&plan.props?.some(p=>p.kind==='haystack')&&plan.buildings.some(b=>b.kind==='tavern'))found.farm=id;
+    }
+    return found;
   }
   async measureFrameTelemetry({frames=20}={}) {
     const info=this.editor.terrainView?.renderer?.info;

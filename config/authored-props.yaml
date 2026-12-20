@@ -66,7 +66,7 @@ settlement:
         - { scene: /assets/settlement-props/authored/logs.glb, footprint: [1.6, 2], family: wood }
     farmCart:
       variants:
-        - { scene: /assets/settlement-props/authored/cart.glb, footprint: [1.8, 4.6], family: wood }
+        - { scene: /assets/settlement-props/authored/cart.glb, footprint: [4.6, 1.8], family: wood }
     wharf:
       variants:
         - { scene: /assets/settlement-props/authored/wharf.glb, footprint: [4.6, 9], family: wood }
@@ -83,5 +83,9 @@ settlement:
   # A harbour town's wharf: from the shore along its quay bearing, its far end in water.
   wharves:
     max: 2
+    # Metres of the wharf on dry land, and how far out its search looks for the water's edge.
     landing: 2.5
     reach: 9
+    # The deck's height above the scene's lowest point (its piles), and how far above the shore it stands.
+    deck: 2.7
+    freeboard: 0.25

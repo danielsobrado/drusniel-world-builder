@@ -14,7 +14,7 @@ import { drainJob } from '../SettlementArrayJobs.js';
  */
 
 /** Kinds drawn only from close by: street furniture a far tier would never show. */
-const SMALL_KINDS = new Set(['lantern', 'planter', 'shrine', 'signpost', 'bench', 'cart', 'barrels', 'fence', 'bollards', 'stall', 'well']);
+const SMALL_KINDS = new Set(['lantern', 'planter', 'shrine', 'signpost', 'bench', 'cart', 'barrels', 'fence', 'bollards', 'stall', 'well', 'haystack', 'woodpile', 'farmCart']);
 
 /** Crafted, but seen as part of the wall they hang on or the gate they hold: they draw as far as it does. */
 const FAR_KINDS = new Set(['gateBanner', 'wallButtress', 'wallShoring', 'wallRepair', 'wallSpout', 'crag', 'spur']);

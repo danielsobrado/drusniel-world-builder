@@ -11,6 +11,8 @@ import { buildingRecipe } from '../SettlementBuildingCatalog.js';
 import { isGrownKind } from '../grown/GrownKinds.js';
 import { createGrownMaterials, familyOfSlot } from '../grown/GrownMaterials.js';
 import { isCraftedKind } from '../SettlementCraftedKinds.js';
+import { isAuthoredKind } from '../SettlementAuthoredKinds.js';
+import { SettlementAuthoredLoads } from './SettlementAuthoredLoads.js';
 import { isStoneKind } from '../SettlementStones.js';
 import { lightSettlementMaterials } from './SettlementDusk.js';
 import { gradeSettlementMaterial } from './SettlementGrade.js';
@@ -52,7 +54,7 @@ function geometryFrom(packed) {
  * exists, the complete near mesh remains visible at all distances.
  */
 export class SettlementPrototypePool {
-  constructor({ root, renderer, worker = new SettlementMeshWorkerClient(), getDrawPreparation = () => null, drawGroups = true, budget = DEFAULT_SETTLEMENT_VISUAL_QUALITY.prototypes }) {
+  constructor({ root, renderer, worker = new SettlementMeshWorkerClient(), getDrawPreparation = () => null, drawGroups = true, budget = DEFAULT_SETTLEMENT_VISUAL_QUALITY.prototypes, baseUrl = '/', authored = null }) {
     this.root = root;
     this.budget = budget;
     this.renderer = renderer;
@@ -73,6 +75,8 @@ export class SettlementPrototypePool {
     this.queueSortDirty = false;
     /** Generated, not yet installed: `{ entry, data }`. */
     this.built = [];
+    /** Downloaded props (SettlementAuthoredKinds): their scenes load off the frame, then install like stone. */
+    this.authored = authored ?? new SettlementAuthoredLoads({ renderer, baseUrl });
   }
 
   /**
@@ -109,7 +113,7 @@ export class SettlementPrototypePool {
 
   /** Variants asked for and not yet drawable. */
   get pending() {
-    return this.queue.length + this.worker.inFlight + this.built.length;
+    return this.queue.length + this.worker.inFlight + this.built.length + this.authored.pending;
   }
 
   isLive(entry) {
@@ -141,7 +145,7 @@ export class SettlementPrototypePool {
   dispatch() {
     while (this.worker.available && this.worker.inFlight < WORKER_REQUESTS
       && canDispatchPrototype(this.worker.inFlight, this.built, this.budget)) {
-      const entry = this.take((candidate) => !isCraftedKind(candidate.kind));
+      const entry = this.take((candidate) => !isCraftedKind(candidate.kind) && !isAuthoredKind(candidate.kind));
       if (!entry) return;
       entry.state = 'building';
       this.worker.build(entry.style, entry.kind, entry.variant, entry.architecture).then(
@@ -172,9 +176,13 @@ export class SettlementPrototypePool {
    */
   advance() {
     this.dispatch();
+    this.authored.start(() => this.take((candidate) => isAuthoredKind(candidate.kind)), (entry) => this.isLive(entry),
+      (entry, error) => this.fail(entry, error));
+    const loaded = this.authored.next((entry) => this.isLive(entry));
+    if (loaded) return this.complete(loaded.entry, () => this.installAuthored(loaded.entry, loaded));
     const finished = takeNearestBuilt(this.built);
     if (finished) return this.complete(finished.entry, () => this.install(finished.entry, finished.data));
-    const entry = this.take((candidate) => isCraftedKind(candidate.kind) || !this.worker.available);
+    const entry = this.take((candidate) => !isAuthoredKind(candidate.kind) && (isCraftedKind(candidate.kind) || !this.worker.available));
     if (!entry) return false;
     return this.complete(entry, () => (isCraftedKind(entry.kind)
       ? this.installCrafted(entry)
@@ -245,6 +253,29 @@ export class SettlementPrototypePool {
   installCrafted(entry) {
     const parts = isStoneKind(entry.kind) ? createSettlementStoneParts(entry) : createSettlementTrimParts(entry);
     entry.ownedMaterials = [...new Set(parts.map(({ material }) => material))];
+    try {
+      entry.near = this.createTier(entry, 'near', parts, true);
+    } catch (error) {
+      this.releaseMaterials(entry);
+      throw error;
+    } finally {
+      for (const { geometry } of parts) geometry.dispose();
+    }
+  }
+
+  /**
+   * A downloaded prop, graded and snowed as its family of town material. Small
+   * and few: one tier, casting shadows, at every distance it is drawn.
+   */
+  installAuthored(entry, { parts, family }) {
+    const materials = [...new Set(parts.map(({ material }) => material))];
+    entry.ownedMaterials = materials;
+    entry.ownedTextures = [...new Set(materials.flatMap((material) =>
+      ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap'].map((slot) => material[slot]).filter(Boolean)))];
+    for (const material of materials) {
+      gradeSettlementMaterial(material, family, { plastered: false });
+      snowSettlementMaterial(material, family);
+    }
     try {
       entry.near = this.createTier(entry, 'near', parts, true);
     } catch (error) {
@@ -405,6 +436,8 @@ export class SettlementPrototypePool {
       for (const material of entry.ownedMaterials) material.dispose?.();
       entry.ownedMaterials = null;
     }
+    for (const texture of entry.ownedTextures ?? []) texture.dispose();
+    entry.ownedTextures = null;
     for (const [source, shared] of this.instanceMaterials) {
       if (!shared.users.delete(entry) || shared.users.size) continue;
       shared.material.dispose();
@@ -428,6 +461,7 @@ export class SettlementPrototypePool {
     for (const entry of [...this.entries.values()]) if (!keep(entry.key)) this.release(entry);
     this.queue = this.queue.filter((entry) => this.isLive(entry));
     this.built = this.built.filter(({ entry }) => this.isLive(entry));
+    this.authored.prune((entry) => this.isLive(entry));
     this.unrevealed = this.unrevealed.filter((mesh) => mesh.parent);
     this.uncompiled = this.uncompiled.filter((mesh) => mesh.parent);
   }
@@ -442,6 +476,7 @@ export class SettlementPrototypePool {
   dispose() {
     this.clear();
     this.groups.dispose();
+    this.authored.dispose();
     this.worker.dispose();
   }
 }
