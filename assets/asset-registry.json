@@ -948,6 +948,72 @@
    "generator": "SimCity-DnD character asset preparer"
   },
   {
+   "path": "assets/extracted/ground/deadwood/dead-tree-01.glb",
+   "role": "extracted",
+   "onDisk": true,
+   "source": "dead-tree",
+   "title": "Dead Tree",
+   "author": "MaX3Dd (https://sketchfab.com/MaX3Dd)",
+   "url": "https://sketchfab.com/3d-models/dead-tree-33ccce6111604656a4b5709483670ec3",
+   "licence": "CC-BY-4.0",
+   "style": "stylized low-poly",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/trees/dead_tree.glb",
+   "upstream": null,
+   "madeBy": "scripts/extract-authored-assets.mjs",
+   "outputs": [
+    "public/assets/ground/deadwood/dead-tree-01.glb"
+   ],
+   "usedBy": [
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[27]"
+   ],
+   "biomes": [
+    "Cold desert",
+    "Hot desert",
+    "Savanna",
+    "Tundra"
+   ],
+   "bytes": 1095048,
+   "sha256": "af943c9f3a31bdd5122195ec9b437c775b0f942714e884f66bd81f993dfebe5d",
+   "triangles": 1199,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    2.361,
+    2.6,
+    1.794
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "SimCity-DnD authored asset extractor"
+  },
+  {
    "path": "assets/extracted/ground/lotus/lotus-04.glb",
    "role": "extracted",
    "onDisk": true,
@@ -1820,6 +1886,2304 @@
    "generator": "SimCity-DnD fallback asset builder"
   },
   {
+   "path": "assets/extracted/props/interior/bar.glb",
+   "role": "extracted",
+   "onDisk": true,
+   "source": "interior-props",
+   "title": "Worn Medieval Bar",
+   "author": "LewisBaker (https://sketchfab.com/LewisBaker)",
+   "url": "https://sketchfab.com/3d-models/worn-medieval-bar-46e66c46ad7748e2b7dfafaca5d33dfa",
+   "licence": "CC-BY-4.0",
+   "style": "medieval interior prop",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/props/interior/worn_medieval_bar.glb",
+   "upstream": null,
+   "madeBy": "scripts/extract-authored-assets.mjs",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 85196,
+   "sha256": "e44267777c125b3938d525f67029bcb6f51714338cbdef8c82037779795c5a0f",
+   "triangles": 221,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    3.997,
+    1.1,
+    0.804
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    }
+   ],
+   "maxTextureSize": 512,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "SimCity-DnD authored asset extractor"
+  },
+  {
+   "path": "assets/extracted/props/interior/bed.glb",
+   "role": "extracted",
+   "onDisk": true,
+   "source": "interior-props",
+   "title": "Wooden Bed",
+   "author": "toAflame (https://sketchfab.com/toAflame)",
+   "url": "https://sketchfab.com/3d-models/wooden-bed-a12d3ae76e3944428f14e5b15d4f0efd",
+   "licence": "CC-BY-4.0",
+   "style": "medieval interior prop",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/props/interior/wooden_bed.glb",
+   "upstream": null,
+   "madeBy": "scripts/extract-authored-assets.mjs",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 109556,
+   "sha256": "35af3d80438f0d8b28f697986a117eed9d5f9b89e16a6a57fc285f9d27f7ca22",
+   "triangles": 400,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    1.934,
+    1.05,
+    3.221
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    }
+   ],
+   "maxTextureSize": 512,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "SimCity-DnD authored asset extractor"
+  },
+  {
+   "path": "assets/extracted/props/interior/bench.glb",
+   "role": "extracted",
+   "onDisk": true,
+   "source": "interior-props",
+   "title": "Wooden bench",
+   "author": "VVMGames (https://sketchfab.com/vvmgames)",
+   "url": "https://sketchfab.com/3d-models/wooden-bench-c251ba8077434a4396d6c677ffba3a7d",
+   "licence": "CC-BY-4.0",
+   "style": "medieval interior prop",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/props/interior/wooden_bench.glb",
+   "upstream": null,
+   "madeBy": "scripts/extract-authored-assets.mjs",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 189168,
+   "sha256": "33796249ddabcbece017164256fd835d61008620f62ecc886a7734032745734e",
+   "triangles": 244,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    1.5,
+    0.45,
+    0.349
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    }
+   ],
+   "maxTextureSize": 512,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "SimCity-DnD authored asset extractor"
+  },
+  {
+   "path": "assets/extracted/props/interior/book-01.glb",
+   "role": "extracted",
+   "onDisk": true,
+   "source": "interior-props",
+   "title": "12 Old Books",
+   "author": "Pedro Silva (https://sketchfab.com/pxdrosilva)",
+   "url": "https://sketchfab.com/3d-models/12-old-books-d845597f22d8454cb9775dc8018bc5a8",
+   "licence": "CC-BY-4.0",
+   "style": "medieval interior prop",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/props/interior/12_old_books.glb",
+   "upstream": null,
+   "madeBy": "scripts/extract-authored-assets.mjs",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 124580,
+   "sha256": "e98ac38b0f13b79c4ac51e76f932bcd99c9d76ebcd7aeb4e8b1d7d9399934248",
+   "triangles": 80,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.253,
+    0.049,
+    0.324
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    }
+   ],
+   "maxTextureSize": 512,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "SimCity-DnD authored asset extractor"
+  },
+  {
+   "path": "assets/extracted/props/interior/book-02.glb",
+   "role": "extracted",
+   "onDisk": true,
+   "source": "interior-props",
+   "title": "12 Old Books",
+   "author": "Pedro Silva (https://sketchfab.com/pxdrosilva)",
+   "url": "https://sketchfab.com/3d-models/12-old-books-d845597f22d8454cb9775dc8018bc5a8",
+   "licence": "CC-BY-4.0",
+   "style": "medieval interior prop",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/props/interior/12_old_books.glb",
+   "upstream": null,
+   "madeBy": "scripts/extract-authored-assets.mjs",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 128940,
+   "sha256": "a3a4c427d0c75588d6e654aa16d012d01556342547ab1cd07da7ab74a4743482",
+   "triangles": 80,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.326,
+    0.101,
+    0.371
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    }
+   ],
+   "maxTextureSize": 512,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "SimCity-DnD authored asset extractor"
+  },
+  {
+   "path": "assets/extracted/props/interior/book-03.glb",
+   "role": "extracted",
+   "onDisk": true,
+   "source": "interior-props",
+   "title": "12 Old Books",
+   "author": "Pedro Silva (https://sketchfab.com/pxdrosilva)",
+   "url": "https://sketchfab.com/3d-models/12-old-books-d845597f22d8454cb9775dc8018bc5a8",
+   "licence": "CC-BY-4.0",
+   "style": "medieval interior prop",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/props/interior/12_old_books.glb",
+   "upstream": null,
+   "madeBy": "scripts/extract-authored-assets.mjs",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 84736,
+   "sha256": "74a2811a4b0d6e4c0436751ed26f4d5f4849a6c3f060a5cfecc2c63958a6bd74",
+   "triangles": 80,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.36,
+    0.108,
+    0.381
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    }
+   ],
+   "maxTextureSize": 512,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "SimCity-DnD authored asset extractor"
+  },
+  {
+   "path": "assets/extracted/props/interior/book-open.glb",
+   "role": "extracted",
+   "onDisk": true,
+   "source": "interior-props",
+   "title": "Medieval Open Book 1",
+   "author": "J0Y (https://sketchfab.com/lloydrostek)",
+   "url": "https://sketchfab.com/3d-models/medieval-open-book-1-b30b6a9018f842e7b12622387979b0fa",
+   "licence": "CC-BY-4.0",
+   "style": "medieval interior prop",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/props/interior/medieval_open_book_1.glb",
+   "upstream": null,
+   "madeBy": "scripts/extract-authored-assets.mjs",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 161312,
+   "sha256": "dc9a9a3180c2c8999009314bc8e39b04f7c26548360f2441d6aeb951d446d5c8",
+   "triangles": 300,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.4,
+    0.312,
+    0.05
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    }
+   ],
+   "maxTextureSize": 512,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "SimCity-DnD authored asset extractor"
+  },
+  {
+   "path": "assets/extracted/props/interior/bookcase-low.glb",
+   "role": "extracted",
+   "onDisk": true,
+   "source": "interior-props",
+   "title": "Wooden Bookcases with Books",
+   "author": "Matthew Collings (https://sketchfab.com/mtcollings)",
+   "url": "https://sketchfab.com/3d-models/wooden-bookcases-with-books-d0618ac16b2a4a87b9b6c7d5e6765626",
+   "licence": "CC-BY-4.0",
+   "style": "medieval interior prop",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/props/interior/wooden_bookcases_with_books.glb",
+   "upstream": null,
+   "madeBy": "scripts/extract-authored-assets.mjs",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 299476,
+   "sha256": "804e9f9e0673a9291c117f3c4d6b77110cd716609f36a24fd4591849ba1b6bb0",
+   "triangles": 606,
+   "meshes": 7,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.962,
+    1.2,
+    0.884
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    }
+   ],
+   "maxTextureSize": 512,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "SimCity-DnD authored asset extractor"
+  },
+  {
+   "path": "assets/extracted/props/interior/bookcase-tall.glb",
+   "role": "extracted",
+   "onDisk": true,
+   "source": "interior-props",
+   "title": "Wooden Bookcases with Books",
+   "author": "Matthew Collings (https://sketchfab.com/mtcollings)",
+   "url": "https://sketchfab.com/3d-models/wooden-bookcases-with-books-d0618ac16b2a4a87b9b6c7d5e6765626",
+   "licence": "CC-BY-4.0",
+   "style": "medieval interior prop",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/props/interior/wooden_bookcases_with_books.glb",
+   "upstream": null,
+   "madeBy": "scripts/extract-authored-assets.mjs",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 471324,
+   "sha256": "e6572884a155a6f0970496d7ec43ad8bcf0887ab9eee841e1f602837b47e7daf",
+   "triangles": 991,
+   "meshes": 9,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    1.033,
+    2.081,
+    0.38
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    }
+   ],
+   "maxTextureSize": 512,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "SimCity-DnD authored asset extractor"
+  },
+  {
+   "path": "assets/extracted/props/interior/brazier.glb",
+   "role": "extracted",
+   "onDisk": true,
+   "source": "interior-props",
+   "title": "Mega Lights Pack",
+   "author": "burnedhrum (https://sketchfab.com/burnedhrum)",
+   "url": "https://sketchfab.com/3d-models/mega-lights-pack-64f05bccecee49ebb7f26c5b949c92e3",
+   "licence": "CC-BY-4.0",
+   "style": "medieval interior prop",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/props/interior/mega_lights_pack.glb",
+   "upstream": null,
+   "madeBy": "scripts/extract-authored-assets.mjs",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 66648,
+   "sha256": "659ccf57b1f459b0d7aff8590e02a560bae9e6f7e82135e1c9fb0df725c8f53b",
+   "triangles": 398,
+   "meshes": 2,
+   "materials": 2,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.843,
+    0.95,
+    0.888
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    }
+   ],
+   "maxTextureSize": 512,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "SimCity-DnD authored asset extractor"
+  },
+  {
+   "path": "assets/extracted/props/interior/cabinet.glb",
+   "role": "extracted",
+   "onDisk": true,
+   "source": "interior-props",
+   "title": "Wood_cabinet",
+   "author": "XialiMu.Bell (https://sketchfab.com/XialiMu.Bell)",
+   "url": "https://sketchfab.com/3d-models/wood-cabinet-9d7cdd212918484eb83591f25cfd78f7",
+   "licence": "CC-BY-4.0",
+   "style": "medieval interior prop",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/props/interior/wood_cabinet.glb",
+   "upstream": null,
+   "madeBy": "scripts/extract-authored-assets.mjs",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 56012,
+   "sha256": "411c2103d51175158490158d09df83b4b26c83251ea7c8eb37ec97b05fd8dfde",
+   "triangles": 172,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.852,
+    1.8,
+    0.353
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    }
+   ],
+   "maxTextureSize": 512,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "SimCity-DnD authored asset extractor"
+  },
+  {
+   "path": "assets/extracted/props/interior/candles.glb",
+   "role": "extracted",
+   "onDisk": true,
+   "source": "interior-props",
+   "title": "Candles - Low Poly",
+   "author": "gravyart (https://sketchfab.com/gravyart)",
+   "url": "https://sketchfab.com/3d-models/candles-low-poly-b7afa149101548caafa1e5f3da01ec94",
+   "licence": "CC-BY-4.0",
+   "style": "medieval interior prop",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/props/interior/candles_-_low_poly.glb",
+   "upstream": null,
+   "madeBy": "scripts/extract-authored-assets.mjs",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 159920,
+   "sha256": "2615e978fddc7386bc85da394666a93b5560fe2f2fe275d17170bfb7e77392fb",
+   "triangles": 298,
+   "meshes": 3,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.278,
+    0.2,
+    0.28
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    }
+   ],
+   "maxTextureSize": 512,
+   "extensions": [
+    "EXT_texture_webp",
+    "KHR_materials_specular"
+   ],
+   "generator": "SimCity-DnD authored asset extractor"
+  },
+  {
+   "path": "assets/extracted/props/interior/carpet.glb",
+   "role": "extracted",
+   "onDisk": true,
+   "source": "interior-props",
+   "title": "Ottoman Pillow and Carpets",
+   "author": "gauvain_boiche (https://sketchfab.com/gauvain_boiche)",
+   "url": "https://sketchfab.com/3d-models/ottoman-pillow-and-carpets-05a589b28b6946d6912160f9075a2534",
+   "licence": "CC-BY-4.0",
+   "style": "medieval interior prop",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/props/interior/ottoman_pillow_and_carpets.glb",
+   "upstream": null,
+   "madeBy": "scripts/extract-authored-assets.mjs",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 1049988,
+   "sha256": "ad6988a98b689dfa8ed63a4744843a08900f6d681de839e1f4365d67f606b970",
+   "triangles": 8,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    1.626,
+    0.013,
+    2.319
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "SimCity-DnD authored asset extractor"
+  },
+  {
+   "path": "assets/extracted/props/interior/cauldron.glb",
+   "role": "extracted",
+   "onDisk": true,
+   "source": "interior-props",
+   "title": "Old Forged Fire Cauldron",
+   "author": "Incg5764 (https://sketchfab.com/incg5764)",
+   "url": "https://sketchfab.com/3d-models/old-forged-fire-cauldron-1ecacae62f8e47a887c324a542ef6dbe",
+   "licence": "CC-BY-4.0",
+   "style": "medieval interior prop",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/props/interior/old_forged_fire_cauldron.glb",
+   "upstream": null,
+   "madeBy": "scripts/extract-authored-assets.mjs",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 306848,
+   "sha256": "2f3e9ca399d5c4da87c3569dc1cd6347b6bfc03b629b6b9446972a681649f597",
+   "triangles": 392,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.488,
+    0.62,
+    0.428
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    }
+   ],
+   "maxTextureSize": 512,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "SimCity-DnD authored asset extractor"
+  },
+  {
+   "path": "assets/extracted/props/interior/chair.glb",
+   "role": "extracted",
+   "onDisk": true,
+   "source": "interior-props",
+   "title": "Savonarola Chair",
+   "author": "exiS7-Gs (https://sketchfab.com/exiS7-Gs)",
+   "url": "https://sketchfab.com/3d-models/savonarola-chair-5edd06eea6924a259524151452389878",
+   "licence": "CC-BY-4.0",
+   "style": "medieval interior prop",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/props/interior/savonarola_chair.glb",
+   "upstream": null,
+   "madeBy": "scripts/extract-authored-assets.mjs",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 754640,
+   "sha256": "27044378d17eb8e39a6ab32644f8548879a25514e7b3a9a7c77d7746bbe23734",
+   "triangles": 578,
+   "meshes": 5,
+   "materials": 5,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.488,
+    0.95,
+    0.76
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    }
+   ],
+   "maxTextureSize": 512,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "SimCity-DnD authored asset extractor"
+  },
+  {
+   "path": "assets/extracted/props/interior/chest-01.glb",
+   "role": "extracted",
+   "onDisk": true,
+   "source": "props",
+   "title": "Treasure chests asset pack",
+   "author": "radioape (https://sketchfab.com/radioape)",
+   "url": "https://sketchfab.com/3d-models/treasure-chests-asset-pack-0db556d9681e4ae4bd8f5dd8646d725b",
+   "licence": "CC-BY-4.0",
+   "style": "stylized game-ready prop",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/props/treasure_chests_asset_pack.glb",
+   "upstream": null,
+   "madeBy": "scripts/extract-authored-assets.mjs",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 218144,
+   "sha256": "7177fd731df0c2ae910ab35ea09c46d4e6983a973049aa343e181d4675ec547d",
+   "triangles": 450,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.592,
+    0.6,
+    0.854
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    }
+   ],
+   "maxTextureSize": 512,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "SimCity-DnD authored asset extractor"
+  },
+  {
+   "path": "assets/extracted/props/interior/chest-02.glb",
+   "role": "extracted",
+   "onDisk": true,
+   "source": "props",
+   "title": "Treasure chests asset pack",
+   "author": "radioape (https://sketchfab.com/radioape)",
+   "url": "https://sketchfab.com/3d-models/treasure-chests-asset-pack-0db556d9681e4ae4bd8f5dd8646d725b",
+   "licence": "CC-BY-4.0",
+   "style": "stylized game-ready prop",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/props/treasure_chests_asset_pack.glb",
+   "upstream": null,
+   "madeBy": "scripts/extract-authored-assets.mjs",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 213932,
+   "sha256": "3aa3c9a3079f194c824903280965f1961abcf62c7f8f355ef4dd4f39ac99d0fd",
+   "triangles": 450,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.515,
+    0.665,
+    0.782
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    }
+   ],
+   "maxTextureSize": 512,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "SimCity-DnD authored asset extractor"
+  },
+  {
+   "path": "assets/extracted/props/interior/church-bench.glb",
+   "role": "extracted",
+   "onDisk": true,
+   "source": "interior-props",
+   "title": "Church bench",
+   "author": "Sololopenko (https://sketchfab.com/Sololopenko)",
+   "url": "https://sketchfab.com/3d-models/church-bench-bec41018cdae4280994ce6eed629a312",
+   "licence": "CC-BY-4.0",
+   "style": "medieval interior prop",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/props/interior/church_bench.glb",
+   "upstream": null,
+   "madeBy": "scripts/extract-authored-assets.mjs",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 194252,
+   "sha256": "e927b4e6a620c00953c6f54c534e16a30ddb1ec36c96afc10601677e43647404",
+   "triangles": 499,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.546,
+    1,
+    1.554
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    }
+   ],
+   "maxTextureSize": 512,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "SimCity-DnD authored asset extractor"
+  },
+  {
+   "path": "assets/extracted/props/interior/closet.glb",
+   "role": "extracted",
+   "onDisk": true,
+   "source": "interior-props",
+   "title": "Old Closet",
+   "author": "Farkhad (https://sketchfab.com/farik2311)",
+   "url": "https://sketchfab.com/3d-models/old-closet-58e00bad070e496bb73604b80229b23e",
+   "licence": "CC-BY-4.0",
+   "style": "medieval interior prop",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/props/interior/old_closet.glb",
+   "upstream": null,
+   "madeBy": "scripts/extract-authored-assets.mjs",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 165324,
+   "sha256": "a0acfc8457e4b99bd697d05588ceadc9984cf8ceb79af107768a72ed88d42096",
+   "triangles": 500,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    1.182,
+    1.9,
+    0.621
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    }
+   ],
+   "maxTextureSize": 512,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "SimCity-DnD authored asset extractor"
+  },
+  {
+   "path": "assets/extracted/props/interior/cushions.glb",
+   "role": "extracted",
+   "onDisk": true,
+   "source": "interior-props",
+   "title": "Ottoman Pillow and Carpets",
+   "author": "gauvain_boiche (https://sketchfab.com/gauvain_boiche)",
+   "url": "https://sketchfab.com/3d-models/ottoman-pillow-and-carpets-05a589b28b6946d6912160f9075a2534",
+   "licence": "CC-BY-4.0",
+   "style": "medieval interior prop",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/props/interior/ottoman_pillow_and_carpets.glb",
+   "upstream": null,
+   "madeBy": "scripts/extract-authored-assets.mjs",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 310180,
+   "sha256": "bd3ee6d5147c493ca805220659f28e66ddf465d54e7a23b0cbf72fa4ff8df94a",
+   "triangles": 328,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    1.195,
+    0.073,
+    1.89
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    }
+   ],
+   "maxTextureSize": 512,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "SimCity-DnD authored asset extractor"
+  },
+  {
+   "path": "assets/extracted/props/interior/door.glb",
+   "role": "extracted",
+   "onDisk": true,
+   "source": "interior-props",
+   "title": "Medieval Door Pack",
+   "author": "Thangzy (https://sketchfab.com/thangzy)",
+   "url": "https://sketchfab.com/3d-models/medieval-door-pack-7359ae35ee664739aaaab25726ca4792",
+   "licence": "CC-BY-4.0",
+   "style": "medieval interior prop",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/props/interior/medieval_door_pack.glb",
+   "upstream": null,
+   "madeBy": "scripts/extract-authored-assets.mjs",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 757296,
+   "sha256": "8b922664d3ac56a291f8e0d1ee49b80b2686eb08317d0a9b5dc39645dc325e85",
+   "triangles": 300,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    1.545,
+    2,
+    0.117
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "SimCity-DnD authored asset extractor"
+  },
+  {
+   "path": "assets/extracted/props/interior/drawer.glb",
+   "role": "extracted",
+   "onDisk": true,
+   "source": "interior-props",
+   "title": "Medieval Drawer",
+   "author": "Zambur (https://sketchfab.com/Zambur)",
+   "url": "https://sketchfab.com/3d-models/medieval-drawer-4f1e62dcea4a4c2588bc80b0b8c034f3",
+   "licence": "CC-BY-4.0",
+   "style": "medieval interior prop",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/props/interior/medieval_drawer.glb",
+   "upstream": null,
+   "madeBy": "scripts/extract-authored-assets.mjs",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 247752,
+   "sha256": "51737ed2ce37b5a1a0871d5b96988d1930c69da44390cc6bfcc1cd19ff1da387",
+   "triangles": 282,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.848,
+    1.05,
+    1.418
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    }
+   ],
+   "maxTextureSize": 512,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "SimCity-DnD authored asset extractor"
+  },
+  {
+   "path": "assets/extracted/props/interior/lantern.glb",
+   "role": "extracted",
+   "onDisk": true,
+   "source": "interior-props",
+   "title": "Mega Lights Pack",
+   "author": "burnedhrum (https://sketchfab.com/burnedhrum)",
+   "url": "https://sketchfab.com/3d-models/mega-lights-pack-64f05bccecee49ebb7f26c5b949c92e3",
+   "licence": "CC-BY-4.0",
+   "style": "medieval interior prop",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/props/interior/mega_lights_pack.glb",
+   "upstream": null,
+   "madeBy": "scripts/extract-authored-assets.mjs",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 50212,
+   "sha256": "627011f6a6035b1019281331c6d774cfc35b0e1ca341734d3db206c89b6c1d26",
+   "triangles": 300,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.228,
+    0.45,
+    0.222
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    }
+   ],
+   "maxTextureSize": 512,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "SimCity-DnD authored asset extractor"
+  },
+  {
+   "path": "assets/extracted/props/interior/library-shelf.glb",
+   "role": "extracted",
+   "onDisk": true,
+   "source": "interior-props",
+   "title": "Library wooden - 18MB",
+   "author": "Mehdi Shahsavan (https://sketchfab.com/ahmagh2e)",
+   "url": "https://sketchfab.com/3d-models/library-wooden-18mb-36b68cbe33b5402faf7e65dc870bb9fa",
+   "licence": "CC-BY-4.0",
+   "style": "medieval interior prop",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/props/interior/library_wooden_-_18mb.glb",
+   "upstream": null,
+   "madeBy": "scripts/extract-authored-assets.mjs",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 106668,
+   "sha256": "d95abb7ee61c9813c70235310acd4b0dfe9c7bb1aee7c9722772a6fc845c1d19",
+   "triangles": 213,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.468,
+    2.1,
+    1.113
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    }
+   ],
+   "maxTextureSize": 512,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "SimCity-DnD authored asset extractor"
+  },
+  {
+   "path": "assets/extracted/props/interior/mirror.glb",
+   "role": "extracted",
+   "onDisk": true,
+   "source": "interior-props",
+   "title": "mirror",
+   "author": "hynuysuu (https://sketchfab.com/hynuysuu)",
+   "url": "https://sketchfab.com/3d-models/mirror-3efcb2a41d7a43c3ad0388292bb7e409",
+   "licence": "CC-BY-4.0",
+   "style": "medieval interior prop",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/props/interior/mirror.glb",
+   "upstream": null,
+   "madeBy": "scripts/extract-authored-assets.mjs",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 119620,
+   "sha256": "fabac93bcdd47e2e16bc4ebc196130055939ae9f70e8fe5aedeffdccaa0248ec",
+   "triangles": 346,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.127,
+    0.008,
+    0.277
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    }
+   ],
+   "maxTextureSize": 512,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "SimCity-DnD authored asset extractor"
+  },
+  {
+   "path": "assets/extracted/props/interior/scroll.glb",
+   "role": "extracted",
+   "onDisk": true,
+   "source": "interior-props",
+   "title": "Old / Ancient Scroll",
+   "author": "Kigha (https://sketchfab.com/Kigha)",
+   "url": "https://sketchfab.com/3d-models/old-ancient-scroll-73e9333251c7490786f99e67beb41d6e",
+   "licence": "CC-BY-4.0",
+   "style": "medieval interior prop",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/props/interior/old__ancient_scroll.glb",
+   "upstream": null,
+   "madeBy": "scripts/extract-authored-assets.mjs",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 148360,
+   "sha256": "695abd34b7bf4416861b9a6527a621bddcdcc33c1228719e70ba962415307e31",
+   "triangles": 200,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.309,
+    0.038,
+    0.042
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    }
+   ],
+   "maxTextureSize": 512,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "SimCity-DnD authored asset extractor"
+  },
+  {
+   "path": "assets/extracted/props/interior/table-long.glb",
+   "role": "extracted",
+   "onDisk": true,
+   "source": "interior-props",
+   "title": "Medieval Table (Free)",
+   "author": "wolfgar74 (https://sketchfab.com/wolfgar74)",
+   "url": "https://sketchfab.com/3d-models/medieval-table-free-6d4f897c019f4a55aeda23cda6e6fb57",
+   "licence": "CC-BY-4.0",
+   "style": "medieval interior prop",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/props/interior/medieval_table_free.glb",
+   "upstream": null,
+   "madeBy": "scripts/extract-authored-assets.mjs",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 338540,
+   "sha256": "c4304d6da85d9e6ce1f2eb1e20dc573584d644572d34e059eda8322ae83652c9",
+   "triangles": 400,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.944,
+    0.78,
+    2.281
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    }
+   ],
+   "maxTextureSize": 512,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "SimCity-DnD authored asset extractor"
+  },
+  {
+   "path": "assets/extracted/props/interior/table-old.glb",
+   "role": "extracted",
+   "onDisk": true,
+   "source": "interior-props",
+   "title": "Old Wooden Table",
+   "author": "GameDev Nick (https://sketchfab.com/GameDevNick)",
+   "url": "https://sketchfab.com/3d-models/old-wooden-table-e53a5ef2faf84edcaddf49d4d27f366c",
+   "licence": "CC-BY-4.0",
+   "style": "medieval interior prop",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/props/interior/old_wooden_table.glb",
+   "upstream": null,
+   "madeBy": "scripts/extract-authored-assets.mjs",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 193812,
+   "sha256": "493d4ddfdd0d2383af39024d7a6edb1616a719b2f1748863c609f29b05cfde40",
+   "triangles": 300,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.771,
+    0.78,
+    1.425
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    }
+   ],
+   "maxTextureSize": 512,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "SimCity-DnD authored asset extractor"
+  },
+  {
+   "path": "assets/extracted/props/interior/tall-shelf.glb",
+   "role": "extracted",
+   "onDisk": true,
+   "source": "interior-props",
+   "title": "Tall Wooden Medieval Shelf",
+   "author": "Oliver Triplett (https://sketchfab.com/OliverTriplett)",
+   "url": "https://sketchfab.com/3d-models/tall-wooden-medieval-shelf-b6a608be31e943f6a7c06b4134573a91",
+   "licence": "CC-BY-4.0",
+   "style": "medieval interior prop",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/props/interior/tall_wooden_medieval_shelf.glb",
+   "upstream": null,
+   "madeBy": "scripts/extract-authored-assets.mjs",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 190216,
+   "sha256": "049b230bbad311097b87f1bc6a3469750336663fb2fbbab40a344bba54491483",
+   "triangles": 699,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.957,
+    2,
+    0.821
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    }
+   ],
+   "maxTextureSize": 512,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "SimCity-DnD authored asset extractor"
+  },
+  {
+   "path": "assets/extracted/props/interior/torch-stand.glb",
+   "role": "extracted",
+   "onDisk": true,
+   "source": "interior-props",
+   "title": "Mega Lights Pack",
+   "author": "burnedhrum (https://sketchfab.com/burnedhrum)",
+   "url": "https://sketchfab.com/3d-models/mega-lights-pack-64f05bccecee49ebb7f26c5b949c92e3",
+   "licence": "CC-BY-4.0",
+   "style": "medieval interior prop",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/props/interior/mega_lights_pack.glb",
+   "upstream": null,
+   "madeBy": "scripts/extract-authored-assets.mjs",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 82092,
+   "sha256": "3936cae859e795347672a0c48bd46b37c29d3353a40828d1932dda6f609ff675",
+   "triangles": 462,
+   "meshes": 2,
+   "materials": 2,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.35,
+    1.768,
+    0.502
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    }
+   ],
+   "maxTextureSize": 512,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "SimCity-DnD authored asset extractor"
+  },
+  {
+   "path": "assets/extracted/props/interior/vessel-01.glb",
+   "role": "extracted",
+   "onDisk": true,
+   "source": "interior-props",
+   "title": "Vessel pack",
+   "author": "MCStudios (https://sketchfab.com/mcstudios)",
+   "url": "https://sketchfab.com/3d-models/vessel-pack-e7f4be89823641d49223005a71525acf",
+   "licence": "CC-BY-4.0",
+   "style": "medieval interior prop",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/props/interior/vessel_pack.glb",
+   "upstream": null,
+   "madeBy": "scripts/extract-authored-assets.mjs",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 141236,
+   "sha256": "f0348d6aef03ef79496226f9b2a7b84651dbd8e503e5cab86e6ae4e5749c7cd2",
+   "triangles": 240,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.126,
+    0.276,
+    0.126
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    }
+   ],
+   "maxTextureSize": 512,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "SimCity-DnD authored asset extractor"
+  },
+  {
+   "path": "assets/extracted/props/interior/vessel-02.glb",
+   "role": "extracted",
+   "onDisk": true,
+   "source": "interior-props",
+   "title": "Vessel pack",
+   "author": "MCStudios (https://sketchfab.com/mcstudios)",
+   "url": "https://sketchfab.com/3d-models/vessel-pack-e7f4be89823641d49223005a71525acf",
+   "licence": "CC-BY-4.0",
+   "style": "medieval interior prop",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/props/interior/vessel_pack.glb",
+   "upstream": null,
+   "madeBy": "scripts/extract-authored-assets.mjs",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 150892,
+   "sha256": "f0fc03d1fb2e29cf7df799d9b432e0418f90fa95bd57e928bbf3ac7dd23d0d0e",
+   "triangles": 446,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.092,
+    0.373,
+    0.092
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    }
+   ],
+   "maxTextureSize": 512,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "SimCity-DnD authored asset extractor"
+  },
+  {
+   "path": "assets/extracted/props/interior/vessel-03.glb",
+   "role": "extracted",
+   "onDisk": true,
+   "source": "interior-props",
+   "title": "Vessel pack",
+   "author": "MCStudios (https://sketchfab.com/mcstudios)",
+   "url": "https://sketchfab.com/3d-models/vessel-pack-e7f4be89823641d49223005a71525acf",
+   "licence": "CC-BY-4.0",
+   "style": "medieval interior prop",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/props/interior/vessel_pack.glb",
+   "upstream": null,
+   "madeBy": "scripts/extract-authored-assets.mjs",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 152520,
+   "sha256": "7f8bbb44721af770d8f464b3f486b9cf83da9e1aaadea5020b5a14bbec580033",
+   "triangles": 416,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.116,
+    0.228,
+    0.116
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    }
+   ],
+   "maxTextureSize": 512,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "SimCity-DnD authored asset extractor"
+  },
+  {
+   "path": "assets/extracted/props/interior/vessel-04.glb",
+   "role": "extracted",
+   "onDisk": true,
+   "source": "interior-props",
+   "title": "Vessel pack",
+   "author": "MCStudios (https://sketchfab.com/mcstudios)",
+   "url": "https://sketchfab.com/3d-models/vessel-pack-e7f4be89823641d49223005a71525acf",
+   "licence": "CC-BY-4.0",
+   "style": "medieval interior prop",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/props/interior/vessel_pack.glb",
+   "upstream": null,
+   "madeBy": "scripts/extract-authored-assets.mjs",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 174336,
+   "sha256": "a81d76c7f21789a8715d1c56cd9e49de7ade0e94e7817b0a56d7f82e841cea28",
+   "triangles": 742,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.254,
+    0.384,
+    0.254
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    }
+   ],
+   "maxTextureSize": 512,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "SimCity-DnD authored asset extractor"
+  },
+  {
+   "path": "assets/extracted/props/interior/wall-candle.glb",
+   "role": "extracted",
+   "onDisk": true,
+   "source": "interior-props",
+   "title": "Wall candle",
+   "author": "Valo Niskanen (https://sketchfab.com/Valo.Niskanen)",
+   "url": "https://sketchfab.com/3d-models/wall-candle-593098a9230d4438a40688957784237d",
+   "licence": "CC-BY-4.0",
+   "style": "medieval interior prop",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/props/interior/wall_candle.glb",
+   "upstream": null,
+   "madeBy": "scripts/extract-authored-assets.mjs",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 82676,
+   "sha256": "5028525b52687f893e0d613125a60e2b99b23d322b844b169fbffb754e4dcf07",
+   "triangles": 300,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.324,
+    0.36,
+    0.248
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    }
+   ],
+   "maxTextureSize": 512,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "SimCity-DnD authored asset extractor"
+  },
+  {
+   "path": "assets/extracted/props/settlement/cart.glb",
+   "role": "extracted",
+   "onDisk": true,
+   "source": "props",
+   "title": "Wooden Cart",
+   "author": "Filip (https://sketchfab.com/filip.hans.nyberg)",
+   "url": "https://sketchfab.com/3d-models/wooden-cart-eb41c6490a5546269055916029e623ee",
+   "licence": "CC-BY-4.0",
+   "style": "stylized game-ready prop",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/props/wooden_cart.glb",
+   "upstream": null,
+   "madeBy": "scripts/extract-authored-assets.mjs",
+   "outputs": [
+    "public/assets/settlement-props/authored/cart.glb"
+   ],
+   "usedBy": [
+    "config/authored-props.yaml: settlement.kinds.farmCart.variants[0]",
+    "src/editor/world/settlements/authoredProps.generated.js"
+   ],
+   "biomes": [
+    "any"
+   ],
+   "bytes": 613276,
+   "sha256": "93ba9f60160c682749fecf853372485ed3b849f889f44fe2bbd644d422e4817c",
+   "triangles": 1140,
+   "meshes": 3,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    4.224,
+    1.3,
+    1.413
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "SimCity-DnD authored asset extractor"
+  },
+  {
+   "path": "assets/extracted/props/settlement/haystack-01.glb",
+   "role": "extracted",
+   "onDisk": true,
+   "source": "props",
+   "title": "Haystack 1",
+   "author": "Frice (https://sketchfab.com/Frice)",
+   "url": "https://sketchfab.com/3d-models/haystack-1-a1bbf38e91b74b08aba7851a00917843",
+   "licence": "CC-BY-4.0",
+   "style": "stylized game-ready prop",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/props/haystack_1.glb",
+   "upstream": null,
+   "madeBy": "scripts/extract-authored-assets.mjs",
+   "outputs": [
+    "public/assets/settlement-props/authored/haystack-01.glb"
+   ],
+   "usedBy": [
+    "config/authored-props.yaml: settlement.kinds.haystack.variants[0]",
+    "src/editor/world/settlements/authoredProps.generated.js"
+   ],
+   "biomes": [
+    "any"
+   ],
+   "bytes": 946820,
+   "sha256": "9c8feacbea0aa81a2f45059d868daf5048b09317f48dbb8f5700fa562ed47b74",
+   "triangles": 595,
+   "meshes": 8,
+   "materials": 2,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    2.621,
+    2.499,
+    3.12
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "SimCity-DnD authored asset extractor"
+  },
+  {
+   "path": "assets/extracted/props/settlement/haystack-02.glb",
+   "role": "extracted",
+   "onDisk": true,
+   "source": "props",
+   "title": "Haystack 2",
+   "author": "Frice (https://sketchfab.com/Frice)",
+   "url": "https://sketchfab.com/3d-models/haystack-2-b0f9bf31bec0474fb20f3d911f427a8c",
+   "licence": "CC-BY-4.0",
+   "style": "stylized game-ready prop",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/props/haystack_2.glb",
+   "upstream": null,
+   "madeBy": "scripts/extract-authored-assets.mjs",
+   "outputs": [
+    "public/assets/settlement-props/authored/haystack-02.glb"
+   ],
+   "usedBy": [
+    "config/authored-props.yaml: settlement.kinds.haystack.variants[1]",
+    "src/editor/world/settlements/authoredProps.generated.js"
+   ],
+   "biomes": [
+    "any"
+   ],
+   "bytes": 939352,
+   "sha256": "47a2d727c141bdfb23ff51f78fb2c2eb7959d9bdab894c7c5dcb6442a98adbf4",
+   "triangles": 490,
+   "meshes": 17,
+   "materials": 2,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    1.587,
+    1.24,
+    2.389
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "SimCity-DnD authored asset extractor"
+  },
+  {
+   "path": "assets/extracted/props/settlement/logs.glb",
+   "role": "extracted",
+   "onDisk": true,
+   "source": "props",
+   "title": "Low Poly Chopped Logs ( 164 tris | Game Ready)",
+   "author": "QubikPosh (https://sketchfab.com/ar_paby)",
+   "url": "https://sketchfab.com/3d-models/low-poly-chopped-logs-164-tris-game-ready-18aeae1eb9d249bd8c276c46f33ab689",
+   "licence": "CC-BY-4.0",
+   "style": "stylized game-ready prop",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/props/chopped_logs.glb",
+   "upstream": null,
+   "madeBy": "scripts/extract-authored-assets.mjs",
+   "outputs": [
+    "public/assets/settlement-props/authored/logs.glb"
+   ],
+   "usedBy": [
+    "config/authored-props.yaml: settlement.kinds.woodpile.variants[0]",
+    "src/editor/world/settlements/authoredProps.generated.js"
+   ],
+   "biomes": [
+    "any"
+   ],
+   "bytes": 829028,
+   "sha256": "dae3a45c521882063abc14ccf99685ea490eb3b22632355da63c7c243de6e0b0",
+   "triangles": 164,
+   "meshes": 4,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    1.282,
+    0.678,
+    1.682
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "SimCity-DnD authored asset extractor"
+  },
+  {
+   "path": "assets/extracted/props/settlement/wharf.glb",
+   "role": "extracted",
+   "onDisk": true,
+   "source": "harbour-props",
+   "title": "the wharf   Lake Sea",
+   "author": "adventurer (https://sketchfab.com/ahmagh2e)",
+   "url": "https://sketchfab.com/3d-models/the-wharf-lake-sea-289e2b2c08eb41fcaf14535e03e8deda",
+   "licence": "CC-BY-4.0",
+   "style": "weathered timber harbour",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/props/harbour/the_wharf___lake_sea.glb",
+   "upstream": null,
+   "madeBy": "scripts/extract-authored-assets.mjs",
+   "outputs": [
+    "public/assets/settlement-props/authored/wharf.glb"
+   ],
+   "usedBy": [
+    "config/authored-props.yaml: settlement.kinds.wharf.variants[0]",
+    "src/editor/world/settlements/authoredProps.generated.js"
+   ],
+   "biomes": [
+    "any"
+   ],
+   "bytes": 824380,
+   "sha256": "c4da18f366aa2f6662fa9025a4bd11440ce49a19384fff6c35d2976884e53a9f",
+   "triangles": 572,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    4.26,
+    3.5,
+    8.605
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "SimCity-DnD authored asset extractor"
+  },
+  {
    "path": "assets/extracted/rocks/donor-pebbles/pebbles.glb",
    "role": "extracted",
    "onDisk": true,
@@ -2311,6 +4675,135 @@
     2.17
    ],
    "textures": [
+    {
+     "name": null,
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "SimCity-DnD authored asset extractor"
+  },
+  {
+   "path": "assets/extracted/rocks/sketchfab/desert-rocks.glb",
+   "role": "extracted",
+   "onDisk": true,
+   "source": "authored-rocks",
+   "title": "Desert Rocks",
+   "author": "MartynaGrek (https://sketchfab.com/MartynaGrek)",
+   "url": "https://sketchfab.com/3d-models/desert-rocks-d333ebf8ead74697a1428bafdb97d26b",
+   "licence": "CC-BY-4.0",
+   "style": "realistic scanned rock",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/rocks/desert_rocks.glb",
+   "upstream": null,
+   "madeBy": "scripts/extract-authored-assets.mjs",
+   "outputs": [
+    "public/assets/rocks/sketchfab/desert-rocks.glb"
+   ],
+   "usedBy": [
+    "editor.config.yaml: stylizedSurface.assets.rockVariants[sketchfab-desert-rocks]"
+   ],
+   "biomes": [
+    "Hot desert",
+    "Savanna"
+   ],
+   "bytes": 197552,
+   "sha256": "a8149e7f1bfe642ea2fabc9992ae205fe086ba44a056092e56b6607517cf047b",
+   "triangles": 992,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    1.747,
+    1.599,
+    2.8
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "name": null,
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "SimCity-DnD authored asset extractor"
+  },
+  {
+   "path": "assets/extracted/rocks/sketchfab/low-poly-rocks.glb",
+   "role": "extracted",
+   "onDisk": true,
+   "source": "authored-rocks",
+   "title": "Low Poly Rocks",
+   "author": "Michael Hooper (https://sketchfab.com/michaelhooper)",
+   "url": "https://sketchfab.com/3d-models/low-poly-rocks-9823ec262054408dbe26f6ddb9c0406e",
+   "licence": "CC-BY-4.0",
+   "style": "realistic scanned rock",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/rocks/low_poly_rocks.glb",
+   "upstream": null,
+   "madeBy": "scripts/extract-authored-assets.mjs",
+   "outputs": [
+    "public/assets/rocks/sketchfab/low-poly-rocks.glb"
+   ],
+   "usedBy": [
+    "editor.config.yaml: stylizedSurface.assets.rockVariants[sketchfab-low-poly-rocks]"
+   ],
+   "biomes": [
+    "Cold desert",
+    "Glacier",
+    "Tundra"
+   ],
+   "bytes": 146708,
+   "sha256": "eb2b823d96c92642a21086451e819dfdac58785dfef05eff5eef09470f4d9356",
+   "triangles": 650,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    2.6,
+    1.226,
+    2.514
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "webp",
+     "width": 1024,
+     "height": 1024
+    },
     {
      "name": null,
      "format": "webp",
@@ -3443,9 +5936,16 @@
    "derivedFrom": null,
    "upstream": null,
    "madeBy": null,
-   "outputs": [],
-   "usedBy": [],
-   "biomes": [],
+   "outputs": [
+    "assets/extracted/props/settlement/logs.glb"
+   ],
+   "usedBy": [
+    "config/authored-props.yaml: settlement.kinds.woodpile.variants[0]",
+    "src/editor/world/settlements/authoredProps.generated.js"
+   ],
+   "biomes": [
+    "any"
+   ],
    "bytes": 3723436,
    "sha256": "c7dc5326c2e34bb6adabb137eeba2c5f53792272d0f88f96dc80cd66d04c9e7f",
    "triangles": 164,
@@ -3498,9 +5998,16 @@
    "derivedFrom": null,
    "upstream": null,
    "madeBy": null,
-   "outputs": [],
-   "usedBy": [],
-   "biomes": [],
+   "outputs": [
+    "assets/extracted/props/settlement/wharf.glb"
+   ],
+   "usedBy": [
+    "config/authored-props.yaml: settlement.kinds.wharf.variants[0]",
+    "src/editor/world/settlements/authoredProps.generated.js"
+   ],
+   "biomes": [
+    "any"
+   ],
    "bytes": 14893292,
    "sha256": "2cb2804d90e10b50295f7c5014e620865fa6be12f97cdb12ff6df0f6651a8ed5",
    "triangles": 572,
@@ -3553,9 +6060,16 @@
    "derivedFrom": null,
    "upstream": null,
    "madeBy": null,
-   "outputs": [],
-   "usedBy": [],
-   "biomes": [],
+   "outputs": [
+    "assets/extracted/props/settlement/haystack-01.glb"
+   ],
+   "usedBy": [
+    "config/authored-props.yaml: settlement.kinds.haystack.variants[0]",
+    "src/editor/world/settlements/authoredProps.generated.js"
+   ],
+   "biomes": [
+    "any"
+   ],
    "bytes": 4466292,
    "sha256": "7730dff3bb30e42bcba0c4430466ed42a2b95141e1285449b265bdd4e9ec8e2e",
    "triangles": 1172,
@@ -3602,9 +6116,16 @@
    "derivedFrom": null,
    "upstream": null,
    "madeBy": null,
-   "outputs": [],
-   "usedBy": [],
-   "biomes": [],
+   "outputs": [
+    "assets/extracted/props/settlement/haystack-02.glb"
+   ],
+   "usedBy": [
+    "config/authored-props.yaml: settlement.kinds.haystack.variants[1]",
+    "src/editor/world/settlements/authoredProps.generated.js"
+   ],
+   "biomes": [
+    "any"
+   ],
    "bytes": 4452284,
    "sha256": "195cce0a8642cf3915d04da3f90f70411c830e9a923eda684748bc5a08006621",
    "triangles": 932,
@@ -3651,7 +6172,11 @@
    "derivedFrom": null,
    "upstream": null,
    "madeBy": null,
-   "outputs": [],
+   "outputs": [
+    "assets/extracted/props/interior/book-01.glb",
+    "assets/extracted/props/interior/book-02.glb",
+    "assets/extracted/props/interior/book-03.glb"
+   ],
    "usedBy": [],
    "biomes": [],
    "bytes": 24043540,
@@ -3904,7 +6429,9 @@
    "derivedFrom": null,
    "upstream": null,
    "madeBy": null,
-   "outputs": [],
+   "outputs": [
+    "assets/extracted/props/interior/candles.glb"
+   ],
    "usedBy": [],
    "biomes": [],
    "bytes": 1622724,
@@ -3973,7 +6500,9 @@
    "derivedFrom": null,
    "upstream": null,
    "madeBy": null,
-   "outputs": [],
+   "outputs": [
+    "assets/extracted/props/interior/church-bench.glb"
+   ],
    "usedBy": [],
    "biomes": [],
    "bytes": 9204532,
@@ -4028,7 +6557,9 @@
    "derivedFrom": null,
    "upstream": null,
    "madeBy": null,
-   "outputs": [],
+   "outputs": [
+    "assets/extracted/props/interior/library-shelf.glb"
+   ],
    "usedBy": [],
    "biomes": [],
    "bytes": 8753468,
@@ -4083,7 +6614,9 @@
    "derivedFrom": null,
    "upstream": null,
    "madeBy": null,
-   "outputs": [],
+   "outputs": [
+    "assets/extracted/props/interior/door.glb"
+   ],
    "usedBy": [],
    "biomes": [],
    "bytes": 17700144,
@@ -4174,7 +6707,9 @@
    "derivedFrom": null,
    "upstream": null,
    "madeBy": null,
-   "outputs": [],
+   "outputs": [
+    "assets/extracted/props/interior/drawer.glb"
+   ],
    "usedBy": [],
    "biomes": [],
    "bytes": 2844552,
@@ -4229,7 +6764,9 @@
    "derivedFrom": null,
    "upstream": null,
    "madeBy": null,
-   "outputs": [],
+   "outputs": [
+    "assets/extracted/props/interior/book-open.glb"
+   ],
    "usedBy": [],
    "biomes": [],
    "bytes": 8517636,
@@ -4284,7 +6821,9 @@
    "derivedFrom": null,
    "upstream": null,
    "madeBy": null,
-   "outputs": [],
+   "outputs": [
+    "assets/extracted/props/interior/table-long.glb"
+   ],
    "usedBy": [],
    "biomes": [],
    "bytes": 11575516,
@@ -4339,7 +6878,11 @@
    "derivedFrom": null,
    "upstream": null,
    "madeBy": null,
-   "outputs": [],
+   "outputs": [
+    "assets/extracted/props/interior/brazier.glb",
+    "assets/extracted/props/interior/lantern.glb",
+    "assets/extracted/props/interior/torch-stand.glb"
+   ],
    "usedBy": [],
    "biomes": [],
    "bytes": 11396616,
@@ -4382,7 +6925,9 @@
    "derivedFrom": null,
    "upstream": null,
    "madeBy": null,
-   "outputs": [],
+   "outputs": [
+    "assets/extracted/props/interior/mirror.glb"
+   ],
    "usedBy": [],
    "biomes": [],
    "bytes": 6100960,
@@ -4437,7 +6982,9 @@
    "derivedFrom": null,
    "upstream": null,
    "madeBy": null,
-   "outputs": [],
+   "outputs": [
+    "assets/extracted/props/interior/scroll.glb"
+   ],
    "usedBy": [],
    "biomes": [],
    "bytes": 2416504,
@@ -4492,7 +7039,9 @@
    "derivedFrom": null,
    "upstream": null,
    "madeBy": null,
-   "outputs": [],
+   "outputs": [
+    "assets/extracted/props/interior/closet.glb"
+   ],
    "usedBy": [],
    "biomes": [],
    "bytes": 3285128,
@@ -4547,7 +7096,9 @@
    "derivedFrom": null,
    "upstream": null,
    "madeBy": null,
-   "outputs": [],
+   "outputs": [
+    "assets/extracted/props/interior/cauldron.glb"
+   ],
    "usedBy": [],
    "biomes": [],
    "bytes": 3663752,
@@ -4602,7 +7153,9 @@
    "derivedFrom": null,
    "upstream": null,
    "madeBy": null,
-   "outputs": [],
+   "outputs": [
+    "assets/extracted/props/interior/table-old.glb"
+   ],
    "usedBy": [],
    "biomes": [],
    "bytes": 2504088,
@@ -4651,7 +7204,10 @@
    "derivedFrom": null,
    "upstream": null,
    "madeBy": null,
-   "outputs": [],
+   "outputs": [
+    "assets/extracted/props/interior/carpet.glb",
+    "assets/extracted/props/interior/cushions.glb"
+   ],
    "usedBy": [],
    "biomes": [],
    "bytes": 6666304,
@@ -4718,7 +7274,9 @@
    "derivedFrom": null,
    "upstream": null,
    "madeBy": null,
-   "outputs": [],
+   "outputs": [
+    "assets/extracted/props/interior/chair.glb"
+   ],
    "usedBy": [],
    "biomes": [],
    "bytes": 13249432,
@@ -4875,7 +7433,9 @@
    "derivedFrom": null,
    "upstream": null,
    "madeBy": null,
-   "outputs": [],
+   "outputs": [
+    "assets/extracted/props/interior/tall-shelf.glb"
+   ],
    "usedBy": [],
    "biomes": [],
    "bytes": 11677400,
@@ -4930,7 +7490,12 @@
    "derivedFrom": null,
    "upstream": null,
    "madeBy": null,
-   "outputs": [],
+   "outputs": [
+    "assets/extracted/props/interior/vessel-01.glb",
+    "assets/extracted/props/interior/vessel-02.glb",
+    "assets/extracted/props/interior/vessel-03.glb",
+    "assets/extracted/props/interior/vessel-04.glb"
+   ],
    "usedBy": [],
    "biomes": [],
    "bytes": 2682436,
@@ -4973,7 +7538,9 @@
    "derivedFrom": null,
    "upstream": null,
    "madeBy": null,
-   "outputs": [],
+   "outputs": [
+    "assets/extracted/props/interior/wall-candle.glb"
+   ],
    "usedBy": [],
    "biomes": [],
    "bytes": 3821724,
@@ -5022,7 +7589,9 @@
    "derivedFrom": null,
    "upstream": null,
    "madeBy": null,
-   "outputs": [],
+   "outputs": [
+    "assets/extracted/props/interior/cabinet.glb"
+   ],
    "usedBy": [],
    "biomes": [],
    "bytes": 9552168,
@@ -5083,7 +7652,9 @@
    "derivedFrom": null,
    "upstream": null,
    "madeBy": null,
-   "outputs": [],
+   "outputs": [
+    "assets/extracted/props/interior/bed.glb"
+   ],
    "usedBy": [],
    "biomes": [],
    "bytes": 7511472,
@@ -5138,7 +7709,9 @@
    "derivedFrom": null,
    "upstream": null,
    "madeBy": null,
-   "outputs": [],
+   "outputs": [
+    "assets/extracted/props/interior/bench.glb"
+   ],
    "usedBy": [],
    "biomes": [],
    "bytes": 12334696,
@@ -5193,7 +7766,10 @@
    "derivedFrom": null,
    "upstream": null,
    "madeBy": null,
-   "outputs": [],
+   "outputs": [
+    "assets/extracted/props/interior/bookcase-low.glb",
+    "assets/extracted/props/interior/bookcase-tall.glb"
+   ],
    "usedBy": [],
    "biomes": [],
    "bytes": 3044792,
@@ -5248,7 +7824,9 @@
    "derivedFrom": null,
    "upstream": null,
    "madeBy": null,
-   "outputs": [],
+   "outputs": [
+    "assets/extracted/props/interior/bar.glb"
+   ],
    "usedBy": [],
    "biomes": [],
    "bytes": 1321644,
@@ -5303,7 +7881,10 @@
    "derivedFrom": null,
    "upstream": null,
    "madeBy": null,
-   "outputs": [],
+   "outputs": [
+    "assets/extracted/props/interior/chest-01.glb",
+    "assets/extracted/props/interior/chest-02.glb"
+   ],
    "usedBy": [],
    "biomes": [],
    "bytes": 12812188,
@@ -5358,9 +7939,16 @@
    "derivedFrom": null,
    "upstream": null,
    "madeBy": null,
-   "outputs": [],
-   "usedBy": [],
-   "biomes": [],
+   "outputs": [
+    "assets/extracted/props/settlement/cart.glb"
+   ],
+   "usedBy": [
+    "config/authored-props.yaml: settlement.kinds.farmCart.variants[0]",
+    "src/editor/world/settlements/authoredProps.generated.js"
+   ],
+   "biomes": [
+    "any"
+   ],
    "bytes": 2369852,
    "sha256": "b529578651219cb1c250e7480f4535d1d280a2f4b4651b3919d755467c74f5c6",
    "triangles": 3428,
@@ -5525,9 +8113,16 @@
    "derivedFrom": null,
    "upstream": null,
    "madeBy": null,
-   "outputs": [],
-   "usedBy": [],
-   "biomes": [],
+   "outputs": [
+    "assets/extracted/rocks/sketchfab/desert-rocks.glb"
+   ],
+   "usedBy": [
+    "editor.config.yaml: stylizedSurface.assets.rockVariants[sketchfab-desert-rocks]"
+   ],
+   "biomes": [
+    "Hot desert",
+    "Savanna"
+   ],
    "bytes": 944268,
    "sha256": "f10146a3caecfd7f8dce061c5e013da06ce28844b0f4e10c94ff9535cb761f5d",
    "triangles": 992,
@@ -5580,9 +8175,17 @@
    "derivedFrom": null,
    "upstream": null,
    "madeBy": null,
-   "outputs": [],
-   "usedBy": [],
-   "biomes": [],
+   "outputs": [
+    "assets/extracted/rocks/sketchfab/low-poly-rocks.glb"
+   ],
+   "usedBy": [
+    "editor.config.yaml: stylizedSurface.assets.rockVariants[sketchfab-low-poly-rocks]"
+   ],
+   "biomes": [
+    "Cold desert",
+    "Glacier",
+    "Tundra"
+   ],
    "bytes": 854996,
    "sha256": "0fa3203de07859d73b1476a98bb15a01d3c61651607de06dcfd495b997b4ad6c",
    "triangles": 650,
@@ -7152,7 +9755,7 @@
     "public/assets/ground/alpine/alpine-edelweiss-stone-01.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[50]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[51]"
    ],
    "biomes": [
     "Taiga",
@@ -7213,7 +9816,7 @@
     "public/assets/ground/alpine/glacier-ice-spires-01.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[47]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[48]"
    ],
    "biomes": [
     "Glacier"
@@ -7273,7 +9876,7 @@
     "public/assets/ground/alpine/glacier-moraine-cairn-01.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[48]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[49]"
    ],
    "biomes": [
     "Glacier",
@@ -7334,7 +9937,7 @@
     "public/assets/ground/alpine/steppe-feathergrass-01.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[49]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[50]"
    ],
    "biomes": [
     "Cold desert",
@@ -11662,7 +14265,7 @@
     "public/assets/ground/boreal/taiga-berry-moss-01.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[41]",
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[42]",
     "src/editor/stylized/StylizedGroundDetailView.js"
    ],
    "biomes": [
@@ -11786,7 +14389,7 @@
     "public/assets/ground/boreal/tundra-cushion-01.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[42]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[43]"
    ],
    "biomes": [
     "Tundra"
@@ -11846,7 +14449,7 @@
     "public/assets/ground/boreal/tundra-dwarf-willow-01.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[43]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[44]"
    ],
    "biomes": [
     "Taiga",
@@ -11907,7 +14510,7 @@
     "public/assets/ground/coastal/coastal-dune-oats-01.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[44]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[45]"
    ],
    "biomes": [
     "Marine",
@@ -11968,7 +14571,7 @@
     "public/assets/ground/coastal/coastal-shipwreck-ribs-01.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[46]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[47]"
    ],
    "biomes": [
     "Marine",
@@ -12029,7 +14632,7 @@
     "public/assets/ground/coastal/coastal-tidepool-coral-01.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[45]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[46]"
    ],
    "biomes": [
     "Marine",
@@ -12630,7 +15233,7 @@
     "public/assets/ground/savanna/savanna-sunbleached-ribcage-01.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[52]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[53]"
    ],
    "biomes": [
     "Cold desert",
@@ -12693,7 +15296,7 @@
     "public/assets/ground/savanna/savanna-termite-mound-01.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[51]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[52]"
    ],
    "biomes": [
     "Savanna"
@@ -12754,7 +15357,7 @@
     "public/assets/ground/scans/badlands-trunk-01.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[40]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[41]"
    ],
    "biomes": [
     "Cold desert",
@@ -12812,7 +15415,7 @@
     "public/assets/ground/scans/desert-iceplant-01.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[36]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[37]"
    ],
    "biomes": [
     "Cold desert",
@@ -12869,7 +15472,7 @@
     "public/assets/ground/scans/desert-succulent-01.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[35]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[36]"
    ],
    "biomes": [
     "Cold desert",
@@ -13043,7 +15646,7 @@
     "public/assets/ground/scans/forest-log-01.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[27]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[28]"
    ],
    "biomes": [
     "Taiga",
@@ -13102,7 +15705,7 @@
     "public/assets/ground/scans/forest-log-02.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[28]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[29]"
    ],
    "biomes": [
     "Temperate deciduous forest",
@@ -13490,7 +16093,7 @@
     "public/assets/ground/scans/meadow-bermuda-01.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[33]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[34]"
    ],
    "biomes": [
     "Grassland",
@@ -13546,7 +16149,7 @@
     "public/assets/ground/scans/meadow-celandine-01.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[30]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[31]"
    ],
    "biomes": [
     "Grassland",
@@ -13604,7 +16207,7 @@
     "public/assets/ground/scans/meadow-dandelion-01.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[29]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[30]"
    ],
    "biomes": [
     "Grassland",
@@ -13661,7 +16264,7 @@
     "public/assets/ground/scans/meadow-flower-01.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[34]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[35]"
    ],
    "biomes": [
     "Grassland",
@@ -13718,7 +16321,7 @@
     "public/assets/ground/scans/meadow-grass-01.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[31]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[32]"
    ],
    "biomes": [
     "Grassland",
@@ -13774,7 +16377,7 @@
     "public/assets/ground/scans/meadow-grass-02.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[32]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[33]"
    ],
    "biomes": [
     "Grassland",
@@ -13888,7 +16491,7 @@
     "public/assets/ground/scans/savanna-empodium-01.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[39]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[40]"
    ],
    "biomes": [
     "Grassland",
@@ -13944,7 +16547,7 @@
     "public/assets/ground/scans/savanna-gazania-01.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[37]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[38]"
    ],
    "biomes": [
     "Hot desert",
@@ -14000,7 +16603,7 @@
     "public/assets/ground/scans/steppe-ursinia-01.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[38]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[39]"
    ],
    "biomes": [
     "Cold desert",
@@ -14182,7 +16785,7 @@
     "public/assets/ground/structures/structure-bog-fetish-totem-01.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[57]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[58]"
    ],
    "biomes": [
     "Wetland"
@@ -14242,7 +16845,7 @@
     "public/assets/ground/structures/structure-dwarven-cairn-01.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[56]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[57]"
    ],
    "biomes": [
     "terrain 32"
@@ -14302,7 +16905,7 @@
     "public/assets/ground/structures/structure-rainforest-idol-01.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[58]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[59]"
    ],
    "biomes": [
     "Tropical rainforest"
@@ -14362,7 +16965,7 @@
     "public/assets/ground/structures/structure-roadside-milestone-01.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[55]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[56]"
    ],
    "biomes": [
     "terrain 13",
@@ -14423,7 +17026,7 @@
     "public/assets/ground/structures/structure-ruined-column-01.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[54]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[55]"
    ],
    "biomes": [
     "Grassland",
@@ -14485,7 +17088,7 @@
     "public/assets/ground/structures/structure-waystone-shrine-01.glb"
    ],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[53]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[54]"
    ],
    "biomes": [
     "Taiga",
@@ -17666,9 +20269,18 @@
    "derivedFrom": null,
    "upstream": null,
    "madeBy": null,
-   "outputs": [],
-   "usedBy": [],
-   "biomes": [],
+   "outputs": [
+    "assets/extracted/ground/deadwood/dead-tree-01.glb"
+   ],
+   "usedBy": [
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[27]"
+   ],
+   "biomes": [
+    "Cold desert",
+    "Hot desert",
+    "Savanna",
+    "Tundra"
+   ],
    "bytes": 4562484,
    "sha256": "c311931b929b54f282633115ddbae2a391e778b109c14919cc35eabae8cf369d",
    "triangles": 3252,
@@ -26117,7 +28729,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[50]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[51]"
    ],
    "biomes": [
     "Taiga",
@@ -26181,7 +28793,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[47]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[48]"
    ],
    "biomes": [
     "Glacier"
@@ -26244,7 +28856,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[48]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[49]"
    ],
    "biomes": [
     "Glacier",
@@ -26308,7 +28920,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[49]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[50]"
    ],
    "biomes": [
     "Cold desert",
@@ -26631,7 +29243,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[41]",
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[42]",
     "src/editor/stylized/StylizedGroundDetailView.js"
    ],
    "biomes": [
@@ -26761,7 +29373,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[42]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[43]"
    ],
    "biomes": [
     "Tundra"
@@ -26824,7 +29436,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[43]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[44]"
    ],
    "biomes": [
     "Taiga",
@@ -26888,7 +29500,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[44]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[45]"
    ],
    "biomes": [
     "Marine",
@@ -26952,7 +29564,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[46]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[47]"
    ],
    "biomes": [
     "Marine",
@@ -27016,7 +29628,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[45]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[46]"
    ],
    "biomes": [
     "Marine",
@@ -27055,6 +29667,73 @@
     }
    ],
    "maxTextureSize": 256,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_mesh_quantization",
+    "KHR_texture_basisu",
+    "KHR_texture_transform"
+   ],
+   "generator": "gltfpack 1.2"
+  },
+  {
+   "path": "public/assets/ground/deadwood/dead-tree-01.glb",
+   "role": "runtime",
+   "onDisk": true,
+   "source": "dead-tree",
+   "title": "Dead Tree",
+   "author": "MaX3Dd (https://sketchfab.com/MaX3Dd)",
+   "url": "https://sketchfab.com/3d-models/dead-tree-33ccce6111604656a4b5709483670ec3",
+   "licence": "CC-BY-4.0",
+   "style": "stylized low-poly",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/extracted/ground/deadwood/dead-tree-01.glb",
+   "upstream": null,
+   "madeBy": "scripts/optimize-runtime-assets.mjs",
+   "outputs": [],
+   "usedBy": [
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[27]"
+   ],
+   "biomes": [
+    "Cold desert",
+    "Hot desert",
+    "Savanna",
+    "Tundra"
+   ],
+   "bytes": 464064,
+   "sha256": "dffba52cff2c4a269fc747d2709f67499253f5dc2d5621a5daec04167afa9f18",
+   "triangles": 1199,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    2.361,
+    2.6,
+    1.794
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "ktx2",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "ktx2",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "ktx2",
+     "width": 512,
+     "height": 512
+    }
+   ],
+   "maxTextureSize": 512,
    "extensions": [
     "EXT_meshopt_compression",
     "KHR_mesh_quantization",
@@ -27172,7 +29851,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[52]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[53]"
    ],
    "biomes": [
     "Cold desert",
@@ -27238,7 +29917,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[51]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[52]"
    ],
    "biomes": [
     "Savanna"
@@ -27302,7 +29981,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[40]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[41]"
    ],
    "biomes": [
     "Cold desert",
@@ -27363,7 +30042,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[36]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[37]"
    ],
    "biomes": [
     "Cold desert",
@@ -27423,7 +30102,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[35]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[36]"
    ],
    "biomes": [
     "Cold desert",
@@ -27554,7 +30233,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[27]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[28]"
    ],
    "biomes": [
     "Taiga",
@@ -27616,7 +30295,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[28]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[29]"
    ],
    "biomes": [
     "Temperate deciduous forest",
@@ -27921,7 +30600,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[33]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[34]"
    ],
    "biomes": [
     "Grassland",
@@ -27980,7 +30659,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[30]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[31]"
    ],
    "biomes": [
     "Grassland",
@@ -28041,7 +30720,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[29]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[30]"
    ],
    "biomes": [
     "Grassland",
@@ -28101,7 +30780,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[34]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[35]"
    ],
    "biomes": [
     "Grassland",
@@ -28161,7 +30840,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[31]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[32]"
    ],
    "biomes": [
     "Grassland",
@@ -28220,7 +30899,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[32]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[33]"
    ],
    "biomes": [
     "Grassland",
@@ -28340,7 +31019,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[39]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[40]"
    ],
    "biomes": [
     "Grassland",
@@ -28399,7 +31078,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[37]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[38]"
    ],
    "biomes": [
     "Hot desert",
@@ -28458,7 +31137,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[38]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[39]"
    ],
    "biomes": [
     "Cold desert",
@@ -28649,7 +31328,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[57]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[58]"
    ],
    "biomes": [
     "Wetland"
@@ -28712,7 +31391,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[56]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[57]"
    ],
    "biomes": [
     "terrain 32"
@@ -28775,7 +31454,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[58]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[59]"
    ],
    "biomes": [
     "Tropical rainforest"
@@ -28838,7 +31517,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[55]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[56]"
    ],
    "biomes": [
     "terrain 13",
@@ -28902,7 +31581,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[54]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[55]"
    ],
    "biomes": [
     "Grassland",
@@ -28967,7 +31646,7 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[53]"
+    "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[54]"
    ],
    "biomes": [
     "Taiga",
@@ -30115,6 +32794,494 @@
     "KHR_texture_transform"
    ],
    "generator": "gltfpack 1.2"
+  },
+  {
+   "path": "public/assets/rocks/sketchfab/desert-rocks.glb",
+   "role": "runtime",
+   "onDisk": true,
+   "source": "authored-rocks",
+   "title": "Desert Rocks",
+   "author": "MartynaGrek (https://sketchfab.com/MartynaGrek)",
+   "url": "https://sketchfab.com/3d-models/desert-rocks-d333ebf8ead74697a1428bafdb97d26b",
+   "licence": "CC-BY-4.0",
+   "style": "realistic scanned rock",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/extracted/rocks/sketchfab/desert-rocks.glb",
+   "upstream": null,
+   "madeBy": "scripts/optimize-runtime-assets.mjs",
+   "outputs": [],
+   "usedBy": [
+    "editor.config.yaml: stylizedSurface.assets.rockVariants[sketchfab-desert-rocks]"
+   ],
+   "biomes": [
+    "Hot desert",
+    "Savanna"
+   ],
+   "bytes": 261528,
+   "sha256": "c1f6d26b3cd8552b8fca1655ee6908a9ea3648b538e4a1206d5eec1f48d6b527",
+   "triangles": 992,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    1.747,
+    1.599,
+    2.8
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "ktx2",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "ktx2",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "ktx2",
+     "width": 512,
+     "height": 512
+    }
+   ],
+   "maxTextureSize": 512,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_mesh_quantization",
+    "KHR_texture_basisu",
+    "KHR_texture_transform"
+   ],
+   "generator": "gltfpack 1.2"
+  },
+  {
+   "path": "public/assets/rocks/sketchfab/low-poly-rocks.glb",
+   "role": "runtime",
+   "onDisk": true,
+   "source": "authored-rocks",
+   "title": "Low Poly Rocks",
+   "author": "Michael Hooper (https://sketchfab.com/michaelhooper)",
+   "url": "https://sketchfab.com/3d-models/low-poly-rocks-9823ec262054408dbe26f6ddb9c0406e",
+   "licence": "CC-BY-4.0",
+   "style": "realistic scanned rock",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/extracted/rocks/sketchfab/low-poly-rocks.glb",
+   "upstream": null,
+   "madeBy": "scripts/optimize-runtime-assets.mjs",
+   "outputs": [],
+   "usedBy": [
+    "editor.config.yaml: stylizedSurface.assets.rockVariants[sketchfab-low-poly-rocks]"
+   ],
+   "biomes": [
+    "Cold desert",
+    "Glacier",
+    "Tundra"
+   ],
+   "bytes": 71896,
+   "sha256": "282b7428711d0448463c8839df16ed67a91aace1ec24c9959279a5ac1c7131c8",
+   "triangles": 650,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    2.6,
+    1.226,
+    2.514
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "ktx2",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "ktx2",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "ktx2",
+     "width": 512,
+     "height": 512
+    }
+   ],
+   "maxTextureSize": 512,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_mesh_quantization",
+    "KHR_texture_basisu",
+    "KHR_texture_transform"
+   ],
+   "generator": "gltfpack 1.2"
+  },
+  {
+   "path": "public/assets/settlement-props/authored/cart.glb",
+   "role": "runtime",
+   "onDisk": true,
+   "source": "props",
+   "title": "Wooden Cart",
+   "author": "Filip (https://sketchfab.com/filip.hans.nyberg)",
+   "url": "https://sketchfab.com/3d-models/wooden-cart-eb41c6490a5546269055916029e623ee",
+   "licence": "CC-BY-4.0",
+   "style": "stylized game-ready prop",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/extracted/props/settlement/cart.glb",
+   "upstream": null,
+   "madeBy": "scripts/optimize-runtime-assets.mjs",
+   "outputs": [],
+   "usedBy": [
+    "config/authored-props.yaml: settlement.kinds.farmCart.variants[0]",
+    "src/editor/world/settlements/authoredProps.generated.js"
+   ],
+   "biomes": [
+    "any"
+   ],
+   "bytes": 324976,
+   "sha256": "439e0affe44bdab8115fba74d444f3eff160ac9d72310c5fc16bcab1a2fddfaf",
+   "triangles": 1140,
+   "meshes": 3,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    4.222,
+    1.3,
+    1.413
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "ktx2",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "ktx2",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "ktx2",
+     "width": 512,
+     "height": 512
+    }
+   ],
+   "maxTextureSize": 512,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_mesh_quantization",
+    "KHR_texture_basisu",
+    "KHR_texture_transform"
+   ],
+   "generator": "gltfpack 1.2"
+  },
+  {
+   "path": "public/assets/settlement-props/authored/haystack-01.glb",
+   "role": "runtime",
+   "onDisk": true,
+   "source": "props",
+   "title": "Haystack 1",
+   "author": "Frice (https://sketchfab.com/Frice)",
+   "url": "https://sketchfab.com/3d-models/haystack-1-a1bbf38e91b74b08aba7851a00917843",
+   "licence": "CC-BY-4.0",
+   "style": "stylized game-ready prop",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/extracted/props/settlement/haystack-01.glb",
+   "upstream": null,
+   "madeBy": "scripts/optimize-runtime-assets.mjs",
+   "outputs": [],
+   "usedBy": [
+    "config/authored-props.yaml: settlement.kinds.haystack.variants[0]",
+    "src/editor/world/settlements/authoredProps.generated.js"
+   ],
+   "biomes": [
+    "any"
+   ],
+   "bytes": 423012,
+   "sha256": "2078adc3ba52ec8aff7ce03ca7c19de271fae0b5a0366a798895f6e14cd0853b",
+   "triangles": 595,
+   "meshes": 6,
+   "materials": 2,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    2.621,
+    2.499,
+    3.12
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "ktx2",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "ktx2",
+     "width": 512,
+     "height": 512
+    }
+   ],
+   "maxTextureSize": 512,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_mesh_quantization",
+    "KHR_texture_basisu",
+    "KHR_texture_transform"
+   ],
+   "generator": "gltfpack 1.2"
+  },
+  {
+   "path": "public/assets/settlement-props/authored/haystack-02.glb",
+   "role": "runtime",
+   "onDisk": true,
+   "source": "props",
+   "title": "Haystack 2",
+   "author": "Frice (https://sketchfab.com/Frice)",
+   "url": "https://sketchfab.com/3d-models/haystack-2-b0f9bf31bec0474fb20f3d911f427a8c",
+   "licence": "CC-BY-4.0",
+   "style": "stylized game-ready prop",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/extracted/props/settlement/haystack-02.glb",
+   "upstream": null,
+   "madeBy": "scripts/optimize-runtime-assets.mjs",
+   "outputs": [],
+   "usedBy": [
+    "config/authored-props.yaml: settlement.kinds.haystack.variants[1]",
+    "src/editor/world/settlements/authoredProps.generated.js"
+   ],
+   "biomes": [
+    "any"
+   ],
+   "bytes": 421952,
+   "sha256": "57f916234bd0ffd8488598a2ff03be826f8fa6decd811dac2c3e302c41e09d8a",
+   "triangles": 490,
+   "meshes": 6,
+   "materials": 2,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    1.587,
+    1.24,
+    2.389
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "ktx2",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "ktx2",
+     "width": 512,
+     "height": 512
+    }
+   ],
+   "maxTextureSize": 512,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_mesh_quantization",
+    "KHR_texture_basisu",
+    "KHR_texture_transform"
+   ],
+   "generator": "gltfpack 1.2"
+  },
+  {
+   "path": "public/assets/settlement-props/authored/logs.glb",
+   "role": "runtime",
+   "onDisk": true,
+   "source": "props",
+   "title": "Low Poly Chopped Logs ( 164 tris | Game Ready)",
+   "author": "QubikPosh (https://sketchfab.com/ar_paby)",
+   "url": "https://sketchfab.com/3d-models/low-poly-chopped-logs-164-tris-game-ready-18aeae1eb9d249bd8c276c46f33ab689",
+   "licence": "CC-BY-4.0",
+   "style": "stylized game-ready prop",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/extracted/props/settlement/logs.glb",
+   "upstream": null,
+   "madeBy": "scripts/optimize-runtime-assets.mjs",
+   "outputs": [],
+   "usedBy": [
+    "config/authored-props.yaml: settlement.kinds.woodpile.variants[0]",
+    "src/editor/world/settlements/authoredProps.generated.js"
+   ],
+   "biomes": [
+    "any"
+   ],
+   "bytes": 391024,
+   "sha256": "82c9cd9a05a3b85db17881c2fcf08edd02c0fdf4e07eef8488101944907dee00",
+   "triangles": 164,
+   "meshes": 4,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    1.282,
+    0.678,
+    1.682
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "ktx2",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "ktx2",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "ktx2",
+     "width": 512,
+     "height": 512
+    }
+   ],
+   "maxTextureSize": 512,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_mesh_quantization",
+    "KHR_texture_basisu",
+    "KHR_texture_transform"
+   ],
+   "generator": "gltfpack 1.2"
+  },
+  {
+   "path": "public/assets/settlement-props/authored/wharf.glb",
+   "role": "runtime",
+   "onDisk": true,
+   "source": "harbour-props",
+   "title": "the wharf   Lake Sea",
+   "author": "adventurer (https://sketchfab.com/ahmagh2e)",
+   "url": "https://sketchfab.com/3d-models/the-wharf-lake-sea-289e2b2c08eb41fcaf14535e03e8deda",
+   "licence": "CC-BY-4.0",
+   "style": "weathered timber harbour",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/extracted/props/settlement/wharf.glb",
+   "upstream": null,
+   "madeBy": "scripts/optimize-runtime-assets.mjs",
+   "outputs": [],
+   "usedBy": [
+    "config/authored-props.yaml: settlement.kinds.wharf.variants[0]",
+    "src/editor/world/settlements/authoredProps.generated.js"
+   ],
+   "biomes": [
+    "any"
+   ],
+   "bytes": 432244,
+   "sha256": "cdcc1d200ce00985246c66c57a9854152d26d3b12da78eb61212b3bda31749dd",
+   "triangles": 572,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    4.26,
+    3.5,
+    8.605
+   ],
+   "textures": [
+    {
+     "name": null,
+     "format": "ktx2",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "ktx2",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": null,
+     "format": "ktx2",
+     "width": 512,
+     "height": 512
+    }
+   ],
+   "maxTextureSize": 512,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_mesh_quantization",
+    "KHR_texture_basisu",
+    "KHR_texture_transform"
+   ],
+   "generator": "gltfpack 1.2"
+  },
+  {
+   "path": "public/assets/settlement-props/interior-furnishings.glb",
+   "role": "runtime",
+   "onDisk": true,
+   "source": "interior-furnishings",
+   "title": "Settlement interior furnishings",
+   "author": "Sketchfab authors of assets/props/interior, assets/props/treasure_chests_asset_pack.glb (credited per source in assets/README.md); baked by Daniel Sobrado",
+   "url": "https://sketchfab.com",
+   "licence": "CC-BY-4.0",
+   "style": "medieval interior prop",
+   "notes": "Atlas of 35 pieces extracted from CC BY 4.0 Sketchfab downloads; each source is committed and credited.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "tools/blender/interior_props/build_interior_furnishings.py",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 1090156,
+   "sha256": "c03b4f8a7e26911f1906418fdee3cbf7770479073c8442d8d2dcb7bc3f70cd62",
+   "triangles": 11416,
+   "meshes": 35,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    3.997,
+    2.1,
+    3.221
+   ],
+   "textures": [
+    {
+     "name": "interior-furnishings-albedo",
+     "format": "jpeg",
+     "width": 3072,
+     "height": 1536
+    }
+   ],
+   "maxTextureSize": 3072,
+   "extensions": [],
+   "generator": "Khronos glTF Blender I/O v5.3.43"
   },
   {
    "path": "public/assets/settlement-props/interior-props.glb",

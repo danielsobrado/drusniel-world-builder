@@ -152,6 +152,15 @@ sources:
     licence: LicenseRef-Project
     style: stylized prop
     builder: tools/blender/interior_props/build_interior_props.py
+  - id: interior-furnishings
+    match: [public/assets/settlement-props/interior-furnishings.glb]
+    title: Settlement interior furnishings
+    author: Sketchfab authors of assets/props/interior, assets/props/treasure_chests_asset_pack.glb (credited per source in assets/README.md); baked by Daniel Sobrado
+    url: https://sketchfab.com
+    licence: CC-BY-4.0
+    style: medieval interior prop
+    builder: tools/blender/interior_props/build_interior_furnishings.py
+    notes: Atlas of 35 pieces extracted from CC BY 4.0 Sketchfab downloads; each source is committed and credited.
   - id: biome-flora
     match: ['assets/runtime-sources/ground/biomes/*.glb', 'assets/runtime-sources/ground/trunks/*.glb']
     title: Biome flora (15k)

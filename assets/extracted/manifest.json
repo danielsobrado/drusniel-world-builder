@@ -2585,6 +2585,1771 @@
           }
         }
       ]
+    },
+    {
+      "key": "interior-bed",
+      "input": "assets/props/interior/wooden_bed.glb",
+      "sha256": "f536b541509b7e69a4576214184d0e7af03fc51dd8581741fa6247ff784ca091",
+      "bytes": 7511472,
+      "sourceAsset": {
+        "author": "toAflame (https://sketchfab.com/toAflame)",
+        "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+        "source": "https://sketchfab.com/3d-models/wooden-bed-a12d3ae76e3944428f14e5b15d4f0efd",
+        "title": "Wooden Bed"
+      },
+      "outputs": [
+        {
+          "name": "bed",
+          "roots": [
+            "Sketchfab_model"
+          ],
+          "scale": 0.229114,
+          "height": 1.05,
+          "triangleBudget": 400,
+          "sourceTriangles": 532,
+          "output": "assets/extracted/props/interior/bed.glb",
+          "published": null,
+          "simplifyRatio": 0.7518796992481203,
+          "sha256": "35af3d80438f0d8b28f697986a117eed9d5f9b89e16a6a57fc285f9d27f7ca22",
+          "bytes": 109556,
+          "nodes": 5,
+          "meshes": 1,
+          "materials": 1,
+          "textures": 3,
+          "triangles": 400,
+          "bounds": {
+            "min": [
+              -0.967156,
+              0,
+              -1.61038
+            ],
+            "max": [
+              0.967156,
+              1.05,
+              1.61038
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "interior-closet",
+      "input": "assets/props/interior/old_closet.glb",
+      "sha256": "4894f4c9173956a8c867bd85de8f9446778656cb9fd0b0e3f27aff0f47222dd5",
+      "bytes": 3285128,
+      "sourceAsset": {
+        "author": "Farkhad (https://sketchfab.com/farik2311)",
+        "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+        "source": "https://sketchfab.com/3d-models/old-closet-58e00bad070e496bb73604b80229b23e",
+        "title": "Old Closet"
+      },
+      "outputs": [
+        {
+          "name": "closet",
+          "roots": [
+            "Sketchfab_model"
+          ],
+          "scale": 0.897121,
+          "height": 1.9,
+          "triangleBudget": 300,
+          "sourceTriangles": 1164,
+          "output": "assets/extracted/props/interior/closet.glb",
+          "published": null,
+          "simplifyRatio": 0.25773195876288657,
+          "sha256": "a0acfc8457e4b99bd697d05588ceadc9984cf8ceb79af107768a72ed88d42096",
+          "bytes": 165324,
+          "nodes": 6,
+          "meshes": 1,
+          "materials": 1,
+          "textures": 3,
+          "triangles": 500,
+          "bounds": {
+            "min": [
+              -0.590881,
+              0,
+              -0.310578
+            ],
+            "max": [
+              0.590881,
+              1.9,
+              0.310578
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "interior-drawer",
+      "input": "assets/props/interior/medieval_drawer.glb",
+      "sha256": "44ca80f6604d5ec46755c6ad5ece33ff2b9e7cd0391107131f527d2df4ff4268",
+      "bytes": 2844552,
+      "sourceAsset": {
+        "author": "Zambur (https://sketchfab.com/Zambur)",
+        "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+        "source": "https://sketchfab.com/3d-models/medieval-drawer-4f1e62dcea4a4c2588bc80b0b8c034f3",
+        "title": "Medieval Drawer"
+      },
+      "outputs": [
+        {
+          "name": "drawer",
+          "roots": [
+            "Sketchfab_model"
+          ],
+          "scale": 0.20337,
+          "height": 1.05,
+          "triangleBudget": 300,
+          "sourceTriangles": 3448,
+          "output": "assets/extracted/props/interior/drawer.glb",
+          "published": null,
+          "simplifyRatio": 0.08700696055684455,
+          "sha256": "51737ed2ce37b5a1a0871d5b96988d1930c69da44390cc6bfcc1cd19ff1da387",
+          "bytes": 247752,
+          "nodes": 6,
+          "meshes": 1,
+          "materials": 1,
+          "textures": 3,
+          "triangles": 282,
+          "bounds": {
+            "min": [
+              -0.423892,
+              0,
+              -0.70899
+            ],
+            "max": [
+              0.423892,
+              1.05,
+              0.70899
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "interior-cabinet",
+      "input": "assets/props/interior/wood_cabinet.glb",
+      "sha256": "90c759dc2213afab4eeb2772c5a255fded03fc60818dc853b25a295d4f605ac2",
+      "bytes": 9552168,
+      "sourceAsset": {
+        "author": "XialiMu.Bell (https://sketchfab.com/XialiMu.Bell)",
+        "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+        "source": "https://sketchfab.com/3d-models/wood-cabinet-9d7cdd212918484eb83591f25cfd78f7",
+        "title": "Wood_cabinet"
+      },
+      "outputs": [
+        {
+          "name": "cabinet",
+          "roots": [
+            "Cabinet_0202"
+          ],
+          "scale": 0.002024,
+          "height": 1.8,
+          "output": "assets/extracted/props/interior/cabinet.glb",
+          "published": null,
+          "sha256": "411c2103d51175158490158d09df83b4b26c83251ea7c8eb37ec97b05fd8dfde",
+          "bytes": 56012,
+          "nodes": 3,
+          "meshes": 1,
+          "materials": 1,
+          "textures": 2,
+          "triangles": 172,
+          "bounds": {
+            "min": [
+              -0.426028,
+              0,
+              -0.176413
+            ],
+            "max": [
+              0.426028,
+              1.8,
+              0.176413
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "interior-bar",
+      "input": "assets/props/interior/worn_medieval_bar.glb",
+      "sha256": "15e29d5f03293fe7613933073311345e7ce5551bb5792e8944620b345a768c80",
+      "bytes": 1321644,
+      "sourceAsset": {
+        "author": "LewisBaker (https://sketchfab.com/LewisBaker)",
+        "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+        "source": "https://sketchfab.com/3d-models/worn-medieval-bar-46e66c46ad7748e2b7dfafaca5d33dfa",
+        "title": "Worn Medieval Bar"
+      },
+      "outputs": [
+        {
+          "name": "bar",
+          "roots": [
+            "Sketchfab_model"
+          ],
+          "scale": 0.004924,
+          "height": 1.1,
+          "output": "assets/extracted/props/interior/bar.glb",
+          "published": null,
+          "sha256": "e44267777c125b3938d525f67029bcb6f51714338cbdef8c82037779795c5a0f",
+          "bytes": 85196,
+          "nodes": 5,
+          "meshes": 1,
+          "materials": 1,
+          "textures": 3,
+          "triangles": 221,
+          "bounds": {
+            "min": [
+              -1.998414,
+              0,
+              -0.401932
+            ],
+            "max": [
+              1.998414,
+              1.1,
+              0.401932
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "interior-table-long",
+      "input": "assets/props/interior/medieval_table_free.glb",
+      "sha256": "583319edd3caf88e092f795ddb1313d2563bcdb7b616d37f9dcae80d27f26944",
+      "bytes": 11575516,
+      "sourceAsset": {
+        "author": "wolfgar74 (https://sketchfab.com/wolfgar74)",
+        "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+        "source": "https://sketchfab.com/3d-models/medieval-table-free-6d4f897c019f4a55aeda23cda6e6fb57",
+        "title": "Medieval Table (Free)"
+      },
+      "outputs": [
+        {
+          "name": "table-long",
+          "roots": [
+            "Sketchfab_model"
+          ],
+          "scale": 0.009524,
+          "height": 0.78,
+          "triangleBudget": 400,
+          "sourceTriangles": 2138,
+          "output": "assets/extracted/props/interior/table-long.glb",
+          "published": null,
+          "simplifyRatio": 0.18709073900841908,
+          "sha256": "c4304d6da85d9e6ce1f2eb1e20dc573584d644572d34e059eda8322ae83652c9",
+          "bytes": 338540,
+          "nodes": 6,
+          "meshes": 1,
+          "materials": 1,
+          "textures": 3,
+          "triangles": 400,
+          "bounds": {
+            "min": [
+              -0.47216,
+              0,
+              -1.140613
+            ],
+            "max": [
+              0.47216,
+              0.78,
+              1.140613
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "interior-table-old",
+      "input": "assets/props/interior/old_wooden_table.glb",
+      "sha256": "06f4950b5db8db5d193aa0217d5c1215b1a06032f630974fd02cee35cddff9d2",
+      "bytes": 2504088,
+      "sourceAsset": {
+        "author": "GameDev Nick (https://sketchfab.com/GameDevNick)",
+        "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+        "source": "https://sketchfab.com/3d-models/old-wooden-table-e53a5ef2faf84edcaddf49d4d27f366c",
+        "title": "Old Wooden Table"
+      },
+      "outputs": [
+        {
+          "name": "table-old",
+          "roots": [
+            "Sketchfab_model"
+          ],
+          "scale": 0.240869,
+          "height": 0.78,
+          "output": "assets/extracted/props/interior/table-old.glb",
+          "published": null,
+          "sha256": "493d4ddfdd0d2383af39024d7a6edb1616a719b2f1748863c609f29b05cfde40",
+          "bytes": 193812,
+          "nodes": 6,
+          "meshes": 1,
+          "materials": 1,
+          "textures": 2,
+          "triangles": 300,
+          "bounds": {
+            "min": [
+              -0.385274,
+              0,
+              -0.712619
+            ],
+            "max": [
+              0.385274,
+              0.78,
+              0.712619
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "interior-church-bench",
+      "input": "assets/props/interior/church_bench.glb",
+      "sha256": "1a4d5f1a60fc83385658f3603e37c0efb9e330cb0881cc0ceee11cd12d6101a1",
+      "bytes": 9204532,
+      "sourceAsset": {
+        "author": "Sololopenko (https://sketchfab.com/Sololopenko)",
+        "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+        "source": "https://sketchfab.com/3d-models/church-bench-bec41018cdae4280994ce6eed629a312",
+        "title": "Church bench"
+      },
+      "outputs": [
+        {
+          "name": "church-bench",
+          "roots": [
+            "Sketchfab_model"
+          ],
+          "scale": 0.747638,
+          "height": 1,
+          "triangleBudget": 500,
+          "sourceTriangles": 5598,
+          "output": "assets/extracted/props/interior/church-bench.glb",
+          "published": null,
+          "simplifyRatio": 0.08931761343336907,
+          "sha256": "e927b4e6a620c00953c6f54c534e16a30ddb1ec36c96afc10601677e43647404",
+          "bytes": 194252,
+          "nodes": 6,
+          "meshes": 1,
+          "materials": 1,
+          "textures": 3,
+          "triangles": 499,
+          "bounds": {
+            "min": [
+              -0.272779,
+              0,
+              -0.777135
+            ],
+            "max": [
+              0.272779,
+              1,
+              0.777135
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "interior-bench",
+      "input": "assets/props/interior/wooden_bench.glb",
+      "sha256": "b2050ee592a56a9ae5bb99f0c3b9655b68955b4f180b16c19fae2b573a59acfa",
+      "bytes": 12334696,
+      "sourceAsset": {
+        "author": "VVMGames (https://sketchfab.com/vvmgames)",
+        "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+        "source": "https://sketchfab.com/3d-models/wooden-bench-c251ba8077434a4396d6c677ffba3a7d",
+        "title": "Wooden bench"
+      },
+      "outputs": [
+        {
+          "name": "bench",
+          "roots": [
+            "Sketchfab_model"
+          ],
+          "scale": 1,
+          "height": 0.45,
+          "output": "assets/extracted/props/interior/bench.glb",
+          "published": null,
+          "sha256": "33796249ddabcbece017164256fd835d61008620f62ecc886a7734032745734e",
+          "bytes": 189168,
+          "nodes": 6,
+          "meshes": 1,
+          "materials": 1,
+          "textures": 3,
+          "triangles": 244,
+          "bounds": {
+            "min": [
+              -0.75,
+              0,
+              -0.1745
+            ],
+            "max": [
+              0.75,
+              0.45,
+              0.1745
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "interior-chair",
+      "input": "assets/props/interior/savonarola_chair.glb",
+      "sha256": "0809eba256a621b0bfb25064351e74ec4fbd5721da3a712402aaa51d123e53a3",
+      "bytes": 13249432,
+      "sourceAsset": {
+        "author": "exiS7-Gs (https://sketchfab.com/exiS7-Gs)",
+        "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+        "source": "https://sketchfab.com/3d-models/savonarola-chair-5edd06eea6924a259524151452389878",
+        "title": "Savonarola Chair"
+      },
+      "outputs": [
+        {
+          "name": "chair",
+          "roots": [
+            "Sketchfab_model"
+          ],
+          "scale": 0.180168,
+          "height": 0.95,
+          "triangleBudget": 500,
+          "sourceTriangles": 5356,
+          "output": "assets/extracted/props/interior/chair.glb",
+          "published": null,
+          "simplifyRatio": 0.09335324869305452,
+          "sha256": "27044378d17eb8e39a6ab32644f8548879a25514e7b3a9a7c77d7746bbe23734",
+          "bytes": 754640,
+          "nodes": 14,
+          "meshes": 5,
+          "materials": 5,
+          "textures": 20,
+          "triangles": 578,
+          "bounds": {
+            "min": [
+              -0.244134,
+              0,
+              -0.380136
+            ],
+            "max": [
+              0.244134,
+              0.95,
+              0.380136
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "interior-bookcases",
+      "input": "assets/props/interior/wooden_bookcases_with_books.glb",
+      "sha256": "2985accec8c78525eb33c8a11b6e8df0c35d6edcb1b30910ef83e5c4bb5cbe2a",
+      "bytes": 3044792,
+      "sourceAsset": {
+        "author": "Matthew Collings (https://sketchfab.com/mtcollings)",
+        "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+        "source": "https://sketchfab.com/3d-models/wooden-bookcases-with-books-d0618ac16b2a4a87b9b6c7d5e6765626",
+        "title": "Wooden Bookcases with Books"
+      },
+      "outputs": [
+        {
+          "name": "bookcase-tall",
+          "roots": [
+            "Victorian Bookcase Tall"
+          ],
+          "scale": 1.064592,
+          "height": 1.9,
+          "triangleBudget": 700,
+          "sourceTriangles": 4564,
+          "output": "assets/extracted/props/interior/bookcase-tall.glb",
+          "published": null,
+          "simplifyRatio": 0.15337423312883436,
+          "sha256": "e6572884a155a6f0970496d7ec43ad8bcf0887ab9eee841e1f602837b47e7daf",
+          "bytes": 471324,
+          "nodes": 19,
+          "meshes": 9,
+          "materials": 1,
+          "textures": 3,
+          "triangles": 991,
+          "bounds": {
+            "min": [
+              -0.505681,
+              0,
+              -0.188965
+            ],
+            "max": [
+              0.505681,
+              1.9,
+              0.188965
+            ]
+          }
+        },
+        {
+          "name": "bookcase-low",
+          "roots": [
+            "Victorian Bookcase Small"
+          ],
+          "scale": 1,
+          "height": 1.2,
+          "triangleBudget": 450,
+          "sourceTriangles": 2512,
+          "output": "assets/extracted/props/interior/bookcase-low.glb",
+          "published": null,
+          "simplifyRatio": 0.17914012738853502,
+          "sha256": "804e9f9e0673a9291c117f3c4d6b77110cd716609f36a24fd4591849ba1b6bb0",
+          "bytes": 299476,
+          "nodes": 15,
+          "meshes": 7,
+          "materials": 1,
+          "textures": 3,
+          "triangles": 606,
+          "bounds": {
+            "min": [
+              -0.480362,
+              0,
+              -0.441867
+            ],
+            "max": [
+              0.480362,
+              1.2,
+              0.441867
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "interior-library-shelf",
+      "input": "assets/props/interior/library_wooden_-_18mb.glb",
+      "sha256": "3bad582d9ca1b1834a36975cf3ceeaf0b791e819f0360b407a8224929ead4284",
+      "bytes": 8753468,
+      "sourceAsset": {
+        "author": "Mehdi Shahsavan (https://sketchfab.com/ahmagh2e)",
+        "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+        "source": "https://sketchfab.com/3d-models/library-wooden-18mb-36b68cbe33b5402faf7e65dc870bb9fa",
+        "title": "Library wooden - 18MB"
+      },
+      "outputs": [
+        {
+          "name": "library-shelf",
+          "roots": [
+            "01"
+          ],
+          "scale": 0.895655,
+          "height": 2.1,
+          "output": "assets/extracted/props/interior/library-shelf.glb",
+          "published": null,
+          "sha256": "d95abb7ee61c9813c70235310acd4b0dfe9c7bb1aee7c9722772a6fc845c1d19",
+          "bytes": 106668,
+          "nodes": 3,
+          "meshes": 1,
+          "materials": 1,
+          "textures": 3,
+          "triangles": 213,
+          "bounds": {
+            "min": [
+              -0.233986,
+              0,
+              -0.556649
+            ],
+            "max": [
+              0.233986,
+              2.1,
+              0.556649
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "interior-tall-shelf",
+      "input": "assets/props/interior/tall_wooden_medieval_shelf.glb",
+      "sha256": "fa90749a852ffece4cce33c8aaa651949b9a24553b3dc2b8f1d48f0ebb550501",
+      "bytes": 11677400,
+      "sourceAsset": {
+        "author": "Oliver Triplett (https://sketchfab.com/OliverTriplett)",
+        "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+        "source": "https://sketchfab.com/3d-models/tall-wooden-medieval-shelf-b6a608be31e943f6a7c06b4134573a91",
+        "title": "Tall Wooden Medieval Shelf"
+      },
+      "outputs": [
+        {
+          "name": "tall-shelf",
+          "roots": [
+            "Tall_Shelf_Group_1_low"
+          ],
+          "scale": 0.936811,
+          "height": 2,
+          "triangleBudget": 700,
+          "sourceTriangles": 1156,
+          "output": "assets/extracted/props/interior/tall-shelf.glb",
+          "published": null,
+          "simplifyRatio": 0.6055363321799307,
+          "sha256": "049b230bbad311097b87f1bc6a3469750336663fb2fbbab40a344bba54491483",
+          "bytes": 190216,
+          "nodes": 3,
+          "meshes": 1,
+          "materials": 1,
+          "textures": 3,
+          "triangles": 699,
+          "bounds": {
+            "min": [
+              -0.478506,
+              0,
+              -0.410548
+            ],
+            "max": [
+              0.478506,
+              2,
+              0.410548
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "interior-cauldron",
+      "input": "assets/props/interior/old_forged_fire_cauldron.glb",
+      "sha256": "8ac5de24ccd82db3ef3f07a5e522d34271f69ce77611a9ca469e370b6dc0e9a3",
+      "bytes": 3663752,
+      "sourceAsset": {
+        "author": "Incg5764 (https://sketchfab.com/incg5764)",
+        "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+        "source": "https://sketchfab.com/3d-models/old-forged-fire-cauldron-1ecacae62f8e47a887c324a542ef6dbe",
+        "title": "Old Forged Fire Cauldron"
+      },
+      "outputs": [
+        {
+          "name": "cauldron",
+          "roots": [
+            "Sketchfab_model"
+          ],
+          "scale": 0.194292,
+          "height": 0.62,
+          "triangleBudget": 400,
+          "sourceTriangles": 4316,
+          "output": "assets/extracted/props/interior/cauldron.glb",
+          "published": null,
+          "simplifyRatio": 0.09267840593141798,
+          "sha256": "2f3e9ca399d5c4da87c3569dc1cd6347b6bfc03b629b6b9446972a681649f597",
+          "bytes": 306848,
+          "nodes": 6,
+          "meshes": 1,
+          "materials": 1,
+          "textures": 3,
+          "triangles": 392,
+          "bounds": {
+            "min": [
+              -0.244051,
+              0,
+              -0.213922
+            ],
+            "max": [
+              0.244051,
+              0.62,
+              0.213922
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "interior-candles",
+      "input": "assets/props/interior/candles_-_low_poly.glb",
+      "sha256": "e3e5134fabc8c855b9e42a8ff9476b1a22fc4bc1d94b92839916c8bc4908ad03",
+      "bytes": 1622724,
+      "sourceAsset": {
+        "author": "gravyart (https://sketchfab.com/gravyart)",
+        "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+        "source": "https://sketchfab.com/3d-models/candles-low-poly-b7afa149101548caafa1e5f3da01ec94",
+        "title": "Candles - Low Poly"
+      },
+      "outputs": [
+        {
+          "name": "candles",
+          "roots": [
+            "Retopo_Candle.001",
+            "Retopo_Candle.002",
+            "Retopo_Candle.003"
+          ],
+          "scale": 0.871578,
+          "height": 0.2,
+          "triangleBudget": 300,
+          "sourceTriangles": 6441,
+          "output": "assets/extracted/props/interior/candles.glb",
+          "published": null,
+          "simplifyRatio": 0.04657661853749418,
+          "sha256": "2615e978fddc7386bc85da394666a93b5560fe2f2fe275d17170bfb7e77392fb",
+          "bytes": 159920,
+          "nodes": 7,
+          "meshes": 3,
+          "materials": 1,
+          "textures": 3,
+          "triangles": 298,
+          "bounds": {
+            "min": [
+              -0.139157,
+              0,
+              -0.139817
+            ],
+            "max": [
+              0.139157,
+              0.2,
+              0.139817
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "interior-wall-candle",
+      "input": "assets/props/interior/wall_candle.glb",
+      "sha256": "cb3ef4cb2a2e51959c5aedabea910ff26e7288b6dbfabf3d7c2ce2146fb56177",
+      "bytes": 3821724,
+      "sourceAsset": {
+        "author": "Valo Niskanen (https://sketchfab.com/Valo.Niskanen)",
+        "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+        "source": "https://sketchfab.com/3d-models/wall-candle-593098a9230d4438a40688957784237d",
+        "title": "Wall candle"
+      },
+      "outputs": [
+        {
+          "name": "wall-candle",
+          "roots": [
+            "Sketchfab_model"
+          ],
+          "scale": 0.13719,
+          "height": 0.36,
+          "triangleBudget": 300,
+          "sourceTriangles": 2985,
+          "output": "assets/extracted/props/interior/wall-candle.glb",
+          "published": null,
+          "simplifyRatio": 0.10050251256281408,
+          "sha256": "5028525b52687f893e0d613125a60e2b99b23d322b844b169fbffb754e4dcf07",
+          "bytes": 82676,
+          "nodes": 6,
+          "meshes": 1,
+          "materials": 1,
+          "textures": 2,
+          "triangles": 300,
+          "bounds": {
+            "min": [
+              -0.162088,
+              0,
+              -0.123796
+            ],
+            "max": [
+              0.162088,
+              0.36,
+              0.123796
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "interior-books",
+      "input": "assets/props/interior/12_old_books.glb",
+      "sha256": "b50da42080fdfa4651546a829c380c1bc849ff66e9a2a4163308cf0e2a58b515",
+      "bytes": 24043540,
+      "sourceAsset": {
+        "author": "Pedro Silva (https://sketchfab.com/pxdrosilva)",
+        "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+        "source": "https://sketchfab.com/3d-models/12-old-books-d845597f22d8454cb9775dc8018bc5a8",
+        "title": "12 Old Books"
+      },
+      "outputs": [
+        {
+          "name": "book-01",
+          "roots": [
+            "Book1"
+          ],
+          "scale": 1,
+          "output": "assets/extracted/props/interior/book-01.glb",
+          "published": null,
+          "sha256": "e98ac38b0f13b79c4ac51e76f932bcd99c9d76ebcd7aeb4e8b1d7d9399934248",
+          "bytes": 124580,
+          "nodes": 3,
+          "meshes": 1,
+          "materials": 1,
+          "textures": 3,
+          "triangles": 80,
+          "bounds": {
+            "min": [
+              -0.126571,
+              0,
+              -0.162154
+            ],
+            "max": [
+              0.126571,
+              0.049485,
+              0.162154
+            ]
+          }
+        },
+        {
+          "name": "book-02",
+          "roots": [
+            "Book6"
+          ],
+          "scale": 1,
+          "output": "assets/extracted/props/interior/book-02.glb",
+          "published": null,
+          "sha256": "a3a4c427d0c75588d6e654aa16d012d01556342547ab1cd07da7ab74a4743482",
+          "bytes": 128940,
+          "nodes": 3,
+          "meshes": 1,
+          "materials": 1,
+          "textures": 3,
+          "triangles": 80,
+          "bounds": {
+            "min": [
+              -0.162301,
+              0,
+              -0.185142
+            ],
+            "max": [
+              0.162301,
+              0.101426,
+              0.185142
+            ]
+          }
+        },
+        {
+          "name": "book-03",
+          "roots": [
+            "Book9"
+          ],
+          "scale": 1,
+          "output": "assets/extracted/props/interior/book-03.glb",
+          "published": null,
+          "sha256": "74a2811a4b0d6e4c0436751ed26f4d5f4849a6c3f060a5cfecc2c63958a6bd74",
+          "bytes": 84736,
+          "nodes": 3,
+          "meshes": 1,
+          "materials": 1,
+          "textures": 3,
+          "triangles": 80,
+          "bounds": {
+            "min": [
+              -0.178493,
+              0,
+              -0.189746
+            ],
+            "max": [
+              0.178493,
+              0.107185,
+              0.189746
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "interior-open-book",
+      "input": "assets/props/interior/medieval_open_book_1.glb",
+      "sha256": "efb571e9889db68b30445ca8583fbabd44d56885b51aee0904ee7b240b2546d8",
+      "bytes": 8517636,
+      "sourceAsset": {
+        "author": "J0Y (https://sketchfab.com/lloydrostek)",
+        "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+        "source": "https://sketchfab.com/3d-models/medieval-open-book-1-b30b6a9018f842e7b12622387979b0fa",
+        "title": "Medieval Open Book 1"
+      },
+      "outputs": [
+        {
+          "name": "book-open",
+          "roots": [
+            "Sketchfab_model"
+          ],
+          "scale": 0.2,
+          "triangleBudget": 300,
+          "sourceTriangles": 513,
+          "output": "assets/extracted/props/interior/book-open.glb",
+          "published": null,
+          "simplifyRatio": 0.5847953216374269,
+          "sha256": "dc9a9a3180c2c8999009314bc8e39b04f7c26548360f2441d6aeb951d446d5c8",
+          "bytes": 161312,
+          "nodes": 5,
+          "meshes": 1,
+          "materials": 1,
+          "textures": 3,
+          "triangles": 300,
+          "bounds": {
+            "min": [
+              -0.2,
+              0,
+              -0.025249
+            ],
+            "max": [
+              0.2,
+              0.311664,
+              0.025249
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "interior-scroll",
+      "input": "assets/props/interior/old__ancient_scroll.glb",
+      "sha256": "c2e8f0d6d223454f35f49d54765b7c91667e28852f40f819cc28837e450aa0de",
+      "bytes": 2416504,
+      "sourceAsset": {
+        "author": "Kigha (https://sketchfab.com/Kigha)",
+        "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+        "source": "https://sketchfab.com/3d-models/old-ancient-scroll-73e9333251c7490786f99e67beb41d6e",
+        "title": "Old / Ancient Scroll"
+      },
+      "outputs": [
+        {
+          "name": "scroll",
+          "roots": [
+            "Sketchfab_model"
+          ],
+          "scale": 0.01,
+          "triangleBudget": 200,
+          "sourceTriangles": 1280,
+          "output": "assets/extracted/props/interior/scroll.glb",
+          "published": null,
+          "simplifyRatio": 0.15625,
+          "sha256": "695abd34b7bf4416861b9a6527a621bddcdcc33c1228719e70ba962415307e31",
+          "bytes": 148360,
+          "nodes": 6,
+          "meshes": 1,
+          "materials": 1,
+          "textures": 3,
+          "triangles": 200,
+          "bounds": {
+            "min": [
+              -0.154434,
+              0,
+              -0.021142
+            ],
+            "max": [
+              0.154434,
+              0.038337,
+              0.021142
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "interior-mirror",
+      "input": "assets/props/interior/mirror.glb",
+      "sha256": "3aa4a24c5c45c6d7e17cf2fc99d2e6844aa98af900ecd72e521d95735afb3cbe",
+      "bytes": 6100960,
+      "sourceAsset": {
+        "author": "hynuysuu (https://sketchfab.com/hynuysuu)",
+        "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+        "source": "https://sketchfab.com/3d-models/mirror-3efcb2a41d7a43c3ad0388292bb7e409",
+        "title": "mirror"
+      },
+      "outputs": [
+        {
+          "name": "mirror",
+          "roots": [
+            "Sketchfab_model"
+          ],
+          "scale": 0.01,
+          "output": "assets/extracted/props/interior/mirror.glb",
+          "published": null,
+          "sha256": "fabac93bcdd47e2e16bc4ebc196130055939ae9f70e8fe5aedeffdccaa0248ec",
+          "bytes": 119620,
+          "nodes": 6,
+          "meshes": 1,
+          "materials": 1,
+          "textures": 3,
+          "triangles": 346,
+          "bounds": {
+            "min": [
+              -0.063274,
+              0,
+              -0.138548
+            ],
+            "max": [
+              0.063274,
+              0.007567,
+              0.138548
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "interior-ottoman",
+      "input": "assets/props/interior/ottoman_pillow_and_carpets.glb",
+      "sha256": "bd13771f3f7f2d93e6809646fcb9c5f0a055108d549379c3240a69e553282a8f",
+      "bytes": 6666304,
+      "sourceAsset": {
+        "author": "gauvain_boiche (https://sketchfab.com/gauvain_boiche)",
+        "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+        "source": "https://sketchfab.com/3d-models/ottoman-pillow-and-carpets-05a589b28b6946d6912160f9075a2534",
+        "title": "Ottoman Pillow and Carpets"
+      },
+      "outputs": [
+        {
+          "name": "carpet",
+          "roots": [
+            "Tapis"
+          ],
+          "scale": 0.003,
+          "output": "assets/extracted/props/interior/carpet.glb",
+          "published": null,
+          "sha256": "ad6988a98b689dfa8ed63a4744843a08900f6d681de839e1f4365d67f606b970",
+          "bytes": 1049988,
+          "nodes": 3,
+          "meshes": 1,
+          "materials": 1,
+          "textures": 2,
+          "triangles": 8,
+          "bounds": {
+            "min": [
+              -0.812959,
+              0,
+              -1.15932
+            ],
+            "max": [
+              0.812959,
+              0.013018,
+              1.15932
+            ]
+          }
+        },
+        {
+          "name": "cushions",
+          "roots": [
+            "Coussins"
+          ],
+          "scale": 0.003,
+          "output": "assets/extracted/props/interior/cushions.glb",
+          "published": null,
+          "sha256": "bd3ee6d5147c493ca805220659f28e66ddf465d54e7a23b0cbf72fa4ff8df94a",
+          "bytes": 310180,
+          "nodes": 3,
+          "meshes": 1,
+          "materials": 1,
+          "textures": 3,
+          "triangles": 328,
+          "bounds": {
+            "min": [
+              -0.597606,
+              0,
+              -0.945031
+            ],
+            "max": [
+              0.597606,
+              0.073187,
+              0.945031
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "interior-lights",
+      "input": "assets/props/interior/mega_lights_pack.glb",
+      "sha256": "a1439cfbc7362a0e4efa1d8e9f069ec5abeb5b650f5e65380b8b7bd0a5b9ef10",
+      "bytes": 11396616,
+      "sourceAsset": {
+        "author": "burnedhrum (https://sketchfab.com/burnedhrum)",
+        "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+        "source": "https://sketchfab.com/3d-models/mega-lights-pack-64f05bccecee49ebb7f26c5b949c92e3",
+        "title": "Mega Lights Pack"
+      },
+      "outputs": [
+        {
+          "name": "lantern",
+          "roots": [
+            "SM_Lantern_003"
+          ],
+          "scale": 0.003173,
+          "height": 0.45,
+          "triangleBudget": 300,
+          "sourceTriangles": 422,
+          "output": "assets/extracted/props/interior/lantern.glb",
+          "published": null,
+          "simplifyRatio": 0.7109004739336493,
+          "sha256": "627011f6a6035b1019281331c6d774cfc35b0e1ca341734d3db206c89b6c1d26",
+          "bytes": 50212,
+          "nodes": 3,
+          "meshes": 1,
+          "materials": 1,
+          "textures": 1,
+          "triangles": 300,
+          "bounds": {
+            "min": [
+              -0.114115,
+              0,
+              -0.11098
+            ],
+            "max": [
+              0.114115,
+              0.45,
+              0.11098
+            ]
+          }
+        },
+        {
+          "name": "brazier",
+          "roots": [
+            "SM_Brazier_007"
+          ],
+          "scale": 0.006547,
+          "height": 0.95,
+          "triangleBudget": 400,
+          "sourceTriangles": 1180,
+          "output": "assets/extracted/props/interior/brazier.glb",
+          "published": null,
+          "simplifyRatio": 0.3389830508474576,
+          "sha256": "659ccf57b1f459b0d7aff8590e02a560bae9e6f7e82135e1c9fb0df725c8f53b",
+          "bytes": 66648,
+          "nodes": 4,
+          "meshes": 2,
+          "materials": 2,
+          "textures": 1,
+          "triangles": 398,
+          "bounds": {
+            "min": [
+              -0.365973,
+              0,
+              -0.365973
+            ],
+            "max": [
+              0.365973,
+              0.95,
+              0.365973
+            ]
+          }
+        },
+        {
+          "name": "torch-stand",
+          "roots": [
+            "SM_Torchlight_006"
+          ],
+          "scale": 0.008393,
+          "height": 1.75,
+          "triangleBudget": 400,
+          "sourceTriangles": 1006,
+          "output": "assets/extracted/props/interior/torch-stand.glb",
+          "published": null,
+          "simplifyRatio": 0.3976143141153082,
+          "sha256": "3936cae859e795347672a0c48bd46b37c29d3353a40828d1932dda6f609ff675",
+          "bytes": 82092,
+          "nodes": 4,
+          "meshes": 2,
+          "materials": 2,
+          "textures": 1,
+          "triangles": 462,
+          "bounds": {
+            "min": [
+              -0.175117,
+              0,
+              -0.176002
+            ],
+            "max": [
+              0.175117,
+              1.75,
+              0.176002
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "interior-vessels",
+      "input": "assets/props/interior/vessel_pack.glb",
+      "sha256": "cd056cf85c9ba15fdc067bc65097ae6ecbc43746fe46661ab2e2527ebd8affc1",
+      "bytes": 2682436,
+      "sourceAsset": {
+        "author": "MCStudios (https://sketchfab.com/mcstudios)",
+        "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+        "source": "https://sketchfab.com/3d-models/vessel-pack-e7f4be89823641d49223005a71525acf",
+        "title": "Vessel pack"
+      },
+      "outputs": [
+        {
+          "name": "vessel-01",
+          "roots": [
+            "Plane.005"
+          ],
+          "scale": 0.0004,
+          "output": "assets/extracted/props/interior/vessel-01.glb",
+          "published": null,
+          "sha256": "f0348d6aef03ef79496226f9b2a7b84651dbd8e503e5cab86e6ae4e5749c7cd2",
+          "bytes": 141236,
+          "nodes": 3,
+          "meshes": 1,
+          "materials": 1,
+          "textures": 1,
+          "triangles": 240,
+          "bounds": {
+            "min": [
+              -0.062933,
+              0,
+              -0.062933
+            ],
+            "max": [
+              0.062933,
+              0.275715,
+              0.062933
+            ]
+          }
+        },
+        {
+          "name": "vessel-02",
+          "roots": [
+            "Plane.011"
+          ],
+          "scale": 0.0004,
+          "output": "assets/extracted/props/interior/vessel-02.glb",
+          "published": null,
+          "sha256": "f0fc03d1fb2e29cf7df799d9b432e0418f90fa95bd57e928bbf3ac7dd23d0d0e",
+          "bytes": 150892,
+          "nodes": 3,
+          "meshes": 1,
+          "materials": 1,
+          "textures": 1,
+          "triangles": 446,
+          "bounds": {
+            "min": [
+              -0.045965,
+              0,
+              -0.045965
+            ],
+            "max": [
+              0.045965,
+              0.372606,
+              0.045965
+            ]
+          }
+        },
+        {
+          "name": "vessel-03",
+          "roots": [
+            "Plane.023"
+          ],
+          "scale": 0.0004,
+          "output": "assets/extracted/props/interior/vessel-03.glb",
+          "published": null,
+          "sha256": "7f8bbb44721af770d8f464b3f486b9cf83da9e1aaadea5020b5a14bbec580033",
+          "bytes": 152520,
+          "nodes": 3,
+          "meshes": 1,
+          "materials": 1,
+          "textures": 1,
+          "triangles": 416,
+          "bounds": {
+            "min": [
+              -0.057856,
+              0,
+              -0.057856
+            ],
+            "max": [
+              0.057856,
+              0.22791,
+              0.057856
+            ]
+          }
+        },
+        {
+          "name": "vessel-04",
+          "roots": [
+            "Circle"
+          ],
+          "scale": 0.0004,
+          "output": "assets/extracted/props/interior/vessel-04.glb",
+          "published": null,
+          "sha256": "a81d76c7f21789a8715d1c56cd9e49de7ade0e94e7817b0a56d7f82e841cea28",
+          "bytes": 174336,
+          "nodes": 3,
+          "meshes": 1,
+          "materials": 1,
+          "textures": 1,
+          "triangles": 742,
+          "bounds": {
+            "min": [
+              -0.127192,
+              0,
+              -0.127192
+            ],
+            "max": [
+              0.127192,
+              0.383867,
+              0.127192
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "interior-chests",
+      "input": "assets/props/treasure_chests_asset_pack.glb",
+      "sha256": "5f6bab28bfd436d26bea0b13288974d479645f732254470a7a12596688708d7a",
+      "bytes": 12812188,
+      "sourceAsset": {
+        "author": "radioape (https://sketchfab.com/radioape)",
+        "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+        "source": "https://sketchfab.com/3d-models/treasure-chests-asset-pack-0db556d9681e4ae4bd8f5dd8646d725b",
+        "title": "Treasure chests asset pack"
+      },
+      "outputs": [
+        {
+          "name": "chest-01",
+          "roots": [
+            "Chest1_closed"
+          ],
+          "scale": 0.198517,
+          "height": 0.6,
+          "triangleBudget": 450,
+          "sourceTriangles": 982,
+          "output": "assets/extracted/props/interior/chest-01.glb",
+          "published": null,
+          "simplifyRatio": 0.45824847250509165,
+          "sha256": "7177fd731df0c2ae910ab35ea09c46d4e6983a973049aa343e181d4675ec547d",
+          "bytes": 218144,
+          "nodes": 3,
+          "meshes": 1,
+          "materials": 1,
+          "textures": 3,
+          "triangles": 450,
+          "bounds": {
+            "min": [
+              -0.296172,
+              0,
+              -0.427055
+            ],
+            "max": [
+              0.296172,
+              0.6,
+              0.427055
+            ]
+          }
+        },
+        {
+          "name": "chest-02",
+          "roots": [
+            "Chest3_closed"
+          ],
+          "scale": 0.172798,
+          "height": 0.66,
+          "triangleBudget": 450,
+          "sourceTriangles": 1248,
+          "output": "assets/extracted/props/interior/chest-02.glb",
+          "published": null,
+          "simplifyRatio": 0.3605769230769231,
+          "sha256": "3aa3c9a3079f194c824903280965f1961abcf62c7f8f355ef4dd4f39ac99d0fd",
+          "bytes": 213932,
+          "nodes": 3,
+          "meshes": 1,
+          "materials": 1,
+          "textures": 3,
+          "triangles": 450,
+          "bounds": {
+            "min": [
+              -0.257745,
+              0,
+              -0.389994
+            ],
+            "max": [
+              0.257745,
+              0.66,
+              0.389994
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "interior-door",
+      "input": "assets/props/interior/medieval_door_pack.glb",
+      "sha256": "58e91df7a612fae17248a232b8399795d23a3b3779c742402db69ebd36c135fe",
+      "bytes": 17700144,
+      "sourceAsset": {
+        "author": "Thangzy (https://sketchfab.com/thangzy)",
+        "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+        "source": "https://sketchfab.com/3d-models/medieval-door-pack-7359ae35ee664739aaaab25726ca4792",
+        "title": "Medieval Door Pack"
+      },
+      "outputs": [
+        {
+          "name": "door",
+          "roots": [
+            "DoorOneSide"
+          ],
+          "scale": 1.041545,
+          "height": 2,
+          "triangleBudget": 300,
+          "sourceTriangles": 784,
+          "output": "assets/extracted/props/interior/door.glb",
+          "published": null,
+          "simplifyRatio": 0.3826530612244898,
+          "sha256": "8b922664d3ac56a291f8e0d1ee49b80b2686eb08317d0a9b5dc39645dc325e85",
+          "bytes": 757296,
+          "nodes": 3,
+          "meshes": 1,
+          "materials": 1,
+          "textures": 3,
+          "triangles": 300,
+          "bounds": {
+            "min": [
+              -0.772562,
+              0,
+              -0.058693
+            ],
+            "max": [
+              0.772562,
+              2,
+              0.058693
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "settlement-haystacks",
+      "input": "assets/props/haystack_1.glb",
+      "sha256": "7730dff3bb30e42bcba0c4430466ed42a2b95141e1285449b265bdd4e9ec8e2e",
+      "bytes": 4466292,
+      "sourceAsset": {
+        "author": "Frice (https://sketchfab.com/Frice)",
+        "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+        "source": "https://sketchfab.com/3d-models/haystack-1-a1bbf38e91b74b08aba7851a00917843",
+        "title": "Haystack 1"
+      },
+      "outputs": [
+        {
+          "name": "haystack-01",
+          "roots": [
+            "Sketchfab_model"
+          ],
+          "scale": 1,
+          "triangleBudget": 600,
+          "sourceTriangles": 1172,
+          "output": "assets/extracted/props/settlement/haystack-01.glb",
+          "published": "public/assets/settlement-props/authored/haystack-01.glb",
+          "simplifyRatio": 0.5119453924914675,
+          "sha256": "9c8feacbea0aa81a2f45059d868daf5048b09317f48dbb8f5700fa562ed47b74",
+          "bytes": 946820,
+          "nodes": 20,
+          "meshes": 8,
+          "materials": 2,
+          "textures": 2,
+          "triangles": 595,
+          "bounds": {
+            "min": [
+              -1.090688,
+              0,
+              -1.559973
+            ],
+            "max": [
+              1.090688,
+              2.118072,
+              1.559973
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "settlement-haystack-small",
+      "input": "assets/props/haystack_2.glb",
+      "sha256": "195cce0a8642cf3915d04da3f90f70411c830e9a923eda684748bc5a08006621",
+      "bytes": 4452284,
+      "sourceAsset": {
+        "author": "Frice (https://sketchfab.com/Frice)",
+        "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+        "source": "https://sketchfab.com/3d-models/haystack-2-b0f9bf31bec0474fb20f3d911f427a8c",
+        "title": "Haystack 2"
+      },
+      "outputs": [
+        {
+          "name": "haystack-02",
+          "roots": [
+            "Sketchfab_model"
+          ],
+          "scale": 1,
+          "triangleBudget": 500,
+          "sourceTriangles": 932,
+          "output": "assets/extracted/props/settlement/haystack-02.glb",
+          "published": "public/assets/settlement-props/authored/haystack-02.glb",
+          "simplifyRatio": 0.5364806866952789,
+          "sha256": "47a2d727c141bdfb23ff51f78fb2c2eb7959d9bdab894c7c5dcb6442a98adbf4",
+          "bytes": 939352,
+          "nodes": 38,
+          "meshes": 17,
+          "materials": 2,
+          "textures": 2,
+          "triangles": 490,
+          "bounds": {
+            "min": [
+              -0.565075,
+              0,
+              -1.041974
+            ],
+            "max": [
+              0.565075,
+              0.854465,
+              1.041974
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "settlement-cart",
+      "input": "assets/props/wooden_cart.glb",
+      "sha256": "b529578651219cb1c250e7480f4535d1d280a2f4b4651b3919d755467c74f5c6",
+      "bytes": 2369852,
+      "sourceAsset": {
+        "author": "Filip (https://sketchfab.com/filip.hans.nyberg)",
+        "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+        "source": "https://sketchfab.com/3d-models/wooden-cart-eb41c6490a5546269055916029e623ee",
+        "title": "Wooden Cart"
+      },
+      "outputs": [
+        {
+          "name": "cart",
+          "roots": [
+            "Sketchfab_model"
+          ],
+          "scale": 0.004291,
+          "height": 1.3,
+          "triangleBudget": 1200,
+          "sourceTriangles": 3428,
+          "output": "assets/extracted/props/settlement/cart.glb",
+          "published": "public/assets/settlement-props/authored/cart.glb",
+          "simplifyRatio": 0.3500583430571762,
+          "sha256": "93ba9f60160c682749fecf853372485ed3b849f889f44fe2bbd644d422e4817c",
+          "bytes": 613276,
+          "nodes": 10,
+          "meshes": 3,
+          "materials": 1,
+          "textures": 3,
+          "triangles": 1140,
+          "bounds": {
+            "min": [
+              -2.111204,
+              0,
+              -0.706439
+            ],
+            "max": [
+              2.111204,
+              1.3,
+              0.706439
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "settlement-logs",
+      "input": "assets/props/chopped_logs.glb",
+      "sha256": "c7dc5326c2e34bb6adabb137eeba2c5f53792272d0f88f96dc80cd66d04c9e7f",
+      "bytes": 3723436,
+      "sourceAsset": {
+        "author": "QubikPosh (https://sketchfab.com/ar_paby)",
+        "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+        "source": "https://sketchfab.com/3d-models/low-poly-chopped-logs-164-tris-game-ready-18aeae1eb9d249bd8c276c46f33ab689",
+        "title": "Low Poly Chopped Logs ( 164 tris | Game Ready)"
+      },
+      "outputs": [
+        {
+          "name": "logs",
+          "roots": [
+            "Sketchfab_model"
+          ],
+          "scale": 1,
+          "output": "assets/extracted/props/settlement/logs.glb",
+          "published": "public/assets/settlement-props/authored/logs.glb",
+          "sha256": "dae3a45c521882063abc14ccf99685ea490eb3b22632355da63c7c243de6e0b0",
+          "bytes": 829028,
+          "nodes": 12,
+          "meshes": 4,
+          "materials": 1,
+          "textures": 3,
+          "triangles": 164,
+          "bounds": {
+            "min": [
+              -0.640781,
+              0,
+              -0.840949
+            ],
+            "max": [
+              0.640781,
+              0.677914,
+              0.840949
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "settlement-wharf",
+      "input": "assets/props/harbour/the_wharf___lake_sea.glb",
+      "sha256": "2cb2804d90e10b50295f7c5014e620865fa6be12f97cdb12ff6df0f6651a8ed5",
+      "bytes": 14893292,
+      "sourceAsset": {
+        "author": "adventurer (https://sketchfab.com/ahmagh2e)",
+        "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+        "source": "https://sketchfab.com/3d-models/the-wharf-lake-sea-289e2b2c08eb41fcaf14535e03e8deda",
+        "title": "the wharf   Lake Sea"
+      },
+      "outputs": [
+        {
+          "name": "wharf",
+          "roots": [
+            "Sketchfab_model"
+          ],
+          "scale": 1,
+          "output": "assets/extracted/props/settlement/wharf.glb",
+          "published": "public/assets/settlement-props/authored/wharf.glb",
+          "sha256": "c4da18f366aa2f6662fa9025a4bd11440ce49a19384fff6c35d2976884e53a9f",
+          "bytes": 824380,
+          "nodes": 6,
+          "meshes": 1,
+          "materials": 1,
+          "textures": 3,
+          "triangles": 572,
+          "bounds": {
+            "min": [
+              -2.13,
+              0,
+              -4.302468
+            ],
+            "max": [
+              2.13,
+              3.5,
+              4.302468
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "sketchfab-rocks",
+      "input": "assets/rocks/low_poly_rocks.glb",
+      "sha256": "0fa3203de07859d73b1476a98bb15a01d3c61651607de06dcfd495b997b4ad6c",
+      "bytes": 854996,
+      "sourceAsset": {
+        "author": "Michael Hooper (https://sketchfab.com/michaelhooper)",
+        "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+        "source": "https://sketchfab.com/3d-models/low-poly-rocks-9823ec262054408dbe26f6ddb9c0406e",
+        "title": "Low Poly Rocks"
+      },
+      "outputs": [
+        {
+          "name": "low-poly-rocks",
+          "roots": [
+            "Sketchfab_model"
+          ],
+          "scale": 1.3,
+          "output": "assets/extracted/rocks/sketchfab/low-poly-rocks.glb",
+          "published": "public/assets/rocks/sketchfab/low-poly-rocks.glb",
+          "sha256": "eb2b823d96c92642a21086451e819dfdac58785dfef05eff5eef09470f4d9356",
+          "bytes": 146708,
+          "nodes": 5,
+          "meshes": 1,
+          "materials": 1,
+          "textures": 3,
+          "triangles": 650,
+          "bounds": {
+            "min": [
+              -1.3,
+              0,
+              -1.25708
+            ],
+            "max": [
+              1.3,
+              1.225593,
+              1.25708
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "sketchfab-desert-rocks",
+      "input": "assets/rocks/desert_rocks.glb",
+      "sha256": "f10146a3caecfd7f8dce061c5e013da06ce28844b0f4e10c94ff9535cb761f5d",
+      "bytes": 944268,
+      "sourceAsset": {
+        "author": "MartynaGrek (https://sketchfab.com/MartynaGrek)",
+        "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+        "source": "https://sketchfab.com/3d-models/desert-rocks-d333ebf8ead74697a1428bafdb97d26b",
+        "title": "Desert Rocks"
+      },
+      "outputs": [
+        {
+          "name": "desert-rocks",
+          "roots": [
+            "Sketchfab_model"
+          ],
+          "scale": 1.4,
+          "output": "assets/extracted/rocks/sketchfab/desert-rocks.glb",
+          "published": "public/assets/rocks/sketchfab/desert-rocks.glb",
+          "sha256": "a8149e7f1bfe642ea2fabc9992ae205fe086ba44a056092e56b6607517cf047b",
+          "bytes": 197552,
+          "nodes": 5,
+          "meshes": 1,
+          "materials": 1,
+          "textures": 3,
+          "triangles": 992,
+          "bounds": {
+            "min": [
+              -0.873649,
+              0,
+              -1.4
+            ],
+            "max": [
+              0.873649,
+              1.599268,
+              1.4
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "sketchfab-dead-tree",
+      "input": "assets/trees/dead_tree.glb",
+      "sha256": "c311931b929b54f282633115ddbae2a391e778b109c14919cc35eabae8cf369d",
+      "bytes": 4562484,
+      "sourceAsset": {
+        "author": "MaX3Dd (https://sketchfab.com/MaX3Dd)",
+        "license": "CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)",
+        "source": "https://sketchfab.com/3d-models/dead-tree-33ccce6111604656a4b5709483670ec3",
+        "title": "Dead Tree"
+      },
+      "outputs": [
+        {
+          "name": "dead-tree-01",
+          "roots": [
+            "Sketchfab_model"
+          ],
+          "scale": 2.618052,
+          "height": 2.6,
+          "triangleBudget": 1200,
+          "sourceTriangles": 3252,
+          "output": "assets/extracted/ground/deadwood/dead-tree-01.glb",
+          "published": "public/assets/ground/deadwood/dead-tree-01.glb",
+          "simplifyRatio": 0.36900369003690037,
+          "sha256": "af943c9f3a31bdd5122195ec9b437c775b0f942714e884f66bd81f993dfebe5d",
+          "bytes": 1095048,
+          "nodes": 6,
+          "meshes": 1,
+          "materials": 1,
+          "textures": 3,
+          "triangles": 1199,
+          "bounds": {
+            "min": [
+              -1.180513,
+              0,
+              -0.896873
+            ],
+            "max": [
+              1.180513,
+              2.6,
+              0.896873
+            ]
+          }
+        }
+      ]
     }
   ]
 }

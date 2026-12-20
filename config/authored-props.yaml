@@ -1,0 +1,87 @@
+# Authored (downloaded) props: what each stands in for, where it may stand and how often.
+# The rules that use these rows are in docs/authored-props-placement-2026-12-20.md.
+# After editing run `node scripts/sync-authored-props.mjs` (tests check it is in step).
+schema: 1
+
+# Room furnishings: pieces of interior-furnishings.glb (scripts/interior-props-sources.config.mjs).
+interior:
+  # A piece of a room plan that a furnishing may stand in for. `share` of those
+  # pieces, picked by each piece's own spot so a house keeps its look, take the
+  # furnishing; the rest stay the craft or procedural piece (src/editor/craft).
+  # `props` are picked among by the same spot; `wealth` limits the share to those
+  # wealth tiers (config/settlement-architecture-grammar.yaml).
+  standIns:
+    bed: { props: [bed], share: 0.55 }
+    chest: { props: [chest-01, chest-02], share: 0.6 }
+    table: { props: [table-old, table-long], share: 0.5 }
+    bench: { props: [bench], share: 0.6 }
+    pew: { props: [church-bench], share: 0.7 }
+    counter: { props: [bar], share: 0.85 }
+    pot: { props: [cauldron], share: 0.5 }
+    candle: { props: [candles, lantern], share: 0.5 }
+    sconce: { props: [wall-candle], share: 0.6 }
+    rug: { props: [carpet], share: 0.6, wealth: [prosperous, noble] }
+  # Pieces the room plans add (RoomPlan): drawn only from the pack.
+  pieces:
+    wardrobe: [closet, drawer, cabinet]
+    bookcase: [bookcase-tall, bookcase-low, library-shelf]
+    shelfBooks: [book-01, book-02, book-03]
+    writing: [book-open, scroll, book-02]
+    wares: [vessel-01, vessel-02, vessel-03, vessel-04]
+    brazier: [brazier]
+    torch: [torch-stand]
+    cushions: [cushions]
+    mirror: [mirror]
+  # Which rooms are given the added pieces, and how large a room must be.
+  rooms:
+    # A wardrobe against a side wall of a home, toward the door end.
+    wardrobe: { share: 0.7, minWidth: 4.2, minDepth: 4.4 }
+    # A study in a better home: a bookcase on the back wall, writing on the table.
+    study: { wealth: [prosperous, noble], share: 0.6, minWidth: 4.4, minDepth: 4.2 }
+    # Cushions on a carpet by the fire, in the homes that lay a carpet.
+    cushions: { share: 0.5 }
+    # Wares on a tavern's bar and a shop's counter.
+    wares: { share: 0.8 }
+    # The Book on a chapel's altar, braziers either side of it where they clear the pews.
+    chapelBook: { share: 1 }
+    braziers: { minWidth: 5.4 }
+    # A standing torch by a smithy's anvil.
+    torch: { share: 0.8 }
+  # The planked leaf of an enterable house's open door (SettlementExteriorDoor), at the
+  # opening its house design gave it (FaceLedger).
+  door: { props: [door], share: 0.5 }
+
+# Town, farm and harbour props, drawn by the settlement view from their own GLBs
+# (public/assets/settlement-props/authored). `footprint` is the ground they take,
+# asked of SettlementOccupancy before they are placed; `family` is the town
+# material family they are graded and snowed as.
+settlement:
+  kinds:
+    haystack:
+      variants:
+        - { scene: /assets/settlement-props/authored/haystack-01.glb, footprint: [3, 3.4], family: roof }
+        - { scene: /assets/settlement-props/authored/haystack-02.glb, footprint: [2, 2.7], family: roof }
+    woodpile:
+      variants:
+        - { scene: /assets/settlement-props/authored/logs.glb, footprint: [1.6, 2], family: wood }
+    farmCart:
+      variants:
+        - { scene: /assets/settlement-props/authored/cart.glb, footprint: [1.8, 4.6], family: wood }
+    wharf:
+      variants:
+        - { scene: /assets/settlement-props/authored/wharf.glb, footprint: [4.6, 9], family: wood }
+  # Farms: beside each barn and farmhouse, on its own seeded spot.
+  farms:
+    haystacks: 2
+    haystackShare: 0.85
+    cartShare: 0.45
+    reach: [2.2, 5.5]
+  # Homes and smithies stack their firewood against a side wall.
+  woodpiles:
+    kinds: [house, townhouse, farmhouse, smithy, bakery]
+    share: 0.3
+  # A harbour town's wharf: from the shore along its quay bearing, its far end in water.
+  wharves:
+    max: 2
+    landing: 2.5
+    reach: 9

@@ -20,6 +20,7 @@ import {
 import {
   configuredCharacterDefinitions,
   configuredRuntimeScenes,
+  withAuthoredProps,
   runtimeAssetSources,
   runtimeAssetTextureTiers,
 } from './lib/runtime-asset-sources.mjs';
@@ -98,6 +99,9 @@ function requiredNamesByScene(editorConfig) {
     // Characters name no extra nodes: verifyNames already requires every named
     // source node — every bone — to survive optimization.
     ...configuredCharacterDefinitions(editorConfig).map(({ scene }) => ({ scene })),
+    // Settlement props are drawn whole: no node or material is named.
+    ...Object.values(editorConfig.authoredProps?.settlement?.kinds ?? {})
+      .flatMap(({ variants }) => variants.map(({ scene }) => ({ scene }))),
   ];
   const result = new Map();
   for (const definition of definitions) {
@@ -376,7 +380,8 @@ const availableOnly = process.argv.includes('--available-only');
 const skipped = [];
 
 async function main() {
-  const editorConfig = yaml.load(fs.readFileSync(editorConfigPath, 'utf8'));
+  const editorConfig = withAuthoredProps(yaml.load(fs.readFileSync(editorConfigPath, 'utf8')),
+    yaml.load(fs.readFileSync(path.join(repositoryRoot, 'config', 'authored-props.yaml'), 'utf8')));
   const extractionManifest = JSON.parse(fs.readFileSync(extractionManifestPath, 'utf8'));
   const wildlifeManifest = JSON.parse(fs.readFileSync(wildlifeManifestPath, 'utf8'));
   const characterManifest = fs.existsSync(characterManifestPath)
@@ -485,6 +490,17 @@ async function main() {
       });
     }
 
+    const freshScenes = new Set(records.map((record) => record.scene));
+    // A machine without every source optimises what it has and keeps the
+    // recorded entries of the rest, so the manifest still covers every scene.
+    if (availableOnly && fs.existsSync(runtimeManifestPath)) {
+      const done = freshScenes;
+      const kept = JSON.parse(fs.readFileSync(runtimeManifestPath, 'utf8')).assets
+        .filter((record) => !done.has(record.scene) && expectedScenes.includes(record.scene));
+      records.push(...kept);
+      records.sort((left, right) => expectedScenes.indexOf(left.scene) - expectedScenes.indexOf(right.scene));
+    }
+
     const totals = records.reduce(
       (result, record) => ({
         sourceBytes: result.sourceBytes + record.sourceBytes,
@@ -543,6 +559,7 @@ async function main() {
     const published = [];
     try {
       for (const [index, record] of records.entries()) {
+        if (!freshScenes.has(record.scene)) continue;
         const stagedPath = path.join(stagingRoot, record.output);
         const outputPath = path.resolve(repositoryRoot, record.output);
         const backupPath = path.join(stagingRoot, 'backups', `${index}.glb`);
@@ -554,7 +571,7 @@ async function main() {
         replaceFileAtomically(stagedPath, outputPath);
         published.push({ outputPath, backupPath, existed });
       }
-      if (!availableOnly) replaceFileAtomically(stagedManifestPath, runtimeManifestPath);
+      replaceFileAtomically(stagedManifestPath, runtimeManifestPath);
     } catch (error) {
       for (const publishedAsset of published.reverse()) {
         if (publishedAsset.existed) {

@@ -46,10 +46,12 @@ test('extraction manifest covers the complete offline library and runtime subset
   const wholeScene = manifest.sources.find((source) => source.key === 'low-poly-tree-scene');
 
   // Ten sources: the tenth is grass-test's path pebbles, one file of four
-  // (donor-rock-pebbles).
-  assert.equal(manifest.sources.length, 10);
-  assert.equal(outputs.length, 87);
-  assert.equal(published.length, 38);
+  // (donor-rock-pebbles). Then 33 Sketchfab downloads (2026-12-20): 35 room
+  // furnishings baked into one pack (unpublished), five town, farm and harbour
+  // props, two stones and a dead tree (published).
+  assert.equal(manifest.sources.length, 43);
+  assert.equal(outputs.length, 130);
+  assert.equal(published.length, 46);
   assert.equal(wholeScene.outputs.filter((output) => output.name.startsWith('tree-')).length, 23);
   assert.ok(outputs.every((output) => Math.abs(output.bounds.min[1]) < 0.0001));
 });
@@ -87,8 +89,9 @@ test('every published ambient ground detail stays cheap enough to stream', async
         `${variant.scene} Blender understory kit expected 15000..35000 tris, got ${triangles}`,
       );
     } else {
-      // Poly Haven scans keep their own budget; small grass/weed cards stay under 350.
-      const budget = variant.scene.startsWith('/assets/ground/scans/') ? 4000 : 350;
+      // Poly Haven scans and the rare standing deadwood keep their own budget;
+      // small grass/weed cards stay under 350.
+      const budget = /^\/assets\/ground\/(scans|deadwood)\//.test(variant.scene) ? 4000 : 350;
       assert.ok(
         triangles <= budget,
         `${variant.scene} streams ${triangles} triangles as ambient ground cover`,

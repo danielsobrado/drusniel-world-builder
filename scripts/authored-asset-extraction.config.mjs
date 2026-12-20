@@ -14,6 +14,9 @@ const eachChild = ({
   publishDir = null,
   publishIndices = null,
   textureSize = undefined,
+  height = undefined,
+  triangles = undefined,
+  sloppy = false,
 }) => ({
   eachChildOf: parent,
   include,
@@ -23,6 +26,9 @@ const eachChild = ({
   publishDir,
   publishIndices,
   textureSize,
+  height,
+  triangles,
+  sloppy,
 });
 
 const grouped = ({
@@ -33,6 +39,9 @@ const grouped = ({
   simplifyRatio = undefined,
   simplifyError = undefined,
   textureSize = undefined,
+  height = undefined,
+  triangles = undefined,
+  sloppy = false,
 }) => ({
   name,
   roots,
@@ -41,6 +50,9 @@ const grouped = ({
   simplifyRatio,
   simplifyError,
   textureSize,
+  height,
+  triangles,
+  sloppy,
 });
 
 /**
@@ -352,4 +364,129 @@ export const AUTHORED_ASSET_EXTRACTIONS = Object.freeze([
       }),
     ],
   ),
+  // --- Sketchfab furnishings (CC BY 4.0; credits in assets/README.md) --------
+  // Split into single pieces, grounded, sized to real metres and cut to a
+  // per-role triangle budget. Not published: the room furnishings pack
+  // (tools/blender/interior_props, `npm run build:interior-furnishings`) bakes
+  // them into one atlas. Budgets follow the scanned room props (60-400 for
+  // small wares) and the measured cost of a furnished town: hundreds of rooms.
+  source('interior-bed', 'assets/props/interior/wooden_bed.glb', 'assets/extracted/props/interior', [
+    grouped({ name: 'bed', roots: ['Sketchfab_model'], height: 1.05, triangles: 400, textureSize: 512 }),
+  ]),
+  source('interior-closet', 'assets/props/interior/old_closet.glb', 'assets/extracted/props/interior', [
+    grouped({ name: 'closet', roots: ['Sketchfab_model'], height: 1.9, triangles: 300, textureSize: 512 }),
+  ]),
+  source('interior-drawer', 'assets/props/interior/medieval_drawer.glb', 'assets/extracted/props/interior', [
+    grouped({ name: 'drawer', roots: ['Sketchfab_model'], height: 1.05, triangles: 300, sloppy: true, textureSize: 512 }),
+  ]),
+  source('interior-cabinet', 'assets/props/interior/wood_cabinet.glb', 'assets/extracted/props/interior', [
+    grouped({ name: 'cabinet', roots: ['Cabinet_0202'], height: 1.8, textureSize: 512 }),
+  ]),
+  source('interior-bar', 'assets/props/interior/worn_medieval_bar.glb', 'assets/extracted/props/interior', [
+    grouped({ name: 'bar', roots: ['Sketchfab_model'], height: 1.1, textureSize: 512 }),
+  ]),
+  source('interior-table-long', 'assets/props/interior/medieval_table_free.glb', 'assets/extracted/props/interior', [
+    grouped({ name: 'table-long', roots: ['Sketchfab_model'], height: 0.78, triangles: 400, textureSize: 512 }),
+  ]),
+  source('interior-table-old', 'assets/props/interior/old_wooden_table.glb', 'assets/extracted/props/interior', [
+    grouped({ name: 'table-old', roots: ['Sketchfab_model'], height: 0.78, textureSize: 512 }),
+  ]),
+  source('interior-church-bench', 'assets/props/interior/church_bench.glb', 'assets/extracted/props/interior', [
+    grouped({ name: 'church-bench', roots: ['Sketchfab_model'], height: 1.0, triangles: 500, textureSize: 512 }),
+  ]),
+  source('interior-bench', 'assets/props/interior/wooden_bench.glb', 'assets/extracted/props/interior', [
+    grouped({ name: 'bench', roots: ['Sketchfab_model'], height: 0.45, textureSize: 512 }),
+  ]),
+  source('interior-chair', 'assets/props/interior/savonarola_chair.glb', 'assets/extracted/props/interior', [
+    grouped({ name: 'chair', roots: ['Sketchfab_model'], height: 0.95, triangles: 500, sloppy: true, textureSize: 512 }),
+  ]),
+  source('interior-bookcases', 'assets/props/interior/wooden_bookcases_with_books.glb', 'assets/extracted/props/interior', [
+    grouped({ name: 'bookcase-tall', roots: ['Victorian Bookcase Tall'], height: 1.9, triangles: 700, sloppy: true, textureSize: 512 }),
+    grouped({ name: 'bookcase-low', roots: ['Victorian Bookcase Small'], height: 1.2, triangles: 450, sloppy: true, textureSize: 512 }),
+  ]),
+  source('interior-library-shelf', 'assets/props/interior/library_wooden_-_18mb.glb', 'assets/extracted/props/interior', [
+    grouped({ name: 'library-shelf', roots: ['01'], height: 2.1, textureSize: 512 }),
+  ]),
+  source('interior-tall-shelf', 'assets/props/interior/tall_wooden_medieval_shelf.glb', 'assets/extracted/props/interior', [
+    grouped({ name: 'tall-shelf', roots: ['Tall_Shelf_Group_1_low'], height: 2.0, triangles: 700, textureSize: 512 }),
+  ]),
+  source('interior-cauldron', 'assets/props/interior/old_forged_fire_cauldron.glb', 'assets/extracted/props/interior', [
+    grouped({ name: 'cauldron', roots: ['Sketchfab_model'], height: 0.62, triangles: 400, textureSize: 512 }),
+  ]),
+  source('interior-candles', 'assets/props/interior/candles_-_low_poly.glb', 'assets/extracted/props/interior', [
+    // The wax only: the room draws its own flames (HearthFire), lit by the plan's candle light.
+    grouped({ name: 'candles', roots: ['Retopo_Candle.001', 'Retopo_Candle.002', 'Retopo_Candle.003'], height: 0.2, triangles: 300, textureSize: 512 }),
+  ]),
+  source('interior-wall-candle', 'assets/props/interior/wall_candle.glb', 'assets/extracted/props/interior', [
+    grouped({ name: 'wall-candle', roots: ['Sketchfab_model'], height: 0.36, triangles: 300, textureSize: 512 }),
+  ]),
+  source('interior-books', 'assets/props/interior/12_old_books.glb', 'assets/extracted/props/interior', [
+    // Three of the twelve, a thick, a thin and a tall binding; already in metres.
+    eachChild({ parent: 'RootNode', include: '^Book(?:1|6|9)$', prefix: 'book', textureSize: 512 }),
+  ]),
+  source('interior-open-book', 'assets/props/interior/medieval_open_book_1.glb', 'assets/extracted/props/interior', [
+    grouped({ name: 'book-open', roots: ['Sketchfab_model'], scale: 0.2, triangles: 300, textureSize: 512 }),
+  ]),
+  source('interior-scroll', 'assets/props/interior/old__ancient_scroll.glb', 'assets/extracted/props/interior', [
+    grouped({ name: 'scroll', roots: ['Sketchfab_model'], scale: 0.01, triangles: 200, textureSize: 512 }),
+  ]),
+  source('interior-mirror', 'assets/props/interior/mirror.glb', 'assets/extracted/props/interior', [
+    grouped({ name: 'mirror', roots: ['Sketchfab_model'], scale: 0.01, textureSize: 512 }),
+  ]),
+  source('interior-ottoman', 'assets/props/interior/ottoman_pillow_and_carpets.glb', 'assets/extracted/props/interior', [
+    // The carpet and its cushions keep their authored arrangement at one scale.
+    grouped({ name: 'carpet', roots: ['Tapis'], scale: 0.003, textureSize: 1024 }),
+    grouped({ name: 'cushions', roots: ['Coussins'], scale: 0.003, textureSize: 512 }),
+  ]),
+  source('interior-lights', 'assets/props/interior/mega_lights_pack.glb', 'assets/extracted/props/interior', [
+    // Geometry only. Their light stays the plan's virtual candle and fire
+    // (RoomPlan.lightsOf): no scene light is ever added for a fixture.
+    grouped({ name: 'lantern', roots: ['SM_Lantern_003'], height: 0.45, triangles: 300, textureSize: 512 }),
+    grouped({ name: 'brazier', roots: ['SM_Brazier_007'], height: 0.95, triangles: 400, textureSize: 512 }),
+    grouped({ name: 'torch-stand', roots: ['SM_Torchlight_006'], height: 1.75, triangles: 400, textureSize: 512 }),
+  ]),
+  source('interior-vessels', 'assets/props/interior/vessel_pack.glb', 'assets/extracted/props/interior', [
+    // Four of the forty-one, by silhouette: a squat jar, a tall flask, a small
+    // pot and a round-bellied jug. The pack is modelled in tenths of a millimetre.
+    eachChild({ parent: 'RootNode', include: '^(?:Plane\\.005|Plane\\.011|Plane\\.023|Circle)$', prefix: 'vessel', scale: 0.0004, textureSize: 512 }),
+  ]),
+  source('interior-chests', 'assets/props/treasure_chests_asset_pack.glb', 'assets/extracted/props/interior', [
+    grouped({ name: 'chest-01', roots: ['Chest1_closed'], height: 0.6, triangles: 450, textureSize: 512 }),
+    grouped({ name: 'chest-02', roots: ['Chest3_closed'], height: 0.66, triangles: 450, textureSize: 512 }),
+  ]),
+  source('interior-door', 'assets/props/interior/medieval_door_pack.glb', 'assets/extracted/props/interior', [
+    // A plank leaf with its strap hinges: the doorway around it stays the town's own
+    // (SettlementExteriorDoor), at the opening FaceLedger gave the house.
+    grouped({ name: 'door', roots: ['DoorOneSide'], height: 2.0, triangles: 300, textureSize: 1024 }),
+  ]),
+
+  // --- Sketchfab town, farm and harbour props, drawn by the settlement view ---
+  source('settlement-haystacks', 'assets/props/haystack_1.glb', 'assets/extracted/props/settlement', [
+    grouped({ name: 'haystack-01', roots: ['Sketchfab_model'], triangles: 600, publishDir: 'public/assets/settlement-props/authored' }),
+  ]),
+  source('settlement-haystack-small', 'assets/props/haystack_2.glb', 'assets/extracted/props/settlement', [
+    grouped({ name: 'haystack-02', roots: ['Sketchfab_model'], triangles: 500, publishDir: 'public/assets/settlement-props/authored' }),
+  ]),
+  source('settlement-cart', 'assets/props/wooden_cart.glb', 'assets/extracted/props/settlement', [
+    grouped({ name: 'cart', roots: ['Sketchfab_model'], height: 1.3, triangles: 1200, sloppy: true, publishDir: 'public/assets/settlement-props/authored' }),
+  ]),
+  source('settlement-logs', 'assets/props/chopped_logs.glb', 'assets/extracted/props/settlement', [
+    grouped({ name: 'logs', roots: ['Sketchfab_model'], publishDir: 'public/assets/settlement-props/authored' }),
+  ]),
+  source('settlement-wharf', 'assets/props/harbour/the_wharf___lake_sea.glb', 'assets/extracted/props/settlement', [
+    grouped({ name: 'wharf', roots: ['Sketchfab_model'], publishDir: 'public/assets/settlement-props/authored' }),
+  ]),
+
+  // --- Sketchfab stones and deadwood for open, dry biomes --------------------
+  source('sketchfab-rocks', 'assets/rocks/low_poly_rocks.glb', 'assets/extracted/rocks/sketchfab', [
+    grouped({ name: 'low-poly-rocks', roots: ['Sketchfab_model'], scale: 1.3, publishDir: 'public/assets/rocks/sketchfab' }),
+  ]),
+  source('sketchfab-desert-rocks', 'assets/rocks/desert_rocks.glb', 'assets/extracted/rocks/sketchfab', [
+    grouped({ name: 'desert-rocks', roots: ['Sketchfab_model'], scale: 1.4, publishDir: 'public/assets/rocks/sketchfab' }),
+  ]),
+  source('sketchfab-dead-tree', 'assets/trees/dead_tree.glb', 'assets/extracted/ground/deadwood', [
+    // A bare, gnarled snag as wide as it is tall: at 2.6 m it reads as dead scrub
+    // in steppe and desert, where a full-size dead tree would stand alone on the skyline.
+    grouped({ name: 'dead-tree-01', roots: ['Sketchfab_model'], height: 2.6, triangles: 1200, publishDir: 'public/assets/ground/deadwood' }),
+  ]),
 ]);

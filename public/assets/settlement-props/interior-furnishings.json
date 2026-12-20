@@ -1,0 +1,422 @@
+[
+  {
+    "key": "bed",
+    "role": "bed",
+    "file": "assets/extracted/props/interior/bed.glb",
+    "sourceTriangles": 400,
+    "triangles": 400,
+    "sizeMetres": [
+      1.934,
+      1.05,
+      3.221
+    ]
+  },
+  {
+    "key": "closet",
+    "role": "wardrobe",
+    "file": "assets/extracted/props/interior/closet.glb",
+    "sourceTriangles": 500,
+    "triangles": 400,
+    "sizeMetres": [
+      1.182,
+      1.9,
+      0.621
+    ]
+  },
+  {
+    "key": "drawer",
+    "role": "wardrobe",
+    "file": "assets/extracted/props/interior/drawer.glb",
+    "sourceTriangles": 277,
+    "triangles": 277,
+    "sizeMetres": [
+      0.848,
+      1.05,
+      1.418
+    ]
+  },
+  {
+    "key": "bar",
+    "role": "counter",
+    "file": "assets/extracted/props/interior/bar.glb",
+    "sourceTriangles": 221,
+    "triangles": 221,
+    "sizeMetres": [
+      3.997,
+      1.1,
+      0.804
+    ]
+  },
+  {
+    "key": "table-long",
+    "role": "table",
+    "file": "assets/extracted/props/interior/table-long.glb",
+    "sourceTriangles": 400,
+    "triangles": 400,
+    "sizeMetres": [
+      0.944,
+      0.78,
+      2.281
+    ]
+  },
+  {
+    "key": "church-bench",
+    "role": "pew",
+    "file": "assets/extracted/props/interior/church-bench.glb",
+    "sourceTriangles": 498,
+    "triangles": 498,
+    "sizeMetres": [
+      1.554,
+      1.0,
+      0.546
+    ]
+  },
+  {
+    "key": "bookcase-tall",
+    "role": "bookcase",
+    "file": "assets/extracted/props/interior/bookcase-tall.glb",
+    "sourceTriangles": 963,
+    "triangles": 900,
+    "sizeMetres": [
+      1.011,
+      1.9,
+      0.378
+    ]
+  },
+  {
+    "key": "bookcase-low",
+    "role": "bookcase",
+    "file": "assets/extracted/props/interior/bookcase-low.glb",
+    "sourceTriangles": 594,
+    "triangles": 594,
+    "sizeMetres": [
+      0.961,
+      1.2,
+      0.884
+    ]
+  },
+  {
+    "key": "tall-shelf",
+    "role": "shelves",
+    "file": "assets/extracted/props/interior/tall-shelf.glb",
+    "sourceTriangles": 699,
+    "triangles": 600,
+    "sizeMetres": [
+      0.957,
+      2.0,
+      0.821
+    ]
+  },
+  {
+    "key": "carpet",
+    "role": "rug",
+    "file": "assets/extracted/props/interior/carpet.glb",
+    "sourceTriangles": 8,
+    "triangles": 8,
+    "sizeMetres": [
+      1.626,
+      0.013,
+      2.319
+    ]
+  },
+  {
+    "key": "chest-01",
+    "role": "chest",
+    "file": "assets/extracted/props/interior/chest-01.glb",
+    "sourceTriangles": 450,
+    "triangles": 450,
+    "sizeMetres": [
+      0.854,
+      0.6,
+      0.592
+    ]
+  },
+  {
+    "key": "door",
+    "role": "door",
+    "file": "assets/extracted/props/interior/door.glb",
+    "sourceTriangles": 300,
+    "triangles": 300,
+    "sizeMetres": [
+      1.545,
+      2.0,
+      0.117
+    ]
+  },
+  {
+    "key": "table-old",
+    "role": "table",
+    "file": "assets/extracted/props/interior/table-old.glb",
+    "sourceTriangles": 300,
+    "triangles": 300,
+    "sizeMetres": [
+      0.771,
+      0.78,
+      1.425
+    ]
+  },
+  {
+    "key": "bench",
+    "role": "bench",
+    "file": "assets/extracted/props/interior/bench.glb",
+    "sourceTriangles": 244,
+    "triangles": 244,
+    "sizeMetres": [
+      1.5,
+      0.45,
+      0.349
+    ]
+  },
+  {
+    "key": "chair",
+    "role": "chair",
+    "file": "assets/extracted/props/interior/chair.glb",
+    "sourceTriangles": 573,
+    "triangles": 499,
+    "sizeMetres": [
+      0.488,
+      0.95,
+      0.76
+    ]
+  },
+  {
+    "key": "library-shelf",
+    "role": "bookcase",
+    "file": "assets/extracted/props/interior/library-shelf.glb",
+    "sourceTriangles": 213,
+    "triangles": 213,
+    "sizeMetres": [
+      0.468,
+      2.1,
+      1.113
+    ]
+  },
+  {
+    "key": "cabinet",
+    "role": "wardrobe",
+    "file": "assets/extracted/props/interior/cabinet.glb",
+    "sourceTriangles": 172,
+    "triangles": 172,
+    "sizeMetres": [
+      0.852,
+      1.8,
+      0.353
+    ]
+  },
+  {
+    "key": "chest-02",
+    "role": "chest",
+    "file": "assets/extracted/props/interior/chest-02.glb",
+    "sourceTriangles": 450,
+    "triangles": 450,
+    "sizeMetres": [
+      0.78,
+      0.66,
+      0.515
+    ]
+  },
+  {
+    "key": "cauldron",
+    "role": "cauldron",
+    "file": "assets/extracted/props/interior/cauldron.glb",
+    "sourceTriangles": 392,
+    "triangles": 392,
+    "sizeMetres": [
+      0.488,
+      0.62,
+      0.428
+    ]
+  },
+  {
+    "key": "candles",
+    "role": "candle",
+    "file": "assets/extracted/props/interior/candles.glb",
+    "sourceTriangles": 298,
+    "triangles": 298,
+    "sizeMetres": [
+      0.278,
+      0.2,
+      0.28
+    ]
+  },
+  {
+    "key": "wall-candle",
+    "role": "sconce",
+    "file": "assets/extracted/props/interior/wall-candle.glb",
+    "sourceTriangles": 300,
+    "triangles": 300,
+    "sizeMetres": [
+      0.248,
+      0.36,
+      0.324
+    ]
+  },
+  {
+    "key": "lantern",
+    "role": "lantern",
+    "file": "assets/extracted/props/interior/lantern.glb",
+    "sourceTriangles": 300,
+    "triangles": 300,
+    "sizeMetres": [
+      0.228,
+      0.45,
+      0.222
+    ]
+  },
+  {
+    "key": "brazier",
+    "role": "brazier",
+    "file": "assets/extracted/props/interior/brazier.glb",
+    "sourceTriangles": 398,
+    "triangles": 398,
+    "sizeMetres": [
+      0.732,
+      0.95,
+      0.732
+    ]
+  },
+  {
+    "key": "torch-stand",
+    "role": "torch",
+    "file": "assets/extracted/props/interior/torch-stand.glb",
+    "sourceTriangles": 462,
+    "triangles": 400,
+    "sizeMetres": [
+      0.35,
+      1.75,
+      0.352
+    ]
+  },
+  {
+    "key": "book-01",
+    "role": "book",
+    "file": "assets/extracted/props/interior/book-01.glb",
+    "sourceTriangles": 80,
+    "triangles": 80,
+    "sizeMetres": [
+      0.253,
+      0.049,
+      0.324
+    ]
+  },
+  {
+    "key": "book-02",
+    "role": "book",
+    "file": "assets/extracted/props/interior/book-02.glb",
+    "sourceTriangles": 80,
+    "triangles": 80,
+    "sizeMetres": [
+      0.325,
+      0.101,
+      0.37
+    ]
+  },
+  {
+    "key": "book-03",
+    "role": "book",
+    "file": "assets/extracted/props/interior/book-03.glb",
+    "sourceTriangles": 80,
+    "triangles": 80,
+    "sizeMetres": [
+      0.357,
+      0.107,
+      0.379
+    ]
+  },
+  {
+    "key": "book-open",
+    "role": "book",
+    "file": "assets/extracted/props/interior/book-open.glb",
+    "sourceTriangles": 300,
+    "triangles": 300,
+    "sizeMetres": [
+      0.4,
+      0.05,
+      0.312
+    ]
+  },
+  {
+    "key": "scroll",
+    "role": "scroll",
+    "file": "assets/extracted/props/interior/scroll.glb",
+    "sourceTriangles": 200,
+    "triangles": 200,
+    "sizeMetres": [
+      0.309,
+      0.038,
+      0.042
+    ]
+  },
+  {
+    "key": "mirror",
+    "role": "mirror",
+    "file": "assets/extracted/props/interior/mirror.glb",
+    "sourceTriangles": 346,
+    "triangles": 200,
+    "sizeMetres": [
+      0.127,
+      0.008,
+      0.277
+    ]
+  },
+  {
+    "key": "cushions",
+    "role": "cushions",
+    "file": "assets/extracted/props/interior/cushions.glb",
+    "sourceTriangles": 328,
+    "triangles": 328,
+    "sizeMetres": [
+      1.195,
+      0.073,
+      1.89
+    ]
+  },
+  {
+    "key": "vessel-01",
+    "role": "vessel",
+    "file": "assets/extracted/props/interior/vessel-01.glb",
+    "sourceTriangles": 240,
+    "triangles": 240,
+    "sizeMetres": [
+      0.126,
+      0.276,
+      0.126
+    ]
+  },
+  {
+    "key": "vessel-02",
+    "role": "vessel",
+    "file": "assets/extracted/props/interior/vessel-02.glb",
+    "sourceTriangles": 446,
+    "triangles": 300,
+    "sizeMetres": [
+      0.092,
+      0.373,
+      0.092
+    ]
+  },
+  {
+    "key": "vessel-03",
+    "role": "vessel",
+    "file": "assets/extracted/props/interior/vessel-03.glb",
+    "sourceTriangles": 416,
+    "triangles": 299,
+    "sizeMetres": [
+      0.116,
+      0.228,
+      0.116
+    ]
+  },
+  {
+    "key": "vessel-04",
+    "role": "vessel",
+    "file": "assets/extracted/props/interior/vessel-04.glb",
+    "sourceTriangles": 742,
+    "triangles": 400,
+    "sizeMetres": [
+      0.254,
+      0.384,
+      0.254
+    ]
+  }
+]

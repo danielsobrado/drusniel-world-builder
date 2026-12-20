@@ -15,6 +15,7 @@ import {
 } from './lib/official-gltf-validation.mjs';
 import {
   configuredRuntimeScenes,
+  withAuthoredProps,
   runtimeAssetTextureTiers,
 } from './lib/runtime-asset-sources.mjs';
 import {
@@ -99,9 +100,9 @@ if (!fs.existsSync(manifestPath)) {
   throw new Error('Missing runtime asset manifest; run npm run optimize:runtime-assets.');
 }
 
-const editorConfig = yaml.load(
+const editorConfig = withAuthoredProps(yaml.load(
   fs.readFileSync(path.join(repositoryRoot, 'editor.config.yaml'), 'utf8'),
-);
+), yaml.load(fs.readFileSync(path.join(repositoryRoot, 'config', 'authored-props.yaml'), 'utf8')));
 const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
 if (manifest.version !== 2
     || manifest.optimizer?.name !== 'gltfpack'

@@ -47,3 +47,67 @@ export const props = [
 
 /** What the fetch script reads. */
 export const assets = props.map(({ id, model }) => ({ id, model }));
+
+/**
+ * Sketchfab furnishings (CC BY 4.0, credited in assets/README.md), split, sized
+ * and budgeted by scripts/authored-asset-extraction.config.mjs, then baked by
+ * `npm run build:interior-furnishings` into their own pack: one GLB, one atlas
+ * (`furnishingsAtlas`), drawn in the rooms' `furnishings` slot. Room plans
+ * choose them (RoomPlan, RoomFurnishings); see docs/authored-props-placement-2026-12-20.md.
+ *
+ * `front` is the side of the extracted piece that faces the room (glTF axes);
+ * the build turns it to +z, like the scans. `lay` turns a piece modelled
+ * upright onto its back. `cell: 'quarter'` gives a small piece a quarter of an
+ * atlas cell. `floor` is the mean luma its albedo is lifted to (the scans'
+ * 0.42 is tinted timber; iron keeps dark), `tone` multiplies its albedo and
+ * `saturation` caps it, so lacquer and showroom colours sit with the town's
+ * own timber and clay. `color` is the albedo of an untextured piece.
+ */
+export const furnishingsAtlas = Object.freeze({ cols: 6, rows: 3, cell: 512 });
+
+const IRON = [0.13, 0.12, 0.115];
+const CLAY = [0.96, 0.8, 0.62];
+const furnish = (key, role, triangles, options = {}) => Object.freeze({
+  key, role, triangles, file: `assets/extracted/props/interior/${key}.glb`,
+  cell: 'full', front: '+z', lay: false, floor: 0.42, saturation: 0.38, tone: null, color: null, ...options,
+});
+
+export const furnishings = [
+  // Furniture of homes, taverns, chapels and studies: a cell each.
+  furnish('bed', 'bed', 400),
+  furnish('closet', 'wardrobe', 400),
+  furnish('drawer', 'wardrobe', 300),
+  furnish('bar', 'counter', 240),
+  furnish('table-long', 'table', 400),
+  furnish('church-bench', 'pew', 500, { front: '+x' }),
+  furnish('bookcase-tall', 'bookcase', 900, { floor: 0.3 }),
+  furnish('bookcase-low', 'bookcase', 600, { floor: 0.3 }),
+  furnish('tall-shelf', 'shelves', 600),
+  furnish('carpet', 'rug', 8, { floor: 0.3, saturation: 0.55 }),
+  furnish('chest-01', 'chest', 450, { front: '+x' }),
+  furnish('door', 'door', 300, { floor: 0.34 }),
+  // Smaller pieces and wares: a quarter cell each.
+  furnish('table-old', 'table', 300, { cell: 'quarter' }),
+  furnish('bench', 'bench', 244, { cell: 'quarter' }),
+  furnish('chair', 'chair', 500, { cell: 'quarter', floor: 0.3 }),
+  furnish('library-shelf', 'bookcase', 213, { cell: 'quarter' }),
+  furnish('cabinet', 'wardrobe', 172, { cell: 'quarter' }),
+  furnish('chest-02', 'chest', 450, { cell: 'quarter', front: '+x' }),
+  furnish('cauldron', 'cauldron', 400, { cell: 'quarter', floor: 0.16, saturation: 0.15 }),
+  furnish('candles', 'candle', 300, { cell: 'quarter', floor: 0.6, saturation: 0.2 }),
+  furnish('wall-candle', 'sconce', 300, { cell: 'quarter', front: '-x', floor: 0.2 }),
+  furnish('lantern', 'lantern', 300, { cell: 'quarter', floor: 0.16, color: IRON }),
+  furnish('brazier', 'brazier', 400, { cell: 'quarter', floor: 0.16, color: IRON }),
+  furnish('torch-stand', 'torch', 400, { cell: 'quarter', floor: 0.16, color: IRON }),
+  furnish('book-01', 'book', 80, { cell: 'quarter', floor: 0.3, saturation: 0.45 }),
+  furnish('book-02', 'book', 80, { cell: 'quarter', floor: 0.3, saturation: 0.45 }),
+  furnish('book-03', 'book', 80, { cell: 'quarter', floor: 0.3, saturation: 0.45 }),
+  furnish('book-open', 'book', 300, { cell: 'quarter', lay: true, floor: 0.5 }),
+  furnish('scroll', 'scroll', 200, { cell: 'quarter', floor: 0.5 }),
+  furnish('mirror', 'mirror', 200, { cell: 'quarter' }),
+  furnish('cushions', 'cushions', 328, { cell: 'quarter', floor: 0.3, saturation: 0.5 }),
+  furnish('vessel-01', 'vessel', 240, { cell: 'quarter', tone: CLAY }),
+  furnish('vessel-02', 'vessel', 300, { cell: 'quarter', tone: CLAY }),
+  furnish('vessel-03', 'vessel', 300, { cell: 'quarter', tone: CLAY }),
+  furnish('vessel-04', 'vessel', 400, { cell: 'quarter', tone: CLAY }),
+];

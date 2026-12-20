@@ -10,6 +10,7 @@ import {
   metalRough,
   simplify,
   textureCompress,
+  weld,
 } from '@gltf-transform/functions';
 import { MeshoptSimplifier } from 'meshoptimizer';
 import sharp from 'sharp';
@@ -114,6 +115,9 @@ function expandExports(document, definition) {
         textureSize: entry.textureSize,
         simplifyRatio: entry.simplifyRatio,
         simplifyError: entry.simplifyError,
+        height: entry.height,
+        triangles: entry.triangles,
+        sloppy: entry.sloppy,
         publishDir: !entry.publishIndices || entry.publishIndices.includes(index)
           ? entry.publishDir
           : null,
@@ -184,6 +188,22 @@ async function extractOne(sourceDocument, definition, entry, sourceMetadata) {
   // triangle parity between its input and output, deliberately, so that gltfpack
   // can never silently change what a configured asset looks like. Reducing an
   // asset is an authoring decision and belongs in this manifest.
+  // A triangle budget is a ratio of what the selected roots hold; a budget at or
+  // above the source keeps it whole.
+  const sourceTriangles = triangleCount(target);
+  if (entry.triangles !== undefined) {
+    if (!Number.isInteger(entry.triangles) || entry.triangles < 8) {
+      throw new Error(`${definition.input}: ${entry.name} triangles must be an integer of at least 8.`);
+    }
+    if (entry.simplifyRatio !== undefined) {
+      throw new Error(`${definition.input}: ${entry.name} takes triangles or simplifyRatio, not both.`);
+    }
+    // A budget names the cost, so the simplifier may move a surface up to 5 % of
+    // the piece's size to meet it; the default 1 % stops short on cut-up props.
+    if (entry.triangles < sourceTriangles) {
+      entry = { ...entry, simplifyRatio: entry.triangles / sourceTriangles, simplifyError: entry.simplifyError ?? 0.05 };
+    }
+  }
   if (entry.simplifyRatio !== undefined) {
     if (!Number.isFinite(entry.simplifyRatio)
         || entry.simplifyRatio <= 0
@@ -193,6 +213,19 @@ async function extractOne(sourceDocument, definition, entry, sourceMetadata) {
       );
     }
     await MeshoptSimplifier.ready;
+    // Hard-edged normals split a prop into islands whose rims the simplifier
+    // will not collapse; a budget welds them first so it can be met.
+    // Lightmap UV sets and baked tangents split them too; the runtime uses neither.
+    if (entry.triangles !== undefined) {
+      for (const mesh of target.getRoot().listMeshes()) {
+        for (const primitive of mesh.listPrimitives()) {
+          for (const semantic of primitive.listSemantics()) {
+            if (semantic === 'TANGENT' || /^TEXCOORD_[1-9]/.test(semantic)) primitive.setAttribute(semantic, null);
+          }
+        }
+      }
+      await target.transform(weld());
+    }
     await target.transform(simplify({
       simplifier: MeshoptSimplifier,
       ratio: entry.simplifyRatio,
@@ -200,11 +233,39 @@ async function extractOne(sourceDocument, definition, entry, sourceMetadata) {
     }));
   }
 
+  // Where seams stop the simplifier well short of a budget (a cart unwrapped one
+  // island per face), `sloppy` takes the remainder by sloppy simplification,
+  // which keeps every vertex's own attributes and only drops triangles. Opt-in:
+  // it can open thin boards, so each use is checked on a contact sheet.
+  if (entry.sloppy && entry.triangles !== undefined && triangleCount(target) > entry.triangles * 1.25) {
+    const ratio = entry.triangles / triangleCount(target);
+    for (const mesh of target.getRoot().listMeshes()) {
+      for (const primitive of mesh.listPrimitives()) {
+        const indices = primitive.getIndices();
+        if (!indices || primitive.getMode() !== 4) continue;
+        const positions = primitive.getAttribute('POSITION').getArray();
+        const source = Uint32Array.from(indices.getArray());
+        const [kept] = MeshoptSimplifier.simplifySloppy(source, positions, 3, null, Math.max(3, Math.floor(source.length * ratio / 3) * 3), 0.05);
+        if (kept.length >= 3) indices.setArray(Uint32Array.from(kept));
+      }
+    }
+  }
+
   const scale = Number(entry.scale ?? 1);
   if (!Number.isFinite(scale) || scale <= 0) {
     throw new Error(`${definition.input}: ${entry.name} scale must be positive.`);
   }
   wrapper.setScale([scale, scale, scale]);
+  // `height` sizes the piece to real metres, whatever units its source was modelled in.
+  if (entry.height !== undefined) {
+    if (!Number.isFinite(entry.height) || entry.height <= 0) {
+      throw new Error(`${definition.input}: ${entry.name} height must be positive.`);
+    }
+    const raw = getBounds(scene);
+    const span = raw.max[1] - raw.min[1];
+    if (!(span > 0)) throw new Error(`${definition.input}: ${entry.name} has no height to size.`);
+    wrapper.setScale([scale * entry.height / span, scale * entry.height / span, scale * entry.height / span]);
+  }
   const initialBounds = getBounds(scene);
   const values = [...initialBounds.min, ...initialBounds.max];
   if (values.some((value) => !Number.isFinite(value))) {
@@ -224,7 +285,8 @@ async function extractOne(sourceDocument, definition, entry, sourceMetadata) {
     extractedAsset: entry.name,
     extractedFrom: slash(definition.input),
     extractedRoots: entry.roots,
-    normalizedScale: scale,
+    normalizedScale: wrapper.getScale()[0],
+    ...(entry.height === undefined ? {} : { height: entry.height }),
     ...(entry.simplifyRatio === undefined
       ? {}
       : { simplifyRatio: entry.simplifyRatio }),
@@ -275,7 +337,9 @@ async function extractOne(sourceDocument, definition, entry, sourceMetadata) {
   return {
     name: entry.name,
     roots: entry.roots,
-    scale,
+    scale: Number(wrapper.getScale()[0].toFixed(6)),
+    ...(entry.height === undefined ? {} : { height: entry.height }),
+    ...(entry.triangles === undefined ? {} : { triangleBudget: entry.triangles, sourceTriangles }),
     output: outputRelative,
     published: publishedRelative,
     ...(entry.simplifyRatio === undefined

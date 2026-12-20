@@ -41,6 +41,7 @@
     "fetch:understory-sources": "node scripts/fetch-polyhaven-sources.mjs --config scripts/understory-sources.config.mjs",
     "fetch:interior-props": "node scripts/fetch-polyhaven-sources.mjs --config scripts/interior-props-sources.config.mjs",
     "build:interior-props": "node scripts/build-interior-props.mjs",
+    "build:interior-furnishings": "node scripts/build-interior-furnishings.mjs",
     "build:bark-scans": "node scripts/build-bark-scans.mjs",
     "build:settlement-bark": "node scripts/build-settlement-bark.mjs",
     "generate:settlement-doors": "node scripts/generate-settlement-doors.mjs",

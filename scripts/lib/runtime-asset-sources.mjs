@@ -15,9 +15,23 @@ export function configuredCharacterDefinitions(editorConfig) {
   return Object.entries(roster).map(([id, definition]) => ({ id, ...definition }));
 }
 
+/**
+ * Town, farm and harbour props drawn by the settlement view (config/authored-props.yaml,
+ * attached as `editorConfig.authoredProps` by `withAuthoredProps`).
+ */
+function authoredSettlementVariants(editorConfig) {
+  return Object.values(editorConfig.authoredProps?.settlement?.kinds ?? {}).flatMap(({ variants }) => variants);
+}
+
+/** The editor config with config/authored-props.yaml beside it, for the runtime asset scripts. */
+export function withAuthoredProps(editorConfig, authoredProps) {
+  return { ...editorConfig, authoredProps };
+}
+
 export function configuredRuntimeScenes(editorConfig) {
   const assets = editorConfig.stylizedSurface?.assets ?? {};
   const variants = [
+    ...authoredSettlementVariants(editorConfig),
     ...(assets.rockVariants ?? []),
     ...(assets.bushVariants ?? []),
     ...(assets.treeVariants ?? []),
@@ -60,6 +74,7 @@ export function runtimeAssetTextureTiers(editorConfig) {
   assign(assets.aquaticVariants, 'scatter');
   assign(assets.tropicalKitVariants, 'scatter');
   assign(assets.wildlifeVariants, 'scatter');
+  assign(authoredSettlementVariants(editorConfig), 'scatter');
   assign(assets.treeVariants, 'hero');
   // The player's character is the one model the camera never leaves.
   assign(configuredCharacterDefinitions(editorConfig), 'hero');
