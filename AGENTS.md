@@ -71,6 +71,12 @@ browser windows. Always stop every dev or snapshot server you start when a QA
 run finishes, fails, times out, or is interrupted, and verify no QA servers or
 ports remain open afterwards.
 
+For visual look clearances of individual features/arms, capture only the 4 most
+important poses (e.g. `core-deciduous-off-12`, `core-rainforest-off-12`,
+`edge-deciduous-grassland-off-12`, `core-taiga-snow-12`) instead of all 24.
+Reserve the full 24-pose matrix for major milestones (e.g. combined `all` / V10
+release gates).
+
 ## Shared GPU environmental optimization
 
 Follow the [phased environmental GPU plan](docs/plans/shared-gpu-environment-optimization-2026-12-13.md)
