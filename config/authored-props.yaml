@@ -21,13 +21,21 @@ interior:
     candle: { props: [candles, lantern], share: 0.5 }
     sconce: { props: [wall-candle], share: 0.6 }
     rug: { props: [carpet], share: 0.6, wealth: [prosperous, noble] }
+    # A place laid at a table: a plate and a mug (MegaKit).
+    tableware: { props: [plate, mug], share: 0.6 }
   # Pieces the room plans add (RoomPlan): drawn only from the pack.
   pieces:
     wardrobe: [closet, drawer, cabinet]
     bookcase: [bookcase-tall, bookcase-low, library-shelf]
     shelfBooks: [book-01, book-02, book-03]
     writing: [book-open, scroll, book-02]
-    wares: [vessel-01, vessel-02, vessel-03, vessel-04]
+    wares: [vessel-01, vessel-02, vessel-03, vessel-04, bottle, bottles]
+    # A shop counter's goods: potions, bottles and a pile of coin (MegaKit) beside a jar.
+    shopWares: [potion-01, potion-02, bottles, coin-pile, vessel-02]
+    # The book laid beside the open one on a study's table.
+    writingSide: [book-02, book-stack]
+    # The cup beside the Book on a chapel's altar.
+    chalice: [chalice]
     brazier: [brazier]
     torch: [torch-stand]
     cushions: [cushions]

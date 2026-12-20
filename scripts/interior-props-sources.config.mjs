@@ -63,10 +63,12 @@ export const assets = props.map(({ id, model }) => ({ id, model }));
  * `saturation` caps it, so lacquer and showroom colours sit with the town's
  * own timber and clay. `color` is the albedo of an untextured piece.
  */
-export const furnishingsAtlas = Object.freeze({ cols: 6, rows: 3, cell: 512 });
+export const furnishingsAtlas = Object.freeze({ cols: 6, rows: 4, cell: 512 });
 
 const IRON = [0.13, 0.12, 0.115];
 const CLAY = [0.96, 0.8, 0.62];
+// The MegaKit's painted trim sheets are bright and warm: toned down to the town's own, never lifted.
+const KIT = { cell: 'quarter', floor: 0, saturation: 0.3, tone: [0.82, 0.78, 0.74] };
 const furnish = (key, role, triangles, options = {}) => Object.freeze({
   key, role, triangles, file: `assets/extracted/props/interior/${key}.glb`,
   cell: 'full', front: '+z', lay: false, floor: 0.42, saturation: 0.38, tone: null, color: null, ...options,
@@ -110,4 +112,14 @@ export const furnishings = [
   furnish('vessel-02', 'vessel', 300, { cell: 'quarter', tone: CLAY }),
   furnish('vessel-03', 'vessel', 300, { cell: 'quarter', tone: CLAY }),
   furnish('vessel-04', 'vessel', 400, { cell: 'quarter', tone: CLAY }),
+  // Quaternius Fantasy Props MegaKit (CC0): tableware, a shop's goods, an altar's cup.
+  furnish('mug', 'tableware', 268, KIT),
+  furnish('plate', 'tableware', 172, KIT),
+  furnish('chalice', 'chalice', 300, { ...KIT, saturation: 0.22 }),
+  furnish('bottle', 'goods', 300, KIT),
+  furnish('bottles', 'goods', 300, KIT),
+  furnish('potion-01', 'goods', 300, { ...KIT, saturation: 0.4 }),
+  furnish('potion-02', 'goods', 300, { ...KIT, saturation: 0.4 }),
+  furnish('coin-pile', 'goods', 300, { ...KIT, saturation: 0.25 }),
+  furnish('book-stack', 'book', 208, KIT),
 ];

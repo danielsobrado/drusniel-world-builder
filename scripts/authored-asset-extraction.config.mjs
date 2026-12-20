@@ -531,6 +531,36 @@ export const AUTHORED_ASSET_EXTRACTIONS = Object.freeze([
     grouped({ name: 'door', roots: ['DoorOneSide'], height: 2.0, triangles: 300, textureSize: 1024 }),
   ]),
 
+  // --- Quaternius Fantasy Props MegaKit (CC0): table, counter and altar clutter in the same pack ---
+  // Each file holds one node named as the file; sizes are a hand's, the budgets a small ware's.
+  source('interior-megakit-mug', 'assets/props/fantasy-megakit/Mug.glb', 'assets/extracted/props/interior', [
+    grouped({ name: 'mug', roots: ['Mug'], height: 0.11, triangles: 268, textureSize: 512 }),
+  ]),
+  source('interior-megakit-plate', 'assets/props/fantasy-megakit/Table_Plate.glb', 'assets/extracted/props/interior', [
+    grouped({ name: 'plate', roots: ['Table_Plate'], height: 0.03, triangles: 172, textureSize: 512 }),
+  ]),
+  source('interior-megakit-chalice', 'assets/props/fantasy-megakit/Chalice.glb', 'assets/extracted/props/interior', [
+    grouped({ name: 'chalice', roots: ['Chalice'], height: 0.2, triangles: 300, textureSize: 512 }),
+  ]),
+  source('interior-megakit-bottle', 'assets/props/fantasy-megakit/Bottle_1.glb', 'assets/extracted/props/interior', [
+    grouped({ name: 'bottle', roots: ['Bottle_1'], height: 0.3, triangles: 300, textureSize: 512 }),
+  ]),
+  source('interior-megakit-bottles', 'assets/props/fantasy-megakit/SmallBottles_1.glb', 'assets/extracted/props/interior', [
+    grouped({ name: 'bottles', roots: ['SmallBottles_1'], height: 0.18, triangles: 300, textureSize: 512 }),
+  ]),
+  source('interior-megakit-potion-01', 'assets/props/fantasy-megakit/Potion_1.glb', 'assets/extracted/props/interior', [
+    grouped({ name: 'potion-01', roots: ['Potion_1'], height: 0.16, triangles: 300, textureSize: 512 }),
+  ]),
+  source('interior-megakit-potion-02', 'assets/props/fantasy-megakit/Potion_2.glb', 'assets/extracted/props/interior', [
+    grouped({ name: 'potion-02', roots: ['Potion_2'], height: 0.18, triangles: 300, textureSize: 512 }),
+  ]),
+  source('interior-megakit-coin-pile', 'assets/props/fantasy-megakit/Coin_Pile.glb', 'assets/extracted/props/interior', [
+    grouped({ name: 'coin-pile', roots: ['Coin_Pile'], height: 0.08, triangles: 300, textureSize: 512 }),
+  ]),
+  source('interior-megakit-book-stack', 'assets/props/fantasy-megakit/Book_Stack_1.glb', 'assets/extracted/props/interior', [
+    grouped({ name: 'book-stack', roots: ['Book_Stack_1'], height: 0.16, triangles: 208, textureSize: 512 }),
+  ]),
+
   // --- Sketchfab town, farm and harbour props, drawn by the settlement view ---
   source('settlement-haystacks', 'assets/props/haystack_1.glb', 'assets/extracted/props/settlement', [
     grouped({ name: 'haystack-01', roots: ['Sketchfab_model'], triangles: 600, publishDir: 'public/assets/settlement-props/authored' }),

@@ -69,6 +69,13 @@ export const authoredProps = {
           "prosperous",
           "noble"
         ]
+      },
+      "tableware": {
+        "props": [
+          "plate",
+          "mug"
+        ],
+        "share": 0.6
       }
     },
     "pieces": {
@@ -96,7 +103,23 @@ export const authoredProps = {
         "vessel-01",
         "vessel-02",
         "vessel-03",
-        "vessel-04"
+        "vessel-04",
+        "bottle",
+        "bottles"
+      ],
+      "shopWares": [
+        "potion-01",
+        "potion-02",
+        "bottles",
+        "coin-pile",
+        "vessel-02"
+      ],
+      "writingSide": [
+        "book-02",
+        "book-stack"
+      ],
+      "chalice": [
+        "chalice"
       ],
       "brazier": [
         "brazier"

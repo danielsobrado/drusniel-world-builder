@@ -418,5 +418,113 @@
       0.384,
       0.254
     ]
+  },
+  {
+    "key": "mug",
+    "role": "tableware",
+    "file": "assets/extracted/props/interior/mug.glb",
+    "sourceTriangles": 268,
+    "triangles": 268,
+    "sizeMetres": [
+      0.115,
+      0.11,
+      0.088
+    ]
+  },
+  {
+    "key": "plate",
+    "role": "tableware",
+    "file": "assets/extracted/props/interior/plate.glb",
+    "sourceTriangles": 172,
+    "triangles": 172,
+    "sizeMetres": [
+      0.496,
+      0.03,
+      0.501
+    ]
+  },
+  {
+    "key": "chalice",
+    "role": "chalice",
+    "file": "assets/extracted/props/interior/chalice.glb",
+    "sourceTriangles": 300,
+    "triangles": 300,
+    "sizeMetres": [
+      0.092,
+      0.2,
+      0.097
+    ]
+  },
+  {
+    "key": "bottle",
+    "role": "goods",
+    "file": "assets/extracted/props/interior/bottle.glb",
+    "sourceTriangles": 300,
+    "triangles": 300,
+    "sizeMetres": [
+      0.093,
+      0.3,
+      0.093
+    ]
+  },
+  {
+    "key": "bottles",
+    "role": "goods",
+    "file": "assets/extracted/props/interior/bottles.glb",
+    "sourceTriangles": 300,
+    "triangles": 300,
+    "sizeMetres": [
+      0.266,
+      0.18,
+      0.069
+    ]
+  },
+  {
+    "key": "potion-01",
+    "role": "goods",
+    "file": "assets/extracted/props/interior/potion-01.glb",
+    "sourceTriangles": 298,
+    "triangles": 298,
+    "sizeMetres": [
+      0.13,
+      0.16,
+      0.13
+    ]
+  },
+  {
+    "key": "potion-02",
+    "role": "goods",
+    "file": "assets/extracted/props/interior/potion-02.glb",
+    "sourceTriangles": 300,
+    "triangles": 300,
+    "sizeMetres": [
+      0.088,
+      0.18,
+      0.088
+    ]
+  },
+  {
+    "key": "coin-pile",
+    "role": "goods",
+    "file": "assets/extracted/props/interior/coin-pile.glb",
+    "sourceTriangles": 408,
+    "triangles": 300,
+    "sizeMetres": [
+      0.214,
+      0.08,
+      0.165
+    ]
+  },
+  {
+    "key": "book-stack",
+    "role": "book",
+    "file": "assets/extracted/props/interior/book-stack.glb",
+    "sourceTriangles": 208,
+    "triangles": 208,
+    "sizeMetres": [
+      0.213,
+      0.16,
+      0.169
+    ]
   }
 ]

@@ -2304,6 +2304,7 @@ were trimmed and levelled offline but not heard in game.
   - Furnished rooms read as one set: no bright or saturated outlier next to craft pieces, flames sit on wicks and in bowls, and nothing floats or clips through walls.
   - Haystacks, the cart and woodpiles stand on the ground, clear of doors and streets, and take snow in snowy towns.
   - The wharf deck meets the shore, and its piles reach the water.
+  - MegaKit clutter (tavern, shop, chapel and study poses: plates and mugs, potions, bottles, coin, the chalice, a book stack) sits on its table or counter, at hand size, and reads no warmer or more saturated than the Sketchfab vessels beside it.
   - Show the before and after pairs side by side to the user.
 - Stop both servers when done, and check that no QA ports are left open.
 

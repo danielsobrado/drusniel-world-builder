@@ -41,6 +41,7 @@ stay craft or procedural, so the P0–P9 craft work still shows.
 | `candle` | candles, lantern | on tables, counters and the altar; the flame sits on the highest wick |
 | `sconce` | wall-candle | either side of the chimney breast and the tavern windows |
 | `rug` | carpet (+ cushions) | homes of `prosperous` and `noble` wealth only; a fur rug stays a fur |
+| `tableware` | plate and mug (MegaKit) | the place laid at home and tavern tables; share 0.6 |
 
 `RoomFurnishingPlan` adds these pieces. Each one has a solid, so `withoutOverlaps` drops it if it
 would stand in anything. Each also has a plain fallback (`FurnishingFallbacks`) for bakes without the
@@ -49,9 +50,10 @@ pack.
 | Piece | Furnishing | Rule (`interior.rooms`) |
 |---|---|---|
 | `wardrobe` | closet, drawer (+ mirror), cabinet | homes at least 4.2 × 4.4 m, beyond the bed's chest on the bed's wall; share 0.7 |
-| `bookcase` + `writing` | bookcase-tall/low, library-shelf (stocked with books); open book and scroll on the table | prosperous and noble homes: the bookcase takes the banner's wall; share 0.6 |
-| `wares` | vessel-01…04 | along the tavern bar and on a shop's counter; share 0.8 |
-| `book` | open book | on every chapel altar |
+| `bookcase` + `writing` | bookcase-tall/low, library-shelf (stocked with books); open book, scroll and a book or book stack (MegaKit) on the table | prosperous and noble homes: the bookcase takes the banner's wall; share 0.6 |
+| `wares` | vessel-01…04, bottle, bottles | along the tavern bar; share 0.8 |
+| `wares` (`goods: 'shop'`) | potions, bottles, coin pile (MegaKit), one jar | on a shop's counter; share 0.8 |
+| `book` | open book, chalice (MegaKit) beside it | on every chapel altar |
 | `brazier` | brazier | either side of the altar in chapels at least 5.4 m wide |
 | `torch` | torch-stand | beside a smithy's anvil; share 0.8 |
 
@@ -101,6 +103,16 @@ time). It installs one variant per `advance` as a single tier, and grades and sn
   desert, savanna and tundra (`[1, 2, 3, 10]`). It goes through the keep-clear field like all
   undergrowth. It is a ground detail rather than a tree variant because the tree contract needs a leaf
   material.
+
+## Fantasy Props MegaKit (Quaternius, CC0)
+
+Nine of its 94 models are small clutter in the same furnishings pack: mug, plate, chalice, bottle,
+bottles, two potions, a coin pile and a book stack. They are extracted and sized by
+`scripts/authored-asset-extraction.config.mjs` (`interior-megakit-*`) and baked as quarter cells of a
+fourth atlas row. Their painted trim sheets are bright and warm, so the bake tones them by
+`[0.82, 0.78, 0.74]`, caps saturation at 0.3 (0.4 for potions) and never lifts them. The rest of the
+kit stays unplaced. Its furniture, barrels and crates would compete with the Sketchfab pieces and
+the craft work, and the CandleStick was dropped because it is 0.44 m wide.
 
 ## Not placed yet
 

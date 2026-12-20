@@ -4234,6 +4234,426 @@
       ]
     },
     {
+      "key": "interior-megakit-mug",
+      "input": "assets/props/fantasy-megakit/Mug.glb",
+      "sha256": "a9ee395b78d201a19dc18795a3a61112ef1dc3e2295aa9b47e8680b47d4c8e39",
+      "bytes": 555616,
+      "sourceAsset": {
+        "title": "Fantasy Props MegaKit (Standard): Mug",
+        "author": "Quaternius (https://quaternius.com)",
+        "license": "CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.0/)",
+        "source": "https://quaternius.com",
+        "changes": "glTF+bin converted to GLB; textures re-encoded as 1024 px WebP"
+      },
+      "outputs": [
+        {
+          "name": "mug",
+          "roots": [
+            "Mug"
+          ],
+          "scale": 0.598207,
+          "height": 0.11,
+          "triangleBudget": 268,
+          "sourceTriangles": 268,
+          "output": "assets/extracted/props/interior/mug.glb",
+          "published": null,
+          "sha256": "bfe290e83c961eb5c3fba4861a6d02fdaa9e5c6cffab212bb88896d061dff373",
+          "bytes": 226712,
+          "nodes": 2,
+          "meshes": 1,
+          "materials": 2,
+          "textures": 6,
+          "triangles": 268,
+          "bounds": {
+            "min": [
+              -0.057453,
+              0,
+              -0.043905
+            ],
+            "max": [
+              0.057453,
+              0.11,
+              0.043905
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "interior-megakit-plate",
+      "input": "assets/props/fantasy-megakit/Table_Plate.glb",
+      "sha256": "df61f4543b911d2bce866425be712cc13dbdd41392204aabda2a8833c4027b51",
+      "bytes": 253320,
+      "sourceAsset": {
+        "title": "Fantasy Props MegaKit (Standard): Table_Plate",
+        "author": "Quaternius (https://quaternius.com)",
+        "license": "CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.0/)",
+        "source": "https://quaternius.com",
+        "changes": "glTF+bin converted to GLB; textures re-encoded as 1024 px WebP"
+      },
+      "outputs": [
+        {
+          "name": "plate",
+          "roots": [
+            "Table_Plate"
+          ],
+          "scale": 1.48821,
+          "height": 0.03,
+          "triangleBudget": 172,
+          "sourceTriangles": 172,
+          "output": "assets/extracted/props/interior/plate.glb",
+          "published": null,
+          "sha256": "84af87f68e7d0b5f75c3b2ecc3b7a5cb4f28a45f519a329eff32078f267b15ea",
+          "bytes": 108136,
+          "nodes": 2,
+          "meshes": 1,
+          "materials": 1,
+          "textures": 3,
+          "triangles": 172,
+          "bounds": {
+            "min": [
+              -0.247995,
+              0,
+              -0.250713
+            ],
+            "max": [
+              0.247995,
+              0.03,
+              0.250713
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "interior-megakit-chalice",
+      "input": "assets/props/fantasy-megakit/Chalice.glb",
+      "sha256": "1dab9cb67631dbb5f58f4c9d75e1e2c4aabd4dda3afb1dce02a51e73724c3367",
+      "bytes": 262164,
+      "sourceAsset": {
+        "title": "Fantasy Props MegaKit (Standard): Chalice",
+        "author": "Quaternius (https://quaternius.com)",
+        "license": "CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.0/)",
+        "source": "https://quaternius.com",
+        "changes": "glTF+bin converted to GLB; textures re-encoded as 1024 px WebP"
+      },
+      "outputs": [
+        {
+          "name": "chalice",
+          "roots": [
+            "Chalice"
+          ],
+          "scale": 0.779167,
+          "height": 0.2,
+          "triangleBudget": 300,
+          "sourceTriangles": 458,
+          "output": "assets/extracted/props/interior/chalice.glb",
+          "published": null,
+          "simplifyRatio": 0.6550218340611353,
+          "sha256": "d19479157d7c19b0cc6f8b7bf18a6b4ff4669750e2f3c7b4df0cef68ca7dab3f",
+          "bytes": 112336,
+          "nodes": 2,
+          "meshes": 1,
+          "materials": 1,
+          "textures": 3,
+          "triangles": 300,
+          "bounds": {
+            "min": [
+              -0.046135,
+              0,
+              -0.04851
+            ],
+            "max": [
+              0.046135,
+              0.2,
+              0.04851
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "interior-megakit-bottle",
+      "input": "assets/props/fantasy-megakit/Bottle_1.glb",
+      "sha256": "1f1c31d57c61437af9e3d6f8d7abf010fc17f76a61a80491082d04f9d8e29de9",
+      "bytes": 502336,
+      "sourceAsset": {
+        "title": "Fantasy Props MegaKit (Standard): Bottle_1",
+        "author": "Quaternius (https://quaternius.com)",
+        "license": "CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.0/)",
+        "source": "https://quaternius.com",
+        "changes": "glTF+bin converted to GLB; textures re-encoded as 1024 px WebP"
+      },
+      "outputs": [
+        {
+          "name": "bottle",
+          "roots": [
+            "Bottle_1"
+          ],
+          "scale": 0.822669,
+          "height": 0.3,
+          "triangleBudget": 300,
+          "sourceTriangles": 312,
+          "output": "assets/extracted/props/interior/bottle.glb",
+          "published": null,
+          "simplifyRatio": 0.9615384615384616,
+          "sha256": "471eae37dc9389c1efc98d01d9363c475be5994c36e855d9e9d45332376f72fc",
+          "bytes": 179820,
+          "nodes": 2,
+          "meshes": 1,
+          "materials": 1,
+          "textures": 3,
+          "triangles": 300,
+          "bounds": {
+            "min": [
+              -0.046375,
+              0,
+              -0.046435
+            ],
+            "max": [
+              0.046375,
+              0.3,
+              0.046435
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "interior-megakit-bottles",
+      "input": "assets/props/fantasy-megakit/SmallBottles_1.glb",
+      "sha256": "0970dc197dc81df0211c7bb4838e17235d3c1e4c493986075e3b8c794f788ae4",
+      "bytes": 508952,
+      "sourceAsset": {
+        "title": "Fantasy Props MegaKit (Standard): SmallBottles_1",
+        "author": "Quaternius (https://quaternius.com)",
+        "license": "CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.0/)",
+        "source": "https://quaternius.com",
+        "changes": "glTF+bin converted to GLB; textures re-encoded as 1024 px WebP"
+      },
+      "outputs": [
+        {
+          "name": "bottles",
+          "roots": [
+            "SmallBottles_1"
+          ],
+          "scale": 1.238068,
+          "height": 0.18,
+          "triangleBudget": 300,
+          "sourceTriangles": 486,
+          "output": "assets/extracted/props/interior/bottles.glb",
+          "published": null,
+          "simplifyRatio": 0.6172839506172839,
+          "sha256": "19f61a1e0ab2617c76b51cace71138e01ec010a48d3beb5fb96445dc61f6b63f",
+          "bytes": 181240,
+          "nodes": 2,
+          "meshes": 1,
+          "materials": 1,
+          "textures": 3,
+          "triangles": 300,
+          "bounds": {
+            "min": [
+              -0.133126,
+              0,
+              -0.03453
+            ],
+            "max": [
+              0.133126,
+              0.18,
+              0.03453
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "interior-megakit-potion-01",
+      "input": "assets/props/fantasy-megakit/Potion_1.glb",
+      "sha256": "45431a6a04169edabe0d76a7b37b891d820447d20d314b8402d3239d03e9ee3c",
+      "bytes": 506588,
+      "sourceAsset": {
+        "title": "Fantasy Props MegaKit (Standard): Potion_1",
+        "author": "Quaternius (https://quaternius.com)",
+        "license": "CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.0/)",
+        "source": "https://quaternius.com",
+        "changes": "glTF+bin converted to GLB; textures re-encoded as 1024 px WebP"
+      },
+      "outputs": [
+        {
+          "name": "potion-01",
+          "roots": [
+            "Potion_1"
+          ],
+          "scale": 1.139746,
+          "height": 0.16,
+          "triangleBudget": 300,
+          "sourceTriangles": 440,
+          "output": "assets/extracted/props/interior/potion-01.glb",
+          "published": null,
+          "simplifyRatio": 0.6818181818181818,
+          "sha256": "c926e1a88466b0fe5544c808653bd6f746645abf8683d0b8fca4b44f4e30d8b3",
+          "bytes": 179720,
+          "nodes": 2,
+          "meshes": 1,
+          "materials": 1,
+          "textures": 3,
+          "triangles": 298,
+          "bounds": {
+            "min": [
+              -0.064891,
+              0,
+              -0.064891
+            ],
+            "max": [
+              0.064891,
+              0.16,
+              0.064891
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "interior-megakit-potion-02",
+      "input": "assets/props/fantasy-megakit/Potion_2.glb",
+      "sha256": "9b6fe1a3478f31f0e9bebfe899bec13fc102cd25f413ea424b2a3dd7adcfc8a7",
+      "bytes": 508060,
+      "sourceAsset": {
+        "title": "Fantasy Props MegaKit (Standard): Potion_2",
+        "author": "Quaternius (https://quaternius.com)",
+        "license": "CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.0/)",
+        "source": "https://quaternius.com",
+        "changes": "glTF+bin converted to GLB; textures re-encoded as 1024 px WebP"
+      },
+      "outputs": [
+        {
+          "name": "potion-02",
+          "roots": [
+            "Potion_2"
+          ],
+          "scale": 0.68847,
+          "height": 0.18,
+          "triangleBudget": 300,
+          "sourceTriangles": 472,
+          "output": "assets/extracted/props/interior/potion-02.glb",
+          "published": null,
+          "simplifyRatio": 0.635593220338983,
+          "sha256": "60c00801b89b70ff0d7d936e1e402e4c3e49959045f662abb611d0d5e1982bcb",
+          "bytes": 179612,
+          "nodes": 2,
+          "meshes": 1,
+          "materials": 1,
+          "textures": 3,
+          "triangles": 300,
+          "bounds": {
+            "min": [
+              -0.043868,
+              0,
+              -0.043868
+            ],
+            "max": [
+              0.043868,
+              0.18,
+              0.043868
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "interior-megakit-coin-pile",
+      "input": "assets/props/fantasy-megakit/Coin_Pile.glb",
+      "sha256": "57abb79c96c10708c3efe5fedb2ec8cb2b231d4cd07aabe27a475c4011cdb5d9",
+      "bytes": 294164,
+      "sourceAsset": {
+        "title": "Fantasy Props MegaKit (Standard): Coin_Pile",
+        "author": "Quaternius (https://quaternius.com)",
+        "license": "CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.0/)",
+        "source": "https://quaternius.com",
+        "changes": "glTF+bin converted to GLB; textures re-encoded as 1024 px WebP"
+      },
+      "outputs": [
+        {
+          "name": "coin-pile",
+          "roots": [
+            "Coin_Pile"
+          ],
+          "scale": 1.088695,
+          "height": 0.08,
+          "triangleBudget": 300,
+          "sourceTriangles": 960,
+          "output": "assets/extracted/props/interior/coin-pile.glb",
+          "published": null,
+          "simplifyRatio": 0.3125,
+          "sha256": "b773d18bd07a8b69fa0842ed805ed049f1e80f4c67257db22308e2c82233042c",
+          "bytes": 123300,
+          "nodes": 2,
+          "meshes": 1,
+          "materials": 1,
+          "textures": 3,
+          "triangles": 408,
+          "bounds": {
+            "min": [
+              -0.106971,
+              0,
+              -0.082736
+            ],
+            "max": [
+              0.106971,
+              0.08,
+              0.082736
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "key": "interior-megakit-book-stack",
+      "input": "assets/props/fantasy-megakit/Book_Stack_1.glb",
+      "sha256": "3d3fe17ff22ca5a74b1aa7e31f7b66f449f646269f8a505f7b4612ab71c17f25",
+      "bytes": 501156,
+      "sourceAsset": {
+        "title": "Fantasy Props MegaKit (Standard): Book_Stack_1",
+        "author": "Quaternius (https://quaternius.com)",
+        "license": "CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.0/)",
+        "source": "https://quaternius.com",
+        "changes": "glTF+bin converted to GLB; textures re-encoded as 1024 px WebP"
+      },
+      "outputs": [
+        {
+          "name": "book-stack",
+          "roots": [
+            "Book_Stack_1"
+          ],
+          "scale": 0.748669,
+          "height": 0.16,
+          "triangleBudget": 208,
+          "sourceTriangles": 208,
+          "output": "assets/extracted/props/interior/book-stack.glb",
+          "published": null,
+          "sha256": "b7b60790ab576dd261d48358871b7d573cb6bcf2f08cb3109c13043e4647bb6e",
+          "bytes": 179200,
+          "nodes": 2,
+          "meshes": 1,
+          "materials": 1,
+          "textures": 3,
+          "triangles": 208,
+          "bounds": {
+            "min": [
+              -0.10666,
+              0,
+              -0.084707
+            ],
+            "max": [
+              0.10666,
+              0.16,
+              0.084707
+            ]
+          }
+        }
+      ]
+    },
+    {
       "key": "settlement-haystacks",
       "input": "assets/props/haystack_1.glb",
       "sha256": "7730dff3bb30e42bcba0c4430466ed42a2b95141e1285449b265bdd4e9ec8e2e",

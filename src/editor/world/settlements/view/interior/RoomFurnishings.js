@@ -162,6 +162,13 @@ const STAND_IN = {
     lightWick(b, placed);
     return Boolean(placed);
   },
+  tableware(b, p, floor, pack) {
+    if (!takes(standIns.tableware, p, 12)) return false;
+    const y = floor + p.y, turn = hash(p.x, p.z, 14) * 6;
+    const plate = pack.has('plate') && place(b, pack, 'plate', p.x, y, p.z, { yaw: turn, width: 0.22 });
+    const mug = pack.has('mug') && place(b, pack, 'mug', p.x + 0.2, y, p.z - 0.06, { yaw: turn + 1.3, height: 0.1 });
+    return Boolean(plate || mug);
+  },
   rug(b, p, floor, pack) {
     if (p.fur || !takes(standIns.rug, p, 10)) return false;
     const key = pick(pack, standIns.rug.props, p);
@@ -209,7 +216,8 @@ const ADDED = {
     const y = floor + p.y;
     const open = pack.has('book-open') && place(b, pack, 'book-open', p.x, y, p.z, { yaw: Math.PI + (hash(p.x, p.z) - 0.5) * 0.4, width: 0.4 });
     if (pack.has('scroll')) place(b, pack, 'scroll', p.x + 0.32, y, p.z + 0.12, { yaw: hash(p.x, p.z, 4) * 3, width: 0.3 });
-    if (pack.has('book-02')) place(b, pack, 'book-02', p.x - 0.34, y, p.z - 0.05, { yaw: hash(p.x, p.z, 6) * 6, width: 0.3 });
+    const side = pick(pack, PIECES.writingSide, p, 6);
+    if (side) place(b, pack, side, p.x - 0.34, y, p.z - 0.05, { yaw: hash(p.x, p.z, 6) * 6, width: side === 'book-stack' ? 0.22 : 0.3 });
     return Boolean(open);
   },
   wares(b, p, floor, pack) {
@@ -219,13 +227,16 @@ const ADDED = {
       const t = (index + 0.5) / p.count - 0.5;
       const spot = p.along === 'z' ? { x: p.x, z: p.z + t * p.length } : { x: p.x + t * p.length, z: p.z };
       if (hash(spot.x, spot.z, 12) < 0.25) continue;
-      const key = pick(pack, PIECES.wares, spot, index);
+      const key = pick(pack, p.goods === 'shop' ? PIECES.shopWares : PIECES.wares, spot, index);
       if (key) placed = Boolean(place(b, pack, key, spot.x, y, spot.z, { yaw: hash(spot.x, spot.z, 13) * 6, height: 0.2 + hash(spot.z, spot.x) * 0.14 })) || placed;
     }
     return placed;
   },
   book(b, p, floor, pack) {
-    return Boolean(pack.has('book-open') && place(b, pack, 'book-open', p.x, floor + p.y, p.z, { yaw: Math.PI, width: 0.42 }));
+    const placed = Boolean(pack.has('book-open') && place(b, pack, 'book-open', p.x, floor + p.y, p.z, { yaw: Math.PI, width: 0.42 }));
+    const cup = pick(pack, PIECES.chalice, p);
+    if (placed && cup) place(b, pack, cup, p.x + 0.4, floor + p.y, p.z - 0.05, { yaw: hash(p.x, p.z, 15) * 6, height: 0.2 });
+    return placed;
   },
   brazier(b, p, floor, pack) {
     const placed = posed(b, pack, pick(pack, PIECES.brazier, p) ?? '', p.x, floor, p.z, hash(p.x, p.z) * 6, 0.95);

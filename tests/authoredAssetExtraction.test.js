@@ -50,8 +50,8 @@ test('extraction manifest covers the complete offline library and runtime subset
   // furnishings baked into one pack (unpublished), five town, farm and harbour
   // props, two stones and a dead tree (published). Then three Sketchfab grass
   // packs, six grouped ground-cover files (published).
-  assert.equal(manifest.sources.length, 46);
-  assert.equal(outputs.length, 136);
+  assert.equal(manifest.sources.length, 55);
+  assert.equal(outputs.length, 145);
   assert.equal(published.length, 52);
   assert.equal(wholeScene.outputs.filter((output) => output.name.startsWith('tree-')).length, 23);
   assert.ok(outputs.every((output) => Math.abs(output.bounds.min[1]) < 0.0001));

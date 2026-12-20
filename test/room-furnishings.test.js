@@ -30,7 +30,8 @@ function cube(size = [1, 1, 1]) {
 const KEYS = ['bed', 'chest-01', 'chest-02', 'table-old', 'table-long', 'bench', 'church-bench', 'bar', 'cauldron', 'candles',
   'lantern', 'wall-candle', 'carpet', 'cushions', 'closet', 'drawer', 'cabinet', 'bookcase-tall', 'bookcase-low',
   'library-shelf', 'book-01', 'book-02', 'book-03', 'book-open', 'scroll', 'vessel-01', 'vessel-02', 'vessel-03',
-  'vessel-04', 'brazier', 'torch-stand', 'mirror'];
+  'vessel-04', 'brazier', 'torch-stand', 'mirror', 'mug', 'plate', 'chalice', 'bottle', 'bottles', 'potion-01', 'potion-02',
+  'coin-pile', 'book-stack'];
 const pack = () => ({ props: new Map(KEYS.map((key) => [key, cube(key === 'bed' ? [1.9, 1.05, 3.2] : [1, 1, 1])])) });
 
 function room() {
@@ -120,6 +121,28 @@ test('chapels hold the Book and braziers, smithies a torch, and both burn', () =
   assert.ok(chapel.lights.filter(({ color }) => color && color[2] < 0.3).length >= 2, 'the braziers light the chapel');
   const torches = plans('smithy', 'common').filter(({ pieces }) => pieces.some(({ type }) => type === 'torch'));
   assert.ok(torches.length > 0);
+});
+
+test('MegaKit clutter: a place laid at tables, goods on a shop counter, a cup on the altar', () => {
+  let laid = 0;
+  for (let index = 0; index < 40; index += 1) {
+    const builder = room();
+    drawPiece(builder, { type: 'tableware', x: index * 0.53, z: 0.4, y: 0.78 }, 0, 2.6, pack());
+    const furnished = batch(builder, 'furnishings');
+    if (!furnished) continue;
+    laid += 1;
+    // Laid on the table's top, never through it.
+    for (let at = 1; at < furnished.positions.length; at += 3) assert.ok(furnished.positions[at] >= 0.78 - 1e-4);
+  }
+  assert.ok(laid > 12 && laid < 36, `${laid} of 40 tables laid from the pack`);
+  const goods = new Set(authoredProps.interior.pieces.shopWares);
+  assert.ok(['potion-01', 'coin-pile'].every((key) => goods.has(key)) && !authoredProps.interior.pieces.wares.includes('coin-pile'),
+    'coin and potions are a shop\'s, not a tavern bar\'s');
+  const altar = room(), bare = room();
+  drawPiece(altar, { type: 'book', x: 0, z: 0, y: 1 }, 0, 2.6, pack());
+  const withoutCup = { props: new Map([...pack().props].filter(([key]) => key !== 'chalice')) };
+  drawPiece(bare, { type: 'book', x: 0, z: 0, y: 1 }, 0, 2.6, withoutCup);
+  assert.ok(batch(altar, 'furnishings').positions.length > batch(bare, 'furnishings').positions.length, 'the chalice beside the Book');
 });
 
 test('the generated settings are in step with config/authored-props.yaml', () => {

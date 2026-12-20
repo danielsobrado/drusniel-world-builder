@@ -2650,6 +2650,64 @@
    "generator": "SimCity-DnD authored asset extractor"
   },
   {
+   "path": "assets/extracted/props/interior/book-stack.glb",
+   "role": "extracted",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Book_Stack_1",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/props/fantasy-megakit/Book_Stack_1.glb",
+   "upstream": null,
+   "madeBy": "scripts/extract-authored-assets.mjs",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 179200,
+   "sha256": "b7b60790ab576dd261d48358871b7d573cb6bcf2f08cb3109c13043e4647bb6e",
+   "triangles": 208,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.213,
+    0.16,
+    0.169
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Props_ORM",
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": "T_Trim_Props_Normal",
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": "T_Trim_Props_BaseColor",
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    }
+   ],
+   "maxTextureSize": 512,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "SimCity-DnD authored asset extractor"
+  },
+  {
    "path": "assets/extracted/props/interior/bookcase-low.glb",
    "role": "extracted",
    "onDisk": true,
@@ -2752,6 +2810,122 @@
     },
     {
      "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    }
+   ],
+   "maxTextureSize": 512,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "SimCity-DnD authored asset extractor"
+  },
+  {
+   "path": "assets/extracted/props/interior/bottle.glb",
+   "role": "extracted",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Bottle_1",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/props/fantasy-megakit/Bottle_1.glb",
+   "upstream": null,
+   "madeBy": "scripts/extract-authored-assets.mjs",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 179820,
+   "sha256": "471eae37dc9389c1efc98d01d9363c475be5994c36e855d9e9d45332376f72fc",
+   "triangles": 300,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.093,
+    0.3,
+    0.093
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Props_ORM",
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": "T_Trim_Props_Normal",
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": "T_Trim_Props_BaseColor",
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    }
+   ],
+   "maxTextureSize": 512,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "SimCity-DnD authored asset extractor"
+  },
+  {
+   "path": "assets/extracted/props/interior/bottles.glb",
+   "role": "extracted",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): SmallBottles_1",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/props/fantasy-megakit/SmallBottles_1.glb",
+   "upstream": null,
+   "madeBy": "scripts/extract-authored-assets.mjs",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 181240,
+   "sha256": "19f61a1e0ab2617c76b51cace71138e01ec010a48d3beb5fb96445dc61f6b63f",
+   "triangles": 300,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.266,
+    0.18,
+    0.069
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Props_ORM",
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": "T_Trim_Props_Normal",
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": "T_Trim_Props_BaseColor",
      "format": "webp",
      "width": 512,
      "height": 512
@@ -3185,6 +3359,64 @@
    "generator": "SimCity-DnD authored asset extractor"
   },
   {
+   "path": "assets/extracted/props/interior/chalice.glb",
+   "role": "extracted",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Chalice",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/props/fantasy-megakit/Chalice.glb",
+   "upstream": null,
+   "madeBy": "scripts/extract-authored-assets.mjs",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 112336,
+   "sha256": "d19479157d7c19b0cc6f8b7bf18a6b4ff4669750e2f3c7b4df0cef68ca7dab3f",
+   "triangles": 300,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.092,
+    0.2,
+    0.097
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Metal_ORM",
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": "T_Trim_Metal_Normal",
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": "T_Trim_Metal_BaseColor",
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    }
+   ],
+   "maxTextureSize": 512,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "SimCity-DnD authored asset extractor"
+  },
+  {
    "path": "assets/extracted/props/interior/chest-01.glb",
    "role": "extracted",
    "onDisk": true,
@@ -3401,6 +3633,64 @@
     },
     {
      "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    }
+   ],
+   "maxTextureSize": 512,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "SimCity-DnD authored asset extractor"
+  },
+  {
+   "path": "assets/extracted/props/interior/coin-pile.glb",
+   "role": "extracted",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Coin_Pile",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/props/fantasy-megakit/Coin_Pile.glb",
+   "upstream": null,
+   "madeBy": "scripts/extract-authored-assets.mjs",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 123300,
+   "sha256": "b773d18bd07a8b69fa0842ed805ed049f1e80f4c67257db22308e2c82233042c",
+   "triangles": 408,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.214,
+    0.08,
+    0.165
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Metal_ORM",
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": "T_Trim_Metal_Normal",
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": "T_Trim_Metal_BaseColor",
      "format": "webp",
      "width": 512,
      "height": 512
@@ -3731,6 +4021,256 @@
     },
     {
      "name": null,
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    }
+   ],
+   "maxTextureSize": 512,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "SimCity-DnD authored asset extractor"
+  },
+  {
+   "path": "assets/extracted/props/interior/mug.glb",
+   "role": "extracted",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Mug",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/props/fantasy-megakit/Mug.glb",
+   "upstream": null,
+   "madeBy": "scripts/extract-authored-assets.mjs",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 226712,
+   "sha256": "bfe290e83c961eb5c3fba4861a6d02fdaa9e5c6cffab212bb88896d061dff373",
+   "triangles": 268,
+   "meshes": 1,
+   "materials": 2,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.115,
+    0.11,
+    0.088
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Furniture_ORM",
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": "T_Trim_Furniture_Normal",
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": "T_Trim_Furniture_BaseColor",
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": "T_Trim_Metal_ORM",
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": "T_Trim_Metal_Normal",
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": "T_Trim_Metal_BaseColor",
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    }
+   ],
+   "maxTextureSize": 512,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "SimCity-DnD authored asset extractor"
+  },
+  {
+   "path": "assets/extracted/props/interior/plate.glb",
+   "role": "extracted",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Table_Plate",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/props/fantasy-megakit/Table_Plate.glb",
+   "upstream": null,
+   "madeBy": "scripts/extract-authored-assets.mjs",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 108136,
+   "sha256": "84af87f68e7d0b5f75c3b2ecc3b7a5cb4f28a45f519a329eff32078f267b15ea",
+   "triangles": 172,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.496,
+    0.03,
+    0.501
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Metal_ORM",
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": "T_Trim_Metal_Normal",
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": "T_Trim_Metal_BaseColor",
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    }
+   ],
+   "maxTextureSize": 512,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "SimCity-DnD authored asset extractor"
+  },
+  {
+   "path": "assets/extracted/props/interior/potion-01.glb",
+   "role": "extracted",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Potion_1",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/props/fantasy-megakit/Potion_1.glb",
+   "upstream": null,
+   "madeBy": "scripts/extract-authored-assets.mjs",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 179720,
+   "sha256": "c926e1a88466b0fe5544c808653bd6f746645abf8683d0b8fca4b44f4e30d8b3",
+   "triangles": 298,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.13,
+    0.16,
+    0.13
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Props_ORM",
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": "T_Trim_Props_Normal",
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": "T_Trim_Props_BaseColor",
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    }
+   ],
+   "maxTextureSize": 512,
+   "extensions": [
+    "EXT_texture_webp"
+   ],
+   "generator": "SimCity-DnD authored asset extractor"
+  },
+  {
+   "path": "assets/extracted/props/interior/potion-02.glb",
+   "role": "extracted",
+   "onDisk": true,
+   "source": "fantasy-props-megakit",
+   "title": "Fantasy Props MegaKit (Standard): Potion_2",
+   "author": "Quaternius (https://quaternius.com)",
+   "url": "https://quaternius.com",
+   "licence": "CC0-1.0",
+   "style": "stylized chunky fantasy prop",
+   "notes": "Quaternius Fantasy Props MegaKit, free Standard edition (94 of 200+ models). Shared 2048 px trim textures re-encoded per model as 1024 px WebP.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/props/fantasy-megakit/Potion_2.glb",
+   "upstream": null,
+   "madeBy": "scripts/extract-authored-assets.mjs",
+   "outputs": [],
+   "usedBy": [],
+   "biomes": [],
+   "bytes": 179612,
+   "sha256": "60c00801b89b70ff0d7d936e1e402e4c3e49959045f662abb611d0d5e1982bcb",
+   "triangles": 300,
+   "meshes": 1,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    0.088,
+    0.18,
+    0.088
+   ],
+   "textures": [
+    {
+     "name": "T_Trim_Props_ORM",
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": "T_Trim_Props_Normal",
+     "format": "webp",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": "T_Trim_Props_BaseColor",
      "format": "webp",
      "width": 512,
      "height": 512
@@ -8322,7 +8862,9 @@
    "derivedFrom": null,
    "upstream": null,
    "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
-   "outputs": [],
+   "outputs": [
+    "assets/extracted/props/interior/book-stack.glb"
+   ],
    "usedBy": [],
    "biomes": [],
    "bytes": 501156,
@@ -8532,7 +9074,9 @@
    "derivedFrom": null,
    "upstream": null,
    "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
-   "outputs": [],
+   "outputs": [
+    "assets/extracted/props/interior/bottle.glb"
+   ],
    "usedBy": [],
    "biomes": [],
    "bytes": 502336,
@@ -9434,7 +9978,9 @@
    "derivedFrom": null,
    "upstream": null,
    "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
-   "outputs": [],
+   "outputs": [
+    "assets/extracted/props/interior/chalice.glb"
+   ],
    "usedBy": [],
    "biomes": [],
    "bytes": 262164,
@@ -9720,7 +10266,9 @@
    "derivedFrom": null,
    "upstream": null,
    "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
-   "outputs": [],
+   "outputs": [
+    "assets/extracted/props/interior/coin-pile.glb"
+   ],
    "usedBy": [],
    "biomes": [],
    "bytes": 294164,
@@ -10520,7 +11068,9 @@
    "derivedFrom": null,
    "upstream": null,
    "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
-   "outputs": [],
+   "outputs": [
+    "assets/extracted/props/interior/mug.glb"
+   ],
    "usedBy": [],
    "biomes": [],
    "bytes": 555616,
@@ -10904,7 +11454,9 @@
    "derivedFrom": null,
    "upstream": null,
    "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
-   "outputs": [],
+   "outputs": [
+    "assets/extracted/props/interior/potion-01.glb"
+   ],
    "usedBy": [],
    "biomes": [],
    "bytes": 506588,
@@ -10962,7 +11514,9 @@
    "derivedFrom": null,
    "upstream": null,
    "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
-   "outputs": [],
+   "outputs": [
+    "assets/extracted/props/interior/potion-02.glb"
+   ],
    "usedBy": [],
    "biomes": [],
    "bytes": 508060,
@@ -11836,7 +12390,9 @@
    "derivedFrom": null,
    "upstream": null,
    "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
-   "outputs": [],
+   "outputs": [
+    "assets/extracted/props/interior/bottles.glb"
+   ],
    "usedBy": [],
    "biomes": [],
    "bytes": 508952,
@@ -12390,7 +12946,9 @@
    "derivedFrom": null,
    "upstream": null,
    "madeBy": "converted from the kit's glTF export (Exports/glTF) with gltf-transform",
-   "outputs": [],
+   "outputs": [
+    "assets/extracted/props/interior/plate.glb"
+   ],
    "usedBy": [],
    "biomes": [],
    "bytes": 253320,
@@ -40693,10 +41251,10 @@
     "src/editor/world/settlements/view/interior/RoomProps.js"
    ],
    "biomes": [],
-   "bytes": 1090156,
-   "sha256": "2eb37a528bc76944e30f9c09ea6b6fb12f44c75b8770f94aeb05a56dbb8f2b4e",
-   "triangles": 11416,
-   "meshes": 35,
+   "bytes": 1273160,
+   "sha256": "44afbc087bc700cc47b6339efd38155f86cca4c469530b01eb373065bd18c9ba",
+   "triangles": 13862,
+   "meshes": 44,
    "materials": 1,
    "animations": 0,
    "skinned": false,
@@ -40710,7 +41268,7 @@
      "name": "interior-furnishings-albedo",
      "format": "jpeg",
      "width": 3072,
-     "height": 1536
+     "height": 2048
     }
    ],
    "maxTextureSize": 3072,

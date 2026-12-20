@@ -17,7 +17,7 @@ below has been taken yet, and no verdict has been given. Fill each one in from t
 | low-poly and desert rocks | cold open ground (2, 10, 11), hot desert and savanna (1, 3) | `fa6cd863` | `rockVariants` with `tileIds`, keep-clear field |
 | the dead tree | deserts, savanna, tundra (1, 2, 3, 10) | `fa6cd863` | `groundDetailVariants` with `tileIds` |
 | three grass packs (CC BY) | grassland and deciduous clearings (4, 6), wet ground (8, 12), dry ground (2, 3), wetland reeds (12), drought (2, 3, 10) | `d73e4cda` | `groundDetailVariants` with `tileIds` |
-| Fantasy Props MegaKit (Quaternius, CC0) | not yet placed | none | owned by the `place-new-props` session |
+| Fantasy Props MegaKit (Quaternius, CC0): 9 small pieces | tableware on home and tavern tables, potions, bottles and coin on shop counters, bottles on the tavern bar, a chalice by the chapel Book, a book stack in studies | this commit | the room plan (`RoomFurnishingPlan`), worktop-bound pieces |
 
 Lamps, braziers and torches are virtual fire lights, never scene lights. Placement is checked with
 `npm run audit:placement`.
@@ -33,6 +33,7 @@ holds the rocks and the dead tree. Same seed, poses, hour (12 h, plus dusk for r
 | Tavern | [before](screenshots/new-assets-2026-12-20/before/tavern.jpg) | [after](screenshots/new-assets-2026-12-20/after/tavern.jpg) | pending |
 | Kitchen / bakery | [before](screenshots/new-assets-2026-12-20/before/kitchen.jpg) | [after](screenshots/new-assets-2026-12-20/after/kitchen.jpg) | pending |
 | Library / study | [before](screenshots/new-assets-2026-12-20/before/study.jpg) | [after](screenshots/new-assets-2026-12-20/after/study.jpg) | pending |
+| Shop (MegaKit goods) | [before](screenshots/new-assets-2026-12-20/before/shop.jpg) | [after](screenshots/new-assets-2026-12-20/after/shop.jpg) | pending |
 | Chapel | [before](screenshots/new-assets-2026-12-20/before/chapel.jpg) | [after](screenshots/new-assets-2026-12-20/after/chapel.jpg) | pending |
 | Smithy | [before](screenshots/new-assets-2026-12-20/before/smithy.jpg) | [after](screenshots/new-assets-2026-12-20/after/smithy.jpg) | pending |
 | Town street (woodpiles) | [before](screenshots/new-assets-2026-12-20/before/street.jpg) | [after](screenshots/new-assets-2026-12-20/after/street.jpg) | pending |
