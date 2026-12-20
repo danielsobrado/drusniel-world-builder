@@ -1,0 +1,235 @@
+# Where every GLB comes from, and on what terms — the curated half of the asset
+# registry (docs/asset-registry-2026-12-20.md). `npm run assets:registry` measures
+# every GLB, follows derived files back to their source through the extraction,
+# runtime, wildlife and character manifests, and writes assets/asset-registry.json.
+#
+# Only root sources need a rule here: an extracted or optimised file inherits its
+# parent's provenance. A source GLB that carries Sketchfab metadata (asset.extras)
+# needs a rule only to add a style. A file nothing explains is LicenseRef-Unverified,
+# which is never committed.
+
+# Licence terms, and whether files under them go into this public repository.
+licences:
+  CC0-1.0:
+    name: CC0 1.0 Universal
+    url: https://creativecommons.org/publicdomain/zero/1.0/
+    attribution: false
+    commercial: true
+    commit: true
+  CC-BY-4.0:
+    name: Creative Commons Attribution 4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+    attribution: true
+    commercial: true
+    commit: true
+  CC-BY-NC-4.0:
+    name: Creative Commons Attribution-NonCommercial 4.0
+    url: https://creativecommons.org/licenses/by-nc/4.0/
+    attribution: true
+    commercial: false
+    commit: false
+    why: keeps a non-commercial restriction out of the repository
+  MIT:
+    name: MIT License
+    url: https://opensource.org/license/mit
+    attribution: true
+    commercial: true
+    commit: true
+  LicenseRef-Project:
+    name: Original work of this project
+    attribution: false
+    commercial: true
+    commit: true
+  LicenseRef-Owner:
+    name: Owned by the project author
+    attribution: false
+    commercial: true
+    commit: true
+  LicenseRef-Sketchfab-Standard:
+    name: Sketchfab Standard licence
+    url: https://sketchfab.com/licenses
+    attribution: false
+    commercial: true
+    commit: false
+    why: the Standard licence does not allow passing on the model file itself
+  LicenseRef-Unverified:
+    name: No upstream licence recorded
+    attribution: false
+    commercial: false
+    commit: false
+    why: nothing records where it came from or on what terms
+
+# How licence strings found inside GLBs and manifests map to the ids above.
+licenceAliases:
+  - { pattern: '^CC-BY-NC-4\.0', licence: CC-BY-NC-4.0 }
+  - { pattern: '^CC-BY-4\.0', licence: CC-BY-4.0 }
+  - { pattern: '^CC0|^CC0 1\.0', licence: CC0-1.0 }
+  - { pattern: '^SKETCHFAB Standard', licence: LicenseRef-Sketchfab-Standard }
+  - { pattern: '^MIT$', licence: MIT }
+  - { pattern: '^Proprietary; owned by the project author', licence: LicenseRef-Owner }
+  - { pattern: '^original work', licence: LicenseRef-Project }
+
+# Root sources, first match wins. `match` takes globs (`*` within a folder, `**` across).
+sources:
+  # Third-party models whose files carry no metadata of their own (THIRD_PARTY_NOTICES.md).
+  - id: stylized-bush
+    match: [assets/runtime-sources/bushes/stylized_bush.glb]
+    title: Stylized Bush
+    author: Daniel (https://sketchfab.com/danielpetrov)
+    url: https://sketchfab.com/3d-models/stylized-bush-9d9ce79d3ae040619e96d5b22c7de1a6
+    licence: CC-BY-4.0
+    style: stylized hand-painted
+  - id: small-bush
+    match: [assets/runtime-sources/bushes/small_bush.glb]
+    title: Small bush
+    author: yanix (https://sketchfab.com/yanix)
+    url: https://sketchfab.com/3d-models/small-bush-f6ed4c70fc024ac88e8e6a19991695af
+    licence: CC-BY-4.0
+    style: stylized hand-painted
+  - id: bush-7thflare
+    match: [assets/runtime-sources/bushes/bush2.glb]
+    title: Bush
+    author: 7thFlare (https://sketchfab.com/7thFlare)
+    url: https://sketchfab.com/3d-models/bush-6f1920d84d5445f9857da7ba8238fd38
+    licence: CC-BY-4.0
+    style: stylized low-poly
+  - id: bush-lev26
+    match: [assets/runtime-sources/bushes/bush.glb]
+    title: bush
+    author: lev26 (https://sketchfab.com/levandreev23032010)
+    url: https://sketchfab.com/3d-models/bush-844e6a315757431da97efb5f17383bb5
+    licence: CC-BY-4.0
+    style: stylized low-poly
+  - id: bamboo-bush
+    match: [assets/runtime-sources/bushes/bamboo_bush.glb]
+    title: Bamboo Bush
+    author: sujirour (https://sketchfab.com/sujirour)
+    url: https://sketchfab.com/3d-models/bamboo-bush-d0d5eb345ff7420bb7f5c5239fcec637
+    licence: CC-BY-4.0
+    style: stylized hand-painted
+  - id: stylized-components-pines
+    match: [public/assets/grass-scene.glb, assets/runtime-sources/grass-scene.glb]
+    title: stylized-components grass and pine scene
+    author: Christian Ortiz (Cortiz)
+    url: https://github.com/cortiz2894/stylized-components
+    licence: MIT
+    style: stylized toon
+
+  # Style for Sketchfab downloads that carry their own licence metadata.
+  - { id: authored-rocks, match: ['assets/rocks/*.glb', 'assets/runtime-sources/rocks/*.glb'], style: realistic scanned rock }
+  - { id: forest-pack, match: [assets/trees/low_poly_forest_tree_pack.glb], style: stylized low-poly }
+  - { id: tree-scene, match: [assets/trees/low_poly_tree_scene_free.glb], style: stylized low-poly }
+  - { id: dead-tree, match: [assets/trees/dead_tree.glb], style: stylized low-poly }
+  - { id: props, match: ['assets/props/*.glb'], style: stylized game-ready prop }
+  - { id: grass-packs, match: ['assets/grass/*.glb'], style: stylized vegetation }
+  - id: polyone-rocks
+    match: [public/assets/gods-end/Assets/terrain/props/free_pack_-_rocks_stylized.glb, public/assets/gods-end/Assets/terrain/fantasy/rocks.glb]
+    style: stylized hand-painted
+  - id: gods-end-lanterns
+    match: [public/assets/gods-end/Assets/terrain/fantasy/lantern.glb, public/assets/gods-end/Assets/terrain/props/lantern.glb]
+    title: Wooden lantern (Gods' End)
+    author: Daniel Sobrado; rock texture by PolyOne Studio (https://sketchfab.com/polyone)
+    url: https://sketchfab.com/3d-models/free-pack-rocks-stylized-7c60b4d1b8ab4187965f30c5e0212fc0
+    licence: CC-BY-4.0
+    style: stylized hand-painted
+    builder: scripts/wooden-lanterns.mjs (Gods' End)
+    notes: Original support geometry; reuses the PolyOne rock pack's geometry and texture.
+
+  # Built by this project (Blender or Node builders); textures are Poly Haven CC0 or project art.
+  - id: medieval-town-kit
+    match: ['public/assets/environment/medieval-kit/*.glb']
+    title: Medieval town kit
+    author: Daniel Sobrado
+    licence: LicenseRef-Project
+    style: stylized medieval architecture
+    builder: tools/blender/medieval_town_kit/build_kit.py
+  - id: interior-props
+    match: [public/assets/settlement-props/interior-props.glb]
+    title: Settlement interior props
+    author: Daniel Sobrado
+    licence: LicenseRef-Project
+    style: stylized prop
+    builder: tools/blender/interior_props/build_interior_props.py
+  - id: biome-flora
+    match: ['assets/runtime-sources/ground/biomes/*.glb', 'assets/runtime-sources/ground/trunks/*.glb']
+    title: Biome flora (15k)
+    author: Daniel Sobrado
+    licence: LicenseRef-Project
+    style: procedural stylized
+    builder: tools/blender/biome_understory/build_biome_flora_15k.py
+  - id: biome-understory
+    match: ['assets/runtime-sources/ground/{alpine,arid,boreal,coastal,forest,savanna,structures}/*.glb']
+    title: Biome understory
+    author: Daniel Sobrado
+    licence: LicenseRef-Project
+    style: procedural stylized
+    builder: tools/blender/biome_understory/build_biome_understory.py
+  - id: meadow-cards
+    match: ['assets/runtime-sources/ground/meadow/*.glb']
+    title: Meadow cards
+    author: Daniel Sobrado
+    licence: LicenseRef-Project
+    style: procedural stylized
+    builder: scripts/generate-meadow-cards.mjs
+  - id: swamp-understory
+    match: ['assets/runtime-sources/ground/swamp/*.glb']
+    title: Swamp understory
+    author: Daniel Sobrado
+    licence: LicenseRef-Project
+    style: procedural stylized
+    builder: tools/blender/swamp_trees/build_swamp_understory.py
+  - id: built-bushes
+    match: ['assets/runtime-sources/bushes/bush-*-0*.glb']
+    title: Biome bushes
+    author: Daniel Sobrado
+    licence: LicenseRef-Project
+    style: procedural stylized
+    builder: tools/blender/biome_understory/build_aaa_bushes.py
+  - id: built-trees
+    match: ['assets/runtime-sources/trees/{boreal,swamp,savanna,rainforest}/*.glb']
+    title: Biome trees
+    author: Daniel Sobrado
+    licence: LicenseRef-Project
+    style: procedural stylized
+    builder: tools/blender/<biome>_trees/build_<biome>_trees.py
+  - id: alpine-trees
+    match: ['assets/runtime-sources/trees/alpine/*.glb']
+    title: Alpine conifers
+    author: Daniel Sobrado
+    licence: LicenseRef-Project
+    style: procedural stylized
+    builder: scripts/prepare-alpine-tree-assets.mjs
+    notes: Original conifer geometry from grass-test's generate-alpine-trees.mjs; the borrowed billboard is removed.
+  - id: tropical-kit
+    match: ['assets/runtime-sources/ground/tropical/*.glb', 'public/assets/gods-end/Assets/terrain/coastal-jungle/**']
+    title: Coastal jungle and tropical kit
+    author: Daniel Sobrado
+    licence: MIT
+    style: procedural stylized
+    builder: grass-test coastal-jungle kit; scripts/prepare-tropical-assets.mjs
+  - id: gods-end-characters
+    match: ['public/assets/gods-end/Assets/*.glb', 'assets/characters/*.glb']
+    title: Playable characters
+    author: Daniel Sobrado
+    licence: LicenseRef-Owner
+    style: stylized character
+
+  # Recorded only as "retains the source assets' rights": no upstream licence is known.
+  - id: gods-end-trees
+    match: ['public/assets/gods-end/Assets/terrain/trees/*.glb', 'public/assets/gods-end/Assets/terrain/fantasy/tree*.glb', 'assets/runtime-sources/trees/meadow/*.glb']
+    title: Gods' End project trees and their meadow derivatives
+    licence: LicenseRef-Unverified
+    style: stylized painted tree
+    notes: >-
+      The Gods' End fantasy manifest says tree1–9 retain "the existing source assets' rights" and
+      tree10–11 reuse tree1's billboard layout; the original tree source is not recorded.
+
+# Committed files the registry does not allow yet, each with the decision it waits on.
+# The test fails for any other committed GLB whose licence does not allow it.
+review:
+  - match: ['public/assets/gods-end/Assets/terrain/foliage/game_ready_grass.glb', 'public/assets/gods-end/Assets/terrain/props/sunken-chest.glb']
+    why: Sketchfab Standard licence, committed before the registry; decide whether to remove them from git.
+  - match: ['public/assets/gods-end/Assets/terrain/trees/*.glb', 'public/assets/gods-end/Assets/terrain/fantasy/tree*.glb', 'assets/runtime-sources/trees/meadow/*.glb', 'public/assets/trees/meadow/*.glb']
+    why: The original Gods' End tree source is not recorded; find it or replace the trees.
+  - match: ['public/assets/gods-end/Assets/terrain/{colliders,fauna,landscape,structures,vegetation-lods,zones}/**', 'public/assets/gods-end/Assets/terrain/props/stone.glb', 'public/assets/dragon-balls-model.glb', 'public/assets/feather.glb']
+    why: No provenance recorded; confirm whether they are original work.

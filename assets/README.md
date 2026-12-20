@@ -44,8 +44,10 @@ files live under `public/assets/`.
 `assets/extracted/manifest.json`,
 `assets/extracted/wildlife-manifest.json` and
 `assets/extracted/character-manifest.json` contain hashes, output paths and
-provenance. `THIRD_PARTY_NOTICES.md` is the authoritative redistribution and
-attribution record.
+provenance. `assets/asset-registry.json` (built by `npm run assets:registry` from
+`config/asset-provenance.yaml`, see `docs/asset-registry-2026-12-20.md`) records
+every GLB's source, licence and use, and decides which GLBs git holds; its credits
+block in `THIRD_PARTY_NOTICES.md` is the authoritative attribution record.
 
 ## Using assets in world-look settings
 
@@ -109,6 +111,7 @@ drives. Which character the player walks as is `character.hero` in
 | [Low Poly Tree Scene Free](https://sketchfab.com/3d-models/low-poly-tree-scene-free-89daa5e21f0d4f08a59dba0d566e88bd) | `assets/trees/low_poly_tree_scene_free.glb` | CC BY 4.0 | 23 trees and two grass shapes; two trees and both grass shapes publish under `public/assets/{trees,ground}/tree-scene/` |
 | [Low Poly Forest Tree Pack](https://sketchfab.com/3d-models/low-poly-forest-tree-pack-5ff5a51e74324845a4e4905f182dfb2b) | `assets/trees/low_poly_forest_tree_pack.glb` | CC BY 4.0 | Four trees and nine rocks; curated files publish under `public/assets/{trees,rocks}/forest-pack/` |
 | [Stylized Tree](https://sketchfab.com/3d-models/stylized-tree-6d1aeea748f147789004bc03e1930d32) | `assets/trees/stylized_tree.glb` | CC BY 4.0 | Offline only: `stylized-oak`, decimated to 30%; savanna uses the Blender-built acacias instead |
+| [Dead Tree](https://sketchfab.com/3d-models/dead-tree-33ccce6111604656a4b5709483670ec3) by MaX3Dd | `assets/trees/dead_tree.glb` | CC BY 4.0 | None yet (added 2026-12-20) |
 
 The 40.8 MiB tree scene is an offline source only. Never copy it wholesale to
 `public/`. Its 23 tree exports are only three distinct geometries — `tree-02`
@@ -205,9 +208,19 @@ without downloading. The builder writes GLBs to
 | [A Simple Rock](https://sketchfab.com/3d-models/a-simple-rock-bcfc084c997f4c019d404bb92dcc4d2c) | `assets/rocks/a_simple_rock.glb` | CC BY 4.0 |
 | [3D Scan Rock](https://sketchfab.com/3d-models/3d-scan-rock-48a05d2336014bd0bd91eb71e68fcb60) | `assets/rocks/3d_scan_rock.glb` | CC BY 4.0 |
 | [Ruined rock fence](https://sketchfab.com/3d-models/ruined-rock-fence-75e2716c378e4a68bac3577303671921) | `assets/rocks/ruined_rock_fence.glb` | CC BY 4.0 |
+| [Low Poly Rocks](https://sketchfab.com/3d-models/low-poly-rocks-9823ec262054408dbe26f6ddb9c0406e) by Michael Hooper | `assets/rocks/low_poly_rocks.glb` | CC BY 4.0 |
+| [Desert Rocks](https://sketchfab.com/3d-models/desert-rocks-d333ebf8ead74697a1428bafdb97d26b) by MartynaGrek | `assets/rocks/desert_rocks.glb` | CC BY 4.0 |
 
 The ruined fence is split into nine individual stones. Standalone authored
 runtime sources are preserved under `assets/runtime-sources/rocks/`.
+
+The game draws only the donor rocks (`rockVariants` in `editor.config.yaml`),
+prepared from PolyOne Studio's
+[Free Pack - Rocks Stylized](https://sketchfab.com/3d-models/free-pack-rocks-stylized-7c60b4d1b8ab4187965f30c5e0212fc0)
+(CC BY 4.0) in the Gods' End library by `scripts/prepare-donor-rock-assets.mjs`.
+The files in the table above are library sources: none is configured or
+published. Low Poly Rocks and Desert Rocks were added on 2026-12-20 and have no
+extraction entry yet.
 
 ## Bushes
 
@@ -220,6 +233,20 @@ runtime sources are preserved under `assets/runtime-sources/rocks/`.
 | [Bamboo Bush](https://sketchfab.com/3d-models/bamboo-bush-d0d5eb345ff7420bb7f5c5239fcec637) | `assets/bushes/bamboo_bush.glb` | CC BY 4.0 |
 
 Runtime preservation copies live under `assets/runtime-sources/bushes/`.
+
+## Props
+
+Library sources added on 2026-12-20. None has an extraction entry in
+`scripts/authored-asset-extraction.config.mjs` or is placed in the game yet;
+the asset registry credits it in `THIRD_PARTY_NOTICES.md`.
+
+| Download | Place downloaded GLB at | Licence |
+|---|---|---|
+| [Treasure chests asset pack](https://sketchfab.com/3d-models/treasure-chests-asset-pack-0db556d9681e4ae4bd8f5dd8646d725b) by radioape | `assets/props/treasure_chests_asset_pack.glb` | CC BY 4.0 |
+| [Haystack 1](https://sketchfab.com/3d-models/haystack-1-a1bbf38e91b74b08aba7851a00917843) by Frice | `assets/props/haystack_1.glb` | CC BY 4.0 |
+| [Haystack 2](https://sketchfab.com/3d-models/haystack-2-b0f9bf31bec0474fb20f3d911f427a8c) by Frice | `assets/props/haystack_2.glb` | CC BY 4.0 |
+| [Wooden Cart](https://sketchfab.com/3d-models/wooden-cart-eb41c6490a5546269055916029e623ee) by Filip | `assets/props/wooden_cart.glb` | CC BY 4.0 |
+| [Low Poly Chopped Logs](https://sketchfab.com/3d-models/low-poly-chopped-logs-164-tris-game-ready-18aeae1eb9d249bd8c276c46f33ab689) by QubikPosh | `assets/props/chopped_logs.glb` (downloaded as `low_poly_chopped_logs__164_tris__game_ready.glb`) | CC BY 4.0 |
 
 ## Ground cover used by extraction
 

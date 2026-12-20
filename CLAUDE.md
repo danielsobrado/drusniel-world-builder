@@ -289,6 +289,13 @@ The World Simulator moves on only while the player sleeps, in a scenario of the 
 scenario from the game, and go through `WorldSimulatorClient`. Before each night it tells whom the player has slain (`SlainPeople`) and met
 (`ResidentMemory`).
 
+## Asset registry
+
+Every GLB has a record in `assets/asset-registry.json` — source, author, licence, triangles, textures, style,
+biomes and usage — built from `config/asset-provenance.yaml` (see [asset registry](docs/asset-registry-2026-12-20.md)).
+After adding, rebuilding or removing a GLB run `npm run assets:registry`. A GLB enters git only through
+`npm run assets:stage`, never `git add -f` by hand; give a new source a rule rather than committing it unverified.
+
 ## Noise textures
 
 A CC0 library of tileable noise textures for shaders and VFX lives in
