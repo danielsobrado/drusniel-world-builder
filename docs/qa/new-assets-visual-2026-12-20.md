@@ -18,6 +18,7 @@ below has been taken yet, and no verdict has been given. Fill each one in from t
 | the dead tree | deserts, savanna, tundra (1, 2, 3, 10) | `fa6cd863` | `groundDetailVariants` with `tileIds` |
 | three grass packs (CC BY) | grassland and deciduous clearings (4, 6), wet ground (8, 12), dry ground (2, 3), wetland reeds (12), drought (2, 3, 10) | `d73e4cda` | `groundDetailVariants` with `tileIds` |
 | Fantasy Props MegaKit (Quaternius, CC0): 9 small pieces | tableware on home and tavern tables, potions, bottles and coin on shop counters, bottles on the tavern bar, a chalice by the chapel Book, a book stack in studies | `30e48cfb`, `0dabc01c` | the room plan (`RoomFurnishingPlan`), worktop-bound pieces |
+| Fantasy Props MegaKit: cask, anvil, stool, bucket | casks in cellar rows and store goods, the smithy's anvil on its stump, stools at tables, the hearth's bucket, each for its share | `c77211e1` | the room plan (`RoomPlan`), inside each piece's own solid or loose floor |
 
 Lamps, braziers and torches are virtual fire lights, never scene lights. Placement is checked with
 `npm run audit:placement`.
