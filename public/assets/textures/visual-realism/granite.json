@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "family": "granite",
+  "variant": "granite",
+  "width": 512,
+  "mipCount": 10,
+  "byteLength": 2796200,
+  "layout": "A-mips-then-B-mips; A=[nx*.5+.5, ny*.5+.5, H, C], B=[gain/gainEncodeScale, R, m, AO]; linear RGBA8",
+  "gainEncodeScale": 1.25,
+  "P": 1,
+  "D": 5,
+  "porosity": 0.25,
+  "hasHeight": true,
+  "sourceDigests": {
+    "perlin": {
+      "path": "assets/source-library/noise/perlin/perlin-01.png",
+      "sha256": "12cf00187c166609fbb351b348db0ee8c882153a6f1f74db9cd0f70efcdf75ad"
+    },
+    "super-noise": {
+      "path": "assets/source-library/noise/super-noise/super-noise-01.png",
+      "sha256": "aa1be7111d94e142aa62e26f72406f8ff63bfa809a20c5e83243449b586fedd5"
+    },
+    "grainy": {
+      "path": "assets/source-library/noise/grainy/grainy-01.png",
+      "sha256": "b1c3822704313d2be463b605a392eb9fe76e1ac0ed15cb9dc15a132c323170a8"
+    },
+    "cracks": {
+      "path": "assets/source-library/noise/cracks/cracks-01.png",
+      "sha256": "115a89f5ed3f28c176c8bec0f7149a998eb2d6d1784aed458e5d68b692a6fa82"
+    },
+    "voronoi": {
+      "path": "assets/source-library/noise/voronoi/voronoi-01.png",
+      "sha256": "64a28bce5b9548c77e196f6005545acb6c77b9e5643881f9f1a882c6f96cdbff"
+    }
+  },
+  "recipeDigest": "2811d685ee66dae312e1d3e7ce2103a535d2970b4e26a7df82f6ec34c3b22ece",
+  "payloadDigest": "5702a3059ae708b280706ad5b38608b2d62371b81baa9ff76004df2182f15dbf"
+}

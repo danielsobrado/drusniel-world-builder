@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "family": "cobble",
+  "variant": "cobble.modelled",
+  "width": 512,
+  "mipCount": 10,
+  "byteLength": 2796200,
+  "layout": "A-mips-then-B-mips; A=[nx*.5+.5, ny*.5+.5, H, C], B=[gain/gainEncodeScale, R, m, AO]; linear RGBA8",
+  "gainEncodeScale": 1.25,
+  "P": 1.6,
+  "D": 24,
+  "porosity": 0.48,
+  "hasHeight": true,
+  "sourceDigests": {
+    "perlin": {
+      "path": "assets/source-library/noise/perlin/perlin-01.png",
+      "sha256": "12cf00187c166609fbb351b348db0ee8c882153a6f1f74db9cd0f70efcdf75ad"
+    },
+    "super-noise": {
+      "path": "assets/source-library/noise/super-noise/super-noise-01.png",
+      "sha256": "aa1be7111d94e142aa62e26f72406f8ff63bfa809a20c5e83243449b586fedd5"
+    },
+    "grainy": {
+      "path": "assets/source-library/noise/grainy/grainy-01.png",
+      "sha256": "b1c3822704313d2be463b605a392eb9fe76e1ac0ed15cb9dc15a132c323170a8"
+    }
+  },
+  "recipeDigest": "75a0b343a4078dcbe1a2f6dbc6c97a66b880e6da8f7b6e0aad97a936275d2594",
+  "payloadDigest": "facc7d99116273ae31646e52cf6e3b94f028eb27987f721a124f2277aa661fc9"
+}

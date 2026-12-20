@@ -12,7 +12,7 @@ under the [long-run queue](../long-run-queue-2026-12-20.md) rules.
 |---|---|---|
 | P0 contract and control | CPU_PASS. WebGPU and WebGL: PLANNED (no consumer yet) | `6ee91796` |
 | P1 recipes | CPU_PASS (offline bake, 16 families, 18 variants). Runtime use: PLANNED with P2 | see P1 |
-| P2 surface sampling | Town kit: CPU_PASS, shader generation WebGPU and WebGL. Off parity: byte-identical. Runtime: BLOCKED (bakes not served). Terrain receiver: PLANNED | see P2 |
+| P2 surface sampling | Town kit: CPU_PASS, shader generation WebGPU and WebGL. Off parity: byte-identical. Runtime: IMPLEMENTED (town set served; native look and cost not yet run). Terrain receiver: PLANNED | see P2 |
 | P3 surface conditions | PLANNED | — |
 | P4 indirect lighting | PLANNED | — |
 | P5 atmosphere | PLANNED | — |
@@ -178,10 +178,12 @@ under the [long-run queue](../long-run-queue-2026-12-20.md) rules.
 - **fallback:** with `?realismOff=surfaceDetail`, a profile without it, or missing or bad files, kit materials keep
   their host graph. `townRuntime.realismStatus` gives the reasons.
 - **blockers:**
-  - **Bakes are not served.** The library loads `public/assets/textures/visual-realism/`, which holds nothing yet,
-    so the realism terms build in tests but never in the game. Publishing the town set
-    (`node scripts/bake-visual-surfaces.mjs --out public/assets/textures/visual-realism --only cobble.modelled,granite,limestone,plaster`,
-    about 12.6 MB) is the user's decision.
+  - **Bakes served (user decision, 2026-12-20).** `public/assets/textures/visual-realism/` holds the town set:
+    cobble.modelled, granite, limestone, plaster and the mask, 12,582,900 bytes. It was baked with
+    `node scripts/bake-visual-surfaces.mjs --out public/assets/textures/visual-realism --only cobble.modelled,granite,limestone,plaster`,
+    and `--check` passes. Each `.bin` is byte-identical to the full bake. Loaded through `RealismSurfaceLibrary`
+    (`tmp/visual-realism/p2-load-public.mjs`), all four are resident with no fallback reasons, at 12.00 MiB on the
+    GPU including generated mips. After changing `parameters.P1`, rebake this set and commit it with the config.
   - **Native look and cost need an approved run.** Queue item to add: serve the published set, visit a heartland
     town and an imperial one, compare `?realismOff=surfaceDetail` against on at the 4 key poses, and record
     `qa:perf` GPU time and pipeline misses. It was not added to `docs/long-run-queue-2026-12-20.md` because another

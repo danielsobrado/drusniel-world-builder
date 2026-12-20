@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "kind": "noise-mask",
+  "channels": [
+    "perlin",
+    "cracks",
+    "streak"
+  ],
+  "width": 512,
+  "mipCount": 10,
+  "byteLength": 1398100,
+  "sourceDigests": {
+    "perlin": {
+      "path": "assets/source-library/noise/perlin/perlin-01.png",
+      "sha256": "12cf00187c166609fbb351b348db0ee8c882153a6f1f74db9cd0f70efcdf75ad"
+    },
+    "cracks": {
+      "path": "assets/source-library/noise/cracks/cracks-01.png",
+      "sha256": "115a89f5ed3f28c176c8bec0f7149a998eb2d6d1784aed458e5d68b692a6fa82"
+    },
+    "streak": {
+      "path": "assets/source-library/noise/streak/streak-01.png",
+      "sha256": "996ebb2273361a26774f487b1f1530ef0bc59b597c09305c94ee5765eb3030c9"
+    }
+  },
+  "payloadDigest": "e36b9c64b9a11a2f97c70a0e3e400998eabf9c10a7915c4e60be0ddf18909c76"
+}

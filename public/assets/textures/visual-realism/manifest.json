@@ -1,0 +1,88 @@
+{
+  "schema": 1,
+  "config": "config/visual-realism.yaml",
+  "attribution": "Screaming Brain Studios Noise Texture Pack, CC0 (assets/source-library/noise/LICENSE-screaming-brain-studios.txt)",
+  "sources": {
+    "cracks": {
+      "path": "assets/source-library/noise/cracks/cracks-01.png",
+      "sha256": "115a89f5ed3f28c176c8bec0f7149a998eb2d6d1784aed458e5d68b692a6fa82"
+    },
+    "grainy": {
+      "path": "assets/source-library/noise/grainy/grainy-01.png",
+      "sha256": "b1c3822704313d2be463b605a392eb9fe76e1ac0ed15cb9dc15a132c323170a8"
+    },
+    "perlin": {
+      "path": "assets/source-library/noise/perlin/perlin-01.png",
+      "sha256": "12cf00187c166609fbb351b348db0ee8c882153a6f1f74db9cd0f70efcdf75ad"
+    },
+    "streak": {
+      "path": "assets/source-library/noise/streak/streak-01.png",
+      "sha256": "996ebb2273361a26774f487b1f1530ef0bc59b597c09305c94ee5765eb3030c9"
+    },
+    "super-noise": {
+      "path": "assets/source-library/noise/super-noise/super-noise-01.png",
+      "sha256": "aa1be7111d94e142aa62e26f72406f8ff63bfa809a20c5e83243449b586fedd5"
+    },
+    "turbulence": {
+      "path": "assets/source-library/noise/turbulence/turbulence-01.png",
+      "sha256": "7ef3379f00eb81c389b4564934cafdd27f61a91a1f1829dab14f77cbb80c921a"
+    },
+    "vein": {
+      "path": "assets/source-library/noise/vein/vein-01.png",
+      "sha256": "b32e3d2d5a61a0d9c05deef9c031eebf2ab210b8e766f2a7bdad2b890076d8a3"
+    },
+    "voronoi": {
+      "path": "assets/source-library/noise/voronoi/voronoi-01.png",
+      "sha256": "64a28bce5b9548c77e196f6005545acb6c77b9e5643881f9f1a882c6f96cdbff"
+    }
+  },
+  "missing": {},
+  "variants": [
+    {
+      "id": "limestone",
+      "family": "limestone",
+      "bin": "limestone.bin",
+      "sidecar": "limestone.json",
+      "byteLength": 2796200,
+      "recipeDigest": "88565898e184ef60fd493643ac16dfd33945239805410285d70deec52a647243",
+      "payloadDigest": "8e164afacfb119d21786c9541b964d9010334e26aa386f1aa6900c1b78a8547f",
+      "hasHeight": true
+    },
+    {
+      "id": "granite",
+      "family": "granite",
+      "bin": "granite.bin",
+      "sidecar": "granite.json",
+      "byteLength": 2796200,
+      "recipeDigest": "2811d685ee66dae312e1d3e7ce2103a535d2970b4e26a7df82f6ec34c3b22ece",
+      "payloadDigest": "5702a3059ae708b280706ad5b38608b2d62371b81baa9ff76004df2182f15dbf",
+      "hasHeight": true
+    },
+    {
+      "id": "cobble.modelled",
+      "family": "cobble",
+      "bin": "cobble.modelled.bin",
+      "sidecar": "cobble.modelled.json",
+      "byteLength": 2796200,
+      "recipeDigest": "75a0b343a4078dcbe1a2f6dbc6c97a66b880e6da8f7b6e0aad97a936275d2594",
+      "payloadDigest": "facc7d99116273ae31646e52cf6e3b94f028eb27987f721a124f2277aa661fc9",
+      "hasHeight": true
+    },
+    {
+      "id": "plaster",
+      "family": "plaster",
+      "bin": "plaster.bin",
+      "sidecar": "plaster.json",
+      "byteLength": 2796200,
+      "recipeDigest": "3f4b656d7c6147db52e4b709c645f8b2ff1b2b08f9608666b5eeacb52916178f",
+      "payloadDigest": "55af5b98361c52e0ba7b33e3d1988d7d3ff9773b133159b2b518190fe611f01d",
+      "hasHeight": true
+    }
+  ],
+  "mask": {
+    "bin": "noise-mask.bin",
+    "sidecar": "noise-mask.json",
+    "payloadDigest": "e36b9c64b9a11a2f97c70a0e3e400998eabf9c10a7915c4e60be0ddf18909c76"
+  },
+  "blocked": []
+}

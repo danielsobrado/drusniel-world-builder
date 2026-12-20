@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "family": "plaster",
+  "variant": "plaster",
+  "width": 512,
+  "mipCount": 10,
+  "byteLength": 2796200,
+  "layout": "A-mips-then-B-mips; A=[nx*.5+.5, ny*.5+.5, H, C], B=[gain/gainEncodeScale, R, m, AO]; linear RGBA8",
+  "gainEncodeScale": 1.25,
+  "P": 1.5,
+  "D": 5,
+  "porosity": 0.69,
+  "hasHeight": true,
+  "sourceDigests": {
+    "perlin": {
+      "path": "assets/source-library/noise/perlin/perlin-01.png",
+      "sha256": "12cf00187c166609fbb351b348db0ee8c882153a6f1f74db9cd0f70efcdf75ad"
+    },
+    "super-noise": {
+      "path": "assets/source-library/noise/super-noise/super-noise-01.png",
+      "sha256": "aa1be7111d94e142aa62e26f72406f8ff63bfa809a20c5e83243449b586fedd5"
+    },
+    "grainy": {
+      "path": "assets/source-library/noise/grainy/grainy-01.png",
+      "sha256": "b1c3822704313d2be463b605a392eb9fe76e1ac0ed15cb9dc15a132c323170a8"
+    },
+    "cracks": {
+      "path": "assets/source-library/noise/cracks/cracks-01.png",
+      "sha256": "115a89f5ed3f28c176c8bec0f7149a998eb2d6d1784aed458e5d68b692a6fa82"
+    }
+  },
+  "recipeDigest": "3f4b656d7c6147db52e4b709c645f8b2ff1b2b08f9608666b5eeacb52916178f",
+  "payloadDigest": "55af5b98361c52e0ba7b33e3d1988d7d3ff9773b133159b2b518190fe611f01d"
+}
