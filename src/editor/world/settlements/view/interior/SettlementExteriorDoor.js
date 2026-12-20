@@ -8,7 +8,11 @@
  * `exteriorIron` (forged dark metal) and `exteriorStone` (textured town stone).
  */
 
+import { authoredProps } from '../../authoredProps.generated.js';
+
 const DARK = [0.032, 0.026, 0.02];
+const WHITE = [1, 1, 1];
+const DOOR = authoredProps.interior.door;
 const TIMBER_FRAME = [0.44, 0.34, 0.25];
 const TIMBER_PLANK = [0.54, 0.42, 0.3];
 const TIMBER_BATTEN = [0.38, 0.29, 0.21];
@@ -173,7 +177,7 @@ function buildOpenDoorLeaf(b, hingeX, zStart, length, bottom, top) {
  * shadowed opening, dressed stone threshold, heavy corbelled timber portal frame
  * with iron tie-straps, and the swung-open Skyrim-style planked door leaf.
  */
-export function buildExteriorDoorway(b, building, shell, floor, doorTop, openEntrance = false) {
+export function buildExteriorDoorway(b, building, shell, floor, doorTop, openEntrance = false, props = null) {
   const { doorLeft, doorRight, front } = shell;
   const proud = front + 0.1;
 
@@ -227,5 +231,29 @@ export function buildExteriorDoorway(b, building, shell, floor, doorTop, openEnt
   // Open door leaf swung out beside the right jamb.
   const leaf = doorRight - doorLeft;
   const hinge = doorRight + postW + 0.02;
-  buildOpenDoorLeaf(b, hinge, proud + 0.04, leaf * 0.92, floor + 0.02, doorTop - 0.01);
+  if (!authoredLeaf(b, building, props, hinge, proud + 0.04, leaf * 0.92, floor + 0.02, doorTop - 0.01)) {
+    buildOpenDoorLeaf(b, hinge, proud + 0.04, leaf * 0.92, floor + 0.02, doorTop - 0.01);
+  }
+}
+
+/** A stable number in [0, 1) for a building. */
+function doorHash(building) {
+  const value = Math.sin(building.x * 41.3 + building.z * 17.9 + 5.1) * 43758.5453;
+  return value - Math.floor(value);
+}
+
+/**
+ * The furnishings pack's planked door (config/authored-props.yaml `interior.door`)
+ * standing open in the leaf's place: its share of the houses, picked by where each
+ * stands, fitted to the opening its design gave it. Graded like the town's timber.
+ */
+function authoredLeaf(b, building, props, hingeX, zStart, length, bottom, top) {
+  const key = DOOR.props.find((name) => props?.props?.has(name));
+  if (!key || doorHash(building) >= DOOR.share) return false;
+  const prop = props.props.get(key);
+  const [sx, sy, sz] = prop.size;
+  // Turned a quarter so its width runs out from the hinge along the wall's normal.
+  b.use('exteriorFurnishings').mesh(prop, hingeX, bottom, zStart + length / 2, Math.PI / 2,
+    [length / sx, (top - bottom) / sy, 0.07 / sz], WHITE);
+  return true;
 }

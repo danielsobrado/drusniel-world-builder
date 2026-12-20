@@ -91,6 +91,13 @@ export function hearthFire(b, x, z, floor) {
   }
 }
 
+/** Flames standing in a brazier's or a torch's bowl at (x, y, z): a few of the hearth's tongues, `size` across. */
+export function bowlFlame(b, x, y, z, size = 0.3) {
+  [[-0.28, 0.8, -0.1], [0, 1.25, 0.12], [0.3, 0.9, -0.04]].forEach(([dx, height, dz], index) => {
+    flame(b, x + dx * size, y, z + dz * size, size * 0.6, size * height, HEARTH_FLAME, hash(x, z, index + 40), 3);
+  });
+}
+
 /** A candle's flame on a wick standing at (x, y, z). */
 export function candleFlame(b, x, y, z) {
   flame(b, x, y, z, 0.12, 0.1, CANDLE_FLAME, hash(x, z, 1), 2, 0.38);

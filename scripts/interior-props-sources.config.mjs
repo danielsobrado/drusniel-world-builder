@@ -76,7 +76,7 @@ export const furnishings = [
   // Furniture of homes, taverns, chapels and studies: a cell each.
   furnish('bed', 'bed', 400),
   furnish('closet', 'wardrobe', 400),
-  furnish('drawer', 'wardrobe', 300),
+  furnish('drawer', 'wardrobe', 300, { front: '+x' }),
   furnish('bar', 'counter', 240),
   furnish('table-long', 'table', 400),
   furnish('church-bench', 'pew', 500, { front: '+x' }),
@@ -90,7 +90,7 @@ export const furnishings = [
   furnish('table-old', 'table', 300, { cell: 'quarter' }),
   furnish('bench', 'bench', 244, { cell: 'quarter' }),
   furnish('chair', 'chair', 500, { cell: 'quarter', floor: 0.3 }),
-  furnish('library-shelf', 'bookcase', 213, { cell: 'quarter' }),
+  furnish('library-shelf', 'bookcase', 213, { cell: 'quarter', front: '+x' }),
   furnish('cabinet', 'wardrobe', 172, { cell: 'quarter' }),
   furnish('chest-02', 'chest', 450, { cell: 'quarter', front: '+x' }),
   furnish('cauldron', 'cauldron', 400, { cell: 'quarter', floor: 0.16, saturation: 0.15 }),

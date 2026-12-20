@@ -2,6 +2,7 @@ import { bindWorktops } from './Worktops.js';
 import { hearthOrnament } from './HearthLayout.js';
 import { OPENING } from './OpeningBake.js';
 import { SIDE_PANE } from './WindowFrame.js';
+import { furnishRoom, furnishingLights } from './RoomFurnishingPlan.js';
 
 /**
  * What stands in a settlement's rooms, and what lights them.
@@ -225,6 +226,7 @@ export function lightsOf(room, pieces, ceiling) {
     }
     if (piece.type === 'sconce') lights.push({ at: [piece.x + piece.facing[0] * 0.3, piece.y + 0.25, piece.z + piece.facing[1] * 0.3], color: CANDLE, strength: 0.6, radius: 0.9 });
     if (piece.type === 'candle') lights.push({ at: [piece.x, piece.y + 0.3, piece.z], color: CANDLE, strength: 0.6, radius: 0.8 });
+    lights.push(...furnishingLights(piece, FIRE));
     if (piece.type === 'chandelier') lights.push({ at: [piece.x, ceiling - 0.9, piece.z], wicks: chandelierWicks(piece, ceiling), color: CANDLE, strength: 1.3, radius: 1.5 });
   }
   return lights;
@@ -284,11 +286,12 @@ export function planRoom(building, shell, ceiling = 2.7, tops = null) {
   };
   const random = seeded(Math.round(building.x * 131 + building.z * 71) ^ 0x51ed27);
   const { kind } = building;
-  const all = kind === 'chapel' ? chapel(room)
+  const own = kind === 'chapel' ? chapel(room)
     : kind === 'tavern' ? tavern(room, random)
       : TRADE_KINDS.has(kind) ? trade(room, random, kind)
         : STORE_KINDS.has(kind) || kind === 'smithy' ? store(room, random, kind)
           : dwelling(room, random);
+  const all = furnishRoom(room, building, own);
   if (tops) bindWorktops(all, tops);
   // The way in stays clear: nothing on the floor in the strip just inside the door, and nothing outside the room.
   const clear = [room.doorLeft - 0.35, room.doorRight + 0.35, room.inner - 1.5, room.inner];

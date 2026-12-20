@@ -156,7 +156,7 @@ export class SettlementSite {
       : this.plan;
     const buildRoom = construction?.({ generator, tileSize, settlement: this.settlement, plan: this.plan });
     this.interiorArrays = this.cellStreamer
-      ? yield* settlementDoorwayJob(rooms)
+      ? yield* settlementDoorwayJob(rooms, this.props)
       : yield* settlementInteriorJob(rooms, this.props, buildRoom, this.roomIndex);
     yield;
     this.foundationArrays = yield* settlementFoundationJob(this.plan, heightAt);
@@ -186,7 +186,7 @@ export class SettlementSite {
   *installation() {
     this.stagedMeshes = [];
     this.interiorMaterials = new Map();
-    this.interiorSurfaces = { ...this.surfaces, props: this.props?.surface ?? null };
+    this.interiorSurfaces = { ...this.surfaces, props: this.props?.surface ?? null, furnishings: this.props?.furnishings ?? null };
     for (const arrays of this.pavingArrays) {
       const material = arrays.kind === SHADE_LAYER
         ? createShadeMaterial()

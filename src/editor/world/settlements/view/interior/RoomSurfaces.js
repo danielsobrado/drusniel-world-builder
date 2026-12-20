@@ -33,4 +33,11 @@ export class RoomSurfaces extends InteriorBuilder {
   }
 
   store() {}
+
+  /**
+   * Flame and spark cards are self-lit and thin: light neither falls on them nor
+   * stops at them. Left out whole, since `store` keeps no vertex of theirs and
+   * their indices would point past the positions.
+   */
+  card() {}
 }

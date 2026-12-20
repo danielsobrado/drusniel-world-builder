@@ -14,7 +14,7 @@ const AMBIENT = vec3(0.035, 0.033, 0.042);
 /** How deep a set's cavities shade, 0..1. */
 const RELIEF = 0.75;
 /** Which of a town's surface sets each textured interior material wears. */
-const SURFACE_ROLE = Object.freeze({ wood: 'timber', plaster: 'plaster', stone: 'stone', props: 'props' });
+const SURFACE_ROLE = Object.freeze({ wood: 'timber', plaster: 'plaster', stone: 'stone', props: 'props', furnishings: 'furnishings' });
 
 /**
  * A room surface. Unlit by the scene — the sun does not reach indoors — and lit
@@ -121,6 +121,8 @@ function materialFor(key, surfaces, { live, glow, response }) {
   if (key === 'exterior') return new THREE.MeshStandardNodeMaterial({ vertexColors: true, roughness: 1, metalness: 0 });
   if (key === 'exteriorWood') return exteriorTexturedMaterial(surfaces?.timber ?? null, 'wood');
   if (key === 'exteriorStone') return exteriorTexturedMaterial(surfaces?.stone ?? null, 'stone');
+  // A furnishing seen from the street (an open door's leaf): the pack's atlas in the sun, graded as timber.
+  if (key === 'exteriorFurnishings') return exteriorTexturedMaterial(surfaces?.furnishings ?? null, 'wood');
   if (key === 'exteriorIron') {
     const ironPbr = getForgedIronPbrMaps();
     return new THREE.MeshStandardNodeMaterial({
@@ -189,7 +191,7 @@ export function createInteriorMeshes(batches, surfaces, materials = new Map(), {
     // Static local identity; the site's paving root follows the floating origin.
     mesh.matrixAutoUpdate = false;
     mesh.receiveShadow = key.startsWith('exterior');
-    mesh.castShadow = key === 'exteriorWood' || key === 'exteriorIron';
+    mesh.castShadow = key === 'exteriorWood' || key === 'exteriorIron' || key === 'exteriorFurnishings';
     // Whole-scene warmup excludes these; the site's explicit publication prepares
     // each bounded batch before revealing the complete town.
     mesh.userData.skipWarmup = true;

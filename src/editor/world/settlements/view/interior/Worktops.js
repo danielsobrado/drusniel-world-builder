@@ -10,6 +10,9 @@ export const STANDARD_TOPS = Object.freeze(worktopHeights());
 
 export const ALTAR_CLOTH = 0.01;
 
+/** What is set down on a worktop, and leaves with it. */
+const SUPPORTED = new Set(['candle', 'tableware', 'writing', 'wares', 'book']);
+
 /** Bind dependants before overlap rejection so they leave with their support. */
 export function bindWorktops(pieces, heights) {
   const supports = [];
@@ -20,7 +23,7 @@ export function bindWorktops(pieces, heights) {
     supports.push(piece);
   }
   for (const piece of pieces) {
-    if (piece.type !== 'candle' && piece.type !== 'tableware') continue;
+    if (!SUPPORTED.has(piece.type)) continue;
     const support = supports.find(({ set, solid: [x0, x1, z0, z1] }) =>
       (piece.set === undefined || piece.set === set)
       && piece.x >= x0 && piece.x <= x1 && piece.z >= z0 && piece.z <= z1);

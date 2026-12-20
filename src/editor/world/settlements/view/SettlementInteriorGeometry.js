@@ -291,15 +291,15 @@ export function addRoom(b, building, shell, props, layout = null, mood = NEUTRAL
  * void, stone threshold, corbelled timber portal frame and planked open leaf.
  * Lit by the scene, so neither the room's baked light nor its corner occlusion reaches it.
  */
-export function addDoorway(b, building, shell, openEntrance) {
+export function addDoorway(b, building, shell, openEntrance, props = null) {
   const { floor, doorTop } = roomLevels(building);
   b.enter(building);
-  buildExteriorDoorway(b, building, shell, floor, doorTop, openEntrance);
+  buildExteriorDoorway(b, building, shell, floor, doorTop, openEntrance, props);
 }
 
 export function addHouse(b, building, shell, props, layout = null, mood = undefined) {
   const { openEntrance } = addRoom(b, building, shell, props, layout, mood);
-  addDoorway(b, building, shell, openEntrance);
+  addDoorway(b, building, shell, openEntrance, props);
 }
 
 /**
@@ -334,11 +334,11 @@ export function* settlementInteriorJob(plan, props = null, construction = null, 
 }
 
 /** Only the street side of every open door; the rooms behind them arrive by cell (InteriorCellStreamer). */
-export function* settlementDoorwayJob(plan) {
+export function* settlementDoorwayJob(plan, props = null) {
   const builder = new InteriorBuilder();
   for (const building of plan.buildings) {
     const shell = houseShell(building);
-    if (shell) addDoorway(builder, building, shell);
+    if (shell) addDoorway(builder, building, shell, false, props);
     yield;
   }
   return yield* builder.arraysJob();

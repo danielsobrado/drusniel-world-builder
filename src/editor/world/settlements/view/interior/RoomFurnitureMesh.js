@@ -14,6 +14,8 @@ import { CHIMNEY_DEPTH, MANTEL_TOP } from './HearthLayout.js';
 import { candleFlame, hearthFire } from './HearthFire.js';
 import { drawCraftPiece, suspension, wax } from '../../../../craft/RoomCraft.js';
 import { drawPropPiece } from './RoomProps.js';
+import { drawFurnishing } from './RoomFurnishings.js';
+import { FURNISHING_FALLBACKS } from './FurnishingFallbacks.js';
 
 const OAK = [0.56, 0.38, 0.24];
 const DARK_OAK = [0.36, 0.23, 0.14];
@@ -294,6 +296,7 @@ const DRAW = {
     b.box(p.x - 0.1, p.x + 0.1, p.z - 0.09, p.z + 0.09, floor + 0.45, floor + 0.6, IRON);
     b.box(p.x - 0.28, p.x + 0.22, p.z - 0.1, p.z + 0.1, floor + 0.6, floor + 0.7, shade(IRON, 1.6), { underside: true });
   },
+  ...FURNISHING_FALLBACKS,
 };
 
 /**
@@ -303,7 +306,8 @@ const DRAW = {
 export function drawPiece(builder, piece, floor, ceiling, props = null) {
   const draw = DRAW[piece.type];
   if (!draw) throw new Error(`Unknown room piece: ${piece.type}.`);
-  if (drawPropPiece(builder, piece, floor, props) || drawCraftPiece(builder, piece, floor)) return;
+  if (drawFurnishing(builder, piece, floor, props) || drawPropPiece(builder, piece, floor, props)
+    || drawCraftPiece(builder, piece, floor)) return;
   draw(builder, piece, floor, ceiling);
 }
 

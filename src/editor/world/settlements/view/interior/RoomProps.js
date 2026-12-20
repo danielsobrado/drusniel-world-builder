@@ -16,6 +16,8 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
  */
 
 export const INTERIOR_PROP_PACK = 'assets/settlement-props/interior-props.glb';
+/** The Sketchfab furnishings (RoomFurnishings), baked into their own atlas and drawn in the `furnishings` slot. */
+export const INTERIOR_FURNISHINGS_PACK = 'assets/settlement-props/interior-furnishings.glb';
 const WHITE = Object.freeze([1, 1, 1]);
 
 let loading = null;
@@ -67,29 +69,47 @@ export function interiorPropPack(scene) {
   return { props, surface: color ? { color } : null };
 }
 
-/** The pack, `{ props: Map<key, prop>, surface: { color } }`, or null when it is not built. */
+function loadPack(url) {
+  return new GLTFLoader().loadAsync(url).then(({ scene }) => interiorPropPack(scene)).catch((error) => {
+    // A pack that loads but will not parse falls back too: a rejection would leave towns waiting on it forever.
+    console.warn(`Interior pack ${url} is not built; rooms keep their procedural pieces.`, error);
+    return null;
+  });
+}
+
+/** Both packs in one map: furnishings are marked with their own slot. */
+export function mergePacks(scans, furnishings) {
+  if (!scans && !furnishings) return null;
+  const props = new Map(scans?.props ?? []);
+  for (const [key, prop] of furnishings?.props ?? []) props.set(key, { ...prop, slot: 'furnishings' });
+  return { props, surface: scans?.surface ?? null, furnishings: furnishings?.surface ?? null };
+}
+
+/**
+ * The packs, `{ props: Map<key, prop>, surface: { color }, furnishings: { color } }`, or null when
+ * neither is built.
+ */
 export function loadInteriorProps(baseUrl = '/') {
-  loading ??= new GLTFLoader().loadAsync(`${baseUrl.replace(/\/?$/, '/')}${INTERIOR_PROP_PACK}`)
-    .then(({ scene }) => interiorPropPack(scene))
-    .catch((error) => {
-      // A pack that loads but will not parse falls back too: a rejection would leave towns waiting on it forever.
-      console.warn('Interior props are not built; rooms keep their procedural pieces.', error);
-      return null;
-    });
+  const base = baseUrl.replace(/\/?$/, '/');
+  loading ??= Promise.all([loadPack(`${base}${INTERIOR_PROP_PACK}`), loadPack(`${base}${INTERIOR_FURNISHINGS_PACK}`)])
+    .then(([scans, furnishings]) => mergePacks(scans, furnishings));
   return loading;
 }
 
 /** A stable number in [0, 1) for a spot in a room. */
-const hash = (x, z, salt = 0) => {
+export const hash = (x, z, salt = 0) => {
   const value = Math.sin(x * 127.1 + z * 311.7 + salt * 74.7) * 43758.5453;
   return value - Math.floor(value);
 };
 
 /** The yaw that turns a scan's front (+z) to face `[fx, fz]` in the room's frame. */
-const facingYaw = (fx, fz) => Math.atan2(-fx, -fz);
+export const facingYaw = (fx, fz) => Math.atan2(-fx, -fz);
 
-function emit(b, { prop, x, y, z, yaw, scale, hits }) {
-  b.use(prop.tint ? 'plain' : 'props').mesh(refineReceiver(prop, scale, hits), x, y, z, yaw, scale, prop.tint ?? WHITE);
+/** The batch a prop is drawn in: a tinted scan in `plain`, else its pack's own slot. */
+const slotOf = (prop) => (prop.tint ? 'plain' : prop.slot ?? 'props');
+
+export function emit(b, { prop, x, y, z, yaw, scale, hits }) {
+  b.use(slotOf(prop)).mesh(refineReceiver(prop, scale, hits), x, y, z, yaw, scale, prop.tint ?? WHITE);
 }
 
 /**
@@ -97,7 +117,7 @@ function emit(b, { prop, x, y, z, yaw, scale, hits }) {
  * `width` across and `height` up; or stretched to exactly `[w, h, d]` by `box`.
  * Fitted supports defer emission until all supported items have supplied their bearing points.
  */
-function place(b, props, key, x, y, z, { yaw = 0, width = Infinity, height = Infinity, box = null, support, level, vessel, defer = false } = {}) {
+export function place(b, props, key, x, y, z, { yaw = 0, width = Infinity, height = Infinity, box = null, support, level, vessel, defer = false } = {}) {
   const prop = b.fitShelves && vessel ? turnedWare(vessel) : props.get(key);
   if (!prop) return null;
   const [sx, sy, sz] = prop.size;
@@ -108,7 +128,7 @@ function place(b, props, key, x, y, z, { yaw = 0, width = Infinity, height = Inf
     scale = [uniform, uniform, uniform];
   }
   if (!b.fitShelves) {
-    b.use('props').mesh(prop, x, y, z, yaw, scale, WHITE);
+    b.use(slotOf(prop)).mesh(prop, x, y, z, yaw, scale, WHITE);
     return true;
   }
   const placement = { prop, x, y: y - (prop.minY ?? 0) * scale[1], z, yaw, scale };

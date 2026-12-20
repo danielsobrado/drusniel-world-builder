@@ -45,11 +45,13 @@ export const INTERIOR_MATERIALS = Object.freeze([
   'sparks',
   'ember',
   'props',
+  'furnishings',
   'sky',
   'exterior',
   'exteriorWood',
   'exteriorIron',
   'exteriorStone',
+  'exteriorFurnishings',
 ]);
 
 // Keep the hot vertex loop uniform across panes, hearths and individual wicks.
