@@ -21,6 +21,8 @@
 
 Implementation evidence covers eight focused Node CPU tests with Three r187, syntax checks on 39 changed JS/MJS files and a parsed YAML versus generated settings comparison. No full build, golden approval, final browser, GPU, timing or visual evidence yet. The initial focused check used a partial source checkout. Repeat on the normal complete checkout with the lockfile. The renderer still uses its existing streaming, light channels and detail tiers. No new camera-distance controller or live cloth simulation was added.
 
+**Regression found and fixed on 2026-12-20.** P4 (`dd0212e1`) failed `tests/settlementAaaVisualQuality.test.js` test 6, which the focused set did not include: the bonded masonry is laid ahead of each plinth's own faces, so the test's fixed 10-triangle window never reached the plinth's top. `336e9470` makes the test check every triangle of the plinth; the geometry was right and is unchanged. Run `npm run test:fast` on the candidate, not only the focused tests.
+
 ## 1. Prepare and inspect the candidate
 
 Work on a clean current main and record its SHA. Never reset shared work. If later changes touch this area, document the new candidate separately. Keep the A/B below frozen. Record OS, browser, GPU, driver, adapter, backend, power mode, resolution, device scale, map, asset versions, seed and clock. Stop if hardware rendering cannot be proved. Do not mix software fallback measurements into acceptance.
