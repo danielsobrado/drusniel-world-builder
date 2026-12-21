@@ -197,3 +197,41 @@ parameters:
       reachM: 96
       samples: { desktop: 8, reduced: 4 }
       shaftGain: 0.12
+  P8:
+    # Selective response rows (08-optics-vegetation, P8). Thickness in millimetres.
+    thin:
+      wax: { thicknessMm: 6, weight: 0.28 }
+      marble: { thicknessMm: 12, weight: 0.12 }
+      bone: { thicknessMm: 4, weight: 0.1 }
+      snow: { thicknessMm: 8, weight: 0.16 }
+    sheen:
+      silk: { strength: 0.23, exponent: 5 }
+      velvet: { strength: 0.36, exponent: 3 }
+      fabric: { strength: 0.12, exponent: 5 }
+      fur: { strength: 0.2, exponent: 4 }
+    anisotropy:
+      iron: 0.42
+      copper: 0.32
+    coat:
+      ceramic: { weight: 0.55, roughness: 0.14 }
+      waxedWood: { weight: 0.18, roughness: 0.3 }
+      wetLeather: { weight: 0.24, roughness: 0.22, filmScaled: true }
+    transmission:
+      ice: { absorptionPerM: [0.65, 0.22, 0.11], fallbackThicknessM: 0.25 }
+      dirtyGlass: { absorptionPerM: [2.4, 1.8, 1.5], fallbackThicknessM: 0.008 }
+    droplets:
+      weight: 0.1
+      poreRange: [0.78, 0.93]
+      roughness: 0.1
+    thinWrap: 0.35
+    thinThicknessScaleMm: 12
+    envFallbackRoughnessGain: 0.55
+  P9:
+    # Deterministic plant inputs (08-optics-vegetation, P9).
+    maturity: { base: 0.25, span: 0.75 }
+    thickness: { baseMm: 0.12, maturityMm: 0.22, leafMm: 0.06, referenceMm: 0.25, decay: 1.6, senescence: 0.25, clampRange: [0.6, 1.2] }
+    senescencePigment: 0.6
+    curl: { base: 0.035, senescence: 0.08 }
+    damage: { rate: 0.08, notchRadius: 0.06, notchT: 0.65, maxCoverageChangeFraction: 0.01 }
+    competition: { crowns: 6, shootBias: 0.12, canopy: 0.15 }
+    successionYears: 85
