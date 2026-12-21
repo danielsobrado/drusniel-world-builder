@@ -33,6 +33,8 @@ const { values: args } = parseArgs({
     out: { type: 'string', default: `docs/qa/authored-props/${new Date().toISOString().slice(0, 10)}` },
     burgs: { type: 'string' },
     poses: { type: 'string' },
+    // Comma-separated pose ids (e.g. 32-harbour-wharf) to capture again after a partial run.
+    only: { type: 'string' },
     world: { type: 'string', default: 'ilondar' },
     viewport: { type: 'string', default: '1920x1080' },
   },
@@ -81,6 +83,10 @@ try {
       const resolved = await page.evaluate((id) => window.__worldVisualQa.authoredPropPoses(id), burg);
       poses.push(...Object.values(resolved).map((pose) => ({ ...pose, id: `${burg}-${pose.id}` })));
     }
+  }
+  if (args.only) {
+    const wanted = new Set(args.only.split(','));
+    poses.splice(0, poses.length, ...poses.filter(({ id }) => wanted.has(id)));
   }
   report.poses = poses;
   await save();

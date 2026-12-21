@@ -76,7 +76,7 @@ export function resolveAuthoredPropPoses({ settlement, plan, tileSize }) {
   const wharf = first('wharf');
   if (wharf) {
     // From the shore beside it, along it out to sea, then from above the water.
-    outside('harbour-wharf', { ...wharf, yaw: wharf.yaw + 0.5 }, 10, 1.8, -0.04);
+    outside('harbour-wharf', { ...wharf, yaw: wharf.yaw + 0.5 }, 10, 1.7, -0.04);
     outside('harbour-overview', { ...wharf, yaw: wharf.yaw + Math.PI * 0.75 }, 22, 12, -0.4);
   }
   return poses;
