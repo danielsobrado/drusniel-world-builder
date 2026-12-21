@@ -10,6 +10,7 @@ import { staticLightingComponents,stepLightingSettle } from './WorldVisualLighti
 import { worldVisualPreparation } from './WorldVisualPreparation.js';
 import { PerfCounters } from './PerfCounters.js';
 import { setReviewLighting } from './ReviewLighting.js';
+import { PLAYER_MODE_FLY } from '../../player/playerConstants.js';
 import { trackedWorldResources } from './WorldVisualResources.js';
 import { treeImpostorIntegrity } from '../../stylized/impostor/TreeImpostorIntegrity.js';
 import { worldVisualNeighborhood } from './WorldVisualNeighborhood.js';
@@ -407,12 +408,15 @@ export class WorldVisualQa {
   }
   readiness() {
     const e=this.editor, terrain=e.terrainView.getStreamingStatus(), scenery=e.stylizedSurface.getPreparationStatus();
-    const collision=e.playerController.getStatus().collision.ready;
+    // A fly camera has no collision consumer and the disabled player never updates its owner, so
+    // (as CameraCutCoordinator) only a player pose waits on collision; a world load left it unset.
+    const collisionRequired=e.viewModeController?.mode!==PLAYER_MODE_FLY;
+    const collision=!collisionRequired || e.playerController.getStatus().collision.ready;
     const construction=!(PerfCounters.get('constructionQueueDepth')>0);
     const reflections=e.stylizedSurface.reflections?.getPreparationStatus?.(e.viewModeController.camera,e.stylizedSurface)??{ready:true,required:false};
     const residency = e.terrainView.interiorResidency, frame = residency?.state;
     return {ready:(!frame || Boolean(frame.patch && residency.handoff.settled)) && terrain.loading===0 && terrain.pendingCommits===0 && scenery.ready && collision && construction && reflections.ready,
-      terrain,scenery,collision,construction,reflections};
+      terrain,scenery,collision,collisionRequired,construction,reflections};
   }
   setCaptureUi(hidden) {
     if(this.editor.hudVisibility) return this.editor.hudVisibility.setCapture(hidden);

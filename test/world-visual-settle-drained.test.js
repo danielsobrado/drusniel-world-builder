@@ -64,3 +64,21 @@ test('a capture replays its last seconds on a fixed step after forgetting the mo
     setWaterTimeOverride(null);
   }
 });
+
+test('a fly pose settles without collision, which only a player pose waits on', () => {
+  const qa = Object.create(WorldVisualQa.prototype);
+  const editor = qa.editor = {
+    viewModeController: { mode: 'fly', camera: {} },
+    // A world load re-attached collision; with the player disabled in flight it never updates.
+    playerController: { getStatus: () => ({ collision: { ready: false } }) },
+    terrainView: { getStreamingStatus: () => ({ loading: 0, pendingCommits: 0 }), interiorResidency: null },
+    stylizedSurface: { getPreparationStatus: () => ({ ready: true }) },
+  };
+  const flying = qa.readiness();
+  assert.equal(flying.ready, true);
+  assert.equal(flying.collisionRequired, false);
+  editor.viewModeController.mode = 'walk';
+  const walking = qa.readiness();
+  assert.equal(walking.ready, false, 'a player pose still waits on collision');
+  assert.equal(walking.collision, false);
+});
