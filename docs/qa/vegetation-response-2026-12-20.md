@@ -3,11 +3,11 @@
 **20 December 2026 · V02 fixed & re-enabled, V04 WebGPU storage conflict fixed, native visual clearances (`laptop-rtx5050`).**
 - **V02 (`fb3c6db5`, `3ff53fc3`):** fixed per-texel floor height caster sweeps in `sunPermission.js` and preserved existing canopy sunfleck breakup on blocked texels for ground/understory/meadow receivers (while outdoor solid receivers still withhold transmission/depth/edge on `permit = 0`). Verified natively on RTX 5050 across all 6 previously failing canopy poses (`tmp/vegetation-response/fb3c6db5/laptop-rtx5050/v02-verify`); re-enabled `V02: true` in `editor.config.yaml`.
 - **V04/all WebGPU fix (`c21109b2`, merged `a7899ec1`):** fixed `instancePivotWorld` (`distanceNormals.js`) binding `StorageInstancedBufferAttribute` as a vertex attribute (which caused 1,855 WebGPU validation errors and a black `town-off-12` frame under `all`). Also stripped rock `tangent` attributes in `StylizedRockView.js` (`3ff53fc3`) for WebGPU's 8-vertex-buffer limit.
-- **Visual clearances (`3ff53fc3` / `a7899ec1`, RTX 5050):** `off-url` & `off-repeat` **24/24 PASS, 0 errors**; `V05` (4/4), `V08` (4/4), `V09` (4/4) PASS with 0 errors and all within noise; `V06` (2/4) & `V07` (3/4) PASS with 0 errors on completed poses; `all` (7 key poses incl. `town-off-12`) **0 errors** and `town-off-12` restored (`3.22` vs noise `2.05`). Unattended `--headed` Perf ABBA blocks, motion clips, and occlusion/visibility fixtures remain open. See [CF ledger](close-foliage-2026-12-20.md) and [queue item 68](../long-run-queue-2026-12-20.md).
+- **Visual clearances (`3ff53fc3` / `a7899ec1`, RTX 5050):** `off-url` & `off-repeat` **24/24 PASS, 0 errors**; `V05` (4/4), `V08` (4/4), `V09` (4/4) PASS with 0 errors and all within noise; `V06` (2/4) & `V07` (3/4) PASS with 0 errors on completed poses; `all` (7 key poses incl. `town-off-12`) **0 errors** and `town-off-12` restored (`3.22` vs noise `2.05`). Unattended `--headed` Perf ABBA blocks, motion clips, and occlusion/visibility fixtures remain open. See [CF ledger](close-foliage-2026-12-20.md) and [queue item 68](../long-run-queue-2026-12-21.md).
 
 **Updated** 2026-12-20 · **Plan** [vegetation lighting and motion](../plans/vegetation-lighting-and-motion-2026-12-18.md) ·
 **Machine-readable status** [vegetation-response-status.json](vegetation-response-status.json) · **Native runs** queued as
-[long-run item 68](../long-run-queue-2026-12-20.md#68-vegetation-response--native-acceptance-of-v00-onwards--queued)
+[long-run item 68](../long-run-queue-2026-12-21.md#68-vegetation-response--native-acceptance-of-v00-onwards--queued)
 
 `BASE` = `6dccbdc0b13c36b71c1f3c8649e769af128399f5` (the `main` this work started from).
 Latest native-tested code: `a7899ec163603e3a0080136bd39cb3e5afadd5db`.

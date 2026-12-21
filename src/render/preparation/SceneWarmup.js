@@ -1,3 +1,5 @@
+import { prepareInstancedMorphInfluences } from './instancedMorphInfluences.js';
+
 // Prepare the actual nested render passes without rasterizing hidden variants.
 // Using compileAsync(scene, camera) alone builds a different render-context
 // cache from a scene pass inside a post-processing pass (and its reflections).
@@ -24,10 +26,6 @@ export function withSceneWarmup(scene, render, { shouldDefer = null, only = null
   try {
     scene.userData.updateCoastalJungleVisibility = undefined;
     for (const object of objects.keys()) {
-      if (object.isInstancedMesh && !object.morphTargetInfluences) {
-        const morphCount = Math.max(0, ...Object.values(object.geometry?.morphAttributes ?? {}).map(values => values.length));
-        if (morphCount) object.morphTargetInfluences = new Array(morphCount).fill(0);
-      }
       const reveal = !only || only(object);
       const deferred = reveal && Boolean(shouldDefer?.(object));
       if (deferred) object.userData.deferInitialPreparation = true;
@@ -44,6 +42,8 @@ export function withSceneWarmup(scene, render, { shouldDefer = null, only = null
       if (visible && object.isInstancedMesh && object.count === 0 && object.instanceMatrix.count > 0) {
         object.count = 1;
       }
+      // Only a draw this warmup builds, after its count is final.
+      if (visible) prepareInstancedMorphInfluences(object);
     }
     for (const geometry of geometries.keys()) {
       if (geometry.isInstancedBufferGeometry && geometry.instanceCount === 0) {

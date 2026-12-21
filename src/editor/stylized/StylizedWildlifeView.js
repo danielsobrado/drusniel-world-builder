@@ -14,7 +14,17 @@ const SCRATCH = {
   quaternion: new THREE.Quaternion(),
   scale: new THREE.Vector3(),
   matrix: new THREE.Matrix4(),
+  hidden: new THREE.Matrix4().makeScale(0, 0, 0),
 };
+
+// three r187 reads per-instance wing weights from the morph texture only while
+// an InstancedMesh draws more than one instance; at count 0 or 1 it builds a
+// uniform path that InstancedMesh cannot feed, and a build of either path
+// fixes the morph state for every later build of this mesh. The flock therefore
+// never draws fewer than two instances (padding with hidden ones) and is hidden
+// instead of emptied, so every build reads the texture. See
+// src/render/preparation/instancedMorphInfluences.js.
+export const MIN_BIRD_DRAW_COUNT = 2;
 
 function createBirdSilhouetteGeometry() {
   const geometry = new THREE.BufferGeometry();
@@ -61,7 +71,11 @@ export class DistantBirdFlockTier {
       side: THREE.DoubleSide,
       toneMapped: false,
     });
-    this.mesh = new THREE.InstancedMesh(this.geometry, this.material, config.maxBirds);
+    this.mesh = new THREE.InstancedMesh(
+      this.geometry,
+      this.material,
+      Math.max(MIN_BIRD_DRAW_COUNT, config.maxBirds),
+    );
     this.mesh.name = 'stylized-distant-bird-flocks';
     this.mesh.castShadow = false;
     this.mesh.receiveShadow = false;
@@ -74,8 +88,14 @@ export class DistantBirdFlockTier {
     // otherwise written while count is zero and creates a zero-length texture.
     this.mesh.setMorphAt(0, this.wingMorph);
     this.mesh.morphTexture.needsUpdate = true;
-    this.mesh.count = 0;
+    this.hide();
     root.add(this.mesh);
+  }
+
+  hide() {
+    this.mesh.count = MIN_BIRD_DRAW_COUNT;
+    this.mesh.visible = false;
+    PerfCounters.set('distantBirdInstances', 0);
   }
 
   schedule(timestamp, initial = false) {
@@ -126,9 +146,7 @@ export class DistantBirdFlockTier {
     if (this.nextSpawnAt === null && !this.active) this.schedule(timestamp, true);
     if (!this.active && timestamp >= this.nextSpawnAt) this.spawn(timestamp, camera);
     if (!this.active) {
-      this.mesh.count = 0;
-      this.mesh.visible = false;
-      PerfCounters.set('distantBirdInstances', 0);
+      this.hide();
       return;
     }
 
@@ -136,10 +154,8 @@ export class DistantBirdFlockTier {
       / (this.active.plan.durationSeconds * 1000);
     if (progress >= 1) {
       this.active = null;
-      this.mesh.count = 0;
-      this.mesh.visible = false;
+      this.hide();
       this.schedule(timestamp);
-      PerfCounters.set('distantBirdInstances', 0);
       return;
     }
 
@@ -169,11 +185,15 @@ export class DistantBirdFlockTier {
       this.wingMorph.morphTargetInfluences[1] = Math.max(0, -wingPose);
       this.mesh.setMorphAt(index, this.wingMorph);
     });
-    this.mesh.count = this.active.members.length;
+    const birds = this.active.members.length;
+    for (let index = birds; index < MIN_BIRD_DRAW_COUNT; index += 1) {
+      this.mesh.setMatrixAt(index, SCRATCH.hidden);
+    }
+    this.mesh.count = Math.max(MIN_BIRD_DRAW_COUNT, birds);
     this.mesh.visible = true;
     this.mesh.instanceMatrix.needsUpdate = true;
     this.mesh.morphTexture.needsUpdate = true;
-    PerfCounters.set('distantBirdInstances', this.mesh.count);
+    PerfCounters.set('distantBirdInstances', birds);
   }
 
   dispose(root) {

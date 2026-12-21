@@ -2308,6 +2308,25 @@ were trimmed and levelled offline but not heard in game.
   - Show the before and after pairs side by side to the user.
 - Stop both servers when done, and check that no QA ports are left open.
 
+### 74. Instanced morph influence crash · native recheck — queued
+
+- Added 2026-12-21. One of 12 vegetation-response perf runs on `43435e1a` (`laptop-rtx5050`, `core-rainforest`,
+  `dense-forest`, `chunk-cross`, shipped config) was invalid for one browser error: `World frame failed; it was still
+  drawn. TypeError: Cannot set properties of null (setting '0') at UniformArrayNode.updateBuffer` (evidence
+  `tmp/vegetation-response/43435e1a/laptop-rtx5050/batch-01/perf/b2-B1.invalid.json`, `capture.browserErrors`).
+- Cause, reproduced on the CPU: `SceneWarmup` and `DrawPreparation` gave the instanced bird flock a
+  `morphTargetInfluences` array, also when the mesh was not built in that pass or was built at `count > 1`. three r187
+  then creates the influence uniform but reads the morph texture, never sets the uniform up, and its per-object
+  update writes into a null buffer. It shows only when a flock spawns before the bird mesh's first prepared build.
+- Fixed in the commit that adds `src/render/preparation/instancedMorphInfluences.js`: preparation gives the array only
+  to a draw it builds, and only when that build reads the uniform (`count <= 1`); the bird tier never draws fewer than
+  two instances. Regression: `tests/instancedMorphInfluences.test.js`, `tests/stylizedWildlifeView.test.js`.
+- **Recheck (needs the PC free):** on a frozen snapshot of that commit or later, rerun item 68's perf arm 12 times
+  (`npm run qa:perf -- --headed --url "http://127.0.0.1:5271/?qaEnvironmentLooks=1" --qa chunk-cross --pose
+  core-rainforest --density dense-forest --warmup 40 --settle --duration 20 --gpuTimings 1 --hitchMs 16.667`).
+  Pass: no run has a `UniformArrayNode` or other browser error, and `distantBirdFlockSpawns` is above 0 in at least
+  one run (a flock was drawn). Record the SHA, adapter and result here.
+
 ## Findings waiting for the 0B report
 
 Recorded 2026-12-01, from reading the code at `1643ea82` (nothing run):

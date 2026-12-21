@@ -18,6 +18,8 @@
 // The caller supplies `render`, so the same nested pass structure that
 // CinematicPipeline.warmup uses applies here without this module knowing it.
 
+import { prepareInstancedMorphInfluences } from './instancedMorphInfluences.js';
+
 function keepBranch(object, keep) {
   for (let node = object; node; node = node.parent) keep.add(node);
 }
@@ -139,13 +141,11 @@ export function withDrawPreparation(scene, targets, render, lightOwners = null) 
       // target is the draw we came to compile, so it must be visible here.
       object.visible = keep.has(object) && (!object.isLight || activeLights.has(object));
       if (!keep.has(object)) continue;
-      if (object.isInstancedMesh && !object.morphTargetInfluences) {
-        const morphCount = Math.max(0, ...Object.values(object.geometry?.morphAttributes ?? {}).map(values => values.length));
-        if (morphCount) object.morphTargetInfluences = new Array(morphCount).fill(0);
-      }
       object.frustumCulled = false;
       if (object.isLOD) object.autoUpdate = false;
       if (object.isInstancedMesh && object.count === 0 && object.instanceMatrix.count > 0) object.count = 1;
+      // After the count is final: it decides which morph weights the build reads.
+      prepareInstancedMorphInfluences(object);
     }
     for (const geometry of geometries.keys()) {
       if (geometry.isInstancedBufferGeometry && geometry.instanceCount === 0) {
