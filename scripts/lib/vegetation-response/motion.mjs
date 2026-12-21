@@ -4,14 +4,17 @@ import { adapterProblem } from './machines.mjs';
 import { scoreClip } from './motionClips.mjs';
 
 /**
- * Motion suite: BASE without overrides, candidate `off`, then each arm, every one drawn by
- * run-vegetation-motion-clips.mjs. Each clip of an arm is scored against `off` on the same
- * pixels; the BASE/off difference is the A/A noise.
+ * Motion suite: BASE without overrides, candidate `off` twice, then each arm, every one drawn by
+ * run-vegetation-motion-clips.mjs in the same clip order. Each clip of an arm is scored against
+ * `off` on the same pixels. The A/A noise is the difference between the two `off` runs: BASE is
+ * another revision, and the world a clip sees depends on the poses drawn before it (measured on
+ * laptop-rtx5050, 2026-12-21: rainforest `calm` read 0.0102 after three other poses, 0.0059
+ * first), so BASE against `off` is the control comparison, never the noise.
  */
 export async function runMotion({ manifest, options, servers, out, run, captures, failures, machine, scores }) {
   const job = manifest.jobs.find(item => item.suite === 'motion');
   if (!job) throw new Error('The manifest has no motion job.');
-  const sides = [['base', 'base', null], ['off', 'url', 'off'], ...options.arms.map(arm => [arm, 'url', arm])];
+  const sides = [['base', 'base', null], ['off', 'url', 'off'], ['off-repeat', 'url', 'off'], ...options.arms.map(arm => [arm, 'url', arm])];
   const reports = {};
   for (const [name, server, arm] of sides) {
     const dir = path.join(out, 'motion', `${name}-${server}`);
@@ -28,9 +31,9 @@ export async function runMotion({ manifest, options, servers, out, run, captures
   }
   const clipOf = (name, clip) => reports[name]?.clips.find(item => item.pose === clip.pose && item.clip === clip.clip);
   for (const arm of options.arms) for (const control of reports.off?.clips ?? []) {
-    const base = clipOf('base', control), candidate = clipOf(arm, control);
-    if (!base?.passed || !control.passed || !candidate?.passed) { scores.push({ suite: 'motion', arm, pose: control.pose, clip: control.clip, verdict: 'INVALID' }); continue; }
-    const noise = Math.abs(base.error - control.error);
+    const repeat = clipOf('off-repeat', control), candidate = clipOf(arm, control);
+    if (!repeat?.passed || !control.passed || !candidate?.passed) { scores.push({ suite: 'motion', arm, pose: control.pose, clip: control.clip, verdict: 'INVALID' }); continue; }
+    const noise = Math.abs(repeat.error - control.error);
     const verdict = scoreClip({ control, candidate, noise });
     scores.push({ suite: 'motion', arm, pose: control.pose, clip: control.clip, noise, control: control.error, candidate: candidate.error,
       controlEdge: control.edge, candidateEdge: candidate.edge, ...verdict });

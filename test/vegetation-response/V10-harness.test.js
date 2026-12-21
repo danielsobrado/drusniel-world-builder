@@ -115,7 +115,7 @@ test('pixel helpers: sRGB decodes to linear luminance, and D24 foliage colours b
   assert.deepEqual([...foliageMask(Uint8Array.from([0, 176, 255, 46, 125, 50, 120, 250, 10]), 3)], [1, 0, 1]);
 });
 
-test('the motion suite scores each arm against off, with BASE against off as noise', async () => {
+test('the motion suite scores each arm against off, with a repeat of off as noise', async () => {
   const fs = await import('node:fs');
   const { tmpdir } = await import('node:os');
   const path = await import('node:path');
@@ -126,20 +126,21 @@ test('the motion suite scores each arm against off, with BASE against off as noi
   const score = async errors => {
     const failures = [], scores = [], captures = [], out = fs.mkdtempSync(path.join(tmpdir(), 'motion-'));
     const run = args => {
-      const dir = args[args.indexOf('--out') + 1], arm = args.includes('--arm') ? args[args.indexOf('--arm') + 1] : 'base';
+      const dir = args[args.indexOf('--out') + 1], group = path.basename(dir).replace(/-(base|url)$/, '');
       fs.mkdirSync(dir, { recursive: true });
-      fs.writeFileSync(path.join(dir, 'report.json'), JSON.stringify({ adapter, clips: [{ pose: 'grassland', clip: 'calm', passed: true, error: errors[arm], edge: 1 }] }));
+      fs.writeFileSync(path.join(dir, 'report.json'), JSON.stringify({ adapter, clips: [{ pose: 'grassland', clip: 'calm', passed: true, error: errors[group], edge: 1 }] }));
       return true;
     };
     await runMotion({ manifest, options: { arms: ['V09'] }, servers: { base: 'b', url: 'u' }, out, run, captures, failures, machine, scores });
     return { failures, scores, captures };
   };
-  const gain = await score({ base: 0.101, off: 0.1, V09: 0.07 });
+  // BASE far off (another revision) does not widen the noise: the off repeat sets it.
+  const gain = await score({ base: 0.2, off: 0.1, 'off-repeat': 0.101, V09: 0.07 });
   assert.deepEqual(gain.failures, []);
-  assert.equal(gain.captures.length, 3);
+  assert.equal(gain.captures.length, 4);
   assert.equal(gain.scores[0].verdict, 'PASS');
   assert.ok(Math.abs(gain.scores[0].noise - 0.001) < 1e-9);
-  const worse = await score({ base: 0.1, off: 0.1, V09: 0.13 });
+  const worse = await score({ base: 0.13, off: 0.1, 'off-repeat': 0.1, V09: 0.13 });
   assert.equal(worse.scores[0].verdict, 'FAILED');
   assert.equal(worse.failures.length, 1);
 });
