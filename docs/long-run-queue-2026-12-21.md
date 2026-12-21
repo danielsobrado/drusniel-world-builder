@@ -2375,6 +2375,27 @@ were trimmed and levelled offline but not heard in game.
   Pass: no run has a `UniformArrayNode` or other browser error, and `distantBirdFlockSpawns` is above 0 in at least
   one run (a flock was drawn). Record the SHA, adapter and result here.
 
+### 75. Visual realism P2 town kit · native look and perf A/B — queued
+
+- Added 2026-12-21. Ledger: [visual realism](qa/visual-realism-2026-12-20.md). Only P2 reaches the screen: town kit
+  stone, granite, plaster, flagstone and cobble sample the served bakes in `public/assets/textures/visual-realism/`
+  (code `e8e9a50a`, bakes `13e77d42`). P3–P11 are tested references with no runtime receiver yet, so the integrated P12
+  campaign (11-acceptance) stays blocked until they are bound; do not run its 24-pose matrix for this item.
+- **Preconditions:** the PC is free; a frozen snapshot of `edae7440` or later; native WebGPU adapter (not software);
+  no QA servers or orphaned Playwright processes on 5270–5279 (CLAUDE.md "QA and performance").
+- **Look (four key views, no 24-pose sweep):** dry wall, wet paving, sheltered doorway and lit room in a heartland town,
+  then the same four in an imperial town, each `?realismOff=surfaceDetail` (A) against the default (B) at 2560×1440,
+  DPR 1, noon clear. Check the stone reads as dressed stone rather than noise, joints and edges stay put while walking
+  12 m toward and back, no shimmer at 15 m or at a 70° grazing view, and `townRuntime.realismStatus` shows four resident
+  variants with no fallback reasons.
+- **Perf:** A1 B1 B2 A2 on `construction-ring` and `settlement-approach --burg 18` with `npm run qa:perf -- --headed
+  --url "http://127.0.0.1:5271/?realismOff=surfaceDetail"` (A) and without the flag (B), `--warmup 40 --settle
+  --gpuTimings 1 --hitchMs 16.667`. Pass: frame p95 at most 16.667 ms, GPU p95 delta within P11's headroom
+  (`max(0, min(3.5, 16.667 - control p95))`), CPU p95 delta at most .25 ms, zero new synchronous pipeline compiles
+  (precache misses by family). Classify with `src/render/realism/acceptance/verdict.js`.
+- **Afterwards:** record SHA, adapter, commands, results and evidence paths in the ledger's P2 row; a failed gate turns
+  `features.surfaceDetail` off in `config/visual-realism.yaml` until fixed.
+
 ## Findings waiting for the 0B report
 
 Recorded 2026-12-01, from reading the code at `1643ea82` (nothing run):
