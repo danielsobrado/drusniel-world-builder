@@ -68,6 +68,9 @@ export class ShelterIndex {
     const project = planarProjector(normal);
     const entry = Object.freeze({
       id: face.id,
+      albedo: face.albedo ?? null,
+      irradiance: face.irradiance ?? null,
+      solid: face.solid !== false,
       structureId: face.structureId ?? null,
       origin: face.polygon[0],
       normal,
@@ -137,30 +140,49 @@ export class ShelterIndex {
   }
 
   /**
+   * The nearest barrier a ray meets within tMax.
+   * @returns {{ t: number, face: object }|null|undefined} the hit, null when clear,
+   *   undefined when an unknown bin was visited before any hit
+   */
+  firstHit(origin, direction, tMax, sourceFaceId = null) {
+    const end = [origin[0] + direction[0] * tMax, origin[2] + direction[2] * tMax];
+    const tested = new Set();
+    const visited = new Set();
+    let best = null;
+    for (const [bx, bz] of this.visit(origin[0], origin[2], end[0], end[1])) {
+      if (!this.known(bx, bz)) return best && visited.has(best.bin) ? best.hit : undefined;
+      visited.add(binKey(bx, bz));
+      for (const face of this.bins.get(binKey(bx, bz)) ?? []) {
+        if (tested.has(face.id) || face.id === sourceFaceId) continue;
+        tested.add(face.id);
+        const denominator = dot(direction, face.normal);
+        if (Math.abs(denominator) < MIN_DENOMINATOR) continue;
+        const t = dot(sub(face.origin, origin), face.normal) / denominator;
+        if (t <= MIN_T || t > tMax) continue;
+        const point = [origin[0] + direction[0] * t, origin[1] + direction[1] * t, origin[2] + direction[2] * t];
+        const hit = face.project(point);
+        if (!insidePolygon2D(hit[0], hit[1], face.outline)) continue;
+        if (face.holes.some(hole => insidePolygon2D(hit[0], hit[1], hole))) continue;
+        // Equal depths resolve by canonical face id.
+        if (!best || t < best.hit.t - 1e-9 || (Math.abs(t - best.hit.t) <= 1e-9 && face.id < best.hit.face.id)) {
+          best = { hit: { t, face }, bin: binKey(Math.floor(point[0] / BIN_M), Math.floor(point[2] / BIN_M)) };
+        }
+      }
+      // A face spans bins: its hit is final once the bin holding the hit point has been
+      // visited, because any nearer face is registered in a bin the DDA has already walked.
+      if (best && visited.has(best.bin)) return best.hit;
+    }
+    return best ? best.hit : null;
+  }
+
+  /**
    * Whether a ray from `origin` along unit `direction` reaches the clip height unblocked.
    * @returns {boolean|null} true clear, false blocked, null when an unknown bin was visited
    */
   rayClear(origin, direction, sourceFaceId = null) {
     const yTop = Math.max(origin[1] + CLIP_ABOVE_M, this.top);
-    const tMax = (yTop - origin[1]) / direction[1];
-    const end = [origin[0] + direction[0] * tMax, origin[2] + direction[2] * tMax];
-    const seen = new Set();
-    for (const [bx, bz] of this.visit(origin[0], origin[2], end[0], end[1])) {
-      if (!this.known(bx, bz)) return null;
-      for (const face of this.bins.get(binKey(bx, bz)) ?? []) {
-        if (seen.has(face.id) || face.id === sourceFaceId) continue;
-        seen.add(face.id);
-        const denominator = dot(direction, face.normal);
-        if (Math.abs(denominator) < MIN_DENOMINATOR) continue;
-        const t = dot(sub(face.origin, origin), face.normal) / denominator;
-        if (t <= MIN_T || t > tMax) continue;
-        const hit = face.project([origin[0] + direction[0] * t, origin[1] + direction[1] * t, origin[2] + direction[2] * t]);
-        if (!insidePolygon2D(hit[0], hit[1], face.outline)) continue;
-        if (face.holes.some(hole => insidePolygon2D(hit[0], hit[1], hole))) continue;
-        return false;
-      }
-    }
-    return true;
+    const hit = this.firstHit(origin, direction, (yTop - origin[1]) / direction[1], sourceFaceId);
+    return hit === undefined ? null : hit === null;
   }
 
   /**
