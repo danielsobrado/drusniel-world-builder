@@ -196,8 +196,11 @@ test('off parity: no render consumer outside the profile wiring and the listed, 
   const cwd = fileURLToPath(root);
   // Each consumer below lands with its own off-parity test:
   // town kit (P2) → test/visual-realism/surface.test.js.
+  // The P10 ambient emission takes only the shared hash and draws nothing itself: it
+  // emits through an injected function (test/visual-realism/effects.test.js).
   const allowed = new Set(['src/config/loadEditorConfig.js', 'src/editor/InfiniteTerrainView.js',
-    'src/editor/towns/TownKitRealism.js', 'src/editor/towns/TownRealismSource.js']);
+    'src/editor/towns/TownKitRealism.js', 'src/editor/towns/TownRealismSource.js',
+    'src/editor/vfx/ambient/ambientEmission.js']);
   let listed = '';
   try {
     listed = execFileSync('git', ['grep', '-l', '--untracked', 'render/realism/', '--', 'src'], { cwd, encoding: 'utf8' });
