@@ -45,3 +45,15 @@ test('foliage mips average colour in linear light and retain padded RGB', () => 
   assert.deepEqual([...buildFoliageMips(blackWhite, 2, 1, 0.5)[1].data], [188, 188, 188, 255]);
   assert.deepEqual([...buildFoliageMips(padded, 2, 1, 0.5)[1].data], [90, 140, 60, 0]);
 });
+
+test('a level a texel short of its coverage lifts tied texels one at a time', () => {
+  // 8x1 with 6 of 8 covered (75 %). At 4x1 the two half-alpha texels tie at one bin, so a
+  // single scale gives 2 or 4 of 3: lift one of the tied pair, the first by index.
+  const px = a => [80, 150, 60, a];
+  const data = Uint8Array.from([
+    ...px(255), ...px(255), ...px(255), ...px(255), ...px(255), ...px(0), ...px(255), ...px(0),
+  ]);
+  const levels = buildFoliageMips(data, 8, 1, 0.6);
+  assert.equal(coverage(levels[1], 0.6), 0.75);
+  assert.deepEqual([...levels[1].data].filter((_, i) => i % 4 === 3).map(a => a >= 153), [true, true, true, false]);
+});

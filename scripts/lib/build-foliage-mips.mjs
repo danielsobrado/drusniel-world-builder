@@ -32,6 +32,33 @@ function coverageScale(data, cutoffByte, share) {
   return bestGain;
 }
 
+/**
+ * A scale moves whole alpha bins, so tied texels can leave a level a texel short of the
+ * target (prototype 16, mip 5: two texels at 125 gave 11 or 13 of 11.6). Lift the
+ * strongest uncovered texels one by one (ties by index), within the same 8x gain, or drop
+ * the weakest lifted ones, until the level is within half a texel of it.
+ */
+function settleCoverage(corrected, source, cutoffByte, share) {
+  if (cutoffByte <= 0) return;
+  const texels = corrected.length / 4, want = Math.round(share * texels);
+  let covered = 0;
+  for (let i = 3; i < corrected.length; i += 4) if (corrected[i] >= cutoffByte) covered++;
+  // Within half a texel the scale's choice stands (a tie keeps the gain nearest 1).
+  if (Math.abs(covered - share * texels) <= 0.5) return;
+  const order = (a, b) => source[b] - source[a] || a - b;
+  if (covered < want) {
+    const lift = [];
+    for (let i = 3; i < corrected.length; i += 4) {
+      if (corrected[i] < cutoffByte && source[i] * 8 >= cutoffByte - 0.5) lift.push(i);
+    }
+    for (const i of lift.sort(order).slice(0, want - covered)) corrected[i] = cutoffByte;
+  } else if (covered > want) {
+    const drop = [];
+    for (let i = 3; i < corrected.length; i += 4) if (corrected[i] >= cutoffByte && source[i] < cutoffByte) drop.push(i);
+    for (const i of drop.sort(order).reverse().slice(0, covered - want)) corrected[i] = cutoffByte - 1;
+  }
+}
+
 /** Downsample premultiplied linear light, then preserve each level's cutout coverage. */
 export function buildFoliageMips(data, width, height, cutoff = 0.35) {
   const levels = [{ data, width, height }];
@@ -63,6 +90,7 @@ export function buildFoliageMips(data, width, height, cutoff = 0.35) {
     const scale = coverageScale(next, cutoffByte, share);
     const corrected = next.slice();
     for (let i = 3; i < corrected.length; i += 4) corrected[i] = Math.min(255, Math.round(corrected[i] * scale));
+    settleCoverage(corrected, next, cutoffByte, share);
     levels.push({ data: corrected, width: w, height: h });
     // A correction changes occupancy for the cutout, not the input to coarser mips.
     data = next;
