@@ -301,3 +301,11 @@ test('acceptance covers every listed machine, and a run must prove it used that 
   assert.throws(() => validateAcceptanceMachines({ machines: [] }), /acceptance.machines is missing/);
   assert.throws(() => validateAcceptanceMachines({ machines: [{ id: 'a', gpu: 'x', adapter: { vendor: 'nvidia' } }] }), /adapter.architecture/);
 });
+
+test('a +-joined selector picks exactly that set, in id order, and rejects unknown or repeated ids', () => {
+  const selection = parseVegetationResponseSelection('V09+V02+V03');
+  assert.deepEqual([...selection.ids], ['V02', 'V03', 'V09']);
+  assert.equal(selection.mode, 'V02+V03+V09');
+  assert.throws(() => parseVegetationResponseSelection('V02+V99'), /Invalid vegetationResponse set/);
+  assert.throws(() => parseVegetationResponseSelection('V02+V02'), /Invalid vegetationResponse set/);
+});

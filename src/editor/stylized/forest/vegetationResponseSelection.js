@@ -1,7 +1,8 @@
 import { VEGETATION_RESPONSE_IDS, vegetationResponseDigest } from './vegetationResponseSettings.js';
 
 /**
- * QA selector `vegetationResponse=off|V01…V09|p0|all`, resolved once before any material is
+ * QA selector `vegetationResponse=off|V01…V09|p0|all`, or a `+`-joined set such as `V02+V03`
+ * (for leave-one-out perf bisects), resolved once before any material is
  * built. Pure: the caller decides whether the page may override (dev QA entry points only).
  * A data dependency enables the provider, never another visual effect.
  */
@@ -21,6 +22,14 @@ export const VEGETATION_RESPONSE_PROVIDERS = Object.freeze({
 /** @returns {null | {mode: string, ids: readonly string[]}} null when nothing was requested. */
 export function parseVegetationResponseSelection(value) {
   if (value === null || value === undefined) return null;
+  if (typeof value === 'string' && value.includes('+')) {
+    const parts = value.split('+');
+    if (parts.some(id => !VEGETATION_RESPONSE_IDS.includes(id)) || new Set(parts).size !== parts.length) {
+      throw new Error(`Invalid vegetationResponse set ${JSON.stringify(value)}: join distinct ids from ${VEGETATION_RESPONSE_IDS.join('|')} with +.`);
+    }
+    const ids = VEGETATION_RESPONSE_IDS.filter(id => parts.includes(id));
+    return Object.freeze({ mode: ids.join('+'), ids: Object.freeze(ids) });
+  }
   if (typeof value !== 'string' || !VEGETATION_RESPONSE_SELECTIONS.includes(value)) {
     throw new Error(`Invalid vegetationResponse selection ${JSON.stringify(value)}: expected one of ${VEGETATION_RESPONSE_SELECTIONS.join('|')}.`);
   }
