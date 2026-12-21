@@ -2316,7 +2316,7 @@ were trimmed and levelled offline but not heard in game.
   pass `npm run validate:impostors`. The required source check reports 14 missing models across alpine, boreal,
   rainforest, savanna and swamp plus eight changed source files. Run `npm run validate:tree-atlas-colors`
   with the complete install. An incomplete proxy colour table must never replace the published one.
-  Check prototype 16 mip 5 in a frozen-camera sweep with temporal AA off before changing any cutout data.
+  Prototype 16 mip 5 is fixed in the mip builder (`8d28da37`); the rebake carries it into the KTX2 atlases.
 - On a commit with `features.V04: true` in `editor.config.yaml` (and the V00 test's `SHIPPED` list updated), run as
   item 51 did: `npm run bake:impostors -- --timeout 1800`, then `npm run validate:impostors:required` and
   `npm run validate:assets:production` (both must pass). On the laptop set `QA_ALLOW_LOCAL_ASSETS=1`.

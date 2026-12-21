@@ -1,5 +1,9 @@
 # Vegetation response · evidence report
 
+**21 December 2026 (later) · V09 mip blocker fixed, V01 failure located (CPU, `8d28da37`).**
+- **V09 release blocker 2 (prototype 16 mip 5):** fixed in `8d28da37`. A coarse mip's alpha scale moves whole bins, and two texels tied at 125 let mip 5 reach only 11 or 13 of 11.59 covered texels; the builder took 11 (94.90 %). It now lifts tied texels one at a time (ties by index, same 8× gain cap) when a level ends more than half a texel from its coverage. The 40 albedo mip chains are rebaked: lowest practical-mip coverage 98.76 % of level zero, `test/exploration-runtime.test.js` passes. Level zero and colour are unchanged; the KTX2 atlases pick it up at the item 70 rebake. V09's remaining blocker is its motion gate (`NO_GAIN`).
+- **V01 perf failure located:** in the three `perf-each` blocks the extra CPU is render submission (p95 +2.6 to +8 ms against the A runs), while scenery update stays within 0.3 ms and CPU update p50 within 1.6 ms. The canopy build and WSC work are not the cost. The suspect is the companion texture binding V01 adds to every outdoor receiver material. Next: profile render submission with and without that binding before retrying V01. V01 stays off; status `FAILED`.
+
 **21 December 2026 · motion suite, remaining look poses and perf (`laptop-rtx5050`, `43435e1a`); V01 off on perf.**
 - **Motion:** V02, V06 and V08 within noise on every clip measured; shipped default within noise. V09 `NO_GAIN` (−0.3 %/−0.4 % on rainforest pan/gust; the gate's ≥10 % is not met). `all` regresses rainforest gust +4–7 %, recheck after the V04 rebake. Noise now comes from a repeat of `off` (`a2b16993`).
 - **Look:** V06 and V07 4 of 4, 0 errors; V07 within noise, V06's differences are sway pose only.
@@ -23,7 +27,7 @@ Use `?vegetationResponse=off` for the control.
 | ID | Status | Implementation | Blocked by / next |
 |---|---|---|---|
 | V00 | NATIVE_PASS (`laptop-rtx5050`) | controls, selector, runner, release fixture | perf ABBA pass (`92e11f76`); visual `off` against BASE within noise at all 24 views (`d084fd16`); re-verify on `desktop-rtx4080` |
-| V01 | CPU_PASS (routing), native pending | field, filter, palette, receiver routing and seasonal updates (`e862b403`, `e4f05bc2`, `b2302123`) | outdoor people and animals wired in `dbe4f425`, native A/B pending |
+| V01 | FAILED (perf, `laptop-rtx5050`), off | field, filter, palette, receiver routing and seasonal updates (`e862b403`, `e4f05bc2`, `b2302123`) | CPU p95 +2.2–6.9 ms in render submission; profile the companion binding |
 | V02 | CPU_PASS (field, feed, routing, receivers), native pending | gap field, certifier, wrapper routing (`8c63ce7e`), collision caster feed and WSC job (`ab16d7f7`), receivers (`34bd8749`) | motion, blocker and positive-work gates native |
 | V03 | CPU_PASS, native pending | directional transmission by response class (`770fe73f`) | native visual A/B |
 | V04 | CPU_PASS, native pending | leaf/cluster/crown normals by distance (`f025dbe7`) | handoff implemented in `c696cb86`, source check and rebake blocked, native A/B pending |
@@ -31,7 +35,7 @@ Use `?vegetationResponse=off` for the control.
 | V06 | CPU_PASS, native pending | sheltered motion including flowers and card sheen (`3b60afd1`, `09b03ea9`) | native motion clips |
 | V07 | CPU_PASS, native pending | understory stops toward biome body (`3320203f`) | stand and cache checks in `30d9a88f`, proxy table and native A/B pending |
 | V08 | CPU_PASS, native pending | sky fog and quantized reach (`870a0a3e`, `149565e3`) | town and indoor sightlines, native savings |
-| V09 | CPU_PASS, native pending | flutter and arriving meadow ranks (`53bfbbcf`, `09b03ea9`) | prototype 16 mip 5, native pan and wind clips |
+| V09 | CPU_PASS, native pending | flutter and arriving meadow ranks (`53bfbbcf`, `09b03ea9`) | mip 5 fixed (`8d28da37`); motion gate `NO_GAIN` |
 | V10 | IN PROGRESS | effective selection and paired route scoring (`fe22f9c8`) | controlled scenes, clips, native evidence and review |
 
 ## Final-test readiness on 2026-12-19
@@ -45,7 +49,7 @@ Use `?vegetationResponse=off` for the control.
 ### Release blockers
 
 1. **TODO · Rebake for item 70.** The 40 existing impostor payloads passed validation. Required provenance no longer lists missing inputs (2026-12-19, `laptop-rtx5050`): 12 of the 14 tree GLBs match the desktop runtime manifest hashes, and only `alpine/tree10.glb` and `tree11.glb` differ (re-exported from repo-local donors), alongside eight changed source files. A rebake resolves those; no CC0 replacement trees were needed. `toktx` 4.4.2 is unpacked without admin rights at `%USERPROFILE%\tools\ktx-software-4.4.2\bin\toktx.exe` (pass it as `TOKTX`). `dd3f6045` reports them together. `ba22a1a1` stops a partial install from overwriting the proxy colour table. Restore the complete runtime pack, check the proxy colours, then rebake and validate on the acceptance machine. The tracked atlases are unchanged.
-2. **TODO · Reproduce prototype 16 at mip 5.** The 32 × 8 fallback mip has 11 covered texels against 11.59082 expected, or 94.90% of level-zero coverage. The test requires 95%. The next two alpha values are tied at 125 below cutoff 128. Follow V09's frozen-camera sweep with temporal AA disabled before changing assets. No threshold was relaxed.
+2. **DONE (`8d28da37`) · Prototype 16 at mip 5.** Per-texel coverage settling, rebaked mips at ≥ 98.76 %. Was: The 32 × 8 fallback mip has 11 covered texels against 11.59082 expected, or 94.90% of level-zero coverage. The test requires 95%. The next two alpha values are tied at 125 below cutoff 128. Follow V09's frozen-camera sweep with temporal AA disabled before changing assets. No threshold was relaxed.
 3. **TODO · Complete native evidence.** The fixture layout, analytic masks, clip schedules and scoring exist. The browser motion driver exists (`scripts/run-vegetation-motion-clips.mjs`, `--suite motion`, `8155d257`) and passed its grassland smoke on `eefa7b3a` (calm 0.0075 and rebase 0.0134 error against the converged reference); the motion arms have not been run in full. The occlusion and visibility fixture renderer still blocks those captures (`BLOCKED`). Town and sealed-room sightlines remain unproven. No hardware run or rollout decision was made here.
 
 ## 2026-12-19 implementation and verification

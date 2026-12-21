@@ -87,7 +87,7 @@
     },
     {
       "id": "V01",
-      "status": "CPU_PASS",
+      "status": "FAILED",
       "baseSha": "6dccbdc0b13c36b71c1f3c8649e769af128399f5",
       "candidateSha": "ba22a1a1db5a3cd7ca0517c6845be2f4b97f266e",
       "implementationCommits": [
@@ -98,9 +98,18 @@
         "3bbc1f98"
       ],
       "blockedBy": [
-        "native visual A/B"
+        "perf gate failed on laptop-rtx5050: switched off (5cabc98c); profile render submission with and without the companion binding before retrying"
       ],
-      "reviewerVerdict": "PENDING"
+      "reviewerVerdict": "PENDING",
+      "native": {
+        "machine": "laptop-rtx5050",
+        "candidateSha": "43435e1a",
+        "gate": "perf ABBA, core-rainforest dense forest, 3 blocks",
+        "verdict": "FAILED",
+        "metrics": "CPU p95 +3.8/+6.9/+2.2 ms, GPU p50 +1.2/+1.6/+0.4 ms",
+        "diagnosis": "the extra CPU is in render submission (p95 +2.6 to +8 ms against the A runs), not scenery update (within 0.3 ms) or WSC work; points at the companion texture binding V01 adds to every outdoor receiver material, not at the canopy build",
+        "evidence": "tmp/vegetation-response/43435e1a/laptop-rtx5050/batch-01/perf-each/V01*"
+      }
     },
     {
       "id": "V02",
@@ -226,14 +235,22 @@
       "candidateSha": "ba22a1a1db5a3cd7ca0517c6845be2f4b97f266e",
       "implementationCommits": [
         "53bfbbcf",
-        "09b03ea9"
+        "09b03ea9",
+        "8d28da37"
       ],
       "cpuEvidence": "tests 5/5",
       "blockedBy": [
-        "prototype 16 mip 5 retains 94.90% coverage vs 95% minimum, confirm with fixed-camera sweep",
+        "motion gate NO_GAIN on laptop-rtx5050 (rainforest pan -0.3 %, gust -0.4 % against the >=10 % reduction), 43435e1a",
         "native pan, wind and publication clips"
       ],
-      "reviewerVerdict": "PENDING"
+      "reviewerVerdict": "PENDING",
+      "resolved": [
+        {
+          "item": "prototype 16 mip 5 coverage 94.90 % < 95 %",
+          "fix": "8d28da37",
+          "note": "tied texels lifted one at a time; lowest practical-mip coverage 98.76 % of level zero; test/exploration-runtime.test.js passes"
+        }
+      ]
     },
     {
       "id": "V10",
