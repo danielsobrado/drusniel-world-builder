@@ -195,3 +195,18 @@ test('district SSE selection demands detail further out at 1440p than at 720p wh
   });
   assert.equal(site1440.districtTargets.has('0,0'), false);
 });
+
+test('a settlement update without an HLOD scale keeps the frame\'s last one', async () => {
+  // Each frame updates the view twice (frame sync with the adaptive scale, the publication lane
+  // without one). Judged at two scales, a district at its threshold flipped every call, the
+  // selection was cancelled each time and the town never settled (long-run item 73, 2026-12-21).
+  const { SettlementView } = await import('../src/editor/world/settlements/view/SettlementView.js');
+  const view = Object.create(SettlementView.prototype);
+  Object.assign(view, { disposed: true, hlodScale: 1 });
+  view.update({ x: 0, z: 0 }, 0, () => false, null, null, 1.4);
+  assert.equal(view.hlodScale, 1.4);
+  view.update({ x: 0, z: 0 }, 16);
+  assert.equal(view.hlodScale, 1.4, 'the lane call reuses the frame scale');
+  view.update({ x: 0, z: 0 }, 32, () => false, null, null, Number.NaN);
+  assert.equal(view.hlodScale, 1.4, 'an invalid scale is ignored');
+});

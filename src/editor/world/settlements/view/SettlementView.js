@@ -142,6 +142,7 @@ export class SettlementView {
     this.dirty = false;
     this.fullSelectionNeeded = true;
     this.fading = false;
+    this.hlodScale = 1;
     /** When the last fade of the finished pass ends; the GPU runs it until then. */
     this.fadeSettlesAt = 0;
     this.starved = 0;
@@ -358,8 +359,13 @@ export class SettlementView {
    * @param {number} timestamp frame time in milliseconds
    * @param {() => boolean} shouldYield whether this frame's deferred budget is spent
    * @param {?THREE.Camera} camera the active camera, in render space; placements outside its view are not drawn
+   * @param {?number} hlodScale the frame's HLOD error scale; omitted, the last one given. Each frame calls
+   *   this twice (frame sync and the publication lane): judging districts at two scales flipped one at its
+   *   threshold every call, cancelled the selection each time and the town never settled.
    */
-  update(focus, timestamp, shouldYield = () => false, camera = null, budget = null, hlodScale = 1) {
+  update(focus, timestamp, shouldYield = () => false, camera = null, budget = null, hlodScale = null) {
+    if (Number.isFinite(hlodScale) && hlodScale > 0) this.hlodScale = hlodScale;
+    hlodScale = this.hlodScale;
     if (this.disposed) return;
     this.root.visible = this.enabled;
     this.pavingRoot.visible = this.enabled;
