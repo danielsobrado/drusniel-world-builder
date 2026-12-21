@@ -40,7 +40,7 @@ the desktop-only refs of 2026-12-08..11 are gone). Serve any of them with
 | `refs/qa/shore-bank-012` | `shorelineStrength` back to 0.12 | 48 |
 | `refs/qa/horizon-off` | `hlod.horizonOcclusion.enabled: false` | 53 |
 | `refs/qa/cuttings-off` | `cuttingMaxCutMeters: 0` | 54 |
-| `refs/qa/continuous-lod-off` | `continuousLodTransitions: false`, built on `687632f3` (Phase 1 is `38e91145`) | 6 |
+| `refs/qa/continuous-lod-off` | obsolete: built on `687632f3` before the stall fix; `main` is off now, use `?continuousLodTransitions=1` | 6 |
 
 Items 63, 64, 68 and 69 need no arm: `--vista 0`, `hlodOptions=none`, `?vegetationResponse=off` and
 `?crownShadows=0` give their controls on `main`. Item 44's harness arm was not rebuilt (its old arms drew a white
@@ -267,7 +267,7 @@ output to `tmp/lod-phase-0b/item5-<sha8>/` (`<out>` below).
 - Record the results in `docs/qa/lod-transitions/phase-0b/` and here. A failed check turns off the switch it
   measured until fixed (the 2026-12-19 rule above).
 
-### 6. LOD Phase 1 smoke pair and A/B — queued, code on in `main`, arm built
+### 6. LOD Phase 1 smoke pair and A/B — queued; stall fixed on the CPU (2026-12-21), switch still off pending the native recheck
 
 - **Native gate failed (2026-12-19, `laptop-rtx5050`, candidate `98bf9889`): switched off in `eefa7b3a`.** With it on,
   the grassland look pose's collision chunk (`-15:31`) never became owner-ready, so every camera cut and player entry
@@ -276,35 +276,55 @@ output to `tmp/lod-phase-0b/item5-<sha8>/` (`<out>` below).
   `continuousLodTransitions`: `?continuousLodTransitions=0` alone restores readiness, every other combination tested
   agrees. Probe: `tmp/probe/probe5.mjs` and `tmp/probe/bisect.sh` (untracked). Fix the stall, then run this item.
 
-- **Code (2026-12-19):** `continuousLodTransitions` (`config/render-enhancements.yaml`, on by the all-on policy;
-  `?continuousLodTransitions=0|1` overrides it) gives trees, rocks, bushes and placed objects one fixed A/B pair per
-  fade. A reversal keeps coverage and each band's mask, a third band bridges to the nearest end instead of
-  overlapping, and a data gap holds a live fade instead of restarting it from culled. See
+- **Stall cause and fix (2026-12-21, CPU only, the commit that adds `lodPublicationAcknowledgement.js`):** a chunk whose target is `culled` is advanced even
+  without data, so a far chunk with no tree manifest settled as a continuous `culled` state. After a cut brought it
+  close, the data-gap hold kept that invisible state. The tree view asks for a manifest only for entries that draw a
+  non-culled band (a waiting entry does, at an epsilon fade), and each `setActive` dropped the collision source's
+  own `schedule`. The manifest was never built, so the collision owner never became ready. The hold now applies
+  only to a state that still draws a visible band; anything else gets the old waiting state. Regression test: `a
+  chunk settled at culled without data waits for data` in `test/lod-publication-gating.test.js`. Not yet confirmed
+  on hardware.
+- **Plan 1D done (2026-12-21, same commit):** a new pair now waits for its first publication commit. While it waits,
+  B is written into the publication at an invisible epsilon fade and coverage stays 0. `StagedViewRebuild` (the
+  commit every tree, rock and bush publication goes through) acknowledges the pairs its committed plan carried
+  (`entry.lodPair`); an older publication that commits after a newer pair began leaves that pair waiting. Turning
+  back before B was drawn settles at A at once. A wait over 2 s gives up, fades anyway and counts
+  `lodTransitionPublicationTimeouts`; it is never treated as ready. Placed objects stay ungated, because
+  `ObjectLodController` writes its rows in the same call that plans them. The commit is the CPU publication; GPU
+  readiness of the new rows stays Phase 2. New counters: `lodTransitionPublicationsAcknowledged`, `…Timeouts`,
+  `…PublicationsCancelled`. The diagnostics add `pendingPublication` and `maxPendingPublicationAgeMs` per layer.
+- **Code (2026-12-19):** `continuousLodTransitions` (`?continuousLodTransitions=0|1` overrides it) gives trees,
+  rocks, bushes and placed objects one fixed A/B pair per fade. A reversal keeps coverage and each band's mask, a
+  third band bridges to the nearest end instead of overlapping, and a data gap holds a live fade instead of
+  restarting it from culled. See
   [Phase 1 plan](plans/lod-transitions/01-transition-state-correctness-2026-12-19.md). CPU tests:
-  `tests/continuousLodTransition.test.js`, `test/continuous-lod-integration.test.js`. New counters, read through
-  `--lodBaseline 1`: `lodTransitionReversals`, `lodTransitionBridges`, `lodTransitionCoalesced` and
-  `lodTransitionPairsStarted`. The diagnostics' `observedReversals` now also counts a continuous pair whose goal turns.
-- **Not in this slice (plan 1D, remaining):** a fade still starts when the planner selects it, not when the
-  replacement draw is published. Under a budget wait, part of the fade can pass before the new band is visible.
-  Anchoring to the publication commit needs a per-layer commit hook (`InstancePublicationPlan` finalizers). It is
-  open for a later commit; the A/B below measures Phase 1 without it.
-- Arm: `refs/qa/continuous-lod-off` = `main` with only `continuousLodTransitions: false` (unreferenced commit).
-  `?continuousLodTransitions=0` on `main` is an equivalent control if the arm is stale. Run the pair with both at
-  the same SHA base.
-- **Smoke pair first** (one run each, reject regressions before the matrix): serve `main` on 5195 and the arm
-  on 5196 with `node scripts/serve-world-visual-snapshot.mjs <ref> <port>`, then
-  `npm run qa:perf -- --headed --qa lod-reversal --warmup 8 --duration 12 --settle --gpuTimings 1 --lodBaseline 1 --url http://localhost:<port> --out tmp/lod-phase-01/smoke-<on|off>.json`.
-  A pass needs zero new errors, `lodTransitionReversals` > 0 on the on arm (the route really reverses), and no
-  frame over 100 ms that the off arm lacks.
-- **A/B:** three valid alternating runs per arm (off, on, off, on, off, on) on `lod-reversal`, `lod-revisit` and
-  `chunk-cross`, same `--warmup 8`, raw files `tmp/lod-phase-01/<route>-<on|off>-<n>.json`. Record invalid runs and
-  their reasons.
+  `tests/continuousLodTransition.test.js`, `test/continuous-lod-integration.test.js`,
+  `test/lod-publication-gating.test.js`. Counters, read through `--lodBaseline 1`: `lodTransitionReversals`,
+  `lodTransitionBridges`, `lodTransitionCoalesced`, `lodTransitionPairsStarted` and the three publication counters
+  above. The diagnostics' `observedReversals` also counts a continuous pair whose goal turns.
+- **Arms:** the switch is off in `main` since `eefa7b3a`, so the control is plain `main` and the candidate is
+  `main` with `?continuousLodTransitions=1`, both served from the same SHA (at or after the 1D commit).
+  `refs/qa/continuous-lod-off` (built on `687632f3`, before the stall fix) is obsolete; do not use it.
+- **Step 1, native recheck of the stall (first, on `laptop-rtx5050`, the machine that failed):** rerun
+  `tmp/probe/probe5.mjs` on the grassland look pose with `?continuousLodTransitions=1` at the 1D commit. A pass
+  needs collision chunk `-15:31` owner-ready and the camera cut and player entry finishing without the 120 s
+  timeout. Also run the same pose with the switch off, as the control. If it still stalls, stop and record it;
+  the switch stays off.
+- **Step 2, smoke pair** (one run each, reject regressions before the matrix): serve the SHA with
+  `node scripts/serve-world-visual-snapshot.mjs <sha> <port>`, then
+  `npm run qa:perf -- --headed --qa lod-reversal --warmup 8 --duration 12 --settle --gpuTimings 1 --lodBaseline 1 --url "http://localhost:<port>/?continuousLodTransitions=<1|0>" --out tmp/lod-phase-01/smoke-<on|off>.json`.
+  A pass needs zero new errors, `lodTransitionReversals` > 0 on the on arm (the route really reverses),
+  `lodTransitionPublicationTimeouts` 0 or explained, and no frame over 100 ms that the off arm lacks.
+- **Step 3, A/B:** three valid alternating runs per arm (off, on, off, on, off, on) on `lod-reversal`, `lod-revisit`
+  and `chunk-cross`, same `--warmup 8`, raw files `tmp/lod-phase-01/<route>-<on|off>-<n>.json`. Record invalid runs
+  and their reasons.
 - **Check afterwards:** p50/p95/p99/p99.9/max frame, hitches, render CPU and GPU p50, draws/triangles,
-  `observedReversals`, the maximum number of overlapping bands (never more than 2 per chunk), `pendingData` age,
-  and the four counters. Investigation thresholds from the plan: CPU ≤ +0.25 ms/frame, steady GPU ≤ +2%,
-  transition GPU ≤ +5%. Look at the reversal frames frame-by-frame for an abrupt mask change. Write
-  `docs/qa/lod-transitions/phase-01/README.md` and `metrics.json` with the SHA, commands, device and results. A
-  failed gate turns the switch off in `main` until it is fixed.
+  `observedReversals`, the maximum number of overlapping bands (never more than 2 per chunk), `pendingData` and
+  `maxPendingPublicationAgeMs`, and the counters. Investigation thresholds from the plan: CPU ≤ +0.25 ms/frame,
+  steady GPU ≤ +2%, transition GPU ≤ +5%. Look at the reversal frames frame-by-frame for an abrupt mask change,
+  and at a budget-wait transition for a fade that is already part-way when B first appears. Write
+  `docs/qa/lod-transitions/phase-01/README.md` and `metrics.json` with the SHA, commands, device and results. If
+  steps 1–3 pass, bring switching it back on to the user; a failed gate keeps it off.
 
 ### 7. Pass-specific rendering: cube detail omission — ran, inconclusive
 

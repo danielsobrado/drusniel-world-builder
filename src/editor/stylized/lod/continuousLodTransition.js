@@ -18,6 +18,12 @@ import { PerfCounters } from '../../performance/qa/PerfCounters.js';
  *   change applies prospectively. A repeated or backwards timestamp, or a non-finite
  *   one, advances nothing; a backwards clock re-anchors so time is never spent twice.
  *
+ * Publication gating (plan 1D): with `gated`, a new pair holds at coverage 0 until the view
+ * acknowledges that a publication carrying it committed (`acknowledgeContinuousLodPublication`,
+ * called from `StagedViewRebuild`), so a budget wait spends no fade time. While it waits, B
+ * draws at an invisible epsilon fade so its rows are written into that publication. A wait
+ * longer than `publicationTimeoutMs` gives up and fades anyway; it is counted, never ready.
+ *
  * `from`, `target`, `complete`, `startedAt` and `representations` keep their legacy
  * meaning for readers (diagnostics, object hierarchy): the active pair, its start time,
  * whether it has settled, and what to draw.
@@ -27,10 +33,21 @@ const COUNTER_REVERSALS = 'lodTransitionReversals';
 const COUNTER_BRIDGES = 'lodTransitionBridges';
 const COUNTER_COALESCED = 'lodTransitionCoalesced';
 const COUNTER_PAIRS = 'lodTransitionPairsStarted';
+const COUNTER_ACKNOWLEDGED = 'lodTransitionPublicationsAcknowledged';
+const COUNTER_TIMEOUTS = 'lodTransitionPublicationTimeouts';
+const COUNTER_CANCELLED = 'lodTransitionPublicationsCancelled';
 
 export const CONTINUOUS_LOD_COUNTERS = Object.freeze([
   COUNTER_REVERSALS, COUNTER_BRIDGES, COUNTER_COALESCED, COUNTER_PAIRS,
+  COUNTER_ACKNOWLEDGED, COUNTER_TIMEOUTS, COUNTER_CANCELLED,
 ]);
+
+/** Fade that writes a band's rows into a publication without drawing a pixel. */
+export const AWAITING_PUBLICATION_FADE = Number.EPSILON;
+export const DEFAULT_PUBLICATION_TIMEOUT_MS = 2000;
+const UNGATED = Object.freeze({ gated: false, publicationTimeoutMs: DEFAULT_PUBLICATION_TIMEOUT_MS });
+
+let pairSequence = 0;
 
 function representation(band, fade, ditherDirection) {
   return Object.freeze({ band, fade, ditherDirection });
@@ -51,27 +68,35 @@ function settled(band, timestamp, startedAt = timestamp) {
   };
 }
 
-function pair(from, target, desired, goal, coverage, startedAt, updatedAt) {
+/** `previous` carries the pair's identity and publication wait into its next sample. */
+function pair(previous, desired, goal, coverage, updatedAt, awaiting = previous.awaitingPublication) {
+  const incoming = awaiting && coverage === 0 ? AWAITING_PUBLICATION_FADE : coverage;
   return {
     continuous: true,
-    from,
-    target,
+    from: previous.from,
+    target: previous.target,
     desired,
     goal,
     coverage,
-    startedAt,
+    pairId: previous.pairId,
+    awaitingPublication: awaiting,
+    awaitingSince: previous.awaitingSince,
+    startedAt: previous.startedAt,
     updatedAt,
     complete: false,
     representations: Object.freeze([
-      representation(from, 1 - coverage, -1),
-      representation(target, coverage, 1),
+      representation(previous.from, 1 - coverage, -1),
+      representation(previous.target, incoming, 1),
     ]),
   };
 }
 
-function startPair(from, target, timestamp) {
+function startPair(from, target, timestamp, gated) {
   PerfCounters.inc(COUNTER_PAIRS);
-  return pair(from, target, target, target, 0, timestamp, timestamp);
+  pairSequence += 1;
+  const identity = { from, target, pairId: pairSequence, awaitingPublication: gated,
+    awaitingSince: gated ? timestamp : null, startedAt: timestamp };
+  return pair(identity, target, target, 0, timestamp, gated);
 }
 
 /** Endpoint a third-band retarget bridges to: the nearest one, ties keep the goal. */
@@ -87,7 +112,9 @@ function adopt(state, timestamp) {
   if (state.complete || state.from === state.target) return settled(state.target, timestamp, state.startedAt);
   const fade = state.representations?.[1]?.fade;
   const coverage = Number.isFinite(fade) ? Math.min(1, Math.max(0, fade)) : 0;
-  return pair(state.from, state.target, state.target, state.target, coverage, state.startedAt, timestamp);
+  pairSequence += 1;
+  return pair({ from: state.from, target: state.target, pairId: pairSequence, awaitingPublication: false,
+    awaitingSince: null, startedAt: state.startedAt }, state.target, state.target, coverage, timestamp);
 }
 
 function elapsedSince(state, timestamp) {
@@ -95,25 +122,39 @@ function elapsedSince(state, timestamp) {
   return Math.max(0, timestamp - state.updatedAt);
 }
 
+/** Whether a pair still waits for its first publication, after applying the timeout. */
+function stillAwaiting(state, now, timeoutMs) {
+  if (!state.awaitingPublication) return false;
+  const limit = Number.isFinite(timeoutMs) && timeoutMs > 0 ? timeoutMs : DEFAULT_PUBLICATION_TIMEOUT_MS;
+  if (now - state.awaitingSince < limit) return true;
+  PerfCounters.inc(COUNTER_TIMEOUTS);
+  return false;
+}
+
 /**
  * Advance `state` toward `desired` at `timestamp`. Returns `state` itself when nothing
  * changes, so settled entries keep their identity and create no plan or row churn.
+ * `options.gated` holds each new pair until its publication is acknowledged.
  */
-export function advanceContinuousLodTransition(state, desired, timestamp, durationMs) {
+export function advanceContinuousLodTransition(state, desired, timestamp, durationMs, options = UNGATED) {
+  const gated = options.gated === true;
   const now = Number.isFinite(timestamp) ? timestamp : (state?.updatedAt ?? 0);
   if (!state) {
     if (desired === 'culled') return settled(desired, now);
-    return startPair('culled', desired, now);
+    return startPair('culled', desired, now, gated);
   }
 
   const current = adopt(state, now);
   if (current.complete) {
     if (current.target === desired) return current;
-    return startPair(current.target, desired, now);
+    return startPair(current.target, desired, now, gated);
   }
 
+  const awaiting = stillAwaiting(current, now, options.publicationTimeoutMs);
   const safeDuration = Number.isFinite(durationMs) && durationMs > 0 ? Math.max(1, durationMs) : 1;
-  const step = elapsedSince(current, now) / safeDuration;
+  // An unpublished pair spends no fade time: B is not on screen yet. A timed-out wait
+  // starts fading from now rather than spending the whole wait at once.
+  const step = current.awaitingPublication ? 0 : elapsedSince(current, now) / safeDuration;
   const towardTarget = current.goal === current.target;
   const raw = current.coverage + (towardTarget ? step : -step);
   // Snap float residue (0.3 - 0.30000000000000004) so an endpoint is reached exactly.
@@ -123,9 +164,10 @@ export function advanceContinuousLodTransition(state, desired, timestamp, durati
   const reached = towardTarget ? coverage >= 1 : coverage <= 0;
   if (reached) {
     const endpoint = current.goal;
+    if (awaiting) PerfCounters.inc(COUNTER_CANCELLED);
     if (desired === endpoint) return settled(endpoint, anchor, current.startedAt);
     // The bridge (or the pair) finished; begin one pair toward the latest intent.
-    return startPair(endpoint, desired, anchor);
+    return startPair(endpoint, desired, anchor, gated);
   }
 
   let goal;
@@ -139,14 +181,36 @@ export function advanceContinuousLodTransition(state, desired, timestamp, durati
   }
   if (goal !== current.goal) PerfCounters.inc(COUNTER_REVERSALS);
 
-  if (step === 0 && goal === current.goal && desired === current.desired && anchor === current.updatedAt) {
+  if (goal !== current.goal && coverage === 0 && goal === current.from) {
+    // Turned back before B was ever drawn: nothing to fade back from.
+    if (awaiting) PerfCounters.inc(COUNTER_CANCELLED);
+    if (desired === current.from) return settled(current.from, anchor, current.startedAt);
+    return startPair(current.from, desired, anchor, gated);
+  }
+  if (step === 0 && goal === current.goal && desired === current.desired && anchor === current.updatedAt
+      && awaiting === current.awaitingPublication) {
     return current;
   }
-  return pair(current.from, current.target, desired, goal, coverage, current.startedAt, anchor);
+  return pair(current, desired, goal, coverage, anchor, awaiting);
+}
+
+/**
+ * The view committed a publication that carried pair `pairId`: start its fade. A
+ * superseded publication (another pair) or a settled state is left alone.
+ */
+export function acknowledgeContinuousLodPublication(state, pairId) {
+  if (!state?.continuous || state.complete || !state.awaitingPublication || state.pairId !== pairId) return state;
+  PerfCounters.inc(COUNTER_ACKNOWLEDGED);
+  return pair(state, state.desired, state.goal, state.coverage, state.updatedAt, false);
+}
+
+/** Whether a state still draws a non-culled band, so holding it keeps a publication alive. */
+export function drawsVisibleBand(state) {
+  return state?.representations?.some(rep => rep.band !== 'culled' && rep.fade > 0) === true;
 }
 
 /** Re-anchor an active pair without advancing it (renderer suspended, data unavailable). */
 export function holdContinuousLodTransition(state, timestamp) {
   if (!state?.continuous || state.complete || !Number.isFinite(timestamp) || state.updatedAt === timestamp) return state;
-  return { ...state, updatedAt: timestamp };
+  return { ...state, updatedAt: timestamp, awaitingSince: state.awaitingPublication ? state.awaitingSince + (timestamp - state.updatedAt) : state.awaitingSince };
 }

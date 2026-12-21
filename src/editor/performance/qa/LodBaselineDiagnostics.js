@@ -23,7 +23,8 @@ function describe(state, now) {
     .map(rep => rep.band) ?? [];
   const pending = Boolean(state.waitingForData);
   return { target: state.target, bands, pending, transitioning: !state.complete && !pending,
-    overlap: bands.length > 1, ageMs: Number.isFinite(state.startedAt) ? Math.max(0, now - state.startedAt) : null };
+    overlap: bands.length > 1, ageMs: Number.isFinite(state.startedAt) ? Math.max(0, now - state.startedAt) : null,
+    awaitingPublication: state.awaitingPublication === true };
 }
 
 /** Planner state, not proof of published draws or pixel coverage. */
@@ -44,7 +45,9 @@ export function sampleLodPlans(surface, now, previous = new Map(), next = new Ma
     if (!(states instanceof Map)) { layers[layer] = null; continue; }
     const previousLayer = previous.get(layer);
     const result = { chunks: states.size, transitioning: 0, overlapping: 0, pendingData: 0,
-      maxPendingDataAgeMs: null, observedReversals: 0, targets: {} };
+      maxPendingDataAgeMs: null, observedReversals: 0, targets: {},
+      // Continuous pairs not yet carried by a committed publication (plan 1D).
+      pendingPublication: 0, maxPendingPublicationAgeMs: null };
     for (const [key, state] of states) {
       const old = previousLayer?.get(key);
       if (old && !old.complete && !old.waitingForData && old.from !== old.target
@@ -60,6 +63,10 @@ export function sampleLodPlans(surface, now, previous = new Map(), next = new Ma
         if (rep.band !== 'culled' && rep.fade > Number.EPSILON) visibleBands++;
       }
       if (visibleBands > 1) result.overlapping++;
+      if (state.awaitingPublication && !state.complete) {
+        result.pendingPublication++;
+        if (Number.isFinite(state.awaitingSince)) result.maxPendingPublicationAgeMs = Math.max(result.maxPendingPublicationAgeMs ?? 0, now - state.awaitingSince, 0);
+      }
       if (state.waitingForData) {
         result.pendingData++;
         if (Number.isFinite(state.startedAt)) result.maxPendingDataAgeMs = Math.max(result.maxPendingDataAgeMs ?? 0, now - state.startedAt, 0);

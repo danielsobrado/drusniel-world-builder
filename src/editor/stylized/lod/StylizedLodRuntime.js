@@ -7,7 +7,12 @@ import {
   selectLodBand,
 } from './projectedLod.js';
 import { chunkEntrySignature, chunkKey } from './chunkLodSignature.js';
-import { advanceContinuousLodTransition, holdContinuousLodTransition } from './continuousLodTransition.js';
+import {
+  advanceContinuousLodTransition,
+  DEFAULT_PUBLICATION_TIMEOUT_MS,
+  drawsVisibleBand,
+  holdContinuousLodTransition,
+} from './continuousLodTransition.js';
 import { createDitheredMaterial } from './StylizedDitheredMaterial.js';
 import { markAttributeSubrangeUpdated } from '../attributeUpload.js';
 import { PerfCounters } from '../../performance/qa/PerfCounters.js';
@@ -539,8 +544,14 @@ export function buildChunkLodPlan({
   regionalLayer = null,
   protectedChunkRadius = 1,
   continuous = false,
+  // Every caller publishes through StagedViewRebuild, which acknowledges committed pairs.
+  publicationGated = continuous,
+  publicationTimeoutMs = DEFAULT_PUBLICATION_TIMEOUT_MS,
 }) {
   const entries = [];
+  const transitionOptions = continuous
+    ? { gated: publicationGated === true, publicationTimeoutMs }
+    : null;
   const signatures = [];
   const origin = floatingOrigin.getState();
   const needsReadyAnchor = typeof positionForChunk === 'function';
@@ -598,9 +609,11 @@ export function buildChunkLodPlan({
         });
       }
       let state;
-      if (!ready && target !== 'culled' && continuous && storedState?.continuous) {
+      if (!ready && target !== 'culled' && continuous && storedState?.continuous && drawsVisibleBand(storedState)) {
         // A transient data gap keeps the outgoing publication's masks, paused, instead
-        // of restarting a fade from culled; a chunk never drawn still signals waiting.
+        // of restarting a fade from culled. A state that draws nothing (settled culled, or
+        // a pair not yet visible) must wait instead: only a visible or waiting entry asks
+        // the tree manifest for its data, and collision readiness waits on that manifest.
         state = holdContinuousLodTransition(storedState, timestamp);
       } else if (!ready && target !== 'culled') {
         state = storedState?.waitingForData && storedState.target === target
@@ -608,7 +621,7 @@ export function buildChunkLodPlan({
           : waitingState(target, timestamp);
       } else if (continuous) {
         state = advanceContinuousLodTransition(storedState?.waitingForData ? null : storedState,
-          target, timestamp, transitionMs);
+          target, timestamp, transitionMs, transitionOptions);
       } else {
         state = advanceLodTransition(storedState?.waitingForData ? null : storedState,
           target, timestamp, transitionMs);
@@ -623,6 +636,8 @@ export function buildChunkLodPlan({
         representations: state.representations,
         lodAnchor: Object.freeze({ x: canonicalX, y: anchor?.y ?? 0, z: canonicalZ }),
       });
+      // The pair this entry's publication carries; StagedViewRebuild acknowledges it on commit.
+      if (state.awaitingPublication) entries[entries.length - 1].lodPair = state.pairId;
       if (baselineBand !== undefined) entries[entries.length - 1].baselineBand = baselineBand;
       if (admissionFactors && ready && !protectedCell && baselineBand !== 'culled') {
         entries[entries.length - 1].admissionOptions = admissionFactors.map(optionFactor => {

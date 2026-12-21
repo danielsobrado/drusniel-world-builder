@@ -1,4 +1,5 @@
 import { createIteratorBuilder } from './ResumableIterator.js';
+import { acknowledgeLodPublication } from './lod/lodPublicationAcknowledgement.js';
 
 /** Retain a complete publication while assembling its replacement in small units. */
 export function stepViewRebuild(view, job, shouldYield, factory, pendingProperty = 'pendingRebuild') {
@@ -31,6 +32,8 @@ export function stepViewRebuild(view, job, shouldYield, factory, pendingProperty
   if (result === null) return false;
   view.stagedRebuild = null;
   view.lastUpdateKey = state.job.updateKey;
+  // The commit boundary: pairs this publication carried start fading only now.
+  acknowledgeLodPublication(view.chunkLodStates, state.job.plan?.entries);
   if (view.instanceRows?.chunks) {
     view.scatterPublication = { rows: view.instanceRows, chunks: view.instanceRows.chunks,
       generation: state.generation, revision: state.revision, prototypes: state.prototypes };

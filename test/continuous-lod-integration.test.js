@@ -6,6 +6,7 @@ import { ObjectLodController } from '../src/editor/ObjectLodController.js';
 import { resolveRenderEnhancements } from '../src/config/RenderEnhancements.js';
 
 // One chunk centred at (32, -32); 14 m objects project ~8729 / distance pixels.
+// Ungated: these cases test the fade itself; test/lod-publication-gating.test.js covers 1D.
 function planner(continuous, states, anchors = () => ({ x: 32, y: 0, z: -32 })) {
   return (distance, timestamp) => buildChunkLodPlan({
     focus: { chunkX: 0, chunkZ: 0 }, radius: 0, chunkWorldSize: 64,
@@ -15,7 +16,7 @@ function planner(continuous, states, anchors = () => ({ x: 32, y: 0, z: -32 })) 
     thresholds: { nearPixels: 150, proxyPixels: 80, impostorPixels: 50, clusterPixels: 0, hysteresisRatio: 0.2 },
     radii: { meshRadius: 9, proxyRadius: 10, impostorRadius: 11, clusterRadius: 12 },
     transitionStates: states, timestamp, transitionMs: 300,
-    positionForChunk: anchors, continuous,
+    positionForChunk: anchors, continuous, publicationGated: false,
   });
 }
 
@@ -88,7 +89,7 @@ test('continuous chunk plans emit one transition event per intent change, not pe
     viewportHeight: 720, objectHeight: 14,
     thresholds: { nearPixels: 150, proxyPixels: 80, impostorPixels: 50, clusterPixels: 0, hysteresisRatio: 0.2 },
     radii: { meshRadius: 9, proxyRadius: 10, impostorRadius: 11, clusterRadius: 12 },
-    transitionStates: states, timestamp, transitionMs: 300, continuous: true,
+    transitionStates: states, timestamp, transitionMs: 300, continuous: true, publicationGated: false,
     onTransition: event => events.push(event),
   });
   build(20, 0);
