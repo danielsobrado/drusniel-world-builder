@@ -39,7 +39,7 @@ Test `test/visual-realism/optics.test.js` across r=.045,.2,.6,1 and m=0,.5,1. Va
 
 ## P9 · Finish the pending foliage path
 
-[Close foliage handoff](../../qa/close-foliage-2026-12-20.md) and [vegetation response](../../qa/vegetation-response-2026-12-20.md) own donor, hierarchy, capture, residency and publication. **V02 was subsequently re-enabled.** Preserve its per-floor sweep and canopy breakup. Do not use a historical disabled value to override current config. Tone, edge and optics are candidate code. V04, close hierarchy, shrubs and trees require matching data. New registry entries alone are insufficient.
+[Close foliage handoff](../../qa/close-foliage-2026-12-20.md) and [vegetation response](../../qa/vegetation-response-2026-12-21.md) own donor, hierarchy, capture, residency and publication. **V02 was subsequently re-enabled.** Preserve its per-floor sweep and canopy breakup. Do not use a historical disabled value to override current config. Tone, edge and optics are candidate code. V04, close hierarchy, shrubs and trees require matching data. New registry entries alone are insufficient.
 
 1. Run the ledger's non-browser preflight including `node scripts/run-close-foliage-qa.mjs --validate-only`, `node scripts/run-vegetation-response-qa.mjs --validate-only` and its CPU suites. Missing donor, material mismatch or an obsolete atlas is BLOCKED.
 2. With the queue authorized, follow paired capture, staged build, repeat build, validation and publication order. Use the exact control for item 70. Regenerate matching impostor normals and colour before V04 and hierarchy share a signature. Publish compatible manifest last and retain prior generation for rollback. Keep fallback visible until replacement is prepared in all consuming passes.

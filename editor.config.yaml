@@ -3171,11 +3171,14 @@ stylizedSurface:
   # V01-V03 and V05-V09. V04 follows its impostor rebake (queue item 70)
   # (a key that changes baked impostor pixels lands with the rebake). V02 was re-enabled on
   # 2026-12-20 after fixing per-floor caster sweeps and preserving existing canopy breakup on
-  # blocked texels (native RTX 5050 verified on fb3c6db5). Parsed and validated as a whole even while disabled (forest/vegetationResponseSettings.js); QA thresholds live in
+  # blocked texels (native RTX 5050 verified on fb3c6db5). V01 is off: its native perf gate
+  # failed on 2026-12-21 (laptop-rtx5050, 43435e1a, core-rainforest dense forest, three ABBA
+  # blocks against off): CPU p95 +3.8/+6.9/+2.2 ms (limit 0.3), GPU p50 +1.2/+1.6/+0.4 ms (limit
+  # 0.5). Back on once its canopy fill costs less. Parsed and validated as a whole even while disabled (forest/vegetationResponseSettings.js); QA thresholds live in
   # config/qa/vegetation-response.yaml. QA pages pick an arm with ?vegetationResponse=off|V01..V09|p0|all.
   vegetationResponse:
     enabled: true
-    features: {V01: true, V02: true, V03: true, V04: false, V05: true, V06: true, V07: true, V08: true, V09: true}
+    features: {V01: false, V02: true, V03: true, V04: false, V05: true, V06: true, V07: true, V08: true, V09: true}
     sky: {share: 0.14, minCanopy: 0.10, fullCanopy: 0.80, maxChannelShift: 0.18, overcastScale: 0.55}
     gaps: {branchMetres: 0.12, leafMetres: 0.025, branchHz: 0.22, leafHz: 1.30, alongRadiansPerMetre: 0.45, acrossRadiansPerMetre: 1.6, minSunY: 0.12, fullSunY: 0.30, maxReceiverMetres: 6, sunBinDegrees: 2, blockerMarginMetres: 1}
     optics: {young: 1.08, mature: 1.00, dry: 0.82, wet: 0.88, fern: 1.10, needle: 0.90}

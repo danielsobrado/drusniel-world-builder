@@ -2093,7 +2093,7 @@ were trimmed and levelled offline but not heard in game.
   `true`; then against `c69465a4` for all of it. Frame-time p95, draws, and hitches when the first animal or person of a
   kind appears.
 
-### 68. Vegetation response · native acceptance of V00 onwards — queued; V01–V03 and V05–V09 on in `main`
+### 68. Vegetation response · native acceptance of V00 onwards — in progress; V02, V03 and V05–V09 on in `main` (V01 off: perf)
 
 - **Decision (2026-12-19):** the user switched it on in `main` ahead of the native run: `stylizedSurface.vegetationResponse`
   `enabled: true` with V01–V03 and V05–V09 (including V05 and V07 since `6ceaecba`).
@@ -2101,7 +2101,7 @@ were trimmed and levelled offline but not heard in game.
   BASE control, so the runner commands below are unchanged.
 
 - Added 2026-12-18. **User policy update (2026-12-18):** laptop is free for native runs and a pass on `laptop-rtx5050` alone is sufficient to switch features on while the RTX 4080 desktop is unavailable (~10 days); re-verify on `desktop-rtx4080` when back. Plan: [vegetation lighting and motion](plans/vegetation-lighting-and-motion-2026-12-18.md);
-  evidence and per-row status: [vegetation response](qa/vegetation-response-2026-12-20.md). `BASE` is
+  evidence and per-row status: [vegetation response](qa/vegetation-response-2026-12-21.md). `BASE` is
   `6dccbdc0b13c36b71c1f3c8649e769af128399f5`; `CAND` is the latest `main` commit that the report names for the rows to
   test. Pass `--machine desktop-rtx4080` or `--machine laptop-rtx5050` to every
   runner command, each with its own BASE and CAND servers. The general preconditions above apply on each machine.
@@ -2265,6 +2265,34 @@ were trimmed and levelled offline but not heard in game.
     Known gap: stones use the production stone shade term but not the terrain's V02 leaf-gap wrapper, and grassland
     trees hidden from view still join the caster feed; report a stone or clear-patch failure with that in mind.
   - Stop both servers when done and check no QA ports are left open.
+- **Native run (2026-12-20/21, `laptop-rtx5050`, RTX 5050 Laptop / blackwell, installed Chrome, WebGPU, no fallback;
+  BASE `6dccbdc0`, CAND `43435e1a`, frozen with `QA_ALLOW_LOCAL_ASSETS=1 QA_IMPOSTOR_SIGNATURE=tree-impostor-v10-9899ce6a`).**
+  Evidence `tmp/vegetation-response/43435e1a/laptop-rtx5050/batch-01/`.
+  - **Motion suite** (`--suite motion --arms V02,V06,V08,V09,all`, 6 clips × 4 poses × 30 frames): every candidate
+    group captured 24 of 24 except V06 `town/calm` (scenery timeout, captured on rerun); BASE captured 7 (the older
+    revision did not settle at canopy-sky and grassland). Scoring against |BASE − off| was wrong: clip order changes the
+    world a clip sees (`off` rainforest `calm` 0.0102 after three poses, 0.0059 first), while two standalone `off` runs
+    agree within 0.3–2.7 %. `a2b16993` now draws `off` twice and takes the noise from that repeat. Clean repeats
+    (`aa*/`): **V02, V06, V08** within noise on every clip measured (V06 `town/pan` +10 % in one clip order, −3 % in the
+    other, against an order spread of 7 %). **V09: NO_GAIN** — rainforest `pan` −0.3 %, `gust` −0.4 % (the suite's
+    −15 %/−23 % came from the inflated `off` group); the gate's ≥10 % reduction is not met, no regression either.
+    **Shipped default** (V04 off): rainforest `gust` −1.8 %. **`all`** (includes V04): rainforest `gust` +4.3 % and
+    +6.8 % against 0.9 % noise, with no single feature above +1.3 %: recheck after the V04 rebake.
+  - **Look, 4 key poses** (`look4/`): `off` twice, V06 and V07 each 4 of 4, 0 errors. V07 within noise everywhere.
+    V06 changes rainforest (4.6 vs noise 1.3) and taiga snow (4.7 vs 0.8): crowns and conifers caught at a different sway
+    pose, a log streamed at a different moment; nothing broken (`pair-V06.png`).
+  - **Perf, shipped against `off`** (`perf/`, `core-rainforest` dense forest, 1920 × 1080, three ABBA blocks, headed,
+    foreground held with the desktop idle): **FAILED** on every metric in every block — GPU p50 +3.7/+2.8/+4.5 ms,
+    GPU p95 +2.4/+6.3/+5.3, CPU p95 +12.8/+9.4/+9.8, frame p95 +11.2/+9.6/+7.3 (limits 0.5/0.75/0.3/0.5). The laptop is
+    over budget on this route already (`off`: GPU p50 ≈ 24 ms, frame p95 ≈ 67 ms, ≈ 470 hitches). Two runs were invalid
+    and repeated: a page-load timeout and one morph-influence render error (fixed in `af5c142e`, queue item 74).
+  - **Perf per feature** (`perf-each/`, one block each, three for V01 and V02; runs under 500 frames are stalls and are
+    excluded, kept as `*.stalled.json`): **V01 FAILED** — CPU p95 +3.8/+6.9/+2.2 ms in all three blocks, GPU p50
+    +1.2/+1.6/+0.4 ms; **switched off** in the next commit. **V02 EXTEND** — GPU p95 +1.4/+0.2/+1.3, CPU p95
+    +5.5/−3.6/+1.8, split across blocks: needs blocks 4 and 5. One block each, within this laptop's ±5 ms CPU noise:
+    V03, V05, V06, V07, V08, V09 (V09 GPU p50 +0.8, recheck in the shipped rerun).
+  - **Next:** freeze a candidate with V01 off (it also carries the fixture harness `197f9463`, the morph fix and LOD 1D);
+    rerun shipped against `off` for three blocks, V02 blocks 4–5, the fixture captures, then the V04 rebake (item 70).
 ### 69. Soft crown shadows · native look and frame cost — queued
 
 - Added 2026-12-19. Near tree crowns now cast one soft-rimmed ellipsoid each (`src/editor/stylized/forest/crownShadowCaster.js`)
