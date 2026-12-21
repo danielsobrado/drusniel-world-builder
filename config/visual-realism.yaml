@@ -135,3 +135,65 @@ parameters:
       M_hold_wet_rock: granite
       M_plaster: plaster
       M_cobble: cobble.modelled
+  P5:
+    # Reduced spherical atmosphere (06-atmosphere). Solver lengths are kilometres.
+    medium:
+      groundRadiusKm: 6360
+      topRadiusKm: 6460
+      rayleighScaleKm: 8
+      aerosolScaleKm: 1.2
+      rayleighScattering: [0.005802, 0.013558, 0.0331]
+      aerosolScattering: 0.003996
+      aerosolExtinction: 0.00444
+      aerosolG: 0.8
+      groundAlbedo: 0.15
+      cameraHeightKmRange: [0.002, 99]
+    aerosol:
+      humidityGain: 0.8
+      dustGain: 1.5
+      clampRange: [0.25, 5]
+    # Table extents [width, height] or [width, height, depth]; segments per ray.
+    tables:
+      desktop:
+        transmittance: [256, 64]
+        diffuse: [32, 32]
+        sky: [192, 108]
+        aerial: [32, 16, 32]
+      reduced:
+        transmittance: [128, 32]
+        diffuse: [16, 16]
+        sky: [96, 54]
+        aerial: [16, 8, 16]
+    segments:
+      transmittance: 48
+      diffuse: 12
+      sky: 32
+      aerialSubsteps: 4
+    diffuseIterations: 2
+    diffuseDirections: 16
+    diffuseClamp: 0.5
+    aerialReachKm: 90
+    aerialFadeKmRange: [90, 120]
+    nightBlendDegreesRange: [-6, 2]
+    quantize:
+      aerosolStep: 0.125
+      elevationDegrees: 0.5
+      altitudeM: 50
+    rebuildMs: 500
+    crossfadeMs: 500
+    regionSmoothingSeconds: 3
+    # Semantic region tags, resolved top to bottom; temperate is the default.
+    regions:
+      - { id: underground, baseAerosol: 0, groundExtinctionPerM: 0.012, heightScaleM: 6, tint: [0.86, 0.8, 0.71] }
+      - { id: volcanic, baseAerosol: 2.4, groundExtinctionPerM: 0.006, heightScaleM: 15, tint: [1, 0.78, 0.63] }
+      - { id: swamp, baseAerosol: 1.2, groundExtinctionPerM: 0.018, heightScaleM: 2.5, tint: [0.84, 1, 0.89] }
+      - { id: tropical, baseAerosol: 1.1, groundExtinctionPerM: 0.009, heightScaleM: 5, tint: [0.92, 1, 0.95] }
+      - { id: desert, baseAerosol: 1.8, groundExtinctionPerM: 0.004, heightScaleM: 12, tint: [1, 0.91, 0.77] }
+      - { id: arctic, baseAerosol: 0.45, groundExtinctionPerM: 0.002, heightScaleM: 4, tint: [0.89, 0.96, 1] }
+      - { id: coast, baseAerosol: 1.25, groundExtinctionPerM: 0.006, heightScaleM: 8, tint: [0.91, 0.98, 1] }
+      - { id: temperate, baseAerosol: 0.8, groundExtinctionPerM: 0.003, heightScaleM: 4, tint: [1, 1, 1] }
+    localVolumes:
+      maxActive: 2
+      reachM: 96
+      samples: { desktop: 8, reduced: 4 }
+      shaftGain: 0.12
