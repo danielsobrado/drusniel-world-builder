@@ -2099,13 +2099,24 @@ were trimmed and levelled offline but not heard in game.
 
 ### 68. Vegetation response · native acceptance of V00 onwards — in progress; V02, V03, V05 and V07–V09 on in `main` (V01 and V06 off: perf)
 
+- **24-pose release run 2026-12-22/23 (`021a3355`, `laptop-rtx5050`): 23 of 24, one gate FAILED; awaiting the user's decision.** Evidence
+  `tmp/vegetation-response/021a3355/laptop-rtx5050/batch-01/` (`look24/`, `wetland/`, `motion/`), 0 page errors in every arm.
+  - `off` and its repeat pass 24 of 24. The plain shipped URL and the named set `V02+V03+V05+V07+V08+V09` pass 23 of 24 each and match each other.
+  - **Fails:** `wetland-rain-12` `ground.meanRatioMax` (limit 0.80, rain ground against dry ground): 0.802 shipped, 0.806 set, 0.772 `off`.
+    **V02 causes it:** alone it reads 0.8002, the set without it 0.772. The rain ground is as bright as before (30.6 to 30.7 against 30.5 to 30.6);
+    the dry ground is about 4 % darker (38.1 against 39.6) because the shade patches moved. Limit unchanged.
+  - Seven poses change against `off`, by eye mostly where the shade falls: `core-deciduous`, `core-rainforest` (12 h and 7 h), `core-taiga`,
+    `core-temperate-rainforest`, `edge-deciduous-grassland`, `wetland`. All shots reviewed side by side: meadow grass drawn, no page controls, nothing broken.
+  - **Motion of the shipped set**, rainforest, two runs an arm: `gust` -0.5 and -0.3 %, `pan` +0.2 and +0.9 % (limit +2 %). No regression;
+    the earlier one belonged to `all`, which includes V04. V09 still shows no gain.
+
 - **Decision (2026-12-19):** the user switched it on in `main` ahead of the native run: `stylizedSurface.vegetationResponse`
   `enabled: true` with V02, V03, V05 and V07–V09 (V05 and V07 since `6ceaecba`; V01 and V06 since switched off).
   V04 waits for its impostor rebake. The `off` arm (`?vegetationResponse=off`) is still the
   BASE control, so the runner commands below are unchanged.
 
 - Added 2026-12-18. **User policy update (2026-12-18):** laptop is free for native runs and a pass on `laptop-rtx5050` alone is sufficient to switch features on while the RTX 4080 desktop is unavailable (~10 days); re-verify on `desktop-rtx4080` when back. Plan: [vegetation lighting and motion](../plans/vegetation/vegetation-lighting-and-motion-2026-12-18.md);
-  evidence and per-row status: [vegetation response](../reports/vegetation/vegetation-response-2026-12-22.md). `BASE` is
+  evidence and per-row status: [vegetation response](../reports/vegetation/vegetation-response-2026-12-23.md). `BASE` is
   `6dccbdc0b13c36b71c1f3c8649e769af128399f5`; `CAND` is the latest `main` commit that the report names for the rows to
   test. Pass `--machine desktop-rtx4080` or `--machine laptop-rtx5050` to every
   runner command, each with its own BASE and CAND servers. The general preconditions above apply on each machine.

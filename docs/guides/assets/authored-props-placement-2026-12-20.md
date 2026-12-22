@@ -135,4 +135,4 @@ keeps one lantern, a brazier and a torch stand.
   sample points. The other 4 reach water only past the shrunken corners the audit samples. Before the
   `drop` rule there were 112 wharves, 43 of them on dry, unbuildable ground.
 - Screenshots: `scripts/capture-authored-props.mjs`, which runs from the
-  [long-run queue](../../queue/long-run-queue-2026-12-22.md), item 73.
+  [long-run queue](../../queue/long-run-queue-2026-12-23.md), item 73.

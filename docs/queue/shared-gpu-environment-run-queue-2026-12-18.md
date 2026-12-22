@@ -1,7 +1,7 @@
 # Shared environmental optimization — ordered acceptance queue
 
 Status: in progress (updated 2026-12-18) — Step 0 CPU preflight PASSED (`384/384`, `ac4488ac`/`ab440d24`), Ocean P0–P2 PASSED (`ac4488ac`), Step 1 isolated impostor compaction PASSED correctness (`ab440d24`) and REJECTED for promotion (~15–25% slower on RTX 5050 Blackwell); Step 2+ queued. This is the dedicated
-environmental supplement to the [general long-run queue](long-run-queue-2026-12-22.md).
+environmental supplement to the [general long-run queue](long-run-queue-2026-12-23.md).
 Its authorization, quiet-PC, foreground, lock, clean-checkout, GPU and
 evidence rules apply unchanged. Keep all existing queue items and ocean
 acceptance separate. See [detailed phase gates](shared-gpu-environment-acceptance-todo-2026-12-19.md).

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "plan": "docs/plans/vegetation-lighting-and-motion-2026-12-18.md",
-  "report": "docs/qa/vegetation-response-2026-12-22.md",
+  "report": "docs/qa/vegetation-response-2026-12-23.md",
   "baseSha": "6dccbdc0b13c36b71c1f3c8649e769af128399f5",
   "rows": [
     {
@@ -269,7 +269,7 @@
       ],
       "cpuEvidence": "Independent scene/time, clip and reverse LOD plans. Exact bounded-memory temporal p95 and invalid evidence controls passed.",
       "blockedBy": [
-        "24-pose release run"
+        "User decision: 24-pose release run on 021a3355 passed 23 of 24; wetland-rain-12 ground.meanRatioMax 0.802 against 0.80, caused by V02"
       ],
       "reviewerVerdict": "PENDING"
     }

@@ -55,7 +55,7 @@ screenshots and the full application build remain unverified.
 
 ## Native acceptance
 
-TODO Follow [queue item 64](../../queue/long-run-queue-2026-12-22.md) and
+TODO Follow [queue item 64](../../queue/long-run-queue-2026-12-23.md) and
 [performance QA](../../guides/qa/perf-qa-2026-12-22.md). Use one build, lock the camera and settings
 and alternate A/B/A/B. Give each report its own filename.
 

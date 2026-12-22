@@ -2,7 +2,7 @@
 
 Built 17 December 2026, at the owner's request: people in every town, hold, cavern and hall until there are models of
 them. Seen in software renders only; the native look and cost are item 67 of the
-[long-run queue](../../queue/long-run-queue-2026-12-22.md).
+[long-run queue](../../queue/long-run-queue-2026-12-23.md).
 
 ## What they are
 

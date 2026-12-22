@@ -8,7 +8,7 @@ query would disagree with the drawn surface) and `horizontalChop` 0. The all-off
 Created 2026-12-13, updated 2026-12-18. Last implementation reviewed: `ab440d244a6aeec9bb3215307b8d711bdb48aabc` (P0–P2 run on `ac4488ac7ad1e3fc1ee33ba47afd2ddf38b5638e`).
 This is the dedicated ocean section of the project's long-run queue, linked
 from both root agent instruction files. Follow the
-[general long-run queue preconditions](long-run-queue-2026-12-22.md) and
+[general long-run queue preconditions](long-run-queue-2026-12-23.md) and
 [player movement performance QA guide](../guides/qa/perf-qa-2026-12-22.md). Implementation history:
 [ocean storm phase II](../plans/water/ocean-storm-phase-ii-2026-12-12.md).
 

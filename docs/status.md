@@ -14,7 +14,7 @@ commit. Details stay in the linked document.
 - [Built](#built)
 - [Known defects](#known-defects)
 
-"Item" means a numbered entry of the [long-run queue](queue/long-run-queue-2026-12-22.md). Those runs need the PC, so they
+"Item" means a numbered entry of the [long-run queue](queue/long-run-queue-2026-12-23.md). Those runs need the PC, so they
 start only when the user says it is free.
 
 ## Switched off, and why
@@ -27,8 +27,8 @@ exceptions.
 | `detailVisibility`, `r187.depthOnlyOcclusion` | `config/render-enhancements.yaml` | Preparing Hi-Z costs more than it saves ([measured](qa/three-r187/p2-occlusion-and-requests-2026-11-26.md)) | A cheaper prepare pass |
 | `continuousLodTransitions` | `config/render-enhancements.yaml` | The stall is fixed, but most fades time out waiting for their publication ([measured](qa/lod-transitions/phase-01/README.md)) | A fix, then item 6 again |
 | `spatialPerformanceOverlay` | `config/render-enhancements.yaml` | A debug tool | Nothing: turn it on when needed |
-| `vegetationResponse.features.V01` | `editor.config.yaml` | Failed its performance gate ([report](reports/vegetation/vegetation-response-2026-12-22.md)) | A cheaper version |
-| `vegetationResponse.features.V06` | `editor.config.yaml` | Failed its performance gate twice: +1.4 ms GPU, +4.8 ms CPU p95 ([report](reports/vegetation/vegetation-response-2026-12-22.md)) | One precomputed exposure lookup in place of 12–16 texels a vertex |
+| `vegetationResponse.features.V01` | `editor.config.yaml` | Failed its performance gate ([report](reports/vegetation/vegetation-response-2026-12-23.md)) | A cheaper version |
+| `vegetationResponse.features.V06` | `editor.config.yaml` | Failed its performance gate twice: +1.4 ms GPU, +4.8 ms CPU p95 ([report](reports/vegetation/vegetation-response-2026-12-23.md)) | One precomputed exposure lookup in place of 12–16 texels a vertex |
 | `vegetationResponse.features.V04` | `editor.config.yaml` | Failed its performance gate: GPU p50 +0.8 ms; look passes, impostors rebaked | A cheaper normal graph, then item 70's timing |
 | `closeFoliage.hierarchy`, `.shrubDetail`, `.treeDetail` | `editor.config.yaml` | Their packs and atlas are not published ([report](reports/vegetation/close-foliage-2026-12-20.md)) | Item 71 |
 | `worldPartition.hlod.options.publishedHandoff` | `editor.config.yaml` | Drew flat green slabs in place of near forest | A fix, then item 64 |
@@ -44,7 +44,7 @@ Built and switched on. The run decides whether each stays on.
 
 | Work | Item | Details |
 |---|---|---|
-| Vegetation response, V02, V03, V05 and V07–V09 | 68, in progress | V06 is off on performance; V02's CPU bursts are fixed. The remaining set meets the GPU limits; CPU, frame and hitch limits fail but identical builds fail them too, and the user accepted the set on 2026-12-22. V04 failed and stays off. Left: the 24-pose release run. [Report](reports/vegetation/vegetation-response-2026-12-22.md), [plan](plans/vegetation/vegetation-lighting-and-motion-2026-12-18.md) |
+| Vegetation response, V02, V03, V05 and V07–V09 | 68, in progress | V06 is off on performance; V02's CPU bursts are fixed. The remaining set meets the GPU limits; CPU, frame and hitch limits fail but identical builds fail them too, and the user accepted the set on 2026-12-22. V04 failed and stays off. The 24-pose release run passed 23 of 24; V02 puts the wetland rain view just over its limit (0.802, limit 0.80). Left: the user's decision on that. [Report](reports/vegetation/vegetation-response-2026-12-23.md), [plan](plans/vegetation/vegetation-lighting-and-motion-2026-12-18.md) |
 | Surface character: moss, lichen, dirt and wear | 77, paused | Round 7 seen, impostors rebaked; bush stems and roofs still score 3 of 5. [Guide](guides/rendering/surface-coatings-2026-12-22.md) |
 | Close foliage tone, edge and optics | 71 | [Report](reports/vegetation/close-foliage-2026-12-20.md), [plan](plans/vegetation/close-foliage-geometry-and-lighting-2026-12-19.md) |
 | Procedural craftsmanship in towns | 72 | [Report](reports/settlements/procedural-craftsmanship-2026-12-20.md) |
@@ -59,8 +59,8 @@ Built and switched on. The run decides whether each stays on.
 | Grown buildings, in Sellean only | 61 | [Guide](guides/settlements/grown-buildings-2026-12-17.md) |
 | Placement rules | 60 | [Guide](guides/settlements/placement-rules-2026-12-17.md) |
 | People, wildlife and bandit camps | 67 | [People](guides/gameplay/mock-people-2026-12-18.md), [wildlife](guides/gameplay/wildlife-and-bandits-2026-12-18.md) |
-| Mountain road cuttings and far terrain colour | 54, 55 | [Queue](queue/long-run-queue-2026-12-22.md) |
-| Fix for the instanced morph crash | 74 | [Queue](queue/long-run-queue-2026-12-22.md) |
+| Mountain road cuttings and far terrain colour | 54, 55 | [Queue](queue/long-run-queue-2026-12-23.md) |
+| Fix for the instanced morph crash | 74 | [Queue](queue/long-run-queue-2026-12-23.md) |
 | Ocean P3 and P4 (P0–P2 passed on the RTX 5050) | Own queue | [Ocean TODO](queue/ocean-gpu-acceptance-todo-2026-12-20.md) |
 | Shared environment GPU work, P3 onwards | Own queue | P0 and P1 passed on the CPU. P2, impostor compaction, was correct but 15–25% slower, so it was rejected. [TODO](queue/shared-gpu-environment-acceptance-todo-2026-12-19.md), [run order](queue/shared-gpu-environment-run-queue-2026-12-18.md), [plan](plans/rendering/shared-gpu-environment-optimization-2026-12-13.md) |
 | Particle orientation, settlement materials, shared air motion | Own report | [Tranche 12](reports/critical-path/critical-path-review-tranche-12-p0-2026-12-14.md) |
