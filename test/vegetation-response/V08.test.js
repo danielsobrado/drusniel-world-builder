@@ -3,7 +3,7 @@ import test from 'node:test';
 
 import { DEFAULT_VEGETATION_RESPONSE_SETTINGS } from '../../src/editor/stylized/forest/vegetationResponseSettings.js';
 import { configureVegetationResponse, vegetationResponseSelectorFromLocation, vegetationResponseState } from '../../src/editor/stylized/forest/vegetationResponse.js';
-import { CardVisibilityReach, eligibleCardReductions, quantizedCardReach } from '../../src/editor/stylized/meadow/cardVisibilityReach.js';
+import { CardVisibilityReach, eligibleCardReductions, quantizedCardReach, visibleCardReach } from '../../src/editor/stylized/meadow/cardVisibilityReach.js';
 import { createCardVisibility } from '../../src/editor/stylized/meadow/cardVisibility.js';
 
 const arm = mode => configureVegetationResponse(undefined, { selector: vegetationResponseSelectorFromLocation({ search: `?qaVisual=1&vegetationResponse=${mode}` }, true), log: { info() {} } });
@@ -58,6 +58,20 @@ test('membership is quantized to tiles and never below the overlap plus one tile
   const a = quantizedCardReach({ base, factor: 0.66, fadeIn, tileSize }), b = quantizedCardReach({ base, factor: 0.665, fadeIn, tileSize });
   assert.notEqual(a.distance, b.distance);
   assert.equal(a.membership, b.membership, 'a small step changes the fade, not the layout');
+});
+
+test('with nothing proven hidden, V08 keeps the regional limit exactly and never adds a ring of faded tiles', () => {
+  const base = 240, fadeIn = 60, tileSize = 32;
+  for (const regionalFactor of [1, 0.9, 0.7, 0.55, 0.01]) {
+    const regional = Math.min(base, Math.max(fadeIn + tileSize, base * regionalFactor));
+    assert.deepEqual(visibleCardReach({ base, regionalFactor, visibilityFactor: 1, fadeIn, tileSize }),
+      { distance: regional, membership: regional });
+    for (const visibilityFactor of [0.9, 0.65, 0.5]) {
+      const reach = visibleCardReach({ base, regionalFactor, visibilityFactor, fadeIn, tileSize });
+      assert.ok(reach.membership <= regional && reach.distance <= reach.membership, `${regionalFactor}/${visibilityFactor}`);
+    }
+  }
+  assert.deepEqual(visibleCardReach({ base, regionalFactor: 0.9, visibilityFactor: 0.65, fadeIn, tileSize }), { distance: 156, membership: 160 });
 });
 
 test('off: no adapter; V08: adapter with registered signal sources, missing data keeps full reach', () => {

@@ -2296,8 +2296,8 @@ were trimmed and levelled offline but not heard in game.
 - **Leave-one-out bisect and fixtures (2026-12-21/22, `laptop-rtx5050`, frozen `b925fc7c`) · all 28 runs done, but CONFOUNDED: do not read a row as that feature's cost.**
   Any `vegetationResponse` URL option also mutes close foliage (`tone`, `edge`, `optics`; `closeFoliageSettings.js`), and
   only the B runs carry one. Each delta is therefore the named feature plus all of close foliage. The 2026-12-21
-  "shipped against `off`" gate on `43435e1a` mixed the two the same way, so its FAILED does not stand as a verdict on the
-  vegetation set. V01's own failure stands (close foliage was muted in both arms). Compare `off` with the seven
+  "shipped against `off`" gate on `43435e1a` mixed the two the same way; the fair gate below fails as well.
+  V01's own failure stands (close foliage was muted in both arms). Compare `off` with the seven
   features named explicitly, never with the plain URL.
   Evidence `tmp/vegetation-response/b925fc7c/laptop-rtx5050/batch-01/`. Rainforest dense forest, headed, one ABBA block per
   feature: A is the shipped set, B the same set without the named feature. A negative delta is what leaving it out saves;
@@ -2314,8 +2314,30 @@ were trimmed and levelled offline but not heard in game.
   | V09 | −0.78 (1.11) | −1.20 (1.08) | −1.31 (3.48) | +0.28 (3.11) |
 
   No switch changed on these.
-  - **Next, running:** `tmp/probe/v10-gate.sh`: one block of shipped against the seven named features (close foliage alone),
-    then three blocks of `off` against them (`close/`, `gate/`).
+  - **Fair perf gate: FAILED (2026-12-22, `b925fc7c`, `gate/`).** `off` against V02+V03+V05+V06+V07+V08+V09, close foliage muted
+    on both sides, three ABBA blocks, 12 of 12 runs valid at the first try, nothing else running:
+
+    | Metric | Block 1 | Block 2 | Block 3 | Median | Limit |
+    |---|---|---|---|---|---|
+    | GPU p50 ms | +0.37 | +1.38 | +1.02 | **+1.02** | 0.50 |
+    | GPU p95 ms | +1.81 | +2.27 | +0.09 | **+1.81** | 0.75 |
+    | CPU p95 ms | +9.66 | +3.08 | +5.39 | **+5.39** | 0.30 |
+    | Frame p95 ms | +5.42 | +1.60 | +5.88 | **+5.42** | 0.50 |
+    | Hitches | +6.5 | +17 | +13 | **+13** | 0 |
+
+    Counters that separate all six runs of each side: scene submission +1 ms a frame; meadow cards published 19,400 →
+    22,500–23,900 and card draws 28–32 → 34–38 (V08 rounded the regional limit up to whole tiles, a ring that had already
+    faded out: fixed in the commit that adds `visibleCardReach`); texture uploads +5 MB and WSC updates 329–356 → 456–491 ms
+    a run (V02's companion).
+  - **Close foliage alone (`close/`, one block, shipped against the same seven named):** muting it moved GPU p50 +1.22 ms with
+    1.08 ms between the two identical runs, so its cost is not resolved, and single blocks here cannot resolve 1 ms.
+  - **Fixtures on `8e21638d` (`tmp/vegetation-response/8e21638d/laptop-rtx5050/batch-01/fixture/`):** `off` captured twice stays within
+    repeat noise in all five scenes, so page loads now agree. **V02 blocker gate: PASS** (16,199 and 16,117 texels certified,
+    opaque shade unchanged at 9 and 16); its visible effect needs a forest view, as the fixture terrain carries no forest
+    floor. **V08: no visible change, doorway view unchanged, saving not met:** in dense fog tiles go 34 → 18 but cards only
+    89,138 → 85,219 (−4.4 %; the sparse horizon band −66 %), read 1.5 s after the capture's own reading, which came too
+    early. The sealed room never reduces (kept off until the indoor controller certifies sightlines).
+  - **Next:** rerun the gate on the V08 fix, then bisect by group with `off`-side selectors only.
   - **Fixture captures (`off`, V01, V02, V08; `occlusion` at 9 and 16) clear nothing.** V02 had 0 certified texels ("casters not
     ready"), fixed in `584a46aa`. The 9 frames are void: bushes and meadow grass stand on the
     scored soil, in different amounts per arm, because layers were hidden once, before the scatter had streamed in. The

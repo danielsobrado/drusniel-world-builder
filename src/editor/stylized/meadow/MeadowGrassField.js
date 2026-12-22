@@ -17,7 +17,7 @@ import { spellWorldEnabled } from '../../vfx/render/SpellWorldLight.js';
 import { MeadowTileLayer } from './MeadowTileLayer.js';
 import { createMeadowUniforms } from './meadowUniforms.js';
 import { meadowBladeBoundsPadding, meadowCardBoundsPadding } from './MeadowPageBounds.js';
-import { quantizedCardReach } from './cardVisibilityReach.js';
+import { visibleCardReach } from './cardVisibilityReach.js';
 
 // Per layer and frame. A dense tile (~560 KB) still publishes alone, and one
 // oversized tile may always progress; several small sparse or card tiles may
@@ -218,15 +218,14 @@ export class MeadowGrassField {
   }
 
   /**
-   * V08: the regional limit and the proven-visibility factor, taking the smaller. Tile
-   * membership is quantized to tile boundaries and the layout invalidated only when it
-   * changes; the fade follows the continuous distance.
+   * V08: the regional limit and the proven-visibility factor, taking the smaller. The layout is
+   * invalidated only when tile membership changes; the fade follows the continuous distance.
    */
   setVisibleCardReach(regionalFactor, visibilityFactor) {
     if (!this.cards) return;
     this.cards.trackCardVisibility = true;
-    const { distance, membership } = quantizedCardReach({
-      base: this.baseCardDistance, factor: Math.min(regionalFactor, visibilityFactor),
+    const { distance, membership } = visibleCardReach({
+      base: this.baseCardDistance, regionalFactor, visibilityFactor,
       fadeIn: this.uniforms.cardFadeIn.value.y, tileSize: this.cards.tileSize,
     });
     if (distance !== this.cardDistance) {

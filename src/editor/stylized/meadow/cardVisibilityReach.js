@@ -104,3 +104,14 @@ export function quantizedCardReach({ base, factor, fadeIn, tileSize }) {
   const membership = Math.min(base, Math.max(minimum, Math.ceil(distance / tileSize) * tileSize));
   return { distance, membership };
 }
+
+/**
+ * The regional limit and the proven-visibility factor together, the smaller winning. Only the
+ * visibility part is quantized: the regional limit already bounds membership exactly, and rounding
+ * it up would submit a ring of tiles that have wholly faded out.
+ */
+export function visibleCardReach({ base, regionalFactor, visibilityFactor, fadeIn, tileSize }) {
+  const regional = Math.min(base, Math.max(fadeIn + tileSize, base * regionalFactor));
+  const visible = quantizedCardReach({ base, factor: visibilityFactor, fadeIn, tileSize });
+  return { distance: Math.min(regional, visible.distance), membership: Math.min(regional, visible.membership) };
+}
