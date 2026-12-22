@@ -52,12 +52,13 @@ export const FIXTURE_ROOM = Object.freeze({
  * `receivers` are the solids whose pixels are scored; `canopy` places the leaf patch (shadow
  * caster and WSC canopy, never a solid); `opening` is the doorway whose far side must not lose
  * detail; `fogDensity` is the sky fog's base density for the scene; `hideLayers` are scatter
- * layers kept out of the scored ground.
+ * layers kept out of the scored ground; `ownsSolids` lets the boxes alone answer the caster feed
+ * (fixtureCasterSource).
  */
 export const FIXTURE_SCENES = Object.freeze({
   occlusion: Object.freeze({
     solids: Object.freeze([...OPAQUE_BOXES, ...FIXTURE_STONES]), receivers: FIXTURE_STONES, canopy: true,
-    opening: null, fogDensity: null, camera: FIXTURE_LAYOUT.camera,
+    opening: null, fogDensity: null, camera: FIXTURE_LAYOUT.camera, ownsSolids: true,
     hideLayers: Object.freeze(['grass', 'flowers', 'details', 'trees', 'bushes', 'rocks', 'crags', 'tropical']),
   }),
   'dense-fog': Object.freeze({

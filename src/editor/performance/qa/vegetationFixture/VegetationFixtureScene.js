@@ -51,7 +51,7 @@ export class VegetationFixtureScene {
     if (current && current === this.casters) return false;
     this.releaseCasters?.();
     this.innerCasters = current;
-    this.casters = fixtureCasterSource(current, this.casterBoxes);
+    this.casters = fixtureCasterSource(current, this.casterBoxes, { ownsSolids: this.definition.ownsSolids });
     this.releaseCasters = registerSunCasterSource(this.casters);
     return true;
   }
@@ -125,7 +125,7 @@ export class VegetationFixtureScene {
       },
       sun: [sun.x, sun.y, sun.z],
       casterSource: { id: sunCasterSource()?.id ?? null, inner: this.innerCasters?.id ?? null,
-        familiesComplete: this.casters.familiesComplete },
+        familiesComplete: this.casters.familiesComplete, ownsSolids: Boolean(this.definition.ownsSolids) },
       sunPermission: field?.sunPermission ? { ...field.sunPermission.stats } : null,
       canopyCompanion: Boolean(field?.canopy),
       cardVisibility: e.stylizedSurface?.cardVisibility ? { factor: e.stylizedSurface.cardVisibility.reach.factor ?? null,

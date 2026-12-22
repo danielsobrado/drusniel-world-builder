@@ -46,8 +46,19 @@ const overlaps = (a, b) => a.minX <= b.maxX && a.maxX >= b.minX && a.minY <= b.m
 /**
  * The world's caster feed plus the fixture's solids. It vouches for nothing the inner feed
  * cannot: without one, or before it is ready, permission stays zero.
+ *
+ * With `ownsSolids` the fixture's boxes are the whole answer. The collision world holds chunks
+ * around a walking player only, so under the fixture's fly camera it never becomes ready and V02
+ * would go untested. Only the scored soil may rely on this: its scene hides the near scatter, and
+ * the trees left in the distance are too far away to shade it.
  */
-export function fixtureCasterSource(inner, boxes) {
+export function fixtureCasterSource(inner, boxes, { ownsSolids = false } = {}) {
+  if (ownsSolids) return Object.freeze({
+    id: 'vegetation-fixture',
+    familiesComplete: true,
+    revision: () => 'fixture-only',
+    casters: aabb => ({ ready: true, boxes: boxes.filter(box => overlaps(box, aabb)) }),
+  });
   return Object.freeze({
     id: 'vegetation-fixture',
     familiesComplete: inner ? inner.familiesComplete !== false : false,

@@ -89,6 +89,17 @@ test('caster feed: the fixture solids join a ready world feed and never vouch al
   assert.equal(feed.casters(region).ready, false);
 });
 
+test('the occlusion scene answers the caster feed alone, so V02 certifies without a walking player', () => {
+  const boxes = canonicalBoxes(FIXTURE_SCENES.occlusion.solids);
+  const unready = { id: 'collision', familiesComplete: true, revision: () => 1, casters: () => ({ ready: false, boxes: [] }) };
+  assert.equal(FIXTURE_SCENES.occlusion.ownsSolids, true);
+  const feed = fixtureCasterSource(unready, boxes, { ownsSolids: true });
+  const region = { minX: FIXTURE_ANCHOR.x - 20, maxX: FIXTURE_ANCHOR.x + 20, minY: 0, maxY: 100, minZ: FIXTURE_ANCHOR.z - 20, maxZ: FIXTURE_ANCHOR.z + 20 };
+  assert.equal(feed.familiesComplete, true);
+  assert.deepEqual(feed.casters(region), { ready: true, boxes: [...boxes] });
+  for (const id of ['dense-fog', 'sealed-room', 'open-doorway']) assert.ok(!FIXTURE_SCENES[id].ownsSolids, id);
+});
+
 test('canopy overlay: 0.9 under the patch, 0 on the rest of the soil, untouched beyond; one colour', () => {
   const overlay = fixtureCanopyOverlay();
   assert.equal(overlay.coverageAt(FIXTURE_ANCHOR.x, FIXTURE_ANCHOR.z), 0.9);
