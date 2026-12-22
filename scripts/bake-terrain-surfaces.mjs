@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * Bakes the terrain's ground detail and snow grain from Procedural Texture Lab surfaces
+ * Bakes the terrain's ground detail, leaf litter and snow grain from Procedural Texture Lab surfaces
  * (config/terrain-surface-bake.yaml).
  *
- * Usage: npm run bake:terrain-surfaces [-- --only ground|snow]
+ * Usage: npm run bake:terrain-surfaces [-- --only ground|floor|snow]
  * Set CHROME_BIN to use a Chromium other than Playwright's own.
  */
 import fs from 'node:fs';
@@ -13,7 +13,8 @@ import { parseArgs } from 'node:util';
 import yaml from 'js-yaml';
 import sharp from 'sharp';
 import { TERRAIN_MATERIAL_FAMILIES } from '../src/editor/materials/TerrainMaterialFamilyConstants.js';
-import { channelStatistics, matchStatistics, surfaceDetail } from './lib/surface-detail-math.mjs';
+import { GROUND_LAYER_MEAN } from '../src/editor/stylized/path/groundLayerIds.js';
+import { channelStatistics, matchStatistics, neutralLayer, surfaceDetail } from './lib/surface-detail-math.mjs';
 import { withSurfaceBaker } from './lib/surface-bake-browser.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -48,6 +49,18 @@ async function bakeGround(bake) {
     .webp({ quality: 92, smartSubsample: true, effort: 6 }).toFile(output(file));
 }
 
+/** Each layer replaces the scan of its name in the terrain's ground layers. */
+async function bakeFloor(bake) {
+  const { directory, tileMetres, size, bakeSize, occlusion, relief, layers } = config.floor;
+  for (const [name, { deviation, chroma, ...recipe }] of Object.entries(layers)) {
+    const maps = await bake({ ...recipe, tileMetres }, bakeSize);
+    const detail = surfaceDetail(maps, bakeSize, size, { occlusion, relief, deviation, chroma });
+    await sharp(toBytes(neutralLayer(detail, GROUND_LAYER_MEAN)), { raw: { width: size, height: size, channels: 3 } })
+      .webp({ quality: 88 }).toFile(output(path.join(directory, `${name}.webp`)));
+    console.log(`floor ${name}: ${recipe.surface} #${recipe.seed}`);
+  }
+}
+
 const plane = (bytes, channel) => Float32Array.from({ length: bytes.length / 4 }, (_, index) => bytes[index * 4 + channel] / 255);
 const interleave = (planes) => toBytes(Float32Array.from({ length: planes[0].length * planes.length }, (_, at) => planes[at % planes.length][Math.floor(at / planes.length)]));
 
@@ -74,6 +87,7 @@ async function bakeSnow(bake) {
 }
 
 await withSurfaceBaker(async (bake) => {
-  if (only !== 'snow') await bakeGround(bake);
-  if (only !== 'ground') await bakeSnow(bake);
+  for (const [name, work] of Object.entries({ ground: bakeGround, floor: bakeFloor, snow: bakeSnow })) {
+    if (!only || only === name) await work(bake);
+  }
 });

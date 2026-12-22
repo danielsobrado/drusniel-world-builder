@@ -1,6 +1,7 @@
-// node scripts/bake-ground-layers.mjs <folder of downloaded 1K diffuse JPGs>
+// node scripts/bake-ground-layers.mjs <folder of downloaded 1K diffuse JPGs> [layer]
 // Rewrites public/assets/ground/layers/: tiling scans whose mean is neutral, so the
 // terrain multiplies them over its own palette (terrainGroundLayers.js). Sources: docs/licenses/ground-layers.md.
+// The litter layer is baked by bake-terrain-surfaces.mjs instead.
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import sharp from 'sharp';
@@ -9,10 +10,12 @@ const SIZE = 1024;
 /** Linear mean each channel is scaled to; the shader divides by the same value. */
 const TARGET_MEAN = 0.3;
 const OUT = 'public/assets/ground/layers';
+const LUMA = [0.2126, 0.7152, 0.0722];
 const decode = v => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
 const encode = v => (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055);
 
-async function neutralize(source, name, repeats = 1) {
+/** `chroma` is the share of the scan's own hue kept: a two-hued scan turns to its opposites on a pale biome. */
+async function neutralize(source, name, repeats = 1, chroma = 1) {
   const cell = Math.floor(SIZE / repeats);
   const tile = await sharp(source).removeAlpha().resize(cell, cell).raw().toBuffer();
   const data = Buffer.alloc(SIZE * SIZE * 3);
@@ -27,18 +30,21 @@ async function neutralize(source, name, repeats = 1) {
     return sum / (linear.length / 3);
   });
   const out = Buffer.alloc(data.length);
-  for (let i = 0; i < linear.length; i++) {
-    out[i] = Math.round(255 * encode(Math.min(1, linear[i] * TARGET_MEAN / mean[i % 3])));
+  for (let i = 0; i < linear.length; i += 3) {
+    const neutral = mean.map((value, c) => linear[i + c] * TARGET_MEAN / value);
+    const grey = neutral.reduce((sum, value, c) => sum + value * LUMA[c], 0);
+    neutral.forEach((value, c) => { out[i + c] = Math.round(255 * encode(Math.min(1, grey + (value - grey) * chroma))); });
   }
   await sharp(out, { raw: info }).webp({ quality: 88 }).toFile(path.join(OUT, `${name}.webp`));
   console.log(name, mean.map(v => v.toFixed(3)).join(' '));
 }
 
-const raw = process.argv[2];
-if (!raw) throw new Error('Usage: bake-ground-layers.mjs <folder>');
+const [raw, only] = process.argv.slice(2);
+if (!raw) throw new Error('Usage: bake-ground-layers.mjs <folder> [layer]');
 await mkdir(OUT, { recursive: true });
-await neutralize('public/assets/ground/path/ground_0109_color_roughness_1k.webp', 'grit');
+const wanted = name => !only || only === name;
+if (wanted('grit')) await neutralize('public/assets/ground/path/ground_0109_color_roughness_1k.webp', 'grit');
 // Repeats put each scan near its real size on the terrain's 5–8 m tile.
-for (const [file, name, repeats] of [['Grass004', 'grass', 2], ['Ground037', 'mossy', 1], ['dry_decay_leaves', 'litter', 3], ['dry_ground_01', 'cracked', 2]]) {
-  await neutralize(path.join(raw, `${file}.jpg`), name, repeats);
+for (const [file, name, repeats, chroma] of [['Grass004', 'grass', 2], ['Ground037', 'mossy', 1, 0.4], ['dry_ground_01', 'cracked', 2]]) {
+  if (wanted(name)) await neutralize(path.join(raw, `${file}.jpg`), name, repeats, chroma);
 }

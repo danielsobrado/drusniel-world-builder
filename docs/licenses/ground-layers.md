@@ -7,7 +7,7 @@
 |-------|--------|---------|
 | `grass` | [ambientCG Grass004](https://ambientcg.com/view?id=Grass004) | CC0 |
 | `mossy` | [ambientCG Ground037](https://ambientcg.com/view?id=Ground037) | CC0 |
-| `litter` | [Poly Haven dry_decay_leaves](https://polyhaven.com/a/dry_decay_leaves) | CC0 |
+| `litter` | Baked from the Procedural Texture Lab's `ground-leaf-litter` (`npm run bake:terrain-surfaces -- --only floor`) | The project's own |
 | `cracked` | [Poly Haven dry_ground_01](https://polyhaven.com/a/dry_ground_01) | CC0 |
 | `grit` | The project's existing `ground/path/ground_0109` dirt | As that texture |
 

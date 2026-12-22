@@ -5,7 +5,9 @@ import yaml from 'js-yaml';
 import sharp from 'sharp';
 import { surfacePreset } from 'procedural-texture-lab/surface';
 import { TERRAIN_MATERIAL_FAMILIES } from '../src/editor/materials/TerrainMaterialFamilyConstants.js';
-import { channelStatistics, matchStatistics, shrink, surfaceDetail } from '../scripts/lib/surface-detail-math.mjs';
+import { GROUND_LAYER_MEAN } from '../src/editor/stylized/path/groundLayerIds.js';
+import { resolvePathPaint } from '../src/editor/stylized/path/terrainPathPaint.js';
+import { channelStatistics, matchStatistics, neutralLayer, shrink, srgbToLinear, surfaceDetail } from '../scripts/lib/surface-detail-math.mjs';
 
 const read = (file) => yaml.load(fs.readFileSync(new URL(`../config/${file}`, import.meta.url), 'utf8'));
 const bake = read('terrain-surface-bake.yaml');
@@ -31,6 +33,26 @@ test('a featureless surface leaves the ground as it is', () => {
   assert.ok(detail.every((value) => Math.abs(value - 0.5) < 1e-3));
 });
 
+test('a neutral layer has the mean asked for in every channel', () => {
+  const detail = Float32Array.from({ length: 3000 }, (_, index) => 0.4 + ((index * 7) % 20) / 100);
+  const linear = neutralLayer(detail, 0.3).map(srgbToLinear);
+  for (const channel of [0, 1, 2]) assert.ok(Math.abs(channelStatistics(linear, channel, 3).mean - 0.3) < 1e-3);
+});
+
+test('woodland floors are neutral, so each biome keeps its own colour', async () => {
+  assert.equal(bake.floor.tileMetres, resolvePathPaint().repeatMeters);
+  for (const name of ['litter', 'mossy']) {
+    const { data, info } = await sharp(new URL(`../${bake.floor.directory}/${name}.webp`, import.meta.url).pathname)
+      .raw().toBuffer({ resolveWithObject: true });
+    assert.deepEqual([info.width, info.height], [bake.floor.size, bake.floor.size]);
+    const linear = Float32Array.from(data, (value) => srgbToLinear(value / 255));
+    for (const channel of [0, 1, 2]) {
+      const { mean } = channelStatistics(linear, channel, info.channels);
+      assert.ok(Math.abs(mean - GROUND_LAYER_MEAN) < 0.01, `${name} tints channel ${channel}: ${mean}`);
+    }
+  }
+});
+
 test('the baked ground detail fits the terrain atlas and leaves its biomes their brightness', async () => {
   assert.equal(`public${families.detail.url}`, bake.ground.file);
   assert.equal(bake.ground.resolution, families.resolution);
@@ -47,7 +69,7 @@ test('the baked ground detail fits the terrain atlas and leaves its biomes their
 });
 
 test('every baked terrain surface names a preset that exists', () => {
-  const rows = [...Object.values(bake.ground.families).flatMap(({ variants }) => variants), bake.snow];
+  const rows = [...Object.values(bake.ground.families).flatMap(({ variants }) => variants), ...Object.values(bake.floor.layers), bake.snow];
   for (const { surface } of rows) assert.ok(surfacePreset(surface).tileMetres > 0);
   assert.deepEqual(Object.keys(bake.ground.families), [...TERRAIN_MATERIAL_FAMILIES]);
 });

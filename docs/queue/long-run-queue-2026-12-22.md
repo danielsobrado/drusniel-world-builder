@@ -2588,6 +2588,18 @@ were trimmed and levelled offline but not heard in game.
   no shimmer on tile rows at distance; town textures stay in budget.
 - **If it fails:** a roof goes back by removing `roofs` from its dressing in `SettlementDressing.js`.
 
+### 81. Leaf litter and calmer moss · native look — queued
+
+- Added 2026-12-22. Preconditions as item 75; run with item 79, which draws on the same ground.
+- **What:** the `litter` ground layer is baked leaf litter instead of a photograph repeated three times a tile, and `mossy`
+  keeps 0.4 of its hue. Images only: no shader, binding or size changed. Seen only multiplied over biome colours, not in game.
+- **Command:** `npm run dev`, then `core-deciduous-off-12`, `core-rainforest-off-12` and `core-taiga-snow-12`, and one look
+  each at tundra and wetland.
+- **Check:** leaves are leaf-sized beside the plants and don't shimmer while walking; moss is still green enough in the
+  rainforest; no violet on tundra.
+- **If it fails:** restore `public/assets/ground/layers/litter.webp` or `mossy.webp` from `426ba26`; for moss alone, raise its
+  chroma in `scripts/bake-ground-layers.mjs`.
+
 ## Findings waiting for the 0B report
 
 Recorded 2026-12-01, from reading the code at `1643ea82` (nothing run):

@@ -1,11 +1,12 @@
-# Baked ground detail and snow grain
+# Baked ground detail, leaf litter and snow grain
 
-The terrain's close-range detail and its snow grain are made offline from Procedural Texture Lab surface
+The terrain's close-range detail, its leaf litter and its snow grain are made offline from Procedural Texture Lab surface
 presets and committed as images. The game only loads them; it never bakes them.
 
 | Output | Drawn by | Recipe |
 |---|---|---|
 | `public/assets/textures/terrain/ground-detail.webp` | `TerrainMaterialFamilyAtlas.js` | `ground` in `config/terrain-surface-bake.yaml` |
+| `public/assets/ground/layers/litter.webp` | `terrainGroundLayers.js`: woodland floors within 45 m | `floor` in the same file |
 | `public/assets/textures/snow/snow-grain-*.jpg` | `snowTextures.js`: terrain snow and every snow coat | `snow` in the same file |
 
 ## Rebaking
@@ -29,6 +30,13 @@ first frame. If the image cannot be loaded, the generated layers stay. No sample
 
 Its `resolution` must match `families.resolution`; `test/terrain-surface-bake.test.js` checks the size, the neutral
 brightness and the preset names.
+
+## Leaf litter
+
+A layer of the terrain's ground scans, drawn over `repeatMeters` of `terrainPathPaint.js`. Every channel has the linear mean
+`GROUND_LAYER_MEAN`, so the biome keeps its colour. Its neighbours are photographs from `scripts/bake-ground-layers.mjs`.
+`mossy` stays a photograph, for baked cushions read as paving, but keeps only `chroma` 0.4 of its hue: with all of it, bare
+ground between the moss turned violet on pale biomes.
 
 ## Snow grain
 

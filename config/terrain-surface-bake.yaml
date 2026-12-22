@@ -67,3 +67,23 @@ snow:
     occlusion: { mean: 0.944, deviation: 0.037 }
     roughness: { mean: 0.715, deviation: 0.044 }
     height: { mean: 0.274, deviation: 0.10 }
+
+# Leaf litter for the terrain's ground layers (terrainGroundLayers.js), over the
+# `repeatMeters` they are drawn at (terrainPathPaint.js). Like the photographed layers beside
+# them they are neutral: every channel has the linear mean GROUND_LAYER_MEAN.
+floor:
+  directory: public/assets/ground/layers
+  tileMetres: 4.9
+  size: 1024
+  bakeSize: 2048
+  occlusion: 1.2
+  relief: 0.4
+  layers:
+    litter:
+      surface: ground-leaf-litter
+      seed: 51
+      deviation: 0.10
+      chroma: 0.45
+      # Leaves of 5 to 9 cm.
+      shape: { fineCount: 96, fineCover: 1, mediumCount: 72, mediumCover: 1, coarseCount: 52, coarseCover: 0.75 }
+      weather: { occlusionMetres: 0.06 }

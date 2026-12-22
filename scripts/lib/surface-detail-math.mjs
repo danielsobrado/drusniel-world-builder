@@ -3,6 +3,8 @@ const MATCH_PASSES = 6;
 
 export const srgbToLinear = (value) => (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
 
+export const linearToSrgb = (value) => (value <= 0.0031308 ? value * 12.92 : 1.055 * value ** (1 / 2.4) - 0.055);
+
 /** Mean and standard deviation of one channel of interleaved values. */
 export function channelStatistics(values, channel = 0, stride = 1) {
   let sum = 0;
@@ -65,4 +67,11 @@ export function surfaceDetail({ color, arm }, size, target, { occlusion, relief,
     });
   });
   return result;
+}
+
+/** Detail from `surfaceDetail` as an sRGB layer whose every channel has the linear mean `mean`. */
+export function neutralLayer(detail, mean) {
+  const linear = detail.map((value) => value ** 2);
+  const gains = [0, 1, 2].map((channel) => mean / channelStatistics(linear, channel, 3).mean);
+  return linear.map((value, index) => linearToSrgb(Math.min(1, value * gains[index % 3])));
 }
