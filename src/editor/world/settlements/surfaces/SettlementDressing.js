@@ -1,11 +1,13 @@
+import { WORKSHOP_UV_DENSITY } from '../../../workshop/WorkshopProjectedUv.js';
+
 /**
  * Which surface textures each settlement wears.
  *
  * A *surface set* is one texture triple (colour, normal, packed
  * AO/roughness/metalness). It is either photographed — CC0, under
  * `public/assets/textures/settlement/`, fetched by
- * `scripts/fetch-settlement-textures.mjs` — or procedural: a Procedural Texture
- * Lab recipe under `public/assets/materials/settlement/`, generated in GPU
+ * `scripts/fetch-settlement-textures.mjs` — or baked on the GPU from a Procedural
+ * Texture Lab surface preset (`surface`), or procedural: an older Lab recipe under `public/assets/materials/settlement/`, generated in GPU
  * memory when it is first wanted. A *dressing* names one set per
  * role, and every settlement is given a dressing by its id — so two towns of
  * one culture share stone and render (SettlementProfile) yet are paved and
@@ -27,9 +29,12 @@
  * runtime over `bakeMetres` of its procedural domain. `neutralGain` makes such
  * a set tintable — its luminance times the gain, with no hue of its own.
  *
+ * `surface` is a Procedural Texture Lab surface preset, baked at `size` texels over the
+ * preset's own `tileMetres`, so bricks and setts are the size they are laid at.
+ *
  * A town waits for its dressing, so a set must generate in seconds. Baked a
  * layer a pass (SettlementProceduralBaker.bakeStaged) these take 2–4 s on a
- * desktop GPU; as one shader the cut cobble took 45 s. (The Lab's two stone
+ * desktop GPU; as one shader a nine-layer cobble took 45 s. (The Lab's two stone
  * fields were dropped as too blotchy for dressed masonry.) Emitting the noise as
  * shader functions instead of inline was tried first and changed nothing: it
  * is the size of the one shader, not how it is written.
@@ -42,6 +47,12 @@
  * different game beside the painted rocks, trees and grass.
  */
 const CLOSE_UP = Object.freeze({ size: 1024, median: 7 });
+
+/** A baked set worn by a building: its repeat puts the preset's metres on the workshop's projected UVs. */
+const wallSurface = (surface, tileMetres, options = {}) => Object.freeze({
+  surface, tileMetres, size: CLOSE_UP.size, repeat: 1 / (WORKSHOP_UV_DENSITY * tileMetres), ...options,
+});
+const pavingSurface = (surface, tileMetres, weather = null) => Object.freeze({ surface, tileMetres, size: CLOSE_UP.size, weather });
 
 export const SETTLEMENT_SURFACE_SETS = Object.freeze({
   'cobble-grey': Object.freeze({ source: 'cobblestone_floor_08', tileMetres: 1.9, ...CLOSE_UP }),
@@ -85,8 +96,13 @@ export const SETTLEMENT_SURFACE_SETS = Object.freeze({
   // `hue` is how much of the scan's colour stays.
   'bark-living': Object.freeze({ scan: 'swamp', neutralMean: 190, hue: 0.45, contrast: 0.8 }),
   'plaster-aged': Object.freeze({ ptl: 'designer-aged-plaster', bakeMetres: 2.4, neutralGain: 1.3 }),
-  'cobble-cut': Object.freeze({ ptl: 'cut-cobble-stone', bakeMetres: 2.4, tileMetres: 2.4 }),
-  'earth-gravel': Object.freeze({ ptl: 'limestone-gravel', bakeMetres: 3, tileMetres: 3 }),
+  'cobble-cut': pavingSurface('cobble-setts', 1.8),
+  'earth-gravel': pavingSurface('ground-gravel', 1.2),
+  'brick-english': wallSurface('brick-english', 1.35, { ownColour: true }),
+  'brick-flemish': wallSurface('brick-flemish', 1.35, { ownColour: true }),
+  // Exposed for a street under the sky: pale stone held back, black basalt lifted off black.
+  'flag-elven': pavingSurface('elven-ashlar', 2.4, Object.freeze({ exposure: 0.8 })),
+  'flag-basalt': pavingSurface('umbral-basalt', 2.2, Object.freeze({ exposure: 2.6 })),
 });
 
 /** The roles a dressing fills; the roof set follows the settlement style's roofing. */
@@ -124,13 +140,21 @@ const dressing = (key, cobble, flagstone, timberTone, { plaster = 'plaster-lime'
 const DRESSINGS = Object.freeze([
   dressing('grey-setts', 'cobble-grey', 'flag-monastery', 'brown', { plaster: 'plaster-painted' }),
   dressing('mossy-lanes', 'cobble-mossy', 'flag-monastery', 'grey', { plaster: 'plaster-flaking' }),
-  dressing('dark-quarter', 'cobble-dark', 'flag-slate', 'dark', { plaster: 'plaster-daub', rubble: 'brick-castle' }),
+  dressing('dark-quarter', 'cobble-dark', 'flag-slate', 'dark', { plaster: 'plaster-daub', rubble: 'brick-english' }),
   dressing('river-stone', 'cobble-old', 'flag-monastery', 'dark', { plaster: 'plaster-daub' }),
   dressing('old-market', 'cobble-cut', 'flag-monastery', 'grey', { plaster: 'plaster-painted', earth: 'earth-gravel' }),
-  dressing('black-setts', 'cobble-dark', 'flag-monastery', 'brown', { plaster: 'plaster-flaking', rubble: 'brick-weathered' }),
+  dressing('black-setts', 'cobble-dark', 'flag-monastery', 'brown', { plaster: 'plaster-flaking', rubble: 'brick-flemish' }),
   dressing('kit-setts', 'cobble-kit', 'flag-slate', 'dark', { plaster: 'plaster-painted' }),
   dressing('old-town', 'cobble-old', 'flag-monastery', 'brown', { plaster: 'plaster-painted', earth: 'earth-gravel' }),
 ]);
+
+/** Dressings of one realm alone: its towns always wear theirs, and no other town may. */
+const REALM_DRESSINGS = Object.freeze([
+  dressing('elven-grove', 'cobble-mossy', 'flag-elven', 'grey', { plaster: 'plaster-flaking' }),
+  dressing('umbral-depth', 'cobble-dark', 'flag-basalt', 'dark', { plaster: 'plaster-flaking', rubble: 'brick-flemish' }),
+]);
+
+export const SETTLEMENT_REALM_DRESSING_KEYS = Object.freeze(REALM_DRESSINGS.map(({ key }) => key));
 
 export const SETTLEMENT_DRESSING_KEYS = Object.freeze(DRESSINGS.map(({ key }) => key));
 
@@ -139,7 +163,7 @@ export const SETTLEMENT_DRESSING_KEYS = Object.freeze(DRESSINGS.map(({ key }) =>
  *
  * A realm that prefers a dressing (its architecture's `dressingPreference`)
  * gets it in two towns of three, so its towns read as one people's without
- * all being paved alike.
+ * all being paved alike. A realm's own dressing is worn by every one of its towns.
  *
  * @param {{ id: number }} settlement
  * @param {{ topStyle: string }} style the settlement's style (SettlementProfile)
@@ -150,7 +174,8 @@ export function dressingFor(settlement, style, preference = null, { grown = fals
   let hash = Math.imul((settlement.id | 0) ^ 0x51ed27, 0x9e3779b1);
   hash ^= hash >>> 15;
   const preferred = DRESSINGS.find(({ key }) => key === preference);
-  const base = preferred && (hash >>> 0) % 3 !== 0 ? preferred : DRESSINGS[(hash >>> 0) % DRESSINGS.length];
+  const own = REALM_DRESSINGS.find(({ key }) => key === preference);
+  const base = own ?? (preferred && (hash >>> 0) % 3 !== 0 ? preferred : DRESSINGS[(hash >>> 0) % DRESSINGS.length]);
   return Object.freeze({
     ...base,
     timber: 'timber-beam',

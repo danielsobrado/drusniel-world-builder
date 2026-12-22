@@ -35,7 +35,7 @@ test('sites pool buildings only when their building surfaces and timber tone mat
 function fixture() {
   const library = new SettlementSurfaceLibrary();
   let fail, disposed = 0, photographed = 0;
-  library.generateProcedural = () => new Promise((_, reject) => { fail = reject; });
+  library.bakeSurface = () => new Promise((_, reject) => { fail = reject; });
   library.loadPhotographed = async name => { photographed++; return { name, dispose() { disposed++; } }; };
   return { library, fail: () => fail(new Error('injected load failure')),
     counts: () => ({ disposed, photographed }) };
@@ -84,7 +84,7 @@ test('partially loaded photographed sets release every successful texture on fai
 test('successful completion after release disposes its set without reviving the lease', async () => {
   const library = new SettlementSurfaceLibrary();
   let finish, disposed = 0;
-  library.generateProcedural = () => new Promise(resolve => { finish = resolve; });
+  library.bakeSurface = () => new Promise(resolve => { finish = resolve; });
   library.loadPhotographed = async name => ({ name, dispose() { disposed++; } });
   const lease = library.acquire(dressing);
   lease.release();

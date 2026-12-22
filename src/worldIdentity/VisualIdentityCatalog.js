@@ -560,7 +560,7 @@ export const LORE_REALM_CATALOG = Object.freeze({
       weathering: 0.28,
       foundationType: 'root-bridged-canopy',
       streetGrammar: 'organic-canopy-ring',
-      dressingPreference: 'mossy-lanes',
+      dressingPreference: 'elven-grove',
       silhouetteSummary: 'Root-spanning stone bridges, living-bough council pavilions, botanical ward sanctuaries, terraced stream mills, and ranger canopy watch-platforms.',
     }),
     mandatoryLandmarks: Object.freeze([
@@ -613,7 +613,7 @@ export const LORE_REALM_CATALOG = Object.freeze({
       weathering: 0.36,
       foundationType: 'carved-basalt-ledge',
       streetGrammar: 'vertical-cavern-tier',
-      dressingPreference: 'black-setts',
+      dressingPreference: 'umbral-depth',
       silhouetteSummary: 'Cliff-hugging noble house compounds, void-spanning basalt arch bridges, spore/fungus cultivation halls, rift-seal checkpoints, and pale mineral wayfinders.',
     }),
     mandatoryLandmarks: Object.freeze([

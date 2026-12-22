@@ -2534,6 +2534,18 @@ were trimmed and levelled offline but not heard in game.
   is worse, first set `blemishes: 0` (its texture tap compiles out) and repeat.
 - **Afterwards:** record SHA, adapter, scores and timings here. A failed gate turns off its part in `editor.config.yaml`.
 
+### 78. Baked settlement surfaces · native look and bake time — queued
+
+- Added 2026-12-22. Preconditions as item 75.
+- **What:** brick walls (`brick-english`, `brick-flemish`), setts, gravel and the Elenoria and Umbra'kor paving are
+  baked from Procedural Texture Lab surface presets and are on in `main`. They have only been seen on software WebGPU.
+- **Command:** `npm run dev`, then `npm run qa:settlement:lab -- --golden` in a town of each dressing: `dark-quarter`,
+  `black-setts`, `old-market`, `elven-grove`, `umbral-depth`.
+- **Check:** the photographed neighbours and the baked sets sit in one image; no shimmer on brick at distance; the first
+  bake of a session (`generatedMs` on the set) stays within seconds and causes no hitch; town textures stay in budget.
+- **If it fails:** point the dressing's role back at its photographed set in `SettlementDressing.js`; `brick-castle`,
+  `brick-weathered` and the photographed cobbles are still shipped.
+
 ## Findings waiting for the 0B report
 
 Recorded 2026-12-01, from reading the code at `1643ea82` (nothing run):

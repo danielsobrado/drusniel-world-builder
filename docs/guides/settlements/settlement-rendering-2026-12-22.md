@@ -131,6 +131,28 @@ where the stones stop at an opening. Towers, gatehouses and chimneys always had
 a core; house walls were stones alone, so every joint the jitter opened looked
 through the wall, as a dark crack or a line of daylight between courses.
 
+### Baked surfaces
+
+A set with a `surface` is a [Procedural Texture Lab](https://github.com/danielsobrado/drusniel-procedural-textures)
+surface preset (its `docs/surfaces.md`), baked in GPU memory by `SettlementSurfaceBaker` when a town first wants it.
+The brick walls of `dark-quarter` and `black-setts`, the setts and gravel of `old-market` and `old-town`, and the paving
+of Elenoria and Umbra'kor are made this way.
+
+- **Scale is physical.** `tileMetres` is the preset's own. A wall's `repeat` follows from it and the workshop's
+  projected UV density, so a brick is a brick on every house.
+- **Shaders are shared.** A bake is about a dozen small passes compiled once per family; only uniforms differ between
+  presets. The second brick or paving of a session costs no compile. Bakes run one at a time and stop between passes when
+  their town is left.
+- **Tiles close exactly.** The noise is periodic, so there is no cross-faded border.
+- **Tune in the row or the preset.** `weather` on a set overrides the preset's ageing and exposure; anything more is a
+  preset in the Lab's `config/surface-presets.yaml`.
+- Snow, moss and wetness stay with the game's coats: the Lab reports where they would settle and never bakes them in.
+
+A realm's own dressing (`elven-grove`, `umbral-depth`) is worn by all its towns and no others.
+
+Roofs, dressed stone and timber keep their photographs. The workshop models their tiles, blocks and beams, so a
+baked pattern of tiles would be drawn over real ones; they need face-only presets.
+
 ### Procedural sets
 
 Some sets are not images but [Procedural Texture Lab](https://github.com/danielsobrado/drusniel-procedural-textures)
@@ -148,6 +170,8 @@ colour, normal and AO/roughness/metalness. The overshoot is then cross-faded
 back over the opposite edges so the tile repeats. It never leaves the GPU: the
 editor runtime does no readback.
 
+These are the older Lab recipes; no dressing uses one now, and new sets should be baked surfaces.
+
 Two things were learnt the hard way and must stay:
 
 - A whole stack as one shader compiles far slower than its layers do apart:
@@ -162,12 +186,8 @@ Two things were learnt the hard way and must stay:
   generated one for good, leaving walls discarded. Sets are flagged
   `sharedSurface`, and the workshop's three disposers skip that flag.
 
-A town waits for its whole dressing, so a set must generate in seconds; staged,
-the three in use take 2–4 s each. One dressing (`old-market`) is paved with the
-generated cut cobble and gravel. They are plainer than the photographed setts —
-the Lab's presets carry their detail in relief, not colour — so the other five
-dressings keep photographs. A set that fails to generate falls back to its
-role's photographed set.
+A town waits for its whole dressing, so a set must generate in seconds. A set that fails to
+generate falls back to its role's photographed set.
 
 ## Loose stone
 

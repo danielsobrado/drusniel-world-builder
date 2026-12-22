@@ -1,12 +1,14 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
+import { surfacePreset } from 'procedural-texture-lab/surface';
 import { planSettlement } from '../src/editor/world/settlements/SettlementPlanner.js';
 import { rect, rectsOverlap } from '../src/editor/world/settlements/SettlementGeometry.js';
 import { PAVING_LAYERS, SHADE_LAYER, settlementPavingJob, smoothPath } from '../src/editor/world/settlements/paving/SettlementPavingGeometry.js';
 import {
   dressingFor,
   SETTLEMENT_DRESSING_KEYS,
+  SETTLEMENT_REALM_DRESSING_KEYS,
   SETTLEMENT_REALM_ROLES,
   SETTLEMENT_ROLE_FALLBACK,
   SETTLEMENT_SURFACE_ROLES,
@@ -165,16 +167,29 @@ test('every settlement gets a complete dressing, and towns differ', () => {
 
 test('every surface set ships what it is made from', () => {
   for (const [name, set] of Object.entries(SETTLEMENT_SURFACE_SETS)) {
-    assert.equal([set.source, set.scan, set.ptl].filter(Boolean).length, 1, `${name} must come from one photograph, bark scan or recipe`);
+    assert.equal([set.source, set.scan, set.ptl, set.surface].filter(Boolean).length, 1, `${name} must come from one photograph, bark scan, recipe or surface preset`);
     if (set.scan) assert.ok(fs.existsSync(new URL(`../public/assets/textures/bark/scans/${set.scan}-albedo-height.png`, import.meta.url)), `${name} has no scan`);
     if (set.ptl) {
       const recipe = JSON.parse(fs.readFileSync(new URL(`../public/${surfaceSetRecipe(name)}`, import.meta.url), 'utf8'));
       assert.equal(recipe.format, 'ptl-material', `${name} is not a PTL recipe`);
       assert.ok(set.bakeMetres > 0);
+    } else if (set.surface) {
+      assert.equal(surfacePreset(set.surface).tileMetres, set.tileMetres, `${name} is not laid at its preset's own size`);
     } else {
       for (const file of Object.values(surfaceSetFiles(name))) {
         assert.ok(fs.existsSync(new URL(`../public/assets/textures/settlement/${file}`, import.meta.url)), `${file} is missing`);
       }
+    }
+  }
+});
+
+test('a realm dressing is worn by all of its realm and nobody else', () => {
+  for (const key of SETTLEMENT_REALM_DRESSING_KEYS) {
+    for (let id = 1; id <= 60; id += 1) {
+      const own = dressingFor({ id }, { topStyle: 'slate' }, key);
+      assert.equal(own.key, key);
+      for (const role of SETTLEMENT_SURFACE_ROLES) assert.ok(SETTLEMENT_SURFACE_SETS[own[role]], `${key} has no ${role} set`);
+      assert.notEqual(dressingFor({ id }, { topStyle: 'slate' }).key, key);
     }
   }
 });

@@ -42,6 +42,7 @@ export class SettlementSurfaceLibrary {
     this.loader = loader;
     this.sets = new Map();
     this.baker = null;
+    this.surfaceBaker = null;
     this.disposed = false;
   }
 
@@ -84,6 +85,25 @@ export class SettlementSurfaceLibrary {
     return baked;
   }
 
+  async bakeSurface(name, config, isCurrent = () => !this.disposed) {
+    const assertCurrent = () => assertSettlementBakeCurrent(isCurrent, this.disposed);
+    assertCurrent();
+    const started = performance.now();
+    const { SettlementSurfaceBaker } = await import('./SettlementSurfaceBaker.js');
+    assertCurrent();
+    this.surfaceBaker ??= new SettlementSurfaceBaker(this.renderer);
+    const baked = await this.surfaceBaker.bake(name, config, assertCurrent);
+    PerfCounters.inc('settlementTextureLoadMs', performance.now() - started);
+    PerfCounters.inc('settlementTexturesLoaded');
+    return baked;
+  }
+
+  loadSet(name, config, isCurrent) {
+    if (config.surface) return this.bakeSurface(name, config, isCurrent);
+    if (config.ptl) return this.generateProcedural(name, config, isCurrent);
+    return this.loadPhotographed(name, config);
+  }
+
   acquireSet(name) {
     if (this.disposed) throw new Error('Settlement surface library was disposed.');
     let entry = this.sets.get(name);
@@ -94,7 +114,7 @@ export class SettlementSurfaceLibrary {
       this.sets.set(name, entry);
       const currentEntry = entry;
       const isCurrent = () => !this.disposed && this.sets.get(name) === currentEntry;
-      entry.loading = config.ptl ? this.generateProcedural(name, config, isCurrent) : this.loadPhotographed(name, config);
+      entry.loading = this.loadSet(name, config, isCurrent);
     }
     entry.uses += 1;
     return entry.loading;
@@ -148,5 +168,7 @@ export class SettlementSurfaceLibrary {
     }
     this.baker?.dispose();
     this.baker = null;
+    this.surfaceBaker?.dispose();
+    this.surfaceBaker = null;
   }
 }

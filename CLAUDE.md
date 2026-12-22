@@ -232,8 +232,9 @@ Towns are drawn by `SettlementView` from derived plans — see
 per-settlement dressings loaded on approach through `SettlementSurfaceLibrary`;
 do not load them at startup, and keep tintable sets (plaster, stone, roof,
 timber) neutral, because the workshop's vertex colours already carry the hue.
-Procedural sets are generated in GPU memory from PTL recipes: keep that to one
-asynchronously compiled pass, and add only presets that generate in seconds.
+Generated sets are baked in GPU memory from Procedural Texture Lab surface presets
+(`surface` rows in `SettlementDressing.js`), at the preset's own metres, by small
+asynchronously compiled passes; add only presets that generate in seconds.
 
 Residents are the World Simulator's named people wherever its export in
 `public/world-sim/` covers a town, in its streets and in its city below, loaded on approach — see

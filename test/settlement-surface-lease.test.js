@@ -6,7 +6,7 @@ test('same-name surface reacquisition does not revive an obsolete bake', async (
   const library = new SettlementSurfaceLibrary({ loader: {} });
   const jobs = [];
   let retired = 0;
-  library.generateProcedural = (_name, _config, isCurrent) => new Promise(resolve => jobs.push({ isCurrent, resolve }));
+  library.bakeSurface = (_name, _config, isCurrent) => new Promise(resolve => jobs.push({ isCurrent, resolve }));
   const first = library.acquireSet('cobble-cut');
   const same = library.acquireSet('cobble-cut');
   assert.equal(first, same);
