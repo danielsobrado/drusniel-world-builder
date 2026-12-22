@@ -189,8 +189,7 @@
       ],
       "cpuEvidence": "tests 6/6",
       "blockedBy": [
-        "native motion clips",
-        "Perf gate 2026-12-22 on 62780713 (laptop-rtx5050): GPU p50 +1.39/+1.88/+1.09 ms (limit 0.5), CPU p95 +3.77/+1.56/+1.55 ms (limit 0.3). Off until the exposure is one precomputed lookup."
+        "Perf gate failed on 62780713 and, with 240 GPU samples a run, on bd943f2e (laptop-rtx5050): GPU p50 +0.69, GPU p95 +1.37, CPU p95 +4.79, frame p95 +3.10 ms. Off until the exposure is one precomputed lookup."
       ],
       "reviewerVerdict": "PENDING"
     },
@@ -265,9 +264,8 @@
       ],
       "cpuEvidence": "Independent scene/time, clip and reverse LOD plans. Exact bounded-memory temporal p95 and invalid evidence controls passed.",
       "blockedBy": [
-        "controlled visibility and occlusion scenes",
-        "motion clip harness",
-        "native per-effect and combined comparisons"
+        "Shipped set V02+V03+V05+V07+V08+V09 on bd943f2e: GPU limits met, CPU p95 +1.72, frame p95 +1.48, hitches +22.5 fail; identical builds fail one metric 83 % of the time on laptop-rtx5050. User decision pending.",
+        "V04 rebake (item 70), then the 24-pose release run"
       ],
       "reviewerVerdict": "PENDING"
     }

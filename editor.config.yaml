@@ -3194,8 +3194,8 @@ stylizedSurface:
   # 0.5). Back on once its canopy fill costs less. V06 is off: timed alone on 2026-12-22 (same
   # laptop and route, 62780713, three ABBA blocks against off) GPU p50 rose +1.4/+1.9/+1.1 ms and
   # CPU p95 +3.8/+1.6/+1.6 ms. It reads 12-16 ground texels per plant vertex; back on once the
-  # exposure comes from one precomputed lookup. (GPU p50 rests on ~20 timed frames a run; at equal
-  # route positions it is about +0.5 ms. Repeat queued.) Parsed and validated as a whole even while disabled (forest/vegetationResponseSettings.js); QA thresholds live in
+  # exposure comes from one precomputed lookup. (Repeated on bd943f2e with 240 GPU
+  # samples a run: +1.36 ms at equal route positions, CPU p95 +4.8 ms.) Parsed and validated as a whole even while disabled (forest/vegetationResponseSettings.js); QA thresholds live in
   # config/qa/vegetation-response.yaml. QA pages pick an arm with ?vegetationResponse=off|V01..V09|p0|all.
   vegetationResponse:
     enabled: true

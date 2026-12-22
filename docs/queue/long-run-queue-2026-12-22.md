@@ -2382,9 +2382,24 @@ were trimmed and levelled offline but not heard in game.
     (blocks +0.14 / +0.26 / +0.19; identical runs differ by up to 0.72) and **V06 +0.53 ms (+0.70 / +0.61 / +0.28), not the 1.4 ms
     its p50 suggested**. V06's CPU p95 failure does not depend on this. `gpuTimingBurst=16` now times 16 frames per readback;
     limits and scoring are unchanged.
-  - **Next:** repeat both, `off` against the shipped set and against V06, with `gpuTimingBurst=16` on both arms. Superseded:
-    the fair gate on the set now shipped, `off` against V02+V03+V05+V07+V08+V09, three blocks on `62780713` (it needs
-    the PC free). Not on `4fab7e13` or later: its bark has no matching atlases yet.
+  - **Both repeated with 240 GPU samples a run (18:45–19:38, `bd943f2e` = `refs/qa/v02-spread-burst`, 24 valid runs, one cold start
+    repeated).** Evidence `tmp/vegetation-response/bd943f2e/laptop-rtx5050/batch-01/perf/`. Block 1 / 2 / 3 (**median**):
+
+    | Metric (limit) | Shipped set | V06 alone | Identical builds reach (95 %) |
+    |---|---|---|---|
+    | GPU p50 (0.50) | +0.43 / +0.05 / +0.05 (**+0.05**, passes) | +0.69 / +1.54 / +0.43 (**+0.69**, fails) | 0.23 |
+    | GPU p95 (0.75) | +0.38 / +0.70 / +0.52 (**+0.52**, passes) | +1.37 / +1.40 / +1.29 (**+1.37**, fails) | 0.38 |
+    | CPU p95 (0.30) | −0.36 / +3.99 / +1.72 (**+1.72**, fails) | +4.79 / +7.45 / +2.15 (**+4.79**, fails) | 1.80 |
+    | Frame p95 (0.50) | +1.04 / +3.12 / +1.48 (**+1.48**, fails) | +3.10 / +4.54 / +2.81 (**+3.10**, fails) | 1.70 |
+    | Hitches (0) | +37.5 / +16.5 / +22.5 (**+22.5**, fails) | −10 / −5 / −32 (**−10**, passes) | 15.5 |
+
+    **V06 is confirmed FAILED:** at equal route positions it costs +1.36 ms GPU (+1.08 / +1.77 / +1.21); the +0.53 above came from
+    too few samples. **The shipped set: gate still FAILED as written**, GPU limits met.
+  - **What the gate resolves here:** relabelling the 12 saved `off` runs at random, two identical builds fail CPU p95 40 % of the time,
+    frame p95 32 %, hitches 49 %, at least one metric 83 %; GPU p50 and p95 almost never. So the set's CPU and frame results lie
+    inside noise (its mean CPU is +0.11 ms a frame), while its hitches exceed noise in both runs (+29, +22.5): about 3–5 % more
+    frames cross 16.7 ms, a line two thirds of all frames cross with everything off. No limit was changed.
+  - **Open decision (user):** accept the set on this laptop, or hold it to CPU, frame and hitch limits on a machine that resolves them.
   - **V04 (item 70) waits** for item 77's look to be settled: its bark changes the impostor signature, so one bake covers both.
   - **Fixture captures (`off`, V01, V02, V08; `occlusion` at 9 and 16) clear nothing.** V02 had 0 certified texels ("casters not
     ready"), fixed in `584a46aa`. The 9 frames are void: bushes and meadow grass stand on the

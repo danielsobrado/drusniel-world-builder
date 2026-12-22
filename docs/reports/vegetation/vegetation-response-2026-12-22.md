@@ -4,8 +4,9 @@
 - **V06 FAILED:** alone against `off`, GPU p50 +1.39/+1.88/+1.09 ms and CPU p95 +3.77/+1.56/+1.55 ms (limits 0.50 and 0.30). It reads 12–16 ground texels per plant vertex. Off until its exposure comes from one precomputed lookup.
 - **V02:** the 3 ms certification bursts are spread over frames (`50d78398`); its GPU, CPU and frame medians are within limits. Its blocker fixture passed on `8e21638d`.
 - **V03+V05+V07:** GPU, CPU and frame medians within limits. **V09:** CPU p95 median +1.09 ms with split signs, inconclusive.
-- **Correction, same evening:** the GPU figures rest on 18–20 timed frames a run. At the same route position V06 costs about +0.5 ms, not 1.4. The shipped set adds +0.19 ms there, yet **failed** its gate on GPU p95 (+1.76 ms) and hitches. Both are being repeated with 16 frames timed per readback and the same limits.
-- **Hitches unresolved** for every arm: identical runs differ by up to 27 and the limit is 0.
+- **Repeated with 240 GPU samples a run (`bd943f2e`), same limits:** V06 fails GPU p50 (+0.69), GPU p95 (+1.37), CPU p95 (+4.79) and frame p95 (+3.10); at equal route positions it costs +1.36 ms GPU. The shipped set passes GPU p50 (+0.05) and p95 (+0.52) and **fails** CPU p95 (+1.72), frame p95 (+1.48) and hitches (+22.5).
+- **Gate resolution on this laptop:** two identical builds fail at least one metric 83 % of the time, never through GPU. The set's CPU and frame deltas are inside that noise; its hitch count is above it. Accepting it is the user's decision.
+- **Hitches unresolved** for the single arms: identical runs differ by up to 27 and the limit is 0.
 - **Not cleared yet:** the gate on the combined shipped set, the V04 rebake, the 24-pose release run. Tables: [queue item 68](../../queue/long-run-queue-2026-12-22.md).
 
 **21 December 2026 (later) · V09 mip blocker fixed, V01 failure located (CPU, `8d28da37`).**
