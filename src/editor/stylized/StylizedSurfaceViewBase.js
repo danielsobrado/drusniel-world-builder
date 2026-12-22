@@ -668,6 +668,7 @@ export class StylizedSurfaceView {
     this.preparationVariants = () => this.variantResidency?.getPreparationStatus().pending ?? 0;
     this.chunkWorldSize = terrainView.worldStore.chunkSize * terrainView.worldStore.tileSize;
     this.tileSize = terrainView.worldStore.tileSize;
+    if (this.sceneAssets) this.sceneAssets.isLoading = () => this.isLoading?.() ?? false;
     this.variantResidency = this.enabled && !this.impostorBakeMode
       ? this.createVariantResidency(config)
       : null;

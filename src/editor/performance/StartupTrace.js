@@ -80,5 +80,5 @@ export class StartupTrace {
 
 export function startupDiagnosticsEnabled(search = globalThis.location?.search ?? '') {
   const params = new URLSearchParams(search);
-  return params.get('profile') === '1' || params.get('assetQa') === '1';
+  return ['profile', 'assetQa', 'qaVisual'].some(name => params.get(name) === '1');
 }

@@ -19,6 +19,25 @@ test('settle holds the load until everything is ready, then wants 60 ready frame
   } finally { globalThis.requestAnimationFrame = previous; }
 });
 
+test('a settle reports itself as unattended until only reflections, which need drawn frames, are missing', async () => {
+  const previous = globalThis.requestAnimationFrame;
+  const seen = new Map();
+  let frames = 0;
+  const qa = Object.create(WorldVisualQa.prototype);
+  globalThis.requestAnimationFrame = resolve => setTimeout(() => { seen.set(frames++, qa.settling); resolve(); }, 1);
+  try {
+    Object.assign(qa, { editor: {}, disposed: false, readiness: () => ({ ready: frames >= 20,
+      terrain: { loading: 0, pendingCommits: 0 }, scenery: { ready: frames >= 10 }, collision: true, construction: true, reflections: { ready: frames >= 20 } }) });
+    await qa.settle({ timeoutMs: 5000 });
+    assert.equal(seen.get(5), true);
+    assert.equal(seen.get(15), false, 'reflections alone: every frame is drawn');
+    assert.equal(qa.settling, false);
+    qa.readiness = () => ({ ready: false, terrain: { loading: 1, pendingCommits: 0 }, scenery: { ready: false }, collision: true, construction: true, reflections: { ready: true } });
+    await assert.rejects(qa.settle({ timeoutMs: 30 }), /did not settle/);
+    assert.equal(qa.settling, false, 'a failed settle does not leave the page half drawn');
+  } finally { globalThis.requestAnimationFrame = previous; }
+});
+
 test('each look shot asks for its own weather at steady state before its warmup', async () => {
   const realFrame = globalThis.requestAnimationFrame;
   globalThis.requestAnimationFrame = resolve => setTimeout(resolve, 0);

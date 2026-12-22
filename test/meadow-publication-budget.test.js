@@ -168,3 +168,21 @@ test('several small ready tiles share a frame within the byte allowance; a dense
     for (const tile of layer.tiles.values()) assert.equal(tile.output.count, 64);
   } finally { layer.dispose(); material.dispose(); template.dispose(); }
 });
+
+test('a boosted load publishes every ready tile the shared budget takes, and play keeps its count', () => {
+  const published = warmup => {
+    const templates = { high: createMeadowTemplate({ detail: 3, count: 16, tileSize: 8 }) };
+    const material = new MeshBasicNodeMaterial();
+    const layer = new MeadowTileLayer({ scene: new Scene(), name: 'loading', templates, material, tileSize: 8, reach: 40,
+      ground: { revisionAt: () => 1, forTile: () => ({ revision: 1, sample(x, z, rank, out) {
+        return Boolean(Object.assign(out, { height: 0, strength: 1, shape: 0, path: 0 })); } }) },
+      maxPublicationBytes: 768 * 1024, maxPublicationsPerFrame: 4, selectBand: nearest => (nearest < 40 ** 2 ? 'high' : null) });
+    layer.batchBudget.shared = { warmup, canPublish: () => true };
+    try {
+      layer.update({ x: 0, z: 0 }, { x: 0, z: 0 }, Infinity, 10);
+      return layer.publications;
+    } finally { layer.dispose(); material.dispose(); }
+  };
+  assert.equal(published(false), 4);
+  assert.ok(published(true) > 40, 'the load is not held to four tiles a frame');
+});

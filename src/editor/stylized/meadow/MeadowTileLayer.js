@@ -6,6 +6,9 @@ import { compactionPrefix } from './MeadowCompactionPrefix.js';
 import { meadowTileInView } from './meadowTileVisibility.js';
 import { MeadowPublicationBudget } from './MeadowPublicationBudget.js';
 
+/** Page writes a layer may make in one frame of a boosted load; play keeps the layer's own limits. */
+const LOADING_PUBLICATION_BYTES = 4 * 1024 * 1024;
+
 /**
  * A camera-centred grid of chunk-aligned tiles, each drawing one band's template
  * compacted against its ground — the machinery grass-test's `GrassField` and
@@ -105,13 +108,13 @@ export class MeadowTileLayer {
     this.publicationFrameId = frameId;
     this.publicationBytes = 0;
     this.publications = 0;
-    this.batchBudget.reset(this.maxPublicationBytes);
+    this.batchBudget.reset(this.publicationByteLimit);
   }
 
   update(camera, origin, deadline, time = performance.now() / 1000, viewCone = null, buildEnabled = true, frameId = null) {
     this.time = time;
     if (frameId === null) {
-      this.publicationBytes = 0; this.publications = 0; this.batchBudget.reset(this.maxPublicationBytes);
+      this.publicationBytes = 0; this.publications = 0; this.batchBudget.reset(this.publicationByteLimit);
     }
     else this.beginFrame(frameId);
     if (this.origin) {
@@ -515,13 +518,18 @@ export class MeadowTileLayer {
     return true;
   }
 
+  /** Nobody plays during a boosted load: there the shared frame budget and the turn's deadline are the only limits. */
+  get loading() { return Boolean(this.batchBudget.shared?.warmup); }
+  get publicationByteLimit() { return this.loading ? Math.max(LOADING_PUBLICATION_BYTES, this.maxPublicationBytes) : this.maxPublicationBytes; }
+
   canPublish(output, tile = null) {
     // Source admission and actual page writes are separate: all uploads,
     // including retirement and origin maintenance, spend the batch allowance.
     if (!output.count && !tile?.output?.count) return true;
-    if (this.batchBudget.used >= this.maxPublicationBytes) return false;
-    return this.publications < this.maxPublicationsPerFrame && (this.publicationBytes === 0
-      || this.publicationBytes + this.batches.publicationBytes(tile, tile?.band, output) <= this.maxPublicationBytes);
+    const byteLimit = this.publicationByteLimit;
+    if (this.batchBudget.used >= byteLimit) return false;
+    return (this.loading || this.publications < this.maxPublicationsPerFrame) && (this.publicationBytes === 0
+      || this.publicationBytes + this.batches.publicationBytes(tile, tile?.band, output) <= byteLimit);
   }
 
   publishPrepared(tile, force = false) {

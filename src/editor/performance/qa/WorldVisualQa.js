@@ -470,6 +470,8 @@ export class WorldVisualQa {
       for(const [name,ready] of Object.entries(dependencies)) {
         if(ready && firstReadyMs[name]===undefined) firstReadyMs[name]=elapsed;
       }
+      // Reflections are captured after a drawn frame, so once only they are missing every frame is drawn.
+      this.settling=Object.entries(dependencies).some(([name,ready])=>!ready && name!=='reflection');
       if(last.ready) draws?.endLoading?.(); else draws?.holdLoading?.();
       readyFrames=elapsed>=minimumMs && last.ready?readyFrames+1:0;
       if(readyFrames===1) readySince=elapsed;
@@ -477,6 +479,7 @@ export class WorldVisualQa {
       stalled=!last.ready && progress.update(elapsed,()=>settleProgressDigest(last,PerfCounters.get('streamedDrawsPrepared')));
       if(stalled) break;
     }
+    this.settling=false;
     const why=stalled?` (no progress for ${Math.round(stallMs/1000)} s; waiting on ${settleBlockers(last).join(', ')||'an unnamed gate'})`:'';
     throw new Error(`Visual scenery did not settle${why}: ${JSON.stringify({ ...last, firstReadyMs, timing: timing(performance.now()-start) })}`);
   }

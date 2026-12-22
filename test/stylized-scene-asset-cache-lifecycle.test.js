@@ -258,3 +258,19 @@ test('a cancelled queued asset never starts and a fresh acquire can retry it', a
   assert.deepEqual(calls, ['/busy.glb', '/waiting.glb']);
   cache.dispose();
 });
+
+test('a boosted load decodes more models at once than play', async () => {
+  for (const [loading, expected] of [[false, 2], [true, 6]]) {
+    let decoding = 0;
+    const cache = new StylizedSceneAssetCache({
+      loader: { loadAsync: () => { throw new Error('split loads only'); } },
+      loadSplit: (url, priority, signal, schedule) => schedule(() => { decoding += 1; return new Promise(() => {}); }),
+      requests: { prioritizedRequests: true, maxConcurrentRequests: 8, maxConcurrentDecodes: 2, requestMaxWaitMs: 500 },
+    });
+    cache.isLoading = () => loading;
+    for (let i = 0; i < 8; i++) cache.acquireLease(`rock-${i}.glb`).ready.catch(() => {});
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(decoding, expected);
+    cache.dispose();
+  }
+});

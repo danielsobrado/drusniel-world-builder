@@ -20,6 +20,9 @@ function instrumentMeshoptDecoder(telemetry) {
   return decoder;
 }
 
+/** Models decoded at once during a boosted load; the caps for play keep decoding off its frames. */
+const LOADING_DECODES = 6;
+
 const PRIORITY = Object.freeze({ low: 0, auto: 1, high: 2 });
 
 function nextRequestIndex(queue, maxWaitMs) {
@@ -106,6 +109,7 @@ export class StylizedSceneAssetCache {
     this.activeRequests = 0;
     this.decodeQueue = [];
     this.activeDecodes = 0;
+    this.isLoading = () => false;
     this.requestStats = this.requestSettings ? { started: 0, finished: 0, failed: 0, cancelled: 0,
       peakActive: 0, longestWaitMs: 0, totalWaitMs: 0 } : null;
   }
@@ -250,8 +254,13 @@ export class StylizedSceneAssetCache {
     });
   }
 
+  get decodeLimit() {
+    const limit = this.requestSettings.maxConcurrentDecodes ?? 2;
+    return this.isLoading() ? Math.max(LOADING_DECODES, limit) : limit;
+  }
+
   pumpDecodes() {
-    while (!this.disposed && this.activeDecodes < (this.requestSettings.maxConcurrentDecodes ?? 2) && this.decodeQueue.length) {
+    while (!this.disposed && this.activeDecodes < this.decodeLimit && this.decodeQueue.length) {
       const next = nextRequestIndex(this.decodeQueue, this.requestSettings.requestMaxWaitMs);
       const [job] = this.decodeQueue.splice(next, 1);
       job.start();

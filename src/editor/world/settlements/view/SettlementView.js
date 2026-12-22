@@ -28,6 +28,7 @@ export const SETTLEMENT_VIEW = Object.freeze({
   maxSites: 3,
   /** New meshes shown per frame; each compiles a shader pipeline on its first draw. */
   revealsPerFrame: 2,
+  loadingRevealsPerFrame: 16,
   /** Full-detail meshes inside `nearIn`; they hand over to the far tier past `nearOut`. */
   nearIn: 70,
   nearOut: 84,
@@ -413,7 +414,7 @@ export class SettlementView {
 
     const started = performance.now();
     setTimedFadeTime(timestamp);
-    this.pool.reveal(SETTLEMENT_VIEW.revealsPerFrame, camera, view.scene);
+    this.pool.reveal(budget?.warmup ? SETTLEMENT_VIEW.loadingRevealsPerFrame : SETTLEMENT_VIEW.revealsPerFrame, camera, view.scene);
     this.advanceWork(shouldYield);
     if (this.residencyNeedsRecheck && [...this.sites.values()].every(site => site.placements)) {
       this.cancelSelection();

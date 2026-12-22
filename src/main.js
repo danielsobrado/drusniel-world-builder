@@ -53,6 +53,7 @@ import { GodsEndAssetLibrary } from './editor/assets/godsEnd/GodsEndAssetLibrary
 import { FrameRateDisplay } from './editor/performance/FrameRateDisplay.js';
 import { FrameRateMeter } from './editor/performance/FrameRateMeter.js';
 import { FRAME_RATE_DISPLAY_INTERVAL_MS } from './editor/performance/frameRateConstants.js';
+import { createLoadFrameGate } from './editor/performance/qa/LoadFrameGate.js';
 import { assetStartupTelemetry } from './editor/performance/AssetStartupTelemetry.js';
 import { PerfCounters } from './editor/performance/qa/PerfCounters.js';
 import { HudPresentationBindings, hasCaptureBlockingOverlay } from './editor/player/hud/HudPresentationBindings.js';
@@ -2280,6 +2281,7 @@ const settlementGroundBounce = new SettlementGroundBounce(
   ui.minimapBudget = deferredWork;
   terrainView.minimapPreparation = ui;
   terrainView.queryWorkBudget = deferredWork;
+  const loadFrameGate = createLoadFrameGate(window.location.search);
   const runWorldFrame = (timestamp, guard) => {
 
     const frameTimestamp = Number.isFinite(timestamp) ? timestamp : performance.now();
@@ -2720,8 +2722,11 @@ const settlementGroundBounce = new SettlementGroundBounce(
     }
     let mainRendered = false;
     guard.rendered = true;
-    try { terrainView.render(viewModeController.camera); mainRendered = true; }
-    finally {
+    // A QA run waiting for the world looks at nothing yet: most of those frames go to the load.
+    const unattended = perfQa ? perfQa.warmingUp : Boolean(import.meta.env.DEV && window.__worldVisualQa?.settling);
+    try {
+      if (loadFrameGate.draws(unattended)) { terrainView.render(viewModeController.camera); mainRendered = true; }
+    } finally {
       if (auxiliaryGpuFeedback) admissionGpuProfiler.endGameplay(mainRendered);
       runtimeGpuProfiler?.endFrame();
       gpuComputeBudget?.endFrame();
@@ -2731,7 +2736,7 @@ const settlementGroundBounce = new SettlementGroundBounce(
     deferredWork.endFrame();
     spatialOverlay?.update(frameTimestamp);
     if (import.meta.env.DEV) window.__worldVisualQa?.afterFrame(frameTimestamp,frameDelta);
-    assetStartupTelemetry.markFrame();
+    if (mainRendered) assetStartupTelemetry.markFrame();
     if (profiling) {
       perfQa.mark('render');
       const voxelStatusLive = voxelPrototype.getStatus?.() ?? null;
