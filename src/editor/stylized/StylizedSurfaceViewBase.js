@@ -671,7 +671,10 @@ export class StylizedSurfaceView {
     this.variantResidency = this.enabled && !this.impostorBakeMode
       ? this.createVariantResidency(config)
       : null;
-    if (this.rockView) this.rockView.assetReadiness = () => this.variantResidency?.getLayerState('rocks');
+    if (this.rockView) {
+      this.rockView.assetReadiness = () => this.variantResidency?.getLayerState('rocks');
+      this.rockView.awaitingVariants = () => this.awaitingVariants(this.rockView);
+    }
   }
 
   /**
@@ -735,28 +738,31 @@ export class StylizedSurfaceView {
    * `dispose` releases, so the recorded paths are the ones actually taken.
    */
   createVariantResidency(config) {
-    const layer = (id, paletteLayerId, view, definitions, paths, residentRadius) => ({
-      id,
-      paletteLayerId,
-      definitions: definitions ?? [],
-      residentRadius,
-      eligibleTileIds: config[paletteLayerId]?.tileIds,
-      acquire: async (scene) => {
-        const loaded = await this.sceneAssets.acquire(scene, { priority: 'low' });
-        paths.push(scene);
-        return loaded;
-      },
-      acquireLease: (scene, priority) => this.sceneAssets.acquireLease(scene, { priority }),
-      retainLease: (lease) => this.installedVariantLeases.add(lease),
-      ...(id === 'bushes' ? {
-        evict: keys => view.evictVariants(keys),
-        releaseLease: lease => {
-          this.installedVariantLeases.delete(lease);
-          lease.release();
+    const layer = (id, paletteLayerId, view, definitions, paths, residentRadius) => {
+      view.variantLayerId = id;
+      return {
+        id,
+        paletteLayerId,
+        definitions: definitions ?? [],
+        residentRadius,
+        eligibleTileIds: config[paletteLayerId]?.tileIds,
+        acquire: async (scene) => {
+          const loaded = await this.sceneAssets.acquire(scene, { priority: 'low' });
+          paths.push(scene);
+          return loaded;
         },
-      } : {}),
-      apply: variants => installVariants(view, variants),
-    });
+        acquireLease: (scene, priority) => this.sceneAssets.acquireLease(scene, { priority }),
+        retainLease: (lease) => this.installedVariantLeases.add(lease),
+        ...(id === 'bushes' ? {
+          evict: keys => view.evictVariants(keys),
+          releaseLease: lease => {
+            this.installedVariantLeases.delete(lease);
+            lease.release();
+          },
+        } : {}),
+        apply: variants => installVariants(view, variants),
+      };
+    };
     const streaming = config.streaming ?? {};
     return new StylizedVariantResidency({
       terrainView: this.terrainView,
@@ -764,6 +770,7 @@ export class StylizedSurfaceView {
       biomeAssetPalette: this.biomeAssetPalette,
       prefetchChunks: streaming.variantPrefetchChunks ?? 4,
       appliesPerFrame: streaming.variantAppliesPerFrame ?? 1,
+      isLoading: () => this.isLoading?.() ?? false,
       rescanIntervalMs: streaming.variantRescanIntervalMs ?? 500,
       manageRequests: config.enhancements?.r187?.prioritizedRequests === true,
       layers: [
@@ -810,6 +817,15 @@ export class StylizedSurfaceView {
         ),
       ].filter(Boolean),
     });
+  }
+
+  /**
+   * During a boosted load a layer scatters once, after its variants are in: each arrival changes
+   * the prototype set, which discards what was placed so far (and trees stand clear of the rocks).
+   * In play nothing waits, so a layer keeps drawing while more of it streams in.
+   */
+  awaitingVariants(view) {
+    return Boolean(view?.variantLayerId && this.isLoading?.() && this.variantResidency?.layerPending(view.variantLayerId));
   }
 
   async maybeHandleImpostorBake() {

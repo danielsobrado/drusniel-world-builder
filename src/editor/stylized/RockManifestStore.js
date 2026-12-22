@@ -70,7 +70,7 @@ export class RockManifestStore {
     const placements = this.get(x, z);
     if (placements !== null) return placements;
     if (!withinPreparationWindow(x, z, this.window)) return null;
-    if (this.view.prototypes.length === 0) return null;
+    if (this.view.prototypes.length === 0 || this.view.awaitingVariants?.()) return null;
     const focus = this.view.terrainView.focusChunk;
     priority ??= focus ? Math.max(Math.abs(x - focus.chunkX), Math.abs(z - focus.chunkZ)) : 0;
     this.queue.enqueue({ key: `${x}:${z}`, chunkX: x, chunkZ: z, priority });

@@ -69,6 +69,13 @@ export class StreamedDrawPreparation {
     this.loadingSince = performance.now();
     this.loadingIdleFrames = 0;
   }
+  /** A caller that knows more is coming (visual QA's settle) keeps the load going over a quiet draw queue. */
+  holdLoading() {
+    if (this.loadingSince === null) this.beginLoading();
+    this.loadingIdleFrames = 0;
+  }
+  /** The same caller saw everything ready: end now rather than after the idle frames. */
+  endLoading() { this.loadingSince = null; }
   updateLoading() {
     if (this.loadingSince === null) return;
     this.loadingIdleFrames = this.requiredPending ? 0 : this.loadingIdleFrames + 1;
@@ -107,7 +114,7 @@ export class StreamedDrawPreparation {
     this.updateLoading();
     // No gameplay competes for the CPU while a warmup or load is boosted.
     this.compileLimit = budget.warmup ? Math.max(MAX_COMPILING_DRAWS, this.admission(budget)) : MAX_COMPILING_DRAWS;
-    this.geometryUploads.beginFrame();
+    this.geometryUploads.beginFrame(Boolean(budget.warmup));
     this.publishCompiled();
     this.revealPending();
     this.reservation?.cancel();
@@ -407,7 +414,10 @@ export class StreamedDrawPreparation {
           this.pending.delete(mesh);
           uploadBytes += bytes;
           targets.push(mesh);
-          if (isolated || (this.initialInstanceBudget && staged.attributes.length) || targets.length >= targetLimit || uploadBytes >= byteLimit) break;
+          // In play a draw with staged buffers takes its own pass, so one frame adopts one. A load
+          // batches them: alone, nearly every draw cost a whole pass.
+          const ownPass = isolated || (!warming && this.initialInstanceBudget && staged.attributes.length);
+          if (ownPass || targets.length >= targetLimit || uploadBytes >= byteLimit) break;
         } finally { mesh.geometry = originalGeometry; }
       }
       PerfCounters.inc('streamedInitialUploadCpuMs', performance.now() - uploadStarted);

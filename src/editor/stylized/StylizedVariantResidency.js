@@ -68,6 +68,9 @@ export class StylizedVariantResidency {
     samplesPerChunkAxis = 4,
     appliesPerFrame = 1,
     maxConcurrentLoads = 2,
+    // While a load is boosted: more fetches at once, and as many installs as the frame budget holds.
+    loadingConcurrentLoads = 6,
+    isLoading = () => false,
     rescanIntervalMs = 500,
     manageRequests = false,
     // A model the server does not have (404) is absent from this checkout, not broken: in a dev
@@ -83,6 +86,8 @@ export class StylizedVariantResidency {
     this.samplesPerChunkAxis = Math.max(1, samplesPerChunkAxis);
     this.appliesPerFrame = Math.max(1, appliesPerFrame);
     this.maxConcurrentLoads = Math.max(1, maxConcurrentLoads);
+    this.loadingConcurrentLoads = Math.max(this.maxConcurrentLoads, loadingConcurrentLoads);
+    this.isLoading = isLoading;
     this.rescanIntervalMs = rescanIntervalMs;
     this.manageRequests = manageRequests;
     // Every layer scans the same window — the widest one any layer asks for.
@@ -307,7 +312,8 @@ export class StylizedVariantResidency {
   }
 
   pumpLoads() {
-    while (this.inFlight < this.maxConcurrentLoads && this.pendingLoads.length > 0) {
+    const limit = this.isLoading() ? this.loadingConcurrentLoads : this.maxConcurrentLoads;
+    while (this.inFlight < limit && this.pendingLoads.length > 0) {
       const job = this.pendingLoads.shift();
       this.inFlight += 1;
       this.inFlightIds.add(job.id);
@@ -365,7 +371,8 @@ export class StylizedVariantResidency {
     // next install restarts, so gating the first step too starved a cold load: 62
     // variants took ~5 minutes and scenery never settled.
     let advanced = false;
-    while (applied < this.appliesPerFrame && (this.activeApply || this.pendingApplies.length > 0)) {
+    const limit = this.isLoading() ? Infinity : this.appliesPerFrame;
+    while (applied < limit && (this.activeApply || this.pendingApplies.length > 0)) {
       if (advanced && shouldYield?.()) break;
       advanced = true;
       const job = this.activeApply ?? this.pendingApplies.shift();
@@ -416,6 +423,15 @@ export class StylizedVariantResidency {
           Math.max(PerfCounters.get('stylizedVariantApplyMaxMs'), elapsedMs));
       }
     }
+  }
+
+  /** Whether a layer still has variants to fetch or install. */
+  layerPending(layerId) {
+    const prefix = `${layerId}|`;
+    if (this.activeApply?.layer.id === layerId) return true;
+    for (const id of this.inFlightIds) if (id.startsWith(prefix)) return true;
+    return this.pendingLoads.some(job => job.layer.id === layerId)
+      || this.pendingApplies.some(job => job.layer.id === layerId);
   }
 
   getLayerState(layerId) {

@@ -3,7 +3,7 @@ import test from 'node:test';
 import { WorkPriorityHeap } from '../src/editor/performance/WorkPriorityHeap.js';
 import { TerrainCommitQueue } from '../src/editor/world/TerrainCommitQueue.js';
 import { StylizedBuildQueue } from '../src/editor/stylized/StylizedBuildQueue.js';
-import { createIteratorBuilder } from '../src/editor/stylized/ResumableIterator.js';
+import { createIteratorBuilder, setIteratorLoading } from '../src/editor/stylized/ResumableIterator.js';
 
 test('heap updates and removals preserve stable priority order', () => {
   const heap = new WorkPriorityHeap();
@@ -38,4 +38,17 @@ test('scenery no-op scans and iterator steps are bounded even with a static cloc
   assert.equal(builder.progress, 64);
   while (!builder.done) builder.step({ shouldYield: () => false });
   assert.equal(builder.step(), 'done');
+});
+
+test('a boosted load lets the time budget, not the step cap, end a turn', () => {
+  const steps = function* () { for (let i = 0; i < 200; i++) yield; return 'done'; };
+  setIteratorLoading(true);
+  try {
+    assert.equal(createIteratorBuilder(steps).step({ shouldYield: () => false }), 'done');
+    let left = 101;
+    const builder = createIteratorBuilder(steps);
+    assert.equal(builder.step({ shouldYield: () => --left <= 0 }), null);
+    assert.ok(builder.progress > 64 && builder.progress < 101, 'the budget still ends it');
+  } finally { setIteratorLoading(false); }
+  assert.equal(createIteratorBuilder(steps).step({ shouldYield: () => false }), null);
 });

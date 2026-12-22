@@ -315,3 +315,40 @@ test('a model the server does not have is absent, not an error, only when absenc
     } finally { residency.dispose(); }
   }
 });
+
+test('a boosted load fetches more at once and installs all that fit the budget; play keeps its caps', async () => {
+  const definitions = Array.from({ length: 8 }, (_, i) => ({ scene: `/assets/rocks/${i}.glb` }));
+  for (const loading of [true, false]) {
+    const { layer, applied, acquired } = createLayer({ definitions });
+    const residency = new StylizedVariantResidency({ terrainView: createTerrainView(), layers: [layer], isLoading: () => loading });
+    residency.rescan();
+    assert.equal(residency.layerPending('rocks'), true);
+    assert.equal(residency.layerPending('bushes'), false);
+    residency.pumpLoads();
+    assert.equal(acquired.length, loading ? 6 : 2);
+    await new Promise(resolve => setImmediate(resolve));
+    residency.pumpApplies();
+    assert.equal(applied.length, loading ? 6 : 1);
+    residency.pumpLoads();
+    await new Promise(resolve => setImmediate(resolve));
+    if (!loading) continue;
+    residency.pumpApplies();
+    assert.equal(applied.length, 8);
+    assert.equal(residency.layerPending('rocks'), false);
+  }
+});
+
+test('a layer scatters after its variants during a load, and right away in play', async () => {
+  const { createSceneryConsumers } = await import('../src/editor/stylized/SceneryWorkScheduler.js');
+  const { StylizedSurfaceView } = await import('../src/editor/stylized/StylizedSurfaceViewBase.js');
+  let loading = true, pending = true;
+  const surface = { awaitingVariants: StylizedSurfaceView.prototype.awaitingVariants, isLoading: () => loading,
+    variantResidency: { layerPending: id => pending && id === 'bushes' }, bushView: { variantLayerId: 'bushes' }, treeView: {} };
+  const consumers = createSceneryConsumers(surface);
+  assert.equal(consumers.bush.blocked(), true);
+  assert.equal(consumers.tree.blocked(), false, 'a layer without variants never waits');
+  pending = false;
+  assert.equal(consumers.bush.blocked(), false);
+  pending = true; loading = false;
+  assert.equal(consumers.bush.blocked(), false);
+});

@@ -2,6 +2,7 @@ import { FrameSlack } from './FrameSlack.js';
 import { SlicedInstanceUploads } from '../stylized/lod/SlicedInstanceUploads.js';
 import { PerfCounters } from './qa/PerfCounters.js';
 import { PreparationPressure, hasPreparationBacklog } from './PreparationPressure.js';
+import { setIteratorLoading } from '../stylized/ResumableIterator.js';
 import { StreamingBackpressure, countPreparedBacklog } from './StreamingBackpressure.js';
 
 const UPLOAD_COUNTERS = [
@@ -44,6 +45,7 @@ export class DeferredWorkBudget {
   setWarmup(active) {
     if (active === this.warmup) return;
     this.warmup = active;
+    setIteratorLoading(active);
     this.maximumMs = active ? WARMUP_MAXIMUM_MS : this.settings.maximumMs ?? 1.2;
     const baseUploadBytes = this.settings.maxUploadBytes ?? 2 * 1024 * 1024;
     this.maxUploadBytes = active ? Math.max(8 * 1024 * 1024, baseUploadBytes) : baseUploadBytes;
@@ -183,6 +185,7 @@ export class DeferredWorkBudget {
       'bushBuildQueue', 'detailBuildQueue', 'aquaticBuildQueue', 'tropicalBuildQueue'];
     for (const name of queues) this.bindQueue(surface[name], shouldYield);
 
+    surface.isLoading = () => this.warmup;
     surface.workBudgetProvider = this.provider;
     surface.runDeferredWork = this.runner;
     surface.reserveDeferredWork = max => this.reserve(max);

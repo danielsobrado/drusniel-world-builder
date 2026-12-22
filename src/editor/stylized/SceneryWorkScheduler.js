@@ -32,6 +32,7 @@ export function createSceneryConsumers(surface) {
       sync(layer, [surface[`${layer}View`]], property);
       surface[`${layer}BuildQueue`].flush((_job, shouldYield) => surface[`${layer}View`]?.applyPendingRebuild(shouldYield) ?? false);
     },
+    blocked: () => surface.awaitingVariants?.(surface[`${layer}View`]) ?? false,
   });
   const sync = (layer, views, property) => surface.syncSceneryQueue(surface[`${layer}BuildQueue`], views, property);
   const manifestConsumer = layer => ({
@@ -75,7 +76,8 @@ export function createSceneryConsumers(surface) {
       sync('detail', surface.detailViews);
       surface.detailBuildQueue.flush((job, shouldYield) => {
         const view = surface.detailViews.find(view => job.key.startsWith(`${view.layerName}:`));
-        return view?.applyPendingRebuild(shouldYield) ?? false;
+        if (!view || surface.awaitingVariants?.(view)) return false;
+        return view.applyPendingRebuild(shouldYield);
       });
     } },
     flower: { pending: () => surface.flowerBuildQueue.size > 0, run: () => surface.flowerBuildQueue.flush((job, shouldYield) => job.slot.applyPendingRebuild(shouldYield)) },

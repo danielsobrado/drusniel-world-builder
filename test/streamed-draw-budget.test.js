@@ -77,3 +77,34 @@ test('aged alternate geometry reserves staged upload bytes and restores the orig
     preparation.dispose(); base.dispose(); refined.dispose(); material.dispose();
   }
 });
+
+test('draws with staged buffers share a pass while loading and take their own in play', () => {
+  const prepare = warmup => {
+    const scene = new Scene(), geometry = new PlaneGeometry(), material = new MeshBasicMaterial();
+    scene.add(...Array.from({ length: 6 }, () => new Mesh(geometry, material)));
+    const passes = [];
+    const preparation = new StreamedDrawPreparation({ scene, renderer: {},
+      settings: { enabled: true, meshesPerFrame: 6, loadingMeshesPerFrame: 6 }, render: (_camera, draws) => passes.push(draws.length) });
+    preparation.initialInstanceBudget = { sliceBytes: 1024 };
+    preparation.geometryUploads.advance = () => ({ ready: true, bytes: 0, attributes: [geometry.attributes.position] });
+    preparation.discover();
+    preparation.preparationCostMs = 0.01;
+    preparation.flush(null, () => false, 1024 * 1024, { warmup });
+    preparation.dispose(); geometry.dispose(); material.dispose();
+    return passes;
+  };
+  assert.deepEqual(prepare(true), [6]);
+  assert.deepEqual(prepare(false), [1]);
+});
+
+test('a held load outlasts a quiet draw queue and ends when told', () => {
+  const preparation = new StreamedDrawPreparation({ scene: new Scene(), renderer: {}, settings: { enabled: true } });
+  for (let frame = 0; frame < 300; frame++) { preparation.holdLoading(); preparation.updateLoading(); }
+  assert.equal(preparation.loading, true);
+  preparation.endLoading();
+  assert.equal(preparation.loading, false);
+  preparation.beginLoading();
+  for (let frame = 0; frame < 120; frame++) preparation.updateLoading();
+  assert.equal(preparation.loading, false, 'outside a hold the idle frames still end it');
+  preparation.dispose();
+});

@@ -4,6 +4,8 @@ import { isDirectInstanceMesh, initialComputeDraw } from './InitialInstancePrepa
 
 const MIN_STAGED_BYTES = 256 * 1024;
 const WORD_BYTES = 4;
+/** Buffers a boosted load may open in one frame; the byte limits still hold. */
+const LOADING_ALLOCATIONS_PER_FRAME = 64;
 
 function descriptor(attribute, index = false, minBytes = MIN_STAGED_BYTES, explicitStorage = false) {
   if (!attribute?.isBufferAttribute || attribute.isInterleavedBufferAttribute || !attribute.array) return null;
@@ -49,7 +51,10 @@ export class StagedGeometryUploads {
     return Boolean(backend?.isWebGPUBackend && backend.device && manager?.update && manager?.has);
   }
 
-  beginFrame() { this.allocations = 0; }
+  beginFrame(loading = false) {
+    this.allocations = 0;
+    this.maxAllocations = Math.max(this.settings?.maxAllocationsPerFrame ?? 0, loading ? LOADING_ALLOCATIONS_PER_FRAME : 0);
+  }
 
   entries(mesh) {
     const entries = stagedGeometryAttributes(mesh, Boolean(this.settings && isDirectInstanceMesh(mesh)), this.settings?.minStaticBytes);
@@ -137,7 +142,7 @@ export class StagedGeometryUploads {
           if (size > (backend.device.limits?.maxBufferSize ?? Infinity) || this.detachedBytes + size > this.settings.maxDetachedBytes) {
             return this.fallback(mesh, bytes, 'capacity');
           }
-          if (this.allocations >= this.settings.maxAllocationsPerFrame) return { ready: false, bytes, attributes };
+          if (this.allocations >= (this.maxAllocations ?? this.settings.maxAllocationsPerFrame)) return { ready: false, bytes, attributes };
         }
         const started = performance.now();
         const buffer = backend.device.createBuffer({ size, usage: usage | flags.COPY_SRC | flags.COPY_DST, label: attribute.name });
