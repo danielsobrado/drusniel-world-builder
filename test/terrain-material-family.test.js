@@ -9,7 +9,7 @@ import {
   getTerrainMaterialFamilyAtlasEntryCount,
 } from '../src/editor/materials/TerrainMaterialFamilyAtlas.js';
 import { TERRAIN_MATERIAL_FAMILIES } from '../src/editor/materials/TerrainMaterialFamilyConstants.js';
-import { generateTerrainMaterialFamilyPixels } from '../src/editor/materials/TerrainMaterialFamilyPixels.js';
+import { enlargeFamilyLayers, generateTerrainMaterialFamilyPixels } from '../src/editor/materials/TerrainMaterialFamilyPixels.js';
 
 function sourceConfig() {
   return yaml.load(fs.readFileSync(
@@ -30,7 +30,7 @@ function layerBytes(result, layer) {
 test('terrain material families validate bounded shared-atlas settings', () => {
   const config = validatedConfig();
   assert.equal(config.families.enabled, true);
-  assert.equal(config.families.resolution, 64);
+  assert.ok(config.families.detail.fallbackResolution <= config.families.resolution);
   assert.equal(config.families.variantsPerFamily, 4);
   assert.equal(config.families.scaleJitter, 0.18);
   assert.equal(config.families.contrastPreservation, 0.62);
@@ -139,7 +139,7 @@ test('terrain material family pixels are deterministic, diverse and compact', ()
   const second = generateTerrainMaterialFamilyPixels(config);
   const expectedDepth = TERRAIN_MATERIAL_FAMILIES.length * config.families.variantsPerFamily;
   assert.equal(first.depth, expectedDepth);
-  assert.equal(first.pixels.byteLength, 64 * 64 * expectedDepth * 4);
+  assert.equal(first.pixels.byteLength, config.families.resolution ** 2 * expectedDepth * 4);
   assert.deepEqual(first.pixels, second.pixels);
   assert.notDeepEqual(layerBytes(first, 0), layerBytes(first, 1));
   assert.notDeepEqual(layerBytes(first, 0), layerBytes(first, 8));
@@ -150,6 +150,16 @@ test('terrain material family pixels are deterministic, diverse and compact', ()
     createTerrainMaterialBakeConfig(changedSource),
   );
   assert.notDeepEqual(first.pixels, changed.pixels);
+});
+
+test('small generated layers are repeated texel for texel into the atlas size', () => {
+  const source = { resolution: 2, depth: 2, pixels: Uint8Array.from({ length: 32 }, (_, index) => index) };
+  const { pixels, resolution, depth } = enlargeFamilyLayers(source, 4);
+  assert.deepEqual([resolution, depth, pixels.length], [4, 2, 4 * 4 * 2 * 4]);
+  const texel = (layer, x, y) => [...pixels.subarray((layer * 16 + y * 4 + x) * 4, (layer * 16 + y * 4 + x) * 4 + 4)];
+  assert.deepEqual(texel(0, 1, 1), [0, 1, 2, 3]);
+  assert.deepEqual(texel(0, 3, 0), [4, 5, 6, 7]);
+  assert.deepEqual(texel(1, 2, 3), [28, 29, 30, 31]);
 });
 
 test('terrain material family atlas is shared, mip-filtered and reference counted', () => {
@@ -163,7 +173,7 @@ test('terrain material family atlas is shared, mip-filtered and reference counte
   // Sixteen family layers, then the world-noise layers, neutral until loaded.
   assert.equal(first.noiseLayer, 16);
   assert.equal(first.texture.image.depth, 22);
-  const noise = first.texture.image.data.subarray(16 * 64 * 64 * 4);
+  const noise = first.texture.image.data.subarray(16 * config.families.resolution ** 2 * 4);
   assert.ok(noise.every((byte) => byte === 128), 'noise layers start at their neutral mean');
   assert.equal(first.texture.minFilter, THREE.LinearMipmapLinearFilter);
   assert.equal(first.texture.generateMipmaps, true);

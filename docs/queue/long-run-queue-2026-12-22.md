@@ -2546,6 +2546,21 @@ were trimmed and levelled offline but not heard in game.
 - **If it fails:** point the dressing's role back at its photographed set in `SettlementDressing.js`; `brick-castle`,
   `brick-weathered` and the photographed cobbles are still shipped.
 
+### 79. Baked ground detail and snow grain · native look and upload — queued
+
+- Added 2026-12-22. Preconditions as item 75.
+- **What:** the terrain's grass, dirt, rock and snow detail layers and the snow grain are baked offline from Procedural
+  Texture Lab presets and are on in `main` ([guide](../guides/rendering/terrain-surface-bake-2026-12-22.md)). They have only been
+  seen on software WebGPU, on a test plane and sphere.
+- **Command:** `npm run dev`, then the four usual look poses (`core-deciduous-off-12`, `core-rainforest-off-12`,
+  `edge-deciduous-grassland-off-12`, `core-taiga-snow-12`), and `qa:perf` against the commit before this one at the same `--warmup`.
+- **Check:** ground reads as turf, soil and stone at walking height, with no repeat or shimmer at mid distance; biome tone is
+  unchanged; snow on ground, rocks and roofs still matches; replacing the ground layers after load (a 5.8 MB upload)
+  causes no hitch.
+- **If it fails:** too strong or shimmering, lower `mesoStrength` in `config/terrain-material-bake.yaml` (it was 0.26). To go back
+  fully, revert the commit. For snow alone, point
+  `snowTextures.js` back at the `snow007c_*` files, which are still shipped.
+
 ## Findings waiting for the 0B report
 
 Recorded 2026-12-01, from reading the code at `1643ea82` (nothing run):

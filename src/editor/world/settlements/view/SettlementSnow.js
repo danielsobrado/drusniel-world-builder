@@ -34,7 +34,7 @@ const PLAIN_ROUGHNESS = 0.62;
  *
  * Faces turned down get none, so eaves, porch roofs and overhangs shelter what
  * is under them for free; vertical walls keep only a dusting in their relief.
- * The cap is the terrain's Snow007C coat (SnowCoat): its own grain, cavities,
+ * The cap is the terrain's snow-grain coat (SnowCoat): its own grain, cavities,
  * roughness and normals over the slates, stones and beams beneath.
  *
  * @param {object} material a graded workshop material

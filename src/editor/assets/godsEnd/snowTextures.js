@@ -3,12 +3,16 @@ import { uniform } from 'three/tsl';
 import { resolveAssetUrl } from '../assetUrl.js';
 
 const FILES = Object.freeze({
-  color: 'snow007c_color_1k.jpg', normal: 'snow007c_normal_gl_1k.jpg',
-  packed: 'snow007c_ao_rough_height_1k.jpg',
+  color: 'snow-grain-color.jpg', normal: 'snow-grain-normal.jpg',
+  packed: 'snow-grain-ao-rough-height.jpg',
 });
 let shared = null;
 
-/** Donor Snow007C maps: sRGB albedo, linear GL normal, and linear AO/roughness/height. */
+/**
+ * Snow grain baked by `npm run bake:terrain-surfaces`: sRGB albedo, linear GL normal, and linear
+ * AO/roughness/height. Each channel keeps the mean and spread of ambientCG's Snow007C, which
+ * the snow shaders were tuned on and still divide out.
+ */
 export function acquireSnowTextures({ loader, baseUrl = import.meta.env?.BASE_URL ?? '/' } = {}) {
   // CPU-only callers do not have an image decoder. An injected loader supports tests,
   // and a set it already loaded is shared like any other.

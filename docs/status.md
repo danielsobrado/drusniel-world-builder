@@ -47,6 +47,8 @@ Built and switched on. The run decides whether each stays on.
 | Surface character: moss, lichen, dirt and wear | 77, paused | Look loop paused after seven rounds; the impostors need a rebake. [Guide](guides/rendering/surface-coatings-2026-12-22.md) |
 | Close foliage tone, edge and optics | 71 | [Report](reports/vegetation/close-foliage-2026-12-20.md), [plan](plans/vegetation/close-foliage-geometry-and-lighting-2026-12-19.md) |
 | Procedural craftsmanship in towns | 72 | [Report](reports/settlements/procedural-craftsmanship-2026-12-20.md) |
+| Baked settlement surfaces: brick, setts, gravel, Elenoria and Umbra'kor paving | 78 | [Guide](guides/settlements/settlement-rendering-2026-12-22.md) |
+| Baked ground detail and snow grain | 79 | [Guide](guides/rendering/terrain-surface-bake-2026-12-22.md) |
 | Visual realism: town materials | 75 | [Ledger](reports/world/visual-realism-2026-12-20.md) |
 | Regional HLOD and far vistas | 63, 64 | [Report](reports/settlements/regional-hlod-2026-12-19.md), [plan](plans/rendering/hlod-architecture-and-phased-plan-2026-12-08.md) |
 | Umbra'kor cities, ruins and towers | 59, 62, 65 | [Carved city](plans/settlements/umbrakor-carved-city-2026-12-17.md), [region peoples](guides/world/region-peoples-2026-12-17.md) |
@@ -104,7 +106,7 @@ The guide says how each one works now. A plan is linked only where it is still t
 | World | Shared surface context, PRs 0–9 | [Roadmap](plans/rendering/world-surface-context-architecture-roadmap-2026-11-28.md) |
 | Weather | Storms, snow, sand and wetness | [Storms](plans/weather/storm-weather-plan-2026-12-22.md), [snow](plans/weather/storm-snow-field-2026-11-21.md), [sand](plans/weather/desert-sand-field-2026-11-22.md), [wetness](plans/weather/wetness-field-2026-11-22.md) |
 | Water | Offshore FFT ocean, breakers and caustics | [Ocean](guides/water/offshore-fft-ocean-2026-11-22.md), [water domains](guides/water/water-domain-contract-2026-10-17.md) |
-| Rendering | Lighting, coats, post-processing, precache | [Lighting](guides/rendering/lighting-atmosphere-2026-11-01.md), [coats](guides/rendering/surface-coatings-2026-12-22.md), [post-processing](guides/rendering/post-processing-2026-09-28.md), [precache](guides/rendering/pipeline-precache-2026-12-07.md) |
+| Rendering | Lighting, coats, post-processing, precache | [Lighting](guides/rendering/lighting-atmosphere-2026-11-01.md), [coats](guides/rendering/surface-coatings-2026-12-22.md), [baked ground and snow](guides/rendering/terrain-surface-bake-2026-12-22.md), [post-processing](guides/rendering/post-processing-2026-09-28.md), [precache](guides/rendering/pipeline-precache-2026-12-07.md) |
 | Rendering | Frame budgets and admission | [Reports](reports/frame-budget) |
 | Rendering | Derived data cache | [Plan](plans/performance/derived-data-cache-plan-2026-12-08.md) |
 | Vegetation | Foliage lighting | [Guide](guides/vegetation/foliage-lighting-2026-12-01.md) |

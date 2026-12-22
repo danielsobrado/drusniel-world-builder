@@ -1,0 +1,69 @@
+# Terrain textures baked offline from Procedural Texture Lab surface presets, by
+# `npm run bake:terrain-surfaces`. The runtime loads the images; it never bakes these.
+bakeSize: 1024
+
+# Ground detail: the family layers of the terrain atlas (TerrainMaterialFamilyAtlas), four
+# variants a family, over `families.mesoScaleMeters` of terrain-material-bake.yaml. A layer is
+# a multiplier around neutral grey, so a biome's own colour stays the biome's.
+ground:
+  file: public/assets/textures/terrain/ground-detail.webp
+  resolution: 256
+  # How much of a surface's occlusion and standing height goes into its shade: the atlas
+  # carries no normals, so the hollows have to be drawn.
+  occlusion: 1.4
+  relief: 0.5
+  families:
+    # `deviation` is the spread about grey, `chroma` how much of the surface's own hue is kept.
+    grass:
+      deviation: 0.10
+      chroma: 0.25
+      variants:
+        # Thatch between the drawn blades: old stems lying every way over soil.
+        - { surface: ground-needle-litter, seed: 11, shape: { fineCount: 46, mediumCount: 36, coarseCount: 28 } }
+        - { surface: moss-carpet, seed: 12, shape: { cushionCount: 4, cushionHeight: 0.008, tuftCount: 100, tuftHeight: 0.02 } }
+        - { surface: ground-needle-litter, seed: 13, shape: { fineCount: 54, mediumCount: 42, coarseCount: 30, coarseCover: 0.6 } }
+        - { surface: ground-needle-litter, seed: 14, shape: { fineCount: 50, mediumCount: 40, coarseCount: 34, mediumCover: 0.7 } }
+    dirt:
+      deviation: 0.12
+      chroma: 0.4
+      variants:
+        # Stones close to the soil's own tone: ground with grit in it, not grit on ground.
+        - { surface: ground-soil, seed: 21, shape: &grit { pieceHeight: 0.22, pieceBurial: 0.5, clodScale: 40, clods: 0.014, soilRelief: 0.03, coarseCount: 12, mediumCount: 26, fineCount: 52, fineCover: 0.16, mediumCover: 0.08, coarseCover: 0.05, pieceDark: '#3f3427', pieceMiddle: '#54442f', pieceLight: '#6a5843', pieceAccent: '#4a3b2b' }, weather: &soft { edgeWear: 0 } }
+        - { surface: ground-soil, seed: 22, shape: { <<: *grit, clodScale: 28, soilScale: 7, fineCover: 0.3, mediumCover: 0.18 }, weather: *soft }
+        - { surface: ground-soil, seed: 23, shape: { <<: *grit, clodScale: 52, clods: 0.02, fineCover: 0.08 }, weather: *soft }
+        - { surface: ground-soil, seed: 24, shape: { <<: *grit, soilScale: 9, coarseCover: 0.12, fineCover: 0.22 }, weather: *soft }
+    rock:
+      deviation: 0.15
+      chroma: 0.4
+      variants:
+        # Unbedded, for the terrain turns each patch by quarters and strata would stand on end;
+        # and barely jointed, for open joints all round read as paving.
+        - { surface: rock-limestone, seed: 31, shape: &massive { layers: 2, layerRelief: 0, massScale: 3, massRelief: 0.09, ridgeRelief: 0.045, fractureScale: 3, fractureShift: 0.006, fractureDepth: 0.02, fractureWidth: 0.018, grainRelief: 0.006 }, weather: &bare { lichen: 0, streak: 0 } }
+        - { surface: rock-limestone, seed: 32, shape: { <<: *massive, massScale: 4, ridgeRelief: 0.06 }, weather: *bare }
+        - { surface: rock-limestone, seed: 33, shape: { <<: *massive, massScale: 5, fractureScale: 4, fractureShift: 0.01 }, weather: *bare }
+        - { surface: rock-limestone, seed: 34, shape: { <<: *massive, massScale: 2, ridgeRelief: 0.03, fractureScale: 2 }, weather: *bare }
+    snow:
+      # No ridges: drifts and sastrugi are the snow shader's, laid along the wind.
+      deviation: 0.045
+      chroma: 0.3
+      variants:
+        - { surface: snow-fresh, seed: 41, shape: { driftScale: 3, reliefMetres: 0.09 } }
+        - { surface: snow-fresh, seed: 42, shape: { driftScale: 5, grainScale: 60, reliefMetres: 0.09 } }
+        - { surface: snow-fresh, seed: 43, shape: { driftScale: 7, reliefMetres: 0.08 } }
+        - { surface: snow-fresh, seed: 44, shape: { driftScale: 4, grainScale: 70, reliefMetres: 0.09 } }
+
+# The snow coat's own grain, over the 8 m its shaders draw it at (SnowCoat, SnowDetailShading).
+# Each channel is brought to the mean and spread those shaders were tuned on.
+snow:
+  directory: public/assets/textures/snow
+  tileMetres: 8
+  surface: snow-fresh
+  seed: 71
+  shape: { drift: 0.05, driftScale: 9, grain: 0.0025, grainScale: 300, glint: 0, reliefMetres: 0.2 }
+  weather: { fineMetres: 0.03, broadMetres: 0.25, occlusionMetres: 0.2 }
+  match:
+    color: { mean: [0.814, 0.874, 0.930], deviation: [0.025, 0.025, 0.024] }
+    normal: { deviation: 0.07 }
+    occlusion: { mean: 0.944, deviation: 0.037 }
+    roughness: { mean: 0.715, deviation: 0.044 }
+    height: { mean: 0.274, deviation: 0.10 }

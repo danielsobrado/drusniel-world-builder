@@ -4,16 +4,16 @@ import { repeatMipTextureLoad } from '../RepeatMipTextureLoad.js';
 import { coatDetailFade, perturbByMap } from '../../../render/materials/surfaceLayers/PbrCoatBlend.js';
 import { surfaceCoatings } from './SurfaceCoatingConfig.js';
 
-/** Snow007C's period, as the terrain draws it (SnowDetailShading): 8 m. */
+/** The snow grain's period, as the terrain draws it (SnowDetailShading): 8 m. */
 const SNOW_PER_METRE = 0.125;
-/** Snow007C's mean albedo and roughness, divided out so the grain only varies the coat's own. */
+/** The snow grain's mean albedo and roughness, divided out so the grain only varies the coat's own. */
 const SNOW_MEAN = vec3(0.629, 0.737, 0.849);
 const SNOW_MEAN_ROUGHNESS = 0.714;
 /** Below this coverage a fragment loads no snow texels at all. */
 const VISIBLE = 0.002;
 
 /**
- * The snow coat's appearance: the terrain's Snow007C grain, cavities and normals
+ * The snow coat's appearance: the terrain's snow grain, cavities and normals
  * at point `p` (metres) on a face with normal `n` in the same frame, projected
  * along the face's dominant axis. Where it lies is the caller's `cover`, which
  * also gates every texture load, so snowless surfaces pay only a branch.

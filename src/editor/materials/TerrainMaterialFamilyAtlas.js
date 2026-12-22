@@ -1,6 +1,7 @@
 import * as THREE from 'three/webgpu';
 import { PerfCounters } from '../performance/qa/PerfCounters.js';
-import { generateTerrainMaterialFamilyPixels } from './TerrainMaterialFamilyPixels.js';
+import { generateTerrainMaterialFamilyPixels, enlargeFamilyLayers } from './TerrainMaterialFamilyPixels.js';
+import { loadGroundDetail } from './TerrainGroundDetail.js';
 import { acquireWorldNoise, downsampleWorldNoiseLayer, WORLD_NOISE_NEUTRAL } from '../stylized/worldNoise.js';
 import { WORLD_NOISE_LAYER_NAMES } from '../stylized/worldNoiseLayout.js';
 
@@ -15,8 +16,12 @@ function publishCounters() {
 }
 
 function createAtlas(config) {
-  const families = generateTerrainMaterialFamilyPixels(config);
-  const { resolution } = families;
+  const { resolution, detail } = config.families;
+  // Stands in until the baked detail arrives, so it is made small: at the atlas's own size
+  // it would cost the first frame a few hundred milliseconds.
+  const families = enlargeFamilyLayers(generateTerrainMaterialFamilyPixels({
+    ...config, families: { ...config.families, resolution: detail.fallbackResolution },
+  }), resolution);
   // The world-noise layers ride behind the family layers: the terrain has no
   // sampler to spare, and this array is one it already binds. Neutral until
   // the file arrives (worldNoise.js), then filtered down to this resolution.
@@ -26,7 +31,12 @@ function createAtlas(config) {
   const pixels = new Uint8Array(layerBytes * depth).fill(WORLD_NOISE_NEUTRAL);
   pixels.set(families.pixels);
   const texture = new THREE.DataArrayTexture(pixels, resolution, resolution, depth);
-  const cancelNoiseSubscription = acquireWorldNoise(import.meta.env?.BASE_URL?.replace(/\/$/, '') ?? '').whenLoaded((noise) => {
+  const baseUrl = import.meta.env?.BASE_URL?.replace(/\/$/, '') ?? '';
+  const cancelDetail = loadGroundDetail(`${baseUrl}${detail.url}`, families.pixels.length, (baked) => {
+    pixels.set(baked);
+    texture.needsUpdate = true;
+  });
+  const cancelNoiseSubscription = acquireWorldNoise(baseUrl).whenLoaded((noise) => {
     for (let layer = 0; layer < WORLD_NOISE_LAYER_NAMES.length; layer += 1) {
       downsampleWorldNoiseLayer(noise, layer, resolution, pixels, (noiseLayer + layer) * layerBytes);
     }
@@ -47,7 +57,10 @@ function createAtlas(config) {
     depth,
     noiseLayer,
     refs: 0,
-    cancelNoiseSubscription,
+    cancelLoads() {
+      cancelDetail();
+      cancelNoiseSubscription();
+    },
     estimatedGpuBytes: Math.ceil(pixels.byteLength * FULL_MIP_CHAIN_RATIO),
   };
 }
@@ -74,7 +87,7 @@ export function acquireTerrainMaterialFamilyAtlas(config) {
       entry.refs -= 1;
       if (entry.refs <= 0 && atlasEntries.get(key) === entry) {
         atlasEntries.delete(key);
-        entry.cancelNoiseSubscription();
+        entry.cancelLoads();
         entry.texture.dispose();
         publishCounters();
       }

@@ -266,7 +266,7 @@ export function applyBarkWeathering(material, { settings }) {
   const snow = snowFaces.max(snowSkirt.mul(0.9)).mul(snowLine).mul(groundSnow).mul(settings.snow);
   const cover = snow.clamp(0, 1);
   material.treeWetnessNode = wet.mul(cover.oneMinus());
-  // The terrain's Snow007C coat, as on rocks and roofs: grain, roughness and
+  // The terrain's snow-grain coat, as on rocks and roofs: grain, roughness and
   // normals, in the trunk's own frame so it does not slide with the floating origin.
   const coatSettings = surfaceCoatings();
   const snowLayer = snowCoat(positionGeometry, normalGeometry, cover, coatSettings);

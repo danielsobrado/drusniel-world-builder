@@ -46,7 +46,7 @@ const GEO_ONLY = Object.freeze({ includeBase: false, includeEco: false });
  *   metres to sloped WSC terrain (`wsc.height`) and screen-door dither-feather
  *   their outer perimeter seamlessly into the surrounding snowfield.
  * - Upper snow caps (`uv.y < 0.5`) carry subtle pillowed subsurface rim glow,
- *   cool skylight shade, Snow007C micro-grain/normals, and subtle seam occlusion.
+ *   cool skylight shade, snow-grain micro-grain/normals, and subtle seam occlusion.
  * - Zero extra WebGPU samplers (reuses sampler-free `SnowCoat` + existing WSC).
  */
 export function createRockSnowCapMaterial({

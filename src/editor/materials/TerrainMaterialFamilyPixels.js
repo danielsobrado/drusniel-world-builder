@@ -123,3 +123,19 @@ export function generateTerrainMaterialFamilyPixels(config) {
 
   return Object.freeze({ pixels, resolution, depth });
 }
+
+/** The same layers at a larger power-of-two resolution, each texel repeated. */
+export function enlargeFamilyLayers({ pixels, resolution, depth }, target) {
+  const step = target / resolution;
+  if (step === 1) return Object.freeze({ pixels, resolution, depth });
+  const source = new Uint32Array(pixels.buffer, pixels.byteOffset, pixels.byteLength / 4);
+  const enlarged = new Uint32Array(target * target * depth);
+  for (let layer = 0; layer < depth; layer += 1) {
+    for (let y = 0; y < target; y += 1) {
+      const row = (layer * resolution + Math.floor(y / step)) * resolution;
+      const start = (layer * target + y) * target;
+      for (let x = 0; x < target; x += 1) enlarged[start + x] = source[row + Math.floor(x / step)];
+    }
+  }
+  return Object.freeze({ pixels: new Uint8Array(enlarged.buffer), resolution: target, depth });
+}

@@ -326,7 +326,7 @@ export function deadwoodMaterial(
   const snowCap = smoothstep(0.16, 0.56, normalWorld.y.add(deadwoodNoise.b.sub(0.5).mul(0.48)))
     .mul(snowDepth.mul(1.2).clamp(0, 1))
     .mul(snowDepth.smoothstep(0.14, 0.38));
-  // The terrain's Snow007C coat, in the log's own frame, as on stones, trunks and roofs.
+  // The terrain's snow-grain coat, in the log's own frame, as on stones, trunks and roofs.
   const snowCover = snowCap.mul(0.88);
   const snowLayer = snowCoat(positionGeometry, normalGeometry, snowCover, coatSettings);
   const snowed = blendCoat(debrisContact, {

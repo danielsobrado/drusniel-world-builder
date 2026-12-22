@@ -50,13 +50,13 @@ function assertPositiveInteger(value, path, maximum = Number.MAX_SAFE_INTEGER) {
   }
 }
 
-function assertResolution(value) {
-  assertPositiveInteger(value, 'families.resolution', MAX_RESOLUTION);
+function assertResolution(value, path = 'families.resolution') {
+  assertPositiveInteger(value, path, MAX_RESOLUTION);
   if (value < MIN_RESOLUTION) {
-    fail('families.resolution', `must be at least ${MIN_RESOLUTION}`);
+    fail(path, `must be at least ${MIN_RESOLUTION}`);
   }
   if ((value & (value - 1)) !== 0) {
-    fail('families.resolution', 'must be a power of two');
+    fail(path, 'must be a power of two');
   }
 }
 
@@ -110,6 +110,15 @@ function normalizeProfile(source, family) {
     roughness: source.roughness,
     wetRoughness: source.wetRoughness,
   });
+}
+
+function normalizeDetail(source, resolution) {
+  const path = 'families.detail';
+  assertObject(source, path);
+  if (typeof source.url !== 'string' || !source.url.startsWith('/')) fail(`${path}.url`, 'must be an absolute path');
+  assertResolution(source.fallbackResolution, `${path}.fallbackResolution`);
+  if (source.fallbackResolution > resolution) fail(`${path}.fallbackResolution`, 'must not exceed families.resolution');
+  return Object.freeze({ url: source.url, fallbackResolution: source.fallbackResolution });
 }
 
 function normalizeGenomes(source) {
@@ -260,6 +269,7 @@ export function normalizeTerrainMaterialFamilies(source) {
     enabled: source.enabled,
     seed: source.seed,
     resolution: source.resolution,
+    detail: normalizeDetail(source.detail, source.resolution),
     variantsPerFamily: source.variantsPerFamily,
     mesoScaleMeters: source.mesoScaleMeters,
     microScaleMeters: source.microScaleMeters,

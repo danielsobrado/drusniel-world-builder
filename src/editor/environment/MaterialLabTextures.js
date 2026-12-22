@@ -53,9 +53,9 @@ export const MATERIAL_TEXTURES = Object.freeze([
   ...pbrTriplet('earth-dry', 'Dry Earth', 'Ground & Snow', 'assets/textures/settlement/earth-dry', 'arm', 'R: AO · G: Rough · B: Metal'),
   ...pbrTriplet('ice', 'Glacier Ice', 'Ground & Snow', 'assets/textures/locations/ice'),
   ...pbrTriplet('ice-cracks', 'Cracked Ice', 'Ground & Snow', 'assets/textures/locations/ice-cracks'),
-  { id: 'snow-color', label: 'Snow · color', url: 'assets/textures/snow/snow007c_color_1k.jpg', category: 'Ground & Snow', role: 'color', pbrSet: 'snow' },
-  { id: 'snow-data', label: 'Snow · AO / rough / height', url: 'assets/textures/snow/snow007c_ao_rough_height_1k.jpg', category: 'Ground & Snow', role: 'data', channels: 'R: AO · G: Rough · B: Height', pbrSet: 'snow' },
-  { id: 'snow-normal', label: 'Snow · normal', url: 'assets/textures/snow/snow007c_normal_gl_1k.jpg', category: 'Ground & Snow', role: 'normal', pbrSet: 'snow' },
+  { id: 'snow-color', label: 'Snow · color', url: 'assets/textures/snow/snow-grain-color.jpg', category: 'Ground & Snow', role: 'color', pbrSet: 'snow' },
+  { id: 'snow-data', label: 'Snow · AO / rough / height', url: 'assets/textures/snow/snow-grain-ao-rough-height.jpg', category: 'Ground & Snow', role: 'data', channels: 'R: AO · G: Rough · B: Height', pbrSet: 'snow' },
+  { id: 'snow-normal', label: 'Snow · normal', url: 'assets/textures/snow/snow-grain-normal.jpg', category: 'Ground & Snow', role: 'normal', pbrSet: 'snow' },
 
   // CC0 Noise Masks (Screaming Brain Studios CC0)
   {

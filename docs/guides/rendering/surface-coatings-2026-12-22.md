@@ -38,7 +38,7 @@ inside an `If`.
 ## Snow coat (`SnowCoat.js`)
 
 `snowCoat(p, n, cover)` gives `{ tint, roughness, normal() }` from the terrain's
-own Snow007C set (`acquireSnowTextures`): grain, blue cavities and normals, so
+own snow grain (`acquireSnowTextures`, [baked](terrain-surface-bake-2026-12-22.md)): grain, blue cavities and normals, so
 snow on a rock or a roof matches the snowfield.
 
 - `p` and `n` must share a frame that does not move with the floating origin:
@@ -172,7 +172,7 @@ only. It is resolved and validated by `resolveSurfaceCoatings` when
 | `wet.albedoFloor` | Share of its albedo a soaked surface keeps |
 | `wet.flatten` | How far a full film levels relief toward the surface's flat normal |
 | `wet.canopyShelter` | Not set here: copied from `stylizedSurface.wetness.canopyShelter`, the terrain's |
-| `snow.normalStrength` | Share of Snow007C's normal kept |
+| `snow.normalStrength` | Share of the snow grain's normal kept |
 | `snow.roughness`, `moss.roughness` | Coat roughness, 0..1 |
 | `moss.pillowHeight`, `moss.tuftHeight` | Relief in metres (≤ 0.1) |
 | `moss.recessShade` | How much darker the ground between cushions is |

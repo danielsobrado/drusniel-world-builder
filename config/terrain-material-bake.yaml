@@ -67,8 +67,13 @@ macro:
 families:
   enabled: true
   seed: 7717
-  resolution: 64
+  resolution: 256
   variantsPerFamily: 4
+  # Baked layers (config/terrain-surface-bake.yaml), swapped in once the browser is idle. Until
+  # then, or without them, `profiles` below generates the layers at fallbackResolution.
+  detail:
+    url: /assets/textures/terrain/ground-detail.webp
+    fallbackResolution: 64
   # Meso uses the shared stochastic atlas; micro is an independent analytic field.
   mesoScaleMeters: 3.8
   microScaleMeters: 0.42
@@ -80,7 +85,7 @@ families:
   secondaryBlendStrength: 0.85
   secondaryMinWeight: 0.08
   contrastPreservation: 0.62
-  mesoStrength: 0.26
+  mesoStrength: 0.90
   microStrength: 0.08
   microFadeStartDistance: 18
   microFadeEndDistance: 70

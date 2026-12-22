@@ -35,7 +35,7 @@ function unpackGrainNormal(rg) {
  *  - Sculpted wind-carved sastrugi & pillow normal relief derived directly from
  *    packed CC0 `snow-drift-pack.png` (R sastrugi, G billowing pillows, B sparkle).
  *  - Crisp Snowflow (MIT) 3-scale spherical-cap crystal grain RNM (7.5 / 1.75 / 0.375 repeats/m)
- *    plus tighter, cleaner Snow007C macro micro-detail with steep triplanar projection.
+ *    plus tighter, cleaner snow-grain macro micro-detail with steep triplanar projection.
  *  - 4-step close-range Parallax Occlusion Mapping (POM, < 28 m) and 2-tap sun
  *    height self-shadowing (zero new WebGPU samplers).
  *  - Exposes `cavity` (0..1), `crest` (0..1), and `sparkleMask` (0..1) for
@@ -179,7 +179,7 @@ export function createSnowDetailNodes({
   const detail = Fn(() => {
     const result = vec4(1, 1, 1, 0).toVar();
     If(amount.greaterThan(0.002).and(broadFade.greaterThanEqual(0)).and(planar.greaterThanEqual(0)), () => {
-      // Sample Snow007C at 2x frequency with gentle pigment mix so it adds fine texture without 8 m blurry smears.
+      // Sample snow-grain at 2x frequency with gentle pigment mix so it adds fine texture without 8 m blurry smears.
       const detailUv = pomPoint.mul(2);
       const pigment = repeatMipTextureLoad(maps.color, detailUv, dx.mul(2), dy.mul(2)).rgb
         .div(vec3(0.629, 0.737, 0.849)).clamp(0.91, 1.09);
@@ -215,7 +215,7 @@ export function createSnowDetailNodes({
   const zyDx = point3.zy.dFdx().toVar();
   const zyDy = point3.zy.dFdy().toVar();
 
-  // Combine Snow007C macro slope + wind-carved sastrugi/pillow drift normals + Snowflow 3-scale RNM grain!
+  // Combine snow-grain macro slope + wind-carved sastrugi/pillow drift normals + Snowflow 3-scale RNM grain!
   const slope = Fn(() => {
     const result = vec3(0).toVar();
     If(amount.greaterThan(0.002).and(steep.greaterThanEqual(0)).and(dx.x.equal(dx.x)).and(dy.x.equal(dy.x))

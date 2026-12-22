@@ -486,7 +486,7 @@ export function applyRockWeathering(material, {
       : float(0);
     const snowBaseNormal = normalize(mix(capSmoothNormal, groundViewNormal, apronAlign));
 
-    // World-metre coordinates keep Snow007C grain consistent across boulder and formation scales.
+    // World-metre coordinates keep snow grain consistent across boulder and formation scales.
     const snowLayer = snowCoat(metricPattern, normalWorld, cover, coatSettings);
     const view = normalize(cameraPosition.sub(world));
     const velvet = float(1).sub(dot(normalize(normalWorld), view).clamp(0, 1)).pow(2.4).mul(0.12);
