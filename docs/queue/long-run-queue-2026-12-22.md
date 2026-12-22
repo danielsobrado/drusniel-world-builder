@@ -267,7 +267,11 @@ output to `tmp/lod-phase-0b/item5-<sha8>/` (`<out>` below).
 - Record the results in `docs/qa/lod-transitions/phase-0b/` and here. A failed check turns off the switch it
   measured until fixed (the 2026-12-19 rule above).
 
-### 6. LOD Phase 1 smoke pair and A/B — queued; stall fixed on the CPU (2026-12-21), switch still off pending the native recheck
+### 6. LOD Phase 1 smoke pair and A/B — run, not accepted; switch stays off
+
+- **Run 2026-12-22 (`021a3355`): not accepted.** Step 1 passed on `b925fc7c`. In the A/B most fades time out waiting for their publication (148 of 208
+  on `lod-revisit`, 37 of 43 on `chunk-cross`, identical in every run), and the smoke run started no pair. CPU cost is within limits.
+  [Evidence](../qa/lod-transitions/phase-01/README.md). Fix the acknowledgement on the CPU, then repeat steps 2 and 3.
 
 - **Native gate failed (2026-12-19, `laptop-rtx5050`, candidate `98bf9889`): switched off in `eefa7b3a`.** With it on,
   the grassland look pose's collision chunk (`-15:31`) never became owner-ready, so every camera cut and player entry

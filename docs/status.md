@@ -25,7 +25,7 @@ exceptions.
 | Switch | File | Why it is off | What would turn it on |
 |---|---|---|---|
 | `detailVisibility`, `r187.depthOnlyOcclusion` | `config/render-enhancements.yaml` | Preparing Hi-Z costs more than it saves ([measured](qa/three-r187/p2-occlusion-and-requests-2026-11-26.md)) | A cheaper prepare pass |
-| `continuousLodTransitions` | `config/render-enhancements.yaml` | Failed its native run on 2026-12-19; the stall was fixed on the CPU on 2026-12-21 ([plan](plans/lod-transitions/01-transition-state-correctness-2026-12-19.md)) | Item 6 |
+| `continuousLodTransitions` | `config/render-enhancements.yaml` | The stall is fixed, but most fades time out waiting for their publication ([measured](qa/lod-transitions/phase-01/README.md)) | A fix, then item 6 again |
 | `spatialPerformanceOverlay` | `config/render-enhancements.yaml` | A debug tool | Nothing: turn it on when needed |
 | `vegetationResponse.features.V01` | `editor.config.yaml` | Failed its performance gate ([report](reports/vegetation/vegetation-response-2026-12-22.md)) | A cheaper version |
 | `vegetationResponse.features.V06` | `editor.config.yaml` | Failed its performance gate twice: +1.4 ms GPU, +4.8 ms CPU p95 ([report](reports/vegetation/vegetation-response-2026-12-22.md)) | One precomputed exposure lookup in place of 12–16 texels a vertex |
