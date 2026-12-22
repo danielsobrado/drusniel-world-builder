@@ -148,7 +148,7 @@
     },
     {
       "id": "V04",
-      "status": "CPU_PASS",
+      "status": "FAILED",
       "baseSha": "6dccbdc0b13c36b71c1f3c8649e769af128399f5",
       "candidateSha": "ba22a1a1db5a3cd7ca0517c6845be2f4b97f266e",
       "implementationCommits": [
@@ -158,8 +158,7 @@
       ],
       "cpuEvidence": "Paired geometry and atlas handoffs, snow preservation, LOD cloning, both shader backends and bake pass isolation passed. Existing atlas payload validation passed for 40 prototypes.",
       "blockedBy": [
-        "item 70 needs 14 missing tree models and an updated bake for eight changed source files",
-        "native visual A/B"
+        "Perf gate failed on 021a3355 (laptop-rtx5050, rebaked atlases): GPU p50 +0.77, GPU p95 +0.85, CPU p95 +2.51, frame p95 +2.62 ms. Look passes on four poses. Needs a cheaper normal graph."
       ],
       "reviewerVerdict": "PENDING"
     },
@@ -270,7 +269,6 @@
       ],
       "cpuEvidence": "Independent scene/time, clip and reverse LOD plans. Exact bounded-memory temporal p95 and invalid evidence controls passed.",
       "blockedBy": [
-        "V04 look and perf on the new atlases (item 70)",
         "24-pose release run"
       ],
       "reviewerVerdict": "PENDING"

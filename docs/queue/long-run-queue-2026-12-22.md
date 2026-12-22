@@ -2440,6 +2440,21 @@ were trimmed and levelled offline but not heard in game.
   the alpine `tree10`/`tree11`, the new ones show the models in git. `validate:assets:production` stops on this laptop at source models it
   does not hold (crow, dark elf, grass scene, low-poly tree scene) and a stale resident LOD bake; its tree checks pass.
   The bake's fingerprint does not depend on V04, so the switch is decided by its look and perf on these atlases.
+- **V04 FAILED perf and stays off (2026-12-22, `021a3355`, `tmp/vegetation-response/021a3355/laptop-rtx5050/batch-01/`).** Three ABBA blocks each
+  against `off`, 240 GPU samples a run. Block 1 / 2 / 3 (**median**):
+
+  | Metric (limit) | V04 alone | Shipped set plus V04 |
+  |---|---|---|
+  | GPU p50 (0.50) | +0.72 / +0.77 / +1.10 (**+0.77**, fails) | +0.92 / +0.61 / +0.09 (**+0.61**, fails) |
+  | GPU p95 (0.75) | +1.31 / −0.21 / +0.85 (**+0.85**, fails) | +0.83 / +0.69 / +0.90 (**+0.83**, fails) |
+  | CPU p95 (0.30) | +2.51 / +1.67 / +4.31 (**+2.51**, fails) | −0.33 / +0.67 / −0.04 (**−0.04**, passes) |
+  | Frame p95 (0.50) | +2.62 / +1.11 / +3.52 (**+2.62**, fails) | +1.59 / +1.69 / +0.17 (**+1.59**, fails) |
+  | Hitches (0) | −2.5 / +1.5 / −7.5 (**−2.5**, passes) | +23 / +7.5 / +11.5 (**+11.5**, fails) |
+
+  At equal route positions V04 costs +0.80 ms GPU. **Look: passes** on the four key poses with 0 errors: adding it to the shipped set moves each pose by
+  under 2.0 of 255 (V04's own taiga shot also caught the page's controls and is not scored). Blocks `v04.1`, `v04.2` and `full.1` were repeated: the laptop
+  ran on battery from 21:08 to 21:34 (Windows event 105) and eight runs came out nine times slower (`perf/on-battery/`). Timed runs need mains power.
+  Way back: a cheaper normal graph; the atlases already serve it.
 - Added 2026-12-19. V04 converges the live tree and atlas normals during paired handoffs (`c696cb86`).
   The handoff runs after the bake. The checked-in atlas source digests are stale, so keep V04 off until validation.
 - **TODO before starting the GPU run.** Restore the local runtime assets. On `ba22a1a1`, the 40 existing payloads

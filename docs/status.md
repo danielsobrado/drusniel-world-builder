@@ -29,7 +29,7 @@ exceptions.
 | `spatialPerformanceOverlay` | `config/render-enhancements.yaml` | A debug tool | Nothing: turn it on when needed |
 | `vegetationResponse.features.V01` | `editor.config.yaml` | Failed its performance gate ([report](reports/vegetation/vegetation-response-2026-12-22.md)) | A cheaper version |
 | `vegetationResponse.features.V06` | `editor.config.yaml` | Failed its performance gate twice: +1.4 ms GPU, +4.8 ms CPU p95 ([report](reports/vegetation/vegetation-response-2026-12-22.md)) | One precomputed exposure lookup in place of 12–16 texels a vertex |
-| `vegetationResponse.features.V04` | `editor.config.yaml` | Impostors rebaked; its look and performance are being checked | Item 70 |
+| `vegetationResponse.features.V04` | `editor.config.yaml` | Failed its performance gate: GPU p50 +0.8 ms; look passes, impostors rebaked | A cheaper normal graph, then item 70's timing |
 | `closeFoliage.hierarchy`, `.shrubDetail`, `.treeDetail` | `editor.config.yaml` | Their packs and atlas are not published ([report](reports/vegetation/close-foliage-2026-12-20.md)) | Item 71 |
 | `worldPartition.hlod.options.publishedHandoff` | `editor.config.yaml` | Drew flat green slabs in place of near forest | A fix, then item 64 |
 | `renderer.gpuOcclusion` | `editor.config.yaml` | Terrain hides almost nothing at scatter range ([measured](guides/rendering/precomputed-visibility-2026-12-02.md)) | A new measurement that says otherwise |
@@ -44,7 +44,7 @@ Built and switched on. The run decides whether each stays on.
 
 | Work | Item | Details |
 |---|---|---|
-| Vegetation response, V02, V03, V05 and V07–V09 | 68, in progress | V06 is off on performance; V02's CPU bursts are fixed. The remaining set meets the GPU limits; CPU, frame and hitch limits fail but identical builds fail them too, and the user accepted the set on 2026-12-22. Left: V04 and the 24-pose release run. [Report](reports/vegetation/vegetation-response-2026-12-22.md), [plan](plans/vegetation/vegetation-lighting-and-motion-2026-12-18.md) |
+| Vegetation response, V02, V03, V05 and V07–V09 | 68, in progress | V06 is off on performance; V02's CPU bursts are fixed. The remaining set meets the GPU limits; CPU, frame and hitch limits fail but identical builds fail them too, and the user accepted the set on 2026-12-22. V04 failed and stays off. Left: the 24-pose release run. [Report](reports/vegetation/vegetation-response-2026-12-22.md), [plan](plans/vegetation/vegetation-lighting-and-motion-2026-12-18.md) |
 | Surface character: moss, lichen, dirt and wear | 77, paused | Round 7 seen, impostors rebaked; bush stems and roofs still score 3 of 5. [Guide](guides/rendering/surface-coatings-2026-12-22.md) |
 | Close foliage tone, edge and optics | 71 | [Report](reports/vegetation/close-foliage-2026-12-20.md), [plan](plans/vegetation/close-foliage-geometry-and-lighting-2026-12-19.md) |
 | Procedural craftsmanship in towns | 72 | [Report](reports/settlements/procedural-craftsmanship-2026-12-20.md) |

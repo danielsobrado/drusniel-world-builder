@@ -7,7 +7,8 @@
 - **Repeated with 240 GPU samples a run (`bd943f2e`), same limits:** V06 fails GPU p50 (+0.69), GPU p95 (+1.37), CPU p95 (+4.79) and frame p95 (+3.10); at equal route positions it costs +1.36 ms GPU. The shipped set passes GPU p50 (+0.05) and p95 (+0.52) and **fails** CPU p95 (+1.72), frame p95 (+1.48) and hitches (+22.5).
 - **Gate resolution on this laptop:** two identical builds fail at least one metric 83 % of the time, never through GPU. The set's CPU and frame deltas are inside that noise; its hitch count is above it. **The user accepted the set on 2026-12-22** with those failures on record; limits unchanged.
 - **Hitches unresolved** for the single arms: identical runs differ by up to 27 and the limit is 0.
-- **Not cleared yet:** the gate on the combined shipped set, the V04 rebake, the 24-pose release run. Tables: [queue item 68](../../queue/long-run-queue-2026-12-22.md).
+- **V04 (`021a3355`, rebaked atlases):** look passes on four poses; perf **FAILED** (GPU p50 +0.77, GPU p95 +0.85, CPU p95 +2.51, frame p95 +2.62). It stays off, so the shipped set is final.
+- **Not cleared yet:** the 24-pose release run. Tables: [queue item 68](../../queue/long-run-queue-2026-12-22.md).
 
 **21 December 2026 (later) · V09 mip blocker fixed, V01 failure located (CPU, `8d28da37`).**
 - **V09 release blocker 2 (prototype 16 mip 5):** fixed in `8d28da37`. A coarse mip's alpha scale moves whole bins, and two texels tied at 125 let mip 5 reach only 11 or 13 of 11.59 covered texels; the builder took 11 (94.90 %). It now lifts tied texels one at a time (ties by index, same 8× gain cap) when a level ends more than half a texel from its coverage. The 40 albedo mip chains are rebaked: lowest practical-mip coverage 98.76 % of level zero, `test/exploration-runtime.test.js` passes. Level zero and colour are unchanged; the KTX2 atlases pick it up at the item 70 rebake. V09's remaining blocker is its motion gate (`NO_GAIN`).
@@ -30,7 +31,7 @@
 
 `BASE` = `6dccbdc0b13c36b71c1f3c8649e769af128399f5` (the `main` this work started from).
 Latest native-tested code: `a7899ec163603e3a0080136bd39cb3e5afadd5db`.
-V02, V03, V05 and V07–V09 are enabled in the shipped configuration. V01 and V06 are off on perf; V04 remains off pending queue item 70.
+V02, V03, V05 and V07–V09 are enabled in the shipped configuration. V01, V04 and V06 are off on perf.
 Use `?vegetationResponse=off` for the control.
 
 | ID | Status | Implementation | Blocked by / next |
@@ -39,7 +40,7 @@ Use `?vegetationResponse=off` for the control.
 | V01 | FAILED (perf, `laptop-rtx5050`), off | field, filter, palette, receiver routing and seasonal updates (`e862b403`, `e4f05bc2`, `b2302123`) | CPU p95 +2.2–6.9 ms in render submission; profile the companion binding |
 | V02 | CPU_PASS (field, feed, routing, receivers), native pending | gap field, certifier, wrapper routing (`8c63ce7e`), collision caster feed and WSC job (`ab16d7f7`), receivers (`34bd8749`) | motion, blocker and positive-work gates native |
 | V03 | CPU_PASS, native pending | directional transmission by response class (`770fe73f`) | native visual A/B |
-| V04 | CPU_PASS, native pending | leaf/cluster/crown normals by distance (`f025dbe7`) | handoff implemented in `c696cb86`, source check and rebake blocked, native A/B pending |
+| V04 | FAILED (perf, `laptop-rtx5050`), off | leaf/cluster/crown normals by distance (`f025dbe7`) | look passes; GPU p50 +0.77 ms on rebaked atlases, needs a cheaper normal graph |
 | V05 | CPU_PASS, native pending | soil pigment from cover, wet-shade moss (`beb1fcd3`) | all bands wired in `80bc3c73`, native transitions pending |
 | V06 | FAILED (perf, `laptop-rtx5050`), off | sheltered motion including flowers and card sheen (`3b60afd1`, `09b03ea9`) | motion and look within noise; GPU p50 +1.39 ms, needs one precomputed exposure lookup |
 | V07 | CPU_PASS, native pending | understory stops toward biome body (`3320203f`) | stand and cache checks in `30d9a88f`, proxy table and native A/B pending |
