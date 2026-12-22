@@ -10,7 +10,7 @@ const nativeFocus = report.focus?.passed ?? (report.batches?.some(b => b.focus?.
 const captureDate = new Date(report.startedAt ?? '2026-10-18').toLocaleDateString('en-US', {
   year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC',
 });
-const planLink = path.relative(out, path.resolve(process.argv[3] ?? 'docs/plans/world/aaa-look-and-feel-plan-2026-10-18.md')).replaceAll('\\', '/');
+const planLink = path.relative(out, path.resolve(process.argv[3] ?? 'docs/status.md')).replaceAll('\\', '/');
 if (!report.poses?.length) throw new Error('The report contains no captured poses.');
 const escape = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;')
   .replaceAll('>', '&gt;').replaceAll('"', '&quot;');
@@ -51,7 +51,7 @@ h2{font-size:18px}article h2,article p{margin:12px 18px}
 </style><header><h1>World visual audit · ${escape(captureDate)}</h1>
 <p>${report.poses.length} captured / ${report.requestedPoses?.length ?? report.poses.length} requested views · source ${escape(report.sourceSha?.slice(0, 8))} · seeded selection ${report.seed} · ${report.viewport.width} × ${report.viewport.height}</p>
 <p>Unedited renderer captures. Clean and HUD images are successive frames. Recorded capture flag: ${report.captureValid === true ? 'passed' : 'incomplete or failed'}. Native foreground: ${nativeFocus === null ? 'not established' : nativeFocus ? 'passed' : 'lost in one or more batches; diagnostic images only'}. A legacy capture flag does not override a failed foreground monitor. This is not a performance verdict.</p>
-<p><a href="${escape(planLink)}">Detailed improvement plan</a> · <a href="contact-sheet.jpg">Contact sheet</a> · <a href="report.json">Capture metadata</a></p></header>
+<p><a href="${escape(planLink)}">${process.argv[3] ? 'Detailed improvement plan' : 'Project status'}</a> · <a href="contact-sheet.jpg">Contact sheet</a> · <a href="report.json">Capture metadata</a></p></header>
 <main>${cards}</main></html>\n`);
 
 const tileWidth = 480, imageHeight = 270, labelHeight = 48, tileHeight = imageHeight + labelHeight;

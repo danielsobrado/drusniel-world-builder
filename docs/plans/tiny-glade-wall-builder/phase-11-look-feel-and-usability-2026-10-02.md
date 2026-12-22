@@ -3,7 +3,7 @@
 Date: 2026-09-27  
 Status: In progress. Parts of W2, W3 and W5 have landed; see [status](#status-2026-09-27)  
 Scope: Live wall construction and matching workshop walls  
-Predecessor: [Rounded fieldstone](phase-10-rounded-fieldstone-2026-09-27.md)
+Predecessor: Rounded fieldstone
 
 ## 1. Product target
 
@@ -46,43 +46,38 @@ The images suggest a hierarchy: overall silhouette, individual stone mass, joint
 
 ### Update, October 2
 
-The subsequent [distance continuity pass](../../reports/walls/wall-distance-continuity-review-2026-10-02.md)
+The subsequent distance continuity pass
 preserves every sandstone placement in the coarse tier and simplifies ordinary
 units to 32 triangles. The suite passed 2,944 tests; the build and WebGPU checks
 passed. Frame performance was similar in the comparison, while construction
-build time rose about 18%. Hitch acceptance remains open. Use its
-[testing prompt](../../reports/walls/wall-distance-continuity-test-prompt-2026-10-02.md) for
-independent transition checks. Other styles retain their merge policies.
+build time rose about 18%. Hitch acceptance remains open. Other styles retain their merge policies.
 
-The [crown and close-up detail pass](../../reports/walls/wall-crown-detail-review-2026-10-02.md)
+The crown and close-up detail pass
 adds restrained deterministic cap wear, fixes missing crown courses on short
 walls, sizes splits against the surviving crown slice and reduces redundant
 normal calculations in the batched mesher. The full suite passed 2,941 tests;
-the production build and WebGPU appearance checks passed. See its
-[testing prompt](../../reports/walls/wall-crown-detail-test-prompt-2026-10-02.md) for low-wall,
-local-profile, interaction and performance checks. Coarse packing, richer
+the production build and WebGPU appearance checks passed. Coarse packing, richer
 decoration, semantic joins and release performance acceptance remain open.
 
 ### Update, October 1
 
-The [creation and sound pass](../../reports/walls/wall-detail-editing-audio-review-2026-10-01.md)
+The creation and sound pass
 added Draw/Line/Circle, direct wall-body movement, cancellation handling and
-quiet editing feedback. The subsequent [stone fidelity pass](../../reports/walls/wall-stone-fidelity-review-2026-10-01.md)
+quiet editing feedback. The subsequent stone fidelity pass
 adds uneven faceted bevels on both faces, calmer surfaces, taller blocks beside
 thin inserts, and lighter mortar. Its final suite passed 2,937 tests and the
 production build passed. Ordinary sandstone units retain 96 near / 64 coarse
-triangles. Use its [testing prompt](../../reports/walls/wall-stone-fidelity-test-prompt-2026-10-01.md)
-for close-up and geometry verification. Cap variation, coherent coarse packing,
+triangles. Cap variation, coherent coarse packing,
 semantic joins, broader contact decoration and release performance gates remain
 open. Earlier status entries below describe their dates, not the latest state.
 
 ### Update, September 30
 
-The later [fitted-openings and growth review](../../reports/walls/wall-openings-growth-review-2026-09-30.md) adds contour-fitted shoulders, full-depth reveals, more varied sandstone proportions and sparse rooted ivy. Growth has a **Natural / None** control with persistence, matching and synchronized undo/redo. The full suite passed 2,908 tests; the production build passed. Use the [AI testing prompt](../../reports/walls/wall-openings-growth-test-prompt-2026-09-30.md) for independent verification. Simple shape creation, semantic joins, broader contact decoration and release performance gates remain open.
+The later fitted-openings and growth review adds contour-fitted shoulders, full-depth reveals, more varied sandstone proportions and sparse rooted ivy. Growth has a **Natural / None** control with persistence, matching and synchronized undo/redo. The full suite passed 2,908 tests; the production build passed. Use the AI testing prompt for independent verification. Simple shape creation, semantic joins, broader contact decoration and release performance gates remain open.
 
 The paragraph below records the earlier September 30 slice and its priorities at that time.
 
-The [September 30 review](../../reports/walls/wall-construction-followup-2026-09-30.md) records the latest completed slice: sandstone defaults for new strokes, **Draw matching wall**, finished battlement surfaces, seated and bounded battlement blocks, and courses fitted up to the crown. New drawings use `glade-sandstone`; existing records and the schema fallback keep their saved appearance. The full suite passed 2,874 tests, and pointer drawing plus undo/redo were checked in the editor. The remaining priorities are exact arch fitting, more varied block proportions, semantic joins and simple shape creation, followed by contact vegetation.
+The September 30 review records the latest completed slice: sandstone defaults for new strokes, **Draw matching wall**, finished battlement surfaces, seated and bounded battlement blocks, and courses fitted up to the crown. New drawings use `glade-sandstone`; existing records and the schema fallback keep their saved appearance. The full suite passed 2,874 tests, and pointer drawing plus undo/redo were checked in the editor. The remaining priorities are exact arch fitting, more varied block proportions, semantic joins and simple shape creation, followed by contact vegetation.
 
 ### Original inventory, September 27
 
@@ -110,7 +105,7 @@ This inventory comes from source inspection on September 27. Existing QA reports
 5. **Ctrl has inconsistent meanings.** Anchor dragging uses Ctrl to suppress snapping; height/thickness dragging uses it to enable quantization. Adopt one rule across wall gestures.
 6. **Snapping includes a hidden grid.** `CurveSnapping` includes a 0.5 m grid and fixed 0.75 m world radius. Curve candidates return the first acceptable other path. Default gridless behavior needs explicit candidate ranking and zoom-aware thresholds.
 7. **Position snapping does not establish a lasting wall relationship.** The inspected live schema/commands store path geometry and features. Persisted semantic join intent and shared join resolution need to be added through the framework.
-8. **Opening cuts use one height per course.** `CurvedCoursePacker` calls `survivingIntervals` at the course center. The [phase 10 notes](phase-10-rounded-fieldstone-2026-09-27.md#known-limits) also record stones intruding near sills and arch crowns.
+8. **Opening cuts use one height per course.** `CurvedCoursePacker` calls `survivingIntervals` at the course center. The phase 10 notes also record stones intruding near sills and arch crowns.
 9. **Seed stability is only part of the solution.** The packer has stable shaping fields, but span packing consumes a random stream and numbers cells after opening-dependent packing. Verify whether insertion, splitting and length changes disturb unaffected stones before promising temporal coherence.
 10. **World/workshop stone shapes differ.** Phase 10 records rounded live walls and prism-based workshop walls. Share the proven mesher through a semantic surface plan.
 11. **The initial material list is truncated.** `ConstructionPaletteController.materialPresets()` takes the first eight presets. Add an explicit browser for the complete collection and custom materials.

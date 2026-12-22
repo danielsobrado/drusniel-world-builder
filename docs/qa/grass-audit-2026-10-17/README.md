@@ -1,6 +1,6 @@
 # Grass look audit: random biome screenshots, October 17, 2026
 
-[Improvement plan](../../plans/vegetation/grass-aaa-look-plan-2026-10-17.md) ·
+Improvement plan ·
 [Contact sheet](contact-sheet.jpg) (primary spots: eye, low and down framings)
 
 This archive holds 80 frames, captured at 1600 × 900 and stored here as 1280 px

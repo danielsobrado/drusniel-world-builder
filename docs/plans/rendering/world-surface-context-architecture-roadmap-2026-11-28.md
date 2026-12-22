@@ -1,7 +1,7 @@
 # World Surface Context (WSC) — Reusable AAA Grounding & Environmental Integration Roadmap
 
 > **Date:** 2026-11-25 (updated 2026-11-26 for PR 5 and PR 6, 2026-11-27 for PR 7, PR 8, PR 9 and the §5 closeout)  
-> **PR 0 Baseline:** `054d0d44` (auditing production commit `b7183e59` on `main`; see [PR 0 Baseline Audit](world-surface-context-pr-00-baseline-2026-11-25.md))  
+> **PR 0 Baseline:** `054d0d44` (auditing production commit `b7183e59` on `main`; see PR 0 Baseline Audit)  
 > **Engine Baseline:** Three.js `^0.187.0` (`WebGPURenderer`, TSL node materials), canonical signed world coordinates + floating render origin, `64 × 64` streamed terrain pages, Azgaar biome IDs `0–12` (plus custom `32–254`).
 
 ---

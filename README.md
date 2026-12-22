@@ -2,7 +2,8 @@
 
 A D&D-inspired city builder built with Three.js, with biome-driven regions, settlement simulation, adventuring parties, monsters, factions, and a streamed campaign-scale world (Loading Azgaar maps).
 
-Guides, plans, reports and QA evidence are listed in the [documentation index](docs/README.md).
+What is built, switched on, waiting for a run and still to do is on the [project status](docs/status.md) page. Guides, plans,
+reports and QA evidence are listed in the [documentation index](docs/README.md).
 
 ## World editor
 

@@ -1,4 +1,4 @@
-// Diagnostic probe for docs/plans/performance/performance-plan-2026-11-10.md. Needs `npm run dev` serving; not a frame-pacing measurement.
+// Diagnostic probe for the "Performance work order outcome" section of the perf QA guide. Needs `npm run dev` serving; not a frame-pacing measurement.
 // Usage: node scripts/probe-render-census.mjs <qa-scenario> "<extra query>" <out.json> [baseUrl]
 import fs from 'node:fs';
 import assert from 'node:assert/strict';

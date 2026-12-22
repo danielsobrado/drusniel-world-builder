@@ -89,9 +89,7 @@ This order does not narrow the objective. Unfinished rows remain required.
   ivy. Optimized ivy measures about 9.5% lower FPS and 27% more construction
   build time; its 4.17% hitch rate exceeds the 2% target. Further cost reduction
   is required before accepting the vegetation milestone for release.
-- Latest reference review and implementation priorities:
-  [Remaining wall reference gaps](reference-gap-review-2026-10-02.md).
-  Ground dressing is in the existing growth batch. Its complete footprint is
+- Ground dressing is in the existing growth batch. Its complete footprint is
   excluded from openings; new checks cover cell ownership, stable distant
   identity, sloped terrain and finite bounded geometry.
 - Current hardware captures: `tmp/wall-current-review/` and

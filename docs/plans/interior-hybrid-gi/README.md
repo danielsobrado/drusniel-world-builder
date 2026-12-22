@@ -9,7 +9,6 @@ Goal: approach the supplied browser GI reference's visual quality in playable me
 ## Reading order
 - [Research and baseline audit](research-2026-12-12.md) — actual source, external references, constraints and candidate approaches.
 - [Visual/performance acceptance](acceptance-2026-12-15.md) — evidence and numerical proposals; real hardware gate.
-- [Astra orchestration prompt](astra-planner-2026-12-12.md) — paste into Astra first.
 - [Candidate phases and worker prompts](phases-2026-12-15.md) — optional starting ideas; Astra can replace or reorder them.
 - [Prompting strategy](prompting-strategy-2026-12-12.md) — outcome-driven reasoning guidance, independent review and visual iteration.
 

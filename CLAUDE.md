@@ -30,7 +30,11 @@ See AGENTS.md for the test-directory conventions.
 
 Documents are filed by purpose, then by area, as the [documentation index](docs/README.md) describes: `guides` for how
 something works now, `plans`, `reports` for dated work, `queue` for runs that wait, and `qa` for evidence only.
-Put nothing else directly in `docs/`.
+Put nothing else directly in `docs/`, except the status page.
+
+The [project status](docs/status.md) page is the only place that tracks what is implemented, enabled, pending or to do. Read it
+before starting work, and update its row in the same commit when you finish, start, switch or drop something. Remove a plan or
+report that is finished or replaced once nothing relies on it.
 
 A document's file name ends with the date it was last updated, as
 `name-YYYY-MM-DD.md`, so a reader can tell at a glance whether it may be

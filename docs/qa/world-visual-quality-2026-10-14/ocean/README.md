@@ -2,7 +2,7 @@
 
 The three visible causes are implemented and tested. This is a focused ocean
 follow-up; the full thirteen-task release is still blocked by movement recovery
-and alpine impostor luminance recorded in the [implementation report](../../../reports/world/world-visual-quality-implementation-2026-10-14.md).
+and alpine impostor luminance recorded in the implementation report.
 
 ![Same-pose ocean comparison](comparison.png)
 

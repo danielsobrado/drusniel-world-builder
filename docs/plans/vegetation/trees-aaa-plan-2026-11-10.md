@@ -6,17 +6,14 @@ phases in order, one commit per phase, on `main`. Do not add anything this
 document does not ask for.
 
 Read `CLAUDE.md`, [perf-qa-2026-12-22.md](../../guides/qa/perf-qa-2026-12-22.md),
-[authored-natural-assets-2026-11-11.md](../../guides/assets/authored-natural-assets-2026-11-11.md) and
-[lod-impostor-plan-2026-07-29.md](lod-impostor-plan-2026-07-29.md) first. Their rules apply to
+and [authored-natural-assets-2026-11-11.md](../../guides/assets/authored-natural-assets-2026-11-11.md) first. Their rules apply to
 every phase: no `viewport*Texture` nodes, no scene lights, no new terrain
 samplers. Trees are the one layer allowed to block the first frame, so every
 tree added here is paid for at boot; the gates count that.
 
-Companion plans: [understory](understory-aaa-plan-2026-11-10.md) (saplings,
-stumps and roots live there) and
-[environment coherence](../world/environment-coherence-plan-2026-11-10.md) (autumn
-confinement, taiga canopy snow and the forest height limit live there). This
-plan does not repeat them.
+Companion plan: [understory](understory-aaa-plan-2026-11-10.md) (saplings,
+stumps and roots live there). Autumn confinement, taiga canopy snow and the
+forest height limit came with the [coherence round](../world/coherence-polish-plan-2026-11-11.md).
 
 ## 1. Where the trees stand
 
@@ -59,8 +56,7 @@ Found by reading the code, the config and the 2026-11-09 captures.
 
 ### 1.1 The constraints that shape every decision
 
-- **Draws, not triangles.** The frame is CPU-bound on draw count
-  ([performance-plan-2026-11-10.md](../performance/performance-plan-2026-11-10.md) §1): the
+- **Draws, not triangles.** The frame is CPU-bound on draw count: the
   forest pose has 34 near-tree draws for 3.5 M triangles and 13 tree shadow
   draws. Each tree prototype is a bark part and a leaf part per LOD band. So
   this plan **replaces** prototypes one for one in each biome and spends
@@ -535,8 +531,7 @@ when a profile has no scan; config validation rejects an unknown profile key.
 - Eye-level capture at `core-taiga` and `core-deciduous` with a trunk within
   3 m: plates and fissures are visible as relief, with no tiling seam and no
   stretching on the root flare.
-- Performance A/B per
-  [performance-plan-2026-11-10.md](../performance/performance-plan-2026-11-10.md) §2, forest
+- Performance A/B in the forest
   pose: `gpuRender.total.avgMs` within +0.15 ms and
   `summary.phases.render.avgMs` within +0.05 ms of the baseline mean. If the
   GPU gate fails, rebuild the scans at 256 px and re-run once; if it still

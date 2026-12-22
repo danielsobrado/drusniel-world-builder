@@ -1,7 +1,7 @@
 # Grass and streaming performance improvements — October 16, 2026
 
 Implements the measured recommendations in the
-[October 15 audit](performance-audit-2026-10-15.md). Grass density, draw distance,
+October 15 audit. Grass density, draw distance,
 geometry detail, habitat rules, wind, blade/card overlap, arrival fades,
 body interaction and spell response retain their existing settings.
 

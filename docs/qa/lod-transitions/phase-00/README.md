@@ -5,7 +5,7 @@ does not measurably change frame or GPU time on the two routes that produced com
 Settlement and construction did not settle, so they have no comparison. Eight of the requested
 interactive scenarios were not executed, and there are no motion recordings.
 
-Plan: [`docs/plans/lod-transitions/00-baseline-2026-11-27.md`](../../../plans/lod-transitions/00-baseline-2026-11-27.md).
+Plan: [`docs/plans/lod-transitions/00-baseline-2026-12-22.md`](../../../plans/lod-transitions/00-baseline-2026-12-22.md).
 Structured data: [`metrics.json`](metrics.json). Run extracts: [`runs/`](runs/). Images: [`captures/`](captures/).
 
 ## What was measured

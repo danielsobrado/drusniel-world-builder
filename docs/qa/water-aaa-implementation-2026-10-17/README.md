@@ -2,7 +2,7 @@
 
 Status: runtime implemented; final world replay and paired performance verification in progress. This record will retain the completed results before the change is closed.
 
-The [October 16 audit](../water-aaa-audit-2026-10-16/README.md) identified a repeated inland surface pattern, thick/stepped shoreline accents, broad coastal foam and limited local water character. The [implementation plan](../../plans/water/water-aaa-look-and-feel-plan-2026-10-16.md) supplies the intended art direction and conditional follow-up experiments.
+The [October 16 audit](../water-aaa-audit-2026-10-16/README.md) identified a repeated inland surface pattern, thick/stepped shoreline accents, broad coastal foam and limited local water character. The implementation plan supplies the intended art direction and conditional follow-up experiments.
 
 ## Delivered behavior
 

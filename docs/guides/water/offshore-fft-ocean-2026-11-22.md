@@ -202,13 +202,7 @@ How to re-run the QA:
 - Water acceptance: `npm run qa:water:acceptance -- --headed`.
 
 Phase reports:
-[I.0](../../plans/ponlai/ponlai-pr-i-phase-i0-audit-and-baseline-2026-11-21.md) ·
-[I.1](../../plans/ponlai/ponlai-pr-i-phase-i1-spectrum-and-reference-2026-11-21.md) ·
 [I.2](../../plans/ponlai/ponlai-pr-i-phase-i2-webgpu-fft-2026-11-21.md) ·
-[I.3](../../plans/ponlai/ponlai-pr-i-phase-i3-world-sampling-and-quality-2026-11-21.md) ·
-[I.4](../../plans/ponlai/ponlai-pr-i-phase-i4-offshore-normal-integration-2026-11-21.md) ·
-[I.5](../../plans/ponlai/ponlai-pr-i-phase-i5-weather-and-stability-2026-11-21.md) ·
-[I.6](../../plans/ponlai/ponlai-pr-i-phase-i6-long-swell-geometry-2026-11-21.md) ·
 [I.7](../../plans/ponlai/ponlai-pr-i-phase-i7-optics-evaluation-2026-11-21.md) ·
 [I.8](../../plans/ponlai/ponlai-pr-i-phase-i8-qa-and-rollout-2026-11-21.md) ·
 [FFT caustics](../../plans/ponlai/ponlai-pr-i-fft-caustics-2026-11-22.md)

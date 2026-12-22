@@ -4,7 +4,7 @@ Status: **Accepted design direction**
 Date: **2026-07-27**  
 Scope: player collision with trees, rocks, placed objects, and procedural constructions
 
-Related plan: [`../../plans/prop-collision/prop-collision-implementation-plan-2026-07-27.md`](../../plans/prop-collision/prop-collision-implementation-plan-2026-07-27.md)
+Built in full: trees, rocks, placed objects, constructions and settlements collide (`config/collision.yaml`).
 
 ## 1. Decision
 

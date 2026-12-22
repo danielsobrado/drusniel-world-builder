@@ -30,25 +30,25 @@ holds the rocks and the dead tree. Same seed, poses, hour (12 h, plus dusk for r
 
 | Scene | Before | After | Verdict |
 | --- | --- | --- | --- |
-| Home | [before](../../qa/screenshots/new-assets-2026-12-20/before/home.jpg) | [after](../../qa/screenshots/new-assets-2026-12-20/after/home.jpg) | pending |
-| Tavern | [before](../../qa/screenshots/new-assets-2026-12-20/before/tavern.jpg) | [after](../../qa/screenshots/new-assets-2026-12-20/after/tavern.jpg) | pending |
-| Kitchen / bakery | [before](../../qa/screenshots/new-assets-2026-12-20/before/kitchen.jpg) | [after](../../qa/screenshots/new-assets-2026-12-20/after/kitchen.jpg) | pending |
-| Library / study | [before](../../qa/screenshots/new-assets-2026-12-20/before/study.jpg) | [after](../../qa/screenshots/new-assets-2026-12-20/after/study.jpg) | pending |
-| Shop (MegaKit goods) | [before](../../qa/screenshots/new-assets-2026-12-20/before/shop.jpg) | [after](../../qa/screenshots/new-assets-2026-12-20/after/shop.jpg) | pending |
-| Chapel | [before](../../qa/screenshots/new-assets-2026-12-20/before/chapel.jpg) | [after](../../qa/screenshots/new-assets-2026-12-20/after/chapel.jpg) | pending |
-| Smithy | [before](../../qa/screenshots/new-assets-2026-12-20/before/smithy.jpg) | [after](../../qa/screenshots/new-assets-2026-12-20/after/smithy.jpg) | pending |
-| Town street (woodpiles) | [before](../../qa/screenshots/new-assets-2026-12-20/before/street.jpg) | [after](../../qa/screenshots/new-assets-2026-12-20/after/street.jpg) | pending |
-| Farmyard | [before](../../qa/screenshots/new-assets-2026-12-20/before/farm.jpg) | [after](../../qa/screenshots/new-assets-2026-12-20/after/farm.jpg) | pending |
-| Harbour wharf | [before](../../qa/screenshots/new-assets-2026-12-20/before/harbour.jpg) | [after](../../qa/screenshots/new-assets-2026-12-20/after/harbour.jpg) | pending |
-| Hot desert (rocks, dead tree) | [before](../../qa/screenshots/new-assets-2026-12-20/before/desert.jpg) | [after](../../qa/screenshots/new-assets-2026-12-20/after/desert.jpg) | pending |
-| Cold desert (rocks, dry grass) | [before](../../qa/screenshots/new-assets-2026-12-20/before/cold-desert.jpg) | [after](../../qa/screenshots/new-assets-2026-12-20/after/cold-desert.jpg) | pending |
-| Savanna (dry grass, weeds, dead tree) | [before](../../qa/screenshots/new-assets-2026-12-20/before/savanna.jpg) | [after](../../qa/screenshots/new-assets-2026-12-20/after/savanna.jpg) | pending |
-| Tundra (rocks, dead grass) | [before](../../qa/screenshots/new-assets-2026-12-20/before/tundra.jpg) | [after](../../qa/screenshots/new-assets-2026-12-20/after/tundra.jpg) | pending |
-| Glacier (rocks) | [before](../../qa/screenshots/new-assets-2026-12-20/before/glacier.jpg) | [after](../../qa/screenshots/new-assets-2026-12-20/after/glacier.jpg) | pending |
-| Grassland (tufts) | [before](../../qa/screenshots/new-assets-2026-12-20/before/grassland.jpg) | [after](../../qa/screenshots/new-assets-2026-12-20/after/grassland.jpg) | pending |
-| Wetland (fresh tufts, reeds) | [before](../../qa/screenshots/new-assets-2026-12-20/before/wetland.jpg) | [after](../../qa/screenshots/new-assets-2026-12-20/after/wetland.jpg) | pending |
-| Deciduous clearing | [before](../../qa/screenshots/new-assets-2026-12-20/before/deciduous.jpg) | [after](../../qa/screenshots/new-assets-2026-12-20/after/deciduous.jpg) | pending |
-| Temperate rainforest | [before](../../qa/screenshots/new-assets-2026-12-20/before/temperate-rainforest.jpg) | [after](../../qa/screenshots/new-assets-2026-12-20/after/temperate-rainforest.jpg) | pending |
+| Home | `before/home.jpg` | `after/home.jpg` | pending |
+| Tavern | `before/tavern.jpg` | `after/tavern.jpg` | pending |
+| Kitchen / bakery | `before/kitchen.jpg` | `after/kitchen.jpg` | pending |
+| Library / study | `before/study.jpg` | `after/study.jpg` | pending |
+| Shop (MegaKit goods) | `before/shop.jpg` | `after/shop.jpg` | pending |
+| Chapel | `before/chapel.jpg` | `after/chapel.jpg` | pending |
+| Smithy | `before/smithy.jpg` | `after/smithy.jpg` | pending |
+| Town street (woodpiles) | `before/street.jpg` | `after/street.jpg` | pending |
+| Farmyard | `before/farm.jpg` | `after/farm.jpg` | pending |
+| Harbour wharf | `before/harbour.jpg` | `after/harbour.jpg` | pending |
+| Hot desert (rocks, dead tree) | `before/desert.jpg` | `after/desert.jpg` | pending |
+| Cold desert (rocks, dry grass) | `before/cold-desert.jpg` | `after/cold-desert.jpg` | pending |
+| Savanna (dry grass, weeds, dead tree) | `before/savanna.jpg` | `after/savanna.jpg` | pending |
+| Tundra (rocks, dead grass) | `before/tundra.jpg` | `after/tundra.jpg` | pending |
+| Glacier (rocks) | `before/glacier.jpg` | `after/glacier.jpg` | pending |
+| Grassland (tufts) | `before/grassland.jpg` | `after/grassland.jpg` | pending |
+| Wetland (fresh tufts, reeds) | `before/wetland.jpg` | `after/wetland.jpg` | pending |
+| Deciduous clearing | `before/deciduous.jpg` | `after/deciduous.jpg` | pending |
+| Temperate rainforest | `before/temperate-rainforest.jpg` | `after/temperate-rainforest.jpg` | pending |
 
 Judge each scene on colour (no bright or saturated outlier next to the realistic pieces), lighting (cutouts
 take the foliage calibration, no flat or glowing tufts), PBR coherence, scale (tufts below the knee, the dead

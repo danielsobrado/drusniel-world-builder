@@ -1,6 +1,6 @@
 # World screenshot audit — October 15, 2026
 
-[Improvement plan](../../plans/world/aaa-look-and-feel-plan-2026-10-15.md) ·
+Improvement plan ·
 [Screenshot gallery](index.html) · [Contact sheet](contact-sheet.jpg)
 
 18 fresh views, each retained as an unchanged clean PNG and an ordinary HUD PNG

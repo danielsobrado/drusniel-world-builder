@@ -1,21 +1,10 @@
 # Tiny Glade-style wall builder
 
-Status: **complete** — all nine phases landed 2026-07-27/28. Phase 10, the
-stone look (rounded fieldstone as the new default), landed 2026-09-24.
+Status: phases 1–10 are built. [Phase 11 — wall appearance and building experience](phase-11-look-feel-and-usability-2026-10-02.md)
+is in progress, and the [full fidelity ledger](full-fidelity-improvements-2026-10-02.md) lists what it still has to do.
 
-Current quality pass: [Phase 11 — Wall appearance and building experience](phase-11-look-feel-and-usability-2026-10-02.md)
-is **in progress**. It covers the reference images, drawing and
-editing controls, masonry art direction, continuous previews, semantic joins,
-opening cuts, vegetation, workshop parity, and usability/performance gates.
-The completion status above describes the earlier implementation phases;
-Phase 11's status table records the fixes already shipped.
-
-Latest review: [October 7 — Glade block scale](../../reports/walls/wall-glade-block-scale-review-2026-10-07.md): big bedded blocks, chamfers, dark joints, varied merlons, zig-zag ivy and optional world AO. Before that: [October 2 — ivy detail](../../reports/walls/wall-ivy-detail-review-2026-10-02.md), with an [independent AI testing prompt](../../reports/walls/wall-ivy-detail-test-prompt-2026-10-02.md). It follows the [distance continuity pass](../../reports/walls/wall-distance-continuity-review-2026-10-02.md), [crown and close-up pass](../../reports/walls/wall-crown-detail-review-2026-10-02.md), [October 1 stone fidelity pass](../../reports/walls/wall-stone-fidelity-review-2026-10-01.md) and [creation, manipulation and sound pass](../../reports/walls/wall-detail-editing-audio-review-2026-10-01.md). Earlier work is recorded in the [September 30 openings and ivy review](../../reports/walls/wall-openings-growth-review-2026-09-30.md) and the [sandstone defaults, matching walls and battlement review](../../reports/walls/wall-construction-followup-2026-09-30.md).
-
-**Next implementation:** [Full fidelity ledger — October 2](full-fidelity-improvements-2026-10-02.md).
-It records every remaining visual, interaction, chemistry, audio and performance
-requirement. The earlier [September 28 handoff](implementation-handoff-2026-09-28.md)
-retains background evidence and reproduction steps for that pass.
+Latest review: [glade block scale, October 7](../../reports/walls/wall-glade-block-scale-review-2026-10-07.md). The plans of
+the built phases and the earlier reviews are in the git history before 2026-12-22.
 
 This folder is the execution plan for turning the live construction tool into a
 Tiny Glade-style procedural wall builder. It extends
@@ -48,22 +37,19 @@ The target is the reference game's wall workflow:
 | LOD and performance gates | 9 |
 | Chunky rounded stones, footing and capstones | 10 |
 
-## Phase index
+## Built phases
 
-| Doc | Phase | Ships |
-| --- | --- | --- |
-| [phase-2-curved-masonry-2026-07-28.md](phase-2-curved-masonry-2026-07-28.md) | 2 | Arc-length course packing, per-stone geometry, stone materials |
-| [phase-3-wall-top-profiles-2026-09-27.md](phase-3-wall-top-profiles-2026-09-27.md) | 3 | Top styles, raise/lower gesture, coping, crenellation, ruin |
-| [phase-4-node-editing-2026-07-27.md](phase-4-node-editing-2026-07-27.md) | 4 | Handle re-solve, insert/delete, close/open, snapping |
-| [phase-5-radial-palette-and-materials-2026-07-28.md](phase-5-radial-palette-and-materials-2026-07-28.md) | 5 | `RadialPalette`, right-click, material store, albedo import |
-| [phase-6-openings-2026-07-28.md](phase-6-openings-2026-07-28.md) | 6 | Openings by omission, dressings, cut gesture, windows |
-| [phase-7-player-mode-editing-2026-07-28.md](phase-7-player-mode-editing-2026-07-28.md) | 7 | Paused player mode, in-world editing, Escape ordering |
-| [phase-8-walkable-wall-tops-2026-07-28.md](phase-8-walkable-wall-tops-2026-07-28.md) | 8 | Construction ground provider, ramparts and ramps |
-| [phase-9-lod-and-performance-2026-07-28.md](phase-9-lod-and-performance-2026-07-28.md) | 9 | Three-band LOD, counters, perf gates |
-| [phase-10-rounded-fieldstone-2026-09-27.md](phase-10-rounded-fieldstone-2026-09-27.md) | 10 | Rounded pillow stones, footing and capstone courses, new default style |
-
-Each phase is independently shippable and independently verifiable. Phase 7 only
-depends on Phase 1, so it can be pulled forward at any time.
+| Phase | Shipped |
+| --- | --- |
+| 2 | Arc-length course packing, per-stone geometry, stone materials |
+| 3 | Top styles, raise/lower gesture, coping, crenellation, ruin |
+| 4 | Handle re-solve, insert/delete, close/open, snapping |
+| 5 | `RadialPalette`, right-click, material store, albedo import |
+| 6 | Openings by omission, dressings, cut gesture, windows |
+| 7 | Paused player mode, in-world editing, Escape ordering |
+| 8 | Construction ground provider, ramparts and ramps |
+| 9 | Three-band LOD, counters, perf gates |
+| 10 | Rounded pillow stones, footing and capstone courses, new default style |
 
 ## Resolved ambiguity: what Ctrl does
 

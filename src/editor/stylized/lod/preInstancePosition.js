@@ -15,7 +15,7 @@ import { positionLocal } from 'three/tsl';
  * Written against r185. The ordering above was re-read in r187's
  * `NodeMaterial.setupPosition` (instancing, then `positionNode`) on 2026-11-06;
  * if a later bump reorders the two, per-tree morphology would shift. Re-check
- * alongside `qa:vegetation:lod` / `qa:perf` — see docs/plans/vegetation/grass-test-handover-2026-10-05.md.
+ * alongside `qa:vegetation:lod` / `qa:perf`.
  *
  * @param {THREE.NodeMaterial} material
  * @param {(position: object) => object} transform maps the prototype-space position node

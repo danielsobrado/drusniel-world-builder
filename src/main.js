@@ -1245,7 +1245,7 @@ const settlementGroundBounce = new SettlementGroundBounce(
   };
   const weatherEnabled = config.weather?.enabled !== false;
   // One advected gust field for everything that sways, rendered once per frame
-  // into a small camera-centred texture (docs/plans/vegetation/grass-test-merge-plan-2026-09-24.md §4.1).
+  // into a small camera-centred texture.
   const worldWind = new WorldWindPass({
     config: config.weather?.windField ?? {},
     defaultDirection: config.stylizedSurface?.wind?.direction ?? [1, 0],

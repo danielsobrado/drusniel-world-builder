@@ -43,8 +43,7 @@ in the scene's hue.
 
 ### 1.1 The two constraints that shape every decision
 
-- **The frame is CPU-bound on draw count, not on triangles or pixels**
-  ([performance-plan-2026-11-10.md](../performance/performance-plan-2026-11-10.md) §1): about
+- **The frame is CPU-bound on draw count, not on triangles or pixels**: about
   20–25 µs per draw, 3.2 ms of GPU at 8.1 M triangles, roughly 13 ms of GPU
   spare at 60 FPS. So this plan spends triangles and texture detail and keeps
   the number of prototypes nearly flat. Each prototype is one draw.
@@ -70,9 +69,7 @@ in the scene's hue.
 
 ## 3. Phase 0 — baseline
 
-1. If `npm run qa:look` exists
-   ([environment-coherence-plan-2026-11-10.md](../world/environment-coherence-plan-2026-11-10.md)
-   phase 0), run it and keep the folder as
+1. If `npm run qa:look` exists, run it and keep the folder as
    `docs/qa/understory/baseline/`. If it does not exist yet, capture these four
    shots by hand through `window.__worldVisualQa` at 1600×900, hour 12, weather
    off, player mode, height 1.7, pitch −0.08, fov 68, and save them there:
@@ -455,8 +452,7 @@ once `roughnessNode` exists, which is intended.
   ribs are visible as light and shade on the fern and the calathea. Send the
   before and after pair to the user.
 - `npm run qa:weather:browser` passes.
-- Performance A/B per
-  [performance-plan-2026-11-10.md](../performance/performance-plan-2026-11-10.md) §2, forest
+- Performance A/B in the forest
   pose, baseline = the commit before this phase:
   `summary.phases.render.avgMs` within +0.10 ms and `gpuRender.total.avgMs`
   within +0.25 ms of the baseline mean. If the GPU gate fails, lower the scans'

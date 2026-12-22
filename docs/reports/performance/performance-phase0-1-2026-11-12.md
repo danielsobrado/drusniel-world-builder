@@ -77,8 +77,8 @@ ignored `docs/qa/` directory. The handover ZIP carries them with this report.
 
 | Pose | Retained baseline | Rejected omission |
 | --- | --- | --- |
-| Coast noon | [baseline](../../qa/perf-phase1-2026-11-12/baseline-coast.jpg) | [omission](../../qa/perf-phase1-2026-11-12/omission-coast.jpg) |
-| River bank | [baseline](../../qa/perf-phase1-2026-11-12/baseline-river.jpg) | [omission](../../qa/perf-phase1-2026-11-12/omission-river.jpg) |
+| Coast noon | baseline | omission |
+| River bank | baseline | omission |
 
 ## Source identity and validation
 

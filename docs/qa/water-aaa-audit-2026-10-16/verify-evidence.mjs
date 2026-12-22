@@ -34,7 +34,7 @@ check('six coastal biomes', new Set(report.poses.filter(p => p.id.startsWith('co
 for (const relative of ['scripts/lib/world-visual-prepare-pose.mjs', 'scripts/lib/world-visual-canvas.mjs', 'scripts/lib/world-visual-source.mjs', 'scripts/lib/world-visual-report.mjs', 'scripts/lib/perf-browser-errors.mjs', 'scripts/perf-run-lock.mjs']) {
   check(`${relative}: current helper matches frozen revision`, await hash(path.join(root, relative)) === source.sourceSnapshot.files[relative]);
 }
-for (const filename of [path.join(dir, 'README.md'), path.join(root, 'docs/plans/water/water-aaa-look-and-feel-plan-2026-10-16.md')]) {
+for (const filename of [path.join(dir, 'README.md')]) {
   const markdown = await readFile(filename, 'utf8');
   for (const match of markdown.matchAll(/\]\(([^)]+)\)/g)) {
     const target = match[1].split('#')[0];

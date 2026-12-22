@@ -85,7 +85,7 @@ Routing must distinguish actual WebGPU backend (not just renderer class), forced
 - src/render/shadows/CascadedSunShadows.js; src/editor/lifecycle/{RendererRecovery,RendererStartupGuard}.js
 - src/editor/assets/sharedKtx2Loader.js; src/editor/stylized/StylizedSceneAssetCache.js; src/worldIdentity/AssetRegistry.js; config/asset-registry.yaml
 - src/editor/water/fft/OceanFft*.js; src/render/materials/surfaceLayers/PbrCoatBlend.js; src/editor/materials/TerrainMaterialBakeCache.js
-- docs/plans/rendering/world-surface-context-pr-00-baseline-2026-11-25.md and docs/qa/world-surface-context/pr-00/
+- docs/qa/world-surface-context/pr-00/
 
 ## 4. PR 00 — r187 baseline and compatibility
 

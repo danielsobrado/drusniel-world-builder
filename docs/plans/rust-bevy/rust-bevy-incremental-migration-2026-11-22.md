@@ -458,7 +458,7 @@ Playable slice -> Phase 12 (benchmarks, release decision)
 
 ## 9. References
 
-**Repository sources:** README.md; CLAUDE.md; docs/guides/qa/perf-qa-2026-12-22.md; docs/guides/settlements/settlement-rendering-2026-12-22.md; docs/guides/world/adding-a-biome-2026-12-05.md; docs/plans/simulation/01-canonical-simulation-world-model-plan-2026-07-24.md; docs/plans/simulation/09-hierarchical-simulation-lod-plan-2026-07-24.md; docs/plans/simulation/10-persistence-replay-and-debugging-plan-2026-07-24.md; docs/plans/simulation/11-combat-and-npc-systems-plan-2026-07-24.md; docs/guides/water/offshore-fft-ocean-2026-11-22.md; src/sim/; src/editor/world/; src/editor/stylized/; src/editor/water/; src/editor/voxel/; src/editor/workshop/; src/render/.
+**Repository sources:** README.md; CLAUDE.md; docs/guides/qa/perf-qa-2026-12-22.md; docs/guides/settlements/settlement-rendering-2026-12-22.md; docs/guides/world/adding-a-biome-2026-12-05.md; docs/guides/water/offshore-fft-ocean-2026-11-22.md; src/sim/; src/editor/world/; src/editor/stylized/; src/editor/water/; src/editor/voxel/; src/editor/workshop/; src/render/.
 
 **External sources (versions and APIs must be reconfirmed during implementation):**
 - Bevy 0.20 release notes: https://bevy.org/news/bevy-0-20/

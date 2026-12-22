@@ -123,8 +123,8 @@ tests, captures or perf. Files were syntax-checked only.
 
 ### Seen in the captures, not changed — needs a live look
 
-**Capture handoff, 2026-11-12:** [52 review images, exact-pose comparisons,
-four valid performance samples and the seven failed visual gates](../../reports/world/coherence-capture-handoff-2026-11-12.md).
+**Capture handoff, 2026-11-12:** 52 review images, exact-pose comparisons,
+four valid performance samples and the seven failed visual gates.
 Crown-shadow OFF/ON samples at 720p cost +0.257 ms render / +0.019 ms GPU in
 the forest and +0.233 / +0.167 ms in town. Enabled runs average 113.94 and
 100.52 FPS, with frame p95 12.175 and 13.600 ms; individual slower frames
@@ -149,7 +149,7 @@ new images. No visual setting was tuned by this capture pass.
 
 ## Third pass — 2026-11-12, from the coherence capture handoff
 
-Read from `docs/reports/world/coherence-capture-handoff-2026-11-12.md` and its captures.
+Read from the 2026-11-12 captures.
 Code only again: nothing below was run.
 
 | Seen | Change | Where |
@@ -416,8 +416,7 @@ a colour leaves it.
 
 ## Stage 1 — land the open coherence phases
 
-Run `docs/plans/world/environment-coherence-plan-2026-11-10.md`
-phases 2–5 as written (town night bounce, autumn confined to tiles 4 and 6 and
+Land coherence phases 2–5 (town night bounce, autumn confined to tiles 4 and 6 and
 taiga canopy snow 0.3, ground variety, storm sky). None has landed:
 `AUTUMN_TILE_IDS` and `DAY_GROUND_LUMINANCE` do not exist yet. Phase 1 (storm
 ground, blizzard) is subject to the claim check; today it is in another

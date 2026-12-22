@@ -11,9 +11,9 @@ isolate individual commits. The morning baseline already includes the
 `91298f26` near-band density and understory budget increases.
 
 Raw reports, screenshots, logs, frozen source manifests and the exact commands
-are in [`tmp/grass-shadow-perf-2026-11-12/`](../../../tmp/grass-shadow-perf-2026-11-12/).
+are in `tmp/grass-shadow-perf-2026-11-12/`.
 These artifacts are local and ignored by Git. The resumable orchestration is
-[`tmp/run-grass-shadow-perf-2026-11-12.mjs`](../../../tmp/run-grass-shadow-perf-2026-11-12.mjs).
+`tmp/run-grass-shadow-perf-2026-11-12.mjs`.
 
 ## Method
 
@@ -119,25 +119,25 @@ are separate from capture validity.
 
 | Route / sample | Avg FPS | Frame p95 / max ms | Render CPU ms | GPU ms | Frames >16.667 ms | Grass/recovery | Raw report |
 | --- | ---: | ---: | ---: | ---: | ---: | --- | --- |
-| grassland A1 | 122.43 | 12.000 / 33.5 | 4.604 | 2.834 | 19 (1.29%) | Pass | [JSON](../../../tmp/grass-shadow-perf-2026-11-12/grassland-a1-retry2.json) |
-| grassland B1 | 118.67 | 12.290 / 34.5 | 4.779 | 2.965 | 21 (1.48%) | Pass | [JSON](../../../tmp/grass-shadow-perf-2026-11-12/grassland-b1-retry1.json) |
-| grassland A2 | 108.05 | 13.725 / 35.6 | 5.176 | 2.879 | 33 (2.55%) | Pass | [JSON](../../../tmp/grass-shadow-perf-2026-11-12/grassland-a2-retry4.json) |
-| grassland B2 | 120.65 | 12.100 / 47.7 | 4.689 | 2.975 | 22 (1.52%) | Pass | [JSON](../../../tmp/grass-shadow-perf-2026-11-12/grassland-b2-retry3.json) |
-| rainforest A1 | 112.53 | 12.200 / 35.3 | 5.436 | 2.989 | 28 (2.08%) | Pass | [JSON](../../../tmp/grass-shadow-perf-2026-11-12/rainforest-a1.json) |
-| rainforest B1 | 110.45 | 12.600 / 34.9 | 5.588 | 3.642 | 20 (1.51%) | Pass | [JSON](../../../tmp/grass-shadow-perf-2026-11-12/rainforest-b1.json) |
-| rainforest A2 | 109.08 | 12.600 / 36.2 | 5.663 | 3.005 | 26 (1.99%) | Pass | [JSON](../../../tmp/grass-shadow-perf-2026-11-12/rainforest-a2.json) |
-| rainforest B2 | 109.90 | 12.815 / 35.2 | 5.574 | 3.733 | 20 (1.52%) | Pass | [JSON](../../../tmp/grass-shadow-perf-2026-11-12/rainforest-b2.json) |
-| forest A1 | 103.90 | 13.275 / 34.5 | 6.373 | 2.922 | 13 (1.04%) | Pass | [JSON](../../../tmp/grass-shadow-perf-2026-11-12/forest-a1.json) |
-| forest B1 | 103.74 | 13.185 / 36.0 | 6.392 | 3.465 | 14 (1.13%) | Pass | [JSON](../../../tmp/grass-shadow-perf-2026-11-12/forest-b1.json) |
-| forest A2 | 108.47 | 12.700 / 33.5 | 6.115 | 2.891 | 13 (1.00%) | Pass | [JSON](../../../tmp/grass-shadow-perf-2026-11-12/forest-a2.json) |
-| forest B2 | 105.74 | 13.100 / 34.7 | 6.246 | 3.450 | 14 (1.10%) | Pass | [JSON](../../../tmp/grass-shadow-perf-2026-11-12/forest-b2.json) |
-| town A1 | 97.65 | 13.400 / 34.8 | 6.298 | 4.153 | 26 (2.22%) | Pass | [JSON](../../../tmp/grass-shadow-perf-2026-11-12/town-a1.json) |
-| town B1 | 91.99 | 15.490 / 98.6 | 6.485 | 4.208 | 44 (3.99%) | Pass | [JSON](../../../tmp/grass-shadow-perf-2026-11-12/town-b1.json) |
-| town A2 | 99.26 | 13.300 / 34.6 | 6.122 | 4.164 | 26 (2.18%) | Pass | [JSON](../../../tmp/grass-shadow-perf-2026-11-12/town-a2.json) |
-| town B2 | 99.49 | 13.100 / 35.8 | 6.223 | 4.206 | 23 (1.93%) | Pass | [JSON](../../../tmp/grass-shadow-perf-2026-11-12/town-b2.json) |
+| grassland A1 | 122.43 | 12.000 / 33.5 | 4.604 | 2.834 | 19 (1.29%) | Pass | JSON |
+| grassland B1 | 118.67 | 12.290 / 34.5 | 4.779 | 2.965 | 21 (1.48%) | Pass | JSON |
+| grassland A2 | 108.05 | 13.725 / 35.6 | 5.176 | 2.879 | 33 (2.55%) | Pass | JSON |
+| grassland B2 | 120.65 | 12.100 / 47.7 | 4.689 | 2.975 | 22 (1.52%) | Pass | JSON |
+| rainforest A1 | 112.53 | 12.200 / 35.3 | 5.436 | 2.989 | 28 (2.08%) | Pass | JSON |
+| rainforest B1 | 110.45 | 12.600 / 34.9 | 5.588 | 3.642 | 20 (1.51%) | Pass | JSON |
+| rainforest A2 | 109.08 | 12.600 / 36.2 | 5.663 | 3.005 | 26 (1.99%) | Pass | JSON |
+| rainforest B2 | 109.90 | 12.815 / 35.2 | 5.574 | 3.733 | 20 (1.52%) | Pass | JSON |
+| forest A1 | 103.90 | 13.275 / 34.5 | 6.373 | 2.922 | 13 (1.04%) | Pass | JSON |
+| forest B1 | 103.74 | 13.185 / 36.0 | 6.392 | 3.465 | 14 (1.13%) | Pass | JSON |
+| forest A2 | 108.47 | 12.700 / 33.5 | 6.115 | 2.891 | 13 (1.00%) | Pass | JSON |
+| forest B2 | 105.74 | 13.100 / 34.7 | 6.246 | 3.450 | 14 (1.10%) | Pass | JSON |
+| town A1 | 97.65 | 13.400 / 34.8 | 6.298 | 4.153 | 26 (2.22%) | Pass | JSON |
+| town B1 | 91.99 | 15.490 / 98.6 | 6.485 | 4.208 | 44 (3.99%) | Pass | JSON |
+| town A2 | 99.26 | 13.300 / 34.6 | 6.122 | 4.164 | 26 (2.18%) | Pass | JSON |
+| town B2 | 99.49 | 13.100 / 35.8 | 6.223 | 4.206 | 23 (1.93%) | Pass | JSON |
 
 The complete inputs, actual commands, validity evidence and rejected attempts
-are in [summary.json](../../../tmp/grass-shadow-perf-2026-11-12/summary.json); the compact comparison is
-[comparison.json](../../../tmp/grass-shadow-perf-2026-11-12/comparison.json). Source hashes are checked again
+are in summary.json; the compact comparison is
+comparison.json. Source hashes are checked again
 after the batch. The full stress matrix, water/weather suites, an atlas rebake,
 native-resolution measurements and isolated per-commit A/B tests were not run.

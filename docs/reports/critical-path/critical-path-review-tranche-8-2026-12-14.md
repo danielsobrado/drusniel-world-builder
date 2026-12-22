@@ -67,7 +67,7 @@ callbacks; SharedWaterMaterials likewise selects chunk-specific textures,
 phase origins and local time. Replacing these callbacks with frame-global
 state would break per-object correctness unless ownership is proven. The
 existing terrain binding micro-optimization history and
-[performance audit](../performance/performance-audit-2026-10-15.md) justify measurement
+performance audit justify measurement
 before a rewrite. A shared production water clock binding is a potential
 candidate (standalone fixtures can intentionally have distinct clocks), but
 not implemented in this tranche. No terrain/water shader changes or ocean

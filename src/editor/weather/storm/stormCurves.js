@@ -1,5 +1,5 @@
 /**
- * Per-level tables over the storm value S (docs/plans/weather/storm-weather-plan-2026-11-08.md §2.1):
+ * Per-level tables over the storm value S (docs/plans/weather/storm-weather-plan-2026-12-22.md §2.1):
  * one value per level key clear 0, light 0.25, moderate 0.5, heavy 0.75, storm 1,
  * smoothstepped between neighbouring keys so no parameter kinks at a key. Pure.
  */

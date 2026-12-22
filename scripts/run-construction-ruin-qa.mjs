@@ -18,7 +18,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
 const OUT_DIR = join(ROOT, 'tmp');
 const JSON_PATH = join(OUT_DIR, 'construction-ruin-qa.json');
-const REPORT_PATH = join(ROOT, 'docs/reports/walls/construction-ruin-2026-07-28.md');
+const REPORT_PATH = join(ROOT, 'tmp/construction-ruin.md');
 
 function createWall() {
   const path = createCubicBezierPathFromStroke([

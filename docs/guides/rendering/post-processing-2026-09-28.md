@@ -69,8 +69,7 @@ Reflection classes are `NONE=0`, `WATER=1`, `ICE=2`, `WET_STONE=3`,
 Do not assign `material.mrtNode`. Three.js r185 can compile a per-material override
 through non-MRT paths and create an invalid empty output struct. (The project moved to
 0.186.1 on 2026-09-28; the workaround is retained, and re-checking both notes on this
-page against the new revision is the `qa:postprocessing:browser` item in
-docs/plans/vegetation/grass-test-handover-2026-10-05.md.) Instead:
+page against the new revision needs `npm run qa:postprocessing:browser`.) Instead:
 
 1. Register metadata with `assignMaterialData()` or a named category helper.
 2. The metadata stays in `material.userData.postProcessingMaterialData`, so clones keep

@@ -1,6 +1,6 @@
 # PR I phase I.6 — Long swell geometry evidence
 
-Evidence for the [Phase I.6 report](../../plans/ponlai/ponlai-pr-i-phase-i6-long-swell-geometry-2026-11-21.md). RTX 4080, Windows 11, Chromium, native WebGPU.
+Evidence for the Phase I.6 report. RTX 4080, Windows 11, Chromium, native WebGPU.
 
 ## Reproduce
 

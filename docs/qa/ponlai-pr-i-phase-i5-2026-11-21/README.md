@@ -1,6 +1,6 @@
 # PR I phase I.5 — Weather integration evidence
 
-Evidence for the [Phase I.5 report](../../plans/ponlai/ponlai-pr-i-phase-i5-weather-and-stability-2026-11-21.md). RTX 4080, Windows 11, Chromium, native WebGPU, 1600×900, high water tier.
+Evidence for the Phase I.5 report. RTX 4080, Windows 11, Chromium, native WebGPU, 1600×900, high water tier.
 
 ## Reproduce
 

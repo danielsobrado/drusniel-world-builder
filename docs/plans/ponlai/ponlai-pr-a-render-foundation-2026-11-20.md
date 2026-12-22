@@ -566,7 +566,7 @@ PR B will not begin from scratch: it should start with `GpuPassProfiler`, `PerfQ
 - [Post-processing graph](https://github.com/danielsobrado/drusniel-world-builder/blob/e908deca926f14830755a2d17f92bc76915d0e3d/src/render/postprocessing/PostProcessingGraph.js)
 - [GPU pass profiler](https://github.com/danielsobrado/drusniel-world-builder/blob/e908deca926f14830755a2d17f92bc76915d0e3d/src/editor/performance/qa/GpuPassProfiler.js)
 - [Perf QA harness](https://github.com/danielsobrado/drusniel-world-builder/blob/e908deca926f14830755a2d17f92bc76915d0e3d/src/editor/performance/qa/PerfQaHarness.js)
-- [Existing QA guidance](https://github.com/danielsobrado/drusniel-world-builder/blob/e908deca926f14830755a2d17f92bc76915d0e3d/docs/perf-qa.md)
+- [Existing QA guidance](https://github.com/danielsobrado/drusniel-world-builder/blob/e908deca926f14830755a2d17f92bc76915d0e3d/docs/guides/qa/perf-qa-2026-12-22.md)
 - [Existing third-party notices](https://github.com/danielsobrado/drusniel-world-builder/blob/e908deca926f14830755a2d17f92bc76915d0e3d/THIRD_PARTY_NOTICES.md)
 
 ### Ponlai pinned source and licensing

@@ -11,7 +11,7 @@ remains **8.4–9.2 ms**, above 6.94 ms; consistent 144 Hz presentation is still
 an open acceptance item.
 
 The implementation follows the
-[movement CPU plan](../../plans/performance/movement-cpu-performance-plan-2026-10-04.md) and
+movement CPU plan and
 [performance QA guide](../../guides/qa/perf-qa-2026-12-22.md). The reference adapter is an NVIDIA RTX 4080
 (Lovelace), hardware WebGPU without fallback, headed Windows Chromium through
 WSL, 1280 × 720 at device scale 1. The world seed, scenery density, LOD distances,

@@ -28,7 +28,7 @@ import { mortarProfile } from '../src/editor/construction/render/ConstructionMor
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
-const REPORT = join(ROOT, 'docs/reports/walls/soft-limestone-material-2026-07-28.md');
+const REPORT = join(ROOT, 'tmp/soft-limestone-material.md');
 
 function chroma(stop) {
   return Math.max(...stop) - Math.min(...stop);

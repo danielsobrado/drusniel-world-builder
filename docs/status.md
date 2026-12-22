@@ -1,0 +1,126 @@
+# Project status
+
+What is built, what is switched on, what waits for a run and what is still to do. Updated 2026-12-22, from the code and
+configuration on `main`.
+
+This is the only place that tracks status. A plan or report describes the day in its file name; where one disagrees with
+this page, this page is right. Whoever finishes, starts, switches or drops something updates its row here in the same
+commit. Details stay in the linked document.
+
+- [Switched off, and why](#switched-off-and-why)
+- [On, waiting for a native run](#on-waiting-for-a-native-run)
+- [In progress](#in-progress)
+- [Not started](#not-started)
+- [Built](#built)
+- [Known defects](#known-defects)
+
+"Item" means a numbered entry of the [long-run queue](queue/long-run-queue-2026-12-22.md). Those runs need the PC, so they
+start only when the user says it is free.
+
+## Switched off, and why
+
+Since 2026-12-19 every candidate is on in `main` ahead of its native acceptance, by the user's decision. These are the
+exceptions.
+
+| Switch | File | Why it is off | What would turn it on |
+|---|---|---|---|
+| `detailVisibility`, `r187.depthOnlyOcclusion` | `config/render-enhancements.yaml` | Preparing Hi-Z costs more than it saves ([measured](qa/three-r187/p2-occlusion-and-requests-2026-11-26.md)) | A cheaper prepare pass |
+| `continuousLodTransitions` | `config/render-enhancements.yaml` | Failed its native run on 2026-12-19; the stall was fixed on the CPU on 2026-12-21 ([plan](plans/lod-transitions/01-transition-state-correctness-2026-12-19.md)) | Item 6 |
+| `spatialPerformanceOverlay` | `config/render-enhancements.yaml` | A debug tool | Nothing: turn it on when needed |
+| `vegetationResponse.features.V01` | `editor.config.yaml` | Failed its performance gate ([report](reports/vegetation/vegetation-response-2026-12-22.md)) | A cheaper version |
+| `vegetationResponse.features.V04` | `editor.config.yaml` | Needs an impostor rebake | Item 70 |
+| `closeFoliage.hierarchy`, `.shrubDetail`, `.treeDetail` | `editor.config.yaml` | Their packs and atlas are not published ([report](reports/vegetation/close-foliage-2026-12-20.md)) | Item 71 |
+| `worldPartition.hlod.options.publishedHandoff` | `editor.config.yaml` | Drew flat green slabs in place of near forest | A fix, then item 64 |
+| `renderer.gpuOcclusion` | `editor.config.yaml` | Terrain hides almost nothing at scatter range ([measured](guides/rendering/precomputed-visibility-2026-12-02.md)) | A new measurement that says otherwise |
+| `lighting.spatialGroundBounce` | `config/settlement-visual-quality.yaml` | Not accepted yet ([report](reports/settlements/settlement-spatial-lighting-2026-12-04.md)) | Its native comparison |
+| `offshoreFft.mesh.shortWaveGeometry` | `config/water-visual.yaml` | The CPU water query would disagree with the drawn surface ([guide](guides/water/offshore-fft-ocean-2026-11-22.md)) | A matching CPU query |
+| Interior rooms by cell, traced bounce | None: `qa.setInteriorStreaming` only | A prototype the game does not use yet ([tracker](plans/interior-hybrid-gi/implementation-tracker-2026-12-19.md)) | Items 56–58 |
+| `postProcessing.ssr`, `.depthOfField`, `.vignette`, `.grain` | `editor.config.yaml` | Optional effects ([guide](guides/rendering/post-processing-2026-09-28.md)) | A decision about the look |
+
+## On, waiting for a native run
+
+Built and switched on. The run decides whether each stays on.
+
+| Work | Item | Details |
+|---|---|---|
+| Vegetation response, V02, V03 and V05–V09 | 68, in progress | The shipped set failed performance in three blocks; the search for the cause stopped at 17 of 28 runs. [Report](reports/vegetation/vegetation-response-2026-12-22.md), [plan](plans/vegetation/vegetation-lighting-and-motion-2026-12-18.md) |
+| Surface character: moss, lichen, dirt and wear | 77, paused | Look loop paused after seven rounds; the impostors need a rebake. [Guide](guides/rendering/surface-coatings-2026-12-22.md) |
+| Close foliage tone, edge and optics | 71 | [Report](reports/vegetation/close-foliage-2026-12-20.md), [plan](plans/vegetation/close-foliage-geometry-and-lighting-2026-12-19.md) |
+| Procedural craftsmanship in towns | 72 | [Report](reports/settlements/procedural-craftsmanship-2026-12-20.md) |
+| Visual realism: town materials | 75 | [Ledger](reports/world/visual-realism-2026-12-20.md) |
+| Regional HLOD and far vistas | 63, 64 | [Report](reports/settlements/regional-hlod-2026-12-19.md), [plan](plans/rendering/hlod-architecture-and-phased-plan-2026-12-08.md) |
+| Umbra'kor cities, ruins and towers | 59, 62, 65 | [Carved city](plans/settlements/umbrakor-carved-city-2026-12-17.md), [region peoples](guides/world/region-peoples-2026-12-17.md) |
+| Stonehold skylit holds | 66 | [Guide](guides/settlements/skylit-holds-2026-12-17.md) |
+| Grown buildings, in Sellean only | 61 | [Guide](guides/settlements/grown-buildings-2026-12-17.md) |
+| Placement rules | 60 | [Guide](guides/settlements/placement-rules-2026-12-17.md) |
+| People, wildlife and bandit camps | 67 | [People](guides/gameplay/mock-people-2026-12-18.md), [wildlife](guides/gameplay/wildlife-and-bandits-2026-12-18.md) |
+| Mountain road cuttings and far terrain colour | 54, 55 | [Queue](queue/long-run-queue-2026-12-22.md) |
+| Fix for the instanced morph crash | 74 | [Queue](queue/long-run-queue-2026-12-22.md) |
+| Ocean P3 and P4 (P0–P2 passed on the RTX 5050) | Own queue | [Ocean TODO](queue/ocean-gpu-acceptance-todo-2026-12-20.md) |
+| Shared environment GPU work, P3 onwards | Own queue | P0 and P1 passed on the CPU. P2, impostor compaction, was correct but 15–25% slower, so it was rejected. [TODO](queue/shared-gpu-environment-acceptance-todo-2026-12-19.md), [run order](queue/shared-gpu-environment-run-queue-2026-12-18.md), [plan](plans/rendering/shared-gpu-environment-optimization-2026-12-13.md) |
+| Particle orientation, settlement materials, shared air motion | Own report | [Tranche 12](reports/critical-path/critical-path-review-tranche-12-p0-2026-12-14.md) |
+| Settlement work of December 3 and 4 | None yet | [Integration](reports/settlements/settlement-integration-2026-12-03.md), [skyline](reports/settlements/settlement-skyline-architecture-2026-12-04.md), [trades](reports/settlements/settlement-trade-architecture-2026-12-03.md) |
+
+Also waiting: items 5, 40–42, 44–49, 53, 69, 73 and 76. Items 7, 10, 15 and 20–22 ran but left a question open. Two entries are
+numbered 46.
+
+## In progress
+
+| Programme | Done | Still to do |
+|---|---|---|
+| [Visual realism](plans/visual-realism/00-start-2026-12-20.md) | Contracts and material recipes; town materials reach the screen | Terrain receiver; binding of weathering, light, relief, optics and effects; one failing energy check in P8. [Ledger](reports/world/visual-realism-2026-12-20.md) |
+| [Interior lighting](plans/interior-hybrid-gi/README.md) | Prototypes of room streaming and traced bounce, not used by the game | Phases 0, 1, 3 and 4 open, 2 and 5 partial, 6 and 7 planned. [Tracker](plans/interior-hybrid-gi/implementation-tracker-2026-12-19.md) |
+| [LOD transitions](plans/lod-transitions/00-baseline-2026-12-22.md) | Baseline accepted; building transitions; phase 1 built, switched off | Phases [2](plans/lod-transitions/02-replacement-readiness-and-gpu-residency-2026-11-30.md), [3](plans/lod-transitions/03-transition-admission-and-budgeting-2026-11-30.md), [4](plans/lod-transitions/04-dither-noise-and-coverage-2026-11-30.md) and [5](plans/lod-transitions/05-spatial-bands-and-staggering-2026-11-30.md), blocked until phase 1 passes |
+| [Settlement visual quality](plans/settlements/aaa-settlement-visual-quality-plan-2026-12-03.md) | P0 | P4, P5, P9 and P10 open; P1–P3 and P6–P8 partial |
+| [Foliage LOD and shadows](plans/vegetation/foliage-lod-and-shadow-roadmap-2026-12-01.md) | Lighting calibration | Proxy fidelity; leaf shadows apart from building shadows |
+| [Pass-specific rendering](plans/pass-specific-rendering/README.md) | Audit and first slice | Item 7 was inconclusive |
+| [Movement memory](plans/memory-optimization/movement-memory-retention-plan-2026-12-02.md) | Root leak fixed | Native A/B, stress matrix and WebGL soak; two disposal sites. [Wider plan](plans/memory-optimization/memory-optimization-plan-2026-12-01.md) |
+| [Three.js r187](plans/rendering/three-r187-improvement-roadmap-2026-11-26.md) | Running on r187; PRs 03, 04 and 06 measured, not promoted | The remaining candidates are fixtures only |
+| [Wall builder](plans/tiny-glade-wall-builder/README.md) | Phases 1–10 | [Phase 11](plans/tiny-glade-wall-builder/phase-11-look-feel-and-usability-2026-10-02.md) and the [fidelity ledger](plans/tiny-glade-wall-builder/full-fidelity-improvements-2026-10-02.md) |
+| [Medieval construction](plans/procedural-medieval-construction/README.md) | Workshop, free-form roofs, masonry LOD 0–2 | GPU construction renderer; damage and gameplay |
+| [Workshop geometry](plans/workshop/workshop-geometry-framework-plan-2026-08-19.md) | Phases 1–5, by the plan's own record | Later milestones |
+| [RPG HUD](plans/gameplay/drusniel-rpg-hud-design-system-2026-11-27.md) | Phases 1–8 under way, by the plan's own record | Phases 9–18 |
+| [Coherence polish](plans/world/coherence-polish-plan-2026-11-11.md) | Part of the stages | Several stages; check each against the code first |
+| [Shore quality](plans/water/water-shore-quality-review-2026-10-19.md) | Review | River-bank scallops, shore composition, highlights, crown values, motion |
+| [New location assets](reports/world/new-assets-visual-2026-12-20.md) | Assets placed | Before and after captures |
+
+## Not started
+
+| Plan | Note |
+|---|---|
+| Ponlai PRs [A](plans/ponlai/ponlai-pr-a-render-foundation-2026-11-20.md), [B](plans/ponlai/ponlai-pr-b-deterministic-render-qa-2026-11-20.md), [C](plans/ponlai/ponlai-pr-c-hdr-histogram-auto-exposure-2026-11-20.md), [D](plans/ponlai/ponlai-pr-d-local-tone-purkinje-2026-11-20.md), [E](plans/ponlai/ponlai-pr-e-atmosphere-environment-lighting-2026-11-20.md), [F](plans/ponlai/ponlai-pr-f-streamed-ambient-sh-probes-2026-11-20.md), [G](plans/ponlai/ponlai-pr-g-ground-bounce-ambient-relighting-2026-11-21.md) and [H](plans/ponlai/ponlai-pr-h-volumetric-clouds-and-shadows-2026-11-21.md) | Specifications only. PR I, the ocean, is built |
+| [Rust and Bevy migration](plans/rust-bevy/rust-bevy-incremental-migration-2026-11-22.md) | No Rust code in the repository |
+| [Place identity](plans/world/place-identity-world-differentiation-plan-2026-10-05.md) | Proposed; region peoples and city kits cover part of it |
+
+## Built
+
+The guide says how each one works now. A plan is linked only where it is still the design record.
+
+| Area | What | Where to read |
+|---|---|---|
+| World | Biomes and looks | [Adding a biome](guides/world/adding-a-biome-2026-12-05.md), [looks](guides/world/biome-looks-2026-11-11.md) |
+| World | Mountains and compressed world scale | [Mountains](guides/world/mountain-morphology-2026-12-03.md), [scale](plans/world/world-scale-assessment-2026-12-02.md) |
+| World | Mines, cities below ground, holds and ice sites | [Design record](plans/world/instanced-underground-and-ice-locations-master-plan-2026-12-22.md), [ice](guides/world/frostgard-ice-environments-2026-11-14.md) |
+| World | Shared surface context, PRs 0–9 | [Roadmap](plans/rendering/world-surface-context-architecture-roadmap-2026-11-28.md) |
+| Weather | Storms, snow, sand and wetness | [Storms](plans/weather/storm-weather-plan-2026-12-22.md), [snow](plans/weather/storm-snow-field-2026-11-21.md), [sand](plans/weather/desert-sand-field-2026-11-22.md), [wetness](plans/weather/wetness-field-2026-11-22.md) |
+| Water | Offshore FFT ocean, breakers and caustics | [Ocean](guides/water/offshore-fft-ocean-2026-11-22.md), [water domains](guides/water/water-domain-contract-2026-10-17.md) |
+| Rendering | Lighting, coats, post-processing, precache | [Lighting](guides/rendering/lighting-atmosphere-2026-11-01.md), [coats](guides/rendering/surface-coatings-2026-12-22.md), [post-processing](guides/rendering/post-processing-2026-09-28.md), [precache](guides/rendering/pipeline-precache-2026-12-07.md) |
+| Rendering | Frame budgets and admission | [Reports](reports/frame-budget) |
+| Rendering | Derived data cache | [Plan](plans/performance/derived-data-cache-plan-2026-12-08.md) |
+| Vegetation | Foliage lighting | [Guide](guides/vegetation/foliage-lighting-2026-12-01.md) |
+| Settlements | Towns, doors and windows, city kits | [Towns](guides/settlements/settlement-rendering-2026-12-22.md), [openings](guides/settlements/opening-rules-2026-12-17.md), [kits](guides/workshop/workshop-city-kits-2026-11-15.md) |
+| Gameplay | Player entry, combat, spells, collision | [Entry](guides/gameplay/player-entry-2026-12-18.md), [combat](guides/gameplay/combat-2026-12-18.md), [spells](guides/gameplay/spell-vfx-2026-11-03.md), [collision](guides/gameplay/prop-collision-architecture-2026-07-27.md) |
+| Gameplay | Inventory | [Plan](plans/gameplay/inventory-system-plan-2026-07-27.md); the [icon art](plans/gameplay/inventory-ui-asset-prompts-2026-07-27.md) is optional |
+| Simulation | World Simulator, its residents and sleep | [Simulator](../world-simulator/README.md), [residents](guides/gameplay/world-sim-residents-2026-12-18.md), [sleep](guides/gameplay/sleep-and-simulation-2026-12-18.md) |
+| Assets | Registry and startup | [Registry](guides/assets/asset-registry-2026-12-20.md), [startup](guides/assets/asset-startup-and-variant-residency-2026-07-27.md) |
+
+The first simulation library, `src/sim`, is still in the repository, but only a QA script uses it. The World Simulator
+took over its job.
+
+## Known defects
+
+| Defect | Where |
+|---|---|
+| After several camera cuts in a row, the grass blades never appear | Item 77 |
+| The impostors do not match the meadow trees' new bark scale, so `validate:assets:production` fails until the rebake | Item 77 |
+| `npm run qa:postprocessing:browser` needs a new run on the current Three.js revision | [Guide](guides/rendering/post-processing-2026-09-28.md) |

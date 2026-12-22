@@ -1,6 +1,8 @@
 # Storm weather: heavy rain, blizzards and the intensity ladder (2026-11-08)
 
-Research and design only; nothing here is implemented yet. The target feel is
+Status: built. Phases 1–7 landed in November 2026; snow on the ground, sand and wetness then moved to the GPU fields
+([snow](storm-snow-field-2026-11-21.md), [sand](desert-sand-field-2026-11-22.md), [wetness](wetness-field-2026-11-22.md)). Kept as the design
+record that `config/weather-effects.yaml` cites. The target feel is
 the one Valheim gets from its weather — wind you can see in everything, the
 distance closing in, sound that tells you the weather before you look up — as a
 reference for feel, not a copy of its systems or look.
@@ -60,8 +62,7 @@ the per-level tables below **are** the data. Keep them in
 ### 2.2 Easing: rate-limited approach, then per-channel lag
 
 The target `T` comes from the settings (the UI's mode + intensity) today and
-from a weather scheduler later (the deterministic clock of
-`03-deterministic-time-scheduler-plan-2026-07-24.md`). `S` approaches it:
+from a weather scheduler later. `S` approaches it:
 
 ```
 dS/dt = clamp((T − S) / τ, −rDown, +rUp)

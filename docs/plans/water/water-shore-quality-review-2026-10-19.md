@@ -17,8 +17,8 @@ Use large masses, smaller groups and fine detail together. Avoid applying the
 same contrast and detail density to every part of the frame.
 
 This review concerns the coast, open sea and imported river in the
-[October 18 gallery](../../../tmp/visual-followup-2026-10-18/comparison.html).
-The [annotated review](../../../tmp/visual-followup-2026-10-19/review.html) connects
+October 18 gallery.
+The annotated review connects
 the observations to their exact image regions and diagnostic captures.
 
 ## Provenance and scope
@@ -26,13 +26,12 @@ the observations to their exact image regions and diagnostic captures.
 Pulled clean `main` to `8b178832dec9010e88e71b046328e1f4278faffd` before review.
 The earlier images use `3e20d115`; the terrain material, material modules, water
 material and sea shading inspected here are unchanged between those revisions.
-Later streaming/performance work is present on current main. The completed
-[world look implementation](../../reports/world/world-look-implementation-2026-10-18.md) already
+Later streaming/performance work is present on current main. The October 18
+world look work already
 addresses plant lighting, wind structure, dead crowns, ground pigmentation and
 flower habitats. Those items must not be restarted based on older evidence.
 
-The final sync also brought in the [next world visual pass](../world/aaa-next-pass-plan-2026-10-18.md),
-tree broad-phase correction `61a5b892` and natural-trail width correction
+The final sync also brought in the tree broad-phase correction `61a5b892` and natural-trail width correction
 `84ed5bf6`. The controls here remain evidence for frozen `8b178832`; they were
 not rerun after that trail change. Replay grass coverage on the new head before
 implementing placement changes. This focused review supplies the bank/card
@@ -91,7 +90,7 @@ material-specific wet roughness in the original world pose. Globally setting
 roughness to 1 only hides the symptom and is not the proposed fix.
 
 The successful report is
-[`bank-retry/report.json`](../../../tmp/visual-followup-2026-10-19/bank-retry/report.json):
+`bank-retry/report.json`:
 hardware WebGPU, full readiness, fixed source and zero browser errors. Snapshot
 SHA-256: `2e0a61a2e9b6653d08fa3da037d923a3ae054b365fce0f15b5e08940bc97f2a3`.
 The first `bank/` attempt failed before applying a control because a browser
@@ -154,7 +153,7 @@ Two current code paths correspond to different scales of repetition:
 | Cards hidden | The prominent clump rows disappear; the near stems remain; finer parallel terrain marks are exposed |
 | Blades and cards hidden | Fine directional terrain marks remain across the middle-distance land |
 
-The [grass report](../../../tmp/visual-followup-2026-10-19/grass/report.json)
+The grass report
 passes source, hardware, readiness and browser-error checks. This establishes
 **card-layer repetition plus a separate terrain pattern** in this view. It does
 not prove that repeated tile coordinates alone cause the card rows. The next

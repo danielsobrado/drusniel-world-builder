@@ -1,6 +1,6 @@
 # Random biome visual audit
 
-Read the [visual quality plan](../../plans/world/world-visual-quality-plan-2026-10-13.md)
+Read the visual quality plan
 for the screenshot inventory, observations, priorities and acceptance criteria.
 
 This folder contains twelve original 1600 × 900 JPEG screenshots of natural

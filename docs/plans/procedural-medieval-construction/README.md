@@ -59,11 +59,10 @@ Generated stones are derived data. They are never authoritative world objects.
 13. [Delivery roadmap](12-delivery-roadmap-2026-07-24.md)
 14. [Architecture decisions](13-architecture-decisions-2026-07-24.md)
 15. [Open questions](14-open-questions-2026-07-24.md)
-16. [Implementation notes](implementation-notes-2026-07-24.md)
-17. [Procedural object workshop](15-procedural-object-workshop-2026-10-01.md)
-18. [Arbitrary-footprint roofs (straight skeleton)](16-arbitrary-footprint-roofs-2026-07-26.md) — planned
-19. [Masonry LOD and far representation](17-masonry-lod-and-far-representation-2026-07-26.md) — planned, evidence-gated
-20. [Live spline editor and GPU-driven construction renderer](18-live-spline-editor-and-gpu-construction-renderer-2026-07-27.md) — active, CPU reference path
+16. [Procedural object workshop](15-procedural-object-workshop-2026-10-01.md)
+17. [Arbitrary-footprint roofs (straight skeleton)](16-arbitrary-footprint-roofs-2026-07-26.md) — implemented
+18. [Masonry LOD and far representation](17-masonry-lod-and-far-representation-2026-07-26.md) — LOD 0–2 implemented
+19. [Live spline editor and GPU-driven construction renderer](18-live-spline-editor-and-gpu-construction-renderer-2026-07-27.md) — active, CPU reference path
 21. [Tiny Glade-style wall builder](../tiny-glade-wall-builder/README.md) — active; the per-phase execution plan finishing doc 18's phases 4–6
 
 Docs 16 and 17 were added 2026-07-25. Both are plans only; neither is

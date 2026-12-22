@@ -1,6 +1,6 @@
 # Sparse grass screenshot review — October 16, 2026
 
-[Improvement plan](../../plans/vegetation/sparse-grass-look-and-feel-plan-2026-10-16.md)
+Improvement plan
 · [Contact sheet](contact-sheet.jpg)
 
 Six accepted views, each retained as an unchanged 1600 × 900 clean PNG and a

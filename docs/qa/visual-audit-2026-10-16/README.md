@@ -1,6 +1,6 @@
 # Random map and biome screenshot review — October 16, 2026
 
-[Detailed improvement plan](../../plans/world/aaa-look-and-feel-plan-2026-10-16.md) ·
+Detailed improvement plan ·
 [Clean/HUD gallery](index.html) · [Contact sheet](contact-sheet.jpg)
 
 18 freshly captured views: 12 new random procedural locations covering all

@@ -83,5 +83,5 @@ lighting, ground-contact dressing and reference-matched garden fixtures remain
 separate requirements. Direct bend/extension/trim/opening-resize work and sound
 refinement remain in the full ledger.
 
-Use the [independent testing prompt](wall-ivy-detail-test-prompt-2026-10-02.md)
+Use the independent testing prompt
 for fresh inspection.

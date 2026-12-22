@@ -1,6 +1,6 @@
 # Instanced underground, mountain and ice locations — master plan
 
-Status: PROPOSED — architecture and configuration design, not an implemented runtime feature
+Status: BUILT — mines, Umbra'kor cities, Stonehold holds and Frostgard ice sites are entered from the world; `config/instanced-locations.yaml` is live. Section 15 lists what the plan asked for in November 2026, not what is open now: see the [project status](../../status.md).
 Date: 2026-11-13
 Repository: danielsobrado/drusniel-world-builder (main)
 Companion configuration: config/instanced-locations.yaml
