@@ -2254,12 +2254,12 @@ were trimmed and levelled offline but not heard in game.
   - **Acceptance:** `node scripts/run-vegetation-response-qa.mjs --base http://127.0.0.1:5270 --url http://127.0.0.1:5271
     --suite visual --arms V01,V02,V08 --out tmp/vegetation-response/$CAND/laptop-rtx5050/batch-fixture-01 --machine laptop-rtx5050`
     (runs the look jobs first, then the fixture groups `base-base`, `off-url`, `V01-url`, `V02-url`, `V08-url`).
-  - **Check afterwards:** in the smoke `report.json`, every shot `passed`, `regionCounts` of `ground:clear`, `ground:leaf`
+  - **Check afterwards:** in the smoke `report.json`, every shot `passed`, `regionCounts` of `ground:clear`, `ground:covered`, `ground:leaf`
     and `ground:opaque` ≥ 256 in both occlusion shots and `doorway:beyond` ≥ 256 in `open-doorway`; the `-mask.png` lies on
     the rendered roof shadow and canopy patch (if it does not, the recorded camera or sun is wrong: stop);
     `description.casterSource` is `vegetation-fixture` wrapping `collision`; `description.sunPermission.reason` is
     `complete` with `certified > 0` in the V02 arm. In the batch `summary.json` `scores` (kind `fixture`):
-    V01 `readings.canopyGreenShift` true; V02 `readings.opaqueUnchanged` true and the `ground:clear` patch with permission;
+    V01 `readings.canopyGreenShift` (terrain) and `readings.stoneGreenShift` true; V02 `readings.opaqueUnchanged` true and the `ground:clear` patch with permission;
     V08 `cardVisibility` eligible > 0 and fewer submitted far cards in `dense-fog` and `sealed-room` than `off`, and
     `readings.beyondOpeningUnchanged` true in `open-doorway`. Record each reading in the vegetation response report.
     Known gap: stones use the production stone shade term but not the terrain's V02 leaf-gap wrapper, and grassland
@@ -2309,10 +2309,14 @@ were trimmed and levelled offline but not heard in game.
   together they exceed what the whole set costs (+2.8 to +4.5 ms on `43435e1a`), so they overlap or share a cause.
   - **Left:** V07 B1, B2, A2, then V08 and V09 (11 runs). `bash tmp/probe/v10-batch.sh` skips every run with an `.ok` marker.
   - **Fixture captures (`off`, V01, V02, V08; `occlusion` at 9 and 16) clear nothing.** V02 had 0 certified texels ("casters not
-    ready"), fixed in `584a46aa`. At 9 V01 and V08 both move the open ground by 7.6 against a tolerance of 4.1, although V08
-    reduced no cards there, so page loads differ and `off` must be captured twice. At 16 the canopy patch's shadow has 0 of
-    256 pixels in the picture, which makes that hour invalid for `ground:leaf`.
-  - **Then:** `bash tmp/probe/v10-batch2.sh $(git rev-parse 584a46aa)` captures `off` twice, V02 and V08, with the fog, sealed-room and
+    ready"), fixed in `584a46aa`. The 9 frames are void: bushes and meadow grass stand on the
+    scored soil, in different amounts per arm, because layers were hidden once, before the scatter had streamed in. The
+    stage now hides again until a settle brings no new mesh. At 16 the sun shadow of the canopy falls beyond the soil
+    square; it is now labelled there (8,099 px). V01's gate read that sun shadow instead of the ground under the canopy,
+    which V01 tints: `ground:covered` and `stone:covered` now measure it. Rescored, the clean 16 frames show V01 turning
+    the neutral stones green (+4.2, tolerance 3.2; V02 and V08 0.0) but the terrain under the canopy not at all (0.00):
+    check V01's terrain receiver before it is switched on again.
+  - **Then:** `bash tmp/probe/v10-batch2.sh <full SHA of the commit that adds keepLayersHidden, or later>` captures `off` twice, V02 and V08, with the fog, sealed-room and
     doorway scenes. It sets `QA_COLD_PROFILE=1`: the fixture runner has kept a warm profile per address since `1a0a2186`.
     The perf runner does not use those profiles, so the remaining bisect runs match the finished ones.
   - **Item 6, step 1:** with `continuousLodTransitions=1` chunk −15:31 was missing at 15 s and ready at 30 s (`stall/`). Its smoke

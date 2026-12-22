@@ -23,7 +23,8 @@ export function parseFixtureShots(text) {
 /** File-safe name of a shot key. */
 export const fixtureShotFile = key => key.replace('@', '-');
 
-const MASK_COLOURS = [[0, 0, 0], [255, 240, 120], [60, 200, 60], [200, 40, 40], [255, 200, 255], [40, 120, 40], [120, 20, 20], [80, 160, 255]];
+const MASK_COLOURS = [[0, 0, 0], [255, 240, 120], [60, 200, 60], [200, 40, 40], [255, 200, 255], [40, 120, 40], [120, 20, 20], [80, 160, 255],
+  [255, 150, 40], [200, 120, 255]];
 
 /** RGB mask image of the labels (code 0 black), for the evidence gallery. */
 export function maskRgb(labels) {

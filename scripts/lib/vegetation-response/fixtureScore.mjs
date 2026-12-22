@@ -88,10 +88,13 @@ export function scoreFixtureComparison({ scene, control, candidate, labels, thre
 export function fixtureReadings(scene, regions) {
   const r = key => (regions[key]?.valid && regions[key].tolerance !== null ? regions[key] : null);
   if (scene === 'occlusion') {
-    const leaf = r('ground:leaf'), clear = r('ground:clear'), opaque = r('ground:opaque');
+    const covered = r('ground:covered'), stone = r('stone:covered'), clear = r('ground:clear'), opaque = r('ground:opaque');
+    const greener = region => (region && clear ? region.greenShift > region.tolerance && Math.abs(clear.greenShift) <= clear.tolerance : null);
     return {
       // V01: a shift toward green above noise under the canopy, none in open ground.
-      canopyGreenShift: leaf && clear ? leaf.greenShift > leaf.tolerance && Math.abs(clear.greenShift) <= clear.tolerance : null,
+      // Terrain and neutral stone are separate receivers: one passing never stands for the other.
+      canopyGreenShift: greener(covered),
+      stoneGreenShift: greener(stone),
       // V02: the solid-shadowed ground stays as it was (no light through the roof or wall).
       opaqueUnchanged: opaque ? !opaque.changed : null,
     };

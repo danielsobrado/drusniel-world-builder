@@ -150,9 +150,64 @@ test('pixel labels: every required occlusion region is filled at both analytic s
       if (!key?.startsWith('ground:')) continue;
       const { origin, dir } = ray(i % 320, Math.floor(i / 320), 320, 180);
       const hit = traceFixture(origin, dir, FIXTURE_SCENES.occlusion);
-      assert.equal(`ground:${groundLabel(hit.point[0], hit.point[2], sun, { boxes: FIXTURE_SCENES.occlusion.solids })}`, key);
+      const label = groundLabel(hit.point[0], hit.point[2], sun, { boxes: FIXTURE_SCENES.occlusion.solids });
+      const covered = Math.max(Math.abs(hit.point[0]), Math.abs(hit.point[2])) < 6;
+      assert.equal(`ground:${label === 'clear' && covered ? 'covered' : label}`, key);
     }
   }
+});
+
+test('pixel labels: both captured hours fill every required region, with the low sun\'s canopy shadow beyond the soil', () => {
+  // Sun directions recorded by the native captures at 09:00 and 16:00.
+  const suns = [[0.28877715809406385, 0.5358267949789967, 0.7934087211177178], [-0.8021129303279357, 0.30901699437494745, 0.5110022937210812]];
+  for (const sun of suns) {
+    const { counts } = labelFixturePixels({ width: 1600, height: 900, camera: FIXTURE_LAYOUT.camera, sun, scene: 'occlusion' });
+    for (const key of REQUIRED_REGIONS.occlusion) assert.ok(counts[key] >= THRESHOLDS.minRegionPixels, `${key} has ${counts[key]}`);
+    assert.ok(counts['stone:covered'] >= THRESHOLDS.minRegionPixels);
+  }
+  const far = (x, z) => ({ kind: 'far', point: [x, 0, z], normal: [0, 1, 0], axis: 1, throughOpening: false });
+  assert.equal(hitRegion(far(20.8, -13.2), suns[1], FIXTURE_SCENES.occlusion), 'ground:leaf');
+  assert.equal(hitRegion(far(-20, -13), suns[1], FIXTURE_SCENES.occlusion), null, 'other far ground stays unscored');
+  assert.equal(hitRegion(far(20.8, -13.2), suns[1], FIXTURE_SCENES['dense-fog']), null);
+});
+
+test('pixel labels: open ground, ground under the canopy and the filtered border between them stay apart', () => {
+  const sun = FIXTURE_SUNS.east, ground = (x, z) => hitRegion(
+    { kind: 'ground', point: [x, 0, z], normal: [0, 1, 0], axis: 1, throughOpening: false }, sun, FIXTURE_SCENES.occlusion);
+  assert.equal(ground(4, 4.5), 'ground:covered');
+  assert.equal(ground(9, 9), 'ground:clear');
+  assert.equal(ground(5.5, 5.5), null);
+  assert.equal(ground(6.5, 5.5), null);
+});
+
+test('hidden layers: a mesh that streams in while the scene settles is hidden too, or the shot fails', async () => {
+  const { Group, Mesh } = await import('three/webgpu');
+  const { WorldVisualLayerControls } = await import('../../src/editor/performance/qa/WorldVisualVegetation.js');
+  const { keepLayersHidden } = await import('../../src/editor/performance/qa/vegetationFixture/VegetationFixtureStage.js');
+  const stage = arrivals => {
+    const root = new Group(), late = [];
+    root.add(new Mesh());
+    const layers = new WorldVisualLayerControls({ stylizedSurface: { treeView: { root } } });
+    let settles = 0;
+    return { root, late, layers, get settles() { return settles; },
+      qa: { setLayers: values => layers.set(values), async settle() {
+        settles++;
+        if (settles > arrivals) return;
+        late.push(new Mesh());
+        root.add(late.at(-1));
+      } } };
+  };
+  const streamed = stage(2);
+  await keepLayersHidden(streamed.qa, ['trees']);
+  assert.equal(streamed.late.length, 2);
+  assert.ok(streamed.late.every(mesh => mesh.layers.mask === 0), 'late meshes are hidden');
+  assert.equal(streamed.settles, 3, 'one quiet settle ends the wait');
+  streamed.layers.restore();
+  assert.ok(streamed.late.every(mesh => mesh.layers.mask === 1), 'and shown again afterwards');
+  await assert.rejects(keepLayersHidden(stage(Infinity).qa, ['trees']), /kept receiving/);
+  const untouched = stage(0);
+  await keepLayersHidden(untouched.qa, []);
+  assert.equal(untouched.settles, 0);
 });
 
 test('pixel labels: the doorway region exists only when the door is open; fog and sealed rooms need none', () => {
@@ -177,7 +232,7 @@ const image = (width, height, fill) => {
 test('scorer: repeat noise, tolerance, green shift and the 256-pixel validity rule', () => {
   const width = 40, height = 20, labels = new Uint8Array(width * height);
   const leaf = FIXTURE_REGIONS.indexOf('ground:leaf') + 1, clear = FIXTURE_REGIONS.indexOf('ground:clear') + 1;
-  const opaque = FIXTURE_REGIONS.indexOf('ground:opaque') + 1;
+  const opaque = FIXTURE_REGIONS.indexOf('ground:opaque') + 1, covered = FIXTURE_REGIONS.indexOf('ground:covered') + 1;
   for (let i = 0; i < labels.length; i++) labels[i] = i < 300 ? leaf : i < 600 ? clear : i < 700 ? opaque : 0;
   const control = [image(width, height, () => [100, 100, 100]), image(width, height, i => [100, i % 2 ? 101 : 100, 100])];
   const noise = repeatNoise(control, labels);
@@ -190,7 +245,11 @@ test('scorer: repeat noise, tolerance, green shift and the 256-pixel validity ru
   assert.equal(score.regions['ground:leaf'].greenShift, 8);
   assert.equal(score.regions['ground:leaf'].changed, true);
   assert.equal(score.regions['ground:clear'].changed, false);
-  assert.equal(score.readings.canopyGreenShift, true);
+  assert.equal(score.readings.canopyGreenShift, null, 'the canopy\'s sun shadow is not the ground under it');
+  const under = labels.map(code => (code === leaf ? covered : code));
+  const tint = scoreFixtureComparison({ scene: 'occlusion', control, candidate: [greener], labels: under, thresholds: THRESHOLDS });
+  assert.equal(tint.readings.canopyGreenShift, true);
+  assert.equal(tint.readings.stoneGreenShift, null, 'ground does not vouch for stone');
   // 100 opaque pixels: below 256, so the required region is invalid and so is the comparison.
   assert.equal(score.regions['ground:opaque'].valid, false);
   assert.equal(score.valid, false);

@@ -16,7 +16,9 @@ function renderRoots(view) {
  */
 export class WorldVisualLayerControls {
   constructor(editor) { this.editor = editor; this.originalMasks = new Map(); }
+  /** `added` counts meshes this call hides that the previous one did not: they streamed in between. */
   set(values = {}) {
+    const before = new Set(this.originalMasks.keys());
     this.restore();
     const layers = Object.keys(values);
     for (const name of layers) if (!(name in LAYERS)) throw new Error(`Unknown visual layer: ${name}`);
@@ -31,7 +33,9 @@ export class WorldVisualLayerControls {
         });
       }
     }
-    return { hidden: Object.keys(values).filter(name => values[name] === false), objects: this.originalMasks.size };
+    let added = 0;
+    for (const node of this.originalMasks.keys()) if (!before.has(node)) added++;
+    return { hidden: Object.keys(values).filter(name => values[name] === false), objects: this.originalMasks.size, added };
   }
   restore() {
     for (const [node, mask] of this.originalMasks) node.layers.mask = mask;

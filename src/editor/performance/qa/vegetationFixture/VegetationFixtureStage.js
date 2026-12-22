@@ -3,6 +3,22 @@ import { createVegetationFixtureDocument, fixtureCameraPose } from './fixtureWor
 import { VegetationFixtureScene } from './VegetationFixtureScene.js';
 
 export const VEGETATION_FIXTURE_WORLD = 'vegetation-fixture';
+const HIDE_ATTEMPTS = 6;
+
+/**
+ * Hiding reaches only the meshes that exist when it is called, and scatter keeps arriving while the
+ * scene settles: hide again after each settle until one brings nothing new, or the shot is no evidence.
+ */
+export async function keepLayersHidden(qa, names) {
+  if (!names.length) return;
+  const hidden = Object.fromEntries(names.map(name => [name, false]));
+  qa.setLayers(hidden);
+  for (let attempt = 0; attempt < HIDE_ATTEMPTS; attempt++) {
+    await qa.settle({ minimumMs: 2000 });
+    if (qa.setLayers(hidden).added === 0) return;
+  }
+  throw new Error('Hidden fixture layers kept receiving new meshes.');
+}
 
 /**
  * Loads the flat fixture world once, then stages one scene at a fixed hour with weather off:
@@ -29,5 +45,6 @@ export async function stageVegetationFixture(qa, { scene, hour = 12, day } = {})
   staged.applyFog();
   // A collision world that attached during the load replaced our feed: wrap it and let V02 re-certify.
   if (staged.ensureCasters()) await qa.settle({ minimumMs: 2000 });
+  await keepLayersHidden(qa, definition.hideLayers);
   return staged.describe();
 }

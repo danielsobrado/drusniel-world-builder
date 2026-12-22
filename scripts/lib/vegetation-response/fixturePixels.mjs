@@ -5,16 +5,21 @@ import { FIXTURE_LAYOUT, FIXTURE_SCENES, pointLabel, rayBoxEntry } from './fixtu
  * recorded camera's ray to the first fixture surface, then ask `pointLabel` whether the sun
  * reaches that point clear, through leaves only, or not at all. Pure; fixture-local metres.
  * Code 0 is excluded (sky, canopy, solids that are not receivers, far ground, self-shadowed
- * faces and the 0.10 m edge band).
+ * faces and the 0.10 m edge band). `covered` is a point the sun reaches clear that lies under the
+ * canopy patch, where V01 tints the sky fill; the sun shadow of the patch (`leaf`) falls metres
+ * away and, under a low sun, beyond the soil square, where it alone is labelled.
  */
 export const FIXTURE_REGIONS = Object.freeze([
   'ground:clear', 'ground:leaf', 'ground:opaque', 'stone:clear', 'stone:leaf', 'stone:opaque', 'doorway:beyond',
+  'ground:covered', 'stone:covered',
 ]);
+/** One WSC texel: the canopy coverage is filtered across the patch's border, so that band is excluded. */
+export const CANOPY_BORDER_METRES = 1;
 const CODES = new Map(FIXTURE_REGIONS.map((key, index) => [key, index + 1]));
 
 /** Regions a scene must fill with ≥ minRegionPixels each, or the capture is invalid. */
 export const REQUIRED_REGIONS = Object.freeze({
-  occlusion: Object.freeze(['ground:clear', 'ground:leaf', 'ground:opaque']),
+  occlusion: Object.freeze(['ground:clear', 'ground:covered', 'ground:leaf', 'ground:opaque']),
   'dense-fog': Object.freeze([]),
   'sealed-room': Object.freeze([]),
   'open-doorway': Object.freeze(['doorway:beyond']),
@@ -74,15 +79,26 @@ export function traceFixture(origin, dir, definition, layout = FIXTURE_LAYOUT) {
   return best;
 }
 
+/** `covered` under the canopy patch, `clear` away from it, null within a texel of its border. */
+function skyLabel([x, , z], { canopy: { centre, size } }) {
+  const beyond = Math.max(Math.abs(x - centre[0]) - size[0] / 2, Math.abs(z - centre[2]) - size[2] / 2);
+  if (Math.abs(beyond) < CANOPY_BORDER_METRES) return null;
+  return beyond < 0 ? 'covered' : 'clear';
+}
+
 /** The region key of one traced hit, or null when the pixel is excluded. */
 export function hitRegion(hit, sun, definition, layout = FIXTURE_LAYOUT) {
   if (!hit) return null;
   if (hit.throughOpening) return hit.kind === 'solid' ? null : 'doorway:beyond';
-  if (hit.kind !== 'ground' && hit.kind !== 'stone') return null;
+  const beyondSoil = hit.kind === 'far' && definition.canopy;
+  if (hit.kind !== 'ground' && hit.kind !== 'stone' && !beyondSoil) return null;
   if (hit.normal[0] * sun[0] + hit.normal[1] * sun[1] + hit.normal[2] * sun[2] <= 0) return null;
   const tangents = [0, 1, 2].filter(axis => axis !== hit.axis);
   const label = pointLabel(hit.point, sun, { layout, boxes: definition.solids, canopy: definition.canopy, tangents });
-  return label === 'edge' ? null : `${hit.kind}:${label}`;
+  if (beyondSoil) return label === 'leaf' ? 'ground:leaf' : null;
+  if (label === 'edge') return null;
+  const region = label === 'clear' && definition.canopy ? skyLabel(hit.point, layout) : label;
+  return region && `${hit.kind}:${region}`;
 }
 
 /**
