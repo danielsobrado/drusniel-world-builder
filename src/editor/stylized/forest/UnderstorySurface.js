@@ -2,6 +2,7 @@ import { float, materialAO, mix, positionGeometry, positionWorld, smoothstep, ve
 import { environmentSurface } from '../../environment/EnvironmentLookNodes.js';
 import { sampleWorldSurfaceContextVarying } from '../worldSurfaceContext/WorldSurfaceContextState.js';
 import { applyWorldSurfaceContact } from '../worldSurfaceContext/WorldSurfaceContactNodes.js';
+import { applyUnderstoryCharacter, plantCollarScale } from '../surfaceCharacter/understoryCharacter.js';
 import { closeControl } from './closeFoliageSettings.js';
 import { shadeUnderstoryVolume } from './authoredCrownShade.js';
 import { understoryAirRim } from './crownEdge.js';
@@ -121,11 +122,12 @@ export function applyUnderstorySurface(material, {
     const volume = shadeUnderstoryVolume(color, { normalizedHeight: local, visibility, weight: volumeWeight * share });
     color = mix(color, volume, leaf).mul(growthTint(local, visibility, leaf, settings.newGrowth * share));
   }
+  if (!blossom) color = applyUnderstoryCharacter(material, { color, leaf, height: local, visibility });
   // The dormant pigment and snow cap sit above leaf colour and beneath the soil collar.
   if (biomeGrade) color = biomeGrade(color);
   const contact = blossom ? null : applyWorldSurfaceContact({
     surface: { color }, wsc: ground, profile, fallbackHeight: height,
-    mask: mix(float(1), float(0.62), leaf), applyAo: false,
+    mask: mix(float(1), float(0.62), leaf), applyAo: false, heightScale: plantCollarScale(),
   });
   const grounded = blossom ? color.mul(mix(float(0.82), float(1), baseRamp))
     : contact.color.mul(understoryFootShade(baseRamp, ground));

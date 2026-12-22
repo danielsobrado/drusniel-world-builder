@@ -38,6 +38,9 @@ export const GROUND_SNOW_WHITE = Object.freeze([0.18, 0.4]);
 import { sampleWorldSurfaceContextVarying } from './worldSurfaceContext/WorldSurfaceContextState.js';
 import { applyWorldSurfaceContact, publishGroundContact } from './worldSurfaceContext/WorldSurfaceContactNodes.js';
 import { canopyMossGain } from './rockForestFloor.js';
+import { surfaceCharacter } from './surfaceCharacter/SurfaceCharacterConfig.js';
+import { trunkCharacterNode } from './surfaceCharacter/trunkCharacterCode.js';
+import { barkLichen, dirtReach, mossReach, runoffStain } from './surfaceCharacter/barkCharacter.js';
 import { mossCoverageGain } from './forest/vegetationSoilPigment.js';
 
 /**
@@ -142,6 +145,9 @@ export function applyBarkWeathering(material, { settings }) {
   // instead of sliding as the tree moves.
   const around = local.x.add(local.z);
 
+  // What this tree has gathered against the average one (surfaceCharacter/); null: all alike.
+  const gathered = surfaceCharacter().enabled ? trunkCharacterNode() : null;
+
   // A per-tree drift: some trunks warmer, some cooler, none identical.
   const tint = mix(vec3(1.07, 1.0, 0.9), vec3(0.9, 0.95, 1.04), seed);
   const tinted = mix(bark, bark.mul(tint), float(settings.tint).mul(4));
@@ -150,13 +156,14 @@ export function applyBarkWeathering(material, { settings }) {
     .smoothstep(-0.15, 0.35);
   // The shaded side, plus whatever faces up: a trunk keeps moss on its north face
   // and along the tops of its roots, which is where it stays damp.
-  const facing = dot(normalWorld, vec3(SHADED_SIDE[0], SHADED_SIDE[1], SHADED_SIDE[2]))
-    .max(0).mul(0.7)
+  const shadedSide = dot(normalWorld, vec3(SHADED_SIDE[0], SHADED_SIDE[1], SHADED_SIDE[2])).max(0);
+  const facing = shadedSide.mul(0.7)
     .add(smoothstep(0.55, 0.92, normalWorld.y).mul(0.45));
   // Sampled before the moss: a closed wood keeps its trunks damp, so moss grows thicker and higher.
   const wsc = sampleWorldSurfaceContextVarying(positionWorld.xz, 'bark');
   const woodMoss = canopyMossGain(wsc, settings.mossUnderCanopy);
-  const low = smoothstep(0, woodMoss.mul(MOSS_REACH), local.y).oneMinus().mul(0.6).add(0.4);
+  const climb = gathered ? woodMoss.mul(mossReach(gathered.x)) : woodMoss;
+  const low = smoothstep(0, climb.mul(MOSS_REACH), local.y).oneMinus().mul(0.6).add(0.4);
   // The snow band is an altitude, so it reads the world height — the instance
   // anchor shifts only x and z, so y is canonical metres. Against `local.y`,
   // the height up the trunk, the 700 m line was never reached and trunks
@@ -170,8 +177,9 @@ export function applyBarkWeathering(material, { settings }) {
   const groove = (material.treeBarkHeightNode ?? float(0.5)).clamp(0, 1).oneMinus();
   const shadeCanopy = wsc.canopy.mul(wsc.validity);
   // V05: wet shade grows the coverage, once, before the coat (off: unchanged).
+  const mossAmount = gathered ? gathered.x.mul(settings.moss) : settings.moss;
   const moss = mossCoverageGain(facing.mul(patches).mul(low).mul(snowLine.oneMinus())
-    .mul(settings.moss).mul(woodMoss).mul(groove.mul(0.6).add(0.7)).clamp(0, 1),
+    .mul(mossAmount).mul(woodMoss).mul(groove.mul(0.6).add(0.7)).clamp(0, 1),
   { canopy: shadeCanopy, wetness: rainOnObject(shadeCanopy) }, 'barkMoss');
   const mossPalette = surfaceCoatings().moss.palette;
   const mossColor = mix(color(mossPalette.dark), color(mossPalette.light), fract(seed.mul(3.1)))
@@ -181,7 +189,10 @@ export function applyBarkWeathering(material, { settings }) {
   const mossLayer = mossCoat({ color: mossColor, pillow: micro.g, tuft: micro.r });
   const barkRoughness = material.roughnessNode ?? materialRoughness;
   const barkNormal = material.normalNode ?? materialNormal;
-  const mossed = blendCoat({ color: tinted, roughness: barkRoughness, normal: barkNormal }, {
+  const crusted = gathered ? barkLichen(tinted, {
+    amount: gathered.y, strength: surfaceCharacter().lichen, shadedSide, patches, micro, height: local.y, snowLine,
+  }) : tinted;
+  const mossed = blendCoat({ color: crusted, roughness: barkRoughness, normal: barkNormal }, {
     color: mossLayer.color,
     roughness: mossLayer.roughness ?? barkRoughness,
     normal: mossLayer.normal(barkNormal),
@@ -195,8 +206,15 @@ export function applyBarkWeathering(material, { settings }) {
   // True height above the sloped/sunk ground and generic WSC contact collar
   // (PR 4: replaces abrupt 15 cm trunk cutoff with YAML-profiled PBR coat blend).
   const prelimHeight = mix(local.y, positionWorld.y.sub(wsc.height), wsc.validity);
-  const baseShade = smoothstep(0, settings.baseHeight, prelimHeight).oneMinus().mul(settings.base);
-  const shaded = mix(mossy, mossy.mul(vec3(BASE_TINT[0], BASE_TINT[1], BASE_TINT[2])), baseShade);
+  const baseTop = gathered ? dirtReach(gathered.z).mul(settings.baseHeight) : float(settings.baseHeight);
+  const baseAmount = gathered ? gathered.z.mul(settings.base).clamp(0, 0.9) : float(settings.base);
+  const baseShade = smoothstep(0, baseTop, prelimHeight).oneMinus().mul(baseAmount);
+  // Rain runs down in streaks, so the bark darkens unevenly rather than as one flat soak.
+  const runs = stylizedFbm2(vec2(around.mul(2.4), local.y.mul(0.18)).add(seed.mul(7)))
+    .smoothstep(-0.4, 0.4).mul(0.6).add(0.4);
+  const based = mix(mossy, mossy.mul(vec3(BASE_TINT[0], BASE_TINT[1], BASE_TINT[2])), baseShade);
+  // The runs of past rain stay on a dirty trunk when it is dry.
+  const shaded = gathered ? based.mul(runoffStain(gathered.z, runs)) : based;
   const currentRoughness = material.roughnessNode ?? barkRoughness;
   const currentNormal = material.normalNode ?? barkNormal;
   const contact = applyWorldSurfaceContact({
@@ -206,6 +224,7 @@ export function applyBarkWeathering(material, { settings }) {
     fallbackHeight: local.y,
     fallbackAlbedo: color(settings.soilColor),
     noiseOffset: patches.sub(0.5),
+    heightScale: gathered ? dirtReach(gathered.z) : null,
   });
   publishGroundContact(material, contact);
   const heightAbove = contact.heightAbove;
@@ -214,10 +233,6 @@ export function applyBarkWeathering(material, { settings }) {
   material.roughnessNode = contact.roughness;
   material.normalNode = contact.normal;
 
-  // Rain runs down in streaks, so the bark darkens unevenly rather than as one
-  // flat soak.
-  const runs = stylizedFbm2(vec2(around.mul(2.4), local.y.mul(0.18)).add(seed.mul(7)))
-    .smoothstep(-0.4, 0.4).mul(0.6).add(0.4);
   // Rain reaches a trunk as it reaches the floor under the same canopy (WetCoat.js);
   // the film's roughness and normal are laid later, in TreeWetSurface.
   const wet = rainOnObject(contact.canopy).mul(settings.wet).mul(runs).mul(contact.coverage.mul(0.7).oneMinus());

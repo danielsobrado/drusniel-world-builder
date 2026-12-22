@@ -39,6 +39,7 @@ import { applyBiomeLooks } from '../editor/biomes/applyBiomeLooks.js';
 import { resolveSurfaceWetnessConfig } from '../editor/weather/surfaceWetnessConfig.js';
 import { registerWetnessField } from '../editor/weather/wetness/wetnessField.js';
 import { resolveSnowCoverConfig } from '../editor/weather/storm/SnowCover.js';
+import { registerSurfaceCharacter, resolveSurfaceCharacter } from '../editor/stylized/surfaceCharacter/SurfaceCharacterConfig.js';
 import { registerSurfaceCoatings, resolveSurfaceCoatings } from '../editor/stylized/surfaceCoatings/SurfaceCoatingConfig.js';
 import { registerSnowFieldConfig, resolveSnowFieldConfig } from '../editor/weather/storm/snowField/snowFieldConfig.js';
 import { registerSandFieldConfig, resolveSandFieldConfig } from '../editor/weather/storm/snowField/sandFieldConfig.js';
@@ -171,6 +172,8 @@ export function loadEditorConfig() {
   config.stylizedSurface.snowCover = resolveSnowCoverConfig(config.stylizedSurface.snowCover);
   config.stylizedSurface.surfaceCoatings = resolveSurfaceCoatings(config.stylizedSurface.surfaceCoatings, config.stylizedSurface.wetness);
   registerSurfaceCoatings(config.stylizedSurface.surfaceCoatings);
+  config.stylizedSurface.surfaceCharacter = resolveSurfaceCharacter(config.stylizedSurface.surfaceCharacter);
+  registerSurfaceCharacter(config.stylizedSurface.surfaceCharacter);
   config.stylizedSurface.worldSurfaceContact = Object.freeze({
     contact: resolveWorldSurfaceContactConfig(structuredClone(wscContactConfigSource)),
   });

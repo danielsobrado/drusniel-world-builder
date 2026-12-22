@@ -37,6 +37,7 @@ import { acquireIceTextures } from '../ice/iceTextures.js';
 import { meadowPatchOnPlant } from '../understoryPatch.js';
 import { worldNoiseField } from '../worldNoise.js';
 import { WORLD_NOISE_LAYERS } from '../worldNoiseLayout.js';
+import { applyUnderstoryCharacter, plantCollarScale } from '../surfaceCharacter/understoryCharacter.js';
 import { sampleWorldSurfaceContextVarying } from '../worldSurfaceContext/WorldSurfaceContextState.js';
 import { applyWorldSurfaceContact } from '../worldSurfaceContext/WorldSurfaceContactNodes.js';
 import { COLD_ALPINE_BIOME_FLORA } from './biomeFloraColdAlpine.js';
@@ -85,7 +86,10 @@ function createLivingPlantMaterial(entry, config, environment = {}, deadwoodNois
     : base;
   const patched = meadowPatchOnPlant(graded, config);
   const growth = growthTint(positionGeometry.y.div(height), float(1), plantGreen, settings.newGrowth);
-  const local = biomeUnderstoryColor(mix(graded, patched, plantGreen).mul(growth));
+  const pigment = mix(graded, patched, plantGreen).mul(growth);
+  const local = biomeUnderstoryColor(blossom ? pigment : applyUnderstoryCharacter(material, {
+    color: pigment, leaf: plantGreen, height: positionGeometry.y.div(height).clamp(0, 1),
+  }));
 
   // Sample packed CC0 noise textures (deadwood-noise + world-noise micro) for real PBR surface detail.
   const uvCoord = uv();
@@ -115,6 +119,7 @@ function createLivingPlantMaterial(entry, config, environment = {}, deadwoodNois
     fallbackAlbedo: color(environment.soilColor ?? '#5c4a30').mul(mix(0.84, 1.12, grainSample.r)),
     noiseOffset: microField.g.sub(0.5),
     applyAo: false,
+    heightScale: plantCollarScale(),
   });
   const baseRamp = smoothstep(0.0, Math.min(0.24, height * 0.30), contact.heightAbove);
   const contactAO = understoryFootShade(baseRamp, groundContact);

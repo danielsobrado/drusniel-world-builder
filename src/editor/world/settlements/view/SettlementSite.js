@@ -10,6 +10,8 @@ import { createInteriorMeshes } from './interior/InteriorMeshes.js';
 import { createSettlementTerrainHeightSampler, settlementFoundationJob } from './SettlementFoundationGeometry.js';
 import { gradeTownMaterial } from '../../../../render/materials/townGrade.js';
 import { settlementDoorwayJob, settlementInteriorJob } from './SettlementInteriorGeometry.js';
+import { buildingCharacter } from '../../../stylized/surfaceCharacter/characterRule.js';
+import { townBuildingCharacter, townSnow } from './SettlementClimate.js';
 import { settlementPlacementsJob } from './SettlementPlacements.js';
 import { prepareSurfaceJob } from './SettlementPreparationJobs.js';
 import { createSettlementHaze, createSettlementSmoke } from './SettlementSmoke.js';
@@ -18,23 +20,6 @@ import { stagedDrawPublication, WAIT_FOR_DRAW_PREPARATION } from '../../../../re
 const UP = new THREE.Vector3(0, 1, 0);
 /** Share of a loose stone's size sunk into the ground, so it sits in the soil rather than on it. */
 const STONE_SINK = 0.06;
-
-/**
- * The ground snow of the biomes a town stands in, averaged over its centre and
- * a ring round it, so a town on a biome border takes the share it is in.
- */
-function townSnow(generator, settlement, snowGroundByTile) {
-  if (!snowGroundByTile.length || typeof generator?.sampleTile !== 'function') return 0;
-  let sum = 0;
-  let count = 0;
-  for (const [dx, dz] of [[0, 0], [12, 0], [-12, 0], [0, 12], [0, -12]]) {
-    const tile = generator.sampleTile(settlement.cellX + dx, settlement.cellZ + dz);
-    if (!Number.isInteger(tile) || tile === 0) continue;
-    sum += snowGroundByTile[tile] ?? 0;
-    count += 1;
-  }
-  return count ? sum / count : 0;
-}
 
 /**
  * Ground height at a plan-space point, as the terrain mesh draws it: the
@@ -77,7 +62,7 @@ const WAIT_FOR_PROPS = Symbol('wait for interior props');
  * because each needs terrain height samples.
  */
 export class SettlementSite {
-  constructor({ entry, plan, generator, tileSize, library, review = null, construction = null, residency = null, cellStreamer = null, getDrawPreparation = () => null, snowGroundByTile = [] }) {
+  constructor({ entry, plan, generator, tileSize, library, review = null, construction = null, residency = null, cellStreamer = null, getDrawPreparation = () => null, snowGroundByTile = [], buildingCharacterByTile = null }) {
     this.getDrawPreparation = getDrawPreparation;
     this.id = entry.settlement.id;
     this.settlement = entry.settlement;
@@ -108,8 +93,9 @@ export class SettlementSite {
     this.props = undefined;
     loadInteriorProps(library.base).then((props) => { this.props = props; });
     this.centre = { x: entry.settlement.cellX * tileSize, z: -entry.settlement.cellZ * tileSize };
-    /** Per-instance look of this town's buildings: neutral tint, w = the snow lying on them (SettlementSnow). */
-    this.biomeLook = Object.freeze([1, 1, 1, townSnow(generator, entry.settlement, snowGroundByTile)]);
+    /** The snow lying on this town (SettlementSnow) and what its biomes grow on walls. */
+    this.snow = townSnow(generator, entry.settlement, snowGroundByTile);
+    this.buildingBiome = townBuildingCharacter(generator, entry.settlement, buildingCharacterByTile);
     this.placements = null;
     this.smithies = [];
     this.paving = new THREE.Group();
@@ -133,8 +119,13 @@ export class SettlementSite {
       const matrix = new THREE.Matrix4().compose(position, rotation, scale.setScalar(placement.scale));
       // No two houses weathered alike: a stable shade per placement, over the pooled mesh.
       const colorVariation = placement.small ? 1 : 0.86 + placement.seed * 0.22;
-      placement.near = { matrix, fade: 0, seed: placement.seed, ditherDirection: 1, colorVariation };
-      placement.far = { matrix, fade: 0, seed: placement.seed, ditherDirection: -1, colorVariation };
+      // rgb = its moss, grime and wear (surfaceCharacter/), w = the town's snow; one array for both
+      // tiers, so a house keeps its character across its LODs.
+      const biomeLook = Object.freeze([...buildingCharacter({
+        seed: placement.seed, wealthTier: placement.wealthTier, biome: this.buildingBiome,
+      }), this.snow]);
+      placement.near = { matrix, fade: 0, seed: placement.seed, ditherDirection: 1, colorVariation, biomeLook };
+      placement.far = { matrix, fade: 0, seed: placement.seed, ditherDirection: -1, colorVariation, biomeLook };
       placement.shown = 0;
       placement.key = `${this.buildingDressingKey}|${placement.key}`;
       keyCounts.set(placement.key, (keyCounts.get(placement.key) ?? 0) + 1);

@@ -72,7 +72,7 @@ together with an impostor rebake.
 
 Snow and moss on rocks, towns and trunks are coats with their own albedo,
 normal and roughness, laid over the surface by its existing coverage mask — see
-[surface coatings](docs/guides/rendering/surface-coatings-2026-12-08.md). Coverage stays with each surface's
+[surface coatings](docs/guides/rendering/surface-coatings-2026-12-22.md). Coverage stays with each surface's
 masks; never add a second snow or moss coverage system, and never mix moss into
 a colour that the moss coat also lays.
 
@@ -224,7 +224,7 @@ style, never through realm branches in code.
 ## Settlements
 
 Towns are drawn by `SettlementView` from derived plans — see
-[settlement rendering](docs/guides/settlements/settlement-rendering-2026-12-17.md). Surface textures are
+[settlement rendering](docs/guides/settlements/settlement-rendering-2026-12-22.md). Surface textures are
 per-settlement dressings loaded on approach through `SettlementSurfaceLibrary`;
 do not load them at startup, and keep tintable sets (plaster, stone, roof,
 timber) neutral, because the workshop's vertex colours already carry the hue.

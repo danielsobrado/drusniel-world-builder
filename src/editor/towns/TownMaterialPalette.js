@@ -1,3 +1,4 @@
+import { NEUTRAL_CHARACTER } from '../stylized/surfaceCharacter/characterRule.js';
 import { TOWN_SKINS, bannerColourFor, skinFor } from './TownSkins.js';
 
 /**
@@ -52,6 +53,8 @@ export function townLook(layout, climate = {}) {
     family: layout.family,
     thatch: layout.rank === 0 && layout.family !== 'Med' && skin !== 'frost',
     banner: bannerColourFor(layout.culture, layout.settlementId),
+    // What the town's biome grows on walls (biome-looks `building`).
+    gathered: climate.gathered ?? NEUTRAL_CHARACTER,
   });
 }
 
@@ -81,8 +84,9 @@ export function resolveLook(look) {
   if (skin.ashlar) swaps.M_stone = 'M_stone_ashlar';
   if (look.thatch) swaps.M_roof = 'M_thatch';
   const snow = skin.snow ?? 0;
-  const key = [look.skin, look.stone, look.finish, look.thatch ? 't' : '', look.banner.map((v) => v.toFixed(3))].join('|');
-  return Object.freeze({ key, tints, swaps, snow, wear: WEAR[look.skin] ?? 0.9 });
+  const gathered = look.gathered ?? NEUTRAL_CHARACTER;
+  const key = [look.skin, look.stone, look.finish, look.thatch ? 't' : '', look.banner.map((v) => v.toFixed(3)), gathered.map((v) => v.toFixed(2))].join('|');
+  return Object.freeze({ key, tints, swaps, snow, gathered, wear: WEAR[look.skin] ?? 0.9 });
 }
 
 export class TownMaterialPalette {

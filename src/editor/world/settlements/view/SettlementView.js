@@ -84,12 +84,14 @@ export class SettlementView {
     duskProvider = () => 0,
     sunlightProvider = () => null,
     snowGroundByTile = [],
+    buildingCharacterByTile = null,
     hlodConfig = null,
     hlodCoordinator = null,
     horizonCuller = null,
   }) {
     this.sunlightProvider = sunlightProvider;
     this.snowGroundByTile = snowGroundByTile;
+    this.buildingCharacterByTile = buildingCharacterByTile;
     this.terrainView = terrainView;
     this.duskProvider = duskProvider;
     this.enabled = enabled;
@@ -218,7 +220,7 @@ export class SettlementView {
         cellStreamer: this.terrainView.interiorReview ? null : this.terrainView.interiorCells,
         generator: this.generator, tileSize,
         library: this.library, getDrawPreparation: () => this.terrainView.drawPreparation,
-        snowGroundByTile: this.snowGroundByTile });
+        snowGroundByTile: this.snowGroundByTile, buildingCharacterByTile: this.buildingCharacterByTile });
       this.pavingRoot.add(site.paving);
       this.sites.set(id, site);
       this.cancelSelection();

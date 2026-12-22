@@ -46,6 +46,7 @@ export function* settlementPlacementsJob(settlement, plan, tileSize, heightAt) {
       kind: item.kind,
       variant: item.variant,
       architecture,
+      wealthTier: item.grammar?.wealthTier,
       districtKey: districtKey(item.x, item.z),
       small,
       x: world.x,

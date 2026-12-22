@@ -42,6 +42,8 @@ import { filterSpecularRoughness } from '../../render/materials/specularAntialia
 import { buildingShadeEmission } from '../stylized/forest/foliageLight.js';
 import { groundTownFoundation } from '../../render/materials/townGroundContact.js';
 import { sampleWorldWind } from '../weather/wind/worldWindState.js';
+import { NEUTRAL_CHARACTER } from '../stylized/surfaceCharacter/characterRule.js';
+import { surfaceCharacter } from '../stylized/surfaceCharacter/SurfaceCharacterConfig.js';
 import { KIT_DATA_ATTRIBUTE } from './TownKitGeometry.js';
 import { RENDER_PALETTE, ROLE, surfaceOf } from './TownKitSurfaces.js';
 import { publishCoatCoverage } from '../stylized/surfaceCoatings/CoatCoverage.js';
@@ -89,6 +91,15 @@ function seedChannels() {
   };
 }
 
+/** `characterDraw` (surfaceCharacter/characterRule.js) in the shader, on the kit's own per-building rolls. */
+function buildingGathered(seed, biome) {
+  const { enabled, buildings } = surfaceCharacter();
+  if (!enabled || !buildings.enabled) return null;
+  const t = vec3(seed.y, seed.z, seed.y.mul(5.3).add(seed.z.mul(3.7)).fract()).mul(2).sub(1);
+  const square = t.mul(t);
+  return t.mul(square.mul(square).mul(0.65).add(0.35)).mul(buildings.spread).add(1).mul(biome);
+}
+
 /**
  * Smooth, non-repeating-looking warp from a few incommensurate sines: far
  * cheaper than gradient noise, which matters here because it runs per vertex in
@@ -131,6 +142,7 @@ export function createTownKitMaterial(atlas, look, { tier = 'near', realism = nu
   // Far tiers never bind the realism planes; nor does a material made before they were resident.
   const realismRows = realism?.resources && tier !== 'far' ? townKitRealismRows(count) : null;
   const snow = uniform(0);
+  const gathered = uniform(new THREE.Vector3(...NEUTRAL_CHARACTER));
   // x: encoded timedFade (1 = static opaque, 0 = hidden, >=2 = GPU-clock fade),
   // y: mode (0 = timed whole-town swap, 1 = GPU distance split ring),
   // z: complementary dither direction (+1 near, -1 far), w: fade seconds.
@@ -141,7 +153,7 @@ export function createTownKitMaterial(atlas, look, { tier = 'near', realism = nu
   // The kit has open panes (lunettes, oriel facets, roof cheeks) authored one-sided.
   material.side = THREE.DoubleSide;
   material.alphaToCoverage = true;
-  material.userData.townKit = { layers, tints, kinds, relief, snow, lodFade, lodFocus, tier, realism: realismRows ? realism : null, realismRows };
+  material.userData.townKit = { layers, tints, kinds, relief, snow, gathered, lodFade, lodFocus, tier, realism: realismRows ? realism : null, realismRows };
   writeLook(material, atlas, look);
 
   const data = attribute(KIT_DATA_ATTRIBUTE, 'vec4');
@@ -265,6 +277,7 @@ export function createTownKitMaterial(atlas, look, { tier = 'near', realism = nu
     height,
     family: { moss: amount('moss'), streaks: amount('streaks'), damp: amount('damp'), dust: amount('dust'), cracks: amount('cracks'), wash: amount('wash') },
     crevice,
+    gathered: buildingGathered(seed, gathered),
   });
   // Snow first decided, as it flattens the relief the moss then grows on; the
   // geometric normal, so slates' and stones' bumps do not speckle the cap.
@@ -324,7 +337,7 @@ export function createTownKitMaterial(atlas, look, { tier = 'near', realism = nu
 
 /** Writes a look's table values into a town material (no recompilation). */
 export function writeLook(material, atlas, look) {
-  const { layers, tints, kinds, relief, snow, realism, realismRows } = material.userData.townKit;
+  const { layers, tints, kinds, relief, snow, gathered, realism, realismRows } = material.userData.townKit;
   const stoneLayer = atlas.albedoLayer('M_stone');
   for (const row of atlas.rows) {
     const surface = surfaceOf(row.name);
@@ -342,4 +355,5 @@ export function writeLook(material, atlas, look) {
     if (realismRows) realismRows.array[row.index].set(...realism.rowFor(source.name));
   }
   snow.value = look.snow;
+  gathered.value.set(...(look.gathered ?? NEUTRAL_CHARACTER));
 }

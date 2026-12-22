@@ -72,10 +72,11 @@ const SEED_SPREAD = 173;
  *
  * @param {object} material a workshop material (ProceduralWorkshopMaterials)
  * @param {string} slot its material family
- * @param {{ plastered?: boolean, seed?: import('three/tsl').Node }} [options]
- *   whether the `mortar` family is a rendered wall, and the weathering offset seed
+ * @param {{ plastered?: boolean, seed?: import('three/tsl').Node, gathered?: ?import('three/tsl').Node }} [options]
+ *   whether the `mortar` family is a rendered wall, the weathering offset seed, and the building's
+ *   own moss, grime and wear against the average (weatherTownLayers)
  */
-export function gradeTownMaterial(material, slot, { plastered = true, seed = float(0), heightNode = positionGeometry.y, bakedAoNode = null } = {}) {
+export function gradeTownMaterial(material, slot, { plastered = true, seed = float(0), heightNode = positionGeometry.y, bakedAoNode = null, gathered = null } = {}) {
   if (slot === 'metal') {
     // The workshop's fittings are brass; a town's hinges, studs, brackets and
     // shutter stays are warm forged iron, lifted by the shared sky/ground bounce.
@@ -120,6 +121,7 @@ export function gradeTownMaterial(material, slot, { plastered = true, seed = flo
     up: normalWorld.y,
     height: heightNode,
     family,
+    gathered,
   });
   // Moss under the wet film: rain darkens and glosses it with the stone it grows on.
   const roughnessMul = familyRoughness[role] ?? 1;

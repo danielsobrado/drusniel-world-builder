@@ -121,6 +121,34 @@ Snow comes after moss, so snow covers it without moving the moss beneath.
 On towns, a thinner snowfall raises the hold threshold: fewer faces are
 covered, each fully, instead of every face in a grey film.
 
+## Character: no two alike (`stylized/surfaceCharacter/`)
+
+Every trunk, plant, log and building carries its own amounts of what grows and settles on it.
+Character is a set of **multipliers on the masks above** (1 is the average), never a coverage of its own.
+
+- **Rule** (`characterRule.js`): deterministic from the placement's seed, so all parts and LODs agree.
+  Most are mild; about one in six is clearly heavy or clearly bare. The mean is 1, so a wood or a
+  street keeps its overall tone. Age leans a tree (saplings clean, ancient mossy, dead lichened) and
+  wealth leans a house (poor grimy, noble kept).
+- **Biome**: the optional `trunk: { moss, lichen, dirt }` and `building: { moss, grime, wear }` rows of
+  `config/biome-looks.yaml`, 0..2. A desert's moss is 0 there, never a branch in code.
+
+| Surface | Carried by | What it scales |
+| --- | --- | --- |
+| Trunks | `instanceMorphology.y`, three values packed in one float (`trunkCharacterCode.js`) | moss and how high it climbs, lichen, soil collar, dry run-off stains (`barkCharacter.js`) |
+| Proxy trunks | the same value | a shift of the flat colour, so near and far agree |
+| Shrubs, ground plants | `instanceDither.y` | dry leaves, blemishes, mossy stems, collar height (`understoryCharacter.js`) |
+| Logs and stumps | `instanceDither.y` | moss and lichen |
+| Settlement houses | `instanceBiomeLook.rgb` (`w` stays the snow) | `weatherTownLayers`: moss; runs and damp foot (grime); cracks, wash and dust (wear) |
+| Medieval kit | the kit's per-building seed and a town uniform | the same |
+
+Bark lichen is pigment, not a coat. It reads the noise the bark already samples and lies under the moss.
+Impostors are baked at the average, so a tree's character fades as it becomes one. Workshop previews,
+baked assets, interiors and foundations pass no character and keep the average look.
+
+`stylizedSurface.surfaceCharacter` holds the strengths; `enabled: false` compiles the shaders without
+it. It is not under `trees`, whose keys belong to the impostor signature.
+
 ## Published coverage (`CoatCoverage.js`)
 
 Every surface above records the coverage it lays on its own material with
@@ -166,10 +194,12 @@ and storms stay in their own config.
   the building's own frame.
 - The moss relief adds per-pixel noise taps on town and trunk surfaces. It has
   not been measured with `qa:perf`; A/B it before tuning it upward.
+- Character (above) has not been seen or measured on the GPU yet: long-run queue, item 77.
 
 ## Tests
 
 `tests/surfaceCoatings.test.js` checks that zero coverage leaves the base
 untouched, that zero potential grows no moss, that disabled coats change
 nothing, that the config refuses bad values, and that rock and town shaders
-generate for both WebGPU and WebGL.
+generate for both WebGPU and WebGL. `test/surface-character.test.js` checks the character rule, its
+biome rows and that switching it off leaves the shaders without it.

@@ -657,7 +657,7 @@ Read accepted PR-00A outputs and docs/plans/rust-bevy/rust-bevy-phase-0-architec
 
 - [Parent Rust + Bevy roadmap](rust-bevy-incremental-migration-2026-11-22.md)
 - [Repository guidance](../../../CLAUDE.md) and [AGENTS.md](../../../AGENTS.md)
-- [README](../../../README.md), [Performance QA guide](../../guides/qa/perf-qa-2026-12-22.md), [Adding a biome](../../guides/world/adding-a-biome-2026-12-05.md), [Settlement rendering](../../guides/settlements/settlement-rendering-2026-12-17.md)
+- [README](../../../README.md), [Performance QA guide](../../guides/qa/perf-qa-2026-12-22.md), [Adding a biome](../../guides/world/adding-a-biome-2026-12-05.md), [Settlement rendering](../../guides/settlements/settlement-rendering-2026-12-22.md)
 - [Simulation API](../../../src/sim/index.js), [Canonical checksum](../../../src/sim/persistence/canonicalSerialize.js), [Snapshot](../../../src/sim/persistence/snapshot.js)
 - [Coordinate conversion](../../../src/editor/world/WorldCoordinates.js), [World document](../../../src/editor/WorldDocument.js), [Chunk codec](../../../src/editor/world/ChunkDocumentCodec.js)
 - [Simulation browser persistence QA](../../../scripts/run-simulation-persistence-qa.mjs), [Performance harness](../../../scripts/run-perf-qa.mjs), [Visual QA harness](../../../scripts/run-world-visual-qa.mjs)

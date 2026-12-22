@@ -24,6 +24,7 @@ export const WEATHER_DAMP = Object.freeze([0.31, 0.27, 0.21]);
 /** How far sun-bleached dust lifts a surface toward pale, and how much of its hue it keeps. */
 const DUST_LIFT = 0.42;
 const DUST_HUE_KEEP = 0.7;
+const DEFAULT_DUST = 0.28;
 /**
  * Moss patch thresholds on the signed patch field, from no potential to full.
  * A stone ledge (0.48) grows patches over about the area the old fixed band
@@ -42,6 +43,19 @@ export const WEATHER_FAMILIES = Object.freeze({
   roof: Object.freeze({ moss: 0.38, streaks: 0, damp: 0, dust: 0.32, cracks: 0, wash: 0.45 }),
 });
 
+/** One building's amounts: its family's, scaled by its own moss (x), grime (y) and wear (z). */
+function gatheredFamily(family, gathered) {
+  const own = (amount, channel) => channel.mul(amount ?? 0);
+  return {
+    moss: own(family.moss, gathered.x),
+    streaks: own(family.streaks, gathered.y),
+    damp: own(family.damp, gathered.y),
+    dust: own(family.dust ?? DEFAULT_DUST, gathered.z),
+    cracks: own(family.cracks, gathered.z),
+    wash: own(family.wash, gathered.z),
+  };
+}
+
 /**
  * The weathered surface, with moss returned as its own layer (mask, colour and
  * cushion/tuft fields for MossCoat) for the caller to coat over `color`.
@@ -56,9 +70,12 @@ export const WEATHER_FAMILIES = Object.freeze({
  * @param {{ moss: number|Node, streaks: number|Node, damp: number|Node, dust?: number|Node, cracks?: number|Node, wash?: number|Node }} options.family amounts, 0..1
  * @param {?import('three/tsl').Node} [options.crevice] 0..1 joints and crevices from the surface's
  *   own normal map, where it has one; moss takes hold there first
+ * @param {?import('three/tsl').Node} [options.gathered] vec3 multipliers on this building's moss, grime
+ *   (runs and damp) and wear (cracks, wash, dust); null leaves the family's amounts
  * @returns {{ color, moss: { mask, color, pillow, tuft } }} weathered albedo without moss, and the moss layer
  */
-export function weatherTownLayers(colour, { place, up, height = null, family, crevice = null }) {
+export function weatherTownLayers(colour, { place, up, height = null, family: amounts, crevice = null, gathered = null }) {
+  const family = gathered ? gatheredFamily(amounts, gathered) : amounts;
   // `place` is in the building's own frame, so the projection follows its normal, not the world's.
   const blend = triplanarWeights(normalize(normalGeometry));
   const patch = triplanarNoise(NOISE.patch, place.mul(0.6), blend).sub(0.5).mul(SIGNED_GAIN);
@@ -91,7 +108,7 @@ export function weatherTownLayers(colour, { place, up, height = null, family, cr
     const damp = foot.mul(patch.mul(0.25).add(0.75)).mul(family.damp).mul(0.42);
     weathered = mix(weathered, vec3(...WEATHER_DAMP).mul(colour.dot(vec3(0.3, 0.55, 0.15)).mul(1.35).add(0.42)), damp);
   }
-  const dustAmount = family.dust ?? 0.28;
+  const dustAmount = family.dust ?? DEFAULT_DUST;
   const dustMask = smoothstep(0.15, 0.88, up).mul(patch.mul(0.25).add(0.75)).mul(dustAmount);
   const luma = colour.dot(vec3(0.3, 0.55, 0.15));
   const bleached = mix(vec3(luma), colour, DUST_HUE_KEEP).mul(1 - DUST_LIFT).add(DUST_LIFT * 0.62);

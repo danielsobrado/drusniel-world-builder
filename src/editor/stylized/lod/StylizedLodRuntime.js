@@ -437,11 +437,12 @@ export function* iterateInstanceWrites(renderers, instancesByPrototype, anchor =
         }
         if (morphologies) {
           let morphology = instance.morphology ?? IDENTITY_MORPHOLOGY;
-          // A trunk reads only z (its scale); its x carries the tree's canopy snow
-          // to the bark (StylizedDitheredMaterial), sparing a vertex buffer.
+          // A trunk is shaped by z alone; its x carries the tree's canopy snow to the bark
+          // (StylizedDitheredMaterial) and its y the tree's character (trunkCharacterCode.js),
+          // sparing two vertex buffers.
           if (roots) {
             TRUNK_MORPHOLOGY[0] = instance.leafSnow ?? 0;
-            TRUNK_MORPHOLOGY[1] = morphology[1];
+            TRUNK_MORPHOLOGY[1] = instance.trunkCharacter ?? 1;
             TRUNK_MORPHOLOGY[2] = morphology[2];
             morphology = TRUNK_MORPHOLOGY;
           }

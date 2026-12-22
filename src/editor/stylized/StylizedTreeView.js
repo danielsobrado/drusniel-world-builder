@@ -26,6 +26,10 @@ import {
   createStylizedTrunkMaterial,
 } from './StylizedTreeMaterials.js';
 import { resolveBarkWeathering } from './barkWeathering.js';
+import { biomeCharacter } from '../biomes/BiomeLooks.js';
+import { treeCharacter } from './surfaceCharacter/characterRule.js';
+import { packTrunkCharacter } from './surfaceCharacter/trunkCharacterCode.js';
+import { treeRenderSeed } from './forest/TreeAppearance.js';
 import {
   FOREST_SPECIES_PALETTES,
   createForestSpeciesPrototypeGeometry,
@@ -241,6 +245,7 @@ export class StylizedTreeView {
     // Placements are stable manifest records, so a tree's blurred biome snow
     // (121 tile reads) is resolved once rather than on every LOD rebuild.
     this.canopySnowCache = new WeakMap();
+    this.trunkCharacterCache = new WeakMap();
     this.canopySnow = createCanopySnowResolver({
       snowLine: this.barkWeatheringSettings?.snowBand?.line ?? snowBand?.snowLine,
       snowFade: this.barkWeatheringSettings?.snowBand?.fade ?? snowBand?.snowFade,
@@ -1181,6 +1186,7 @@ export class StylizedTreeView {
       understoryRenderers: this.understoryRenderers,
       resolveLeafTint: (record) => this.resolveLeafTint(record),
       resolveLeafSnow: (record) => this.resolveLeafSnow(record),
+      resolveTrunkCharacter: (record) => this.resolveTrunkCharacter(record),
       resolvePrototypeIndex: (placement) => this.resolvePalettePrototypeIndex(placement),
     }), 'pendingLodRebuild');
     if (completed) {
@@ -1243,6 +1249,19 @@ export class StylizedTreeView {
     snow = this.canopySnow(biome, record.height, record.groveSeed ?? record.priority, ground);
     this.canopySnowCache.set(record, snow);
     return snow;
+  }
+
+  /** What this tree's bark has gathered, packed for the trunk (surfaceCharacter/), cached per record. */
+  resolveTrunkCharacter(record) {
+    let packed = this.trunkCharacterCache.get(record);
+    if (packed !== undefined) return packed;
+    packed = packTrunkCharacter(treeCharacter({
+      seed: treeRenderSeed(record),
+      ageClass: record.ageClass,
+      biome: biomeCharacter(this.config.biomeLooks, 'trunk', this.tileIdAt(record.x, record.z)),
+    }));
+    this.trunkCharacterCache.set(record, packed);
+    return packed;
   }
 
   resolvePalettePrototypeIndex(placement) {

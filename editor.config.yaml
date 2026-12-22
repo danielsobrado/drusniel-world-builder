@@ -422,6 +422,23 @@ stylizedSurface:
     detail:
       nearDistance: 20
       farDistance: 65
+  # How far neighbouring trunks, plants and buildings differ in the moss, lichen, dirt and
+  # wear they carry (surfaceCharacter/). It scales each surface's own masks; how much a
+  # biome grows is its `trunk` and `building` row in config/biome-looks.yaml.
+  # enabled: false compiles the materials without it. Kept out of `trees`, whose keys
+  # are part of the impostor signature.
+  surfaceCharacter:
+    enabled: true
+    # 0 all alike, 1 from bare to double the biome's amount.
+    spread: 0.9
+    lichen: 0.45
+    dryLeaves: 0.4
+    # 0 compiles without its texture tap.
+    blemishes: 0.3
+    stemMoss: 0.45
+    buildings:
+      enabled: true
+      spread: 0.7
   # The trail a walking body cuts through deep snow (grass-test's SnowSurfWake):
   # a banked trench that widens and deepens with speed and settles flat within
   # 25 s. Terrain-only and gated on baked snow, on a live trail and on a circle

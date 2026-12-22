@@ -8,6 +8,7 @@
  * lookup is an index, not a map read.
  */
 import { resolveBiomeSurfaceLooks } from './BiomeSurfaceLooks.js';
+import { BUILDING_CHARACTER_FIELDS, TRUNK_CHARACTER_FIELDS } from '../stylized/surfaceCharacter/characterRule.js';
 import { FOOTSTEP_GROUNDS } from '../audio/footstep_surface.js';
 import { BIOME_CALLS, BIOME_CALL_PERIODS } from '../audio/biome_calls.js';
 
@@ -34,6 +35,9 @@ const LOOK_COLUMNS = Object.freeze({
   rock: Object.freeze({ w: 'moss', range: Object.freeze([0, 2]) }),
   understory: Object.freeze({ w: 'saturation', range: Object.freeze([0, 1.5]) }),
 });
+
+/** What trunks and buildings gather in a biome, as multipliers (surfaceCharacter/characterRule.js). */
+const CHARACTER_COLUMNS = Object.freeze({ trunk: TRUNK_CHARACTER_FIELDS, building: BUILDING_CHARACTER_FIELDS });
 
 const HEX_COLOR = /^#[0-9a-f]{6}$/i;
 /** Stops of a biome's optional vegetation ramp, darkest to lightest. */
@@ -76,6 +80,13 @@ function vegetationRamp(row, path) {
   return Object.freeze(Object.fromEntries(VEGETATION_RAMP_STOPS.map((stop) => [stop, hex(row[stop], `${path}.${stop}`)])));
 }
 
+/** One character row's three multipliers, 0 (none) to 2; an unlisted one keeps the default amount. */
+function characterRow(row, path, fields) {
+  if (!isRecord(row)) fail(path, 'must be an object');
+  for (const key of Object.keys(row)) if (!fields.includes(key)) fail(`${path}.${key}`, `is not one of ${fields.join(', ')}`);
+  return fields.map((field) => (row[field] === undefined ? 1 : inRange(row[field], `${path}.${field}`, 0, 2)));
+}
+
 function unit(value, path) {
   if (value === undefined) return 0;
   if (!Number.isFinite(value) || value < 0 || value > 1) fail(path, 'must be within [0, 1]');
@@ -111,6 +122,7 @@ function tileId(key, path) {
  *   glacier: Float32Array,
  *   rock: Float32Array,
  *   understory: Float32Array,
+ *   character: Readonly<{ trunk: Float32Array, building: Float32Array }>,
  *   surface: ReturnType<typeof resolveBiomeSurfaceLooks>,
  * }>}
  */
@@ -136,6 +148,7 @@ export function resolveBiomeLooks(source, { snow: withSnow = true } = {}) {
     for (let id = 0; id < 256; id += 1) table.set(NEUTRAL_BIOME_LOOK, id * 4);
     return [column, table];
   }));
+  const character = Object.fromEntries(Object.keys(CHARACTER_COLUMNS).map((column) => [column, new Float32Array(256 * 3).fill(1)]));
   const snow = Object.fromEntries(BIOME_SNOW_COLUMNS.map((column) => [column, new Float32Array(256)]));
   const surfaceRows = [];
   for (const [key, row] of Object.entries(source.byTileId ?? {})) {
@@ -175,6 +188,9 @@ export function resolveBiomeLooks(source, { snow: withSnow = true } = {}) {
     for (const [column, spec] of Object.entries(LOOK_COLUMNS)) {
       if (row[column] !== undefined) looks[column].set(packLook(row[column], `${path}.${column}`, spec), id * 4);
     }
+    for (const [column, fields] of Object.entries(CHARACTER_COLUMNS)) {
+      if (row[column] !== undefined) character[column].set(characterRow(row[column], `${path}.${column}`, fields), id * 3);
+    }
     if (row.snow !== undefined && !isRecord(row.snow)) fail(`${path}.snow`, 'must be an object');
     for (const column of Object.keys(row.snow ?? {})) {
       if (!BIOME_SNOW_COLUMNS.includes(column)) fail(`${path}.snow.${column}`, `is not one of ${BIOME_SNOW_COLUMNS.join(', ')}`);
@@ -200,6 +216,7 @@ export function resolveBiomeLooks(source, { snow: withSnow = true } = {}) {
     formations,
     glacier,
     ...looks,
+    character: Object.freeze(character),
     surface: resolveBiomeSurfaceLooks(source.surface, surfaceRows),
   });
 }
@@ -209,6 +226,12 @@ export function biomeLook(looks, column, tileId) {
   const table = looks?.[column];
   if (!table || !(tileId >= 0 && tileId < 256)) return NEUTRAL_BIOME_LOOK;
   return table.subarray(tileId * 4, tileId * 4 + 4);
+}
+
+/** A tile id's three character multipliers in `column` (`trunk`, `building`), or null when there are none. */
+export function biomeCharacter(looks, column, tileId) {
+  const table = looks?.character?.[column];
+  return table && tileId >= 0 && tileId < 256 ? table.subarray(tileId * 3, tileId * 3 + 3) : null;
 }
 
 /**

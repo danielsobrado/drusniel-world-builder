@@ -158,6 +158,8 @@ export function createBakeGeometry(sourceGeometry) {
   const dither = new Float32Array(geometry.getAttribute('position').count * 3);
   for (let index = 0; index < dither.length; index += 3) dither.set([1, 0.5, 1], index);
   geometry.setAttribute('instanceDither', new THREE.BufferAttribute(dither, 3));
+  // The identity morphology is the average tree's character (trunkCharacterCode.js).
+  geometry.setAttribute('instanceMorphology', new THREE.BufferAttribute(new Float32Array(dither.length).fill(1), 3));
   geometry.computeBoundingBox();
   geometry.computeBoundingSphere();
   return geometry;

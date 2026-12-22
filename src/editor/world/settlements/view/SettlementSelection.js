@@ -203,9 +203,9 @@ export function* settlementSelectionJob(view, focus, timestamp, settings, budget
                 || sent.nearMatrix !== placement.near?.matrix || sent.farMatrix !== placement.far?.matrix) {
               const representations = [];
               if (nearFade > 0) representations.push({ ...placement.near, band: 'near', fade: nearFade, objectId: id,
-                biomeLook: site.biomeLook, quantizedFade: Math.fround(nearFade), ditherDirection: 1 });
+                quantizedFade: Math.fround(nearFade), ditherDirection: 1 });
               if (farFade > 0) representations.push({ ...placement.far, band: 'far', fade: farFade, objectId: id,
-                biomeLook: site.biomeLook, quantizedFade: Math.fround(farFade), ditherDirection: -1 });
+                quantizedFade: Math.fround(farFade), ditherDirection: -1 });
               pending.get(placement.key).set(id, representations);
               if (!pendingSents.has(placement.key)) pendingSents.set(placement.key, new Set());
               pendingSents.get(placement.key).add(sent);

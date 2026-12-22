@@ -1,3 +1,4 @@
+import { biomeCharacter } from '../biomes/BiomeLooks.js';
 import { townCollisionSource } from '../collision/providers/TownCollisionSource.js';
 import { PerfCounters } from '../performance/qa/PerfCounters.js';
 import { setTimedFadeTime } from '../stylized/lod/timedFade.js';
@@ -60,6 +61,7 @@ export function createTownRuntime({
     palette,
     collisionSource: townCollisionSource,
     sampleSnow,
+    characterOfBiome: (biome) => biomeCharacter(terrainView.stylizedConfig?.biomeLooks, 'building', biome),
     getDrawPreparation: () => terrainView.drawPreparation,
     decorationSettings,
     renderer: terrainView.renderer,

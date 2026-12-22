@@ -1,0 +1,26 @@
+import { NEUTRAL_CHARACTER } from '../../../stylized/surfaceCharacter/characterRule.js';
+
+/** A town's centre and a ring round it, in cells, so one on a biome border takes the share it is in. */
+const RING = Object.freeze([[0, 0], [12, 0], [-12, 0], [0, 12], [0, -12]]);
+
+function landTiles(generator, settlement) {
+  if (typeof generator?.sampleTile !== 'function') return [];
+  return RING.map(([dx, dz]) => generator.sampleTile(settlement.cellX + dx, settlement.cellZ + dz))
+    .filter((tile) => Number.isInteger(tile) && tile !== 0);
+}
+
+const mean = (values) => values.reduce((sum, value) => sum + value, 0) / values.length;
+
+/** The ground snow of the biomes a town stands in. */
+export function townSnow(generator, settlement, snowGroundByTile) {
+  const tiles = snowGroundByTile?.length ? landTiles(generator, settlement) : [];
+  return tiles.length ? mean(tiles.map((tile) => snowGroundByTile[tile] ?? 0)) : 0;
+}
+
+/** What those biomes grow and settle on walls: `[moss, grime, wear]` (biome-looks `building`). */
+export function townBuildingCharacter(generator, settlement, characterByTile) {
+  const tiles = characterByTile?.length ? landTiles(generator, settlement) : [];
+  return tiles.length
+    ? NEUTRAL_CHARACTER.map((neutral, i) => mean(tiles.map((tile) => characterByTile[tile * 3 + i] ?? neutral)))
+    : NEUTRAL_CHARACTER;
+}

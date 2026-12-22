@@ -406,6 +406,10 @@ joint shadow do the drawing.
   stone palettes lean teal), bare masonry's joint mortar is darkened below its
   stone, and vertex colours are folded into the graded colour: three applies
   them after `colorNode`, which would undo the grade.
+- **Each house its own.** Moss, grime and wear are scaled per building from its seed, its wealth and
+  the town's biomes ([character](../rendering/surface-coatings-2026-12-22.md#character-no-two-alike-stylizedsurfacecharacter)).
+  `SettlementSite` puts them in `instanceBiomeLook.rgb`, one array for the near and far tiers. The
+  skyline keeps the town's average.
 - **Ground from the terrain (WSC PR 7).** A wall's foot meets its ground through
   the World Surface Context `foundation` contact profile
   (`render/materials/townGroundContact.js`): the band follows the terrain's

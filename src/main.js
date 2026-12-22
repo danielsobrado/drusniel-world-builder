@@ -943,6 +943,7 @@ const kitTowns = kitTownsEnabled();
     horizonCuller: hlodHorizonCuller,
     // Towns in snow country wear snow on every face turned up (SettlementSnow).
     snowGroundByTile: config.stylizedSurface.biomeLooks?.snow?.ground ?? [],
+    buildingCharacterByTile: config.stylizedSurface.biomeLooks?.character?.building ?? null,
     duskProvider: () => duskFromSky(stylizedSurface?.skyView),
     // The key light, sun or moon, that falls through the rooms' windows (SettlementWindowLight).
     sunlightProvider: () => {

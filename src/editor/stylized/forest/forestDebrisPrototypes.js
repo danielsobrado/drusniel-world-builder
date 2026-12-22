@@ -42,6 +42,7 @@ import {
   createStumpGeometry,
 } from './forestDebrisGeometry.js';
 import { blendCoat } from '../../../render/materials/surfaceLayers/PbrCoatBlend.js';
+import { deadwoodCharacter } from '../surfaceCharacter/understoryCharacter.js';
 import { mossCoat } from '../surfaceCoatings/MossCoat.js';
 import { snowCoat } from '../surfaceCoatings/SnowCoat.js';
 import { surfaceCoatings } from '../surfaceCoatings/SurfaceCoatingConfig.js';
@@ -235,12 +236,13 @@ export function deadwoodMaterial(
   surface = mix(surface, rotSurface, rotAmount);
 
   // Selective crustose lichen flecks on weathered upper bark and older stump flanks.
+  const gathered = deadwoodCharacter();
   const lichenNoise = deadwoodNoise.b.mul(detailNoise.r);
   const lichenMask = smoothstep(olderWood ? 0.42 : 0.50, 0.68, lichenNoise)
     .mul(topSky.max(float(horizontal ? 0.15 : 0.38)))
     .mul(exposedMask.oneMinus())
     .mul(rotAmount.oneMinus())
-    .mul(olderWood ? 0.62 : 0.38);
+    .mul(olderWood ? 0.62 : 0.38).mul(gathered?.lichen ?? 1).clamp(0, 1);
   const lichenColor = mix(color('#7c8a6e'), color('#a2ab90'), detailNoise.r);
   surface = mix(surface, lichenColor, lichenMask);
 
@@ -253,7 +255,8 @@ export function deadwoodMaterial(
   const rawMossWeight = topSky.mul(cushionMask)
     .max(dampCollar.mul(cushionMask).mul(0.85))
     .max(mossBias.mul(cushionMask.mul(0.7).add(0.3)).mul(0.85));
-  const mossCoverage = rawMossWeight.mul(exposedMask.oneMinus()).mul(olderWood ? 0.64 : 0.48);
+  const mossCoverage = rawMossWeight.mul(exposedMask.oneMinus()).mul(olderWood ? 0.64 : 0.48)
+    .mul(gathered?.moss ?? 1).clamp(0, 1);
   // The shared moss pigment (surfaceCoatings.moss.palette), leaning a little to the floor it lies on.
   const coatSettings = surfaceCoatings();
   const mossPalette = coatSettings.moss.palette;

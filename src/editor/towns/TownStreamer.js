@@ -36,6 +36,7 @@ export class TownStreamer {
     palette,
     collisionSource,
     sampleSnow = null,
+    characterOfBiome = () => null,
     getDrawPreparation = () => null,
     loadRadius = 650,
     unloadRadius = 900,
@@ -55,6 +56,7 @@ export class TownStreamer {
     this.palette = palette;
     this.collisionSource = collisionSource;
     this.sampleSnow = sampleSnow;
+    this.characterOfBiome = characterOfBiome;
     this.getDrawPreparation = getDrawPreparation;
     this.loadRadius = loadRadius;
     this.unloadRadius = unloadRadius;
@@ -383,7 +385,8 @@ export class TownStreamer {
     } catch (error) {
       console.warn('Town snow sampling failed.', error);
     }
-    return Object.freeze({ biome, snow });
+    const gathered = this.characterOfBiome(biome);
+    return Object.freeze({ biome, snow, ...(gathered ? { gathered: Object.freeze([...gathered]) } : {}) });
   }
 
   ownerId(id) {

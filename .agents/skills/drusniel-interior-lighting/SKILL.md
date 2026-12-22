@@ -9,7 +9,7 @@ Read root AGENTS.md and CLAUDE.md before work. Project-specific skills and curre
 
 ## Grounding
 
-Read: docs/guides/settlements/settlement-rendering-2026-12-17.md (interiors); CLAUDE.md sections on spell VFX lights, `viewport*Texture` cost and the 60 FPS floor.
+Read: docs/guides/settlements/settlement-rendering-2026-12-22.md (interiors); CLAUDE.md sections on spell VFX lights, `viewport*Texture` cost and the 60 FPS floor.
 
 Inspect: src/editor/world/settlements/view/SettlementInteriorGeometry.js (addHouse); interior/InteriorBuilder.js; RoomPlan.js (pieces, `solid` boxes, lightsOf); RoomOcclusion.js; PlankFloor.js; InteriorMeshes.js (litMaterial, AMBIENT, DAY/NIGHT, flicker); RoomFurnitureMesh.js.
 

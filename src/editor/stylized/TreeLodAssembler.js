@@ -104,7 +104,7 @@ function recordBatchStats(statsByMode, stats) {
   target.dropped += stats.dropped;
 }
 
-/** `leaf` = { tint, snow }: the per-instance canopy hue and snow resolvers. */
+/** `leaf` = { tint, snow, character }: the per-instance canopy hue, snow and trunk character resolvers. */
 function leafAppearance(placement, leaf, proxyReadable = false) {
   const tint = leaf?.tint?.(placement) ?? UNTINTED;
   const snow = leaf?.snow?.(placement) ?? 0;
@@ -142,6 +142,7 @@ function geometryInstance(
     colorVariation: appearance.colorVariation,
     leafTint: appearance.leafTint,
     leafSnow: appearance.leafSnow,
+    trunkCharacter: leaf?.character?.(placement) ?? 1,
     morphology: appearance.morphology,
   };
 }
@@ -226,6 +227,7 @@ function* assembleTreeLod({
   understoryRenderers = [],
   resolveLeafTint = null,
   resolveLeafSnow = null,
+  resolveTrunkCharacter = null,
   resolvePrototypeIndex = null,
   // Canonical point the instance matrices are written relative to (InstanceAnchor).
   anchor = null,
@@ -239,7 +241,7 @@ function* assembleTreeLod({
 }) {
   PerfCounters.inc('treeRebuilds');
   const blendAtlas = distanceNormalsEnabled();
-  const leaf = { tint: resolveLeafTint, snow: resolveLeafSnow };
+  const leaf = { tint: resolveLeafTint, snow: resolveLeafSnow, character: resolveTrunkCharacter };
   const near = createInstances(prototypeCount);
   const proxy = createInstances(prototypeCount);
   const fallback = createInstances(prototypeCount);

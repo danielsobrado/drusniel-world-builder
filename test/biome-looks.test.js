@@ -158,13 +158,13 @@ test('a tree hands its canopy snow to both its crown and its trunk', async () =>
     capacity: 2, name: 'snow', castShadow: false, tintLeaves: true,
   });
   writeInstances([[leaf, trunk]], [[{
-    matrix: new WebGpu.Matrix4(), fade: 1, seed: 0.3, leafTint: [0.9, 1, 1.1], leafSnow: 0.75, morphology: [1.2, 1.1, 0.9],
+    matrix: new WebGpu.Matrix4(), fade: 1, seed: 0.3, leafTint: [0.9, 1, 1.1], leafSnow: 0.75, trunkCharacter: 43, morphology: [1.2, 1.1, 0.9],
   }]]);
   assert.deepEqual([...leaf.geometry.getAttribute('instanceLeafTint').array.slice(0, 4)].map((v) => +v.toFixed(3)), [0.9, 1, 1.1, 0.75]);
   assert.deepEqual([...leaf.geometry.getAttribute('instanceMorphology').array.slice(0, 3)].map((v) => +v.toFixed(3)), [1.2, 1.1, 0.9],
     'the crown keeps its scale');
-  assert.deepEqual([...trunk.geometry.getAttribute('instanceMorphology').array.slice(0, 3)].map((v) => +v.toFixed(3)), [0.75, 1.1, 0.9],
-    'the trunk reads only z, so x carries the snow');
+  assert.deepEqual([...trunk.geometry.getAttribute('instanceMorphology').array.slice(0, 3)].map((v) => +v.toFixed(3)), [0.75, 43, 0.9],
+    'the trunk is shaped by z alone, so x carries the snow and y the character');
 });
 
 test('taiga stays below the regional snowfall threshold', () => {

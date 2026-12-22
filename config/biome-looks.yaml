@@ -30,6 +30,10 @@
 #                 multiplies their albedo, `tone` brightens (>1) or darkens it
 #                 (0.25..2), `moss` scales the configured moss (0 bare .. 2).
 #                 Unlisted biomes keep the authored stone and the moss as set.
+#   trunk         what standing trees gather here (stylized/surfaceCharacter/): `moss`,
+#                 `lichen` and `dirt` scale the default amounts, 0 none .. 2 double.
+#   building      the same for town walls and roofs: `moss`, `grime` (rain runs and
+#                 the damp foot) and `wear` (cracks, patchy wash and dust).
 #   ripples       how water near the player answers wading, swimming and spells
 #                 (water/RippleField.js): wave `speed` m/s, `fade` seconds for a
 #                 ring to die, `splash` gain, ambient `drops` per second.
@@ -83,6 +87,8 @@ biomeLooks:
     # far and slow. Prints blow back in within half a minute.
     1:
       name: hot desert
+      trunk: { moss: 0, lichen: 0.3, dirt: 1.5 }
+      building: { moss: 0, grime: 0.6, wear: 1.4 }
       soil: '#c6a779'
       canopy: '#a19454'
       footsteps: sand
@@ -99,6 +105,8 @@ biomeLooks:
     # Cold steppe: bare ground with snow lying in the hollows.
     2:
       name: cold desert
+      trunk: { moss: 0.1, lichen: 0.8, dirt: 1.2 }
+      building: { moss: 0.1, grime: 0.8, wear: 1.3 }
       footsteps: gravel
       calls: { day: [hawk-cry], night: [wolf-howl] }
       # Grey-buff steppe gravel and dusty sage crowns: the map's ochre and the
@@ -124,6 +132,8 @@ biomeLooks:
     # lagoon cyan as a tropical oasis and tone 1.1 stones near-white (2026-11-06 review).
     3:
       name: savanna
+      trunk: { moss: 0.1, lichen: 0.6, dirt: 1.5 }
+      building: { moss: 0.1, grime: 0.8, wear: 1.3 }
       footsteps: dry-grass
       calls: { day: [hornbill], night: [hyena] }
       canopy: '#aeae5a'
@@ -147,6 +157,8 @@ biomeLooks:
     # untinted, the donor pack read pale and pasted on.
     4:
       name: grassland
+      trunk: { moss: 0.7, lichen: 0.9, dirt: 1 }
+      building: { moss: 0.8, grime: 0.9, wear: 1 }
       footsteps: grass
       calls: { day: [skylark], night: [nightjar] }
       canopy: '#7ea149'
@@ -157,6 +169,8 @@ biomeLooks:
     # darker and less saturated than its authored green, so shrubs and ferns stop reading pasted on.
     5:
       name: tropical seasonal forest
+      trunk: { moss: 1, lichen: 0.8, dirt: 1.1 }
+      building: { moss: 1.1, grime: 1.1, wear: 1.1 }
       footsteps: leaves
       calls: { day: [parakeets], night: [gecko] }
       canopy: '#699c3e'
@@ -165,6 +179,8 @@ biomeLooks:
       understory: { tint: '#e8ecdc', tone: 0.92, saturation: 0.85 }
     6:
       name: temperate deciduous forest
+      trunk: { moss: 1, lichen: 1, dirt: 1 }
+      building: { moss: 1, grime: 1, wear: 1 }
       footsteps: leaves
       calls: { day: [woodpecker, songthrush], night: [tawny-owl] }
       canopy: '#678f3c'
@@ -175,6 +191,8 @@ biomeLooks:
     # Canopy drip keeps rainforest pools stippled with rings.
     7:
       name: tropical rainforest
+      trunk: { moss: 1.5, lichen: 0.7, dirt: 1 }
+      building: { moss: 1.6, grime: 1.4, wear: 1.1 }
       footsteps: damp-litter
       calls: { day: [howler-monkey, toucan], night: [potoo, gecko] }
       canopy: '#3f8f34'
@@ -184,6 +202,8 @@ biomeLooks:
       ripples: { drops: 6, fade: 2.2 }
     8:
       name: temperate rainforest
+      trunk: { moss: 1.7, lichen: 1.2, dirt: 0.9 }
+      building: { moss: 1.7, grime: 1.4, wear: 1 }
       footsteps: damp-litter
       calls: { day: [wren, raven], night: [screech-owl] }
       canopy: '#4c9142'
@@ -201,6 +221,8 @@ biomeLooks:
     # glacier next door still snow over it.
     9:
       name: taiga
+      trunk: { moss: 0.9, lichen: 1.6, dirt: 0.9 }
+      building: { moss: 0.9, grime: 1, wear: 1 }
       footsteps: needles
       calls: { day: [woodpecker, raven], night: [wolf-howl, tawny-owl] }
       canopy: '#4a7a55'
@@ -218,6 +240,8 @@ biomeLooks:
     # the drift noise left a wash of grass and heather through most of the snow.
     10:
       name: tundra
+      trunk: { moss: 0.2, lichen: 1.7, dirt: 0.8 }
+      building: { moss: 0.2, grime: 0.8, wear: 1.2 }
       footsteps: snow
       calls: { day: [ptarmigan], night: [wolf-howl] }
       canopy: '#8a9a62'
@@ -237,6 +261,8 @@ biomeLooks:
       prints: { lifetime: 240 }
     11:
       name: glacier
+      trunk: { moss: 0, lichen: 0.6, dirt: 0.4 }
+      building: { moss: 0, grime: 0.5, wear: 1.2 }
       footsteps: ice
       calls: { day: [ice-crack], night: [ice-crack] }
       # Bare glacier ice through the snow, as on a scanned Icelandic glacier:
@@ -257,6 +283,8 @@ biomeLooks:
     # Sluggish bog water, always stippled by insects and gas; deep mud prints.
     12:
       name: wetland
+      trunk: { moss: 1.6, lichen: 0.9, dirt: 1.5 }
+      building: { moss: 1.7, grime: 1.5, wear: 1.2 }
       footsteps: mud
       calls: { day: [reed-warbler, heron], night: [bittern] }
       canopy: '#3f5434'
@@ -271,6 +299,8 @@ biomeLooks:
     # on the floors, frost in the hollows of a cold realm.
     32:
       name: stonehold badlands
+      trunk: { moss: 0, lichen: 0.6, dirt: 1.4 }
+      building: { moss: 0, grime: 0.8, wear: 1.4 }
       footsteps: gravel
       calls: { day: [rockfall, hawk-cry], night: [jackal, rockfall] }
       soil: '#b3a68c'

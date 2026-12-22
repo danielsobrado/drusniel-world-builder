@@ -2487,6 +2487,25 @@ were trimmed and levelled offline but not heard in game.
 - **Afterwards:** record the timings in the settle document, then decide on the replay, the 1.5 s wait and the 8 s
   weather warmup from `timeByPhase`. Item 40 (loading admission) was queued when draws went one to a pass; run it after this.
 
+### 77. Surface character · look loop, impostor rebake and perf A/B — queued, on in `main`
+
+- **What:** trunks, understory, deadwood and town buildings each carry their own moss, lichen, dirt, grime and wear
+  ([character](../guides/rendering/surface-coatings-2026-12-22.md#character-no-two-alike-stylizedsurfacecharacter)).
+  CPU tests only: nobody has seen it on screen yet.
+- **Preconditions:** the PC is free; native WebGPU adapter; no QA servers or orphaned Playwright processes. Arms from one
+  SHA: B as committed, A with `stylizedSurface.surfaceCharacter.enabled: false`.
+- **1 · Look loop:** one fixed close pose each for trunk, understory, wall and roof, same seed, time and weather. Score
+  1–5 against Skyrim and Windrose references (viewed online, never committed) on variety, placement of moss and dirt,
+  material detail, colour and ground contact. Change one or two things a round. Stop at 4 everywhere or after two rounds
+  without gain, then report under `docs/reports/`.
+- **2 · Standard poses:** `core-deciduous-off-12`, `core-rainforest-off-12`, `edge-deciduous-grassland-off-12`,
+  `core-taiga-snow-12`, A against B. Watch for pops where a trunk turns proxy or impostor and where a house changes tier.
+- **3 · Rebake, once the look is settled:** `npm run bake:impostors -- --timeout 1800`, `npm run validate:impostors:required`,
+  `npm run validate:assets:production`. The last one **fails until this is done**: it fingerprints the tree shader sources.
+- **4 · Perf:** `npm run qa:perf` on `chunk-cross` and `settlement-approach`, A1 B1 B2 A2, `--warmup 40 --settle`. If B's p95
+  is worse, first set `blemishes: 0` (its texture tap compiles out) and repeat.
+- **Afterwards:** record SHA, adapter, scores and timings here. A failed gate turns off its part in `editor.config.yaml`.
+
 ## Findings waiting for the 0B report
 
 Recorded 2026-12-01, from reading the code at `1643ea82` (nothing run):

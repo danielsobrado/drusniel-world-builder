@@ -22,6 +22,9 @@ import { rainOnObject, wetCoat } from '../surfaceCoatings/WetCoat.js';
 import { sampleWorldSurfaceContextVarying } from '../worldSurfaceContext/WorldSurfaceContextState.js';
 import { applyWorldSurfaceContact } from '../worldSurfaceContext/WorldSurfaceContactNodes.js';
 import { buildFittedTiers, followAxis, measureTrunkDiameter, resolveTrunkAxis } from './TieredCrownFit.js';
+import { surfaceCharacter } from '../surfaceCharacter/SurfaceCharacterConfig.js';
+import { trunkCharacterNode } from '../surfaceCharacter/trunkCharacterCode.js';
+import { meanBarkCharacter } from '../surfaceCharacter/barkCharacter.js';
 import { inheritCoatCoverage } from '../surfaceCoatings/CoatCoverage.js';
 
 function unionBounds(parts, kind = null) {
@@ -167,7 +170,8 @@ function makeTreeTrunkMaterial(config, bark = null) {
   const color = proxyBarkColor(bark, config);
   if (!settings.enabled) return makeMaterial(new THREE.Color().fromArray(color));
   const material = new (foliageMaterialClass(THREE.MeshStandardNodeMaterial))({ roughness: settings.roughness });
-  material.colorNode = vec3(...color);
+  material.colorNode = surfaceCharacter().enabled
+    ? meanBarkCharacter(vec3(...color), trunkCharacterNode()) : vec3(...color);
   // The near trunk's foot (barkWeathering): soil collar and the ground's own light, so the LOD swap keeps it.
   const contact = applyWorldSurfaceContact({
     surface: { color: material.colorNode },
