@@ -101,7 +101,7 @@ npm run build
 
 Follow [performance QA](perf-qa.md), [environmental acceptance](qa/shared-gpu-environment-acceptance-todo-2026-12-19.md),
 [environmental run queue](qa/shared-gpu-environment-run-queue-2026-12-18.md)
-and [long-run queue](long-run-queue-2026-12-21.md).
+and [long-run queue](long-run-queue-2026-12-22.md).
 Require explicit PC availability approval, clean frozen SHA, native RTX 4080,
 identical resolution/seed/clock/configuration, and no competing work.
 

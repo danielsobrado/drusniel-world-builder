@@ -4,7 +4,7 @@
 
 One row per phase. Statuses are per backend and fixture: PLANNED, IMPLEMENTED, CPU_PASS, SOFTWARE_PASS, NATIVE_PASS,
 INCONCLUSIVE, FAIL or BLOCKED. CPU tests are not native acceptance. The native campaign runs once, with approval,
-under the [long-run queue](../long-run-queue-2026-12-21.md) rules.
+under the [long-run queue](../long-run-queue-2026-12-22.md) rules.
 
 ## Status
 
@@ -186,7 +186,7 @@ under the [long-run queue](../long-run-queue-2026-12-21.md) rules.
     GPU including generated mips. After changing `parameters.P1`, rebake this set and commit it with the config.
   - **Native look and cost need an approved run.** Queue item to add: serve the published set, visit a heartland
     town and an imperial one, compare `?realismOff=surfaceDetail` against on at the 4 key poses, and record
-    `qa:perf` GPU time and pipeline misses. It was not added to `docs/long-run-queue-2026-12-21.md` because another
+    `qa:perf` GPU time and pipeline misses. It was not added to `docs/long-run-queue-2026-12-22.md` because another
     session has uncommitted edits in that file.
   - **Swapping live towns' materials.** A town built before the planes were resident keeps its host material until
     the kit's idle eviction. Swapping it live goes through `StreamedDrawPreparation`.

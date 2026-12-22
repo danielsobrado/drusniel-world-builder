@@ -109,7 +109,7 @@ Wait for explicit PC availability and follow
 [performance QA](perf-qa.md),
 [environment acceptance](qa/shared-gpu-environment-acceptance-todo-2026-12-19.md),
 [environment run queue](qa/shared-gpu-environment-run-queue-2026-12-18.md),
-and [long-run queue](long-run-queue-2026-12-21.md). Use a clean frozen SHA,
+and [long-run queue](long-run-queue-2026-12-22.md). Use a clean frozen SHA,
 native RTX 4080 reference adapter, matching viewport, map, seed, clock,
 driver, config, warmup and settle. Preserve failed evidence.
 

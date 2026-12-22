@@ -6,6 +6,9 @@ The [December 2 critical-path review](critical-path-performance-review-2026-12-0
 records the grassland draw census, reflection comparison, meadow scrolling change,
 and follow-up opportunities for terrain, placement reads, and the minimap.
 
+Why a scene takes long to settle, what a boosted load may do, and warm browser profiles:
+[QA settle time](qa-settle-time-2026-12-22.md).
+
 > The 2026-11-12 grass/shadow comparison is recorded in
 > [grass-shadow-perf-2026-11-12.md](grass-shadow-perf-2026-11-12.md): 16 accepted
 > headed NVIDIA WebGPU captures, A/B/A/B at grassland, closed rainforest,

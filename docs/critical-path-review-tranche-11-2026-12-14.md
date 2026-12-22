@@ -108,7 +108,7 @@ npm run build
 Follow [perf QA](perf-qa.md), [pipeline precache](pipeline-precache-2026-12-07.md),
 [environment acceptance](qa/shared-gpu-environment-acceptance-todo-2026-12-19.md),
 [environment run queue](qa/shared-gpu-environment-run-queue-2026-12-18.md)
-and [long-run queue](long-run-queue-2026-12-21.md).
+and [long-run queue](long-run-queue-2026-12-22.md).
 Wait for explicit PC availability. Freeze SHA, native adapter, map, seed,
 route, quality, viewport, driver, warmup and settle. Preserve failed evidence.
 

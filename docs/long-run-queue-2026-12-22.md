@@ -2396,6 +2396,37 @@ were trimmed and levelled offline but not heard in game.
 - **Afterwards:** record SHA, adapter, commands, results and evidence paths in the ledger's P2 row; a failed gate turns
   `features.surfaceDetail` off in `config/visual-realism.yaml` until fixed.
 
+### 76. Faster settle for QA scenes · native timing, image and frame A/B — queued
+
+- **What:** the loading changes in [QA settle time](qa-settle-time-2026-12-22.md): derived cache writes and known misses,
+  draws with staged buffers sharing a pass, no step cap, layers waiting for their variants, more meadow tiles, models and
+  settlement meshes at once, one drawn frame in four while QA waits, shorter settle gate, warm
+  profiles. Everything is limited to a boosted load; play is meant to be unchanged.
+- **Preconditions:** the PC is free; native WebGPU adapter; no QA servers or orphaned Playwright processes; the same
+  machine for both arms. **A** is `584a46aa`, **B** the commit that adds this item (`git log -1 --diff-filter=A
+  --format=%H -- docs/qa-settle-time-2026-12-22.md`) or later on `main` with the same `src/` otherwise.
+  Serve A on 5271 and B on 5272 with `node scripts/serve-world-visual-snapshot.mjs <sha> <port>`.
+- **Look:** `npm run qa:look -- --url http://127.0.0.1:<port> --only
+  core-deciduous-off-12,core-rainforest-off-12,edge-deciduous-grassland-off-12,core-taiga-snow-12 --out tmp/settle-ab/<run>`, in this order:
+  A `--cold` twice (their difference is the noise), B `--cold`, B twice without it (the second is warm). Read
+  `timeByPhase`, `derivedCache`, `browserProfile` and each shot's settle. A's page has no `cacheStats`, so its field is null.
+  Targets: a new place settles in under 10 s warm (was 23 s), the same place in under 3 s (was 7.6 s), over 90 % cache
+  hits on the warm run. Add `--probe-waits` to the last B run only: a shot's `waitProbe.noWait` or `.shortReplay` no further
+  from it than `.repeat` means that wait can go. `boot.spans` says where the page's start goes. An image that differs
+  from A by more than A differs from itself fails.
+- **Perf:** `chunk-cross` and `settlement-approach`, A1 B1 B2 A2, cold profiles, `npm run qa:perf -- --headed --url
+  http://127.0.0.1:<port>/ --warmup 40 --settle`. Frame p95, hitches and synchronous pipeline compiles during the measured
+  frames must not get worse; A is ready about 70 s after the page opens, and B should reach the end of its 40 s warmup
+  already settled (`scenario.settle.waitedSeconds` near 0 instead of about 19).
+  Then two single B runs of `chunk-cross` at `--warmup 10`, under the floor so that `waitedSeconds` shows the real time to
+  ready: as it is (if its p95 and hitches match B's at 40, the floor can drop), and with `?qaLoadRender=1` in the URL (the
+  difference in `waitedSeconds` is what the undrawn frames save).
+- **If it fails:** the pieces are separate. Undrawn frames: `?qaLoadRender=1`. Meadow: `loading` in `MeadowTileLayer`.
+  Staged draws: `ownPass` in `StreamedDrawPreparation`. Step cap: `setIteratorLoading`. Variants and layer order: `isLoading` in `DeferredWorkBudget.attachSurface`. Cache:
+  `derivedCache.setLoading` in `main.js`. Watch for device loss or a long frame when 64 staged allocations land at once.
+- **Afterwards:** record the timings in the settle document, then decide on the replay, the 1.5 s wait and the 8 s
+  weather warmup from `timeByPhase`. Item 40 (loading admission) was queued when draws went one to a pass; run it after this.
+
 ## Findings waiting for the 0B report
 
 Recorded 2026-12-01, from reading the code at `1643ea82` (nothing run):
