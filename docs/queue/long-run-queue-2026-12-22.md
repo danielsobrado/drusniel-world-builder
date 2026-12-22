@@ -2403,8 +2403,8 @@ were trimmed and levelled offline but not heard in game.
   settlement meshes at once, one drawn frame in four while QA waits, shorter settle gate, warm
   profiles. Everything is limited to a boosted load; play is meant to be unchanged.
 - **Preconditions:** the PC is free; native WebGPU adapter; no QA servers or orphaned Playwright processes; the same
-  machine for both arms. **A** is `584a46aa`, **B** the commit that adds this item (`git log -1 --diff-filter=A
-  --format=%H -- docs/guides/qa/qa-settle-time-2026-12-22.md`) or later on `main` with the same `src/` otherwise.
+  machine for both arms. **A** is `584a46aa`, **B** is `09a806fd`, or later on `main` with the
+  same `src/` otherwise.
   Serve A on 5271 and B on 5272 with `node scripts/serve-world-visual-snapshot.mjs <sha> <port>`.
 - **Look:** `npm run qa:look -- --url http://127.0.0.1:<port> --only
   core-deciduous-off-12,core-rainforest-off-12,edge-deciduous-grassland-off-12,core-taiga-snow-12 --out tmp/settle-ab/<run>`, in this order:
