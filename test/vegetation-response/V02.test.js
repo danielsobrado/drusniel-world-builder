@@ -1,3 +1,4 @@
+import { GroundContactField } from '../../src/editor/stylized/groundContact/GroundContactField.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three';
@@ -398,4 +399,20 @@ test('V02 blocked texels keep existing canopy breakup on ground/understory while
     setFoliageCalibrationOverride(null);
     arm('off');
   }
+});
+
+test('certification gets a small slice of its own, and none on a frame that built the window', t => {
+  let clock = 1000;
+  t.mock.method(performance, 'now', () => clock);
+  const deadlines = [];
+  const field = {
+    windowMs: 0,
+    updateWindow() { clock += this.windowMs; return true; },
+    publishedWindow: () => ({}),
+    sunPermission: { update: (_window, deadline) => deadlines.push(deadline - clock) },
+  };
+  GroundContactField.prototype.update.call(field, {}, {});
+  field.windowMs = 4;
+  GroundContactField.prototype.update.call(field, {}, {});
+  assert.deepEqual(deadlines, [0.5, 0], 'still called when over budget, so outdated permission is cleared');
 });

@@ -37,6 +37,9 @@ const DEFAULT_SOIL_HEX = '#6e5435';
 // run), over half a 60 FPS frame; the old window stays shown while it still
 // covers the focus, so only a far jump leaves WSC off until the build lands.
 const BUILD_SLICE_MS = 4;
+// V02's certification needs 2-4 ms in all. Done in one frame it raised the WSC's p95 from 0.2 to
+// 3 ms a frame, so it is spread, and rests on a frame that already built part of the window.
+const PERMISSION_SLICE_MS = 0.5;
 
 function clamp01(value) {
   return value < 0 ? 0 : (value > 1 ? 1 : value);
@@ -166,7 +169,12 @@ export class GroundContactField {
     const startedAt = performance.now();
     try {
       const shown = this.updateWindow(focusCanonical, origin, publicationBudget, now);
-      this.sunPermission?.update(shown ? this.publishedWindow() : null, startedAt + BUILD_SLICE_MS, publicationBudget);
+      if (this.sunPermission) {
+        // A past deadline still clears outdated permission this frame; it only defers the proof.
+        const windowDone = performance.now();
+        const deadline = windowDone - startedAt > PERMISSION_SLICE_MS ? windowDone : windowDone + PERMISSION_SLICE_MS;
+        this.sunPermission.update(shown ? this.publishedWindow() : null, deadline, publicationBudget);
+      }
       return shown;
     } finally {
       PerfCounters.inc('wscUpdateMs', performance.now() - startedAt);

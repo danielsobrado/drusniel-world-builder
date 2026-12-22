@@ -13,7 +13,7 @@ import { createTerrainUpperBound } from './wscTerrainUpperBound.js';
  * elevation) away; the feed must be ready over that whole reach or nothing is certified.
  */
 export const MAX_SOLID_CASTER_METRES = 60;
-const CASTER_BATCH = 32;
+const CASTER_BATCH = 8;
 
 /**
  * V02 direct-sun permission for the published WSC window, in the companion's alpha.
