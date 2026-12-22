@@ -30,6 +30,7 @@ import { chooseStartupLaunch, runStartupLaunch, startupWorldForUrl, trackLastSes
 import { readWorldReadiness } from './editor/world/WorldReadiness.js';
 import { EditorCamera } from './editor/EditorCamera.js';
 import { EditorUi } from './editor/EditorUi.js';
+import { promptAzgaarImportOptions } from './editor/import/promptAzgaarImportOptions.js';
 import { NaturalEditorUi } from './editor/ui/NaturalEditorUi.js';
 import { EditorWorkspace } from './editor/ui/workspace/EditorWorkspace.js';
 import { EnvironmentLookRenderer } from './editor/environment/EnvironmentLookNodes.js';
@@ -453,7 +454,7 @@ async function initializeEditor(restoreState, resources, startup, launch = null)
     objectMap,
   });
   resources.own(ui);
-  ui.attachBiomeAssetPalette(biomeAssetPalette);
+  ui.biomeAssets.attach(biomeAssetPalette);
   const frameRateDisplay = new FrameRateDisplay({ root });
   resources.own(frameRateDisplay);
   const frameRateMeter = new FrameRateMeter();
@@ -484,7 +485,7 @@ async function initializeEditor(restoreState, resources, startup, launch = null)
     ? prefetchBootMap({
       boot: bootSceneSettings,
       config,
-      resolveAzgaarOptions: (summary) => ui.resolveAzgaarImportOptions(summary),
+      resolveAzgaarOptions: promptAzgaarImportOptions,
     })
     : null;
   const deferInitialTerrain = Boolean(restoreState || bootSceneSettings?.pendingWorldKey
@@ -662,12 +663,12 @@ async function initializeEditor(restoreState, resources, startup, launch = null)
   resources.own(stylizedSurface);
   boot.start('assets');
   const releaseAssetProgress = bindAssetProgress(boot);
-  ui.attachPostProcessing(postProcessingStore);
-  ui.attachGodRays(terrainView.godRays);
-  ui.attachGrassTuning(stylizedSurface.grassTuning);
-  ui.attachLoading(loading);
-  ui.attachGrassBladeProfiles(stylizedSurface.bladeProfiles);
-  stylizedSurface.bladeProfiles.ready.then(() => ui.renderGrassBladeProfiles());
+  ui.godRays.attachPostProcessing(postProcessingStore);
+  ui.godRays.attachEffect(terrainView.godRays);
+  ui.grass.attachTuning(stylizedSurface.grassTuning);
+  ui.sceneLoading.attachTracker(loading);
+  ui.grass.attachBladeProfiles(stylizedSurface.bladeProfiles);
+  stylizedSurface.bladeProfiles.ready.then(() => ui.grass.renderBladeProfiles());
   boot.start('blades');
   await startup.wait(stylizedSurface.bladeProfiles.ready);
 
@@ -850,7 +851,7 @@ const kitTowns = kitTownsEnabled();
       return () => streamingFrameListeners.delete(listener);
     },
   };
-  ui.attachStreamingProbe(streamingProbe);
+  ui.sceneLoading.attachStreamingProbe(streamingProbe);
   const playerEntry = new PlayerEntryTransition({
     playerController, loading, onFrame: streamingProbe.onFrame,
     settings: config.exploration.playerEntry,
@@ -1077,16 +1078,15 @@ const settlementGroundBounce = new SettlementGroundBounce(
     config,
     boot: bootSceneSettings,
     prefetchedMap,
-    resolveAzgaarOptions: (summary) => ui.resolveAzgaarImportOptions(summary),
+    resolveAzgaarOptions: promptAzgaarImportOptions,
     afterMapLoad: async (worldDocument) => {
       ui.syncImportedBiomeTiles(worldDocument);
-      ui.minimapCenter = controller.getFocusCell?.() ?? ui.minimapCenter;
-      ui.updateMinimap();
+      ui.minimap.recenter(controller.getFocusCell?.());
     },
   });
   sceneSettingsRuntime.onSceneReload = (document, url) => {
     sceneReloadPending = true;
-    ui.showSceneReload(
+    ui.sceneLoading.showReload(
       'Reloading for the world look',
       document?.name ?? (url ? assetFileName(url) : ''),
     );
@@ -1095,10 +1095,10 @@ const settlementGroundBounce = new SettlementGroundBounce(
   roadsideDetailsUi.attachRenderingSettings(sceneSettingsRuntime);
   controller.sceneSettingsConsumer = (document) => {
     sceneSettingsRuntime.applyVisualSettings(document);
-    ui.syncGodRaysSettings(terrainView.godRays.getSettings());
+    ui.godRays.syncSettings(terrainView.godRays.getSettings());
   };
   ui.bind(controller);
-  ui.attachSceneSettings(sceneSettingsRuntime).catch((error) => {
+  ui.sceneSettings.attach(sceneSettingsRuntime).catch((error) => {
     ui.showToast(`Settings library unavailable: ${error.message}`, true);
   });
   if (bootSceneSettingsError) {
@@ -1115,7 +1115,7 @@ const settlementGroundBounce = new SettlementGroundBounce(
   } catch (error) {
     startup.throwIfLost();
     sceneReloadPending = false;
-    ui.failSceneReload(error);
+    ui.sceneLoading.failReload(error);
     boot.fail(error);
     ui.showToast(`Preset map not loaded: ${error.message}`, true);
   }
@@ -1128,7 +1128,7 @@ const settlementGroundBounce = new SettlementGroundBounce(
     const focus = restoreState ? recoveryTerrainFocus(restoreState) : viewModeController.getFocusWorld();
     await startup.wait(terrainView.prepareInitialTerrain(floatingOrigin.toCanonical(focus.x, focus.z)));
   }
-  ui.syncGodRaysSettings(terrainView.godRays.getSettings());
+  ui.godRays.syncSettings(terrainView.godRays.getSettings());
   const proceduralWorkshop = new ProceduralWorkshopUi({
     root,
     manager: proceduralAssetManager,
@@ -1152,7 +1152,7 @@ const settlementGroundBounce = new SettlementGroundBounce(
   ui.syncCommandButtons();
   const playerVitals = new PlayerVitals();
   const hudMinimapSource = createHudMinimapSource({
-    ui,
+    minimap: ui.minimap,
     controller,
     tileMap,
     getBaseTerrain: () => worldMapController.getBaseTerrain(),
@@ -2271,15 +2271,15 @@ const settlementGroundBounce = new SettlementGroundBounce(
     key: 'minimap',
     kind: 'ui',
     basePriority: 30,
-    hasWork: () => Boolean(ui.minimapRequest),
+    hasWork: () => Boolean(ui.minimap.request),
     runSlice: ({ budget }) => {
-      ui.advanceMinimap(budget);
-      return ui.minimapRequest ? StreamingTaskResult.CONTINUE : StreamingTaskResult.DONE;
+      ui.minimap.advance(budget);
+      return ui.minimap.request ? StreamingTaskResult.CONTINUE : StreamingTaskResult.DONE;
     },
   });
 
-  ui.minimapBudget = deferredWork;
-  terrainView.minimapPreparation = ui;
+  ui.minimap.budget = deferredWork;
+  terrainView.minimapPreparation = ui.minimap;
   terrainView.queryWorkBudget = deferredWork;
   const loadFrameGate = createLoadFrameGate(window.location.search);
   const runWorldFrame = (timestamp, guard) => {
@@ -2353,7 +2353,7 @@ const settlementGroundBounce = new SettlementGroundBounce(
     const averageFps = frameRateMeter.record(frameTimestamp);
     if (frameTimestamp >= nextFrameRateDisplayAt) {
       frameRateDisplay.update(averageFps);
-      ui.updateGrassBladeReadout({
+      ui.grass.updateReadout({
         clumps: PerfCounters.get('grassLastChunkClumps'),
         blades: PerfCounters.get('grassLastChunkEffectiveBlades'),
         triangles: PerfCounters.get('grassLastChunkTriangles'),
@@ -2370,7 +2370,7 @@ const settlementGroundBounce = new SettlementGroundBounce(
     if (import.meta.env.DEV) window.__worldVisualQa?.beforeMovement(frameTimestamp);
     viewModeController.update(frameTimestamp);
     cameraCutCoordinator.recoverIfReady();
-    ui.setMinimapHeading(viewModeController.getHeading());
+    ui.minimap.setHeading(viewModeController.getHeading());
     viewModeUi.update();
     if (profiling) perfQa.mark('player');
 

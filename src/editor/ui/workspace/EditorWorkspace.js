@@ -99,7 +99,7 @@ export class EditorWorkspace {
     this.outliner = new SceneOutliner(this.inspector.firstElementChild, editor);
     this.properties = new WorkspaceInspector(this.inspector.lastElementChild, editor);
     this.inspector.lastElementChild.classList.add('workspace-standard-inspector');
-    this.settings = new WorkspaceSettings(this.editor.godRaysPanel);
+    this.settings = new WorkspaceSettings(this.editor.settingsPanel);
     this.environment = new EnvironmentWorkspace(this);
     this.extras = makeElement('div', 'workspace-panel-extras', '');
     this.properties.worldPanel.append(this.extras);
@@ -528,9 +528,9 @@ export class EditorWorkspace {
       const id = button.dataset.command;
       const active = id.startsWith('environment.') ? state.tool !== 'settings' && id === `environment.${this.environment.mode}`
         : id.startsWith('asset.')
-        ? state.tool === 'object' && this.editor.objectCategory === ASSET_CATEGORIES[id]
+        ? state.tool === 'object' && this.editor.objects.category === ASSET_CATEGORIES[id]
         : id.startsWith('construction.') ? state.tool === 'construction' && id === `construction.${state.constructionMode}`
-          : id === `tool.${state.tool}` && (state.tool !== 'object' || this.editor.objectCategory === 'all');
+          : id === `tool.${state.tool}` && (state.tool !== 'object' || this.editor.objects.category === 'all');
       button.disabled = !this.commands.get(id)?.enabled();
       if (button.closest('.workspace-toolbar, .workspace-rail, .workspace-toolbox-heading') && /^(tool|asset|construction|environment)\./.test(id)) {
         button.setAttribute('aria-pressed', active);

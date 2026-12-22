@@ -3,10 +3,7 @@ import test from 'node:test';
 import { MinimapRaster } from '../src/editor/map/MinimapRaster.js';
 import { shadeMinimapPixel } from '../src/editor/map/minimapRelief.js';
 import { hexToRgbBytes } from '../src/editor/tileCatalog.js';
-import { register } from 'node:module';
-
-register('./fixtures/css-loader.mjs', import.meta.url);
-const { EditorUi } = await import('../src/editor/EditorUi.js');
+import { MinimapPanel } from '../src/editor/ui/panels/MinimapPanel.js';
 
 test('sliced minimap matches exact raster, reuses samples and queries only local objects', () => {
   let heightCalls = 0, tileCalls = 0, queries = 0, revision = 0;
@@ -45,21 +42,21 @@ test('sliced minimap matches exact raster, reuses samples and queries only local
 });
 
 test('recentering during a redraw keeps the old bitmap coordinates until each replacement publishes', () => {
-  const published = [], ui = Object.assign(Object.create(EditorUi.prototype), {
-    minimapCenter: { x: 0, z: 0 }, minimapCells: 256, minimapBudget: {},
-    minimap: { getContext: () => ({}) }, renderMinimapBurgs() {},
-    minimapRaster: { revision: () => 'world-1', *build(center, cells) { yield; yield; return { center, cells }; },
+  const published = [], minimap = Object.assign(Object.create(MinimapPanel.prototype), {
+    center: { x: 0, z: 0 }, cells: 256, budget: {},
+    canvas: { getContext: () => ({}) }, renderBurgs() {},
+    raster: { revision: () => 'world-1', *build(center, cells) { yield; yield; return { center, cells }; },
       publish: result => published.push(result.center) },
   });
-  ui.updateMinimap(); ui.advanceMinimap();
-  ui.minimapCenter = { x: 40, z: -20 }; ui.updateMinimap();
-  assert.equal(ui.minimapPublishedWindow, undefined);
-  ui.advanceMinimap(); ui.advanceMinimap();
-  assert.deepEqual(ui.minimapPublishedWindow.center, { x: 0, z: 0 });
-  assert.ok(ui.minimapRequest, 'the newer request survives publication of the older bitmap');
-  ui.advanceMinimap(); ui.advanceMinimap(); ui.advanceMinimap();
-  assert.deepEqual(ui.minimapPublishedWindow.center, { x: 40, z: -20 });
-  assert.equal(ui.minimapRequest, null);
+  minimap.update(); minimap.advance();
+  minimap.recenter({ x: 40, z: -20 });
+  assert.equal(minimap.publishedWindow, undefined);
+  minimap.advance(); minimap.advance();
+  assert.deepEqual(minimap.publishedWindow.center, { x: 0, z: 0 });
+  assert.ok(minimap.request, 'the newer request survives publication of the older bitmap');
+  minimap.advance(); minimap.advance(); minimap.advance();
+  assert.deepEqual(minimap.publishedWindow.center, { x: 40, z: -20 });
+  assert.equal(minimap.request, null);
   assert.deepEqual(published, [{ x: 0, z: 0 }, { x: 40, z: -20 }]);
 });
 

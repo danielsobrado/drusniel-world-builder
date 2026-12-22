@@ -8,14 +8,22 @@ import { LoadingTracker } from '../src/editor/ui/LoadingTracker.js';
 // CSS has no behavior in these controller tests; keep the real UI methods.
 register('./fixtures/css-loader.mjs', import.meta.url);
 const { EditorUi } = await import('../src/editor/EditorUi.js');
+const { SceneLoading } = await import('../src/editor/ui/panels/SceneLoading.js');
+const { SceneSettingsPanel } = await import('../src/editor/ui/panels/SceneSettingsPanel.js');
 
 function createUi() {
   const ui = Object.create(EditorUi.prototype);
-  ui.loading = new LoadingTracker();
-  ui.sceneSettingsPreset = { value: 'browser:look' };
-  ui.confirmSceneReload = () => true;
+  ui.sceneLoading = new SceneLoading();
+  ui.sceneLoading.attachTracker(new LoadingTracker());
   ui.notices = [];
   ui.showToast = (message, isError) => ui.notices.push({ message, isError });
+  ui.sceneSettings = new SceneSettingsPanel({
+    root: { querySelector: () => ({ value: 'browser:look' }) },
+    sceneLoading: ui.sceneLoading,
+    notify: ui.showToast,
+    confirmReload: () => true,
+  });
+  ui.actions = ui.sceneSettings.actions;
   return ui;
 }
 
@@ -24,14 +32,14 @@ test('browser look activation failures reach the UI and release the reload overl
   primary.set('look', createSceneSettingsDocument({ name: 'Saved look' }));
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const ui = createUi();
-  ui.sceneSettingsRuntime = {
+  ui.sceneSettings.runtime = {
     activate: async () => { throw new Error('session storage full'); },
   };
   await ui.handleAction('load-scene-settings');
   assert.deepEqual(ui.notices, [{ message: 'session storage full', isError: true }]);
-  assert.equal(ui.loading.session.error, 'session storage full');
+  assert.equal(ui.sceneLoading.tracker.session.error, 'session storage full');
   t.mock.timers.tick(2600);
-  assert.equal(ui.loading.session, null);
+  assert.equal(ui.sceneLoading.tracker.session, null);
 });
 
 test('browser look action waits for activation instead of returning early', async (t) => {
@@ -41,7 +49,7 @@ test('browser look action waits for activation instead of returning early', asyn
   let complete;
   let activated;
   const started = new Promise((resolve) => { activated = resolve; });
-  ui.sceneSettingsRuntime = {
+  ui.sceneSettings.runtime = {
     activate() {
       activated();
       return new Promise((resolve) => { complete = resolve; });
@@ -55,27 +63,27 @@ test('browser look action waits for activation instead of returning early', asyn
   complete();
   await action;
   assert.equal(done, true);
-  assert.equal(ui.loading.session.error, null);
+  assert.equal(ui.sceneLoading.tracker.session.error, null);
 });
 
 test('failed nested reload releases its notice during a map loading flow', async (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const ui = createUi();
-  await assert.rejects(ui.withLoading({ title: 'Map', steps: ['apply'] }, async () => {
-    ui.showSceneReload('Reloading for the world look');
+  await assert.rejects(ui.sceneLoading.run({ title: 'Map', steps: ['apply'] }, async () => {
+    ui.sceneLoading.showReload('Reloading for the world look');
     throw new Error('world handoff failed');
   }), /world handoff failed/);
-  assert.equal(ui.loading.session.error, 'world handoff failed');
+  assert.equal(ui.sceneLoading.tracker.session.error, 'world handoff failed');
   t.mock.timers.tick(2600);
-  assert.equal(ui.loading.session, null);
+  assert.equal(ui.sceneLoading.tracker.session, null);
 });
 
 test('an old reload failure timer cannot close a newer loading session', (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const ui = createUi();
-  ui.showSceneReload('Reload');
-  ui.failSceneReload(new Error('reload failed'));
-  const next = ui.loading.begin({ title: 'Next map' });
+  ui.sceneLoading.showReload('Reload');
+  ui.sceneLoading.failReload(new Error('reload failed'));
+  const next = ui.sceneLoading.tracker.begin({ title: 'Next map' });
   t.mock.timers.tick(2600);
-  assert.equal(ui.loading.session, next);
+  assert.equal(ui.sceneLoading.tracker.session, next);
 });

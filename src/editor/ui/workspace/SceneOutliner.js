@@ -110,7 +110,7 @@ export class SceneOutliner {
   update(state) {
     this.state = state;
     if (!state || this.host.hidden || !this.host.getClientRects().length) return;
-    const { objectMap, objectByKey, controller } = this.editor;
+    const { objectMap, objects: { byKey: objectByKey }, controller } = this.editor;
     const primary = state.selectedConstruction ? `construction:${state.selectedConstruction.id}`
       : state.selectedObject ? `object:${state.selectedObject.id}` : null;
     const selected = new Set((state.selectedObjects ?? []).map(({ id }) => `object:${id}`));

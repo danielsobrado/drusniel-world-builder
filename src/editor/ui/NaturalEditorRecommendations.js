@@ -1,17 +1,9 @@
 import './NaturalEditorRecommendations.css';
 import { OBJECT_CATALOG } from '../objectCatalog.js';
+import { escapeHtml } from './markup.js';
 
 const HOVER_EVENT = 'drusniel:natural-editor-hover';
 const MAX_RECOMMENDATIONS = 6;
-
-function escapeHtml(value) {
-  return String(value)
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#039;');
-}
 
 function activeCategory(root) {
   return root.querySelector('[data-role="object-categories"] .chip.is-active')?.dataset.objectCategory

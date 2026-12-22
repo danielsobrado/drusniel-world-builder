@@ -16,23 +16,20 @@ const COMPASS_RANGE_FACTOR = 12;
  * the next time walking starts.
  *
  * @param {object} deps
- * @param {import('../../EditorUi.js').EditorUi} deps.ui owner of the minimap bitmap
+ * @param {import('../../ui/panels/MinimapPanel.js').MinimapPanel} deps.minimap owner of the minimap bitmap
  * @param {{ focusProvider?: () => { x: number, z: number }, campaign?: object | null }} deps.controller
  * @param {{ tileSize: number, get: Function, getTileDefinition: Function }} deps.tileMap
  * @param {() => object | null} [deps.getBaseTerrain]
  * @param {() => { label: string, color: string } | null} [deps.getLocationLabel] active instanced location label
  */
 export function createHudMinimapSource({
-  ui, controller, tileMap, getBaseTerrain = () => null, getLocationLabel = () => null,
+  minimap, controller, tileMap, getBaseTerrain = () => null, getLocationLabel = () => null,
 }) {
   const editorMap = Object.freeze({
-    frame: ui.minimapFrame ?? null,
-    getWindow: () => ui.minimapPublishedWindow ?? ({ center: ui.minimapCenter, cells: ui.minimapCells }),
+    frame: minimap.frame,
+    getWindow: () => minimap.getWindow(),
     // Offset follows the published bitmap until the replacement is complete.
-    recenter: (cell) => {
-      ui.minimapCenter = cell;
-      ui.updateMinimap();
-    },
+    recenter: (cell) => minimap.recenter(cell),
   });
   const regionMap = new HudRegionMap({
     getCampaign: () => controller.campaign ?? null,

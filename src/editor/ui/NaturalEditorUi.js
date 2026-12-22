@@ -4,19 +4,11 @@ import './NaturalGladeDrawer.css';
 import './NaturalGladeTerrainPanel.css';
 import { naturalEditorIcon } from './NaturalEditorIcons.js';
 import { NaturalEditorPreferences } from './NaturalEditorPreferences.js';
+import { escapeHtml } from './markup.js';
 import { NATURAL_EDITOR_UI_CONFIG } from './NaturalEditorUiConfig.generated.js';
 import { NaturalEditorRecommendations } from './NaturalEditorRecommendations.js';
 
 const PANEL_SELECTOR = '.sidebar [data-panel]';
-
-function escapeHtml(value) {
-  return String(value)
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#039;');
-}
 
 function buttonMarkup({ id, label, icon }) {
   return `
@@ -390,7 +382,7 @@ export class NaturalEditorUi {
   }
 
   cardInfo(key) {
-    return this.editor.objectByKey.get(key) ?? null;
+    return this.editor.objects.byKey.get(key) ?? null;
   }
 
   renderQuickPicks() {

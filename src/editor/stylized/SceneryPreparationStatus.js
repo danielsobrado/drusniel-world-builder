@@ -20,7 +20,7 @@ export function sceneryPreparationStatus(surface) {
   const ambience = surface.terrainView.worldAmbience;
   const ambientGround = Boolean(ambience?.system.ground?.job || ambience?.preparing);
   const valleyGround = Boolean(surface.terrainView.valleyFog?.patch?.job);
-  const minimap = Boolean(surface.terrainView.minimapPreparation?.minimapRequest);
+  const minimap = Boolean(surface.terrainView.minimapPreparation?.request);
   const geology = [surface.alpineRockView, surface.glacierSeracView, surface.icebergView]
     .reduce((sum, view) => sum + (view?.residency?.pending?.length ?? 0) + Number(Boolean(view?.publicationPending)), 0);
   const oldestRequiredJobAgeMs = Math.max(0, ...Object.values(queues).map(queue => queue.oldestAgeMs ?? 0));

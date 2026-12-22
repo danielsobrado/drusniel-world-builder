@@ -20,7 +20,7 @@ export function hasPreparationBacklog(surface) {
   if (surface.terrainView?.macroFarTerrain?.getPreparationStatus?.().ready === false) return true;
   if (surface.terrainView?.worldAmbience?.preparing || surface.terrainView?.worldAmbience?.system.ground?.job
       || surface.terrainView?.valleyFog?.patch?.job
-      || surface.terrainView?.minimapPreparation?.minimapRequest) return true;
+      || surface.terrainView?.minimapPreparation?.request) return true;
   const towns = surface.terrainView?.townRuntime?.streamer;
   if (towns?.assets.ready) {
     if (towns.pending.size > 0 || towns.buildJob) return true;

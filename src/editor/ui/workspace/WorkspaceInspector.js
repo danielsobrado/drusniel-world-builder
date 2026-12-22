@@ -80,7 +80,7 @@ export class WorkspaceInspector {
     this.wall.hidden = !selectedConstruction;
     if (selectedObject) {
       const { id, definitionKey, rotation } = selectedObject;
-      this.object.querySelector('.workspace-property-title').textContent = this.editor.objectByKey.get(definitionKey)?.label ?? definitionKey;
+      this.object.querySelector('.workspace-property-title').textContent = this.editor.objects.byKey.get(definitionKey)?.label ?? definitionKey;
       const count = state.selectedObjectCount ?? 1;
       this.object.querySelector('[data-property="object-details"]').textContent = count > 1 ? `${count} objects selected · Primary #${id}` : `Placed object #${id}`;
       this.object.querySelector('[data-property="angle"]').textContent = `${rotation * 90}°`;
