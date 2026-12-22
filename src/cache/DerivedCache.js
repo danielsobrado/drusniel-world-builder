@@ -18,6 +18,12 @@ function nowMs() {
     : Date.now();
 }
 
+/** A domain stopped by its write cost tries one write again after this long. */
+const WRITE_RETRY_MS = 10_000;
+/** A load has no gameplay to protect, and its results are what the next load wants to find. */
+const LOADING_PENDING_WRITES = 64;
+const LOADING_WRITE_CONCURRENCY = 4;
+
 class AsyncSemaphore {
   constructor(limit) {
     this.limit = Math.max(1, Math.floor(limit));
@@ -63,6 +69,7 @@ export class DerivedCache {
     readConcurrency = 4,
     writeConcurrency = 1,
     maxPendingWrites = 8,
+    now = nowMs,
   } = {}) {
     this.memoryStore = memoryStore;
     this.persistentStore = persistentStore;
@@ -75,6 +82,9 @@ export class DerivedCache {
     this.maxWriteToGenerateRatio = maxWriteToGenerateRatio;
     this.maxWriteCostMs = maxWriteCostMs;
     this.maxPendingWrites = Math.max(1, Math.floor(maxPendingWrites));
+    this.writeConcurrency = writeConcurrency;
+    this.now = now;
+    this.loading = false;
     this.readGate = new AsyncSemaphore(readConcurrency);
     this.writeGate = new AsyncSemaphore(writeConcurrency);
     this.inFlightReads = new Map();
@@ -83,9 +93,19 @@ export class DerivedCache {
     this.pendingWrites = new Set();
     this.observedWriteCostMs = new Map();
     this.observedWriteBytes = new Map();
+    /** When a domain stopped by its write cost may try again. */
+    this.writeRetryAt = new Map();
     this.warned = new Set();
     this.clearEpoch = 0;
     this.disposed = false;
+  }
+
+  /** While a load is boosted, keep its results whatever a write costs; gameplay restores the caps. */
+  setLoading(active) {
+    if (active === this.loading) return;
+    this.loading = active;
+    this.writeGate.limit = Math.max(1, Math.floor(active
+      ? Math.max(this.writeConcurrency, LOADING_WRITE_CONCURRENCY) : this.writeConcurrency));
   }
 
   warnOnce(kind, message, context) {
@@ -126,6 +146,12 @@ export class DerivedCache {
     const lookupStart = nowMs();
     let stored;
     try {
+      // The key list answers a miss without a turn in the read gate, so generation starts at once.
+      await this.persistentStore.whenIndexed?.();
+      if (this.persistentStore.mayHave?.(key.id) === false) {
+        this.metrics.recordMiss(key.domain, { lookupMs: nowMs() - lookupStart });
+        return null;
+      }
       stored = await this.readGate.run(() => this.persistentStore.get(key.id));
     } catch (error) {
       this.warnOnce('persistent-read', 'Derived cache persistent read failed; continuing without cache.', {
@@ -178,10 +204,13 @@ export class DerivedCache {
   }
 
   recordObservedWriteCost(domain, totalWriteMs, byteLength) {
-    if (Number.isFinite(totalWriteMs) && totalWriteMs >= 0) {
+    // A write during a load competes with the load; it says nothing about one during play.
+    if (!this.loading && Number.isFinite(totalWriteMs) && totalWriteMs >= 0) {
       const prev = this.observedWriteCostMs.get(domain);
-      const next = prev === undefined ? totalWriteMs : prev * 0.7 + totalWriteMs * 0.3;
+      // A retry after a block is judged on its own: the average is what blocked the domain.
+      const next = prev === undefined || this.writeRetryAt.has(domain) ? totalWriteMs : prev * 0.7 + totalWriteMs * 0.3;
       this.observedWriteCostMs.set(domain, next);
+      this.writeRetryAt.delete(domain);
     }
     if (Number.isFinite(byteLength) && byteLength >= 0) {
       this.observedWriteBytes.set(domain, byteLength);
@@ -193,20 +222,26 @@ export class DerivedCache {
     if (this.minGenerateMs > 0 && Number.isFinite(generateMs) && generateMs < this.minGenerateMs) {
       return false;
     }
-    if (domain) {
-      const observedMs = this.observedWriteCostMs.get(domain);
-      if (observedMs !== undefined) {
-        if (Number.isFinite(this.maxWriteCostMs) && observedMs > this.maxWriteCostMs) {
-          return false;
-        }
-        if (Number.isFinite(this.maxWriteToGenerateRatio)
-            && generateMs > 0
-            && observedMs / generateMs > this.maxWriteToGenerateRatio) {
-          return false;
-        }
-      }
+    if (this.loading || !domain) return true;
+    const observedMs = this.observedWriteCostMs.get(domain);
+    if (observedMs === undefined) return true;
+    const tooSlow = Number.isFinite(this.maxWriteCostMs) && observedMs > this.maxWriteCostMs;
+    const notWorthIt = Number.isFinite(this.maxWriteToGenerateRatio) && generateMs > 0
+      && observedMs / generateMs > this.maxWriteToGenerateRatio;
+    if (!tooSlow && !notWorthIt) return true;
+    return this.admitRetry(domain);
+  }
+
+  /** A stopped domain measures nothing, so without a retry one slow spell stopped it for the session. */
+  admitRetry(domain) {
+    const now = this.now();
+    const retryAt = this.writeRetryAt.get(domain);
+    if (retryAt !== undefined && now >= retryAt) {
+      this.writeRetryAt.set(domain, now + WRITE_RETRY_MS);
+      return true;
     }
-    return true;
+    if (retryAt === undefined) this.writeRetryAt.set(domain, now + WRITE_RETRY_MS);
+    return false;
   }
 
   async put(key, value, codec, {
@@ -249,15 +284,18 @@ export class DerivedCache {
     const encodeMs = nowMs() - encodeStart;
     if (this.disposed || _clearEpoch !== this.clearEpoch) return false;
 
-    if (Number.isFinite(this.maxWriteToGenerateRatio)
+    if (!this.loading
+        && Number.isFinite(this.maxWriteToGenerateRatio)
         && generateMs > 0
         && encodeMs / generateMs > this.maxWriteToGenerateRatio) {
       return false;
     }
 
-    const writeStart = nowMs();
+    // Timed from its turn, not from the queue: a wait behind other writes is not this write's cost.
+    let writeStart = nowMs();
     try {
       const writeResult = await this.writeGate.run(() => {
+        writeStart = nowMs();
         if (this.disposed || _clearEpoch !== this.clearEpoch) {
           return { stored: false };
         }
@@ -312,14 +350,14 @@ export class DerivedCache {
     const estimatedBytes = codec.estimateBytes ? codec.estimateBytes(value) : 0;
     this.memoryStore?.put(key.id, value, estimatedBytes);
 
-    if (options.speculative) {
+    if (options.speculative && !this.loading) {
       return Promise.resolve(false);
     }
 
     if (this.inFlightWriteKeys.has(key.id)) {
       return Promise.resolve(false);
     }
-    if (this.pendingWrites.size >= this.maxPendingWrites) {
+    if (this.pendingWrites.size >= (this.loading ? Math.max(LOADING_PENDING_WRITES, this.maxPendingWrites) : this.maxPendingWrites)) {
       this.metrics.recordWriteBackpressureDrop(key.domain);
       return Promise.resolve(false);
     }

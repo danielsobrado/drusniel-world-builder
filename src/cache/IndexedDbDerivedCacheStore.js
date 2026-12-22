@@ -65,6 +65,35 @@ export class IndexedDbDerivedCacheStore {
     this.evictedCount = 0;
     this.budgetChecked = false;
     this.activeWriteTransactions = new Set();
+    /** Keys known to be stored, or null until read. Another tab's later writes read as misses. */
+    this.knownKeys = null;
+    this.indexing = null;
+  }
+
+  /** Reads the key list once. Never rejects: without a list every lookup asks the database. */
+  whenIndexed() {
+    this.indexing ??= this.readKeys().catch(() => null);
+    return this.indexing;
+  }
+
+  async readKeys() {
+    const added = this.keysDuringIndexing = new Set();
+    try {
+      const keys = await this.transact([META_STORE_NAME], 'readonly', (tx, done) => {
+        const store = tx.objectStore(META_STORE_NAME);
+        if (typeof store.getAllKeys !== 'function') return;
+        const request = store.getAllKeys();
+        request.onsuccess = () => done(request.result);
+      });
+      if (keys && !this.disposed) this.knownKeys = new Set([...keys, ...added]);
+    } finally {
+      this.keysDuringIndexing = null;
+    }
+  }
+
+  /** False only when the key is certainly absent. */
+  mayHave(key) {
+    return this.knownKeys === null || this.knownKeys.has(key);
   }
 
   async refreshEffectiveBudget() {
@@ -342,6 +371,7 @@ export class IndexedDbDerivedCacheStore {
           }
           let evictedBytes = 0;
           let evictedCount = 0;
+          const evictedKeys = [];
           if (totalBytes > highLimit) {
             for (let i = 0; i < ordered.length && totalBytes > lowLimit; i += 1) {
               metaStore.delete(ordered[i].key);
@@ -349,6 +379,7 @@ export class IndexedDbDerivedCacheStore {
               totalBytes -= ordered[i].byteLength;
               evictedBytes += ordered[i].byteLength;
               evictedCount += 1;
+              evictedKeys.push(ordered[i].key);
             }
           }
           if (totalBytes > this.effectiveMaxBytes) {
@@ -368,7 +399,7 @@ export class IndexedDbDerivedCacheStore {
           }
           totalBytes = Math.max(0, totalBytes);
           metaStore.put({ key: TOTALS_KEY, totalBytes });
-          done({ stored: true, evictedBytes, evictedCount, totalBytes });
+          done({ stored: true, evictedBytes, evictedCount, evictedKeys, totalBytes });
         };
       };
       prevReq.onsuccess = onRead;
@@ -380,6 +411,9 @@ export class IndexedDbDerivedCacheStore {
       this.estimatedBytes = result.totalBytes;
       this.evictedBytes += result.evictedBytes;
       this.evictedCount += result.evictedCount;
+      for (const evicted of result.evictedKeys ?? []) this.knownKeys?.delete(evicted);
+      this.knownKeys?.add(key);
+      this.keysDuringIndexing?.add(key);
     }
     return {
       stored: Boolean(result?.stored),
@@ -411,6 +445,7 @@ export class IndexedDbDerivedCacheStore {
       req.onsuccess = onRead;
       totalsReq.onsuccess = onRead;
     });
+    this.knownKeys?.delete(key);
     if (Number.isFinite(totalBytes)) this.estimatedBytes = totalBytes;
   }
 
@@ -428,6 +463,7 @@ export class IndexedDbDerivedCacheStore {
       tx.objectStore(BLOB_STORE_NAME).clear();
     });
     this.estimatedBytes = 0;
+    this.knownKeys?.clear();
   }
 
   getStats() {

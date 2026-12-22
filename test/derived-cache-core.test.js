@@ -118,6 +118,11 @@ function createFakeIndexedDb({ failQuotaOnPut = false } = {}) {
                     map.clear();
                     return {};
                   },
+                  getAllKeys() {
+                    const req = {};
+                    queueMicrotask(() => { req.result = [...map.keys()]; req.onsuccess?.(); });
+                    return req;
+                  },
                   index(indexName) {
                     return {
                       openCursor() {
@@ -681,5 +686,99 @@ test('DerivedCache uses actual measured write costs for admission', async () => 
   // Observed write cost (~25ms) exceeded maxWriteCostMs (10ms), so subsequent write is skipped.
   assert.equal(await cache.put(k2, payload, simpleBinaryCodec, { generateMs: 50 }), false);
   assert.equal(persistentWrites, 1);
+  cache.dispose();
+});
+
+const terrainKey = (x, z = 0) => createDerivedCacheKey({ domain: CACHE_DOMAINS.TERRAIN_PAGE, schema: 1, chunk: [x, z] });
+const binaryStore = (put, extra = {}) => ({ async get() { return null; }, put, async delete() {}, async clear() {}, dispose() {}, ...extra });
+const stored = { stored: true, evictedBytes: 0, evictedCount: 0 };
+
+test('time queued behind other writes is not a write cost', async () => {
+  const cache = new DerivedCache({
+    persistentStore: binaryStore(async () => { await new Promise(r => setTimeout(r, 30)); return stored; }),
+    logger: { warn() {} }, maxWriteCostMs: 1000,
+  });
+  const keys = await Promise.all([1, 2, 3, 4, 5, 6].map(x => terrainKey(x)));
+  const results = await Promise.all(keys.map(key => cache.putAsync(key, new Uint8Array(4), simpleBinaryCodec, { generateMs: 50 })));
+  assert.deepEqual(results, Array(6).fill(true));
+  // Six 30 ms writes on one writer: counting the queue would average well above 90 ms.
+  assert.ok(cache.observedWriteCostMs.get(CACHE_DOMAINS.TERRAIN_PAGE) < 90);
+  cache.dispose();
+});
+
+test('a domain stopped by its write cost retries later and recovers', async () => {
+  let clock = 0, delay = 25;
+  const cache = new DerivedCache({
+    persistentStore: binaryStore(async () => { await new Promise(r => setTimeout(r, delay)); return stored; }),
+    logger: { warn() {} }, maxWriteCostMs: 15, now: () => clock,
+  });
+  const put = async x => cache.put(await terrainKey(x), new Uint8Array(4), simpleBinaryCodec, { generateMs: 5000 });
+  assert.equal(await put(1), true);
+  assert.equal(await put(2), false, 'one slow write stops the domain');
+  delay = 0;
+  clock = 9_999;
+  assert.equal(await put(3), false);
+  clock = 10_000;
+  assert.equal(await put(4), true, 'one retry after the cooldown');
+  cache.observedWriteCostMs.set(CACHE_DOMAINS.TERRAIN_PAGE, 1);
+  assert.equal(await put(5), true);
+  cache.dispose();
+});
+
+test('a load keeps its results despite cost, speculation and the gameplay write queue', async () => {
+  let writes = 0;
+  const cache = new DerivedCache({
+    persistentStore: binaryStore(async () => { writes += 1; return stored; }),
+    logger: { warn() {} }, maxWriteCostMs: 10, maxPendingWrites: 1,
+  });
+  cache.observedWriteCostMs.set(CACHE_DOMAINS.TERRAIN_PAGE, 500);
+  const keys = await Promise.all([1, 2, 3, 4].map(x => terrainKey(x)));
+  const putAll = () => Promise.all(keys.map(key => cache.putAsync(key, new Uint8Array(4), simpleBinaryCodec, { generateMs: 5, speculative: true })));
+  assert.deepEqual(await putAll(), Array(4).fill(false));
+  cache.setLoading(true);
+  assert.deepEqual(await putAll(), Array(4).fill(true));
+  assert.equal(writes, 4);
+  assert.equal(cache.observedWriteCostMs.get(CACHE_DOMAINS.TERRAIN_PAGE), 500, 'a loading write is not evidence about play');
+  cache.setLoading(false);
+  assert.deepEqual(await putAll(), Array(4).fill(false));
+  cache.dispose();
+});
+
+test('a known miss never reads the database, and the key list follows writes, deletes and eviction', async () => {
+  const indexedDB = createFakeIndexedDb();
+  const options = { indexedDB, databaseName: 'test-ddc-index', maxBytes: 100_000 };
+  const first = new IndexedDbDerivedCacheStore(options);
+  await first.put('old', new Uint8Array(8));
+  first.dispose();
+
+  const store = new IndexedDbDerivedCacheStore(options);
+  assert.equal(store.mayHave('absent'), true, 'unknown until the list is read');
+  await store.whenIndexed();
+  assert.equal(store.mayHave('old'), true);
+  assert.equal(store.mayHave('absent'), false);
+  await store.put('new', new Uint8Array(8));
+  assert.equal(store.mayHave('new'), true);
+  await store.delete('old');
+  assert.equal(store.mayHave('old'), false);
+
+  let reads = 0;
+  const read = store.get.bind(store);
+  store.get = key => { reads += 1; return read(key); };
+  const cache = new DerivedCache({ persistentStore: store, logger: { warn() {} } });
+  const key = await terrainKey(1);
+  assert.equal(await cache.get(key, simpleBinaryCodec), null);
+  assert.equal(reads, 0);
+  assert.equal(await cache.put(key, new Uint8Array([7]), simpleBinaryCodec, { generateMs: 5 }), true);
+  assert.deepEqual([...await cache.get(key, simpleBinaryCodec)], [7]);
+  assert.equal(reads, 1);
+  await store.clear();
+  assert.equal(store.mayHave('new'), false);
+  cache.dispose();
+});
+
+test('a database that cannot list its keys still answers lookups', async () => {
+  const cache = new DerivedCache({ logger: { warn() {} },
+    persistentStore: new IndexedDbDerivedCacheStore({ indexedDB: { open() { throw new Error('denied'); } } }) });
+  assert.equal(await cache.get(await terrainKey(1), simpleBinaryCodec), null);
   cache.dispose();
 });

@@ -2321,7 +2321,9 @@ const settlementGroundBounce = new SettlementGroundBounce(
     const entryPreparing = playerEntry.state === 'PREPARING_WORLD'
       || playerEntry.state === 'PREPARING_ASSETS'
       || playerEntry.state === 'PREPARING_GPU';
-    deferredWork.setWarmup(perfQa ? perfQa.warmingUp : (drawPreparation.loading || entryPreparing));
+    const boosted = perfQa ? perfQa.warmingUp : (drawPreparation.loading || entryPreparing);
+    deferredWork.setWarmup(boosted);
+    derivedCache.setLoading(boosted);
     stylizedSurface.reserveOverdueReflection(performance.now());
     drawPreparation.beginFrame(deferredWork);
     // Terrain pages unblock collision and scenery dependencies. Spend their

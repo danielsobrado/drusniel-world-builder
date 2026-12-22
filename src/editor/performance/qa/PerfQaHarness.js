@@ -425,6 +425,8 @@ export class PerfQaHarness {
       streaming: streaming ? streaming.loading === 0 : true,
       construction: !(PerfCounters.get('constructionQueueDepth') > 0),
       vegetation: preparation?.ready ?? true,
+      // A boosted load queues many cache writes; none may run on into the measurement.
+      cacheWrites: !(this.terrainView?.worldStore?.derivedCache?.pendingWrites?.size > 0),
     };
   }
 
