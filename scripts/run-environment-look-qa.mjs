@@ -18,6 +18,8 @@ import { expandReleaseMatrix, nightGatesFor } from './lib/look-release-matrix.mj
 import { validateFoliageCutoutEdgeAir } from '../src/editor/stylized/forest/foliageCutoutEdgeConfig.js';
 import { readVegetationResponse, vegetationResponseArg, withVegetationResponse } from './lib/vegetation-response/url.mjs';
 import { qaBrowserLaunchOptions } from './lib/perf-environment.mjs';
+import { openQaBrowser } from './lib/qa-browser.mjs';
+import { createPhaseTimer, orderLookShots, summarizePhases } from './lib/look-run-phases.mjs';
 import { biomePoseKey, canopyPoseKey, openLookPoseCache } from './lib/look-pose-cache.mjs';
 
 /** The race's loser may still reject (a reload destroys its context): keep that from being unhandled. */
@@ -35,6 +37,8 @@ const { values: args } = parseArgs({ options: {
   matrix: { type: 'boolean', default: false },
   // QA arm of the vegetation response plan (off|V01..V09|p0|all), on the page navigation only.
   vegetationResponse: { type: 'string' },
+  // Start from an empty browser profile instead of the one the last run of this address left (qa-browser.mjs).
+  cold: { type: 'boolean', default: false },
 } });
 const vegetationResponse = vegetationResponseArg(args.vegetationResponse);
 const edgeAir = args['cutout-edge-air'] === undefined ? null : Number(args['cutout-edge-air']);
@@ -83,12 +87,8 @@ for (const name of selected) if (!allShots.some(shot => nameOf(shot) === name)) 
 for (const shot of allShots) if (selected.has(nameOf(shot))) {
   for (const reference of [shot.gates?.against, shot.gates?.distinctFrom]) if (reference) selected.add(reference);
 }
-// The procedural world cannot be reloaded once Ilondar replaces it: its shots go first.
-// Within a world, clear air before weather: after a run of rain shots, a clear night air
-// view drew white haze that a fresh page did not (release matrix, 2026-12-04). Stable,
-// and relational gates only reference clear shots, so references still come first.
-const runOrder = shot => (poses.get(shot.pose)?.world !== 'procedural') * 2 + (shot.weather !== 'off');
-const shots = allShots.filter(shot => selected.has(nameOf(shot))).sort((a, b) => runOrder(a) - runOrder(b));
+// Relational gates are judged after every capture, so the order is free to save settling.
+const shots = orderLookShots(allShots.filter(shot => selected.has(nameOf(shot))), shot => poses.get(shot.pose)?.world);
 const resolvedBiomes = new Map();
 // Searched poses saved between runs (see look-pose-cache.mjs); --no-pose-cache searches afresh.
 const poseCache = await openLookPoseCache(fileURLToPath(new URL('./fixtures/environment-look-resolved-poses.json', import.meta.url)),
@@ -136,22 +136,26 @@ const release = await waitForPerfRunLock(path.join(root, 'tmp', `perf-browser-${
 try {
   source = await captureVisualSource(args.url, root);
   report.source = source;
-  browser = await chromium.launch({ headless: false, ...qaBrowserLaunchOptions(), args: [
-    '--enable-unsafe-webgpu', '--ignore-gpu-blocklist', '--use-angle=default', '--force_high_performance_gpu',
-    '--disable-features=CalculateNativeWinOcclusion', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding',
-  ] });
+  const pageUrl = withVegetationResponse(`${args.url}/?qaVisual=1`, vegetationResponse);
+  browser = await openQaBrowser(chromium, { url: pageUrl, root, warm: !args.cold,
+    page: { viewport: report.viewport, deviceScaleFactor: report.deviceScaleFactor },
+    launch: { headless: false, ...qaBrowserLaunchOptions(), args: [
+      '--enable-unsafe-webgpu', '--ignore-gpu-blocklist', '--use-angle=default', '--force_high_performance_gpu',
+      '--disable-features=CalculateNativeWinOcclusion', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding',
+    ] } });
+  report.browserProfile = browser.profile;
   // A fresh page on the procedural world: at start, and again after the page crashes, so one
   // crash (a laptop ran out of GPU memory loading Stonehold after 23 poses) fails one shot,
   // not every shot after it.
   const openWorldPage = async () => {
-    const opened = await browser.newPage({ viewport: report.viewport, deviceScaleFactor: report.deviceScaleFactor });
+    const opened = await browser.newPage();
     if (monitor) pastMonitors.push(monitor);
     monitor = createBrowserErrorMonitor(opened);
     // A network change on the machine (ERR_NETWORK_CHANGED, seen on the laptop) aborts module
     // requests even to localhost and leaves the page without its QA API: load it again. Poll on
     // a timer, not animation frames, so a slow or covered window cannot stall the wait.
     for (let attempt = 1; ; attempt++) {
-      await opened.goto(withVegetationResponse(`${args.url}/?qaVisual=1`, vegetationResponse), { waitUntil: 'domcontentloaded', timeout: 600000 });
+      await opened.goto(pageUrl, { waitUntil: 'domcontentloaded', timeout: 600000 });
       // A cold load compiles for minutes on the laptop: wait the full 600 s, and cut it short
       // only once the page has seen a network-change abort.
       const aborted = new Promise(resolve => {
@@ -170,7 +174,9 @@ try {
       }
     }
   };
+  const bootStarted = Date.now();
   let page = await openWorldPage();
+  report.bootMs = Date.now() - bootStarted;
   report.pageRestarts = 0;
   report.poseCache = poseCache.stats;
   report.vegetationResponse = await readVegetationResponse(page);
@@ -200,14 +206,18 @@ try {
     else report.shots[report.shots.findIndex(entry => entry.name === name)] = result;
     console.log(`Capture ${name}${attempt > 1 ? ` (attempt ${attempt})` : ''}`);
     const phaseStarted = Date.now();
+    const phases = createPhaseTimer();
+    phases.enter('pose search');
     try {
       let pose = { ...result.requestedPose };
       if (pose.world !== world) {
+        phases.enter('world load');
         await status(`loading world ${pose.world}`);
         console.log(`  loading world ${pose.world}`);
         result.worldLoad = await withTimeout(page.evaluate(world => window.__worldVisualQa.loadWorld(world), pose.world), LOAD_WORLD_TIMEOUT_MS, `loadWorld(${pose.world})`);
         console.log(`  world ${pose.world} loaded in ${Math.round((Date.now() - phaseStarted) / 1000)} s ${JSON.stringify(result.worldLoad ?? {})}`);
         world = pose.world;
+        phases.enter('pose search');
       }
       // A town pose names its burg: world-scale changes move towns, and fixed coordinates
       // then land in the sea. Stand on its main street, `along` of the way out, facing in.
@@ -245,7 +255,7 @@ try {
           else {
             if (saved) poseCache.stats.stale++; else poseCache.stats.misses++;
             await status('searching closed canopy');
-            await prepareVisualPose(page, { ...pose, mode: 'player', heightAboveGround: 1.7 }, { minimumMs: 6000 });
+            await prepareVisualPose(page, { ...pose, mode: 'player', heightAboveGround: 1.7 });
             found = await page.evaluate(pose => window.__worldVisualQa.findCanopyPose(pose), pose);
             if (!found) throw new Error('no closed canopy within 480 m');
             poseCache.set(cacheKey, found);
@@ -259,10 +269,11 @@ try {
       result.pose = pose;
       await status('waiting for scenery');
       // A world just loaded (Ilondar) samples its far-terrain ring from cold: 120 s timed out (2026-12-03).
-      result.preparation = await prepareVisualPose(page, pose, { minimumMs: 6000, timeoutMs: 300000 });
+      result.preparation = await prepareVisualPose(page, pose, { timeoutMs: 300000, onPhase: name => phases.enter(name) });
       if (edgeAir !== null || compareEdgeAir) {
         await setEdgeAir(page, compareEdgeAir ? 0 : edgeAir);
       }
+      phases.enter('light settle');
       await status('settling light');
       await page.evaluate(shot => window.__worldVisualQa.setLighting(shot), shot);
       // The sky eases between looks: unsettled, a night shot read 22 after noon and 44 after dusk.
@@ -270,8 +281,10 @@ try {
       // Each shot starts from a fresh page's ground weather, after the light has settled, and then
       // gets the same weather time: none when clear, the 8 s warmup otherwise (older pages lack the reset).
       result.weatherReset = await page.evaluate(() => window.__worldVisualQa.resetWeatherState?.() ?? null);
+      phases.enter('weather warmup');
       if (shot.weather !== 'off') result.weatherWarmup = await page.evaluate(() => window.__worldVisualQa.warmWeather(8));
       await page.evaluate(() => { window.__worldVisualQa.setCaptureUi(true); window.__worldVisualQa.setAvatarVisible(false); });
+      phases.enter('visual replay');
       // Clouds, wind, sway and water on one frozen clock: an A/B across servers then differs
       // only by its change, not by a drifting cloud shadow (±5 % floor luma, 2026-12-04).
       // Replay the last seconds up to the capture time on a fixed step, so foam, swash, spindrift
@@ -279,7 +292,9 @@ try {
       await page.evaluate(seconds => window.__worldVisualQa.replayVisualTime
         ? window.__worldVisualQa.replayVisualTime(seconds)
         : window.__worldVisualQa.setVegetationLabTime(seconds), CAPTURE_CLOCK_SECONDS);
+      phases.enter('fixed wait');
       await page.waitForTimeout(1500);
+      phases.enter('capture');
       result.lightingSettle = lighting;
       Object.assign(result, await page.evaluate(async ({ x, z }) => {
         const { stormSnowCoverUniform } = await import('/src/editor/weather/storm/stormGroundUniforms.js');
@@ -339,10 +354,12 @@ try {
       if (before) result.comparison = result.variants.at(-1).comparison;
       // Paired PNGs keep their original pixels for native-resolution comparison.
       if (!compareEdgeAir) await stampShot(png, result.stamp, path.join(out, `${name}.jpg`));
+      result.phases = phases.finish();
       result.elapsedMs = Date.now() - phaseStarted;
       if (attempt > 1) result.retriedAfter = report.retriedFailures?.[name];
     } catch (error) {
       result.failure = error.stack;
+      result.phases = phases.finish();
       result.elapsedMs = Date.now() - phaseStarted;
       const networkLost = attempt === 1 && !page.isClosed() && WORKER_LOST.test(error.message);
       if (networkLost || page.isClosed() || CRASHED_PAGE.test(error.message) || /timed out/.test(error.message)) {
@@ -403,6 +420,11 @@ try {
   }
   if (tiles.length) await sharp({ create: { width: columns * 400, height: Math.ceil(report.shots.length / span) * 245, channels: 3, background: '#15191d' } })
     .composite(tiles).jpeg({ quality: 85 }).toFile(path.join(out, 'contact-sheet.jpg'));
+  // The next warm run finds what this one derived; the page may close with writes still queued.
+  report.derivedCache = await withTimeout(page.evaluate(async () => {
+    await window.__derivedCache?.flushWrites();
+    return window.__worldVisualQa.cacheStats?.() ?? null;
+  }), 15000, 'derived cache flush').catch(error => ({ error: error.message }));
   report.sourceAfterCapture = await captureVisualSource(args.url, root);
 } catch (error) { report.failure = error.stack; }
 finally {
@@ -417,9 +439,14 @@ finally {
       }, {}) };
   try { await browser?.close(); } finally { release(); }
   report.finishedAt = new Date().toISOString();
+  report.timeByPhase = summarizePhases(report.shots);
   report.passed = !report.failure && report.errors.count === 0
     && report.shots.length === shots.length && report.shots.every(shot => shot.passed);
   await save();
+  const seconds = ms => Math.round(ms / 100) / 10;
+  console.log(`Profile ${report.browserProfile?.state ?? 'unknown'}; boot ${seconds(report.bootMs ?? 0)} s; cache ${JSON.stringify(report.derivedCache ?? null)}`);
+  console.log(`Shots ${seconds(report.timeByPhase.totalMs)} s (${seconds(report.timeByPhase.failedMs)} s in failed ones): ${
+    Object.entries(report.timeByPhase.phases).map(([name, ms]) => `${name} ${seconds(ms)}`).join(', ')}`);
   console.log(JSON.stringify({ passed: report.passed, shots: report.shots.length, errors: report.errors.count, failure: report.failure, report: path.join(out, 'report.json') }));
   if (!report.passed && !args['no-gates']) process.exitCode = 1;
 }

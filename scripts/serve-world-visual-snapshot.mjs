@@ -6,6 +6,7 @@ import {createServer} from 'vite';
 import viteConfig from '../vite.config.js';
 import {compileYamlModule} from './compiled-yaml-plugin.mjs';
 import {validateFoliageCutoutEdgeAir} from '../src/editor/stylized/forest/foliageCutoutEdgeConfig.js';
+import {hashGenerators} from './lib/generator-hash.mjs';
 import {applyVegetationReleaseIds,parseVegetationReleaseIds} from './lib/vegetation-response/release.mjs';
 
 // QA-only immutable source/atlas snapshot. Never changes the shared checkout.
@@ -102,7 +103,9 @@ const candidateCacheEnvironment=createHash('sha256').update(JSON.stringify([
   name,createHash('sha256').update(readFileSync(path.join(root,name))).digest('hex'),
  ]),
 ])).digest('hex');
-const manifest={schemaVersion:1,candidateCacheEnvironment,frozen:true,sourceSha:revision,harnessSha:harnessRevision,atlasSha:atlasRevision,sha256:digest.digest('hex'),files:fileHashes,capturedAt:new Date().toISOString(),
+const manifest={schemaVersion:1,candidateCacheEnvironment,frozen:true,sourceSha:revision,harnessSha:harnessRevision,atlasSha:atlasRevision,sha256:digest.digest('hex'),
+ // What a browser's derived caches were made by: a kept QA profile reuses them only while this is unchanged.
+ generatorSha256:hashGenerators(Object.keys(fileHashes),name=>files.get(normalize(name))),files:fileHashes,capturedAt:new Date().toISOString(),
  ...(localAssetOverrides?{localAssetOverrides}:{}),
  ...(impostorSignatureOverride?{impostorSignatureOverride}:{}),
  ...(edgeOverride===undefined?{}:{configOverrides:{foliageCutoutEdgeAir:Number(edgeOverride)}}),

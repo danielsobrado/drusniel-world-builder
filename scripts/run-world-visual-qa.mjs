@@ -9,6 +9,7 @@ import { fileHash,validateVisualReport } from './lib/world-visual-report.mjs';
 import { waitForPerfRunLock } from './perf-run-lock.mjs';
 import { createBrowserErrorMonitor } from './lib/perf-browser-errors.mjs';
 import { captureWorldCanvas } from './lib/world-visual-canvas.mjs';
+import { openQaBrowser } from './lib/qa-browser.mjs';
 import { prepareVisualPose } from './lib/world-visual-prepare-pose.mjs';
 const root=new URL('../',import.meta.url),repo=fileURLToPath(root),args=parseVisualArguments(process.argv.slice(2));
 const out=path.resolve(args.out);await mkdir(out,{recursive:true});
@@ -21,9 +22,12 @@ try {
   report.harness=await captureVisualHarness(import.meta.url,repo);
   for(const file of ['editor.config.yaml','config/terrain-material-bake.yaml','config/ambient-effects.yaml','config/water-visual.yaml','config/exploration.yaml','config/water-domain.yaml','config/azgaar-guidance.yaml'])report.configHashes[file]=report.sourceSnapshot?.files[file]??await fileHash(new URL(file,root));
   report.mapHash=await fileHash(new URL('maps/Ilondar Full 2026-07-23-20-37.json',root));
-  browser=await chromium.launch({headless:false,args:['--enable-unsafe-webgpu','--ignore-gpu-blocklist','--use-angle=default']});
-  page=await browser.newPage({viewport:report.viewport,deviceScaleFactor:1});errors=createBrowserErrorMonitor(page);
-  await page.goto(new URL('/?qaVisual=1',args.url).href,{waitUntil:'domcontentloaded'});
+  const pageUrl=new URL('/?qaVisual=1',args.url).href;
+  browser=await openQaBrowser(chromium,{url:pageUrl,root:repo,page:{viewport:report.viewport,deviceScaleFactor:1},
+    launch:{headless:false,args:['--enable-unsafe-webgpu','--ignore-gpu-blocklist','--use-angle=default']}});
+  report.browserProfile=browser.profile;
+  page=await browser.newPage();errors=createBrowserErrorMonitor(page);
+  await page.goto(pageUrl,{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>!!window.__worldVisualQa,null,{timeout:180000});
   report.adapter=await page.evaluate(async()=>{
     const a=await navigator.gpu.requestAdapter({powerPreference:'high-performance',featureLevel:'compatibility'});

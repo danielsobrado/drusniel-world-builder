@@ -8,6 +8,7 @@ import { captureWorldCanvas } from './lib/world-visual-canvas.mjs';
 import { createBrowserErrorMonitor } from './lib/perf-browser-errors.mjs';
 import { waitForPerfRunLock } from './perf-run-lock.mjs';
 import { captureVisualSource } from './lib/world-visual-source.mjs';
+import { openQaBrowser } from './lib/qa-browser.mjs';
 import { qaBrowserLaunchOptions } from './lib/perf-environment.mjs';
 import { readVegetationResponse, vegetationResponseArg, withVegetationResponse } from './lib/vegetation-response/url.mjs';
 import { fixtureShotFile, maskRgb, parseFixtureShots } from './lib/vegetation-response/fixtureShots.mjs';
@@ -45,13 +46,16 @@ let browser, monitor;
 const release = await waitForPerfRunLock(path.join(root, 'tmp', `perf-browser-${process.platform}.lock`));
 try {
   report.source = await captureVisualSource(args.url, root);
-  browser = await chromium.launch({ headless: false, ...qaBrowserLaunchOptions(), args: [
+  const pageUrl = withVegetationResponse(`${args.url}/?qaVisual=1`, vegetationResponse);
+  browser = await openQaBrowser(chromium, { url: pageUrl, root, page: { viewport, deviceScaleFactor: 1 },
+    launch: { headless: false, ...qaBrowserLaunchOptions(), args: [
     '--enable-unsafe-webgpu', '--ignore-gpu-blocklist', '--use-angle=default', '--force_high_performance_gpu',
     '--disable-features=CalculateNativeWinOcclusion', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding',
-  ] });
-  const page = await browser.newPage({ viewport, deviceScaleFactor: 1 });
+    ] } });
+  report.browserProfile = browser.profile;
+  const page = await browser.newPage();
   monitor = createBrowserErrorMonitor(page);
-  await page.goto(withVegetationResponse(`${args.url}/?qaVisual=1`, vegetationResponse), { waitUntil: 'domcontentloaded', timeout: 600000 });
+  await page.goto(pageUrl, { waitUntil: 'domcontentloaded', timeout: 600000 });
   await page.waitForFunction(() => !!window.__worldVisualQa, null, { timeout: 600000, polling: 1000 });
   report.vegetationResponse = await readVegetationResponse(page);
   report.adapter = await page.evaluate(async () => {
