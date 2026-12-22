@@ -20,6 +20,7 @@ import { readVegetationResponse, vegetationResponseArg, withVegetationResponse }
 import { qaBrowserLaunchOptions } from './lib/perf-environment.mjs';
 import { openQaBrowser } from './lib/qa-browser.mjs';
 import { createPhaseTimer, orderLookShots, summarizePhases } from './lib/look-run-phases.mjs';
+import { probeWaits } from './lib/look-wait-probe.mjs';
 import { biomePoseKey, canopyPoseKey, openLookPoseCache } from './lib/look-pose-cache.mjs';
 
 /** The race's loser may still reject (a reload destroys its context): keep that from being unhandled. */
@@ -39,6 +40,8 @@ const { values: args } = parseArgs({ options: {
   vegetationResponse: { type: 'string' },
   // Start from an empty browser profile instead of the one the last run of this address left (qa-browser.mjs).
   cold: { type: 'boolean', default: false },
+  // Also capture each shot without the fixed wait and after a short replay, to learn whether they are needed.
+  'probe-waits': { type: 'boolean', default: false },
 } });
 const vegetationResponse = vegetationResponseArg(args.vegetationResponse);
 const edgeAir = args['cutout-edge-air'] === undefined ? null : Number(args['cutout-edge-air']);
@@ -177,6 +180,12 @@ try {
   const bootStarted = Date.now();
   let page = await openWorldPage();
   report.bootMs = Date.now() - bootStarted;
+  report.boot = await page.evaluate(() => {
+    const startup = window.__assetStartupTelemetry?.getReport();
+    if (!startup) return null;
+    const { diagnostics, navigationToAssetsReadyMs, navigationToFirstFrameMs, assetCount } = startup;
+    return { navigationToAssetsReadyMs, navigationToFirstFrameMs, assetCount, spans: diagnostics?.spans };
+  });
   report.pageRestarts = 0;
   report.poseCache = poseCache.stats;
   report.vegetationResponse = await readVegetationResponse(page);
@@ -292,6 +301,8 @@ try {
       await page.evaluate(seconds => window.__worldVisualQa.replayVisualTime
         ? window.__worldVisualQa.replayVisualTime(seconds)
         : window.__worldVisualQa.setVegetationLabTime(seconds), CAPTURE_CLOCK_SECONDS);
+      const withoutWait = path.join(out, `${name}-no-wait.png`);
+      if (args['probe-waits']) { phases.enter('wait probe'); await captureWorldCanvas(page, withoutWait); }
       phases.enter('fixed wait');
       await page.waitForTimeout(1500);
       phases.enter('capture');
@@ -343,6 +354,16 @@ try {
         }
       } else {
         await captureWorldCanvas(page, png);
+        if (args['probe-waits']) {
+          phases.enter('wait probe');
+          result.waitProbe = await probeWaits({ reference: png, withoutWait,
+            capture: suffix => { const file = path.join(out, `${name}-${suffix}.png`); return captureWorldCanvas(page, file).then(() => file); },
+            replay: replaySeconds => page.evaluate(({ seconds, replaySeconds }) => window.__worldVisualQa.replayVisualTime(seconds, { replaySeconds }),
+              { seconds: CAPTURE_CLOCK_SECONDS, replaySeconds }),
+            wait: () => page.waitForTimeout(1500),
+            compare: async (a, b) => compareRenderedImages(await readLook(a), await readLook(b), { minimumCoveredPixels: 1 }) });
+          phases.enter('capture');
+        }
         actual = await readLook(png);
       }
       await page.evaluate(() => window.__worldVisualQa.setVegetationLabTime(null));
