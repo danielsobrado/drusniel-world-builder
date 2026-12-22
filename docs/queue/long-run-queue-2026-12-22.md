@@ -2352,7 +2352,14 @@ were trimmed and levelled offline but not heard in game.
     Between identical runs GPU p50 moved up to 2.8 ms and CPU p95 up to 4.7 ms, so only the repeated signs count.
   - **V06 trimmed (unmeasured):** it read 16 ground-context texels per plant vertex. The upwind point now reads only its contact
     (12), as the plan asks, and a grass blade shares the lookup it already made for its root normal.
-  - **Next:** time V06 and V09 apart on that commit, find V02's CPU p95 and V03+V05+V07's GPU p95, then rerun the gate.
+  - **Where V06+V09's CPU time goes:** of the four groups, only this one raises draw submission in every run (about +3 ms a frame,
+    part of it from dividing by fewer frames). V09's four extra per-draw node updates are not it: 0.12 µs a draw measured on the CPU,
+    at most 0.2 ms over 1,500 draws. A busier GPU holding up submission is possible and not shown.
+  - **Next (waits for the PC to be free; the user is back at it since 12:41):** time V06 and V09 apart on `5ff2dca5`, three ABBA
+    blocks each, 24 runs, about 40 minutes: `off` against `V06`, then `off` against `V09`, with the item's perf command on a frozen
+    server (`serve-world-visual-snapshot.mjs <sha> 5271 <sha>`). Not on `4fab7e13`: its bark has no matching atlases yet.
+    Then find V02's CPU p95 and V03+V05+V07's GPU p95, fix or switch off what still fails, and rerun the gate.
+  - **V04 (item 70) waits** for item 77's look to be settled: its bark changes the impostor signature, so one bake covers both.
   - **Fixture captures (`off`, V01, V02, V08; `occlusion` at 9 and 16) clear nothing.** V02 had 0 certified texels ("casters not
     ready"), fixed in `584a46aa`. The 9 frames are void: bushes and meadow grass stand on the
     scored soil, in different amounts per arm, because layers were hidden once, before the scatter had streamed in. The
