@@ -2259,7 +2259,7 @@ were trimmed and levelled offline but not heard in game.
     the rendered roof shadow and canopy patch (if it does not, the recorded camera or sun is wrong: stop);
     `description.casterSource` is `vegetation-fixture` wrapping `collision`; `description.sunPermission.reason` is
     `complete` with `certified > 0` in the V02 arm. In the batch `summary.json` `scores` (kind `fixture`):
-    V01 `readings.canopyGreenShift` (terrain) and `readings.stoneGreenShift` true; V02 `readings.opaqueUnchanged` true and the `ground:clear` patch with permission;
+    V01 `readings.stoneGreenShift` true (`canopyGreenShift`, the terrain, cannot pass here: see the 2026-12-22 note); V02 `readings.opaqueUnchanged` true and the `ground:clear` patch with permission;
     V08 `cardVisibility` eligible > 0 and fewer submitted far cards in `dense-fog` and `sealed-room` than `off`, and
     `readings.beyondOpeningUnchanged` true in `open-doorway`. Record each reading in the vegetation response report.
     Known gap: stones use the production stone shade term but not the terrain's V02 leaf-gap wrapper, and grassland
@@ -2314,9 +2314,10 @@ were trimmed and levelled offline but not heard in game.
     stage now hides again until a settle brings no new mesh. At 16 the sun shadow of the canopy falls beyond the soil
     square; it is now labelled there (8,099 px). V01's gate read that sun shadow instead of the ground under the canopy,
     which V01 tints: `ground:covered` and `stone:covered` now measure it. Rescored, the clean 16 frames show V01 turning
-    the neutral stones green (+4.2, tolerance 3.2; V02 and V08 0.0) but the terrain under the canopy not at all (0.00):
-    check V01's terrain receiver before it is switched on again.
-  - **Then:** `bash tmp/probe/v10-batch2.sh <full SHA of the commit that adds keepLayersHidden, or later>` captures `off` twice, V02 and V08, with the fog, sealed-room and
+    the neutral stones green (+4.2, tolerance 3.2; V02 and V08 0.0) and the terrain under the canopy 0.00. That zero says nothing about V01: the
+    terrain reads its canopy from the forest-floor texture (`terrainMaterial.js`), which the fixture's WSC overlay does not
+    feed. The plan's gate names neutral stone, so `stoneGreenShift` decides here and the terrain needs a real forest view.
+  - **Then:** `bash tmp/probe/v10-batch2.sh $(git rev-parse 8e21638d)` captures `off` twice, V02 and V08, with the fog, sealed-room and
     doorway scenes. It sets `QA_COLD_PROFILE=1`: the fixture runner has kept a warm profile per address since `1a0a2186`.
     The perf runner does not use those profiles, so the remaining bisect runs match the finished ones.
   - **Item 6, step 1:** with `continuousLodTransitions=1` chunk −15:31 was missing at 15 s and ready at 30 s (`stall/`). Its smoke
