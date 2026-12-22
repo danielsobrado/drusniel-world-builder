@@ -2433,6 +2433,12 @@ were trimmed and levelled offline but not heard in game.
 
 ### 70. Vegetation response V04: impostor rebake, then switch it on — queued
 
+- **Rebaked (2026-12-22, `laptop-rtx5050`, sources of `067274f0`, covers items 70 and 77): `tree-impostor-v10-1cb8cc09`.** Bake and
+  `validate:impostors:required` pass. 38 of 40 outlines are unchanged and their colour moves with the new bark and moss (most on the
+  bare trunk, prototype 16, and the swamp trees, 33–36); normals change under 1 %. Prototypes 31 and 32 change shape: the old atlases showed earlier versions of
+  the alpine `tree10`/`tree11`, the new ones show the models in git. `validate:assets:production` stops on this laptop at source models it
+  does not hold (crow, dark elf, grass scene, low-poly tree scene) and a stale resident LOD bake; its tree checks pass.
+  The bake's fingerprint does not depend on V04, so the switch is decided by its look and perf on these atlases.
 - Added 2026-12-19. V04 converges the live tree and atlas normals during paired handoffs (`c696cb86`).
   The handoff runs after the bake. The checked-in atlas source digests are stale, so keep V04 off until validation.
 - **TODO before starting the GPU run.** Restore the local runtime assets. On `ba22a1a1`, the 40 existing payloads
@@ -2566,6 +2572,8 @@ were trimmed and levelled offline but not heard in game.
   seen: trunks and walls came close to the references; bush stems and moss-free roofs lagged. Round 7 (mossier stems, stained
   roofs) has **not been seen**. Next: capture it, score, write the report, then steps 2–4. The meadow trees' bark scale changed
   (0.14 to 0.8), so the impostors no longer match until step 3.
+  **Round 7 seen (2026-12-22, `067274f0`):** trunk 4, trunks 4, wall 4, understory stems 3, roof 3; trunks match round 6, so the atlases were
+  rebaked (item 70). Open: stems and roofs, and the A/B on the standard poses.
   **Missing grass explained and fixed (2026-12-22):** captures set the vegetation clock back to 16–20 s, while grass tiles were stamped
   with the page clock, so tiles published later than that stayed invisible. Players never saw it. Any earlier look capture that
   replays the clock may lack grass at random, so look verdicts from before this fix are re-checked by the 24-pose release run.
