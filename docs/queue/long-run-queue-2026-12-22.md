@@ -2566,7 +2566,10 @@ were trimmed and levelled offline but not heard in game.
   seen: trunks and walls came close to the references; bush stems and moss-free roofs lagged. Round 7 (mossier stems, stained
   roofs) has **not been seen**. Next: capture it, score, write the report, then steps 2–4. The meadow trees' bark scale changed
   (0.14 to 0.8), so the impostors no longer match until step 3.
-  Seen on the way, also at `146d40d1`: after several camera cuts in a row the grass blades never appear.
+  **Missing grass explained and fixed (2026-12-22):** captures set the vegetation clock back to 16–20 s, while grass tiles were stamped
+  with the page clock, so tiles published later than that stayed invisible. Players never saw it. Any earlier look capture that
+  replays the clock may lack grass at random, so look verdicts from before this fix are re-checked by the 24-pose release run.
+  The town shots need `npm install` after `78c7fed0` (`procedural-texture-lab` 0.4.0).
 - **2 · Standard poses:** `core-deciduous-off-12`, `core-rainforest-off-12`, `edge-deciduous-grassland-off-12`,
   `core-taiga-snow-12`, A against B. Watch for pops where a trunk turns proxy or impostor and where a house changes tier.
 - **3 · Rebake, once the look is settled:** `npm run bake:impostors -- --timeout 1800`, `npm run validate:impostors:required`,

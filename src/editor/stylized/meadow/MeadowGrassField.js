@@ -314,7 +314,14 @@ export class MeadowGrassField {
       }
     }
     if (this.uniforms.season) setMeadowDay(this.uniforms.season.value, this.skyView?.dayCount ?? 0, this.settings.seasonDays);
-    this.uniforms.time.value = vegetationVisualTime(timestamp / 1000);
+    // Tiles are stamped with the clock their fade is drawn by.
+    const visualTime = vegetationVisualTime(timestamp / 1000);
+    if (timestamp > this.lastTimestamp && visualTime <= this.uniforms.time.value) {
+      this.blades.settleArrivals(visualTime);
+      this.cards?.settleArrivals(visualTime);
+    }
+    this.lastTimestamp = timestamp;
+    this.uniforms.time.value = visualTime;
     this.uniforms.origin.value.set(origin.x, origin.z);
     this.syncLight();
     const bladePadding = meadowBladeBoundsPadding(this.uniforms, this.tuning, this.dirtBladeCut);
@@ -337,8 +344,8 @@ export class MeadowGrassField {
     if (this.uniforms.spellGround) this.uniforms.spellGround.active.value = this.spellGround.hasMarksOrPress() ? 1 : 0;
     this.ground.beginFrame();
     const noBuildDeadline = performance.now();
-    this.blades.update(canonical, origin, noBuildDeadline, timestamp / 1000, viewCone, false, timestamp);
-    this.cards?.update(canonical, origin, noBuildDeadline, timestamp / 1000, viewCone, false, timestamp);
+    this.blades.update(canonical, origin, noBuildDeadline, visualTime, viewCone, false, timestamp);
+    this.cards?.update(canonical, origin, noBuildDeadline, visualTime, viewCone, false, timestamp);
     this.frameInputs ??= {};
     const focus=this.terrainView.focusChunk;
     const frame = this.frameInputs;
@@ -369,8 +376,9 @@ export class MeadowGrassField {
       this.cards.workRunner = this.workRunner;
     }
     // Blades first: the ground under the player matters more than the horizon.
-    this.blades.update(canonical, origin, deadline, timestamp / 1000, viewCone, true, this.publicationFrame);
-    this.cards?.update(canonical, origin, deadline, timestamp / 1000, viewCone, true, this.publicationFrame);
+    const visualTime = vegetationVisualTime(timestamp / 1000);
+    this.blades.update(canonical, origin, deadline, visualTime, viewCone, true, this.publicationFrame);
+    this.cards?.update(canonical, origin, deadline, visualTime, viewCone, true, this.publicationFrame);
     if (this.cards?.trackCardVisibility) {
       PerfCounters.set('vegetationCardRequested', this.cards.stats.requested ?? 0);
       PerfCounters.set('vegetationCardPublished', this.cards.stats.stems);

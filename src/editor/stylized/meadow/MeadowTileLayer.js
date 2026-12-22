@@ -25,6 +25,9 @@ const LOADING_PUBLICATION_BYTES = 4 * 1024 * 1024;
  *    are pooled and reused as tiles leave and rebuild. Allocating them fresh
  *    showed up as 40–230 ms collector pauses while running across the meadow.
  */
+/** `publicationCoverage` fades a tile in over this long; a settled tile arrived before any clock starts. */
+const ARRIVAL_SECONDS = 0.35;
+const SETTLED = -1;
 /** Stems compacted between deadline checks. */
 const SLICE_STEMS = 256;
 /** Recycled outputs kept per band; past this they are left to the collector. */
@@ -504,7 +507,7 @@ export class MeadowTileLayer {
     if (!previousCapacity || this.templates[band].instanceCount > previousCapacity) {
       // Keep an active arrival fade across a rapid second promotion. A ground
       // refresh of already-present ranks must not make the whole tile blink.
-      if (!tile.output?.count || this.time - tile.revealTime >= 0.35) {
+      if (!tile.output?.count || this.time - tile.revealTime >= ARRIVAL_SECONDS) {
         tile.revealTime = this.time;
         tile.revealRank = previousCapacity;
       }
@@ -516,6 +519,18 @@ export class MeadowTileLayer {
     tile.buildId = ++this.buildSerial;
     this.batchDirty = true;
     return true;
+  }
+
+  /**
+   * Ends every arrival fade still open at `time`. For a clock that was held or set back (captures
+   * do both): there a later stamp would keep its tile invisible for good.
+   */
+  settleArrivals(time) {
+    for (const tile of this.tiles.values()) {
+      if (!(time - tile.revealTime < ARRIVAL_SECONDS)) continue;
+      tile.revealTime = SETTLED;
+      this.batchDirty = true;
+    }
   }
 
   /** Nobody plays during a boosted load: there the shared frame budget and the turn's deadline are the only limits. */

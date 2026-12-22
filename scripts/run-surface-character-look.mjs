@@ -22,6 +22,7 @@ const { values: args } = parseArgs({ options: {
   out: { type: 'string', default: 'tmp/surface-character/round-0' },
   poses: { type: 'string', default: 'tmp/surface-character/poses.json' },
   only: { type: 'string' },
+  query: { type: 'string' },
 } });
 const DECIDUOUS = 6;
 const LIGHT = Object.freeze({ hour: 12, weather: 'off' });
@@ -78,7 +79,8 @@ async function town(page) {
 const release = await waitForPerfRunLock(path.join(root, 'tmp', `perf-browser-${process.platform}.lock`));
 let browser, monitor;
 try {
-  const url = `${args.url}/?qaVisual=1`;
+  // `--query vegetationResponse=off`: the same poses with a URL switch, for an A/B.
+  const url = `${args.url}/?qaVisual=1${args.query ? `&${args.query}` : ''}`;
   browser = await openQaBrowser(chromium, { url, root, warm: true, page: { viewport: { width: 1600, height: 900 }, deviceScaleFactor: 1 },
     launch: { headless: false, ...qaBrowserLaunchOptions(), args: ['--enable-unsafe-webgpu', '--ignore-gpu-blocklist', '--use-angle=default',
       '--force_high_performance_gpu', '--disable-features=CalculateNativeWinOcclusion', '--disable-backgrounding-occluded-windows',
