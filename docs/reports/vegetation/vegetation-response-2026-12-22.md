@@ -1,5 +1,12 @@
 # Vegetation response · evidence report
 
+**22 December 2026 · V06 off on perf, V02's CPU bursts fixed (`laptop-rtx5050`, `62780713`).**
+- **V06 FAILED:** alone against `off`, GPU p50 +1.39/+1.88/+1.09 ms and CPU p95 +3.77/+1.56/+1.55 ms (limits 0.50 and 0.30). It reads 12–16 ground texels per plant vertex. Off until its exposure comes from one precomputed lookup.
+- **V02:** the 3 ms certification bursts are spread over frames (`50d78398`); its GPU, CPU and frame medians are within limits. Its blocker fixture passed on `8e21638d`.
+- **V03+V05+V07:** GPU, CPU and frame medians within limits. **V09:** CPU p95 median +1.09 ms with split signs, inconclusive.
+- **Hitches unresolved** for every arm: identical runs differ by up to 27 and the limit is 0.
+- **Not cleared yet:** the gate on the combined shipped set, the V04 rebake, the 24-pose release run. Tables: [queue item 68](../../queue/long-run-queue-2026-12-22.md).
+
 **21 December 2026 (later) · V09 mip blocker fixed, V01 failure located (CPU, `8d28da37`).**
 - **V09 release blocker 2 (prototype 16 mip 5):** fixed in `8d28da37`. A coarse mip's alpha scale moves whole bins, and two texels tied at 125 let mip 5 reach only 11 or 13 of 11.59 covered texels; the builder took 11 (94.90 %). It now lifts tied texels one at a time (ties by index, same 8× gain cap) when a level ends more than half a texel from its coverage. The 40 albedo mip chains are rebaked: lowest practical-mip coverage 98.76 % of level zero, `test/exploration-runtime.test.js` passes. Level zero and colour are unchanged; the KTX2 atlases pick it up at the item 70 rebake. V09's remaining blocker is its motion gate (`NO_GAIN`).
 - **V01 perf failure located:** in the three `perf-each` blocks the extra CPU is render submission (p95 +2.6 to +8 ms against the A runs), while scenery update stays within 0.3 ms and CPU update p50 within 1.6 ms. The canopy build and WSC work are not the cost. The suspect is the companion texture binding V01 adds to every outdoor receiver material. Next: profile render submission with and without that binding before retrying V01. V01 stays off; status `FAILED`.
@@ -7,7 +14,7 @@
 **21 December 2026 · motion suite, remaining look poses and perf (`laptop-rtx5050`, `43435e1a`); V01 off on perf.**
 - **Motion:** V02, V06 and V08 within noise on every clip measured; shipped default within noise. V09 `NO_GAIN` (−0.3 %/−0.4 % on rainforest pan/gust; the gate's ≥10 % is not met). `all` regresses rainforest gust +4–7 %, recheck after the V04 rebake. Noise now comes from a repeat of `off` (`a2b16993`).
 - **Look:** V06 and V07 4 of 4, 0 errors; V07 within noise, V06's differences are sway pose only.
-- **Perf:** shipped against `off` **FAILED** in all three blocks (GPU p50 +2.8–4.5 ms, CPU p95 +9–13 ms, frame p95 +7–11 ms). Per feature: **V01 FAILED** (CPU p95 over the limit in all three blocks, GPU p50 +1.1 ms mean) and switched off; V02 needs two more blocks; the others sit within single-block noise. Details and evidence paths: [long-run item 68](../../queue/long-run-queue-2026-12-22.md#68-vegetation-response--native-acceptance-of-v00-onwards--in-progress-v02-v03-and-v05v09-on-in-main-v01-off-perf).
+- **Perf:** shipped against `off` **FAILED** in all three blocks (GPU p50 +2.8–4.5 ms, CPU p95 +9–13 ms, frame p95 +7–11 ms). Per feature: **V01 FAILED** (CPU p95 over the limit in all three blocks, GPU p50 +1.1 ms mean) and switched off; V02 needs two more blocks; the others sit within single-block noise. Details and evidence paths: [long-run item 68](../../queue/long-run-queue-2026-12-22.md#68-vegetation-response--native-acceptance-of-v00-onwards--in-progress-v02-v03-v05-and-v07v09-on-in-main-v01-and-v06-off-perf).
 - **Not cleared yet:** shipped rerun without V01, V02 blocks 4–5, the fixture captures (harness `197f9463`), the V04 rebake.
 
 **20 December 2026 · V02 fixed & re-enabled, V04 WebGPU storage conflict fixed, native visual clearances (`laptop-rtx5050`).**
@@ -15,13 +22,13 @@
 - **V04/all WebGPU fix (`c21109b2`, merged `a7899ec1`):** fixed `instancePivotWorld` (`distanceNormals.js`) binding `StorageInstancedBufferAttribute` as a vertex attribute (which caused 1,855 WebGPU validation errors and a black `town-off-12` frame under `all`). Also stripped rock `tangent` attributes in `StylizedRockView.js` (`3ff53fc3`) for WebGPU's 8-vertex-buffer limit.
 - **Visual clearances (`3ff53fc3` / `a7899ec1`, RTX 5050):** `off-url` & `off-repeat` **24/24 PASS, 0 errors**; `V05` (4/4), `V08` (4/4), `V09` (4/4) PASS with 0 errors and all within noise; `V06` (2/4) & `V07` (3/4) PASS with 0 errors on completed poses; `all` (7 key poses incl. `town-off-12`) **0 errors** and `town-off-12` restored (`3.22` vs noise `2.05`). Unattended `--headed` Perf ABBA blocks, motion clips, and occlusion/visibility fixtures remain open. See [CF ledger](close-foliage-2026-12-20.md) and [queue item 68](../../queue/long-run-queue-2026-12-22.md).
 
-**Updated** 2026-12-21 · **Plan** [vegetation lighting and motion](../../plans/vegetation/vegetation-lighting-and-motion-2026-12-18.md) ·
+**Updated** 2026-12-22 · **Plan** [vegetation lighting and motion](../../plans/vegetation/vegetation-lighting-and-motion-2026-12-18.md) ·
 **Machine-readable status** [vegetation-response-status.json](vegetation-response-status.json) · **Native runs** queued as
-[long-run item 68](../../queue/long-run-queue-2026-12-22.md#68-vegetation-response--native-acceptance-of-v00-onwards--in-progress-v02-v03-and-v05v09-on-in-main-v01-off-perf)
+[long-run item 68](../../queue/long-run-queue-2026-12-22.md#68-vegetation-response--native-acceptance-of-v00-onwards--in-progress-v02-v03-v05-and-v07v09-on-in-main-v01-and-v06-off-perf)
 
 `BASE` = `6dccbdc0b13c36b71c1f3c8649e769af128399f5` (the `main` this work started from).
 Latest native-tested code: `a7899ec163603e3a0080136bd39cb3e5afadd5db`.
-V01–V03 and V05–V09 are enabled in the shipped configuration (`V02` re-enabled `3ff53fc3`). V04 remains off pending queue item 70.
+V02, V03, V05 and V07–V09 are enabled in the shipped configuration. V01 and V06 are off on perf; V04 remains off pending queue item 70.
 Use `?vegetationResponse=off` for the control.
 
 | ID | Status | Implementation | Blocked by / next |
@@ -32,11 +39,11 @@ Use `?vegetationResponse=off` for the control.
 | V03 | CPU_PASS, native pending | directional transmission by response class (`770fe73f`) | native visual A/B |
 | V04 | CPU_PASS, native pending | leaf/cluster/crown normals by distance (`f025dbe7`) | handoff implemented in `c696cb86`, source check and rebake blocked, native A/B pending |
 | V05 | CPU_PASS, native pending | soil pigment from cover, wet-shade moss (`beb1fcd3`) | all bands wired in `80bc3c73`, native transitions pending |
-| V06 | CPU_PASS, native pending | sheltered motion including flowers and card sheen (`3b60afd1`, `09b03ea9`) | native motion clips |
+| V06 | FAILED (perf, `laptop-rtx5050`), off | sheltered motion including flowers and card sheen (`3b60afd1`, `09b03ea9`) | motion and look within noise; GPU p50 +1.39 ms, needs one precomputed exposure lookup |
 | V07 | CPU_PASS, native pending | understory stops toward biome body (`3320203f`) | stand and cache checks in `30d9a88f`, proxy table and native A/B pending |
 | V08 | CPU_PASS, native pending | sky fog and quantized reach (`870a0a3e`, `149565e3`) | town and indoor sightlines, native savings |
 | V09 | CPU_PASS, native pending | flutter and arriving meadow ranks (`53bfbbcf`, `09b03ea9`) | mip 5 fixed (`8d28da37`); motion gate `NO_GAIN` |
-| V10 | IN PROGRESS | effective selection and paired route scoring (`fe22f9c8`) | perf gate failed on `43435e1a`; leave-one-out bisect paused at 17 of 28 runs (queue item 68), then fixtures, shipped rerun, V04 rebake and review |
+| V10 | IN PROGRESS | effective selection and paired route scoring (`fe22f9c8`) | perf gate failed with V06 on; rerun without it, then V04 rebake, 24-pose release run and review |
 
 ## Final-test readiness on 2026-12-19
 

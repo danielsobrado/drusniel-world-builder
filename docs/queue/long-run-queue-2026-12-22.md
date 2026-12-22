@@ -2093,10 +2093,10 @@ were trimmed and levelled offline but not heard in game.
   `true`; then against `c69465a4` for all of it. Frame-time p95, draws, and hitches when the first animal or person of a
   kind appears.
 
-### 68. Vegetation response · native acceptance of V00 onwards — in progress; V02, V03 and V05–V09 on in `main` (V01 off: perf)
+### 68. Vegetation response · native acceptance of V00 onwards — in progress; V02, V03, V05 and V07–V09 on in `main` (V01 and V06 off: perf)
 
 - **Decision (2026-12-19):** the user switched it on in `main` ahead of the native run: `stylizedSurface.vegetationResponse`
-  `enabled: true` with V01–V03 and V05–V09 (including V05 and V07 since `6ceaecba`).
+  `enabled: true` with V02, V03, V05 and V07–V09 (V05 and V07 since `6ceaecba`; V01 and V06 since switched off).
   V04 waits for its impostor rebake. The `off` arm (`?vegetationResponse=off`) is still the
   BASE control, so the runner commands below are unchanged.
 
@@ -2355,10 +2355,26 @@ were trimmed and levelled offline but not heard in game.
   - **Where V06+V09's CPU time goes:** of the four groups, only this one raises draw submission in every run (about +3 ms a frame,
     part of it from dividing by fewer frames). V09's four extra per-draw node updates are not it: 0.12 µs a draw measured on the CPU,
     at most 0.2 ms over 1,500 draws. A busier GPU holding up submission is possible and not shown.
-  - **Next (waits for the PC to be free; the user is back at it since 12:41):** time V06 and V09 apart on `5ff2dca5`, three ABBA
-    blocks each, 24 runs, about 40 minutes: `off` against `V06`, then `off` against `V09`, with the item's perf command on a frozen
-    server (`serve-world-visual-snapshot.mjs <sha> 5271 <sha>`). Not on `4fab7e13`: its bark has no matching atlases yet.
-    Then find V02's CPU p95 and V03+V05+V07's GPU p95, fix or switch off what still fails, and rerun the gate.
+  - **Split timed (2026-12-22, evening): V06 FAILED and is off.** Each arm against `off`, three ABBA blocks, 48 valid runs (one cold
+    start failed and was repeated), no foreign browser beside an accepted run. Tested `62780713`, a local commit (`refs/qa/v02-spread`):
+    `5ff2dca5` plus the V02 fix of `50d78398`. Evidence `tmp/vegetation-response/62780713/laptop-rtx5050/batch-01/perf/`.
+    Block 1 / 2 / 3 (**median**):
+
+    | Arm | GPU p50 (0.50) | GPU p95 (0.75) | CPU p95 (0.30) | Frame p95 (0.50) | Hitches (0) |
+    |---|---|---|---|---|---|
+    | V02 | +0.12 / +1.37 / −0.03 (**+0.12**) | −1.03 / +1.06 / +0.27 (**+0.27**) | −0.87 / +2.85 / −7.36 (**−0.87**) | −0.48 / +4.50 / −4.17 (**−0.48**) | +24 / +1.5 / +23 (**+23**) |
+    | V06 | +1.39 / +1.88 / +1.09 (**+1.39**) | −2.14 / +1.67 / +0.39 (**+0.39**) | +3.77 / +1.56 / +1.55 (**+1.56**) | +2.53 / +0.44 / +0.62 (**+0.62**) | −20.5 / +9.5 / +9 (**+9**) |
+    | V09 | −0.31 / +0.33 / −0.06 (**−0.06**) | +0.26 / −1.33 / +1.21 (**+0.26**) | +1.09 / −2.17 / +2.27 (**+1.09**) | +2.82 / −0.88 / −1.85 (**−0.88**) | −11 / +17 / +19 (**+17**) |
+    | V03+V05+V07 | +0.02 / +0.01 / −1.13 (**+0.01**) | 0.00 / −0.57 / +0.35 (**0.00**) | +0.70 / −3.71 / +0.12 (**+0.12**) | −1.77 / −1.22 / −2.04 (**−1.77**) | −24.5 / +21.5 / +11.5 (**+11.5**) |
+
+    Only V06 repeats its sign on GPU p50, CPU p95 and frame p95, and only it raises draw submission in every run. V09's CPU p95 is
+    over the limit on the median but split. **Hitches are not resolved, and no arm but V06 is called passed or failed on them:** the
+    counter takes every frame over 16.7 ms, about 480 of 710 frames here, and identical runs differ by up to 27. The limit stands.
+  - **V02's bursts are fixed (`50d78398`):** its certification ran in one 3 ms slice about 26 times a run. Spread at 0.5 ms a frame, the
+    WSC update averages +0.12 ms and its p95 no longer separates from `off`.
+  - **V06's way back:** one precomputed exposure lookup per plant in place of 12–16 ground texels per vertex, then this split again.
+  - **Next:** the fair gate on the set now shipped, `off` against V02+V03+V05+V07+V08+V09, three blocks on `62780713` (it needs
+    the PC free). Not on `4fab7e13` or later: its bark has no matching atlases yet.
   - **V04 (item 70) waits** for item 77's look to be settled: its bark changes the impostor signature, so one bake covers both.
   - **Fixture captures (`off`, V01, V02, V08; `occlusion` at 9 and 16) clear nothing.** V02 had 0 certified texels ("casters not
     ready"), fixed in `584a46aa`. The 9 frames are void: bushes and meadow grass stand on the

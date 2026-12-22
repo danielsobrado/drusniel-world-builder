@@ -28,6 +28,7 @@ exceptions.
 | `continuousLodTransitions` | `config/render-enhancements.yaml` | Failed its native run on 2026-12-19; the stall was fixed on the CPU on 2026-12-21 ([plan](plans/lod-transitions/01-transition-state-correctness-2026-12-19.md)) | Item 6 |
 | `spatialPerformanceOverlay` | `config/render-enhancements.yaml` | A debug tool | Nothing: turn it on when needed |
 | `vegetationResponse.features.V01` | `editor.config.yaml` | Failed its performance gate ([report](reports/vegetation/vegetation-response-2026-12-22.md)) | A cheaper version |
+| `vegetationResponse.features.V06` | `editor.config.yaml` | Failed its performance gate: GPU p50 +1.4 ms ([report](reports/vegetation/vegetation-response-2026-12-22.md)) | One precomputed exposure lookup in place of 12–16 texels a vertex |
 | `vegetationResponse.features.V04` | `editor.config.yaml` | Needs an impostor rebake | Item 70 |
 | `closeFoliage.hierarchy`, `.shrubDetail`, `.treeDetail` | `editor.config.yaml` | Their packs and atlas are not published ([report](reports/vegetation/close-foliage-2026-12-20.md)) | Item 71 |
 | `worldPartition.hlod.options.publishedHandoff` | `editor.config.yaml` | Drew flat green slabs in place of near forest | A fix, then item 64 |
@@ -43,7 +44,7 @@ Built and switched on. The run decides whether each stays on.
 
 | Work | Item | Details |
 |---|---|---|
-| Vegetation response, V02, V03 and V05–V09 | 68, in progress | The shipped set failed performance in three blocks; the search for the cause stopped at 17 of 28 runs. [Report](reports/vegetation/vegetation-response-2026-12-22.md), [plan](plans/vegetation/vegetation-lighting-and-motion-2026-12-18.md) |
+| Vegetation response, V02, V03, V05 and V07–V09 | 68, in progress | V06 caused the measured GPU cost and is off; V02's CPU bursts are fixed. The gate on the remaining set is next. [Report](reports/vegetation/vegetation-response-2026-12-22.md), [plan](plans/vegetation/vegetation-lighting-and-motion-2026-12-18.md) |
 | Surface character: moss, lichen, dirt and wear | 77, paused | Look loop paused after seven rounds; the impostors need a rebake. [Guide](guides/rendering/surface-coatings-2026-12-22.md) |
 | Close foliage tone, edge and optics | 71 | [Report](reports/vegetation/close-foliage-2026-12-20.md), [plan](plans/vegetation/close-foliage-geometry-and-lighting-2026-12-19.md) |
 | Procedural craftsmanship in towns | 72 | [Report](reports/settlements/procedural-craftsmanship-2026-12-20.md) |

@@ -180,7 +180,7 @@
     },
     {
       "id": "V06",
-      "status": "CPU_PASS",
+      "status": "FAILED",
       "baseSha": "6dccbdc0b13c36b71c1f3c8649e769af128399f5",
       "candidateSha": "ba22a1a1db5a3cd7ca0517c6845be2f4b97f266e",
       "implementationCommits": [
@@ -189,7 +189,8 @@
       ],
       "cpuEvidence": "tests 6/6",
       "blockedBy": [
-        "native motion clips"
+        "native motion clips",
+        "Perf gate 2026-12-22 on 62780713 (laptop-rtx5050): GPU p50 +1.39/+1.88/+1.09 ms (limit 0.5), CPU p95 +3.77/+1.56/+1.55 ms (limit 0.3). Off until the exposure is one precomputed lookup."
       ],
       "reviewerVerdict": "PENDING"
     },
