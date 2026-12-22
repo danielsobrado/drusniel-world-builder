@@ -1,5 +1,4 @@
 import {
-  ELEVATED_PLACEMENT_TOLERANCE,
   MAX_HISTORY_ENTRIES,
   PAINT_INTERVAL_MS,
   PRIMARY_POINTER_BUTTON,
@@ -7,51 +6,30 @@ import {
   VALID_EDITOR_TOOLS,
   VALID_TERRAIN_MODES,
 } from './constants.js';
-import { createWorldDocument, loadWorldDocument } from './WorldDocument.js';
+import { notifyListeners } from './notifyListeners.js';
+import { mergePatchIntoStroke, patchFromStroke } from './TerrainStroke.js';
 import { createWorldCommands, editorShortcut } from './ui/commands/EditorCommands.js';
 import { executeConstructionCommand } from './construction/ConstructionCommands.js';
-import {
-  closestPointOnCubicBezierPath,
-  controlPointsForSegment,
-  findCubicBezierSelfIntersections,
-  moveCubicBezierAnchor,
-  setCubicBezierHandle,
-} from './construction/curve/CubicBezierPath.js';
-import {
-  GRID_SIZE,
-  flattenHandlesAround,
-  resolveAnchorSnap,
-  snapRadiiFor,
-  snappingEnabled,
-} from './construction/curve/CurveSnapping.js';
-import { projectedPixelHeight } from './stylized/lod/projectedLod.js';
-import {
-  TOP_RADIUS_DEFAULT,
-  TOP_RADIUS_RANGE,
-  applyTopEdit,
-  flattenTop,
-} from './construction/masonry/WallTopEdit.js';
-import { createWallTopProfile } from './construction/masonry/WallTopProfile.js';
+import { TOP_RADIUS_DEFAULT } from './construction/masonry/WallTopEdit.js';
 import {
   createConstructionDraft,
   drawingLookFromRecord,
 } from './construction/ConstructionDrawingLook.js';
-import { cutFeatureStyle, resolveCutStroke, resolveWindowGroup, WINDOW_LINK_ARC } from './construction/ConstructionCutStroke.js';
-import { CONSTRUCTION_DRAW_SHAPES, constructionPathFromGesture } from './construction/ConstructionDrawingPath.js';
+import { CONSTRUCTION_DRAW_SHAPES } from './construction/ConstructionDrawingPath.js';
 import { ConstructionEditAudio } from './construction/ConstructionEditAudio.js';
-import { constructionCutIntent } from './construction/ConstructionPointerIntent.js';
-export { isUsableConstructionStroke } from './construction/ConstructionDrawingPath.js';
-
-function notifyConstructionAudio(audio, action, ...args) {
-  try {
-    audio?.[action](...args);
-  } catch (error) {
-    console.error('Construction history audio failed.', error);
-  }
-}
-
-/** Commit a raise/lower burst as one history entry once the keys settle. */
-const TOP_EDIT_COMMIT_MS = 250;
+import { deleteSelectedAnchor } from './construction/gestures/AnchorGesture.js';
+import {
+  beginConstructionGesture,
+  finishConstructionGesture,
+  moveConstructionGesture,
+  openPaletteAtPointer,
+} from './construction/gestures/ConstructionPointer.js';
+import {
+  commitPendingTopEdit,
+  handleWallTopKey,
+  setWallTopStyle,
+  trackHoveredArc,
+} from './construction/gestures/WallTopGesture.js';
 
 const SECONDARY_POINTER_BUTTON = 2;
 /**
@@ -61,173 +39,40 @@ const SECONDARY_POINTER_BUTTON = 2;
 const POINTER_TAP_DISTANCE = 6;
 const POINTER_TAP_MS = 400;
 
-/** How far a cut stroke's tip reaches for a wall to preview an opening on. */
-const CUT_PREVIEW_RADIUS = 1.5;
+/** DOM event to the `boundHandlers` entry that answers it. */
+const CANVAS_EVENTS = Object.freeze([
+  ['pointerdown', 'pointerDown'],
+  ['pointermove', 'pointerMove'],
+  ['pointerup', 'pointerUp'],
+  ['pointercancel', 'pointerUp'],
+  ['pointerleave', 'pointerLeave'],
+  ['contextmenu', 'contextMenu'],
+]);
+const WINDOW_EVENTS = Object.freeze([
+  ['keydown', 'keyDown'],
+  ['keyup', 'keyUp'],
+]);
 
-/**
- * The snapping options an anchor drag runs with.
- *
- * Free placement is the default, so the ground grid is named only when the
- * explicit precision toggle asked for it — it is no longer a step the cascade
- * takes on its own. Ctrl suppresses the grid exactly as it suppresses the
- * anchor, curve and alignment candidates.
- */
-export function anchorSnapOptions(stepSnap, event) {
-  const enabled = snappingEnabled(event);
-  return {
-    enabled,
-    gridSize: enabled && stepSnap ? GRID_SIZE : null,
-  };
+function clamp(value, minimum, maximum) {
+  return Math.max(minimum, Math.min(maximum, value));
 }
 
-/** Allocate an opening id that cannot collide with holes left by deletions. */
-function nextOpeningFeatureId(record) {
-  const used = new Set(record.features.map(({ id }) => id));
-  let index = record.features.length + 1;
-  let id = `opening-${record.id}-${index}`;
-  while (used.has(id)) {
-    index += 1;
-    id = `opening-${record.id}-${index}`;
+function notifyConstructionAudio(audio, action, ...args) {
+  try {
+    audio?.[action](...args);
+  } catch (error) {
+    console.error('Construction history audio failed.', error);
   }
-  return id;
-}
-
-/** The rectangle a stroke covers, or `null` for an empty one. */
-function strokeBounds(stroke) {
-  if (!Array.isArray(stroke) || stroke.length === 0) return null;
-  const bounds = { minX: Infinity, maxX: -Infinity, minZ: Infinity, maxZ: -Infinity };
-  for (const point of stroke) {
-    bounds.minX = Math.min(bounds.minX, point.x);
-    bounds.maxX = Math.max(bounds.maxX, point.x);
-    bounds.minZ = Math.min(bounds.minZ, point.z);
-    bounds.maxZ = Math.max(bounds.maxZ, point.z);
-  }
-  return bounds;
 }
 
 /**
- * The rectangle a path covers, from its control points rather than its anchors.
+ * The editor's tools, selection and undo history over an authored world.
  *
- * A cubic stays inside the hull of its control polygon, and the control polygon
- * reaches further than the anchors do. Bounds built from the anchors would
- * therefore shrink past the curve where it bulges, and a wall that bulges toward
- * a stroke would be filtered out of the very query that needs it.
+ * What a wall-tool gesture does lives in `construction/gestures/`; the state
+ * those gestures share is kept here, where the menus, the escape stack and the
+ * natural-editor layer read it too. Documents, voxel stamps and environment
+ * looks belong to `TerrainAwareEditorController`.
  */
-function pathBounds(path) {
-  const bounds = { minX: Infinity, maxX: -Infinity, minZ: Infinity, maxZ: -Infinity };
-  for (const segment of path.segments) {
-    for (const point of controlPointsForSegment(path, segment)) {
-      bounds.minX = Math.min(bounds.minX, point.x);
-      bounds.maxX = Math.max(bounds.maxX, point.x);
-      bounds.minZ = Math.min(bounds.minZ, point.z);
-      bounds.maxZ = Math.max(bounds.maxZ, point.z);
-    }
-  }
-  return bounds;
-}
-
-/** Gap between two axis-aligned rectangles, zero when they overlap. */
-function rectangleGap(a, b) {
-  const dx = Math.max(b.minX - a.maxX, a.minX - b.maxX, 0);
-  const dz = Math.max(b.minZ - a.maxZ, a.minZ - b.maxZ, 0);
-  return Math.hypot(dx, dz);
-}
-
-/**
- * Constructions a stroke could cut into, nearest first.
- *
- * `resolveCutStroke` intersects the stroke with every path it is handed. That is
- * affordable once, on release, and is not affordable on every pointer sample of
- * a drag. Rectangle-to-rectangle distance is the cheap prefilter, and both
- * rectangles are built to be supersets of the geometry they stand for, so a wall
- * the cut would actually touch cannot fall outside the query.
- *
- * @param stroke the sampled `{ x, z }` points, tip last.
- * @param radius how far outside the wall's footprint still counts, in metres.
- */
-export function constructionsNear(records, stroke, radius = CUT_PREVIEW_RADIUS) {
-  const bounds = strokeBounds(stroke);
-  if (!bounds) return [];
-  const tip = stroke.at(-1);
-  const found = [];
-  for (const record of records) {
-    if (record.path?.type !== 'cubicBezier') continue;
-    const wall = pathBounds(record.path);
-    const gap = rectangleGap(bounds, wall);
-    if (gap > radius + (record.dimensions?.thickness ?? 0) / 2) continue;
-    const tipGap = rectangleGap({ minX: tip.x, maxX: tip.x, minZ: tip.z, maxZ: tip.z }, wall);
-    found.push({ record, distance: gap, tipDistance: tipGap });
-  }
-  // A stroke that reaches two walls touches both rectangles equally; the one the
-  // pointer has got to is the one worth drafting, and the ids settle the rest.
-  return found.sort((left, right) => (left.distance - right.distance)
-    || (left.tipDistance - right.tipDistance)
-    || left.record.id.localeCompare(right.record.id, undefined, { numeric: true }));
-}
-
-/**
- * The record a wall becomes once `cuts` land on it, with the segments they
- * dirty.
- *
- * Shared by the live cut preview and the commit, so the opening the user drags
- * is built by the code that builds the opening they get — the ids, the sill and
- * the window grouping included. Pure: `record` is read, never written, and the
- * store is not involved.
- *
- * @param cuts entries from `resolveCutStroke` that belong to this wall.
- * @param options.styleFor `(cut) => feature fields`; geometry still decides the
- *   kind, the openings grid only expresses a preference.
- * @param options.arcTable the wall's arc table, for window link grouping.
- * @param options.link whether nearby windows share a surround.
- */
-export function applyCutFeatures(record, cuts, {
-  styleFor,
-  arcTable = null,
-  link = true,
-} = {}) {
-  let features = record.features;
-  const dirtySegmentIds = new Set();
-  for (const cut of cuts) {
-    const style = styleFor(cut);
-    // Link against the features gathered so far, so a second window in one
-    // stroke can join the group the first one just created.
-    const working = { ...record, features };
-    const group = style.kind === 'window'
-      ? resolveWindowGroup(
-        working,
-        { segmentId: cut.segmentId, arcFraction: cut.arcFraction },
-        arcTable,
-        { link },
-      )
-      : null;
-    if (group && arcTable) {
-      const s = arcTable.toArc(cut.segmentId, cut.arcFraction);
-      features = features.map((entry) => {
-        if (entry.kind !== 'window' || entry.segmentId !== cut.segmentId) return entry;
-        const other = arcTable.toArc(entry.segmentId, entry.arcFraction);
-        if (Math.abs(other - s) > WINDOW_LINK_ARC) return entry;
-        return { ...entry, group };
-      });
-    }
-    features = [
-      ...features,
-      {
-        id: nextOpeningFeatureId(working),
-        ...style,
-        segmentId: cut.segmentId,
-        arcFraction: cut.arcFraction,
-        width: cut.width,
-        group,
-      },
-    ];
-    dirtySegmentIds.add(cut.segmentId);
-  }
-  return {
-    record: { ...record, features, path: { ...record.path, features } },
-    dirtySegmentIds: [...dirtySegmentIds],
-  };
-}
-
 export class EditorController {
   constructor({
     tileMap,
@@ -356,14 +201,12 @@ export class EditorController {
       keyUp: (event) => this.onKeyUp(event),
     };
 
-    this.canvas.addEventListener('pointerdown', this.boundHandlers.pointerDown);
-    this.canvas.addEventListener('pointermove', this.boundHandlers.pointerMove);
-    this.canvas.addEventListener('pointerup', this.boundHandlers.pointerUp);
-    this.canvas.addEventListener('pointercancel', this.boundHandlers.pointerUp);
-    this.canvas.addEventListener('pointerleave', this.boundHandlers.pointerLeave);
-    this.canvas.addEventListener('contextmenu', this.boundHandlers.contextMenu);
-    window.addEventListener('keydown', this.boundHandlers.keyDown);
-    window.addEventListener('keyup', this.boundHandlers.keyUp);
+    for (const [type, handler] of CANVAS_EVENTS) {
+      this.canvas.addEventListener(type, this.boundHandlers[handler]);
+    }
+    for (const [type, handler] of WINDOW_EVENTS) {
+      window.addEventListener(type, this.boundHandlers[handler]);
+    }
   }
 
   get activeCamera() {
@@ -441,8 +284,20 @@ export class EditorController {
       this.cancelConstructionGesture();
       this.setSelectedConstruction(null);
     }
+    this.refreshToolView();
+  }
+
+  /** Redraw what follows the active tool, and publish the new state. */
+  refreshToolView() {
     this.updatePreviews();
     this.emitState();
+  }
+
+  /** Make `tool` active with no object selected. */
+  activateTool(tool) {
+    this.tool = tool;
+    this.setSelectedObject(null);
+    this.refreshToolView();
   }
 
   selectSceneEntity({ kind, id, additive = false }) {
@@ -458,8 +313,7 @@ export class EditorController {
     } else {
       return;
     }
-    this.updatePreviews();
-    this.emitState();
+    this.refreshToolView();
   }
 
   selectTerrainMode(mode) {
@@ -467,10 +321,7 @@ export class EditorController {
       return;
     }
     this.terrainMode = mode;
-    this.tool = 'terrain';
-    this.setSelectedObject(null);
-    this.updatePreviews();
-    this.emitState();
+    this.activateTool('terrain');
   }
 
   selectTile(tileId) {
@@ -479,10 +330,7 @@ export class EditorController {
     }
     this.selectedTileId = tileId;
     this.terrainMode = 'paint';
-    this.tool = 'terrain';
-    this.setSelectedObject(null);
-    this.updatePreviews();
-    this.emitState();
+    this.activateTool('terrain');
   }
 
   selectObjectDefinition(definitionKey) {
@@ -490,10 +338,7 @@ export class EditorController {
       return;
     }
     this.selectedObjectKey = definitionKey;
-    this.tool = 'object';
-    this.setSelectedObject(null);
-    this.updatePreviews();
-    this.emitState();
+    this.activateTool('object');
   }
 
   selectBrush(brushSize) {
@@ -501,8 +346,7 @@ export class EditorController {
       return;
     }
     this.brushSize = brushSize;
-    this.updatePreviews();
-    this.emitState();
+    this.refreshToolView();
   }
 
   selectConstructionMode(mode) {
@@ -512,11 +356,8 @@ export class EditorController {
     this.cancelConstructionGesture();
     this.constructionGizmo?.close();
     this.constructionMode = mode;
-    this.tool = 'construction';
     if (mode === 'draw') this.setSelectedConstruction(null);
-    this.setSelectedObject(null);
-    this.updatePreviews();
-    this.emitState();
+    this.activateTool('construction');
   }
 
   selectConstructionShape(shape) {
@@ -527,10 +368,10 @@ export class EditorController {
 
   setConstructionDimensions({ height, thickness }) {
     if (Number.isFinite(height)) {
-      this.constructionHeight = Math.max(0.5, Math.min(30, height));
+      this.constructionHeight = clamp(height, 0.5, 30);
     }
     if (Number.isFinite(thickness)) {
-      this.constructionThickness = Math.max(0.1, Math.min(10, thickness));
+      this.constructionThickness = clamp(thickness, 0.1, 10);
     }
     this.emitState();
   }
@@ -602,11 +443,6 @@ export class EditorController {
     this.emitState();
   }
 
-  /** The style the next carved opening takes; see `cutFeatureStyle`. */
-  cutFeatureStyle(cut) {
-    return cutFeatureStyle(cut, this.constructionOpening);
-  }
-
   deleteSelectedConstruction() {
     if (!this.selectedConstructionId || !this.constructionStore) return;
     const constructionId = this.selectedConstructionId;
@@ -618,8 +454,7 @@ export class EditorController {
 
   rotatePlacement() {
     this.objectRotation = (this.objectRotation + 1) % 4;
-    this.updatePreviews();
-    this.emitState();
+    this.refreshToolView();
   }
 
   rotateSelected() {
@@ -630,18 +465,40 @@ export class EditorController {
       return;
     }
 
+    const after = this.transformObject(before, {
+      x: before.x,
+      z: before.z,
+      rotation: before.rotation + 1,
+    });
+    if (after) this.commitObjectChange(before, after);
+  }
+
+  /** Move or turn an object; reports why and returns null when it cannot. */
+  transformObject(object, { x, z, rotation }) {
+    const validation = this.validateObjectPlacement({
+      definitionKey: object.definitionKey,
+      x,
+      z,
+      rotation,
+      ignoreObjectId: object.id,
+    });
+    if (!validation.valid) {
+      this.emitNotice(validation.reason, true);
+      return null;
+    }
     try {
-      const after = this.objectMap.transform(before.id, {
-        x: before.x,
-        z: before.z,
-        rotation: before.rotation + 1,
-      });
-      this.commitHistory({ kind: 'object', before, after });
-      this.refreshObjects();
-      this.emitMap();
+      return this.objectMap.transform(object.id, { x, z, rotation });
     } catch (error) {
       this.emitNotice(error.message, true);
+      return null;
     }
+  }
+
+  /** Record an object edit that has already been applied to the map. */
+  commitObjectChange(before, after) {
+    this.commitHistory({ kind: 'object', before, after });
+    this.refreshObjects();
+    this.emitMap();
   }
 
   startMoveSelected() {
@@ -649,8 +506,7 @@ export class EditorController {
       return;
     }
     this.movingObjectId = this.selectedObjectId;
-    this.updatePreviews();
-    this.emitState();
+    this.refreshToolView();
   }
 
   deleteSelected() {
@@ -663,130 +519,72 @@ export class EditorController {
     }
     this.selectedObjectId = null;
     this.movingObjectId = null;
-    this.commitHistory({ kind: 'object', before, after: null });
-    this.refreshObjects();
-    this.emitMap();
+    this.commitObjectChange(before, null);
   }
 
   undo() {
+    this.stepHistory('undo');
+  }
+
+  redo() {
+    this.stepHistory('redo');
+  }
+
+  stepHistory(direction) {
     // A buffered raise/lower burst has already changed the store but has no
     // history entry yet. Flush it first, or this undo pops the entry before it
     // and the burst then lands on top of the restored state.
     this.flushTopEdit();
-    const entry = this.undoStack.at(-1);
+    const [source, target] = direction === 'undo'
+      ? [this.undoStack, this.redoStack]
+      : [this.redoStack, this.undoStack];
+    const entry = source.at(-1);
     if (!entry) {
       return;
     }
-    this.applyHistory(entry, 'undo');
-    this.undoStack.pop();
-    this.redoStack.push(entry);
-    notifyConstructionAudio(this.constructionAudio, 'history', entry, 'undo');
-    this.emitMap();
-    this.emitState();
-  }
-
-  redo() {
-    this.flushTopEdit();
-    const entry = this.redoStack.at(-1);
-    if (!entry) {
-      return;
-    }
-    this.applyHistory(entry, 'redo');
-    this.redoStack.pop();
-    this.undoStack.push(entry);
-    notifyConstructionAudio(this.constructionAudio, 'history', entry, 'redo');
+    // The entry changes stacks only once it has applied, so a failed step can be retried.
+    this.applyHistory(entry, direction);
+    source.pop();
+    target.push(entry);
+    notifyConstructionAudio(this.constructionAudio, 'history', entry, direction);
     this.emitMap();
     this.emitState();
   }
 
   applyHistory(entry, direction) {
-    if (entry.kind === 'terrain') {
-      this.tileMap.applyPatch(entry.patch, direction);
-      this.terrainView.updatePatch(entry.patch);
-      return;
-    }
-
-    if (entry.kind === 'height') {
-      this.heightField.applyPatch(entry.patch, direction);
-      this.terrainView.updateHeightPatch(entry.patch);
-      return;
-    }
-
-    if (entry.kind === 'object') {
-      this.objectMap.applyChange(entry, direction);
-      this.refreshObjects();
-      return;
-    }
-
-    if (entry.kind === 'construction') {
-      this.constructionStore?.applyChange(entry, direction);
-      const target = direction === 'undo' ? entry.before : entry.after;
-      this.setSelectedConstruction(target?.id ?? null);
-      return;
-    }
-
-    if (entry.kind === 'construction-batch') {
-      const changes = direction === 'undo'
-        ? [...entry.changes].reverse()
-        : entry.changes;
-      for (const change of changes) {
-        this.constructionStore?.applyChange(change, direction);
-      }
-      const last = direction === 'undo'
-        ? entry.changes[0]?.before
-        : entry.changes.at(-1)?.after;
-      this.setSelectedConstruction(last?.id ?? null);
-      return;
-    }
-
-    if (entry.kind === 'world') {
-      this.tileMap.applyPatch(entry.terrainPatch, direction);
-      this.heightField.applyPatch(entry.heightPatch, direction);
-      this.terrainView.updatePatch(entry.terrainPatch);
-      this.terrainView.updateHeightPatch(entry.heightPatch);
-      this.objectMap.replaceAll(direction === 'undo' ? entry.beforeObjects : entry.afterObjects);
-      this.setSelectedObject(null);
-      this.refreshObjects();
+    switch (entry.kind) {
+      case 'terrain':
+        this.tileMap.applyPatch(entry.patch, direction);
+        this.terrainView.updatePatch(entry.patch);
+        break;
+      case 'height':
+        this.heightField.applyPatch(entry.patch, direction);
+        this.terrainView.updateHeightPatch(entry.patch);
+        break;
+      case 'object':
+        this.objectMap.applyChange(entry, direction);
+        this.refreshObjects();
+        break;
+      case 'construction':
+        this.applyConstructionHistory([entry], direction);
+        break;
+      case 'construction-batch':
+        this.applyConstructionHistory(entry.changes, direction);
+        break;
+      default:
+        break;
     }
   }
 
-  clearWorld() {
-    const beforeObjects = this.objectMap.clear();
-    const terrainPatch = this.tileMap.fill(0);
-    const heightPatch = this.heightField.fill(0);
-    if (beforeObjects.length === 0
-        && terrainPatch.indices.length === 0
-        && heightPatch.indices.length === 0) {
-      return;
+  /** Replay wall changes in order, or unwind them in reverse, and select the last one touched. */
+  applyConstructionHistory(changes, direction) {
+    const undoing = direction === 'undo';
+    const ordered = undoing ? [...changes].reverse() : changes;
+    for (const change of ordered) {
+      this.constructionStore?.applyChange(change, direction);
     }
-
-    this.commitHistory({
-      kind: 'world',
-      terrainPatch,
-      heightPatch,
-      beforeObjects,
-      afterObjects: [],
-    });
-    this.setSelectedObject(null);
-    this.terrainView.updatePatch(terrainPatch);
-    this.terrainView.updateHeightPatch(heightPatch);
-    this.refreshObjects();
-    this.emitMap();
-  }
-
-  toDocument() {
-    return createWorldDocument(this.tileMap, this.heightField, this.objectMap);
-  }
-
-  loadDocument(document) {
-    loadWorldDocument(document, this.tileMap, this.heightField, this.objectMap);
-    this.terrainView.refreshAll();
-    this.refreshObjects();
-    this.undoStack = [];
-    this.redoStack = [];
-    this.setSelectedObject(null);
-    this.emitMap();
-    this.emitState();
+    const last = ordered.at(-1);
+    this.setSelectedConstruction((undoing ? last?.before : last?.after)?.id ?? null);
   }
 
   focusCell(x, z) {
@@ -841,17 +639,11 @@ export class EditorController {
       return;
     }
     if (this.tool === 'terrain') {
-      this.canvas.setPointerCapture(event.pointerId);
-      this.painting = true;
-      this.stroke = new Map();
-      this.strokeKind = this.terrainMode === 'paint' ? 'terrain' : 'height';
-      this.lastPaintKey = null;
-      this.editTerrainFromPointer(event, true);
+      this.beginTerrainStroke(event);
       return;
     }
-
     if (this.tool === 'object') {
-      const cell = this.terrainView.pickCell(event.clientX, event.clientY, this.activeCamera);
+      const cell = this.pickCell(event);
       if (cell) {
         this.placeObject(cell);
       }
@@ -859,7 +651,7 @@ export class EditorController {
     }
 
     if (this.movingObjectId) {
-      const cell = this.terrainView.pickCell(event.clientX, event.clientY, this.activeCamera);
+      const cell = this.pickCell(event);
       if (cell) {
         this.moveSelectedTo(cell);
       }
@@ -875,6 +667,19 @@ export class EditorController {
     this.emitState();
   }
 
+  pickCell(event) {
+    return this.terrainView.pickCell(event.clientX, event.clientY, this.activeCamera);
+  }
+
+  beginTerrainStroke(event) {
+    this.canvas.setPointerCapture(event.pointerId);
+    this.painting = true;
+    this.stroke = new Map();
+    this.strokeKind = this.terrainMode === 'paint' ? 'terrain' : 'height';
+    this.lastPaintKey = null;
+    this.editTerrainFromPointer(event, true);
+  }
+
   onPointerMove(event) {
     if (this.isWorldInputBlocked()) {
       if (this.painting || this.constructionDrawing || this.constructionAnchorDrag) {
@@ -882,7 +687,7 @@ export class EditorController {
       }
       return;
     }
-    const cell = this.terrainView.pickCell(event.clientX, event.clientY, this.activeCamera);
+    const cell = this.pickCell(event);
     this.hoveredCell = cell;
     this.updatePreviews();
     this.emitHover(cell);
@@ -892,7 +697,7 @@ export class EditorController {
       // Only track the hovered arc when no gesture owns the pointer, so a
       // drag cannot retarget the raise/lower keys mid-stroke.
       if (!this.constructionDrawing && !this.constructionAnchorDrag) {
-        this.updateConstructionHover(event);
+        trackHoveredArc(this, event);
       }
     }
 
@@ -903,14 +708,7 @@ export class EditorController {
 
   onPointerUp(event) {
     if (event.button === SECONDARY_POINTER_BUTTON) {
-      const start = this.rightPointerStart;
-      this.rightPointerStart = null;
-      if (!start) return;
-      const travel = Math.hypot(event.clientX - start.x, event.clientY - start.y);
-      const elapsed = event.timeStamp - start.time;
-      if (travel <= POINTER_TAP_DISTANCE && elapsed <= POINTER_TAP_MS) {
-        this.openConstructionPalette(event);
-      }
+      this.onSecondaryPointerUp(event);
       return;
     }
     if (
@@ -932,6 +730,18 @@ export class EditorController {
     this.finishStroke();
   }
 
+  /** A right tap opens the wall palette; anything longer was an orbit. */
+  onSecondaryPointerUp(event) {
+    const start = this.rightPointerStart;
+    this.rightPointerStart = null;
+    if (!start) return;
+    const travel = Math.hypot(event.clientX - start.x, event.clientY - start.y);
+    const elapsed = event.timeStamp - start.time;
+    if (travel <= POINTER_TAP_DISTANCE && elapsed <= POINTER_TAP_MS) {
+      openPaletteAtPointer(this, event);
+    }
+  }
+
   pickCanonicalConstructionPoint(event) {
     const render = this.terrainView.pickWorld(
       event.clientX,
@@ -948,161 +758,6 @@ export class EditorController {
     return { x: canonical.x, z: canonical.z };
   }
 
-  /** Metres one CSS pixel covers at the last picked ground point, or 0. */
-  constructionMetresPerPixel() {
-    const pick = this.lastConstructionPick;
-    const viewportHeight = this.canvas?.clientHeight ?? 0;
-    if (!pick || !(viewportHeight > 0)) return 0;
-    const pixels = projectedPixelHeight({
-      camera: this.activeCamera,
-      worldPosition: pick,
-      worldHeight: 1,
-      viewportHeight,
-    });
-    return pixels > 0 ? 1 / pixels : 0;
-  }
-
-  /**
-   * Turn a finished Alt-drag into openings on the walls it touched.
-   *
-   * Each crossing becomes an arch; a stroke that stops against a wall becomes a
-   * door. Repeated strokes stack arches until the field masonry between them is
-   * consumed, which is how a standalone arcade gets built.
-   */
-  commitCutStroke(stroke, { link = true } = {}) {
-    if (!this.constructionStore || stroke.length < 2) return;
-    const records = this.constructionStore.list();
-    const cuts = resolveCutStroke(stroke, records, {
-      arcTableFor: (id) => this.constructionView?.arcTableFor(id) ?? null,
-      heightAt: (record, s) => this.openingCrownAt(record, s),
-    });
-    if (cuts.length === 0) {
-      this.emitNotice('Draw across a wall to carve an arch, or up to one for a door.', true);
-      return;
-    }
-
-    // Group by wall and apply each wall once so one Alt-drag is one undo step
-    // even when it carves several openings (possibly across several walls).
-    const byWall = new Map();
-    for (const cut of cuts) {
-      if (!byWall.has(cut.constructionId)) byWall.set(cut.constructionId, []);
-      byWall.get(cut.constructionId).push(cut);
-    }
-
-    const batch = [];
-    let added = 0;
-    for (const [constructionId, wallCuts] of byWall) {
-      const before = this.constructionStore.get(constructionId);
-      if (!before) continue;
-      const arcTable = this.constructionView?.arcTableFor(constructionId);
-      const { record: working, dirtySegmentIds } = applyCutFeatures(before, wallCuts, {
-        arcTable,
-        link,
-        styleFor: (cut) => this.cutFeatureStyle(cut),
-      });
-      const after = this.constructionStore.update(constructionId, working, {
-        dirtySegmentIds,
-      });
-      added += wallCuts.length;
-      batch.push(Object.freeze({
-        kind: 'construction',
-        before,
-        after,
-        dirtySegmentIds: Object.freeze([...dirtySegmentIds]),
-        materialOnly: false,
-        dropped: 0,
-      }));
-    }
-
-    if (batch.length === 1) {
-      this.commitHistory(batch[0]);
-    } else if (batch.length > 1) {
-      this.commitHistory(Object.freeze({
-        kind: 'construction-batch',
-        changes: Object.freeze(batch),
-      }));
-    }
-    if (added > 0) {
-      this.emitNotice(`Carved ${added} opening${added === 1 ? '' : 's'}.`);
-      this.emitMap();
-    }
-  }
-
-  /**
-   * Show what the cut stroke would carve, without carving it.
-   *
-   * The draft is the wall's own record carrying the tentative openings, so the
-   * preview shell carves the real contour — the same `OpeningLayout` arch, sill
-   * and width the commit will produce. Nothing is written to the store while the
-   * pointer is down: the openings land on release, which is what keeps the drag
-   * off the masonry build.
-   */
-  previewCutStroke(stroke, { link = true } = {}) {
-    const preview = this.resolveCutPreview(stroke, { link });
-    if (!preview) {
-      this.constructionView.clearDraft();
-      return;
-    }
-    this.constructionView.setDraft(preview.record, {
-      constructionId: preview.constructionId,
-      valid: true,
-    });
-  }
-
-  /** The one wall a cut stroke is about to carve, as a draft record. */
-  resolveCutPreview(stroke, { link = true } = {}) {
-    if (!this.constructionStore || stroke.length < 2) return null;
-    const near = constructionsNear(this.constructionStore.list(), stroke);
-    if (near.length === 0) return null;
-    const cuts = resolveCutStroke(stroke, near.map(({ record }) => record), {
-      arcTableFor: (id) => this.constructionView?.arcTableFor(id) ?? null,
-      heightAt: (record, s) => this.openingCrownAt(record, s),
-    });
-    if (cuts.length === 0) return null;
-    // Nearest first: that is the wall the pointer is on. The view drafts one
-    // wall at a time, and the stroke has not been resolved far enough to say
-    // which of several crossed walls the user is looking at.
-    const target = near.find(({ record }) => cuts.some((cut) => cut.constructionId === record.id));
-    if (!target) return null;
-    const wallCuts = cuts.filter((cut) => cut.constructionId === target.record.id);
-    const { record } = applyCutFeatures(target.record, wallCuts, {
-      arcTable: this.constructionView?.arcTableFor(target.record.id) ?? null,
-      link,
-      styleFor: (cut) => this.cutFeatureStyle(cut),
-    });
-    return { constructionId: target.record.id, record };
-  }
-
-  /** The wall top above arc position `s`, which sizes an opening it contains. */
-  openingCrownAt(record, s) {
-    const arcTable = this.constructionView?.arcTableFor(record.id);
-    if (!arcTable) return record.dimensions.height;
-    return createWallTopProfile(record, arcTable).heightAt(s);
-  }
-
-  /** Insert a node where the pointer meets a wall. Returns true if it landed. */
-  insertConstructionAnchorAt(event) {
-    const hit = this.constructionView.pickConstructionPoint(
-      event.clientX,
-      event.clientY,
-      this.activeCamera,
-    );
-    if (!hit) return false;
-    const record = this.constructionStore.get(hit.constructionId);
-    if (!record) return false;
-    const closest = closestPointOnCubicBezierPath(record.path, { x: hit.x, z: hit.z });
-    if (!closest) return false;
-    this.setSelectedConstruction(hit.constructionId);
-    const change = this.runConstructionCommand({
-      type: 'insert_anchor',
-      constructionId: hit.constructionId,
-      segmentId: closest.segmentId,
-      t: closest.t,
-    });
-    this.emitState();
-    return change !== null;
-  }
-
   /** Delete the selected node, or the whole wall when no node is selected. */
   deleteConstructionSelection() {
     if (!this.selectedConstructionId) return;
@@ -1110,314 +765,22 @@ export class EditorController {
       this.deleteSelectedConstruction();
       return;
     }
-    const anchorId = this.selectedAnchorId;
-    this.selectedAnchorId = null;
-    const change = this.runConstructionCommand({
-      type: 'delete_anchor',
-      constructionId: this.selectedConstructionId,
-      anchorId,
-    });
-    if (change?.dropped > 0) {
-      this.emitNotice(
-        `Dropped ${change.dropped} wall detail${change.dropped === 1 ? '' : 's'} on the removed span.`,
-      );
-    }
-    this.emitState();
+    deleteSelectedAnchor(this);
   }
 
   onConstructionPointerDown(event) {
-    if (event.altKey || this.constructionCutArmed) {
-      const handle = this.constructionView.pickHandle?.(event.clientX, event.clientY, this.activeCamera);
-      if (constructionCutIntent(event, handle, this.constructionCutArmed)) this.constructionMode = 'draw';
-    }
-    if (this.constructionMode === 'edit') {
-      const handle = this.constructionView.pickHandle(
-        event.clientX,
-        event.clientY,
-        this.activeCamera,
-      );
-      if (handle) {
-        const before = this.constructionStore.get(handle.constructionId);
-        this.selectedAnchorId = handle.anchorId;
-        this.constructionView?.setSelection(handle.constructionId, handle.anchorId);
-        if (handle.handleKind === 'tangent') {
-          this.constructionAnchorDrag = {
-            ...handle,
-            before,
-            candidate: before,
-            snap: null,
-            handleMode: event.altKey ? 'corner' : 'smooth',
-          };
-        } else {
-          this.constructionAnchorDrag = {
-            ...handle,
-            before,
-            candidate: before,
-            snap: null,
-            handleMode: null,
-          };
-        }
-        this.canvas.setPointerCapture(event.pointerId);
-        this.constructionAudio?.begin('move', this.pickCanonicalConstructionPoint(event));
-        this.emitState();
-        return;
-      }
-      this.selectedAnchorId = null;
-      // Double-clicking a wall inserts a node there. The split is exact, so the
-      // wall does not move — adding a control point must never feel like a
-      // mistake the user has to undo.
-      if (event.detail >= 2 && this.insertConstructionAnchorAt(event)) return;
-      const constructionId = this.constructionView.pickConstruction(
-        event.clientX,
-        event.clientY,
-        this.activeCamera,
-      );
-      this.setSelectedConstruction(constructionId);
-      // Selecting a wall raises its action cluster; clicking away dismisses it.
-      // Opened here rather than from `setSelectedConstruction`, which also runs
-      // for programmatic selection where there is no pointer to anchor to.
-      if (constructionId) this.constructionGizmo?.open(constructionId, event);
-      else this.constructionGizmo?.close();
-      this.emitState();
-      return;
-    }
-
-    const point = this.pickCanonicalConstructionPoint(event);
-    if (!point) return;
-    this.setSelectedConstruction(null);
-    this.constructionStroke = [point];
-    this.constructionDrawing = true;
-    // Alt turns the freehand gesture into a cut: the stroke carves openings in
-    // the walls it crosses instead of becoming a wall itself. The gizmo's cut
-    // button arms the same thing for a pointer that cannot hold a modifier.
-    this.constructionCutStroke = event.altKey || this.constructionCutArmed;
-    this.constructionAudio?.begin(this.constructionCutStroke ? 'cut' : 'draw', point);
-    this.canvas.setPointerCapture(event.pointerId);
-    this.emitState();
+    beginConstructionGesture(this, event);
   }
 
   onConstructionPointerMove(event) {
-    const point = this.pickCanonicalConstructionPoint(event);
-    if (!point) return;
-    if (this.constructionDrawing && this.constructionStroke) {
-      const previous = this.constructionStroke.at(-1);
-      const advanced = Math.hypot(point.x - previous.x, point.z - previous.z) >= 0.12;
-      if (advanced) {
-        if (!this.constructionCutStroke && ['line', 'circle'].includes(this.constructionShape)) {
-          this.constructionStroke = [this.constructionStroke[0], point];
-        } else this.constructionStroke.push(point);
-        this.constructionAudio?.move(point);
-      }
-      if (this.constructionCutStroke) {
-        // A cut is not a wall, so it gets no wall preview. It gets the wall's
-        // own shell instead, carved by the opening it would leave: the arch and
-        // its width are visible before release, and the drag never touches
-        // masonry. Resolving only on a new sample keeps the path off the
-        // candidate query in between.
-        if (advanced) {
-          this.previewCutStroke(this.constructionStroke, { link: snappingEnabled(event) });
-        }
-        return;
-      }
-      if (this.constructionStroke.length >= 2) {
-        try {
-          const path = constructionPathFromGesture(this.constructionStroke, {
-            shape: this.constructionShape, id: 'construction-preview',
-          });
-          if (!path) { this.constructionView.clearDraft(); return; }
-          const record = this.constructionDraftRecord(path, 'construction-preview');
-          this.constructionView.setDraft(record, {
-            valid: findCubicBezierSelfIntersections(path).length === 0,
-          });
-        } catch {
-          this.constructionView.clearDraft();
-        }
-      }
-      return;
-    }
-
-    if (this.constructionAnchorDrag) {
-      this.constructionAudio?.move(point);
-      const drag = this.constructionAnchorDrag;
-      if (drag.handleKind === 'tangent') {
-        const anchor = drag.before.path.anchors.find(({ id }) => id === drag.anchorId);
-        if (!anchor) return;
-        const offset = {
-          x: point.x - anchor.position[0],
-          z: point.z - anchor.position[1],
-        };
-        const path = setCubicBezierHandle(
-          drag.before.path,
-          drag.segmentId,
-          drag.which,
-          offset,
-          { mode: drag.handleMode ?? 'smooth' },
-        );
-        drag.candidate = {
-          ...drag.before,
-          revision: drag.before.revision + 1,
-          path,
-          features: path.features,
-        };
-        this.constructionView.setDraft(drag.candidate, {
-          constructionId: drag.constructionId,
-          valid: findCubicBezierSelfIntersections(path).length === 0,
-          anchorId: drag.anchorId,
-        });
-        return;
-      }
-      // Snapping is on by default; Left Ctrl suppresses it. Both source
-      // descriptions of the reference game reduce to this one rule, and the
-      // handles read the same predicate. The grid joins in only when the
-      // precision toggle asked for it, because free placement is the default.
-      // Radii are screen distances converted at the pointer, and the last
-      // target is held until the pointer leaves the wider release radius.
-      const snap = resolveAnchorSnap({
-        candidate: point,
-        path: drag.before.path,
-        anchorId: drag.anchorId,
-        others: this.otherConstructionPaths(drag.constructionId),
-        ...anchorSnapOptions(this.constructionStepSnap, event),
-        ...snapRadiiFor(this.constructionMetresPerPixel()),
-        held: drag.snap ?? null,
-      });
-      drag.snap = snap;
-      let path = moveCubicBezierAnchor(
-        drag.before.path,
-        drag.anchorId,
-        snap ? { x: snap.position[0], z: snap.position[1] } : point,
-      );
-      if (snap?.flattenHandles) path = flattenHandlesAround(path, drag.anchorId);
-      drag.candidate = {
-        ...drag.before,
-        revision: drag.before.revision + 1,
-        path,
-        features: path.features,
-      };
-      this.constructionView.setDraft(drag.candidate, {
-        constructionId: drag.constructionId,
-        valid: findCubicBezierSelfIntersections(path).length === 0,
-        snapKind: snap?.kind ?? null,
-        anchorId: drag.anchorId,
-      });
-    }
-  }
-
-  /** Every other construction's path, as snap targets. */
-  otherConstructionPaths(exceptId) {
-    if (!this.constructionStore) return [];
-    return this.constructionStore.list()
-      .filter((record) => record.id !== exceptId && record.path.type === 'cubicBezier')
-      .map((record) => ({ constructionId: record.id, path: record.path }));
+    moveConstructionGesture(this, event);
   }
 
   onConstructionPointerUp(event) {
-    this.constructionAudio?.end();
-    if (this.canvas.hasPointerCapture(event.pointerId)) {
-      this.canvas.releasePointerCapture(event.pointerId);
-    }
-    if (this.constructionDrawing) {
-      const stroke = this.constructionStroke ?? [];
-      const cutting = this.constructionCutStroke;
-      this.constructionDrawing = false;
-      this.constructionStroke = null;
-      this.constructionCutStroke = false;
-      // Arming is one-shot. A cut mode that stayed on would turn the next
-      // ordinary drag into a carve, which looks like the wall tool breaking.
-      this.constructionCutArmed = false;
-      this.constructionView.clearDraft();
-      if (cutting) {
-        // Left Ctrl suppresses auto-linking nearby windows into a shared group,
-        // exactly as it suppresses snapping — the same one predicate.
-        this.commitCutStroke(stroke, { link: snappingEnabled(event) });
-        this.emitState();
-        return;
-      }
-      try {
-        const id = this.constructionStore.nextConstructionId();
-        const path = constructionPathFromGesture(stroke, { shape: this.constructionShape, id });
-        if (!path) {
-          this.emitNotice('Drag at least 0.5 metres to create a wall.', true);
-          this.emitState();
-          return;
-        }
-        if (findCubicBezierSelfIntersections(path).length > 0) {
-          throw new Error('Construction paths cannot intersect themselves.');
-        }
-        const change = executeConstructionCommand(this.constructionStore, {
-          type: 'create',
-          record: this.constructionDraftRecord(path, id),
-        });
-        this.commitHistory(change);
-        this.setSelectedConstruction(id);
-        // The tool stays in draw mode. The plan's first minute is "release to
-        // keep it, then draw the next one", and selecting the new wall is not an
-        // edit gesture, so neither may switch the pointer away from drawing.
-        this.emitMap();
-      } catch (error) {
-        this.emitNotice(error.message, true);
-      }
-      this.emitState();
-      return;
-    }
-
-    if (this.constructionAnchorDrag) {
-      const drag = this.constructionAnchorDrag;
-      this.constructionAnchorDrag = null;
-      this.constructionView.clearDraft();
-      if (drag.candidate === drag.before) { this.emitState(); return; }
-      try {
-        if (findCubicBezierSelfIntersections(drag.candidate.path).length > 0) {
-          throw new Error('Construction paths cannot intersect themselves.');
-        }
-        if (drag.handleKind === 'tangent') {
-          const segment = drag.candidate.path.segments.find(({ id }) => id === drag.segmentId);
-          const offset = drag.which === 'start' ? segment.startHandle : segment.endHandle;
-          const change = executeConstructionCommand(this.constructionStore, {
-            type: 'move_handle',
-            constructionId: drag.constructionId,
-            segmentId: drag.segmentId,
-            which: drag.which,
-            offset: { x: offset[0], z: offset[1] },
-            mode: drag.handleMode ?? 'smooth',
-          });
-          this.commitHistory(change);
-          this.setSelectedConstruction(drag.constructionId, drag.anchorId);
-          this.emitMap();
-        } else {
-          const anchor = drag.candidate.path.anchors.find(({ id }) => id === drag.anchorId);
-          // Dragging one end onto the other closes the loop: the dragged anchor
-          // is dropped and the wrap-around segment takes its place, so a circle
-          // comes out seamless rather than with a doubled anchor at the seam.
-          const change = drag.snap?.closesLoop
-            ? executeConstructionCommand(this.constructionStore, {
-              type: 'close_path',
-              constructionId: drag.constructionId,
-              dropAnchorId: drag.anchorId,
-            })
-            : executeConstructionCommand(this.constructionStore, {
-              type: 'move_anchor',
-              constructionId: drag.constructionId,
-              anchorId: drag.anchorId,
-              position: anchor.position,
-              flattenHandles: drag.snap?.flattenHandles === true,
-            });
-          this.commitHistory(change);
-          if (change.dropped > 0) {
-            this.emitNotice(
-              `Dropped ${change.dropped} wall detail${change.dropped === 1 ? '' : 's'} on the removed span.`,
-            );
-          }
-          this.setSelectedConstruction(drag.constructionId, drag.anchorId);
-          this.emitMap();
-        }
-      } catch (error) {
-        this.emitNotice(error.message, true);
-      }
-      this.emitState();
-    }
+    finishConstructionGesture(this, event);
   }
 
+  /** A wall along `path` in the look and size the tool is set to. */
   constructionDraftRecord(path, id) {
     return createConstructionDraft(path, id, {
       height: this.constructionHeight,
@@ -1459,7 +822,7 @@ export class EditorController {
       return;
     }
 
-    const cell = this.terrainView.pickCell(event.clientX, event.clientY, this.activeCamera);
+    const cell = this.pickCell(event);
     if (!cell) {
       return;
     }
@@ -1479,7 +842,7 @@ export class EditorController {
       return;
     }
 
-    this.mergeStroke(patch);
+    mergePatchIntoStroke(this.stroke, patch);
     if (this.terrainMode === 'paint') {
       this.terrainView.updatePatch(patch);
     } else {
@@ -1524,91 +887,36 @@ export class EditorController {
     return true;
   }
 
-  mergeStroke(patch) {
-    for (let offset = 0; offset < patch.indices.length; offset += 1) {
-      const index = patch.indices[offset];
-      const existing = this.stroke.get(index);
-      if (existing) {
-        existing.after = patch.after[offset];
-      } else {
-        this.stroke.set(index, {
-          before: patch.before[offset],
-          after: patch.after[offset],
-        });
-      }
-    }
-  }
-
   finishStroke() {
-    if (!this.stroke || this.stroke.size === 0) {
-      this.stroke = null;
-      this.strokeKind = null;
-      return;
-    }
-
-    const patch = { indices: [], before: [], after: [] };
-    for (const [index, change] of this.stroke.entries()) {
-      patch.indices.push(index);
-      patch.before.push(change.before);
-      patch.after.push(change.after);
-    }
-
-    const kind = this.strokeKind;
+    const { stroke, strokeKind: kind } = this;
     this.stroke = null;
     this.strokeKind = null;
-    this.commitHistory({ kind, patch });
+    if (!stroke || stroke.size === 0) {
+      return;
+    }
+    this.commitHistory({ kind, patch: patchFromStroke(stroke) });
     this.emitMap();
   }
 
-  validateObjectPlacement({ definitionKey, x, z, rotation, ignoreObjectId = null }) {
-    const validation = this.objectMap.validatePlacement({
-      definitionKey,
-      x,
-      z,
-      rotation,
-      ignoreObjectId,
-    });
-    if (!validation.valid) {
-      return validation;
-    }
-
-    const bounds = this.objectMap.getBounds(x, z, definitionKey, rotation);
-    for (let vertexZ = bounds.minZ; vertexZ <= bounds.maxZ + 1; vertexZ += 1) {
-      for (let vertexX = bounds.minX; vertexX <= bounds.maxX + 1; vertexX += 1) {
-        const height = this.heightField.getVertex(vertexX, vertexZ) ?? 0;
-        if (Math.abs(height) > ELEVATED_PLACEMENT_TOLERANCE) {
-          return {
-            valid: false,
-            reason: 'Elevated object placement will be enabled in the next terrain phase.',
-          };
-        }
-      }
-    }
-
-    return validation;
+  /** Whether an object fits; a world with terrain relief also checks its support. */
+  validateObjectPlacement(placement) {
+    return this.objectMap.validatePlacement(placement);
   }
 
   placeObject(cell) {
-    const validation = this.validateObjectPlacement({
+    const placement = {
       definitionKey: this.selectedObjectKey,
       x: cell.x,
       z: cell.z,
       rotation: this.objectRotation,
-    });
+    };
+    const validation = this.validateObjectPlacement(placement);
     if (!validation.valid) {
       this.emitNotice(validation.reason, true);
       return;
     }
 
-    const after = this.objectMap.place({
-      definitionKey: this.selectedObjectKey,
-      x: cell.x,
-      z: cell.z,
-      rotation: this.objectRotation,
-    });
-    this.commitHistory({ kind: 'object', before: null, after });
-    this.refreshObjects();
-    this.emitMap();
+    this.commitObjectChange(null, this.objectMap.place(placement));
   }
 
   moveSelectedTo(cell) {
@@ -1620,167 +928,24 @@ export class EditorController {
       return;
     }
 
-    const validation = this.validateObjectPlacement({
-      definitionKey: before.definitionKey,
+    const after = this.transformObject(before, {
       x: cell.x,
       z: cell.z,
       rotation: before.rotation,
-      ignoreObjectId: before.id,
     });
-    if (!validation.valid) {
-      this.emitNotice(validation.reason, true);
-      return;
-    }
-
-    try {
-      const after = this.objectMap.transform(before.id, {
-        x: cell.x,
-        z: cell.z,
-        rotation: before.rotation,
-      });
-      this.movingObjectId = null;
-      this.commitHistory({ kind: 'object', before, after });
-      this.refreshObjects();
-      this.emitMap();
-    } catch (error) {
-      this.emitNotice(error.message, true);
-    }
+    if (!after) return;
+    this.movingObjectId = null;
+    this.commitObjectChange(before, after);
   }
 
   /**
-   * Track which point of which wall the pointer is over, in arc length.
-   *
-   * `closestPointOnCubicBezierPath` returns the Bézier parameter `t`, not an
-   * arc fraction; converting through `arcFractionForParameter` is what keeps a
-   * raise landing under the cursor on an unevenly parameterised curve.
-   */
-  updateConstructionHover(event) {
-    if (this.tool !== 'construction' || !this.constructionView || !this.constructionStore) {
-      this.hoveredArc = null;
-      return;
-    }
-    const hit = this.constructionView.pickConstructionPoint(
-      event.clientX,
-      event.clientY,
-      this.activeCamera,
-    );
-    if (!hit) {
-      this.hoveredArc = null;
-      return;
-    }
-    const record = this.constructionStore.get(hit.constructionId);
-    const arcTable = this.constructionView.arcTableFor(hit.constructionId);
-    if (!record || !arcTable) {
-      this.hoveredArc = null;
-      return;
-    }
-    const closest = closestPointOnCubicBezierPath(record.path, { x: hit.x, z: hit.z });
-    this.hoveredArc = {
-      constructionId: hit.constructionId,
-      s: arcTable.toArc(
-        closest.segmentId,
-        arcTable.arcFractionForParameter(closest.segmentId, closest.t),
-      ),
-    };
-  }
-
-  adjustConstructionTopRadius(delta) {
-    const [low, high] = TOP_RADIUS_RANGE;
-    this.constructionTopRadius = Math.max(
-      low,
-      Math.min(high, this.constructionTopRadius + delta),
-    );
-    this.emitNotice(`Wall top radius ${this.constructionTopRadius.toFixed(1)} m`);
-    this.emitState();
-  }
-
-  /**
-   * Raise or lower the wall top under the pointer.
-   *
-   * The edit is applied to the store immediately so it is visible while the key
-   * is held, but the history entry is deferred: `pendingTopEdit` keeps the
-   * pre-burst record so one undo reverses the whole burst.
-   */
-  nudgeConstructionTop(direction) {
-    if (this.tool !== 'construction' || !this.hoveredArc || !this.constructionStore) return;
-    const { constructionId, s } = this.hoveredArc;
-    const record = this.constructionStore.get(constructionId);
-    const arcTable = this.constructionView?.arcTableFor(constructionId);
-    if (!record || !arcTable) return;
-
-    const top = applyTopEdit(record, arcTable, {
-      centre: s,
-      direction,
-      radius: this.constructionTopRadius,
-    });
-    if (!top) return;
-
-    if (!this.pendingTopEdit || this.pendingTopEdit.constructionId !== constructionId) {
-      this.flushTopEdit();
-      this.pendingTopEdit = { constructionId, before: record };
-    }
-    this.constructionStore.update(constructionId, { ...record, top }, {
-      dirtySegmentIds: [...new Set([
-        ...record.top.profile.map(({ segmentId }) => segmentId),
-        ...top.profile.map(({ segmentId }) => segmentId),
-      ])],
-    });
-    this.scheduleTopEditCommit();
-    this.emitState();
-  }
-
-  scheduleTopEditCommit() {
-    clearTimeout(this.pendingTopEditTimer);
-    this.pendingTopEditTimer = setTimeout(() => this.flushTopEdit(), TOP_EDIT_COMMIT_MS);
-  }
-
-  /**
-   * Turn a settled burst into one history entry.
+   * Turn a settled raise/lower burst into one history entry.
    *
    * Must run before undo/redo: otherwise Ctrl+Z mid-burst would pop the
    * *previous* entry and the buffered edit would then land on top of it.
    */
   flushTopEdit() {
-    clearTimeout(this.pendingTopEditTimer);
-    this.pendingTopEditTimer = null;
-    const pending = this.pendingTopEdit;
-    this.pendingTopEdit = null;
-    if (!pending) return;
-    const after = this.constructionStore?.get(pending.constructionId);
-    if (!after) return;
-    const segments = new Set([
-      ...pending.before.top.profile.map(({ segmentId }) => segmentId),
-      ...after.top.profile.map(({ segmentId }) => segmentId),
-    ]);
-    this.commitHistory(Object.freeze({
-      kind: 'construction',
-      before: pending.before,
-      after,
-      dirtySegmentIds: Object.freeze([...segments]),
-      materialOnly: false,
-    }));
-  }
-
-  /**
-   * Open the radial palette on the wall under the cursor.
-   *
-   * Set by the composition root; without one the right button is left entirely
-   * to the camera, which is the correct fallback rather than a broken menu.
-   */
-  openConstructionPalette(event) {
-    if (!this.constructionPalette || !this.constructionView) return;
-    const constructionId = this.constructionView.pickConstruction(
-      event.clientX,
-      event.clientY,
-      this.activeCamera,
-    );
-    if (!constructionId) return;
-    this.setSelectedConstruction(constructionId);
-    // One menu on a wall at a time: the cluster and the palette both anchor to
-    // the pointer, so leaving both up would overlap them on the same spot.
-    this.constructionGizmo?.close();
-    this.constructionPalette.open(constructionId, event);
-    this.emitState();
+    commitPendingTopEdit(this);
   }
 
   /** Live material preview while a palette petal is hovered. */
@@ -1790,16 +955,7 @@ export class EditorController {
 
   /** Palette action: discard the profile and keep the wall's mean height. */
   setConstructionTopStyle(style) {
-    const constructionId = this.selectedConstructionId ?? this.hoveredArc?.constructionId;
-    if (!constructionId || !this.constructionStore) return;
-    const record = this.constructionStore.get(constructionId);
-    const arcTable = this.constructionView?.arcTableFor(constructionId);
-    if (!record || !arcTable) return;
-    this.flushTopEdit();
-    const top = style === 'flat'
-      ? flattenTop(record, arcTable)
-      : { ...record.top, style };
-    this.runConstructionCommand({ type: 'set_top_profile', constructionId, top });
+    setWallTopStyle(this, style);
   }
 
   commitHistory(entry) {
@@ -1810,33 +966,6 @@ export class EditorController {
     this.redoStack = [];
     notifyConstructionAudio(this.constructionAudio, 'commit', entry);
     this.emitState();
-  }
-
-  /**
-   * Build-tool key handling. Returns true when the press was consumed.
-   *
-   * Arrow keys raise and lower the wall top under the pointer; `[` and `]`
-   * size the falloff. Both are only claimed while the Build tool is active and
-   * a wall is actually hovered, so nothing is stolen from the other tools.
-   */
-  handleConstructionKeyDown(event) {
-    if (event.ctrlKey || event.metaKey || event.altKey) return false;
-    switch (event.key) {
-      case 'ArrowUp':
-      case 'ArrowDown': {
-        if (!this.hoveredArc) return false;
-        event.preventDefault();
-        this.nudgeConstructionTop(event.key === 'ArrowUp' ? 1 : -1);
-        return true;
-      }
-      case '[':
-      case ']':
-        event.preventDefault();
-        this.adjustConstructionTopRadius(event.key === '[' ? -0.5 : 0.5);
-        return true;
-      default:
-        return false;
-    }
   }
 
   onKeyDown(event) {
@@ -1858,7 +987,7 @@ export class EditorController {
     // Build-tool keys are claimed before the shared shortcuts so the wall-top
     // gesture can reuse `[`/`]` without taking them away from the brush in
     // every other tool.
-    if (this.tool === 'construction' && this.handleConstructionKeyDown(event)) {
+    if (this.tool === 'construction' && handleWallTopKey(this, event)) {
       return;
     }
 
@@ -1888,7 +1017,7 @@ export class EditorController {
 
   cycleBrush(direction) {
     const currentIndex = this.brushSizes.indexOf(this.brushSize);
-    const nextIndex = Math.max(0, Math.min(this.brushSizes.length - 1, currentIndex + direction));
+    const nextIndex = clamp(currentIndex + direction, 0, this.brushSizes.length - 1);
     this.selectBrush(this.brushSizes[nextIndex]);
   }
 
@@ -1899,68 +1028,40 @@ export class EditorController {
   }
 
   updatePreviews() {
-    if (this.editPreviewsAllowedProvider && !this.editPreviewsAllowedProvider()) {
-      this.terrainView.setPreview(null);
-      this.objectView.setPreview(null);
-      return;
-    }
-    if (this.tool === 'construction') {
-      this.terrainView.setPreview(null);
-      this.objectView.setPreview(null);
-      return;
-    }
-    if (this.tool === 'terrain') {
+    const allowed = this.editPreviewsAllowedProvider?.() ?? true;
+    if (allowed && this.tool === 'terrain') {
       const color = this.terrainMode === 'paint'
         ? this.tileMap.getTileDefinition(this.selectedTileId).color
         : TERRAIN_PREVIEW_COLORS[this.terrainMode];
       this.terrainView.setPreview(this.hoveredCell, this.brushSize, color);
-      this.objectView.setPreview(null);
-      return;
+    } else {
+      this.terrainView.setPreview(null);
     }
+    this.objectView.setPreview(allowed ? this.objectPreview() : null);
+  }
 
-    this.terrainView.setPreview(null);
-    if (!this.hoveredCell) {
-      this.objectView.setPreview(null);
-      return;
+  /** The object a click would put on the hovered cell, or null. */
+  objectPreview() {
+    if (!this.hoveredCell) return null;
+    const { x, z } = this.hoveredCell;
+    if (this.tool === 'object') {
+      return this.previewPlacement({
+        definitionKey: this.selectedObjectKey,
+        x,
+        z,
+        rotation: this.objectRotation,
+      });
     }
-
     if (this.tool === 'select' && this.movingObjectId) {
-      const object = this.objectMap.getById(this.movingObjectId);
-      const validation = this.validateObjectPlacement({
-        definitionKey: object.definitionKey,
-        x: this.hoveredCell.x,
-        z: this.hoveredCell.z,
-        rotation: object.rotation,
-        ignoreObjectId: object.id,
-      });
-      this.objectView.setPreview({
-        definitionKey: object.definitionKey,
-        x: this.hoveredCell.x,
-        z: this.hoveredCell.z,
-        rotation: object.rotation,
-        valid: validation.valid,
-      });
-      return;
+      const { id, definitionKey, rotation } = this.objectMap.getById(this.movingObjectId);
+      return this.previewPlacement({ definitionKey, x, z, rotation }, id);
     }
+    return null;
+  }
 
-    if (this.tool !== 'object') {
-      this.objectView.setPreview(null);
-      return;
-    }
-
-    const validation = this.validateObjectPlacement({
-      definitionKey: this.selectedObjectKey,
-      x: this.hoveredCell.x,
-      z: this.hoveredCell.z,
-      rotation: this.objectRotation,
-    });
-    this.objectView.setPreview({
-      definitionKey: this.selectedObjectKey,
-      x: this.hoveredCell.x,
-      z: this.hoveredCell.z,
-      rotation: this.objectRotation,
-      valid: validation.valid,
-    });
+  previewPlacement(placement, ignoreObjectId = null) {
+    const { valid } = this.validateObjectPlacement({ ...placement, ignoreObjectId });
+    return { ...placement, valid };
   }
 
   setSelectedObject(objectId) {
@@ -1978,52 +1079,43 @@ export class EditorController {
     }
     this.objectView.refreshAll();
     this.objectView.setSelection(this.selectedObjectId);
-    this.updatePreviews();
-    this.emitState();
+    this.refreshToolView();
   }
 
   emitState() {
-    const state = this.getState();
-    for (const listener of this.listeners) {
-      listener(state);
-    }
+    notifyListeners(this.listeners, this.getState(), 'Editor state');
   }
 
   emitMap(final = true) {
-    for (const listener of this.mapListeners) {
-      listener({ final });
-    }
+    notifyListeners(this.mapListeners, { final }, 'Editor map');
   }
 
   emitHover(cell) {
-    const tileId = cell ? this.tileMap.get(cell.x, cell.z) : null;
+    notifyListeners(this.hoverListeners, cell ? this.describeCell(cell) : null, 'Editor hover');
+  }
+
+  /** What stands on and under a cell, for the status bar. */
+  describeCell(cell) {
+    const tileId = this.tileMap.get(cell.x, cell.z);
     const tile = tileId === null ? null : this.tileMap.getTileDefinition?.(tileId);
-    const object = cell ? this.objectMap.findAt(cell.x, cell.z) : null;
-    const objectDefinition = object
-      ? this.objectMap.getDefinition(object.definitionKey)
-      : null;
-    const height = cell ? this.heightField.getCellHeight(cell.x, cell.z) : null;
-    for (const listener of this.hoverListeners) {
-      listener(cell ? { ...cell, height, tile, object, objectDefinition } : null);
-    }
+    const object = this.objectMap.findAt(cell.x, cell.z);
+    const objectDefinition = object ? this.objectMap.getDefinition(object.definitionKey) : null;
+    const height = this.heightField.getCellHeight(cell.x, cell.z);
+    return { ...cell, height, tile, object, objectDefinition };
   }
 
   emitNotice(message, isError = false) {
-    for (const listener of this.noticeListeners) {
-      listener({ message, isError });
-    }
+    notifyListeners(this.noticeListeners, { message, isError }, 'Editor notice');
   }
 
   dispose() {
     clearTimeout(this.pendingTopEditTimer);
     this.pendingTopEditTimer = null;
-    this.canvas.removeEventListener('pointerdown', this.boundHandlers.pointerDown);
-    this.canvas.removeEventListener('pointermove', this.boundHandlers.pointerMove);
-    this.canvas.removeEventListener('pointerup', this.boundHandlers.pointerUp);
-    this.canvas.removeEventListener('pointercancel', this.boundHandlers.pointerUp);
-    this.canvas.removeEventListener('pointerleave', this.boundHandlers.pointerLeave);
-    this.canvas.removeEventListener('contextmenu', this.boundHandlers.contextMenu);
-    window.removeEventListener('keydown', this.boundHandlers.keyDown);
-    window.removeEventListener('keyup', this.boundHandlers.keyUp);
+    for (const [type, handler] of CANVAS_EVENTS) {
+      this.canvas.removeEventListener(type, this.boundHandlers[handler]);
+    }
+    for (const [type, handler] of WINDOW_EVENTS) {
+      window.removeEventListener(type, this.boundHandlers[handler]);
+    }
   }
 }

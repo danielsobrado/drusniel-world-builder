@@ -13,16 +13,6 @@ function cloneCampaign(campaign) {
   return campaign ? structuredClone(campaign) : null;
 }
 
-function notifyListeners(listeners, payload, label) {
-  for (const listener of listeners) {
-    try {
-      listener(payload);
-    } catch (error) {
-      console.error(`${label} listener failed.`, error);
-    }
-  }
-}
-
 function restoreAuxiliaryLoadState({
   proceduralAssetManager,
   previousProceduralAssets,
@@ -101,14 +91,6 @@ export class TerrainAwareEditorController extends EditorController {
     };
   }
 
-  emitState() {
-    notifyListeners(this.listeners, this.getState(), 'Editor state');
-  }
-
-  emitMap(final = true) {
-    notifyListeners(this.mapListeners, { final }, 'Editor map');
-  }
-
   emitHover(cell) {
     if (this.hoverSamplingDisposed) return;
     this.pendingHoverCell = cell;
@@ -126,22 +108,7 @@ export class TerrainAwareEditorController extends EditorController {
         return;
       }
     } else if (!cell) this.hoverSampling?.dispose();
-    const tileId = cell ? this.tileMap.get(cell.x, cell.z) : null;
-    const tile = tileId === null ? null : this.tileMap.getTileDefinition?.(tileId);
-    const object = cell ? this.objectMap.findAt(cell.x, cell.z) : null;
-    const objectDefinition = object
-      ? this.objectMap.getDefinition(object.definitionKey)
-      : null;
-    const height = cell ? this.heightField.getCellHeight(cell.x, cell.z) : null;
-    notifyListeners(
-      this.hoverListeners,
-      cell ? { ...cell, height, tile, object, objectDefinition } : null,
-      'Editor hover',
-    );
-  }
-
-  emitNotice(message, isError = false) {
-    notifyListeners(this.noticeListeners, { message, isError }, 'Editor notice');
+    super.emitHover(cell);
   }
 
   getFocusCell() {
@@ -177,41 +144,6 @@ export class TerrainAwareEditorController extends EditorController {
       tileSize: this.tileMap.tileSize,
       getWaterSample: (x, z) => this.terrainView.getCanonicalWater?.(x, z),
     });
-  }
-
-  rotateSelected() {
-    const before = this.selectedObjectId
-      ? this.objectMap.getById(this.selectedObjectId)
-      : null;
-    if (!before) {
-      return;
-    }
-
-    const rotation = before.rotation + 1;
-    const validation = this.validateObjectPlacement({
-      definitionKey: before.definitionKey,
-      x: before.x,
-      z: before.z,
-      rotation,
-      ignoreObjectId: before.id,
-    });
-    if (!validation.valid) {
-      this.emitNotice(validation.reason, true);
-      return;
-    }
-
-    try {
-      const after = this.objectMap.transform(before.id, {
-        x: before.x,
-        z: before.z,
-        rotation,
-      });
-      this.commitHistory({ kind: 'object', before, after });
-      this.refreshObjects();
-      this.emitMap();
-    } catch (error) {
-      this.emitNotice(error.message, true);
-    }
   }
 
   addVoxelStamp(input) {
@@ -284,11 +216,6 @@ export class TerrainAwareEditorController extends EditorController {
     }
 
     super.applyHistory(entry, direction);
-    if (entry.kind === 'world' && this.voxelStampStore) {
-      this.voxelStampStore.replaceAll(
-        direction === 'undo' ? entry.beforeVoxelStamps : entry.afterVoxelStamps,
-      );
-    }
   }
 
   clearWorld() {

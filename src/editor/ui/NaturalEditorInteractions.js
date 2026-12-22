@@ -58,7 +58,6 @@ function historyLabel(entry) {
     case 'object-batch': return 'object edit';
     case 'construction':
     case 'construction-batch': return 'construction edit';
-    case 'world':
     case 'infinite-world': return 'world edit';
     default: return 'edit';
   }

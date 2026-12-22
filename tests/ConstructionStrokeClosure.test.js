@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { isUsableConstructionStroke } from '../src/editor/EditorController.js';
+import { isUsableConstructionStroke } from '../src/editor/construction/ConstructionDrawingPath.js';
 import {
   createCubicBezierPathFromStroke,
   findCubicBezierSelfIntersections,

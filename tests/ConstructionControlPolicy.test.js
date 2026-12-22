@@ -8,12 +8,10 @@ import {
   snappedValue,
   snappingEnabled,
 } from '../src/editor/construction/curve/CurveSnapping.js';
-import {
-  EditorController,
-  anchorSnapOptions,
-  applyCutFeatures,
-  constructionsNear,
-} from '../src/editor/EditorController.js';
+import { EditorController } from '../src/editor/EditorController.js';
+import { applyCutFeatures } from '../src/editor/construction/ConstructionCutFeatures.js';
+import { constructionsNear } from '../src/editor/construction/ConstructionProximity.js';
+import { anchorSnapOptions } from '../src/editor/construction/gestures/AnchorGesture.js';
 import { ConstructionStore } from '../src/editor/construction/ConstructionStore.js';
 import { normalizeConstructionRecord } from '../src/editor/construction/ConstructionSchema.js';
 import { createCurveArcTable } from '../src/editor/construction/masonry/CurveArcTable.js';

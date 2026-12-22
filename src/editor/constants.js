@@ -12,7 +12,6 @@ export const VALID_EDITOR_TOOLS = Object.freeze([
   'settings',
 ]);
 export const VALID_TERRAIN_MODES = Object.freeze(['paint', 'raise', 'lower', 'smooth']);
-export const ELEVATED_PLACEMENT_TOLERANCE = 0.05;
 export const TERRAIN_MODE_BY_SHORTCUT = Object.freeze({
   p: 'paint',
   u: 'raise',
