@@ -1,11 +1,6 @@
 /** A tight arc: roughly a 4 m radius quarter turn. */
 
-import {
-  MAX_MODULE_STONES,
-  chordSagitta,
-  curvatureLimitedWidth,
-  packCurvedWall,
-} from '../../src/editor/construction/masonry/CurvedCoursePacker.js';
+import { packCurvedWall } from '../../src/editor/construction/masonry/CurvedCoursePacker.js';
 import { createCurveArcTable } from '../../src/editor/construction/masonry/CurveArcTable.js';
 import { createWallTopProfile } from '../../src/editor/construction/masonry/WallTopProfile.js';
 import { constructionStyle } from '../../src/editor/construction/masonry/ConstructionStyleCatalog.js';
@@ -14,9 +9,6 @@ import {
   createCubicBezierPathFromStroke,
   sampleCubicBezierPath,
 } from '../../src/editor/construction/curve/CubicBezierPath.js';
-import { constructionJointProfile } from '../../src/editor/construction/config/ConstructionJointProfiles.generated.js';
-import { constructionRuinProfile } from '../../src/editor/construction/config/ConstructionRuinConfig.generated.js';
-import { resolveRuinSupport } from '../../src/editor/construction/masonry/RuinSupportResolver.js';
 
 export const STYLE = constructionStyle('coursed-rubble');
 

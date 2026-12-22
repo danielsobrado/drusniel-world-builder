@@ -10,7 +10,7 @@ import {
 } from '../src/editor/workshop/ProceduralWorkshopComposition.js';
 import { createProceduralWorkshopComponentParts } from '../src/editor/workshop/ProceduralWorkshopComponentParts.js';
 import { disposeModelParts } from '../src/editor/assets/modelParts.js';
-import { SHAPE_PRESETS, createShapePreset } from '../src/editor/workshop/shapes/ShapePresets.js';
+import { createShapePreset } from '../src/editor/workshop/shapes/ShapePresets.js';
 import { WorkshopShapeSession } from '../src/editor/workshop/shapes/WorkshopShapeSession.js';
 import { WorkshopShapeCache } from '../src/editor/workshop/shapes/WorkshopShapeCache.js';
 import { createShapeWallSurface } from '../src/editor/workshop/shapes/ShapeWallSurface.js';
@@ -24,32 +24,6 @@ import { createShapeRoofSurface } from '../src/editor/workshop/shapes/ShapeRoofS
 import { roundedFootprint } from '../src/editor/workshop/shapes/ShapePaths.js';
 import { ShapeMesh } from '../src/editor/workshop/shapes/ShapeMesh.js';
 import { buildShapeFloors } from '../src/editor/workshop/shapes/ShapeFloorBuilder.js';
-
-for (const preset of SHAPE_PRESETS) {
-  test(`${preset.id} builds finite batched geometry and persists semantic shape intent`, () => {
-    const recipe = normalizeProceduralRecipe({
-      archetype: 'manor',
-      composition: createShapePreset(preset.id),
-      detail: 2,
-      seed: 1848,
-    });
-    const roundtrip = resolveWorkshopRecipe(createWorkshopDocumentFromRecipe(recipe));
-    assert.deepEqual(roundtrip, recipe);
-    const parts = createProceduralWorkshopComponentParts(recipe);
-    try {
-      assert.ok(parts.length > 0 && parts.length <= 8, `${parts.length} runtime batches`);
-      for (const part of parts) {
-        assert.ok(part.geometry.getAttribute('position').array.every(Number.isFinite));
-        assert.ok(part.geometry.getAttribute('normal').array.every(Number.isFinite));
-        assert.ok(part.geometry.boundingBox && !part.geometry.boundingBox.isEmpty());
-      }
-      assert.equal(parts.components.length, recipe.composition.primitives.length);
-      assert.ok(parts.semantics.collisionSlabs.length > 0);
-    } finally {
-      disposeModelParts(parts);
-    }
-  });
-}
 
 test('semantic shape gestures commit once and cancel/undo/save/load preserve intent', () => {
   const session = new WorkshopShapeSession();

@@ -1,10 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three/webgpu';
-import {
-  createCubicBezierPathFromStroke,
-  sampleCubicBezierPath,
-} from '../src/editor/construction/curve/CubicBezierPath.js';
+import { sampleCubicBezierPath } from '../src/editor/construction/curve/CubicBezierPath.js';
 import { planConstruction } from '../src/editor/construction/planning/ConstructionPlanner.js';
 import { createCurveArcTable } from '../src/editor/construction/masonry/CurveArcTable.js';
 import { constructionStyle } from '../src/editor/construction/masonry/ConstructionStyleCatalog.js';

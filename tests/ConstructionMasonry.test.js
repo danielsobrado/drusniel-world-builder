@@ -8,7 +8,7 @@ import {
 } from '../src/editor/construction/masonry/CurvedCoursePacker.js';
 import { constructionRuinProfile } from '../src/editor/construction/config/ConstructionRuinConfig.generated.js';
 import { resolveRuinSupport } from '../src/editor/construction/masonry/RuinSupportResolver.js';
-import { STYLE, straightPath, tightArcPath, record, setup, pack, fieldCells } from './helpers/constructionMasonry.js';
+import { STYLE, straightPath, tightArcPath, setup, pack, fieldCells } from './helpers/constructionMasonry.js';
 
 test('packing is deterministic', () => {
   const context = setup(straightPath());

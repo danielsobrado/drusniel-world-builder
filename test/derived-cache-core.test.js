@@ -693,16 +693,18 @@ const terrainKey = (x, z = 0) => createDerivedCacheKey({ domain: CACHE_DOMAINS.T
 const binaryStore = (put, extra = {}) => ({ async get() { return null; }, put, async delete() {}, async clear() {}, dispose() {}, ...extra });
 const stored = { stored: true, evictedBytes: 0, evictedCount: 0 };
 
-test('time queued behind other writes is not a write cost', async () => {
+test('time queued behind other writes is not a write cost', async (t) => {
+  let clock = 0;
+  t.mock.method(performance, 'now', () => clock);
   const cache = new DerivedCache({
-    persistentStore: binaryStore(async () => { await new Promise(r => setTimeout(r, 30)); return stored; }),
+    persistentStore: binaryStore(async () => { await new Promise(setImmediate); clock += 30; return stored; }),
     logger: { warn() {} }, maxWriteCostMs: 1000,
   });
   const keys = await Promise.all([1, 2, 3, 4, 5, 6].map(x => terrainKey(x)));
   const results = await Promise.all(keys.map(key => cache.putAsync(key, new Uint8Array(4), simpleBinaryCodec, { generateMs: 50 })));
   assert.deepEqual(results, Array(6).fill(true));
-  // Six 30 ms writes on one writer: counting the queue would average well above 90 ms.
-  assert.ok(cache.observedWriteCostMs.get(CACHE_DOMAINS.TERRAIN_PAGE) < 90);
+  // Six 30 ms writes on one writer: counting the queue would average well above 30 ms.
+  assert.ok(Math.abs(cache.observedWriteCostMs.get(CACHE_DOMAINS.TERRAIN_PAGE) - 30) < 1e-6);
   cache.dispose();
 });
 

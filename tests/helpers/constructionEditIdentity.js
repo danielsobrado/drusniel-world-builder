@@ -15,7 +15,6 @@
  */
 
 import assert from 'node:assert/strict';
-import * as THREE from 'three/webgpu';
 import { normalizeConstructionRecord } from '../../src/editor/construction/ConstructionSchema.js';
 import {
   createCubicBezierPathFromStroke,
@@ -23,24 +22,13 @@ import {
 } from '../../src/editor/construction/curve/CubicBezierPath.js';
 import { planConstruction } from '../../src/editor/construction/planning/ConstructionPlanner.js';
 import { createCurveArcTable } from '../../src/editor/construction/masonry/CurveArcTable.js';
-import { constructionStyle } from '../../src/editor/construction/masonry/ConstructionStyleCatalog.js';
-import { coarsePlacementsForModule } from '../../src/editor/construction/render/ConstructionCoarsePlacements.js';
-import {
-  buildWallGeometry,
-} from '../../src/editor/construction/render/ConstructionShell.js';
 import { buildModuleMasonry } from '../../src/editor/construction/compile/ConstructionMasonryBuilder.js';
 import {
   createConstructionMaterials,
   disposeConstructionMaterials,
 } from '../../src/editor/construction/render/ConstructionMaterials.js';
-import { selectConstructionLod } from '../../src/editor/construction/render/ConstructionLod.js';
-import { moduleBuildKey } from '../../src/editor/construction/compile/ConstructionLodState.js';
 import { ConstructionStore } from '../../src/editor/construction/ConstructionStore.js';
 import { executeConstructionCommand } from '../../src/editor/construction/ConstructionCommands.js';
-import {
-  uncoveredFaceShare,
-  wallOpenings,
-} from '../../scripts/lib/constructionFaceCoverage.mjs';
 
 export const ORIGIN = { x: 0, z: 0 };
 

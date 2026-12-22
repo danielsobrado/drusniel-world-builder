@@ -1,8 +1,3 @@
-import {
-  buildModuleMasonry,
-  createMortarDescriptor,
-  resolveStoneShape,
-} from '../../src/editor/construction/compile/ConstructionMasonryBuilder.js';
 import { createCurveArcTable } from '../../src/editor/construction/masonry/CurveArcTable.js';
 import {
   packCurvedWall,
@@ -14,15 +9,7 @@ import {
   createCubicBezierPathFromStroke,
   sampleCubicBezierPath,
 } from '../../src/editor/construction/curve/CubicBezierPath.js';
-import { CONSTRUCTION_MATERIAL_SLOT } from '../../src/editor/construction/render/ConstructionMaterialSlots.js';
-import {
-  createConstructionMaterials,
-  disposeConstructionMaterials,
-} from '../../src/editor/construction/render/ConstructionMaterials.js';
-import { coarsePlacements } from '../../src/editor/construction/render/ConstructionLod.js';
-import { CONSTRUCTION_MORTAR_CONFIG } from '../../src/editor/construction/render/ConstructionMortarConfig.js';
-import { buildMortarCoreGeometry } from '../../src/editor/construction/compile/ConstructionMortarCoreBuilder.js';
-import { openingHalfWidthAt } from '../../src/editor/construction/masonry/OpeningLayout.js';
+import { createConstructionMaterials } from '../../src/editor/construction/render/ConstructionMaterials.js';
 
 export const STYLE = constructionStyle('coursed-rubble');
 

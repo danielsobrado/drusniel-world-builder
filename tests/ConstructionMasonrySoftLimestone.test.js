@@ -1,11 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {
-  MAX_MODULE_STONES,
-  chordSagitta,
-  curvatureLimitedWidth,
-  packCurvedWall,
-} from '../src/editor/construction/masonry/CurvedCoursePacker.js';
+import { MAX_MODULE_STONES, chordSagitta } from '../src/editor/construction/masonry/CurvedCoursePacker.js';
 import { constructionStyle } from '../src/editor/construction/masonry/ConstructionStyleCatalog.js';
 import { constructionJointProfile } from '../src/editor/construction/config/ConstructionJointProfiles.generated.js';
 import { straightPath, tightArcPath, setup, pack, fieldCells, fieldCellGroups, softContext, cornerBounds } from './helpers/constructionMasonry.js';

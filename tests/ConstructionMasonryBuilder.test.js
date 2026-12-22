@@ -12,15 +12,9 @@ import {
 import { createWallTopProfile } from '../src/editor/construction/masonry/WallTopProfile.js';
 import { constructionStyle } from '../src/editor/construction/masonry/ConstructionStyleCatalog.js';
 import { normalizeConstructionRecord } from '../src/editor/construction/ConstructionSchema.js';
-import {
-  createCubicBezierPathFromStroke,
-  sampleCubicBezierPath,
-} from '../src/editor/construction/curve/CubicBezierPath.js';
+import { sampleCubicBezierPath } from '../src/editor/construction/curve/CubicBezierPath.js';
 import { CONSTRUCTION_MATERIAL_SLOT } from '../src/editor/construction/render/ConstructionMaterialSlots.js';
-import {
-  createConstructionMaterials,
-  disposeConstructionMaterials,
-} from '../src/editor/construction/render/ConstructionMaterials.js';
+import { disposeConstructionMaterials } from '../src/editor/construction/render/ConstructionMaterials.js';
 import { coarsePlacements } from '../src/editor/construction/render/ConstructionLod.js';
 import { CONSTRUCTION_MORTAR_CONFIG } from '../src/editor/construction/render/ConstructionMortarConfig.js';
 import { buildMortarCoreGeometry } from '../src/editor/construction/compile/ConstructionMortarCoreBuilder.js';

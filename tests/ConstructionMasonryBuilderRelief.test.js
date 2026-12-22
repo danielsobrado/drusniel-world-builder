@@ -17,10 +17,7 @@ import {
   sampleCubicBezierPath,
 } from '../src/editor/construction/curve/CubicBezierPath.js';
 import { CONSTRUCTION_MATERIAL_SLOT } from '../src/editor/construction/render/ConstructionMaterialSlots.js';
-import {
-  createConstructionMaterials,
-  disposeConstructionMaterials,
-} from '../src/editor/construction/render/ConstructionMaterials.js';
+import { disposeConstructionMaterials } from '../src/editor/construction/render/ConstructionMaterials.js';
 import { coarsePlacements } from '../src/editor/construction/render/ConstructionLod.js';
 import { packStraight, materialsFor, packSoftLimestone, positionFingerprint } from './helpers/constructionMasonryBuilder.js';
 

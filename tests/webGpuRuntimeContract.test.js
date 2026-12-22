@@ -12,6 +12,9 @@ const EXPLICIT_BAKER = path.join(
   'impostor',
   'TreeImpostorBaker.js',
 );
+const QA_ROOT = path.join(EDITOR_ROOT, 'performance', 'qa');
+/** Native acceptance probes: they read back what they uploaded, and are imported by hand from a QA session. */
+const NATIVE_PROBES = ['InstanceStagingNativeProbe', 'TerrainArrayNativeProbe'];
 const READBACK_PATTERN = new RegExp([
   'getArrayBufferAsync',
   'getBufferSubData',
@@ -41,12 +44,22 @@ test('normal editor runtime has no GPU-to-CPU readback APIs', async () => {
     if (filePath === path.join(EDITOR_ROOT, 'performance', 'qa', 'GpuPassProfiler.js')) continue;
     // WSC CPU/GPU parity readback, loaded only by the QA hook (`wscGpuParity`).
     if (filePath === path.join(EDITOR_ROOT, 'performance', 'qa', 'WscGpuParity.js')) continue;
+    if (NATIVE_PROBES.some((name) => filePath === path.join(QA_ROOT, `${name}.js`))) continue;
     const source = await readFile(filePath, 'utf8');
     if (READBACK_PATTERN.test(source)) {
       violations.push(path.relative(ROOT, filePath));
     }
   }
   assert.deepEqual(violations, []);
+});
+
+test('no module loads a native readback probe', async () => {
+  const probes = new RegExp(`['"/](?:${NATIVE_PROBES.join('|')})\\.js['"]`);
+  const importers = [];
+  for (const filePath of await javascriptFiles(path.join(ROOT, 'src'))) {
+    if (probes.test(await readFile(filePath, 'utf8'))) importers.push(path.relative(ROOT, filePath));
+  }
+  assert.deepEqual(importers, []);
 });
 
 test('tree readback is isolated to explicit impostor bake mode', async () => {
