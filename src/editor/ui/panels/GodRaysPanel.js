@@ -37,8 +37,9 @@ function shaftQualityOf(shafts) {
  * store. This panel keeps the two from drawing at once.
  */
 export class GodRaysPanel {
-  constructor({ root, postProcessingDefaults }) {
+  constructor({ root, postProcessingDefaults, onTechniqueChange = () => {} }) {
     this.root = root;
+    this.onTechniqueChange = onTechniqueChange;
     this.postProcessingDefaults = postProcessingDefaults;
     this.postProcessingRoot = elementByRole(root, 'post-processing-settings');
     this.controls = [...root.querySelectorAll('[data-god-rays-setting]')];
@@ -60,8 +61,7 @@ export class GodRaysPanel {
   attachEffect(effect) {
     this.effect = effect;
     const settings = effect?.getSettings?.();
-    this.technique = settings?.enabled ? settings.technique : OFF;
-    this.applyTechnique(this.technique, { markCustom: false });
+    this.applyTechnique(settings?.enabled ? settings.technique : OFF, { markCustom: false });
     this.render();
   }
 
@@ -76,9 +76,9 @@ export class GodRaysPanel {
     this.unsubscribeStore = store.subscribe((settings) => {
       const shaftsEnabled = settings.screenSpaceShafts.enabled === true;
       if (shaftsEnabled !== (this.technique === SCREEN_SPACE)) {
-        this.technique = shaftsEnabled
+        this.setTechnique(shaftsEnabled
           ? SCREEN_SPACE
-          : effectTechnique(this.effect?.getSettings?.()) ?? OFF;
+          : effectTechnique(this.effect?.getSettings?.()) ?? OFF);
       }
       this.syncEffect(settings);
       this.render();
@@ -90,8 +90,8 @@ export class GodRaysPanel {
     if (!settings) return;
     const shaftsEnabled = this.store?.get()?.screenSpaceShafts?.enabled === true
       || (settings.enabled && settings.technique === SCREEN_SPACE);
-    this.technique = effectTechnique(settings) ?? (shaftsEnabled ? SCREEN_SPACE : OFF);
-    this.applyTechnique(this.technique, { markCustom: false });
+    const technique = effectTechnique(settings) ?? (shaftsEnabled ? SCREEN_SPACE : OFF);
+    this.applyTechnique(technique, { markCustom: false });
     this.render();
   }
 
@@ -117,9 +117,16 @@ export class GodRaysPanel {
     this.render();
   }
 
+  /** Adopt `technique`, and say so when it is a change: the status bar names it. */
+  setTechnique(technique) {
+    if (technique === this.technique) return;
+    this.technique = technique;
+    this.onTechniqueChange();
+  }
+
   applyTechnique(technique, { markCustom = true } = {}) {
     if (technique !== OFF && !Object.hasOwn(TECHNIQUE_LABELS, technique)) return;
-    this.technique = technique;
+    this.setTechnique(technique);
     this.syncEffect();
     const enabled = technique === SCREEN_SPACE;
     if (this.store && this.store.get()?.screenSpaceShafts?.enabled !== enabled) {

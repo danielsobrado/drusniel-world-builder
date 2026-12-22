@@ -67,6 +67,7 @@ export class EditorUi {
     this.godRays = new GodRaysPanel({
       root,
       postProcessingDefaults: config.stylizedSurface?.postProcessing,
+      onTechniqueChange: () => this.controller?.emitState(),
     });
     this.biomeAssets = new BiomeAssetPanel({
       root,
@@ -88,7 +89,7 @@ export class EditorUi {
       tileMap,
       heightField,
       objectMap,
-      getObjectByKey: () => this.objects.byKey,
+      getObjectDefinition: (key) => this.objects.byKey.get(key),
     });
     this.actions = {
       save: () => this.saveWorld(),

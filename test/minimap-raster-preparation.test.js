@@ -13,7 +13,7 @@ test('sliced minimap matches exact raster, reuses samples and queries only local
     heightField: { getCellHeight: (x, z) => { heightCalls++; return height(x, z); } },
     tileMap: { tileSize: 2, get: () => { tileCalls++; return 4; }, getTileDefinition: () => tile },
     objectMap: { get revision() { return revision; }, queryBounds: bounds => { queries++; assert.ok(bounds.maxX < 100); return []; },
-      list: () => assert.fail('global objects scan') }, objectByKey: new Map() });
+      list: () => assert.fail('global objects scan') }, getObjectDefinition: () => undefined });
   const context = { createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }) };
   const build = center => {
     const job = raster.build(center, 41, context);
@@ -68,7 +68,7 @@ test('changing the base terrain revision invalidates retained minimap samples', 
     heightField: { getCellHeight: () => { heightCalls++; return store.baseTerrainRevision * 20; } },
     tileMap: { get: () => 4, getTileDefinition: () => ({ color: '#77aa33', terrainClass: 'land' }) },
     objectMap: { revision: 0, queryBounds: () => [] },
-    objectByKey: new Map(),
+    getObjectDefinition: () => undefined,
   });
   // This fixture isolates cache invalidation from the world sampling worker.
   raster.heightField.worldStore = store;
@@ -87,4 +87,26 @@ test('changing the base terrain revision invalidates retained minimap samples', 
   build();
   assert.equal(heightCalls, calls * 2);
   raster.dispose();
+});
+
+test('an object placed from a definition added after the first draw appears on the minimap', () => {
+  let byKey = new Map(), placed = [];
+  const fills = [], context = {
+    createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }), putImageData() {},
+    fillRect() { fills.push(this.fillStyle); },
+  };
+  const objectMap = { revision: 0, queryBounds: () => placed };
+  const minimap = Object.assign(Object.create(MinimapPanel.prototype), {
+    center: { x: 0, z: 0 }, cells: 32, budget: {}, canvas: { getContext: () => context }, renderBurgs() {},
+    tileMap: { get: () => 4, getTileDefinition: () => ({ color: '#77aa33' }) },
+    heightField: { getCellHeight: () => 0 }, objectMap, getObjectDefinition: (key) => byKey.get(key),
+  });
+  const draw = () => { minimap.update(); while (minimap.request) minimap.advance(); };
+  draw();
+  byKey = new Map([['baked', { color: '#123456', footprint: { width: 1, depth: 1 } }]]);
+  placed = [{ definitionKey: 'baked', x: 0, z: 0 }];
+  objectMap.revision++;
+  draw();
+  assert.deepEqual(fills, ['#123456']);
+  minimap.dispose();
 });

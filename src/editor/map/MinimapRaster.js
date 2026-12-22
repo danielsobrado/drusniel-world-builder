@@ -21,8 +21,8 @@ function alignedOverlap(previous, minimumX, minimumZ, cells, size, spacing) {
  * of exact terrain samples between redraws. The caller atomically adopts it.
  * North-up: rows run from the highest cell z down, x grows to the right. */
 export class MinimapRaster {
-  constructor({ tileMap, heightField, objectMap, objectByKey, size = MINIMAP_SIZE }) {
-    Object.assign(this, { tileMap, heightField, objectMap, objectByKey, size });
+  constructor({ tileMap, heightField, objectMap, getObjectDefinition, size = MINIMAP_SIZE }) {
+    Object.assign(this, { tileMap, heightField, objectMap, getObjectDefinition, size });
     this.heights = new Map(); this.tiles = new Map();
     this.previousRaster = null;
     const store = heightField.worldStore;
@@ -113,7 +113,7 @@ export class MinimapRaster {
     const scale = this.size / cells;
     for (const object of objects) {
       if (object.x < minimumX || object.z < minimumZ || object.x >= minimumX + cells || object.z >= minimumZ + cells) continue;
-      const definition = this.objectByKey.get(object.definitionKey);
+      const definition = this.getObjectDefinition(object.definitionKey);
       context.fillStyle = definition.color;
       const top = minimumZ + cells - object.z - definition.footprint.depth;
       context.fillRect(Math.floor((object.x - minimumX) * scale) - 1, Math.floor(top * scale) - 1,

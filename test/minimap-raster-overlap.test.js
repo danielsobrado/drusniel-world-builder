@@ -16,7 +16,7 @@ function fixture(size = 32) {
     tileMap: { tileSize: 2, get: (x, z) => Math.abs(x * 3 + z * 7 + store.revision) % tiles.length,
       getTileDefinition: id => { shades++; return tiles[id]; } },
     objectMap: { revision: 0, queryBounds: () => [] },
-    objectByKey: new Map(),
+    getObjectDefinition: () => undefined,
   };
   const raster = new MinimapRaster(deps);
   // Terrain is deterministic; this fixture does not need a sampling worker.

@@ -22,18 +22,15 @@ export function minimapCellsFor(config) {
  * what is drawn.
  */
 export class MinimapPanel {
-  constructor({ root, cells, tileMap, heightField, objectMap, getObjectByKey }) {
+  constructor({ root, cells, tileMap, heightField, objectMap, getObjectDefinition }) {
     this.canvas = elementByRole(root, 'minimap');
     this.frame = root.querySelector('.minimap-frame');
     this.burgs = elementByRole(root, 'minimap-burgs');
     this.cells = cells;
     this.tileMap = tileMap;
-    this.createRaster = () => new MinimapRaster({
-      tileMap,
-      heightField,
-      objectMap,
-      objectByKey: getObjectByKey(),
-    });
+    this.heightField = heightField;
+    this.objectMap = objectMap;
+    this.getObjectDefinition = getObjectDefinition;
     this.controller = null;
     this.raster = null;
     this.center = { x: 0, z: 0 };
@@ -119,7 +116,7 @@ export class MinimapPanel {
   /** Request a bitmap unless the current request already covers this window. */
   update() {
     if (this.disposed) return;
-    this.raster ??= this.createRaster();
+    this.raster ??= new MinimapRaster(this);
     const { x, z } = this.center;
     const revision = this.raster.revision();
     const key = `${x}:${z}:${this.cells}:${revision}`;
