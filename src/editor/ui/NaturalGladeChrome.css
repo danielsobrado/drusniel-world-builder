@@ -327,7 +327,8 @@
 /* Under the history buttons, not on them, in every view. */
 .scenic-tour-button {
   position: absolute;
-  z-index: 40;
+  /* Below the full-screen world map and inventory (20). */
+  z-index: 12;
   top: var(--glade-under-top, 64px);
   right: var(--glade-gutter, 16px);
   height: 30px;
