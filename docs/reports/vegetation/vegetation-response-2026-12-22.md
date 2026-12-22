@@ -36,7 +36,7 @@ Use `?vegetationResponse=off` for the control.
 | V07 | CPU_PASS, native pending | understory stops toward biome body (`3320203f`) | stand and cache checks in `30d9a88f`, proxy table and native A/B pending |
 | V08 | CPU_PASS, native pending | sky fog and quantized reach (`870a0a3e`, `149565e3`) | town and indoor sightlines, native savings |
 | V09 | CPU_PASS, native pending | flutter and arriving meadow ranks (`53bfbbcf`, `09b03ea9`) | mip 5 fixed (`8d28da37`); motion gate `NO_GAIN` |
-| V10 | IN PROGRESS | effective selection and paired route scoring (`fe22f9c8`) | controlled scenes, clips, native evidence and review |
+| V10 | IN PROGRESS | effective selection and paired route scoring (`fe22f9c8`) | perf gate failed on `43435e1a`; leave-one-out bisect paused at 17 of 28 runs (queue item 68), then fixtures, shipped rerun, V04 rebake and review |
 
 ## Final-test readiness on 2026-12-19
 

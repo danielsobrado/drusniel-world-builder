@@ -2101,7 +2101,7 @@ were trimmed and levelled offline but not heard in game.
   BASE control, so the runner commands below are unchanged.
 
 - Added 2026-12-18. **User policy update (2026-12-18):** laptop is free for native runs and a pass on `laptop-rtx5050` alone is sufficient to switch features on while the RTX 4080 desktop is unavailable (~10 days); re-verify on `desktop-rtx4080` when back. Plan: [vegetation lighting and motion](../plans/vegetation/vegetation-lighting-and-motion-2026-12-18.md);
-  evidence and per-row status: [vegetation response](../reports/vegetation/vegetation-response-2026-12-21.md). `BASE` is
+  evidence and per-row status: [vegetation response](../reports/vegetation/vegetation-response-2026-12-22.md). `BASE` is
   `6dccbdc0b13c36b71c1f3c8649e769af128399f5`; `CAND` is the latest `main` commit that the report names for the rows to
   test. Pass `--machine desktop-rtx4080` or `--machine laptop-rtx5050` to every
   runner command, each with its own BASE and CAND servers. The general preconditions above apply on each machine.
@@ -2293,6 +2293,31 @@ were trimmed and levelled offline but not heard in game.
     V03, V05, V06, V07, V08, V09 (V09 GPU p50 +0.8, recheck in the shipped rerun).
   - **Next:** freeze a candidate with V01 off (it also carries the fixture harness `197f9463`, the morph fix and LOD 1D);
     rerun shipped against `off` for three blocks, V02 blocks 4–5, the fixture captures, then the V04 rebake (item 70).
+- **Leave-one-out bisect and fixtures (2026-12-21/22, `laptop-rtx5050`, frozen `b925fc7c`) · paused by the user at 08:03, 17 of 28 runs valid.**
+  Evidence `tmp/vegetation-response/b925fc7c/laptop-rtx5050/batch-01/`. Rainforest dense forest, headed, one ABBA block per
+  feature: A is the shipped set, B the same set without the named feature. A negative delta is what leaving it out saves;
+  the brackets hold the difference between the two A runs.
+
+  | Left out | GPU p50 ms | GPU p95 ms | CPU p95 ms | Frame p95 ms |
+  |---|---|---|---|---|
+  | V02 | −1.19 (0.09) | −2.04 (1.87) | −4.19 (0.78) | −4.49 (0.43) |
+  | V03 | −2.34 (0.68) | −1.39 (0.32) | −3.35 (0.28) | −1.99 (0.22) |
+  | V05 | −1.65 (0.11) | −3.12 (2.17) | +0.68 (4.63) | +1.16 (3.89) |
+  | V06 | −1.55 (0.09) | −4.03 (3.37) | −7.71 (5.32) | −7.05 (5.60) |
+
+  Single blocks are leads, not verdicts, and no switch changed on them. All four exceed the 0.5 ms GPU p50 limit, and
+  together they exceed what the whole set costs (+2.8 to +4.5 ms on `43435e1a`), so they overlap or share a cause.
+  - **Left:** V07 B1, B2, A2, then V08 and V09 (11 runs). `bash tmp/probe/v10-batch.sh` skips every run with an `.ok` marker.
+  - **Fixture captures (`off`, V01, V02, V08; `occlusion` at 9 and 16) clear nothing.** V02 had 0 certified texels ("casters not
+    ready"), fixed in `584a46aa`. At 9 V01 and V08 both move the open ground by 7.6 against a tolerance of 4.1, although V08
+    reduced no cards there, so page loads differ and `off` must be captured twice. At 16 the canopy patch's shadow has 0 of
+    256 pixels in the picture, which makes that hour invalid for `ground:leaf`.
+  - **Then:** `bash tmp/probe/v10-batch2.sh $(git rev-parse 584a46aa)` captures `off` twice, V02 and V08, with the fog, sealed-room and
+    doorway scenes. It sets `QA_COLD_PROFILE=1`: the fixture runner has kept a warm profile per address since `1a0a2186`.
+    The perf runner does not use those profiles, so the remaining bisect runs match the finished ones.
+  - **Item 6, step 1:** with `continuousLodTransitions=1` chunk −15:31 was missing at 15 s and ready at 30 s (`stall/`). Its smoke
+    pair and A/B are still to run.
+
 ### 69. Soft crown shadows · native look and frame cost — queued
 
 - Added 2026-12-19. Near tree crowns now cast one soft-rimmed ellipsoid each (`src/editor/stylized/forest/crownShadowCaster.js`)

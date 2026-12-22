@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "plan": "docs/plans/vegetation-lighting-and-motion-2026-12-18.md",
-  "report": "docs/qa/vegetation-response-2026-12-21.md",
+  "report": "docs/qa/vegetation-response-2026-12-22.md",
   "baseSha": "6dccbdc0b13c36b71c1f3c8649e769af128399f5",
   "rows": [
     {
