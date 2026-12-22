@@ -1,4 +1,4 @@
-import { clamp, hasPoint } from './worldMapRecords.js';
+import { clamp, isOnMap } from './worldMapRecords.js';
 import { vectorSemanticVisibility } from './worldMapVector.js';
 
 const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
@@ -124,7 +124,7 @@ export class WorldMapVectorScene {
   drawBurgs({ burgs, states }) {
     const stateById = new Map((states ?? []).map((state) => [Number(state.i), state]));
     for (const burg of burgs ?? []) {
-      if (!hasPoint(burg) || burg.removed) continue;
+      if (!isOnMap(burg)) continue;
       const style = burg.capital ? CAPITAL_STYLE : BURG_STYLE;
       const symbol = svg('circle', {
         class: `world-map-burg-symbol${style.suffix}`,
@@ -148,7 +148,7 @@ export class WorldMapVectorScene {
   drawMarkers(markers) {
     const element = group('markers');
     for (const marker of markers ?? []) {
-      if (!hasPoint(marker)) continue;
+      if (!isOnMap(marker)) continue;
       const icon = textElement(marker.icon || '•', {
         class: 'world-map-marker', x: marker.x, y: marker.y, ...CENTRED_TEXT,
       });

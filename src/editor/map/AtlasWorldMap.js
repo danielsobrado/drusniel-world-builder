@@ -1,6 +1,6 @@
 import { paintWorldMapAtlas } from './worldMapAtlas.js';
 import { burgToNormalized } from './worldMapCoordinates.js';
-import { HOVER_RADIUS_PX, clamp, hasPoint, nearestRecord, playerOnMap } from './worldMapRecords.js';
+import { HOVER_RADIUS_PX, clamp, isOnMap, nearestRecord, playerOnMap } from './worldMapRecords.js';
 
 const MAX_ZOOM_FACTOR = 24;
 /** How far past fitting the window the map is zoomed before ordinary burgs are named. */
@@ -195,7 +195,7 @@ export class AtlasWorldMap {
     const stateById = new Map((campaign.states ?? []).map((state) => [state.i, state]));
     const nameAll = this.view.scale > this.view.minScale * LABEL_ZOOM_FACTOR;
     for (const burg of campaign.burgs ?? []) {
-      if (!hasPoint(burg)) continue;
+      if (!isOnMap(burg)) continue;
       const { x, y } = this.toScreen(burgToNormalized(burg, campaign.source));
       if (x < -BURG_MARGIN_PX || x > width + BURG_MARGIN_PX
           || y < -BURG_MARGIN_PX || y > height + BURG_MARGIN_PX) continue;

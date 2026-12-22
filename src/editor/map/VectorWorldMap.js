@@ -171,7 +171,7 @@ export class VectorWorldMap {
   recordNear(records, source) {
     const unitsPerPixel = vectorViewBox(this.view).width / this.view.viewportWidth;
     return nearestRecord(
-      records?.filter(({ removed }) => !removed),
+      records,
       HOVER_RADIUS_PX * unitsPerPixel,
       ({ x, y }) => Math.hypot(Number(x) - source.x, Number(y) - source.y),
     );

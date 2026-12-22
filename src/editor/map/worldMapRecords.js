@@ -8,8 +8,9 @@ export function clamp(value, minimum, maximum) {
   return Math.max(minimum, Math.min(maximum, value));
 }
 
-export function hasPoint(record) {
-  return Number.isFinite(Number(record?.x)) && Number.isFinite(Number(record?.y));
+/** Whether a burg or marker belongs on the map: it has a place, and Azgaar has not removed it. */
+export function isOnMap(record) {
+  return !record?.removed && Number.isFinite(Number(record?.x)) && Number.isFinite(Number(record?.y));
 }
 
 /** The record nearest by `distanceTo`, if one lies within `radius`. */
@@ -17,7 +18,7 @@ export function nearestRecord(records, radius, distanceTo) {
   let nearest = null;
   let nearestDistance = radius;
   for (const record of records ?? []) {
-    if (!hasPoint(record)) continue;
+    if (!isOnMap(record)) continue;
     const distance = distanceTo(record);
     if (distance < nearestDistance) {
       nearest = record;

@@ -25,7 +25,7 @@ export class WorldMapPointer {
       pointerdown: (event) => this.down(event),
       pointermove: (event) => this.move(event),
       pointerup: (event) => this.up(event),
-      pointercancel: (event) => this.up(event),
+      pointercancel: () => this.cancel(),
       pointerleave: () => {
         if (!this.press) this.onHoverEnd();
       },
@@ -69,6 +69,11 @@ export class WorldMapPointer {
     if (press.dragged) this.onDrag(event.clientX - press.lastX, event.clientY - press.lastY);
     press.lastX = event.clientX;
     press.lastY = event.clientY;
+  }
+
+  /** Forget the press without clicking: the browser took it over, or the map went away under it. */
+  cancel() {
+    this.press = null;
   }
 
   up(event) {

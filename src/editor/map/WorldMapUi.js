@@ -61,7 +61,10 @@ export class WorldMapUi {
       if (event.target === this.overlay) controller.close();
     }, { signal });
 
-    this.resizeObserver = new ResizeObserver(() => this.map?.resize());
+    this.resizeObserver = new ResizeObserver(() => {
+      // Closing shrinks the window to nothing; fitting to that would lose the player's place.
+      if (this.wasOpen) this.map?.resize();
+    });
     this.resizeObserver.observe(this.body);
     this.unsubscribe = controller.subscribe((state) => this.render(state));
   }
@@ -76,7 +79,10 @@ export class WorldMapUi {
     this.wasOpen = isOpen;
     this.overlay.hidden = !isOpen;
     this.hideTooltip();
-    if (!isOpen) return;
+    if (!isOpen) {
+      this.pointer.cancel();
+      return;
+    }
 
     this.emptyState.hidden = available;
     if (!available) {
@@ -100,6 +106,7 @@ export class WorldMapUi {
     const campaign = this.controller.getCampaignData();
     if (campaign === this.campaign && this.map) return;
     this.campaign = campaign;
+    this.pointer.cancel();
     this.vectorMap.clear();
     this.atlasMap.clear();
     const baseTerrain = this.controller.getBaseTerrain();
@@ -131,7 +138,7 @@ export class WorldMapUi {
   zoom(event, factor) {
     if (!this.map?.ready) return;
     this.map.zoomAt(this.pointOnMap(event), factor);
-    if (this.map === this.vectorMap) this.hideTooltip();
+    this.hideTooltip();
   }
 
   travelTo(event) {
