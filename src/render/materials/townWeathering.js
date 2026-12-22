@@ -1,4 +1,4 @@
-import { float, mix, normalGeometry, normalize, smoothstep, vec2, vec3 } from 'three/tsl';
+import { float, mix, normalGeometry, normalWorld, normalize, smoothstep, vec2, vec3 } from 'three/tsl';
 import { NOISE, SIGNED_GAIN, planarNoise, triplanarNoise } from '../../editor/locations/materials/locationNoise.js';
 import { triplanarWeights } from '../../editor/locations/materials/LocationShading.js';
 import { mossGrowth } from '../../editor/stylized/surfaceCoatings/MossGrowthMask.js';
@@ -34,13 +34,21 @@ const MOSS_GROWTH = Object.freeze({ sparse: 0.6, dense: -0.1, edge: 0.12 });
 /** How far a joint or crevice lowers the bar for moss: it grows into the mortar first. */
 const MOSS_CREVICE_BIAS = 0.3;
 
+/**
+ * How strongly the grime shows, metres the damp foot climbs, and how far moss follows it up the wall
+ * and leaves the shaded side, how dark moss and damp are, and how ragged a moss patch's outline is. PLAIN is a building with no character of its own (workshop, baked assets).
+ */
+const PLAIN = Object.freeze({ streak: 0.19, drip: 0.27, damp: 0.42, foot: 1.15, wash: 0.42, soot: 0, footMoss: 0, mossTone: 1, dampTone: 1, ragged: 0 });
+const GATHERED = Object.freeze({ streak: 0.36, drip: 0.5, damp: 0.68, foot: 1.9, wash: 0.7, soot: 0.55, footMoss: 1.4, mossTone: 0.6, dampTone: 0.62, ragged: 0.7 });
+
 /** Per material family: how much of each the surface takes. */
 export const WEATHER_FAMILIES = Object.freeze({
   stone: Object.freeze({ moss: 0.48, streaks: 0.65, damp: 0.75, dust: 0.34, cracks: 0.45, wash: 0.35 }),
   plaster: Object.freeze({ moss: 0.14, streaks: 0.5, damp: 0.65, dust: 0.28, cracks: 0.7, wash: 1 }),
   mortar: Object.freeze({ moss: 0.26, streaks: 0.45, damp: 0.75, dust: 0.32, cracks: 0.35, wash: 0.5 }),
   timber: Object.freeze({ moss: 0.18, streaks: 0.35, damp: 0.55, dust: 0.24, cracks: 0, wash: 0.3 }),
-  roof: Object.freeze({ moss: 0.38, streaks: 0, damp: 0, dust: 0.32, cracks: 0, wash: 0.45 }),
+  // `soot`: grime lying on the slope itself, where nothing runs or splashes; only on a building with its own character.
+  roof: Object.freeze({ moss: 0.38, streaks: 0, damp: 0, dust: 0.32, cracks: 0, wash: 0.45, soot: 0.8 }),
 });
 
 /** One building's amounts: its family's, scaled by its own moss (x), grime (y) and wear (z). */
@@ -50,6 +58,7 @@ function gatheredFamily(family, gathered) {
     moss: own(family.moss, gathered.x),
     streaks: own(family.streaks, gathered.y),
     damp: own(family.damp, gathered.y),
+    soot: own(family.soot, gathered.y),
     dust: own(family.dust ?? DEFAULT_DUST, gathered.z),
     cracks: own(family.cracks, gathered.z),
     wash: own(family.wash, gathered.z),
@@ -76,37 +85,49 @@ function gatheredFamily(family, gathered) {
  */
 export function weatherTownLayers(colour, { place, up, height = null, family: amounts, crevice = null, gathered = null }) {
   const family = gathered ? gatheredFamily(amounts, gathered) : amounts;
+  const strength = gathered ? GATHERED : PLAIN;
   // `place` is in the building's own frame, so the projection follows its normal, not the world's.
   const blend = triplanarWeights(normalize(normalGeometry));
   const patch = triplanarNoise(NOISE.patch, place.mul(0.6), blend).sub(0.5).mul(SIGNED_GAIN);
   const facing = smoothstep(0.35, 0.85, up);
-  const mossField = crevice ? patch.add(crevice.mul(MOSS_CREVICE_BIAS)) : patch;
-  const moss = mossGrowth({ field: mossField, potential: facing.mul(family.moss), ...MOSS_GROWTH });
+  const fineCoat = triplanarNoise(NOISE.fbm, place.mul(3.1), blend);
+  const outline = strength.ragged > 0 ? patch.add(fineCoat.sub(0.5).mul(strength.ragged)) : patch;
+  const mossField = crevice ? outline.add(crevice.mul(MOSS_CREVICE_BIAS)) : outline;
+  const vertical = float(1).sub(up.abs()).clamp(0, 1);
+  // Splash and shade keep a wall's foot damp: moss climbs from it, highest on the shaded (-Z) side.
+  const climbing = height && strength.footMoss > 0
+    ? float(1).sub(smoothstep(0, strength.foot, height)).mul(vertical).mul(normalWorld.z.mul(-0.45).add(0.65)).mul(strength.footMoss)
+    : null;
+  const mossPotential = (climbing ? facing.max(climbing) : facing).mul(family.moss);
+  const moss = mossGrowth({ field: mossField, potential: mossPotential, ...MOSS_GROWTH });
   // Runs: noise stretched along the fall line on the two wall planes, on faces near vertical.
   const wall = (kind, across, down) => {
     const tap = (u) => planarNoise(kind, vec2(u.mul(across), place.y.mul(down)));
     return tap(place.z).mul(blend.x).add(tap(place.x).mul(blend.z)).div(blend.x.add(blend.z).max(1e-3));
   };
-  const vertical = float(1).sub(up.abs()).clamp(0, 1);
-  const streak = smoothstep(0.05, 0.55, wall(NOISE.fbm, 2.4, 0.16)).mul(vertical).mul(family.streaks).mul(0.19);
+  const streak = smoothstep(0.05, 0.55, wall(NOISE.fbm, 2.4, 0.16)).mul(vertical).mul(family.streaks).mul(strength.streak);
   // Drips: thin dark lines a hand apart, broken along their fall, where rain runs off a ledge.
   const drips = smoothstep(0.32, 0.62, wall(NOISE.grit, 0.9, 0.035)).mul(smoothstep(-0.1, 0.3, patch))
-    .mul(vertical).mul(family.streaks).mul(0.27);
+    .mul(vertical).mul(family.streaks).mul(strength.drip);
   // Hairline cracks in stone and render, thinning out where the surface is sound.
   const crackLine = float(1).sub(smoothstep(0.1, 0.3, triplanarNoise(NOISE.cracks, place.mul(0.42), blend)));
   const cracks = crackLine.mul(smoothstep(-0.2, 0.25, patch)).mul(vertical.mul(0.6).add(0.4))
     .mul(family.cracks ?? 0).mul(0.5);
   // Uneven limewash and coat: blotches a metre across and a finer cloud within
   // them, so a rendered panel reads as hand-laid rather than one flat paint.
-  const fineCoat = triplanarNoise(NOISE.fbm, place.mul(3.1), blend);
   const coat = triplanarNoise(NOISE.mottle, place.mul(0.9), blend).sub(0.5)
     .add(fineCoat.sub(0.5).mul(0.6));
-  const wash = coat.mul(family.wash ?? 0).mul(0.42).add(1);
+  const wash = coat.mul(family.wash ?? 0).mul(strength.wash).add(1);
   let weathered = colour.mul(wash).mul(float(1).sub(streak).sub(drips).sub(cracks).max(0.3));
+  // Old soot and damp hang on a dirty wall in patches metres wide.
+  if (strength.soot > 0) {
+    const held = vertical.mul(family.streaks).add(facing.mul(family.soot ?? 0));
+    weathered = weathered.mul(float(1).sub(smoothstep(-0.05, 0.4, outline).mul(held).mul(strength.soot)).max(0.4));
+  }
   if (height) {
-    const foot = float(1).sub(smoothstep(0, 1.15, height)).pow(1.6);
-    const damp = foot.mul(patch.mul(0.25).add(0.75)).mul(family.damp).mul(0.42);
-    weathered = mix(weathered, vec3(...WEATHER_DAMP).mul(colour.dot(vec3(0.3, 0.55, 0.15)).mul(1.35).add(0.42)), damp);
+    const foot = float(1).sub(smoothstep(0, strength.foot, height)).pow(1.6);
+    const damp = foot.mul(patch.mul(0.25).add(0.75)).mul(family.damp).mul(strength.damp).clamp(0, 0.8);
+    weathered = mix(weathered, vec3(...WEATHER_DAMP).mul(colour.dot(vec3(0.3, 0.55, 0.15)).mul(1.35).add(0.42)).mul(strength.dampTone), damp);
   }
   const dustAmount = family.dust ?? DEFAULT_DUST;
   const dustMask = smoothstep(0.15, 0.88, up).mul(patch.mul(0.25).add(0.75)).mul(dustAmount);
@@ -117,7 +138,7 @@ export function weatherTownLayers(colour, { place, up, height = null, family: am
     color: weathered,
     moss: {
       mask: moss,
-      color: vec3(...WEATHER_MOSS).mul(luma.mul(0.9).add(0.55)),
+      color: vec3(...WEATHER_MOSS).mul(luma.mul(0.9).add(0.55)).mul(strength.mossTone),
       // The coat's fine fBm makes the cushions; the grit, a few millimetres a texel, the tufts.
       pillow: fineCoat,
       tuft: triplanarNoise(NOISE.grit, place.mul(20), blend),

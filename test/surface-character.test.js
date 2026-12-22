@@ -107,6 +107,9 @@ test('a town on a biome border takes the share it stands in', () => {
   const generator = { sampleTile: (x) => (x > 0 ? 0 : x < 0 ? 1 : 6) };
   // Water (0) is left out: three tiles of 6 and one of desert.
   assert.deepEqual(townBuildingCharacter(generator, settlement, table), [0.75, 0.875, 1.25]);
+  // A large town's own tiles are all street (13), so its biome is asked for instead.
+  const city = { sampleTile: () => 13, sampleBiome: () => 1 };
+  assert.deepEqual(townBuildingCharacter(city, settlement, table), [...table.slice(3, 6)]);
   const snow = []; snow[1] = 0.8;
   assert.ok(Math.abs(townSnow(generator, settlement, snow) - 0.2) < 1e-9);
   assert.deepEqual(townBuildingCharacter(null, settlement, table), NEUTRAL_CHARACTER);

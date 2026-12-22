@@ -40,7 +40,7 @@ import { applyWorldSurfaceContact, publishGroundContact } from './worldSurfaceCo
 import { canopyMossGain } from './rockForestFloor.js';
 import { surfaceCharacter } from './surfaceCharacter/SurfaceCharacterConfig.js';
 import { trunkCharacterNode } from './surfaceCharacter/trunkCharacterCode.js';
-import { barkLichen, dirtReach, mossReach, runoffStain } from './surfaceCharacter/barkCharacter.js';
+import { boleAcross, barkLichen, barkMossColor, barkMossPads, dirtReach, mossReach, padBase, runoffStain } from './surfaceCharacter/barkCharacter.js';
 import { mossCoverageGain } from './forest/vegetationSoilPigment.js';
 
 /**
@@ -152,11 +152,12 @@ export function applyBarkWeathering(material, { settings }) {
   const tint = mix(vec3(1.07, 1.0, 0.9), vec3(0.9, 0.95, 1.04), seed);
   const tinted = mix(bark, bark.mul(tint), float(settings.tint).mul(4));
 
-  const patches = stylizedFbm2(vec2(around.mul(0.9), local.y.mul(0.6)).add(seed.mul(19)))
-    .smoothstep(-0.15, 0.35);
+  const broad = stylizedFbm2(vec2(around.mul(gathered ? 1.6 : 0.9), local.y.mul(gathered ? 1.05 : 0.6)).add(seed.mul(19)));
+  const patches = broad.smoothstep(-0.15, 0.35);
   // The shaded side, plus whatever faces up: a trunk keeps moss on its north face
   // and along the tops of its roots, which is where it stays damp.
-  const shadedSide = dot(normalWorld, vec3(SHADED_SIDE[0], SHADED_SIDE[1], SHADED_SIDE[2])).max(0);
+  const shade = dot(normalWorld, vec3(SHADED_SIDE[0], SHADED_SIDE[1], SHADED_SIDE[2]));
+  const shadedSide = shade.max(0);
   const facing = shadedSide.mul(0.7)
     .add(smoothstep(0.55, 0.92, normalWorld.y).mul(0.45));
   // Sampled before the moss: a closed wood keeps its trunks damp, so moss grows thicker and higher.
@@ -177,25 +178,31 @@ export function applyBarkWeathering(material, { settings }) {
   const groove = (material.treeBarkHeightNode ?? float(0.5)).clamp(0, 1).oneMinus();
   const shadeCanopy = wsc.canopy.mul(wsc.validity);
   // V05: wet shade grows the coverage, once, before the coat (off: unchanged).
-  const mossAmount = gathered ? gathered.x.mul(settings.moss) : settings.moss;
-  const moss = mossCoverageGain(facing.mul(patches).mul(low).mul(snowLine.oneMinus())
-    .mul(mossAmount).mul(woodMoss).mul(groove.mul(0.6).add(0.7)).clamp(0, 1),
+  // One world-noise tap around the trunk: its pits are the cushions, its grit the tufts.
+  const micro = worldNoiseField(WORLD_NOISE_LAYERS.micro)(vec2(gathered ? boleAcross() : around, local.y).div(0.8).add(seed.mul(5.3)));
+  const growth = gathered
+    ? barkMossPads({
+      amount: gathered.x.mul(settings.moss).mul(woodMoss), shade, upward: smoothstep(0.55, 0.92, normalWorld.y),
+      low, broad, micro, groove,
+    }).mul(snowLine.oneMinus())
+    : facing.mul(patches).mul(low).mul(snowLine.oneMinus()).mul(settings.moss).mul(woodMoss).mul(groove.mul(0.6).add(0.7));
+  const moss = mossCoverageGain(growth.clamp(0, 1),
   { canopy: shadeCanopy, wetness: rainOnObject(shadeCanopy) }, 'barkMoss');
   const mossPalette = surfaceCoatings().moss.palette;
-  const mossColor = mix(color(mossPalette.dark), color(mossPalette.light), fract(seed.mul(3.1)))
-    .mul(dot(bark, vec3(0.3, 0.59, 0.11)).mul(1.2).add(0.6));
-  // One world-noise tap around the trunk: its pits are the cushions, its grit the tufts.
-  const micro = worldNoiseField(WORLD_NOISE_LAYERS.micro)(vec2(around, local.y).div(0.8).add(seed.mul(5.3)));
+  const barkLuma = dot(bark, vec3(0.3, 0.59, 0.11));
+  const mossColor = gathered
+    ? barkMossColor({ palette: mossPalette, seed: fract(seed.mul(3.1)), micro, broad, luma: barkLuma })
+    : mix(color(mossPalette.dark), color(mossPalette.light), fract(seed.mul(3.1))).mul(barkLuma.mul(1.2).add(0.6));
   const mossLayer = mossCoat({ color: mossColor, pillow: micro.g, tuft: micro.r });
   const barkRoughness = material.roughnessNode ?? materialRoughness;
   const barkNormal = material.normalNode ?? materialNormal;
   const crusted = gathered ? barkLichen(tinted, {
-    amount: gathered.y, strength: surfaceCharacter().lichen, shadedSide, patches, micro, height: local.y, snowLine,
+    amount: gathered.y, strength: surfaceCharacter().lichen, shadedSide, broad, micro, height: local.y, snowLine,
   }) : tinted;
   const mossed = blendCoat({ color: crusted, roughness: barkRoughness, normal: barkNormal }, {
     color: mossLayer.color,
     roughness: mossLayer.roughness ?? barkRoughness,
-    normal: mossLayer.normal(barkNormal),
+    normal: mossLayer.normal(gathered ? padBase(barkNormal, moss) : barkNormal),
   }, moss);
   if (mossed.normal !== barkNormal) {
     material.roughnessNode = mossed.roughness;

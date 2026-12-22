@@ -1,7 +1,8 @@
 import * as THREE from 'three/webgpu';
-import { attribute, context, mix, normalGeometry, normalViewGeometry, positionGeometry, positionView, texture, uv, vec3 } from 'three/tsl';
+import { attribute, context, dot, mix, normalGeometry, normalViewGeometry, positionGeometry, positionView, texture, uv, vec3 } from 'three/tsl';
 import { authoredTexture } from '../AuthoredTextureNode.js';
-import { perturbByHeight } from '../../../render/materials/surfaceLayers/PbrCoatBlend.js';
+import { coatDetailFade, perturbByHeight } from '../../../render/materials/surfaceLayers/PbrCoatBlend.js';
+import { surfaceCoatings } from '../surfaceCoatings/SurfaceCoatingConfig.js';
 import { applyBarkWeathering } from '../barkWeathering.js';
 import { gradeBark, resolveBarkGrade } from './barkGrade.js';
 import { treeBarkEmission } from './foliageLight.js';
@@ -45,6 +46,9 @@ export function authoredBarkMean({ source, sourceMap = null, barkTextures, atlas
     .multiplyScalar(1 / atlasColor.length);
   return color.multiply(mean);
 }
+
+/** Metres from a painted bark's darkest fissure to its palest plate. */
+const PAINTED_BARK_RELIEF = 0.015;
 
 /** tan of the steepest tilt the height bump may add: about 31°. */
 const MAX_BUMP_SLOPE = 0.6;
@@ -150,6 +154,10 @@ export function createAuthoredTrunkMaterial({
         .add(texture(material.map, positionGeometry.zx.mul(barkScale)).mul(weights.y))
         .add(texture(material.map, positionGeometry.xy.mul(barkScale)).mul(weights.z));
       material.colorNode = sampled.rgb.mul(base);
+      // A painted bark darkens into its fissures, so its own light and dark is its relief: no second map or tap.
+      const height = dot(sampled.rgb, vec3(0.2126, 0.7152, 0.0722)).max(0).sqrt();
+      material.normalNode = barkBumpNormal(height.mul(PAINTED_BARK_RELIEF).mul(coatDetailFade(surfaceCoatings().detail)));
+      material.treeBarkHeightNode = height.mul(1.6).clamp(0, 1);
     } else {
       material.colorNode = material.map ? authoredTexture(material.map).rgb.mul(base) : base;
     }

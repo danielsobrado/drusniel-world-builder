@@ -13,6 +13,11 @@ const YELLOWED = Object.freeze([1.62, 1.18, 0.42]);
 const BROWNED = Object.freeze([1.22, 0.78, 0.44]);
 const SPOT = Object.freeze([0.5, 0.36, 0.22]);
 const LUMA = Object.freeze([0.2126, 0.7152, 0.0722]);
+/** How far one leaf's tone strays from its neighbour's, and a whole plant's from the next one's. */
+const LEAF_TONE = 0.16;
+const PLANT_TONE = 0.2;
+const SUNNY_TINT = Object.freeze([1.12, 1.03, 0.72]);
+const DEEP_TINT = Object.freeze([0.86, 0.97, 1.02]);
 /** Repeats of the micro noise a metre of plant spans: spots a few millimetres wide. */
 const SPOTS_PER_METRE = 1.9;
 
@@ -44,6 +49,11 @@ export function applyUnderstoryCharacter(material, { color, leaf, height, visibi
     ? worldNoiseField(WORLD_NOISE_LAYERS.micro)(positionGeometry.xz.add(positionGeometry.y.mul(0.63)).mul(SPOTS_PER_METRE)) : null;
 
   if (settings.dryLeaves > 0) {
+    // Young leaves are paler and yellower than old ones, and no two plants stand in the same light.
+    const cell = positionGeometry.x.mul(17.3).sin().add(positionGeometry.z.mul(19.7).add(positionGeometry.y.mul(5.1)).sin())
+      .add(positionGeometry.y.mul(14.9).add(roll.damp.mul(30)).sin()).div(3);
+    const tone = cell.mul(LEAF_TONE).add(roll.damp.sub(0.5).mul(PLANT_TONE)).mul(leaf);
+    result = result.mul(tone.add(1)).mul(mix(vec3(...DEEP_TINT), vec3(...SUNNY_TINT), tone.mul(2).add(0.5).clamp(0, 1)).sub(1).mul(leaf).add(1));
     // The oldest leaves are the low, shaded ones; a broad wave keeps it to some branches.
     const old = smoothstep(0.1, 0.95, height).oneMinus().mul(0.6).add(visibility.oneMinus().mul(0.4)).clamp(0, 1);
     const branch = positionGeometry.x.mul(5.3).add(positionGeometry.z.mul(4.1)).add(positionGeometry.y.mul(3.7))
@@ -62,7 +72,7 @@ export function applyUnderstoryCharacter(material, { color, leaf, height, visibi
     const { palette } = surfaceCoatings().moss;
     const low = smoothstep(0.08, 0.7, height).oneMinus();
     const upward = normalWorldGeometry.y.mul(0.35).add(0.65).max(0.2);
-    const moss = plantShare(roll.damp).mul(settings.stemMoss).mul(low).mul(upward).mul(leaf.oneMinus()).clamp(0, 0.9);
+    const moss = plantShare(roll.damp).add(0.25).mul(settings.stemMoss).mul(low).mul(upward).mul(leaf.oneMinus()).clamp(0, 0.9);
     result = mix(result, mix(hex(palette.dark), hex(palette.light), roll.damp).mul(luma.mul(1.2).add(0.6)), moss);
     publishCoatCoverage(material, { moss });
   }

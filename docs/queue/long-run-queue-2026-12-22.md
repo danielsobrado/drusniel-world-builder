@@ -2502,17 +2502,23 @@ were trimmed and levelled offline but not heard in game.
 - **Afterwards:** record the timings in the settle document, then decide on the replay, the 1.5 s wait and the 8 s
   weather warmup from `timeByPhase`. Item 40 (loading admission) was queued when draws went one to a pass; run it after this.
 
-### 77. Surface character · look loop, impostor rebake and perf A/B — queued, on in `main`
+### 77. Surface character · look loop, impostor rebake and perf A/B — look loop paused, on in `main`
 
 - **What:** trunks, understory, deadwood and town buildings each carry their own moss, lichen, dirt, grime and wear
   ([character](../guides/rendering/surface-coatings-2026-12-22.md#character-no-two-alike-stylizedsurfacecharacter)).
-  CPU tests only: nobody has seen it on screen yet.
+  First seen on screen 2026-12-22 (step 1).
 - **Preconditions:** the PC is free; native WebGPU adapter; no QA servers or orphaned Playwright processes. Arms from one
   SHA: B as committed, A with `stylizedSurface.surfaceCharacter.enabled: false`.
 - **1 · Look loop:** one fixed close pose each for trunk, understory, wall and roof, same seed, time and weather. Score
   1–5 against Skyrim and Windrose references (viewed online, never committed) on variety, placement of moss and dirt,
   material detail, colour and ground contact. Change one or two things a round. Stop at 4 everywhere or after two rounds
   without gain, then report under `docs/reports/`.
+  **Paused 2026-12-22 after seven rounds** (`QA_BROWSER_CHANNEL=chrome node scripts/run-surface-character-look.mjs`; poses
+  and captures in `tmp/surface-character/`, reference images 13 of Nexus mod 63604 and Windrose's Steam page). Rounds 1–6 were
+  seen: trunks and walls came close to the references; bush stems and moss-free roofs lagged. Round 7 (mossier stems, stained
+  roofs) has **not been seen**. Next: capture it, score, write the report, then steps 2–4. The meadow trees' bark scale changed
+  (0.14 to 0.8), so the impostors no longer match until step 3.
+  Seen on the way, also at `146d40d1`: after several camera cuts in a row the grass blades never appear.
 - **2 · Standard poses:** `core-deciduous-off-12`, `core-rainforest-off-12`, `edge-deciduous-grassland-off-12`,
   `core-taiga-snow-12`, A against B. Watch for pops where a trunk turns proxy or impostor and where a house changes tier.
 - **3 · Rebake, once the look is settled:** `npm run bake:impostors -- --timeout 1800`, `npm run validate:impostors:required`,

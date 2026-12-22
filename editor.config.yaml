@@ -431,11 +431,11 @@ stylizedSurface:
     enabled: true
     # 0 all alike, 1 from bare to double the biome's amount.
     spread: 0.9
-    lichen: 0.45
-    dryLeaves: 0.4
+    lichen: 0.55
+    dryLeaves: 0.75
     # 0 compiles without its texture tap.
-    blemishes: 0.3
-    stemMoss: 0.45
+    blemishes: 0.55
+    stemMoss: 0.7
     buildings:
       enabled: true
       spread: 0.7
@@ -904,7 +904,7 @@ stylizedSurface:
         trunkMaterial: Meadow bark
         leafMaterial: Meadow leaves
         species: [broadleaf_round, broadleaf_tall, tropical_tall]
-        barkScale: 0.14
+        barkScale: 0.8
         scale: 0.357
         tileIds: [3, 4, 5, 6, 7]
         pivot: trunk
@@ -912,7 +912,7 @@ stylizedSurface:
         trunkMaterial: Meadow bark
         leafMaterial: Meadow leaves
         species: [broadleaf_round, broadleaf_tall, tropical_tall]
-        barkScale: 0.14
+        barkScale: 0.8
         scale: 0.357
         tileIds: [3, 4, 5, 6, 7]
         pivot: trunk
@@ -920,7 +920,7 @@ stylizedSurface:
         trunkMaterial: Meadow bark
         leafMaterial: Meadow leaves
         species: [broadleaf_round, broadleaf_tall, tropical_tall]
-        barkScale: 0.14
+        barkScale: 0.8
         scale: 0.357
         tileIds: [3, 4, 5, 6, 7]
         pivot: trunk
@@ -929,7 +929,7 @@ stylizedSurface:
         trunkMaterial: Meadow bark
         leafMaterial: Meadow leaves
         species: [broadleaf_round, broadleaf_tall]
-        barkScale: 0.14
+        barkScale: 0.8
         scale: 0.357
         tileIds: [6]
         pivot: trunk
@@ -937,7 +937,7 @@ stylizedSurface:
         trunkMaterial: Meadow bark
         leafMaterial: Meadow leaves
         species: [broadleaf_round, broadleaf_tall]
-        barkScale: 0.14
+        barkScale: 0.8
         scale: 0.357
         tileIds: [6]
         pivot: trunk
@@ -945,7 +945,7 @@ stylizedSurface:
         trunkMaterial: Meadow bark
         leafMaterial: Meadow leaves
         species: [broadleaf_round, broadleaf_tall]
-        barkScale: 0.14
+        barkScale: 0.8
         scale: 0.357
         tileIds: [6]
         pivot: trunk
@@ -955,7 +955,7 @@ stylizedSurface:
         trunkMaterial: Meadow bark
         leafMaterial: Meadow leaves
         species: broadleaf_tall
-        barkScale: 0.14
+        barkScale: 0.8
         scale: 0.357
         tileIds: [4, 8]
         pivot: trunk
@@ -963,7 +963,7 @@ stylizedSurface:
         trunkMaterial: Meadow bark
         leafMaterial: Meadow leaves
         species: broadleaf_tall
-        barkScale: 0.14
+        barkScale: 0.8
         scale: 0.357
         tileIds: [4, 8]
         pivot: trunk
@@ -971,7 +971,7 @@ stylizedSurface:
         trunkMaterial: Meadow bark
         leafMaterial: Meadow leaves
         species: broadleaf_tall
-        barkScale: 0.14
+        barkScale: 0.8
         scale: 0.357
         tileIds: [4, 8]
         pivot: trunk
