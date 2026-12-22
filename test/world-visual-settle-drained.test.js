@@ -2,17 +2,19 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { WorldVisualQa } from '../src/editor/performance/qa/WorldVisualQa.js';
 
-test('settle counts ready frames only after the draw queue has drained since the cut', async () => {
+test('settle holds the load until everything is ready, then wants 60 ready frames and a second', async () => {
   const previous = globalThis.requestAnimationFrame;
   let frames = 0;
-  const drawPreparation = { loading: true };
-  globalThis.requestAnimationFrame = resolve => setImmediate(() => { if (++frames === 30) drawPreparation.loading = false; resolve(); });
+  const drawPreparation = { loading: true, held: 0, holdLoading() { this.loading = true; this.held++; }, endLoading() { this.loading = false; } };
+  globalThis.requestAnimationFrame = resolve => setTimeout(() => { frames++; resolve(); }, 1);
   try {
     const qa = Object.create(WorldVisualQa.prototype);
-    Object.assign(qa, { editor: { drawPreparation }, disposed: false, readiness: () => ({ ready: true,
-      terrain: { loading: 0, pendingCommits: 0 }, scenery: { ready: true }, collision: true, construction: true, reflections: { ready: true } }) });
+    Object.assign(qa, { editor: { drawPreparation }, disposed: false, readiness: () => ({ ready: frames >= 30,
+      terrain: { loading: 0, pendingCommits: 0 }, scenery: { ready: frames >= 30 }, collision: true, construction: true, reflections: { ready: true } }) });
     const result = await qa.settle({ timeoutMs: 5000 });
-    assert.equal(frames, 89); // 29 frames held by the loading queue, then 60 ready frames
+    assert.equal(drawPreparation.held, 29);
+    assert.ok(result.readyFrames >= 60);
+    assert.ok(result.waitedMs - result.firstReadyMs.scenery >= 999, 'fast frames alone do not settle');
     assert.equal(result.timing.loadingBoost, false);
   } finally { globalThis.requestAnimationFrame = previous; }
 });

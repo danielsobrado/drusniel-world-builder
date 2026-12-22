@@ -9,6 +9,7 @@ import { QA_MOVEMENT_SPEEDS } from './qaMovementSpeeds.js';
 import { staticLightingComponents,stepLightingSettle } from './WorldVisualLighting.js';
 import { worldVisualPreparation } from './WorldVisualPreparation.js';
 import { PerfCounters } from './PerfCounters.js';
+import { SettleProgress, settleBlockers, settleProgressDigest } from './SettleProgress.js';
 import { setReviewLighting } from './ReviewLighting.js';
 import { PLAYER_MODE_FLY } from '../../player/playerConstants.js';
 import { trackedWorldResources } from './WorldVisualResources.js';
@@ -451,10 +452,12 @@ export class WorldVisualQa {
       waterReflections:e.stylizedSurface.reflections?.getDiagnostics?.()??null,
       backend:e.terrainView.rendererBackendStatus?.mode,clock:{hour:e.dayNightCycle?.hour,paused:e.dayNightCycle?.paused}};
   }
-  // Ready frames count only once the draw queue has drained since the last cut (its loading
-  // boost has ended); that replaces the fixed 16 s minimum the gate used to wait.
-  async settle({minimumMs=0,timeoutMs=120000}={}) {
-    const start=performance.now();let readyFrames=0,last;
+  // The load stays boosted until everything reports ready, then ends: readiness itself covers the draw
+  // queue. Ready must hold 60 frames and a second, which spans the 500 ms variant rescan at any frame rate.
+  // A settle in which nothing at all changes for `stallMs` is stuck, and fails without waiting out the timeout.
+  async settle({minimumMs=0,timeoutMs=120000,stallMs=60000}={}) {
+    const start=performance.now(),progress=new SettleProgress({stallMs});let readyFrames=0,readySince=0,last,stalled=false;
+    const draws=this.editor.drawPreparation;
     const firstReadyMs={}, counterStart=Object.fromEntries(SETTLE_TIMING_COUNTERS.map(name=>[name,PerfCounters.get(name)]));
     const timing=elapsed=>({waitedMs:elapsed,loadingBoost:this.editor.drawPreparation?.loading??null,
       ...Object.fromEntries(SETTLE_TIMING_COUNTERS.map(name=>[name,PerfCounters.get(name)-counterStart[name]]))});
@@ -467,11 +470,22 @@ export class WorldVisualQa {
       for(const [name,ready] of Object.entries(dependencies)) {
         if(ready && firstReadyMs[name]===undefined) firstReadyMs[name]=elapsed;
       }
-      const drained=!this.editor.drawPreparation?.loading;
-      readyFrames=elapsed>=minimumMs && last.ready && drained?readyFrames+1:0;
-      if(readyFrames>=60) return {waitedMs:elapsed,readyFrames,firstReadyMs,timing:timing(elapsed),...last};
+      if(last.ready) draws?.endLoading?.(); else draws?.holdLoading?.();
+      readyFrames=elapsed>=minimumMs && last.ready?readyFrames+1:0;
+      if(readyFrames===1) readySince=elapsed;
+      if(readyFrames>=60 && elapsed-readySince>=1000) return {waitedMs:elapsed,readyFrames,firstReadyMs,timing:timing(elapsed),...last};
+      stalled=!last.ready && progress.update(elapsed,()=>settleProgressDigest(last,PerfCounters.get('streamedDrawsPrepared')));
+      if(stalled) break;
     }
-    throw new Error(`Visual scenery did not settle: ${JSON.stringify({ ...last, firstReadyMs, timing: timing(performance.now()-start) })}`);
+    const why=stalled?` (no progress for ${Math.round(stallMs/1000)} s; waiting on ${settleBlockers(last).join(', ')||'an unnamed gate'})`:'';
+    throw new Error(`Visual scenery did not settle${why}: ${JSON.stringify({ ...last, firstReadyMs, timing: timing(performance.now()-start) })}`);
+  }
+  /** Derived-cache totals so far, or null where the cache is off. */
+  cacheStats() {
+    const stats=globalThis.window?.__derivedCache?.getStats();
+    if(!stats?.enabled) return null;
+    const {requests,memoryHits,persistentHits,misses,writes,hitRate}=stats.metrics.totals;
+    return {requests,memoryHits,persistentHits,misses,writes,hitRate};
   }
   setLighting(options) { return setReviewLighting(this.editor, options); }
   setWaterTime(seconds = null) { setWaterTimeOverride(seconds); }
