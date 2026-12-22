@@ -1,4 +1,5 @@
 import * as THREE from 'three/webgpu';
+import { quarterTurnUv } from '../ProceduralWorkshopGeometry.js';
 import { addStone } from '../ProceduralWorkshopMasonry.js';
 import { applyUnitShading } from '../ProceduralWorkshopMaterials.js';
 import { createRandom, mixSeed } from '../ProceduralRandom.js';
@@ -43,12 +44,14 @@ export class HouseKit {
     }
   }
 
+  /** Builders lay a timber's length along u; every wood texture is grained along v, so wood is turned here. */
   add(slot, geometry) {
     if (!geometry) return null;
     if (!this.sets[slot]) throw new Error(`Unknown workshop material set: ${slot}.`);
     if (!geometry.userData.workshopSemantic && this.structure) {
       tagStructureGeometry(geometry, this.structure);
     }
+    if (slot === 'wood') quarterTurnUv(geometry);
     this.sets[slot].push(geometry);
     return geometry;
   }

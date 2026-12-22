@@ -48,6 +48,7 @@ Built and switched on. The run decides whether each stays on.
 | Close foliage tone, edge and optics | 71 | [Report](reports/vegetation/close-foliage-2026-12-20.md), [plan](plans/vegetation/close-foliage-geometry-and-lighting-2026-12-19.md) |
 | Procedural craftsmanship in towns | 72 | [Report](reports/settlements/procedural-craftsmanship-2026-12-20.md) |
 | Baked settlement surfaces: brick, setts, gravel, Elenoria and Umbra'kor paving | 78 | [Guide](guides/settlements/settlement-rendering-2026-12-22.md) |
+| House timber grain, plain-tile and shingle roofs | 80 | [Guide](guides/settlements/settlement-rendering-2026-12-22.md) |
 | Baked ground detail and snow grain | 79 | [Guide](guides/rendering/terrain-surface-bake-2026-12-22.md) |
 | Visual realism: town materials | 75 | [Ledger](reports/world/visual-realism-2026-12-20.md) |
 | Regional HLOD and far vistas | 63, 64 | [Report](reports/settlements/regional-hlod-2026-12-19.md), [plan](plans/rendering/hlod-architecture-and-phased-plan-2026-12-08.md) |

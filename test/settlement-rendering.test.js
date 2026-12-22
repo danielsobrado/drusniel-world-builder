@@ -148,18 +148,22 @@ test('a hamlet is paved in earth alone', () => {
 
 test('every settlement gets a complete dressing, and towns differ', () => {
   const keys = new Set();
+  const worn = new Set();
   for (let id = 1; id <= 200; id += 1) {
     for (const topStyle of ['slate', 'terracotta']) {
       const dressing = dressingFor({ id }, { topStyle });
       for (const role of SETTLEMENT_SURFACE_ROLES) {
         assert.ok(SETTLEMENT_SURFACE_SETS[dressing[role]], `settlement ${id} has no ${role} set`);
       }
-      assert.equal(dressing.roof, topStyle === 'slate' ? 'roof-slate' : 'roof-clay');
+      const roofs = topStyle === 'slate' ? ['roof-slate', 'roof-shingle'] : ['roof-clay', 'roof-plain-tile'];
+      assert.ok(roofs.includes(dressing.roof), `${topStyle} roofed in ${dressing.roof}`);
+      worn.add(dressing.roof);
       keys.add(dressing.key);
     }
     assert.deepEqual(dressingFor({ id }, { topStyle: 'slate' }), dressingFor({ id }, { topStyle: 'slate' }));
   }
   assert.deepEqual([...keys].sort(), [...SETTLEMENT_DRESSING_KEYS].sort());
+  assert.equal(worn.size, 4, 'both roofings vary between towns');
   for (const role of ['cobble', 'flagstone', 'earth']) {
     assert.ok(SETTLEMENT_SURFACE_SETS[dressingFor({ id: 1 }, { topStyle: 'slate' })[role]].tileMetres > 0);
   }

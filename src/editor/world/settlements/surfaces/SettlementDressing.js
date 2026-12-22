@@ -54,6 +54,9 @@ const wallSurface = (surface, tileMetres, options = {}) => Object.freeze({
 });
 const pavingSurface = (surface, tileMetres, weather = null) => Object.freeze({ surface, tileMetres, size: CLOSE_UP.size, weather });
 
+/** Ageing of a baked set its material tints: no hue and no lichen of its own, lifted by `exposure`. */
+const tintable = (exposure) => Object.freeze({ fade: 1, lichen: 0, occlusionStrength: 1.5, exposure });
+
 export const SETTLEMENT_SURFACE_SETS = Object.freeze({
   'cobble-grey': Object.freeze({ source: 'cobblestone_floor_08', tileMetres: 1.9, ...CLOSE_UP }),
   'cobble-mossy': Object.freeze({ source: 'cobblestone_floor_04', tileMetres: 2.2, ...CLOSE_UP }),
@@ -83,6 +86,10 @@ export const SETTLEMENT_SURFACE_SETS = Object.freeze({
   'stone-rock': Object.freeze({ source: 'rock_boulder_dry', neutralMean: 218, repeat: 0.8, contrast: 0.75, ...CLOSE_UP }),
   'roof-slate': Object.freeze({ source: 'grey_roof_tiles_02', neutralMean: 206, repeat: 0.62, ...CLOSE_UP }),
   'roof-clay': Object.freeze({ source: 'roof_09', neutralMean: 206, repeat: 0.62, ...CLOSE_UP }),
+  // The tiles of a town's roofs are this pattern: house roofs are decks, and tiles are modelled
+  // only at the workshop's finest detail. Tones stay close, or a roof reads as patchwork.
+  'roof-plain-tile': wallSurface('roof-clay', 1.5, { shape: Object.freeze({ unitVariation: 0.45, accentChance: 0.06 }), weather: tintable(3.9) }),
+  'roof-shingle': wallSurface('roof-shingle', 1.6, { shape: Object.freeze({ unitVariation: 0.45 }), weather: tintable(4.1) }),
   // Render with a hand: daub over wattle, and a lime coat that flakes. A light
   // median only — the 7 px one flattened plaster to paint, and render has no
   // camera grain to lose, only trowel relief to keep.
@@ -131,26 +138,27 @@ export const SETTLEMENT_ROLE_FALLBACK = Object.freeze({
 /** Timber tones a town may frame its houses in, over the one neutral beam set. */
 export const TIMBER_TONES = Object.freeze({ brown: '#c9925f', grey: '#b9ae9c', dark: '#94694a' });
 
+/** The set for each roofing of a settlement's style; a dressing may name its own. */
 const ROOF_SETS = Object.freeze({ slate: 'roof-slate', terracotta: 'roof-clay' });
 
-const dressing = (key, cobble, flagstone, timberTone, { plaster = 'plaster-lime', earth = 'earth-dry', rubble = 'stone-rubble' } = {}) => (
-  Object.freeze({ key, cobble, flagstone, timberTone, stone: 'stone-rock', rubble, plaster, earth })
+const dressing = (key, cobble, flagstone, timberTone, { plaster = 'plaster-lime', earth = 'earth-dry', rubble = 'stone-rubble', roofs = {} } = {}) => (
+  Object.freeze({ key, cobble, flagstone, timberTone, stone: 'stone-rock', rubble, plaster, earth, roofs: Object.freeze({ ...ROOF_SETS, ...roofs }) })
 );
 
 const DRESSINGS = Object.freeze([
   dressing('grey-setts', 'cobble-grey', 'flag-monastery', 'brown', { plaster: 'plaster-painted' }),
-  dressing('mossy-lanes', 'cobble-mossy', 'flag-monastery', 'grey', { plaster: 'plaster-flaking' }),
-  dressing('dark-quarter', 'cobble-dark', 'flag-slate', 'dark', { plaster: 'plaster-daub', rubble: 'brick-english' }),
-  dressing('river-stone', 'cobble-old', 'flag-monastery', 'dark', { plaster: 'plaster-daub' }),
-  dressing('old-market', 'cobble-cut', 'flag-monastery', 'grey', { plaster: 'plaster-painted', earth: 'earth-gravel' }),
-  dressing('black-setts', 'cobble-dark', 'flag-monastery', 'brown', { plaster: 'plaster-flaking', rubble: 'brick-flemish' }),
+  dressing('mossy-lanes', 'cobble-mossy', 'flag-monastery', 'grey', { plaster: 'plaster-flaking', roofs: { slate: 'roof-shingle' } }),
+  dressing('dark-quarter', 'cobble-dark', 'flag-slate', 'dark', { plaster: 'plaster-daub', rubble: 'brick-english', roofs: { terracotta: 'roof-plain-tile' } }),
+  dressing('river-stone', 'cobble-old', 'flag-monastery', 'dark', { plaster: 'plaster-daub', roofs: { slate: 'roof-shingle' } }),
+  dressing('old-market', 'cobble-cut', 'flag-monastery', 'grey', { plaster: 'plaster-painted', earth: 'earth-gravel', roofs: { terracotta: 'roof-plain-tile' } }),
+  dressing('black-setts', 'cobble-dark', 'flag-monastery', 'brown', { plaster: 'plaster-flaking', rubble: 'brick-flemish', roofs: { terracotta: 'roof-plain-tile' } }),
   dressing('kit-setts', 'cobble-kit', 'flag-slate', 'dark', { plaster: 'plaster-painted' }),
   dressing('old-town', 'cobble-old', 'flag-monastery', 'brown', { plaster: 'plaster-painted', earth: 'earth-gravel' }),
 ]);
 
 /** Dressings of one realm alone: its towns always wear theirs, and no other town may. */
 const REALM_DRESSINGS = Object.freeze([
-  dressing('elven-grove', 'cobble-mossy', 'flag-elven', 'grey', { plaster: 'plaster-flaking' }),
+  dressing('elven-grove', 'cobble-mossy', 'flag-elven', 'grey', { plaster: 'plaster-flaking', roofs: { slate: 'roof-shingle' } }),
   dressing('umbral-depth', 'cobble-dark', 'flag-basalt', 'dark', { plaster: 'plaster-flaking', rubble: 'brick-flemish' }),
 ]);
 
@@ -175,11 +183,11 @@ export function dressingFor(settlement, style, preference = null, { grown = fals
   hash ^= hash >>> 15;
   const preferred = DRESSINGS.find(({ key }) => key === preference);
   const own = REALM_DRESSINGS.find(({ key }) => key === preference);
-  const base = own ?? (preferred && (hash >>> 0) % 3 !== 0 ? preferred : DRESSINGS[(hash >>> 0) % DRESSINGS.length]);
+  const { roofs, ...base } = own ?? (preferred && (hash >>> 0) % 3 !== 0 ? preferred : DRESSINGS[(hash >>> 0) % DRESSINGS.length]);
   return Object.freeze({
     ...base,
     timber: 'timber-beam',
-    roof: ROOF_SETS[style.topStyle] ?? ROOF_SETS.slate,
+    roof: roofs[style.topStyle] ?? roofs.slate,
     ...(grown ? { bark: 'bark-living', daub: 'plaster-daub' } : {}),
   });
 }

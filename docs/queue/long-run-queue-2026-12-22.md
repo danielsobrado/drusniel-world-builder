@@ -2561,6 +2561,17 @@ were trimmed and levelled offline but not heard in game.
   fully, revert the commit. For snow alone, point
   `snowTextures.js` back at the `snow007c_*` files, which are still shipped.
 
+### 80. House timber grain and new roofs · native look — queued
+
+- Added 2026-12-22. Preconditions as item 75. Do not change checkout during item 78: this alters the same towns.
+- **What:** wood grain on houses now runs along each member instead of across it (`HouseKit`). Towns dressed in `dark-quarter`,
+  `old-market` and `black-setts` wear plain tile when roofed in terracotta; `mossy-lanes`, `river-stone` and `elven-grove`
+  wear split shingle when roofed in slate. Seen only on software WebGPU, on single ungraded houses.
+- **Command:** as item 78, with a slate and a terracotta town among the scenes.
+- **Check:** grain on beams, posts, boards and doors, near and in the far tier; roofs beside the photographed ones in tone;
+  no shimmer on tile rows at distance; town textures stay in budget.
+- **If it fails:** a roof goes back by removing `roofs` from its dressing in `SettlementDressing.js`.
+
 ## Findings waiting for the 0B report
 
 Recorded 2026-12-01, from reading the code at `1643ea82` (nothing run):

@@ -135,8 +135,8 @@ through the wall, as a dark crack or a line of daylight between courses.
 
 A set with a `surface` is a [Procedural Texture Lab](https://github.com/danielsobrado/drusniel-procedural-textures)
 surface preset (its `docs/surfaces.md`), baked in GPU memory by `SettlementSurfaceBaker` when a town first wants it.
-The brick walls of `dark-quarter` and `black-setts`, the setts and gravel of `old-market` and `old-town`, and the paving
-of Elenoria and Umbra'kor are made this way.
+The brick walls of `dark-quarter` and `black-setts`, the setts and gravel of `old-market` and `old-town`, the paving
+of Elenoria and Umbra'kor, and the plain-tile and shingle roofs are made this way.
 
 - **Scale is physical.** `tileMetres` is the preset's own. A wall's `repeat` follows from it and the workshop's
   projected UV density, so a brick is a brick on every house.
@@ -144,14 +144,21 @@ of Elenoria and Umbra'kor are made this way.
   presets. The second brick or paving of a session costs no compile. Bakes run one at a time and stop between passes when
   their town is left.
 - **Tiles close exactly.** The noise is periodic, so there is no cross-faded border.
-- **Tune in the row or the preset.** `weather` on a set overrides the preset's ageing and exposure; anything more is a
-  preset in the Lab's `config/surface-presets.yaml`.
+- **Tune in the row or the preset.** `shape` and `weather` on a set override the preset's own; a look other games could use
+  is a preset in the Lab's `config/surface-presets.yaml`.
 - Snow, moss and wetness stay with the game's coats: the Lab reports where they would settle and never bakes them in.
 
 A realm's own dressing (`elven-grove`, `umbral-depth`) is worn by all its towns and no others.
 
-Roofs, dressed stone and timber keep their photographs. The workshop models their tiles, blocks and beams, so a
-baked pattern of tiles would be drawn over real ones; they need face-only presets.
+**Roofs wear a pattern of tiles.** Town houses are built at detail 2, whose roofs are decks with battens; tiles are
+modelled only at detail 3. A dressing's `roofs` names its set for each roofing of the settlement's style: slate or split
+shingle, pantile or plain tile. Keep a roof's tones close, or it reads as patchwork from the street.
+
+**Dressed stone and timber keep their photographs.** Their blocks and beams are modelled, so they need a face and no joints.
+Baked faces were tried on 2026-12-22 and looked flatter than the photographs.
+
+**Wood is grained along v**, in every set and synthesised texture. House builders lay u along a member, and `HouseKit`
+turns all wood as it is added, so the grain runs along beams and up posts.
 
 ### Procedural sets
 

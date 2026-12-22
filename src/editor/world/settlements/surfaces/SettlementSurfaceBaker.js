@@ -18,7 +18,7 @@ export class SettlementSurfaceBaker {
   /**
    * @param {string} name the set's name
    * @param {{ surface: string, tileMetres: number, size: number, repeat?: number,
-   *   weather?: object }} set `weather` overrides the preset's own ageing and exposure
+   *   shape?: object, weather?: object }} set `shape` and `weather` override the preset's own
    * @param {() => void} assertCurrent throws once the set is no longer wanted
    */
   async bake(name, set, assertCurrent = () => {}) {
@@ -31,6 +31,7 @@ export class SettlementSurfaceBaker {
     };
     const started = performance.now();
     const recipe = surfacePreset(set.surface);
+    if (set.shape) recipe.shape = { ...recipe.shape, ...set.shape };
     if (set.weather) recipe.weather = { ...recipe.weather, ...set.weather };
     const surface = await this.baker.bake(recipe, {
       size: set.size, anisotropy: ANISOTROPY, checkpoint,

@@ -78,9 +78,9 @@ export function transformGeometry(geometry, {
 export { projectedUvAt, WORKSHOP_UV_DENSITY };
 
 /**
- * Turns a geometry's UVs a quarter, so a texture's horizontal grain runs up the
- * part instead: timber is grained along its length, and the box projection
- * lays every member's grain horizontally, across a stud, post or board.
+ * Turns a geometry's UVs a quarter. The box projection lays u level, along a beam
+ * but across a stud, post or board: builders turn those upright parts, so that u
+ * follows the length of every member (HouseKit then sets the grain to it).
  */
 export function quarterTurnUv(geometry) {
   const uv = geometry?.getAttribute('uv');
