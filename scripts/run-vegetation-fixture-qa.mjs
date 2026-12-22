@@ -18,7 +18,7 @@ import { labelFixturePixels } from './lib/vegetation-response/fixturePixels.mjs'
  * Captures the vegetation response occlusion/visibility fixture (plan V10): for each
  * `scene@hour`, stage the scene through `window.__worldVisualQa.loadVegetationFixture`, freeze
  * the clock, take `--repeats` identical frames and write the analytic region mask beside them.
- * Headed, hardware WebGPU: a long-run queue item (docs/long-run-queue-*.md), never ad hoc.
+ * Headed, hardware WebGPU: a long-run queue item (docs/queue/long-run-queue-*.md), never ad hoc.
  * Scoring across arms is done by the vegetation response live suite (fixtureLive.mjs).
  */
 const root = fileURLToPath(new URL('../', import.meta.url));

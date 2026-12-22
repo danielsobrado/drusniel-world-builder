@@ -4,11 +4,11 @@
  * point, relative to the one global `SnowCover`. `SnowFieldPass` fills it.
  *
  * It only scales the existing storm-snow input each surface's coverage mask
- * already reads (docs/surface-coatings-2026-12-08.md): it lays no snow itself.
+ * already reads (docs/guides/rendering/surface-coatings-2026-12-08.md): it lays no snow itself.
  * With the field off, `stormSnowCoverAt` returns `stormSnowCoverUniform`
  * itself, so every reader compiles to the WGSL it had before.
  *
- * The desert sand field rides the same texture (docs/plans/desert-sand-field-2026-11-22.md):
+ * The desert sand field rides the same texture (docs/plans/weather/desert-sand-field-2026-11-22.md):
  * `stormSandCoverAt` reads its channel the same way against `SandCover`.
  *
  * Texel layout (RGBA16F): R snow gain, ≥ 0 (local cover = saturate(cover × gain));

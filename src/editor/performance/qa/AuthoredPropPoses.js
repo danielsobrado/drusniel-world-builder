@@ -4,7 +4,7 @@ import { planRoom } from '../../world/settlements/view/interior/RoomPlan.js';
 
 /**
  * Camera poses for the scenes the authored props stand in
- * (docs/authored-props-placement-2026-12-20.md): one room of each furnished
+ * (docs/guides/assets/authored-props-placement-2026-12-20.md): one room of each furnished
  * kind, a home's woodpile from its street, a farmyard and a harbour's wharf.
  * Resolved from the town's own plan, so the same world gives the same shots.
  * Pure: the capture script (scripts/capture-authored-props.mjs) asks for them

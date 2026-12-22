@@ -1,6 +1,6 @@
 /**
  * The deterministic occlusion and visibility fixture of the vegetation response plan
- * (docs/plans/vegetation-lighting-and-motion-2026-12-18.md, V10 "Required capture manifest").
+ * (docs/plans/vegetation/vegetation-lighting-and-motion-2026-12-18.md, V10 "Required capture manifest").
  * Pure data and geometry, shared by the browser scene (VegetationFixtureScene.js), which places
  * these boxes with production shading, and the node scorer, which labels pixels with the
  * analytic shadow masks below. Fixture-local metres, y up, origin on the flat ground.

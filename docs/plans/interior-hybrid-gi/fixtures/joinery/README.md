@@ -1,6 +1,6 @@
 # Marlne · joined table and bench
 
-15 December 2026 · [Tracker](../../implementation-tracker-2026-12-19.md) · [Starting revision 4f255b0](https://github.com/danielsobrado/drusniel-world-builder/commit/4f255b08799a071af2d9487839185ac8449ba51b) · [Acceptance](../../acceptance.md)
+15 December 2026 · [Tracker](../../implementation-tracker-2026-12-19.md) · [Starting revision 4f255b0](https://github.com/danielsobrado/drusniel-world-builder/commit/4f255b08799a071af2d9487839185ac8449ba51b) · [Acceptance](../../acceptance-2026-12-15.md)
 
 The control is the [brass and wet stone study](../surfaces/README.md) with its store open. Only the table and backless bench change. Both versions use the same camera, candle, hearth, daylight and wood maps. The study is available in QA. Ordinary settlements retain the existing furniture.
 

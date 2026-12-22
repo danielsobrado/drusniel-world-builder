@@ -4,7 +4,7 @@
  * Every texture is layered *over* a gradient that already reads correctly on its own, so
  * the panel is complete before any authored art exists and the WebP files in
  * public/assets/ui/inventory/ are a pure upgrade rather than a dependency. See
- * docs/plans/inventory-ui-asset-prompts.md for how those textures are produced.
+ * docs/plans/gameplay/inventory-ui-asset-prompts-2026-07-27.md for how those textures are produced.
  */
 
 .inventory-overlay {
@@ -73,7 +73,7 @@
  * Nine-slice carved frame. Commented out until stone-edge.webp exists: @supports cannot
  * test whether an image actually loads, and a failed border-image falls back to a 12px
  * solid border, which reads far worse than the plain hairline above. Uncomment once the
- * asset is in place — see docs/plans/inventory-ui-asset-prompts.md.
+ * asset is in place — see docs/plans/gameplay/inventory-ui-asset-prompts-2026-07-27.md.
  *
  * .inventory-panel__frame {
  *   border-width: 12px;

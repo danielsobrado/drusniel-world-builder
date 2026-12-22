@@ -2,7 +2,7 @@
  * The coat coverage a material lays, recorded against the material itself.
  *
  * Each surface decides where its coats lie from its own masks (see
- * docs/surface-coatings); this is only where it records the result, so a reader
+ * docs/guides/rendering/surface-coatings); this is only where it records the result, so a reader
  * that is not the surface's own shader (the WSC diagnostics D22 moss and D23
  * snow, the rock view's snow-aware proxies) sees exactly the coverage drawn,
  * instead of guessing it again from normals and altitude.

@@ -53,7 +53,7 @@ export const assets = props.map(({ id, model }) => ({ id, model }));
  * and budgeted by scripts/authored-asset-extraction.config.mjs, then baked by
  * `npm run build:interior-furnishings` into their own pack: one GLB, one atlas
  * (`furnishingsAtlas`), drawn in the rooms' `furnishings` slot. Room plans
- * choose them (RoomPlan, RoomFurnishings); see docs/authored-props-placement-2026-12-20.md.
+ * choose them (RoomPlan, RoomFurnishings); see docs/guides/assets/authored-props-placement-2026-12-20.md.
  *
  * `front` is the side of the extracted piece that faces the room (glTF axes);
  * the build turns it to +z, like the scans. `lay` turns a piece modelled

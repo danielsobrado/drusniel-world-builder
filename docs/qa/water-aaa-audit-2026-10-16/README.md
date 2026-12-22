@@ -2,7 +2,7 @@
 
 **13 accepted views, 26 original PNGs, zero browser errors.** Captured October 16, 2026; review completed October 17. The set covers six coastal biomes, a player-height coast companion, deep sea, four river biomes and a lake bank. Every accepted pose passed terrain/scenery/collision readiness, expected biome and canonical water-kind checks.
 
-[Detailed AAA improvement plan](../../plans/water-aaa-look-and-feel-plan-2026-10-16.md) · [Full-size contact sheet](contact-sheet.jpg) · [Exact poses](manifest.json) · [Capture report](report.json) · [Source snapshot](source-snapshot.json)
+[Detailed AAA improvement plan](../../plans/water/water-aaa-look-and-feel-plan-2026-10-16.md) · [Full-size contact sheet](contact-sheet.jpg) · [Exact poses](manifest.json) · [Capture report](report.json) · [Source snapshot](source-snapshot.json)
 
 ![Contact sheet of the thirteen accepted water views](contact-sheet.jpg)
 
@@ -39,7 +39,7 @@ The first eight views use the procedural world; the last five use `maps/Ilondar 
 | Forest/tundra/wetland shores and imported river banks | Similar saturated cyan water, broad smooth bank strips and little local shore character. | WQ-03/WQ-06: water profiles, substrate, rooted vegetation and selective grouped detail. |
 | Deep sea and coast overviews | Large smooth swells and soft cloud-reflection patches dominate over intermediate surface structure. | WQ-05/WQ-07: reflection/roughness calibration and a clearer wave-scale hierarchy. |
 
-The [plan's per-view findings](../../plans/water-aaa-look-and-feel-plan-2026-10-16.md#3-visual-findings) distinguish observed defects from possible causes and give implementation steps, code ownership, dependencies, acceptance criteria and performance gates. The player-height coast is useful for gameplay composition, but foreground grass hides much of its waterline; it should not be the only contact comparison.
+The [plan's per-view findings](../../plans/water/water-aaa-look-and-feel-plan-2026-10-16.md#3-visual-findings) distinguish observed defects from possible causes and give implementation steps, code ownership, dependencies, acceptance criteria and performance gates. The player-height coast is useful for gameplay composition, but foreground grass hides much of its waterline; it should not be the only contact comparison.
 
 ## Sampling and capture conditions
 

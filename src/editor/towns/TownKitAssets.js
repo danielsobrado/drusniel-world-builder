@@ -23,7 +23,7 @@ export const GLASS_MATERIAL = 'M_glass';
  * near the viewer.
  *
  * Nothing here blocks startup — the first town to come within reach triggers
- * the load (docs/asset-startup-and-variant-residency.md).
+ * the load (docs/guides/assets/asset-startup-and-variant-residency-2026-07-27.md).
  */
 export class TownKitAssets {
   constructor({

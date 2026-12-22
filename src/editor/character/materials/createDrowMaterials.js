@@ -14,7 +14,7 @@
  * Nothing here samples `viewportDepthTexture` or `viewportOpaqueMipTexture`.
  * Those are whole-frame costs that a mesh pays merely by existing in the
  * material, culled or not (see CLAUDE.md and
- * `docs/perf-investigation-2026-07-28.md`), and a character that is on screen
+ * `docs/reports/performance/perf-investigation-2026-07-28.md`), and a character that is on screen
  * only in walk mode must not levy one.
  * `test/character-material-contract.test.js` pins it.
  */

@@ -40,7 +40,7 @@ The mask reuses existing furniture shadow tests toward each opening. It approxim
 
 ## Native GPU review pending
 
-Follow the [long-run queue](../../long-run-queue-2026-12-22.md) and [performance guide](../../perf-qa.md) after approval. Compare the same camera, map, weather, exposure and adapter on the baseline and candidate. Record both SHAs, adapter, captures, frame times and shader compilation events.
+Follow the [long-run queue](../../queue/long-run-queue-2026-12-22.md) and [performance guide](../../guides/qa/perf-qa-2026-12-22.md) after approval. Compare the same camera, map, weather, exposure and adapter on the baseline and candidate. Record both SHAs, adapter, captures, frame times and shader compilation events.
 
 - [ ] Walk from meadow to paving at noon, sunset and under full cloud. Check shadow contrast across the boundary, whiteout continuity, stone colour and lamp onset through moonrise.
 - [ ] Run the settlement approach and camera-turn revisit. Check frame-time tails, light count and shader churn at a door. Repeat in a kit town with four active street lamps and adjacent interiors.

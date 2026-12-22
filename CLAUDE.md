@@ -28,11 +28,15 @@ See AGENTS.md for the test-directory conventions.
 
 ## Documents
 
+Documents are filed by purpose, then by area, as the [documentation index](docs/README.md) describes: `guides` for how
+something works now, `plans`, `reports` for dated work, `queue` for runs that wait, and `qa` for evidence only.
+Put nothing else directly in `docs/`.
+
 A document's file name ends with the date it was last updated, as
 `name-YYYY-MM-DD.md`, so a reader can tell at a glance whether it may be
 outdated. When you change a document, rename it to the current date
-(`git mv`) and update every link to it. Older documents without a date take
-one the next time they are updated.
+(`git mv`) and update every link to it, in code and configuration too.
+The index lists the few kinds that carry no date.
 
 ## Azgaar terrain compatibility
 
@@ -48,7 +52,7 @@ future task explicitly asks for it.
 ## Biomes
 
 A biome is rows in tables, never a tile-id branch in a shader or view. To add or
-re-dress one, follow [adding a biome](docs/adding-a-biome.md): its palette rules,
+re-dress one, follow [adding a biome](docs/guides/world/adding-a-biome-2026-12-05.md): its palette rules,
 the three plant layers, border behaviour and streaming. `tests/biomeContract.test.js`
 enforces the checklist; a missing piece is fixed in the biome's rows, and waived
 there only with a reason.
@@ -58,7 +62,7 @@ there only with a reason.
 Crown, proxy, impostor and understory lighting are tuned through live uniforms:
 lab multipliers (`FoliageVisualParameters.js`) and a configured calibration
 (`foliageCalibrationParameters.js`, `stylizedSurface.trees.foliageCalibration`) —
-see [foliage lighting](docs/foliage-lighting-2026-12-01.md) for the pipeline, the
+see [foliage lighting](docs/guides/vegetation/foliage-lighting-2026-12-01.md) for the pipeline, the
 root causes and which knob answers which complaint. Tune there, not with new
 per-material constants; sweep changes with the vegetation lab. A key that changes
 baked impostor pixels (`canopy*`, `crownCoreGrade`, normal blends) lands
@@ -68,14 +72,14 @@ together with an impostor rebake.
 
 Snow and moss on rocks, towns and trunks are coats with their own albedo,
 normal and roughness, laid over the surface by its existing coverage mask — see
-[surface coatings](docs/surface-coatings-2026-12-08.md). Coverage stays with each surface's
+[surface coatings](docs/guides/rendering/surface-coatings-2026-12-08.md). Coverage stays with each surface's
 masks; never add a second snow or moss coverage system, and never mix moss into
 a colour that the moss coat also lays.
 
 ## QA and performance
 
 Before changing terrain generation, chunk streaming, rendering, or residency
-behavior, read and follow the [player movement performance QA guide](docs/perf-qa.md).
+behavior, read and follow the [player movement performance QA guide](docs/guides/qa/perf-qa-2026-12-22.md).
 Use its deterministic harness to compare streaming-sensitive changes.
 
  `qa:perf` needs the app already serving (`npm run dev`), and its
@@ -105,23 +109,23 @@ measured, one such mesh costs the same as forty, and setting `visible = false` o
 frustum-culling every one of them saves nothing. The only way out is to not build
 those nodes into the material — keep them behind a build-time flag and compile a
 variant without them for anything that does not need them
-(`docs/perf-investigation-2026-07-28.md`).
+(`docs/reports/performance/perf-investigation-2026-07-28.md`).
 
 A pipeline a visible frame compiles synchronously is a precache miss; perf QA
 counts each by pass, family and reason — see
-[pipeline precache](docs/pipeline-precache-2026-12-07.md). Fix a miss through
+[pipeline precache](docs/guides/rendering/pipeline-precache-2026-12-07.md). Fix a miss through
 `StreamedDrawPreparation`, not with startup warmup of every variant.
 
 A baked terrain PVS was measured and rejected: terrain hides almost nothing
 inside the ranges where scatter is drawn — see
-[precomputed visibility](docs/architecture/precomputed-visibility-2026-12-02.md).
+[precomputed visibility](docs/guides/rendering/precomputed-visibility-2026-12-02.md).
 Rerun its measurement command before proposing PVS or occlusion work again.
 
 ## Long runs wait in the queue
 
 Timed runs, anything that opens test windows, and long headless captures do not
 run while the user is at the PC. Add them to the
-[long-run queue](docs/long-run-queue-2026-12-22.md) with the command, server,
+[long-run queue](docs/queue/long-run-queue-2026-12-22.md) with the command, server,
 SHA, preconditions and what to check afterwards, and carry on with the rest of
 the task. Run the queue only when the user says in chat that the PC is free
 (night or away), only the items they cover, after checking its preconditions.
@@ -130,28 +134,28 @@ this link.
 
 ## Shared GPU environmental optimization
 
-Follow the [phased environmental GPU plan](docs/plans/shared-gpu-environment-optimization-2026-12-13.md)
-and [native acceptance TODO](docs/qa/shared-gpu-environment-acceptance-todo-2026-12-19.md)
+Follow the [phased environmental GPU plan](docs/plans/rendering/shared-gpu-environment-optimization-2026-12-13.md)
+and [native acceptance TODO](docs/queue/shared-gpu-environment-acceptance-todo-2026-12-19.md)
 when working on vegetation, weather, snow, sand, particles or shared GPU preparation.
 Use existing owners. Since 2026-12-19 the user wants every candidate on in `main`
 ahead of its native acceptance; the runs decide whether one stays on. Keep off only what a
 measurement found costly or wrong (listed at the top of `config/render-enhancements.yaml`).
 Run headed/long tests only with explicit user approval under the existing queue rules.
-The [ordered environmental acceptance queue](docs/qa/shared-gpu-environment-run-queue-2026-12-18.md)
+The [ordered environmental acceptance queue](docs/queue/shared-gpu-environment-run-queue-2026-12-18.md)
 is the dedicated supplement to the general long-run queue; use
 `npm run qa:environment:cpu` for the focused non-browser preflight.
-The [tranche 12 P0 report](docs/critical-path-review-tranche-12-p0-2026-12-14.md)
+The [tranche 12 P0 report](docs/reports/critical-path/critical-path-review-tranche-12-p0-2026-12-14.md)
 records the pending native acceptance for particle orientation, settlement
 materials/animation, shared atmospheric motion and resource lifecycle.
 
 ## Pending ocean GPU acceptance
 
-The [ocean GPU acceptance TODO](docs/qa/ocean-gpu-acceptance-todo-2026-12-20.md)
+The [ocean GPU acceptance TODO](docs/queue/ocean-gpu-acceptance-todo-2026-12-20.md)
 is the dedicated queue for outstanding water/FFT hardware work. Before further
 ocean optimization or enabling experimental flags, read it and check which
 gates have actually passed. When the user explicitly confirms the GPU/PC is
 available for these runs, execute the pending gates in order, following the
-[long-run queue preconditions](docs/long-run-queue-2026-12-22.md). Do not start
+[long-run queue preconditions](docs/queue/long-run-queue-2026-12-22.md). Do not start
 headed tests or long captures without that permission. Record the tested SHA,
 adapter, commands, results, evidence paths and remaining blockers in the TODO;
 update its date and links after editing. CPU tests, theoretical operation counts
@@ -162,14 +166,14 @@ and software WebGPU are not native GPU acceptance. Candidates are on by default
 
 Player mode, teleports and save restores hand control over only through
 `PlayerEntryTransition`, which waits on `readWorldReadiness` — see
-[player entry](docs/player-entry-2026-12-18.md). A new way into the world goes through
+[player entry](docs/guides/gameplay/player-entry-2026-12-18.md). A new way into the world goes through
 the walk-mode change or `CameraCutCoordinator.cut`, never `playerController.setEnabled`
 directly, and a timeout is never treated as ready.
 
 ## Spell VFX
 
 Grimoire spells are procedural particles from one startup-baked atlas — see
-[spell VFX](docs/spell-vfx.md). Keep the particle path to one instanced draw,
+[spell VFX](docs/guides/gameplay/spell-vfx-2026-11-03.md). Keep the particle path to one instanced draw,
 and do not add scene lights for effects: even one dimmed point light measurably
 slows every lit material. Effect lights stay virtual (shader uniforms plus
 ground light pools) unless a task explicitly measures otherwise; the terrain and
@@ -182,7 +186,7 @@ refreshed every 0.1–0.25 s, never stamped every frame.
 Only the trees and the shared scene may block the first frame.
 Every other authored variant streams in per biome through
 `StylizedVariantResidency`, one install per frame — see
-[asset startup and variant residency](docs/asset-startup-and-variant-residency.md).
+[asset startup and variant residency](docs/guides/assets/asset-startup-and-variant-residency-2026-07-27.md).
 Do not add an authored GLB to a `Promise.all` in `bootstrapLayers`; register it
 as a residency layer instead, and give it `tileIds` so it can be withheld from
 worlds that lack its biomes.
@@ -195,7 +199,7 @@ be drawn.
 ## Workshop art direction
 
 Buildings must read as constructed stonework, not noise-displaced boxes
-(`docs/plans/procedural-medieval-construction/04-masonry-and-stone-generation.md`
+(`docs/plans/procedural-medieval-construction/04-masonry-and-stone-generation-2026-09-27.md`
 §19). Two consequences when touching workshop generation:
 
 - Per-unit shaping goes through `stoneJitter`; it stays inside the course band the
@@ -213,14 +217,14 @@ Code Files are not too big unless really necessary and are always SOLID, refacto
 ## Workshop city kits
 
 Each Drusniel realm has a city catalog of starting designs: style grammar, material palette,
-blueprint kit and landmarks. See [workshop city kits](docs/workshop-city-kits.md). Add a building
+blueprint kit and landmarks. See [workshop city kits](docs/guides/workshop/workshop-city-kits-2026-11-15.md). Add a building
 type as a blueprint every realm can use, and give a realm its look through its palette and
 style, never through realm branches in code.
 
 ## Settlements
 
 Towns are drawn by `SettlementView` from derived plans — see
-[settlement rendering](docs/settlement-rendering-2026-12-17.md). Surface textures are
+[settlement rendering](docs/guides/settlements/settlement-rendering-2026-12-17.md). Surface textures are
 per-settlement dressings loaded on approach through `SettlementSurfaceLibrary`;
 do not load them at startup, and keep tintable sets (plaster, stone, roof,
 timber) neutral, because the workshop's vertex colours already carry the hue.
@@ -229,12 +233,12 @@ asynchronously compiled pass, and add only presets that generate in seconds.
 
 Residents are the World Simulator's named people wherever its export in
 `public/world-sim/` covers a town, in its streets and in its city below, loaded on approach — see
-[world-sim residents](docs/world-sim-residents-2026-12-18.md). They keep the
+[world-sim residents](docs/guides/gameplay/world-sim-residents-2026-12-18.md). They keep the
 simulator's person ids; towns the export does not cover keep cosmetic residents.
 
 ## Grown buildings
 
-Elenoria's homes and workshops are grown, not built — see [grown buildings](docs/grown-buildings-2026-12-17.md). Each has
+Elenoria's homes and workshops are grown, not built — see [grown buildings](docs/guides/settlements/grown-buildings-2026-12-17.md). Each has
 one form that gives both its mesh and its solids; change the form, never one of the two. They stand only in the towns
 named by `trial` in `config/region-peoples.yaml` until their native look is accepted. Ruins and towers above underground
 regions are formed the same way (`FormedKinds`); `outposts` in that file says how many and how far from everything.
@@ -249,21 +253,21 @@ stay where the form puts them, and moss and snow stay with their coats.
 ## Placement
 
 What may stand where is a rule asked at placement, never an offset tuned by eye or a clean-up after — see
-[placement rules](docs/placement-rules-2026-12-17.md). Towns ask `SettlementOccupancy`, cavern cities `CavernFloor`,
+[placement rules](docs/guides/settlements/placement-rules-2026-12-17.md). Towns ask `SettlementOccupancy`, cavern cities `CavernFloor`,
 and trees, bushes, rocks and undergrowth the one keep-clear field (`createPathClearanceField`). Give a new kind of
 thing to the rule that covers it, and run `npm run audit:placement` after changing any of them.
 
 ## Doors and windows
 
 Anything that generates a wall asks `FaceLedger` where its doors and windows may be, and a building gives its openings to
-`SettlementOccupancy.opens` before it takes a plot — see [opening rules](docs/opening-rules-2026-12-17.md). The numbers
+`SettlementOccupancy.opens` before it takes a plot — see [opening rules](docs/guides/settlements/opening-rules-2026-12-17.md). The numbers
 are `config/opening-rules.yaml`. Put what a wall carries down first and let windows ask after; never nudge one by hand.
 
 ## Peoples and regions
 
 Who lives where is data: `config/region-peoples.yaml` gives each lore realm its setting
 (surface, canopy or underground) and the races of its towns in percent — see
-[region peoples](docs/region-peoples-2026-12-17.md). The World Simulator reads it. Change the
+[region peoples](docs/guides/world/region-peoples-2026-12-17.md). The World Simulator reads it. Change the
 shares there, never in code, and do not treat Elenoria (elven) or Umbra'kor (underground) as
 surface towns of ordinary houses when adding art.
 
@@ -271,27 +275,27 @@ A region whose `setting` is `underground` shows only its `gate` landmark in each
 (`SettlementGatePost`). An underground town's city is planned, not authored: the World Simulator's `public/world-sim/underground-towns.json`
 decides what it holds and the town's seed how it is arranged (`src/editor/locations/generators/cavern/`).
 Its faction decides how it looks: a row of `settlementEntrances.<realm>.factions` in `config/instanced-locations.yaml`,
-whose archetype names the carving, glow and gate landmark — see [carved city](docs/plans/umbrakor-carved-city-2026-12-17.md).
+whose archetype names the carving, glow and gate landmark — see [carved city](docs/plans/settlements/umbrakor-carved-city-2026-12-17.md).
 Homes there are cut from rock, never built; write glowing props in the reference colours so that `GlowTone` can turn
 them into the faction's, and keep webs and violet to the web faction.
 
 ## Skylit holds
 
-Stonehold's dwarven towns keep a hold in the mountain, open to the sky — see [skylit holds](docs/skylit-holds-2026-12-17.md).
+Stonehold's dwarven towns keep a hold in the mountain, open to the sky — see [skylit holds](docs/guides/settlements/skylit-holds-2026-12-17.md).
 They share Umbra'kor's carving code (`cavern/carved/`), so a change there is checked for both peoples. A clan is a row of
 `settlementEntrances.stonehold.factions` and its archetype; a room's contents are rows in `roomPlan.js`.
 
 ## People, animals and bandits
 
-People without a model are stand-ins built from `config/mock-people.yaml` — see [stand-in people](docs/mock-people-2026-12-18.md).
+People without a model are stand-ins built from `config/mock-people.yaml` — see [stand-in people](docs/guides/gameplay/mock-people-2026-12-18.md).
 Animals, dens and bandit camps are data too: `config/wildlife.yaml` and `lairs` in `config/region-peoples.yaml` — see
-[wildlife, dens and bandit camps](docs/wildlife-and-bandits-2026-12-18.md). Both are drawn by `Crowd`, one draw call to a look: add a race,
+[wildlife, dens and bandit camps](docs/guides/gameplay/wildlife-and-bandits-2026-12-18.md). Both are drawn by `Crowd`, one draw call to a look: add a race,
 trade or animal as a row, never as a mesh or mixer of its own. Where the simulator names a town's
 outlaws they keep its camp (`banditBand`), and the slain stay dead through `SlainPeople`.
 
 ## Combat
 
-Who hurts whom, and how hard, is `config/combat.yaml` — see [combat and difficulty](docs/combat-2026-12-18.md). All harm goes through
+Who hurts whom, and how hard, is `config/combat.yaml` — see [combat and difficulty](docs/guides/gameplay/combat-2026-12-18.md). All harm goes through
 `Combat`, which applies the player's difficulty: never take life from the player or a creature elsewhere.
 What follows a killing depends on who saw it and what the spell left (`evidence`, `trace`); the simulator decides it, never the game. A new spell needs a
 row there with the times of its effect, and a new animal its `life` (and `bite`, if fierce) in `config/wildlife.yaml`.
@@ -299,14 +303,14 @@ row there with the times of its effect, and a new animal its `life` (and `bite`,
 ## Sleep and the World Simulator
 
 The World Simulator moves on only while the player sleeps, in a scenario of the game's own — see
-[sleep and the World Simulator](docs/sleep-and-simulation-2026-12-18.md). The game must work without it. Never step or change any other
+[sleep and the World Simulator](docs/guides/gameplay/sleep-and-simulation-2026-12-18.md). The game must work without it. Never step or change any other
 scenario from the game, and go through `WorldSimulatorClient`. Before each night it tells whom the player has slain (`SlainPeople`) and met
 (`ResidentMemory`).
 
 ## Asset registry
 
 Every GLB has a record in `assets/asset-registry.json` — source, author, licence, triangles, textures, style,
-biomes and usage — built from `config/asset-provenance.yaml` (see [asset registry](docs/asset-registry-2026-12-20.md)).
+biomes and usage — built from `config/asset-provenance.yaml` (see [asset registry](docs/guides/assets/asset-registry-2026-12-20.md)).
 After adding, rebuilding or removing a GLB run `npm run assets:registry`. A GLB enters git only through
 `npm run assets:stage`, never `git add -f` by hand; give a new source a rule rather than committing it unverified.
 

@@ -9,7 +9,7 @@ Read root AGENTS.md and CLAUDE.md before work. Project-specific skills and curre
 
 ## Grounding
 
-Read: docs/plans/vegetation-cohesion-2026-12-06.md; docs/foliage-lighting-2026-12-01.md; docs/asset-startup-and-variant-residency.md; docs/adding-a-biome.md.
+Read: docs/plans/vegetation/vegetation-cohesion-2026-12-06.md; docs/guides/vegetation/foliage-lighting-2026-12-01.md; docs/guides/assets/asset-startup-and-variant-residency-2026-07-27.md; docs/guides/world/adding-a-biome-2026-12-05.md.
 
 Inspect: src/editor/stylized/forest/FoliageVisualParameters.js; src/editor/stylized/StylizedVariantResidency.js; config/qa/. Short names refer to the preceding directory; locate current equivalents if moved.
 

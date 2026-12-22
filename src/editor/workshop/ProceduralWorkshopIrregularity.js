@@ -4,7 +4,7 @@ import { mixSeed } from './ProceduralRandom.js';
  * Per-unit shape irregularity for masonry and roof tiles.
  *
  * Implements the stone-shape rules in
- * docs/plans/procedural-medieval-construction/04-masonry-and-stone-generation.md
+ * docs/plans/procedural-medieval-construction/04-masonry-and-stone-generation-2026-09-27.md
  * §8 ("vary corners in a controlled plane", "stronger irregularity for rubble
  * than ashlar", "reduce irregularity at structural dressings") and §14 (seed
  * locality: a unit's shape depends only on its own stable index).

@@ -3,7 +3,7 @@
  * `CharacterView`, with the same public surface so the composition root drives
  * either without knowing which it has.
  *
- * Loading never blocks the first frame (docs/asset-startup-and-variant-residency.md):
+ * Loading never blocks the first frame (docs/guides/assets/asset-startup-and-variant-residency-2026-07-27.md):
  * the GLB is requested at construction and installed whenever it arrives. Until
  * then the view keeps tracking the player, so the first visible frame already
  * stands where the player is. The pipelines are compiled before the model is

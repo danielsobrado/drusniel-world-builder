@@ -6,7 +6,7 @@ import { markVegetationResponseConsumer, vegetationResponseEnabled, vegetationRe
 
 /**
  * Vegetation response V04: leaf, cluster and crown normals converge with distance
- * (docs/plans/vegetation-lighting-and-motion-2026-12-18.md).
+ * (docs/plans/vegetation/vegetation-lighting-and-motion-2026-12-18.md).
  *
  * Three directions in the same prototype space: the authored leaf normal, the cluster
  * (the existing puffed crown normal, or a shrub's lobe normal) and the crown envelope

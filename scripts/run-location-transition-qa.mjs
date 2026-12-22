@@ -1,5 +1,5 @@
 // Deterministic surface → location → surface transition capture for the location GPU restoration
-// acceptance (docs/qa/location-gpu-restoration-acceptance.md). Records per-frame rAF intervals by phase,
+// acceptance (docs/reports/frame-budget/location-gpu-restoration-acceptance-2026-11-28.md). Records per-frame rAF intervals by phase,
 // every locationSurface counter, renderer-accounted memory, browser errors and native foreground focus.
 //
 // node scripts/run-location-transition-qa.mjs --site showcase-deep-workings --cycles 3 \

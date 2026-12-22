@@ -3,7 +3,7 @@
 - **Baseline commit:** `b7183e59` (`main`)
 - **Viewport & backend:** `1920×1080`, Hardware WebGPU (`NVIDIA Lovelace`, `fallback: false`)
 - **Total screenshots:** `215` (indexed in [`manifest.json`](manifest.json))
-- **Full architectural audit:** [`docs/plans/world-surface-context-pr-00-baseline-2026-11-25.md`](../../../plans/world-surface-context-pr-00-baseline-2026-11-25.md)
+- **Full architectural audit:** [`docs/plans/rendering/world-surface-context-pr-00-baseline-2026-11-25.md`](../../../plans/rendering/world-surface-context-pr-00-baseline-2026-11-25.md)
 
 ## Review Galleries (Start Here)
 

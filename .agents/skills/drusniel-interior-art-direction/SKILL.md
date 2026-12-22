@@ -16,7 +16,7 @@ A room belongs to someone. Derive a few meaningful activities, objects and signs
 - Block metres, actual player eye height, doorway silhouette, near framing, midground focal activity and far-wall depth together. Test movement and return route, door swing, stair access, chair and furniture clearance before dressing. Avoid designing only a screenshot.
 - Place practical sources and their physical fixtures together: window direction, hearth, lantern, aperture and occluders. Use warm/cool contrast when motivated, not a mandatory orange/blue grade. The outside view, weather and light must agree with the shared world clock.
 - Make the room readable by silhouette and function before texture detail. Leave deliberate negative space and variation. Reserve distinctive props for meaningful close views.
-- For procedural settlements inspect SettlementInteriorGeometry.js, interior/RoomPlan.js, InteriorBuilder.js and the prefab-town path in docs/towns.md; retain canonical collision and doorway dimensions. Prefer rules and shared assets to one-off decorative branches.
+- For procedural settlements inspect SettlementInteriorGeometry.js, interior/RoomPlan.js, InteriorBuilder.js and the prefab-town path in docs/guides/settlements/towns-2026-10-21.md; retain canonical collision and doorway dimensions. Prefer rules and shared assets to one-off decorative branches.
 - Measure real navigation-to-movement readiness, geometry, decoding, compilation and first draw separately. Cache stable data with existing mechanisms. No blanket additional lighting passes.
 
 ## Evidence

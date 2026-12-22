@@ -1,7 +1,7 @@
 import { vegetationResponseEnabled, vegetationResponseSettings, markVegetationResponseConsumer } from './vegetationResponse.js';
 
 /**
- * Vegetation response V07: calibrate biome ramps (docs/plans/vegetation-lighting-and-motion-2026-12-18.md).
+ * Vegetation response V07: calibrate biome ramps (docs/plans/vegetation/vegetation-lighting-and-motion-2026-12-18.md).
  *
  * For a vegetated biome without an authored `vegetationRamp`, each green palette stop
  * leans toward the biome's resolved body (its `canopy` colour, or the linear midpoint of

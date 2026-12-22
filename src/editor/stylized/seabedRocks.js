@@ -16,7 +16,7 @@ import {
  * shallows.
  *
  * That bias is not only aesthetic. The water is unlit and its colour saturates by
- * about six metres (`docs/plans/grass-test-merge-plan-2026-09-24.md`, P4), so a
+ * about six metres (`docs/plans/vegetation/grass-test-merge-plan-2026-09-24.md`, P4), so a
  * boulder deeper than that is drawn and never seen. `keep` therefore falls off
  * with depth and the far end of the band is mostly empty — which is why `maxDepth`
  * sits well past the point the stones stop reading.

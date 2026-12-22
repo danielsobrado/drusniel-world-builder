@@ -1,5 +1,5 @@
 # Where every GLB comes from, and on what terms — the curated half of the asset
-# registry (docs/asset-registry-2026-12-20.md). `npm run assets:registry` measures
+# registry (docs/guides/assets/asset-registry-2026-12-20.md). `npm run assets:registry` measures
 # every GLB, follows derived files back to their source through the extraction,
 # runtime, wildlife and character manifests, and writes assets/asset-registry.json.
 #

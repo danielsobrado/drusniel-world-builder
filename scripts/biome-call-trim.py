@@ -2,7 +2,7 @@
 
 Run from a scratch folder holding raw/<call>-NN.mp3 (as generated); writes
 out/<call>-NN.mp3 (mono, 96 kb/s) and prints each take's length and levels
-(docs/biome-calls-2026-12-05.md). Copy out/*.mp3 to public/audio/biome-calls/.
+(docs/guides/world/biome-calls-2026-12-05.md). Copy out/*.mp3 to public/audio/biome-calls/.
 """
 import glob, os, subprocess, numpy as np
 from scipy.io import wavfile

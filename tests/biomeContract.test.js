@@ -3,7 +3,7 @@ import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { load } from 'js-yaml';
 
-// The checklist of docs/adding-a-biome.md, enforced: a biome row that lacks a
+// The checklist of docs/guides/world/adding-a-biome-2026-12-05.md, enforced: a biome row that lacks a
 // piece fails here with the name of the piece, instead of shipping half dressed.
 const read = (path) => load(readFileSync(new URL(`../${path}`, import.meta.url), 'utf8'));
 const surface = read('editor.config.yaml').stylizedSurface;
@@ -36,7 +36,7 @@ for (const [key, look] of Object.entries(looks)) {
     need('name', typeof look.name === 'string', 'config/biome-looks.yaml `name`');
     need('rock', !!look.rock, 'config/biome-looks.yaml `rock` (tint, tone, moss)');
     need('footsteps', typeof look.footsteps === 'string', 'config/biome-looks.yaml `footsteps`, the ground its walk and run loops sound on');
-need('calls', !!look.calls?.day?.length && !!look.calls?.night?.length, 'config/biome-looks.yaml `calls` (day and night wildlife, docs/biome-calls-2026-12-05.md)');
+need('calls', !!look.calls?.day?.length && !!look.calls?.night?.length, 'config/biome-looks.yaml `calls` (day and night wildlife, docs/guides/world/biome-calls-2026-12-05.md)');
     need('floor', surface.groundDetails.tileIds.includes(id) && variantsOn(surface.assets.groundDetailVariants, id) > 0,
       'groundDetails.tileIds and at least one assets.groundDetailVariants entry');
     need('bushes', surface.bushes.tileIds.includes(id) && variantsOn(surface.assets.bushVariants, id) >= 3,

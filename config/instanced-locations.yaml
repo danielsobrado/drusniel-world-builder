@@ -1,7 +1,7 @@
 # Instanced locations: mines, Umbra'kor cavern cities, Stonehold holds, Frostgard glacier sites.
 # Consumed by src/editor/locations/LocationCatalog.js. Every key that names another
 # entry (profile, surface, theme, generator) is validated at load; unknown names fail.
-# Design: docs/plans/instanced-underground-and-ice-locations-master-plan-2026-11-13.md
+# Design: docs/plans/world/instanced-underground-and-ice-locations-master-plan-2026-11-13.md
 schemaVersion: 2
 
 instancedLocations:

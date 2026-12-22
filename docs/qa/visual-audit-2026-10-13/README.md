@@ -1,6 +1,6 @@
 # Random biome visual audit
 
-Read the [visual quality plan](../../plans/world-visual-quality-plan-2026-10-13.md)
+Read the [visual quality plan](../../plans/world/world-visual-quality-plan-2026-10-13.md)
 for the screenshot inventory, observations, priorities and acceptance criteria.
 
 This folder contains twelve original 1600 × 900 JPEG screenshots of natural
@@ -29,5 +29,5 @@ seconds for 60 consecutive ready frames, recording the actual timeout outcome.
 Resetting the predictor is a capture workaround, not a verified teleport fix.
 
 For performance or before/after approval, first fix or isolate the outstanding
-readiness issue and follow [the performance QA guide](../../perf-qa.md). Preserve
+readiness issue and follow [the performance QA guide](../../guides/qa/perf-qa-2026-12-22.md). Preserve
 these originals; put new captures in a separate folder.

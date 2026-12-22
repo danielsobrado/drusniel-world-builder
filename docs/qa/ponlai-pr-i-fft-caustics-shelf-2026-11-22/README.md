@@ -1,6 +1,6 @@
 # FFT caustics, shelf iteration — evidence (2026-11-22)
 
-Evidence for §4, §5 and §8 of [FFT caustics](../../plans/ponlai-pr-i-fft-caustics-2026-11-22.md). RTX 4080, Windows 11, Chromium, native WebGPU, high tier, 1600×900, water clock frozen at 126 s.
+Evidence for §4, §5 and §8 of [FFT caustics](../../plans/ponlai/ponlai-pr-i-fft-caustics-2026-11-22.md). RTX 4080, Windows 11, Chromium, native WebGPU, high tier, 1600×900, water clock frozen at 126 s.
 
 ## Reproduce
 

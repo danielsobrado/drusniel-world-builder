@@ -9,7 +9,7 @@ Read root AGENTS.md and CLAUDE.md before work. Project-specific skills and curre
 
 ## Grounding
 
-Read: docs/perf-qa.md; docs/biome-looks.md; docs/look-bible-2026-12-02.md.
+Read: docs/guides/qa/perf-qa-2026-12-22.md; docs/guides/world/biome-looks-2026-11-11.md; docs/guides/world/look-bible-2026-12-02.md.
 
 Inspect: scripts/run-world-visual-qa.mjs; scripts/run-environment-look-qa.mjs; existing biome, vegetation and settlement labs. Short names refer to the preceding directory; locate current equivalents if moved.
 

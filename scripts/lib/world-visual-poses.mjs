@@ -22,7 +22,7 @@ export function selectAdditionalPoses({sampleTile,original=[],seed=20261014,maxC
   if([...required.values()].some(n=>n>0))throw new Error(`Insufficient biome coverage after ${sampled} candidates: ${JSON.stringify([...required])}`);
   return {seed,sampled,poses};
 }
-/** Grukmar's bog (docs/plans/swamp-aaa-plan-2026-10-21.md): pools and islands, then closed swamp forest. */
+/** Grukmar's bog (docs/plans/world/swamp-aaa-plan-2026-10-21.md): pools and islands, then closed swamp forest. */
 export const BOG_VISUAL_POSES=Object.freeze([
   ['bog-pools',-2255555,1564130],['bog-forest',-3534792,1471060],
 ].flatMap(([id,x,z])=>[

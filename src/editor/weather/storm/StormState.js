@@ -1,7 +1,7 @@
 /**
  * One storm value S ∈ [0, 1] that every weather consumer reads, eased so the
  * weather builds and breaks like a front instead of cutting between modes
- * (docs/plans/storm-weather-plan-2026-11-08.md §2). Pure: no three.js.
+ * (docs/plans/weather/storm-weather-plan-2026-11-08.md §2). Pure: no three.js.
  *
  * Levels are keys on S: clear 0, light 0.25, moderate 0.5, heavy 0.75, storm 1.
  * Channels lag S in the order cloud → wind → precipitation, so the sky darkens

@@ -5,7 +5,7 @@ Source: frozen snapshot of `f87676a5` served by `scripts/serve-world-visual-snap
 so concurrent edits in the shared checkout could not change an arm mid-run.
 Hardware: RTX 4080 16 GB, driver 617.14, Windows 11 Pro 26300, headed Chromium (Playwright), WebGPU
 (`meta.renderer.revision` 187). One run per arm; arms run back to back with identical commands.
-Roadmap: [Three r187 roadmap](../../plans/three-r187-improvement-roadmap-2026-11-26.md) §7 (PR 03), §10 (PR 06).
+Roadmap: [Three r187 roadmap](../../plans/rendering/three-r187-improvement-roadmap-2026-11-26.md) §7 (PR 03), §10 (PR 06).
 
 ## Culling arms (PR 03)
 

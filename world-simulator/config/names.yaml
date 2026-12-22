@@ -1,4 +1,4 @@
-# How the simulator's people are named, per ancestry — see docs/11-character-names-2026-12-18.md.
+# How the simulator's people are named, per ancestry — see docs/12-character-names-2026-12-18.md.
 #
 # Given names come from a letter Markov chain with Katz back-off and a Dirichlet prior (the method of the
 # RogueBasin article and Tw1ddle/markov-namegen), trained on each ancestry's own female and male examples, so a

@@ -9,7 +9,7 @@ Read root AGENTS.md and CLAUDE.md before work. Project-specific skills and curre
 
 ## Grounding
 
-Read: docs/perf-qa.md; docs/perf-qa-warmup-budget-2026-11-29.md; docs/renderer-admission-budget-2026-11-26.md.
+Read: docs/guides/qa/perf-qa-2026-12-22.md; docs/guides/qa/perf-qa-warmup-budget-2026-11-29.md; docs/reports/frame-budget/renderer-admission-budget-2026-11-26.md.
 
 Inspect: src/world-partition/StreamingScheduler.js; src/editor/performance/StreamingPublicationScheduler.js; src/editor/stylized/SceneryWorkScheduler.js; src/render/preparation/StagedGeometryUploads.js; StagedTextureUploads.js. Short names refer to the preceding directory; locate current equivalents if moved.
 

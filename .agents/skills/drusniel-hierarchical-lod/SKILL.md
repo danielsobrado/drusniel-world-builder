@@ -9,7 +9,7 @@ Read root AGENTS.md and CLAUDE.md before work. Project-specific skills and curre
 
 ## Grounding
 
-Read: docs/plans/hlod-architecture-and-phased-plan-2026-12-08.md; docs/plans/foliage-lod-and-shadow-roadmap-2026-12-01.md.
+Read: docs/plans/rendering/hlod-architecture-and-phased-plan-2026-12-08.md; docs/plans/vegetation/foliage-lod-and-shadow-roadmap-2026-12-01.md.
 
 Inspect: src/world-partition/providers/HlodProxyCoordinator.js; src/editor/stylized/hlod/; src/cache/HlodClusterRecipe.js; construction and settlement LOD. Short names refer to the preceding directory; locate current equivalents if moved.
 

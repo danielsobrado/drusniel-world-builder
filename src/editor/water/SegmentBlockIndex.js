@@ -4,7 +4,7 @@
  * An imported Azgaar map carries thousands of kilometres of river. Bucketing
  * every reach into every fine block its buffered line crosses built millions of
  * string-keyed buckets at load: several hundred megabytes of the editor's 4 GB
- * heap (docs/perf-qa.md). Here segments are bucketed eagerly only into coarse
+ * heap (docs/guides/qa/perf-qa-2026-12-22.md). Here segments are bucketed eagerly only into coarse
  * cells (`coarseBlocks` fine blocks a side, integer keys), and a fine block's
  * list is derived on first use from its coarse cell — a conservative distance
  * test, so it is a superset of the segments that can matter — and kept in a

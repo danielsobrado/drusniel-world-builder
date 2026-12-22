@@ -1,6 +1,6 @@
 /**
  * Poly Haven (CC0 1.0) texture maps the tree pipeline is built from
- * (docs/plans/trees-aaa-plan-2026-11-10.md §4.2). Only maps are fetched, never
+ * (docs/plans/vegetation/trees-aaa-plan-2026-11-10.md §4.2). Only maps are fetched, never
  * a scan's geometry.
  */
 

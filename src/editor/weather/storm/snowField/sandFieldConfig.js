@@ -2,7 +2,7 @@
  * Settings for the desert sand field (`weatherEffects.sandField` in
  * config/weather-effects.yaml): where a sandstorm's windblown sand gathers on
  * desert ground, and how long it stays. It rides the storm snow field's pass
- * and texture. See docs/plans/desert-sand-field-2026-11-22.md.
+ * and texture. See docs/plans/weather/desert-sand-field-2026-11-22.md.
  *
  * Off compiles every shader exactly as before and runs no GPU work for sand,
  * so materials read the registered settings when they are built.

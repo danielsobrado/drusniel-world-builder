@@ -1,7 +1,7 @@
 # Ported from Gods' End RainSystem / SnowfallSystem. Lengths and speeds are
 # scaled by 1.8 / 5 to match the world builder's human-sized characters.
 #
-# Per-level tables (docs/plans/storm-weather-plan-2026-11-08.md §3.5) list five
+# Per-level tables (docs/plans/weather/storm-weather-plan-2026-11-08.md §3.5) list five
 # values, one per storm level: [clear, light, moderate, heavy, storm]. `counts`
 # are live instances per layer at each level; each field is allocated at its
 # densest level (at most 32 000) and culls the rest, so density is count, not
@@ -49,7 +49,7 @@ snowfall:
     - { area: 140, sizeMin: 0.14, sizeMax: 0.3, opacity: 0.32, speedScale: 1, nearFade: 9, softness: 1, brightness: 0.95, sheets: 1, counts: [0, 0, 1500, 3500, 5500] }
   levels:
     driftCap: [3, 3, 5, 9, 15]
-# Storm snow field (docs/plans/storm-snow-field-2026-11-21.md): where a storm's
+# Storm snow field (docs/plans/weather/storm-snow-field-2026-11-21.md): where a storm's
 # snow builds and melts first, as a gain on the one global SnowCover. Visual
 # only. `enabled: false` compiles every coverage reader as before and runs no
 # GPU pass (`?snowField=0|1` overrides it for QA).
@@ -69,7 +69,7 @@ snowField:
   driftSpeed: 0.25
   sunMelt: 0.65
   canopyShelter: 0.3
-# Desert sand field (docs/plans/desert-sand-field-2026-11-22.md): during a
+# Desert sand field (docs/plans/weather/desert-sand-field-2026-11-22.md): during a
 # sandstorm, windblown sand gathers on `arid: sand` biomes (biome-looks) in lee
 # hollows, at the foot of slopes and outcrops and in streaks along the wind, and
 # blows away slowly afterwards. It rides the storm snow field's pass and texture,

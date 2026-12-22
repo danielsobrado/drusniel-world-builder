@@ -14,7 +14,7 @@ export function stormSandFieldSample(arid) {
 
 /**
  * How much windblown sand a sandstorm has drifted onto this point, 0..1
- * (docs/plans/desert-sand-field-2026-11-22.md): on desert ground only, where the
+ * (docs/plans/weather/desert-sand-field-2026-11-22.md): on desert ground only, where the
  * sand field puts it (lee hollows, the foot of slopes and outcrops, streaks along
  * the wind), and never on faces past sand's angle of repose or on open water.
  *

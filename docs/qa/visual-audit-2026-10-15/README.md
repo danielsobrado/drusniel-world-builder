@@ -1,6 +1,6 @@
 # World screenshot audit — October 15, 2026
 
-[Improvement plan](../../plans/aaa-look-and-feel-plan-2026-10-15.md) ·
+[Improvement plan](../../plans/world/aaa-look-and-feel-plan-2026-10-15.md) ·
 [Screenshot gallery](index.html) · [Contact sheet](contact-sheet.jpg)
 
 18 fresh views, each retained as an unchanged clean PNG and an ordinary HUD PNG
@@ -81,4 +81,4 @@ rtk proxy node tmp/capture-aaa-audit-2026-10-15.mjs
 
 The script takes the shared hardware-browser QA lock. Do not use these capture
 wait times or HUD counters as performance measurements. Rendering changes need
-the dedicated deterministic routes in [perf-qa.md](../../perf-qa.md).
+the dedicated deterministic routes in [perf-qa-2026-12-22.md](../../guides/qa/perf-qa-2026-12-22.md).

@@ -11,16 +11,16 @@ Make wall construction substantially closer to the user's Tiny Glade references 
 
 Start with the reproducible geometry and LOD defects in section 4. Then finish one complete visual slice: **a warm stone courtyard with a curved wall, an open circular tower, and a tall arched passage**. The user must be able to draw, reshape, raise, recolor, and undo this scene through normal controls.
 
-This document gives the implementation order for the remaining work in [Phase 11](phase-11-look-feel-and-usability.md). Its September 28 findings supplement that document's September 27 status. Preserve the fixes already shipped. Recheck the current checkout before changing code; later commits may have addressed individual findings.
+This document gives the implementation order for the remaining work in [Phase 11](phase-11-look-feel-and-usability-2026-10-02.md). Its September 28 findings supplement that document's September 27 status. Preserve the fixes already shipped. Recheck the current checkout before changing code; later commits may have addressed individual findings.
 
 ### Read first
 
 - Repository `AGENTS.md` and `CLAUDE.md`, including the referenced RTK instructions. Prefix shell commands with `rtk`.
-- [Workshop geometry framework](../../architecture/workshop-geometry-framework.md).
-- [Workshop implementation plan](../workshop-geometry-framework-plan-2026-08-19.md).
-- [Tiny Glade public-behavior review](../../research/tiny-glade-workshop-behavior-review-2026-08-19.md).
-- [Player movement performance QA](../../perf-qa.md).
-- [Phase 10: rounded fieldstone](phase-10-rounded-fieldstone.md) and [Phase 11](phase-11-look-feel-and-usability.md).
+- [Workshop geometry framework](../../guides/workshop/workshop-geometry-framework-2026-08-19.md).
+- [Workshop implementation plan](../workshop/workshop-geometry-framework-plan-2026-08-19.md).
+- [Tiny Glade public-behavior review](../../reference/tiny-glade-workshop-behavior-review-2026-08-19.md).
+- [Player movement performance QA](../../guides/qa/perf-qa-2026-12-22.md).
+- [Phase 10: rounded fieldstone](phase-10-rounded-fieldstone-2026-09-27.md) and [Phase 11](phase-11-look-feel-and-usability-2026-10-02.md).
 
 ### Working rules
 
@@ -71,19 +71,19 @@ Show every visual milestone without vegetation first. Extra detail must not conc
 
 ### Latest implementation: fitted openings and growth, September 30
 
-The [latest review](../../qa/wall-openings-growth-review-2026-09-30.md) records fitted arch shoulders, full-depth reveals, more varied sandstone blocks and sparse rooted ivy. **Ground growth: Natural / None** is persisted, reversible and copied by **Draw matching wall**; toggles retain existing masonry geometry. The full suite passed 2,908 tests and the production build passed. Use the [independent testing prompt](../../qa/wall-openings-growth-test-prompt-2026-09-30.md) to verify fresh visuals, interactions and performance. Semantic joins, dedicated shape tools and the complete courtyard workflow remain open. Earlier review sections below are historical.
+The [latest review](../../reports/walls/wall-openings-growth-review-2026-09-30.md) records fitted arch shoulders, full-depth reveals, more varied sandstone blocks and sparse rooted ivy. **Ground growth: Natural / None** is persisted, reversible and copied by **Draw matching wall**; toggles retain existing masonry geometry. The full suite passed 2,908 tests and the production build passed. Use the [independent testing prompt](../../reports/walls/wall-openings-growth-test-prompt-2026-09-30.md) to verify fresh visuals, interactions and performance. Semantic joins, dedicated shape tools and the complete courtyard workflow remain open. Earlier review sections below are historical.
 
 ### Follow-up implementation review, September 30
 
 New drawings now use the existing `glade-sandstone` preset. **Draw matching wall** copies a selected wall's appearance and dimensions into the brush from either its nearby actions or properties. Exposed battlement surfaces show stone, raised blocks sit on the wall, terminal blocks fit the path, and complete body courses reach the crown. Saved wall styles and the schema fallback retain their meaning.
 
-Read the [September 30 changes, visual comparisons, interaction checks and performance results](../../qa/wall-construction-followup-2026-09-30.md). The full suite passed 2,874 tests. Exact arch-shoulder fitting, more varied stone proportions, semantic joins and the full courtyard interaction slice remain open. Earlier findings below are historical and must be checked against this status before implementation.
+Read the [September 30 changes, visual comparisons, interaction checks and performance results](../../reports/walls/wall-construction-followup-2026-09-30.md). The full suite passed 2,874 tests. Exact arch-shoulder fitting, more varied stone proportions, semantic joins and the full courtyard interaction slice remain open. Earlier findings below are historical and must be checked against this status before implementation.
 
 ### Follow-up implementation review, September 28
 
 The working tree now includes fixes for dense-circle coverage, LOD band transitions and their counters, and fitting courses around opening height bands. This review additionally fixed short-wall course fitting, mortar covering flat caps, terminal stones and displaced stone faces, and inward-facing side triangles in the standard stone mesher. The full test suite and production build pass. Fresh isolated WebGPU captures show the cap/end improvement; movement-performance verification is blocked by harness startup timeouts.
 
-Read the [follow-up review, verification, and remaining priorities](../../qa/wall-construction-review-2026-09-28.md) before implementing the findings below. Sections 3–4 otherwise preserve the original observations and reproductions; completed defects should be kept as regression cases. Exact arch-shoulder fitting, broader art direction, and the complete interaction slice remain open.
+Read the [follow-up review, verification, and remaining priorities](../../reports/walls/wall-construction-review-2026-09-28.md) before implementing the findings below. Sections 3–4 otherwise preserve the original observations and reproductions; completed defects should be kept as regression cases. Exact arch-shoulder fitting, broader art direction, and the complete interaction slice remain open.
 
 ### Already working; retain regression coverage
 

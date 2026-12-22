@@ -6,7 +6,7 @@ import { MATERIAL_DATA_CATEGORIES, packMaterialDataNode } from '../../../render/
 import { markVegetationResponseConsumer, vegetationResponseEnabled, vegetationResponseUniform } from './vegetationResponse.js';
 
 /**
- * Vegetation response V09: foliage history stability (docs/plans/vegetation-lighting-and-motion-2026-12-18.md).
+ * Vegetation response V09: foliage history stability (docs/plans/vegetation/vegetation-lighting-and-motion-2026-12-18.md).
  *
  * At the material data write, before the shared TAA resolve, foliage adjusts its own
  * reactive mask by how far its flutter moves on screen this frame:

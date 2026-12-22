@@ -36,7 +36,7 @@ const ROOT = join(__dirname, '..');
 const OUT_DIR = join(ROOT, 'tmp');
 const REPORT_DATE = '2026-09-26';
 const JSON_PATH = join(OUT_DIR, 'construction-rounded-fieldstone-qa.json');
-const REPORT_PATH = join(ROOT, `docs/qa/construction-rounded-fieldstone-${REPORT_DATE}.md`);
+const REPORT_PATH = join(ROOT, `docs/reports/walls/construction-rounded-fieldstone-${REPORT_DATE}.md`);
 
 const WARMUP_RUNS = 3;
 const TIMED_RUNS = 9;

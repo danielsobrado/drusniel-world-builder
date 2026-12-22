@@ -1,6 +1,6 @@
 # PR I phase I.3 — World sampling evidence
 
-Evidence for the [Phase I.3 report](../../plans/ponlai-pr-i-phase-i3-world-sampling-and-quality-2026-11-21.md). RTX 4080, Windows 11, Chromium, native WebGPU.
+Evidence for the [Phase I.3 report](../../plans/ponlai/ponlai-pr-i-phase-i3-world-sampling-and-quality-2026-11-21.md). RTX 4080, Windows 11, Chromium, native WebGPU.
 
 ## Reproduce
 

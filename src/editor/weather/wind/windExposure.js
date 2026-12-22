@@ -3,7 +3,7 @@ import { markVegetationResponseConsumer, vegetationResponseEnabled, vegetationRe
 import { sampleWorldSurfaceContextAt } from '../../stylized/worldSurfaceContext/WorldSurfaceContextState.js';
 
 /**
- * Vegetation response V06: shelter and exposure (docs/plans/vegetation-lighting-and-motion-2026-12-18.md).
+ * Vegetation response V06: shelter and exposure (docs/plans/vegetation/vegetation-lighting-and-motion-2026-12-18.md).
  *
  * A factor on a plant's dynamic wind amplitude, after its stiffness, never on the clock
  * or the root anchor, so zero wind still moves nothing. Direction, gust phase, origin and

@@ -1,6 +1,6 @@
 # PR I phase I.0 — offshore and coastal water baseline
 
-Evidence for the [Phase I.0 audit](../../plans/ponlai-pr-i-phase-i0-audit-and-baseline-2026-11-21.md). Everything here was captured on the frozen `a6e09d59` runtime snapshot before any FFT code existed, so it is the "before" arm for every later PR I comparison.
+Evidence for the [Phase I.0 audit](../../plans/ponlai/ponlai-pr-i-phase-i0-audit-and-baseline-2026-11-21.md). Everything here was captured on the frozen `a6e09d59` runtime snapshot before any FFT code existed, so it is the "before" arm for every later PR I comparison.
 
 ## Reproduce
 

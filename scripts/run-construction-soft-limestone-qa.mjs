@@ -26,7 +26,7 @@ import {
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
 const OUT_DIR = join(ROOT, 'tmp');
-const REPORT_PATH = join(ROOT, 'docs/qa/construction-soft-limestone-rubble-2026-07-28.md');
+const REPORT_PATH = join(ROOT, 'docs/reports/walls/construction-soft-limestone-rubble-2026-07-28.md');
 
 function straightPath(length) {
   return createCubicBezierPathFromStroke([

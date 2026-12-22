@@ -1,6 +1,6 @@
 # PR I phase I.2 — GPU FFT verification evidence
 
-Evidence for the [Phase I.2 report](../../plans/ponlai-pr-i-phase-i2-webgpu-fft-2026-11-21.md).
+Evidence for the [Phase I.2 report](../../plans/ponlai/ponlai-pr-i-phase-i2-webgpu-fft-2026-11-21.md).
 
 ## Reproduce
 

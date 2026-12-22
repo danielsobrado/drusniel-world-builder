@@ -1,7 +1,7 @@
 // How much could a baked terrain PVS hide? Imports a real Azgaar map in Node,
 // picks land sites by local relief, and reports the share of target cells that
 // terrain provably hides from a camera cell, by distance ring. Rerun it when
-// world scale, relief or draw distances change (docs/architecture/
+// world scale, relief or draw distances change (docs/guides/rendering/
 // precomputed-visibility-2026-12-02.md).
 //
 //   node scripts/measure-terrain-visibility-potential.mjs [map.json] [--cell=32] [--radius=1536]

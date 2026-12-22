@@ -10,7 +10,7 @@ const nativeFocus = report.focus?.passed ?? (report.batches?.some(b => b.focus?.
 const captureDate = new Date(report.startedAt ?? '2026-10-18').toLocaleDateString('en-US', {
   year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC',
 });
-const planLink = path.relative(out, path.resolve(process.argv[3] ?? 'docs/plans/aaa-look-and-feel-plan-2026-10-18.md')).replaceAll('\\', '/');
+const planLink = path.relative(out, path.resolve(process.argv[3] ?? 'docs/plans/world/aaa-look-and-feel-plan-2026-10-18.md')).replaceAll('\\', '/');
 if (!report.poses?.length) throw new Error('The report contains no captured poses.');
 const escape = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;')
   .replaceAll('>', '&gt;').replaceAll('"', '&quot;');

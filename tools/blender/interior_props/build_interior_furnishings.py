@@ -1,4 +1,4 @@
-"""Bake the Sketchfab furnishings into one runtime pack (docs/authored-props-placement-2026-12-20.md).
+"""Bake the Sketchfab furnishings into one runtime pack (docs/guides/assets/authored-props-placement-2026-12-20.md).
 
 blender -b --factory-startup --python build_interior_furnishings.py -- --config tmp/interior-furnishings/sources.json
 

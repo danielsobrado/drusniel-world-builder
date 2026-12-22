@@ -45,7 +45,7 @@ This order does not narrow the objective. Unfinished rows remain required.
 ## Progress
 
 - Garden comparison scenes and reusable capture verifier are implemented:
-  [Garden reference scenes](../../qa/wall-garden-reference-scenes-2026-10-02.md).
+  [Garden reference scenes](../../reports/walls/wall-garden-reference-scenes-2026-10-02.md).
   They reuse production wall, meadow blade and contact-detail geometry and
   provide fixed close-up, curved enclosure and arched courtyard compositions.
   All 36 capture cases pass; repeat PNGs and poses match exactly, with stable
@@ -54,7 +54,7 @@ This order does not narrow the objective. Unfinished rows remain required.
   performance requirements.
 
 - Latest bond/detail milestone and refreshed recommendations:
-  [Wall bond and close-up review](../../qa/wall-bond-detail-review-2026-10-02.md).
+  [Wall bond and close-up review](../../reports/walls/wall-bond-detail-review-2026-10-02.md).
   Paired course bands, coherent depth offsets, stronger color patches and smaller
   full-stone battlements are implemented. Arch apex sampling, reveal recess and
   coarse silhouette fixes pass the full suite. Remaining long band seams,

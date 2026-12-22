@@ -38,7 +38,7 @@ export const DEFAULT_CONTACT_SHADE = Object.freeze({
   rootLitterRadiusShare: 0.85,
   rootLitterStrength: 0.7,
   rootLitterOpenShare: 0.3,
-  // Shade budget (docs/plans/vegetation-cohesion): the duff is a hue, not a crush.
+  // Shade budget (docs/plans/vegetation/vegetation-cohesion): the duff is a hue, not a crush.
   // At 0.45 value and a further 0.4 darkening, overlapping trunk patches turned a
   // closed stand's whole floor near-black under the real sun shadow.
   duffValue: 0.7,

@@ -17,18 +17,18 @@ until it passes hardware acceptance.
 
 | Concern | Existing system | Where |
 | --- | --- | --- |
-| Per-pass participation (reflection, occlusion) | Producer tags + hierarchy registry, behind `renderLayerIsolation` | `src/render/visibility/RenderPassParticipation.js`, `ReflectionShadowRegistry.js`, [render-layer isolation](../../render-layer-isolation-2026-11-27.md) |
+| Per-pass participation (reflection, occlusion) | Producer tags + hierarchy registry, behind `renderLayerIsolation` | `src/render/visibility/RenderPassParticipation.js`, `ReflectionShadowRegistry.js`, [render-layer isolation](../../reports/frame-budget/render-layer-isolation-2026-11-27.md) |
 | Shadow-pass shader simplification | Tree/rock casters skip their colour graph in the shadow pass | `src/render/shadows/OpaqueShadowColor.js` |
 | Shadow casters per LOD band | `objects.lod.{near,coarse,shell}.castShadow`; crowns cast one soft ellipsoid each when `crownShadows` is on, never their leaf cards (`crownShadowCaster.js`); detail layers `castShadow: false` | `editor.config.yaml`, `StylizedLodRuntime.iterateInstancedRenderers` |
-| Cascades + far-cascade cadence | 2-cascade CSM (opt-in), `FarCascadeAdmission` | `src/render/shadows/`, [auxiliary admission](../../auxiliary-pass-admission-2026-11-26.md) |
+| Cascades + far-cascade cadence | 2-cascade CSM (opt-in), `FarCascadeAdmission` | `src/render/shadows/`, [auxiliary admission](../../reports/frame-budget/auxiliary-pass-admission-2026-11-26.md) |
 | Reflection capture | 128 px cube (one face per turn, double-buffered, never published partial) + planar; roughness filtering; analytic fallback; CPU-cost schedule; GPU backpressure; admission | `src/render/reflections/` |
 | Reflection-camera detail selection | Detail layers and tree impostors reselect for the capture camera | `ReflectionScene.withAuxiliaryScene`, `BudgetedDetailVisibility.withAuxiliaryCamera` |
-| God rays / volumetrics | Reuse the sun shadow map (no extra geometry pass); half-res raymarch, bilateral blur; atmospheric admission scales steps | `editor.config.yaml` `sky.sunHaze.volumetric`, [atmospheric admission](../../atmospheric-pass-admission-2026-11-26.md) |
-| Weather particles | GPU-driven, transient-tagged out of reflections/occlusion; particle-budget admission | `src/editor/weather/rain_system.js`, [particle admission](../../environmental-particle-admission-2026-11-26.md) |
+| God rays / volumetrics | Reuse the sun shadow map (no extra geometry pass); half-res raymarch, bilateral blur; atmospheric admission scales steps | `editor.config.yaml` `sky.sunHaze.volumetric`, [atmospheric admission](../../reports/frame-budget/atmospheric-pass-admission-2026-11-26.md) |
+| Weather particles | GPU-driven, transient-tagged out of reflections/occlusion; particle-budget admission | `src/editor/weather/rain_system.js`, [particle admission](../../reports/frame-budget/environmental-particle-admission-2026-11-26.md) |
 | Hi-Z occlusion | Depth-only GPU occlusion with terrain occluder proxies | `src/render/occlusion/`, `terrainOccluderProxy.js` |
 | Scheduling and budgets | Renderer, regional, GPU-compute, measured-GPU and auxiliary admission | `src/editor/performance/`, `RenderEnhancements.js` |
-| Memory | Location-surface reclamation incl. reflection and shadow targets | [surface reclamation](../../location-surface-reclamation-2026-11-27.md), `docs/plans/memory-optimization/` |
-| Instrumentation | Async WebGPU per-pass timestamps (`--gpuTimings 1`), `PerfCounters`, spatial overlay | [perf QA](../../perf-qa.md) |
+| Memory | Location-surface reclamation incl. reflection and shadow targets | [surface reclamation](../../reports/frame-budget/location-surface-reclamation-2026-11-27.md), `docs/plans/memory-optimization/` |
+| Instrumentation | Async WebGPU per-pass timestamps (`--gpuTimings 1`), `PerfCounters`, spatial overlay | [perf QA](../../guides/qa/perf-qa-2026-12-22.md) |
 | Fast visual comparison | LOD Phase 0B gallery and acceptance scripts; reflection/water fixtures | `docs/qa/lod-transitions/`, `src/editor/performance/qa/*Fixture.js` |
 
 ## 2. Pass inventory and baseline (measured, existing evidence)
@@ -87,7 +87,7 @@ two-cascade rig.
 | 10 Memory | Exists: surface reclamation | The new slice adds no buffers |
 | 11 Fast visual harness | Exists (LOD 0B gallery, fixtures) | Add a cube-reflection pose pair when the slice is accepted |
 | 12 Instrumentation | Extended: reflection draw calls, triangles and CPU per capture kind | Shadow-pass CPU/draws still missing |
-| 13 Acceptance | Queued | [Long-run queue](../../long-run-queue-2026-12-22.md), item "Pass-specific rendering" |
+| 13 Acceptance | Queued | [Long-run queue](../../queue/long-run-queue-2026-12-22.md), item "Pass-specific rendering" |
 
 ## 4. Implemented: reflection participation per detail layer
 
@@ -137,7 +137,7 @@ inside the main `render` call, so it needs a non-patching hook), and attribution
 
 ## 6. Hardware acceptance (queued, not run)
 
-Requires the PC to be free; see the [long-run queue](../../long-run-queue-2026-12-22.md).
+Requires the PC to be free; see the [long-run queue](../../queue/long-run-queue-2026-12-22.md).
 
 - Arms on the same frozen SHA: A `?renderLayerIsolation=1` with both `reflection:`
   keys set to `all`, B the same flag with this commit's YAML. This isolates the

@@ -105,7 +105,7 @@ colours are tints (`baseColorFactor`) over one cloth texture.
 - **Prefabs** (`medkit/prefabs.py`, `prefab_export.py`): 245 buildings sized to
   the game planner's plots (including `Apothecary`, `Guildhall`, `Guardhouse`, and `Library`). They are exported as `medieval_kit_prefabs.json`,
   which holds parts, collision boxes, doors and lights. The game instances them
-  per Azgaar burg (see `docs/towns.md`).
+  per Azgaar burg (see `docs/guides/settlements/towns-2026-10-21.md`).
 - **Generated towns** (`medkit/village_generator.py`): `-- --seed 11 --family Nordic`
   builds a new terraced town map. It writes `medieval_town_nordic_11.glb` and
   `previews/overview_nordic_11.png`.
@@ -157,7 +157,7 @@ repository ignore policy.
 but no chamfers, brackets, voussoirs, lantern finials or flower detail, and its
 lathes use half the segments. New detail goes behind `config.detailed()` so the
 far kit stays light. The game swaps a whole town to the far kit past 100 m (see
-`docs/towns.md`).
+`docs/guides/settlements/towns-2026-10-21.md`).
 
 ## Jetties and cross-gables
 
@@ -181,7 +181,7 @@ thickness.
 ## Shared look with SettlementView
 
 The kit and the game's default town renderer share one material language
-(docs/settlement-rendering-2026-12-17.md, "Kit parity"): the slate tint (`roof`), aged
+(docs/guides/settlements/settlement-rendering-2026-12-17.md, "Kit parity"): the slate tint (`roof`), aged
 cloth dyes, pale crown glass that the game lights with firelight at dusk, and
 paving bedded 3 cm proud with cobble sides (`PAVING_PROUD`, `PAVING_LAP`).
 Interior furniture (`modules/interior.py`) is built the way SettlementView's

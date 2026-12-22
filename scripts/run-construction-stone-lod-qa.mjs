@@ -27,7 +27,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
 const OUT_DIR = join(ROOT, 'tmp');
 const JSON_PATH = join(OUT_DIR, 'construction-stone-lod-qa.json');
-const REPORT_PATH = join(ROOT, 'docs/qa/construction-stone-lod-2026-07-28.md');
+const REPORT_PATH = join(ROOT, 'docs/reports/walls/construction-stone-lod-2026-07-28.md');
 
 function percentile(sorted, p) {
   if (sorted.length === 0) return 0;

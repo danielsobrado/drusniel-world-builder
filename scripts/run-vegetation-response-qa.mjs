@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Vegetation response QA (docs/plans/vegetation-lighting-and-motion-2026-12-18.md, V00/V10).
+ * Vegetation response QA (docs/plans/vegetation/vegetation-lighting-and-motion-2026-12-18.md, V00/V10).
  *
  *   node scripts/run-vegetation-response-qa.mjs --validate-only
  *   node scripts/run-vegetation-response-qa.mjs --base URL --url URL --suite visual --arms V01,p0 --out DIR --machine ID

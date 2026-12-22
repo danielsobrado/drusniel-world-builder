@@ -1,6 +1,6 @@
 # Sparse grass — first implementation slice, October 16, 2026
 
-[Plan](../../plans/sparse-grass-look-and-feel-plan-2026-10-16.md)
+[Plan](../../plans/vegetation/sparse-grass-look-and-feel-plan-2026-10-16.md)
 · [Audit evidence](../sparse-grass-audit-2026-10-16/README.md)
 
 This is the plan's first slice (G1 + G2 prototype), shipped as defaults:
@@ -222,7 +222,7 @@ These are A/B runs on the same machine and snapshot servers, with default
 
 - **Construction corridor.** It fails the 2 % hitch gate on both sides in
   every run, at 2.0–6.0 %. That is the already-failing gate recorded in the
-  [October 16 performance report](../../performance-improvements-2026-10-16.md),
+  [October 16 performance report](../../reports/performance/performance-improvements-2026-10-16.md),
   not a regression from this change. The gates were not relaxed.
 - **Movement cases.** Every movement case and the water route pass in
   candidate runs 2 and 3. Run-to-run spread is large on this shared machine.

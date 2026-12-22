@@ -1,7 +1,7 @@
 // Player-entry acceptance: time to playable, then the first 15 s of play.
 //
 // Needs the dev server (`npm run dev`, for `window.__editor`) and the PC to itself:
-// it opens a headed browser. Queue it (docs/long-run-queue-*.md), never run it while
+// it opens a headed browser. Queue it (docs/queue/long-run-queue-*.md), never run it while
 // the user is at the PC.
 //
 //   node scripts/run-player-entry-qa.mjs --url http://localhost:5173 [--runs 3] [--teleport 3000]

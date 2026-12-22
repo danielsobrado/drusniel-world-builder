@@ -13,7 +13,7 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const out = path.resolve(root, process.env.FOLIAGE_AUDIT_OUT ?? 'docs/qa/visual-audit-2026-10-18/foliage-motion');
 const url = process.env.FOLIAGE_AUDIT_URL ?? 'http://localhost:5267';
 await mkdir(out, { recursive: true });
-const manifest = JSON.parse(await readFile(path.join(root, 'docs/plans/aaa-look-and-feel-2026-10-18-poses.json'), 'utf8'));
+const manifest = JSON.parse(await readFile(path.join(root, 'docs/plans/world/aaa-look-and-feel-2026-10-18-poses.json'), 'utf8'));
 const release = await waitForPerfRunLock(path.join(root, 'tmp', `perf-browser-${process.platform}.lock`), { timeoutMs: 900000 });
 const report = { kind: 'foliage-motion-review', frames: [], surveys: [], startedAt: new Date().toISOString() };
 let browser, context, monitor, video;

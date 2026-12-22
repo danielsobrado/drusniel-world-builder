@@ -803,7 +803,7 @@ stylizedSurface:
       # GLB, one root per tree (`prototypeGroups`). `preferredTileIds` makes
       # them replace the primary scene's pines in taiga and temperate rainforest;
       # the pines are taiga only, because a preferred prototype takes every tree
-      # of its species in that biome (docs/plans/trees-aaa-plan-2026-11-10.md).
+      # of its species in that biome (docs/plans/vegetation/trees-aaa-plan-2026-11-10.md).
       - scene: /assets/trees/boreal/boreal-spruce.glb
         trunkMaterial: Boreal bark
         leafMaterial: Boreal needles
@@ -986,7 +986,7 @@ stylizedSurface:
       # Grukmar's swamp trees (tools/blender/swamp_trees/build_swamp_trees.py):
       # fluted, buttressed giants forking into a bare twig lattice, sparse dark
       # leaves and hanging moss, plus a broken dead snag. The bog wears nothing
-      # else, so its silhouette is its own (docs/plans/swamp-aaa-plan-2026-10-21.md).
+      # else, so its silhouette is its own (docs/plans/world/swamp-aaa-plan-2026-10-21.md).
       # `canopyGrade: false`: their grey moss and olive leaves keep the painted
       # colour rather than the shared green canopy ramp.
       - scene: /assets/trees/swamp/swamp-giant-01.glb
@@ -1078,7 +1078,7 @@ stylizedSurface:
     # `canopy` toward woodland interior ('core'), woodland fringe ('edge') or
     # open ground ('open'). Heavier extractions — clover at 10 912 triangles and
     # the 2 681-52 188 triangle ground patches — stay offline; their streaming
-    # cost was measured and rejected (docs/authored-natural-assets.md).
+    # cost was measured and rejected (docs/guides/assets/authored-natural-assets-2026-11-11.md).
     groundDetailVariants:
       # --- Lush tufts: meadow districts and grassland only so woodland floors yield to scanned herbs/ferns.
       - scene: /assets/ground/stylized-grass/clump-01.glb
@@ -1355,7 +1355,7 @@ stylizedSurface:
           - [SM_Rocks_07]
           - [SM_Rocks_10]
           - [SM_Rocks_11]
-      # Poly Haven scans (docs/plans/understory-aaa-plan-2026-11-10.md): real leaf
+      # Poly Haven scans (docs/plans/vegetation/understory-aaa-plan-2026-11-10.md): real leaf
       # shape, cutout and normal; hue still comes from the understory ramp. The
       # builder sizes each mesh, so scale stays 1.
       - scene: /assets/ground/scans/forest-fern-02.glb
@@ -2318,7 +2318,7 @@ stylizedSurface:
     # their job on the draw side, but the extra ring still pays full per-chunk
     # scatter generation — grass build slices tripled (12 -> 36) and grassScatterMs
     # went 21.6 -> 58.2. The cost is in building the ring, not drawing it, so the
-    # far band alone cannot pay for it. See docs/perf-qa.md.
+    # far band alone cannot pay for it. See docs/guides/qa/perf-qa-2026-12-22.md.
     #
     # The build is cheaper now than it was then: a chunk is written in one resumable
     # pass straight into the instance buffers, with no intermediate copies, spread
@@ -3166,7 +3166,7 @@ stylizedSurface:
     radiusPerScale: 1.2
     treeStrength: 1
     rockStrength: 0.8
-  # Vegetation lighting and motion response (docs/plans/vegetation-lighting-and-motion-2026-12-18.md).
+  # Vegetation lighting and motion response (docs/plans/vegetation/vegetation-lighting-and-motion-2026-12-18.md).
   # Switched on by the user's decision of 2026-12-19 ahead of native acceptance (queue item 68):
   # V01-V03 and V05-V09. V04 follows its impostor rebake (queue item 70)
   # (a key that changes baked impostor pixels lands with the rebake). V02 was re-enabled on
@@ -3193,7 +3193,7 @@ stylizedSurface:
     canopyOcclusion: { resolution: 16, density: 0.65 }
     # Foliage lighting calibration the QA multipliers cannot express (live uniforms read
     # by crowns, proxies, the impostor bake and understory: foliageCalibration.js).
-    # Pre-review values; docs/foliage-lighting-2026-12-01.md has the A01-A11
+    # Pre-review values; docs/guides/vegetation/foliage-lighting-2026-12-01.md has the A01-A11
     # experiments and which knob answers which complaint. canopy* and
     # crownCoreGrade are baked into impostor atlases: change them with a rebake.
     foliageCalibration:
@@ -3765,7 +3765,7 @@ stylizedSurface:
       url: /assets/environment/zwartkops_straight_morning_1k.hdr
       intensity: 0.3
     # Aerial perspective on the far-terrain backdrop. Distance hazes toward the
-    # scene's fog colour (one haze per view, docs/look-bible-2026-12-02.md); heightFalloff lets peaks stay clearer than valley floors, so
+    # scene's fog colour (one haze per view, docs/guides/world/look-bible-2026-12-02.md); heightFalloff lets peaks stay clearer than valley floors, so
     # ranges layer front-to-back instead of flattening into one silhouette.
     # farDensityScale replaces the old hardcoded 1.5 / farTerrainRadius.
     aerial:

@@ -30,10 +30,10 @@ The proposal listed likely causes. Measuring first changed which ones matter:
 - Never add overlapping numbers. Renderer totals, JS heap, ArrayBuffers and process
   memory overlap, and none of them is physical VRAM.
 - Streaming, rendering or residency changes need the movement A/B in
-  [perf-qa](../../perf-qa.md). p95 and p99 may not rise by more than 5%.
+  [perf-qa](../../guides/qa/perf-qa-2026-12-22.md). p95 and p99 may not rise by more than 5%.
 - A change that fails its gate is removed, not shipped switched off.
 - LOD readiness belongs to
-  [LOD Phase 2](../lod-transitions/02-replacement-readiness-and-gpu-residency.md).
+  [LOD Phase 2](../lod-transitions/02-replacement-readiness-and-gpu-residency-2026-11-30.md).
   Do not build a second readiness system.
 - Memory settings never go under `limits` in `simulation.yaml`. Scenarios freeze
   that section, so a change marks every save's rules as outdated.
@@ -141,7 +141,7 @@ change, because eviction starts five seconds after entry, when the peak has pass
 
 Lowering the peak would mean reclaiming during entry, which is a separate change and
 needs approval. Changing the thresholds needs the rest of the
-[location acceptance](../../qa/location-gpu-restoration-acceptance.md): other sites,
+[location acceptance](../../reports/frame-budget/location-gpu-restoration-acceptance-2026-11-28.md): other sites,
 the separate variants, native 1080p, longer first-return captures and visual checks.
 A test of four sites, four variants and 1080p was prepared but never started, because
 the PC came into use.

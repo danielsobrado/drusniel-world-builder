@@ -45,7 +45,7 @@ files live under `public/assets/`.
 `assets/extracted/wildlife-manifest.json` and
 `assets/extracted/character-manifest.json` contain hashes, output paths and
 provenance. `assets/asset-registry.json` (built by `npm run assets:registry` from
-`config/asset-provenance.yaml`, see `docs/asset-registry-2026-12-20.md`) records
+`config/asset-provenance.yaml`, see `docs/guides/assets/asset-registry-2026-12-20.md`) records
 every GLB's source, licence and use, and decides which GLBs git holds; its credits
 block in `THIRD_PARTY_NOTICES.md` is the authoritative attribution record.
 
@@ -156,7 +156,7 @@ tree pool invalidates the impostor atlases: rebake with `npm run bake:impostors`
 ## Poly Haven understory scans
 
 The ground-detail plants and shrubs are decimated from twenty-seven Poly Haven photoscans
-(CC0 1.0), planned in `docs/plans/understory-aaa-plan-2026-11-10.md`. The 2k glTF
+(CC0 1.0), planned in `docs/plans/vegetation/understory-aaa-plan-2026-11-10.md`. The 2k glTF
 sets download into the git-ignored `assets/source-cache/polyhaven/`;
 `assets/source-library/polyhaven.lock.json` pins every URL and checksum.
 

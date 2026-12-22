@@ -55,7 +55,7 @@ const MAX_AIR_REACH = 2.5;
  * Share of the sky fill a trunk's shaded faces take. Crowns and understory share one
  * leaf fill (calibration `leafSkyFill`), so trees and bushes stand in one light: at 0.48
  * shaded crowns got ~75% of a bush's light and read black at sunset (2026-12-01
- * sweep C2, docs/foliage-lighting-2026-12-01.md §5.1).
+ * sweep C2, docs/guides/vegetation/foliage-lighting-2026-12-01.md §5.1).
  */
 const BARK_FILL = 1.05;
 /** Share of the ground's bounce light a downward/lower face takes; crowns match the understory's (C2). */

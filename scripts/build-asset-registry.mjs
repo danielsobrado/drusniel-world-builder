@@ -3,7 +3,7 @@
  * Builds assets/asset-registry.json: one record per GLB with its source, author,
  * licence, whether the repository may hold it, triangles, textures, style,
  * biomes and where it is used — and regenerates the credits block in
- * THIRD_PARTY_NOTICES.md from it. See docs/asset-registry-2026-12-20.md.
+ * THIRD_PARTY_NOTICES.md from it. See docs/guides/assets/asset-registry-2026-12-20.md.
  *
  * Usage: node scripts/build-asset-registry.mjs [--check]
  *   --check  write nothing; exit 1 if the registry or the credits are stale.

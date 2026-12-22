@@ -2,7 +2,7 @@
  * Constrained interval packing for one masonry course.
  *
  * Implements
- * docs/plans/procedural-medieval-construction/04-masonry-and-stone-generation.md
+ * docs/plans/procedural-medieval-construction/04-masonry-and-stone-generation-2026-09-27.md
  * §4 (exact fill without drift), §5 (joint staggering against forbidden bands
  * from the course below) and §6 (interval packing).
  *

@@ -9,7 +9,7 @@ Read root AGENTS.md and CLAUDE.md before work. Project-specific skills and curre
 
 ## Grounding
 
-Read: docs/plans/memory-optimization/memory-optimization-plan-2026-12-01.md; docs/plans/memory-optimization/movement-memory-retention-plan-2026-12-02.md; docs/perf-qa.md.
+Read: docs/plans/memory-optimization/memory-optimization-plan-2026-12-01.md; docs/plans/memory-optimization/movement-memory-retention-plan-2026-12-02.md; docs/guides/qa/perf-qa-2026-12-22.md.
 
 Inspect: src/world-partition/ResidencyBudget.js; ResourceRefCache.js; RendererMemoryPressure.js; providers/ResourceMemoryDiagnostics.js. Short names refer to the preceding directory; locate current equivalents if moved.
 

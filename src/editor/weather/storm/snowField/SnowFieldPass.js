@@ -2,13 +2,13 @@
  * Draws the storm snow field (snowFieldState.js) around the camera: one small
  * full-screen pass over a window snapped to whole texels in canonical metres,
  * from the ground patch under it, the prevailing wind and the sun.
- * docs/plans/storm-snow-field-2026-11-21.md.
+ * docs/plans/weather/storm-snow-field-2026-11-21.md.
  *
  * - Lee slopes, flats and hollows build faster; windward and steep faces slower.
  * - A wind-streaked drift pattern creeps downwind while snow falls.
  * - Thawing, sun-facing slopes lose their snow first.
  *
- * The desert sand field rides the same pass (docs/plans/desert-sand-field-2026-11-22.md):
+ * The desert sand field rides the same pass (docs/plans/weather/desert-sand-field-2026-11-22.md):
  * its gain goes to the alpha channel from the same slope, lee, hollow and drift
  * terms, and the pass draws while either cover lies. With sand off, alpha stays 1
  * and the pass compiles as before.

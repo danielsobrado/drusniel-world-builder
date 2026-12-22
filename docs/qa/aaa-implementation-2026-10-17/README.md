@@ -1,8 +1,8 @@
 # Landscape appearance implementation — October 17, 2026
 
-Implementation and acceptance record for the [18-view visual audit and plan](../../plans/aaa-look-and-feel-plan-2026-10-16.md). The visual fixes and release checks are complete. Runtime `cdbf0c15` passes all four vegetation profiles, the construction corridor and the full water route on hardware WebGPU, with native Windows foreground monitoring. Full scenery recovery is below two seconds in every movement case. The original audit and failed intermediate captures remain available for review.
+Implementation and acceptance record for the [18-view visual audit and plan](../../plans/world/aaa-look-and-feel-plan-2026-10-16.md). The visual fixes and release checks are complete. Runtime `cdbf0c15` passes all four vegetation profiles, the construction corridor and the full water route on hardware WebGPU, with native Windows foreground monitoring. Full scenery recovery is below two seconds in every movement case. The original audit and failed intermediate captures remain available for review.
 
-The subsequent [split-waterline colour fix](../../waterline-color-fix-2026-10-18.md) covers submerged pixels before head immersion. Its captures and validation are separate from the October 17 record.
+The subsequent [split-waterline colour fix](../../reports/water/waterline-color-fix-2026-10-18.md) covers submerged pixels before head immersion. Its captures and validation are separate from the October 17 record.
 
 ## Changes
 
@@ -82,7 +82,7 @@ node scripts/run-world-visual-surfaces-qa.mjs --lights all --url http://localhos
 node scripts/run-perf-matrix.mjs --headed --url http://localhost:5248 --warmup 8 --duration 12
 ```
 
-Use native Windows Node from WSL for the hardware browser, as described in [perf-qa.md](../../perf-qa.md). Each browser harness holds the shared lock. Diagnostic tree runs accept `--diagnostic albedo` or `--diagnostic normals`; they isolate the alpine production prototype without changing the gameplay configuration.
+Use native Windows Node from WSL for the hardware browser, as described in [perf-qa-2026-12-22.md](../../guides/qa/perf-qa-2026-12-22.md). Each browser harness holds the shared lock. Diagnostic tree runs accept `--diagnostic albedo` or `--diagnostic normals`; they isolate the alpine production prototype without changing the gameplay configuration.
 
 ## Remaining conditional work
 

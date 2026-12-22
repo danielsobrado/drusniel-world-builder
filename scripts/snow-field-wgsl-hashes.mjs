@@ -1,5 +1,5 @@
 /**
- * Storm snow field off-switch proof (docs/plans/storm-snow-field-2026-11-21.md):
+ * Storm snow field off-switch proof (docs/plans/weather/storm-snow-field-2026-11-21.md):
  * builds the WGSL of the storm-snow coverage readers that compile without a
  * device, from a source tree, and prints a hash of each.
  *

@@ -1,4 +1,4 @@
-// Isolated CPU/work-count probes for docs/plans/performance-remediation-2026-10-18.md.
+// Isolated CPU/work-count probes for docs/plans/performance/performance-remediation-2026-10-18.md.
 // No browser, GPU timing, production mutations, or performance pass/fail thresholds.
 // Run: node scripts/benchmark-performance-review.mjs
 import { performance } from 'node:perf_hooks';

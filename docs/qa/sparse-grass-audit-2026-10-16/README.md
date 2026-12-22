@@ -1,6 +1,6 @@
 # Sparse grass screenshot review — October 16, 2026
 
-[Improvement plan](../../plans/sparse-grass-look-and-feel-plan-2026-10-16.md)
+[Improvement plan](../../plans/vegetation/sparse-grass-look-and-feel-plan-2026-10-16.md)
 · [Contact sheet](contact-sheet.jpg)
 
 Six accepted views, each retained as an unchanged 1600 × 900 clean PNG and a
@@ -70,7 +70,7 @@ Copy `capture-script.mjs` to `tmp/capture-sparse-grass-2026-10-16.mjs`, then cha
 its `out` directory to a new directory under `tmp` before executing it. Preserve
 this evidence. On this WSL setup, launch that file with native Windows Node.js
 and installed Windows Playwright Chromium; the existing QA guide explains the
-[hardware-browser route](../../perf-qa.md). The script acquires the shared browser
+[hardware-browser route](../../guides/qa/perf-qa-2026-12-22.md). The script acquires the shared browser
 QA lock. Its one rejected historical forest pose is expected on this revision.
 
 The frozen runtime does not freeze future versions of the imported QA helpers;

@@ -1,5 +1,5 @@
 /**
- * Ground wetness field off-switch proof (docs/plans/wetness-field-*.md): builds,
+ * Ground wetness field off-switch proof (docs/plans/weather/wetness-field-*.md): builds,
  * without a device, the WGSL and GLSL of the wetness readers that compile from
  * a source tree — the rain film and puddles as the terrain wires them, and the
  * settlement paving — and prints a hash of each.

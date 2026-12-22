@@ -3,7 +3,7 @@
 Date: 2026-10-02
 
 Latest implementation and refreshed priorities:
-[Wall bond and close-up review](../../qa/wall-bond-detail-review-2026-10-02.md).
+[Wall bond and close-up review](../../reports/walls/wall-bond-detail-review-2026-10-02.md).
 The evidence below records the earlier ground/lighting milestone. Paired bands,
 coherent depth offsets, stronger color patches and smaller battlements have
 since landed; remaining band seams, broad upright proportions, selective wear,

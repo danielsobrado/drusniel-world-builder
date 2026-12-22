@@ -3,7 +3,7 @@ import { markVegetationResponseConsumer, vegetationResponseEnabled, vegetationRe
 
 /**
  * Vegetation response V05: vegetation cover tints the soil it grows from, and wet shade
- * grows moss on the existing coats (docs/plans/vegetation-lighting-and-motion-2026-12-18.md).
+ * grows moss on the existing coats (docs/plans/vegetation/vegetation-lighting-and-motion-2026-12-18.md).
  *
  * One linear, low-frequency pigment step on the dry base, before final albedo, root coupling,
  * wetness and snow, from raw cover only (never the finished WSC albedo):

@@ -11,8 +11,8 @@ const source = yaml.load(readFileSync(
 // The workshop is the creator-facing authoring surface: it is opened from the
 // editor's own tool row (`EditorUi.bind`, `data-tool="workshop"`) and its job is
 // to author reusable assets that bake into the Objects palette — see
-// `docs/plans/procedural-medieval-construction/15-procedural-object-workshop.md`
-// and the state fields in `docs/workshop-aaa-sota-implementation-plan.md` §7.
+// `docs/plans/procedural-medieval-construction/15-procedural-object-workshop-2026-10-01.md`
+// and the state fields in `docs/plans/workshop/workshop-aaa-sota-implementation-plan-2026-08-18.md` §7.
 // Its modes are therefore authoring domains and must read as building concepts a
 // creator recognises, not as engine subsystems. Imported material maps and
 // generation detail are legitimate here (the material inspector implements both),

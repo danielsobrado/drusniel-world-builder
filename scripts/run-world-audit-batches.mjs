@@ -6,7 +6,7 @@ import { fileHash } from './lib/world-visual-report.mjs';
 
 const option = (key, fallback) => process.argv.includes(key) ? process.argv[process.argv.indexOf(key) + 1] : fallback;
 const root = fileURLToPath(new URL('../', import.meta.url));
-const manifestPath = option('--manifest', 'docs/plans/aaa-next-pass-2026-10-18-evidence.json');
+const manifestPath = option('--manifest', 'docs/plans/world/aaa-next-pass-2026-10-18-evidence.json');
 const manifest = JSON.parse(await readFile(path.resolve(root, manifestPath), 'utf8'));
 const out = path.resolve(root, option('--out', 'docs/qa/world-audit-batches'));
 const url = option('--url', 'http://localhost:5173');

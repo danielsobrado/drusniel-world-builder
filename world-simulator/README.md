@@ -15,7 +15,7 @@ Local-LLM biographies and the Dialogue Lab: [docs/07-narration-and-dialogue-2026
 Interventions, deterministic replay, comparison, causal traces and consistency checks: [docs/08-validation-lab-2026-11-23.md](docs/08-validation-lab-2026-11-23.md).
 The game export, so the game's residents are the named people: [docs/09-game-export-2026-12-18.md](docs/09-game-export-2026-12-18.md).
 Correctness hardening from the 2026-11-23 review (births, frozen calendar, migration, rumours in transit, purchase credit, causality index): [docs/10-correctness-hardening-2026-11-24.md](docs/10-correctness-hardening-2026-11-24.md).
-Character names by ancestry and sex (Katz back-off Markov chains, `config/names.yaml`): [docs/11-character-names-2026-12-18.md](docs/11-character-names-2026-12-18.md).
+Character names by ancestry and sex (Katz back-off Markov chains, `config/names.yaml`): [docs/12-character-names-2026-12-18.md](docs/12-character-names-2026-12-18.md).
 
 ![World overview](docs/screenshots/01-world-overview.png)
 
@@ -32,7 +32,7 @@ npm run dev        # Python backend + Vite frontend; Ctrl+C stops both
 | Command | What it does |
 |---|---|
 | `npm run dev` | uvicorn (auto-reload) on 127.0.0.1:3100 and Vite on 127.0.0.1:5180 |
-| `npm run dev:backend` / `npm run dev:frontend` | one of the two; the backend alone is what the game needs to move the world on while the player sleeps ([guide](../docs/sleep-and-simulation-2026-12-18.md)) |
+| `npm run dev:backend` / `npm run dev:frontend` | one of the two; the backend alone is what the game needs to move the world on while the player sleeps ([guide](../docs/guides/gameplay/sleep-and-simulation-2026-12-18.md)) |
 | `npm run audit` | writes the JSON reports to `data/generated/` |
 | `npm test` | pytest (backend), then Vitest + jsdom (frontend) |
 | `npm run lint` | ruff (backend), ESLint and `tsc` (frontend) |
@@ -44,7 +44,7 @@ Open http://127.0.0.1:5180 during development, or http://127.0.0.1:3100 after
 `npm run build && npm start`. Interactive API docs: http://127.0.0.1:3100/api/docs.
 
 Races per region come from the parent repository's `config/region-peoples.yaml`
-([guide](../docs/region-peoples-2026-12-17.md)); `uv run python -m world_sim.cli.peoples` in
+([guide](../docs/guides/world/region-peoples-2026-12-17.md)); `uv run python -m world_sim.cli.peoples` in
 `backend/` prints what each region adds up to.
 
 The cities below Umbra'kor's towns are built from what this simulator says those towns hold. After a change to

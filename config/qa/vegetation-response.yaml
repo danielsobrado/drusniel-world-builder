@@ -1,4 +1,4 @@
-# Vegetation response QA (docs/plans/vegetation-lighting-and-motion-2026-12-18.md, V00/V10).
+# Vegetation response QA (docs/plans/vegetation/vegetation-lighting-and-motion-2026-12-18.md, V00/V10).
 # Thresholds are the plan's proposed release limits: never loosen one after seeing a failure.
 # Poses come from scripts/fixtures/environment-look-shots.json; `fixture: occlusion` is the
 # deterministic test scene the plan specifies: its layout, suns and analytic shadow labels are in

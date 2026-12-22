@@ -1,4 +1,4 @@
-# C2 follow-up check (docs/foliage-lighting-2026-12-01.md §10): does leaf shadow
+# C2 follow-up check (docs/guides/vegetation/foliage-lighting-2026-12-01.md §10): does leaf shadow
 # transmittance make bushes in a building's shadow glow against the grass beside
 # them? Baseline is C2 (leafShadowTransmittance 0.15); the variant removes it.
 # Run at the town edge B18/C01 with --hour 9, 12 and 16 (no preset: the hour

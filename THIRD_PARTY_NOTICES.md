@@ -447,7 +447,7 @@ The offshore FFT ocean's Stockham FFT stage scheme and its output-pass pattern
 - License: MIT
 
 The code was rewritten in this project's conventions (see
-`docs/plans/ponlai-pr-i-phase-i2-webgpu-fft-2026-11-21.md` §6–§8 and §17). The
+`docs/plans/ponlai/ponlai-pr-i-phase-i2-webgpu-fft-2026-11-21.md` §6–§8 and §17). The
 spectrum mathematics comes from the published literature; no Ponlai code is copied
 verbatim. Ponlai's own source credits earlier work for its FFT; that attribution is
 Ponlai's and is not restated here as a licence claim.

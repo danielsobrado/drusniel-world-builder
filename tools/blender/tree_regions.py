@@ -1,6 +1,6 @@
 """Card rectangles on the Poly Haven branch atlases, measured on 2026-11-10 and
 corrected against the 2k maps on 2026-11-11
-(docs/plans/trees-aaa-plan-2026-11-10.md §5.3).
+(docs/plans/vegetation/trees-aaa-plan-2026-11-10.md §5.3).
 
 `[x0, y0, x1, y1]` in pixels of the sheet resized to 512x512, origin top left.
 Nothing else on these sheets is usable: the fir sheet's left 105 px is a bark

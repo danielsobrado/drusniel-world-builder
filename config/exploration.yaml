@@ -24,7 +24,7 @@ drawPreparation:
   meshesPerFrame: 2
   loadingMeshesPerFrame: 16  # after boot or a camera cut, until the draw queue drains (and in QA warmup)
   loadingMaxSeconds: 60      # a load never stays boosted longer than this
-  # Deferred dormant pools warmed speculatively after boot (docs/pipeline-precache-2026-12-07.md).
+  # Deferred dormant pools warmed speculatively after boot (docs/guides/rendering/pipeline-precache-2026-12-07.md).
   # Recorded from QA reports by scripts/build-precache-manifest.mjs; empty until a capture fills it.
   warmFamilies: []
   warmLeases: 2              # zero-count pools prepared at once
@@ -74,7 +74,7 @@ mobile:
   lookSensitivity: 0.006
 recovery:
   enabled: true
-playerEntry:                 # entering player mode, teleports and save restores (docs/player-entry-2026-12-18.md)
+playerEntry:                 # entering player mode, teleports and save restores (docs/guides/gameplay/player-entry-2026-12-18.md)
   enabled: true
   settleFrames: 12           # consecutive frames under hitchFrameMs before release
   hitchFrameMs: 50

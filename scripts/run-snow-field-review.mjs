@@ -1,5 +1,5 @@
 /**
- * Storm snow field review (docs/plans/storm-snow-field-2026-11-21.md): matched
+ * Storm snow field review (docs/plans/weather/storm-snow-field-2026-11-21.md): matched
  * captures of a snapped snow storm and a held thaw, field off and on, at a fixed
  * hour, on hardware WebGPU; the coverage readers' WGSL hashes per variant; and a
  * microbenchmark of the field pass itself.

@@ -1,6 +1,6 @@
 /**
  * Windblown sand a sandstorm leaves on desert ground, 0..1
- * (docs/plans/desert-sand-field-2026-11-22.md). It builds while the storm blows
+ * (docs/plans/weather/desert-sand-field-2026-11-22.md). It builds while the storm blows
  * and blows away slowly once it has passed; the sand field decides where it
  * lies. Pure: no three.js; main writes `value` into `stormSandCoverUniform`.
  */

@@ -6,7 +6,7 @@ export const BOG_CROSS_START = Object.freeze({ x: -3534792, z: 1471060, yawDegre
 /**
  * The bog-cross perf route: the frozen Ilondar import, spawned in Grukmar's
  * swamp forest and run straight through pools, islands, swamp giants and the
- * bog's ambient and VFX layers (docs/plans/swamp-aaa-plan-2026-10-21.md).
+ * bog's ambient and VFX layers (docs/plans/world/swamp-aaa-plan-2026-10-21.md).
  */
 export async function prepareBogCross({ controller, terrainView, config, fetchMap = fetch }) {
   const response = await fetchMap('/maps/Ilondar%20Full%202026-07-23-20-37.json');

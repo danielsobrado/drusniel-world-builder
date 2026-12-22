@@ -44,26 +44,26 @@ Generated stones are derived data. They are never authoritative world objects.
 
 ## Plan index
 
-1. [Master architecture](00-master-plan.md)
-2. [Construction domain and save format](01-construction-domain-and-save-format.md)
-3. [Editor wall-path placement](02-editor-wall-path-placement.md)
-4. [Structural grammar and modules](03-structural-grammar-and-modules.md)
-5. [Masonry and stone generation](04-masonry-and-stone-generation.md)
-6. [Geometry, materials, and stylized realism](05-geometry-materials-and-stylized-realism.md)
-7. [Terrain, foundations, junctions, and openings](06-terrain-foundations-junctions-and-openings.md)
-8. [Damage, weathering, ruins, and gameplay](07-damage-weathering-ruins-and-gameplay.md)
-9. [LOD, streaming, and performance](08-lod-streaming-and-performance.md)
-10. [Collision, navigation, and simulation](09-collision-navigation-and-simulation.md)
-11. [Configuration, content authoring, and tooling](10-configuration-content-authoring-and-tooling.md)
-12. [Testing, QA, and acceptance](11-testing-qa-and-acceptance.md)
-13. [Delivery roadmap](12-delivery-roadmap.md)
-14. [Architecture decisions](13-architecture-decisions.md)
-15. [Open questions](14-open-questions.md)
-16. [Implementation notes](IMPLEMENTATION-NOTES.md)
-17. [Procedural object workshop](15-procedural-object-workshop.md)
-18. [Arbitrary-footprint roofs (straight skeleton)](16-arbitrary-footprint-roofs.md) — planned
-19. [Masonry LOD and far representation](17-masonry-lod-and-far-representation.md) — planned, evidence-gated
-20. [Live spline editor and GPU-driven construction renderer](18-live-spline-editor-and-gpu-construction-renderer.md) — active, CPU reference path
+1. [Master architecture](00-master-plan-2026-07-24.md)
+2. [Construction domain and save format](01-construction-domain-and-save-format-2026-07-24.md)
+3. [Editor wall-path placement](02-editor-wall-path-placement-2026-07-24.md)
+4. [Structural grammar and modules](03-structural-grammar-and-modules-2026-07-24.md)
+5. [Masonry and stone generation](04-masonry-and-stone-generation-2026-09-27.md)
+6. [Geometry, materials, and stylized realism](05-geometry-materials-and-stylized-realism-2026-09-27.md)
+7. [Terrain, foundations, junctions, and openings](06-terrain-foundations-junctions-and-openings-2026-07-24.md)
+8. [Damage, weathering, ruins, and gameplay](07-damage-weathering-ruins-and-gameplay-2026-07-24.md)
+9. [LOD, streaming, and performance](08-lod-streaming-and-performance-2026-07-24.md)
+10. [Collision, navigation, and simulation](09-collision-navigation-and-simulation-2026-07-24.md)
+11. [Configuration, content authoring, and tooling](10-configuration-content-authoring-and-tooling-2026-07-24.md)
+12. [Testing, QA, and acceptance](11-testing-qa-and-acceptance-2026-07-24.md)
+13. [Delivery roadmap](12-delivery-roadmap-2026-07-24.md)
+14. [Architecture decisions](13-architecture-decisions-2026-07-24.md)
+15. [Open questions](14-open-questions-2026-07-24.md)
+16. [Implementation notes](implementation-notes-2026-07-24.md)
+17. [Procedural object workshop](15-procedural-object-workshop-2026-10-01.md)
+18. [Arbitrary-footprint roofs (straight skeleton)](16-arbitrary-footprint-roofs-2026-07-26.md) — planned
+19. [Masonry LOD and far representation](17-masonry-lod-and-far-representation-2026-07-26.md) — planned, evidence-gated
+20. [Live spline editor and GPU-driven construction renderer](18-live-spline-editor-and-gpu-construction-renderer-2026-07-27.md) — active, CPU reference path
 21. [Tiny Glade-style wall builder](../tiny-glade-wall-builder/README.md) — active; the per-phase execution plan finishing doc 18's phases 4–6
 
 Docs 16 and 17 were added 2026-07-25. Both are plans only; neither is

@@ -6,7 +6,7 @@ This document prevents **narrative geography** (the Ilondar setting on drusniel.
 
 1. **Published narrative lore:** https://www.drusniel.com/ and specific nation articles below; canonical **names, themes, broad relationships**, not technical cell IDs.
 2. **Game's authored canonical cultural definitions:** `config/cultures.yaml`, including material, form, economy, rites, and ancestry/culture/polity separations.
-3. **Ilondar map data:** `maps/Ilondar Full 2026-07-23-20-37.json` and `docs/reference/ilondar-local-cultures-populations.md`. Owns state/province/burg/cell positions and source culture mapping, NOT fantasy-world lore claims.
+3. **Ilondar map data:** `maps/Ilondar Full 2026-07-23-20-37.json` and `docs/reference/ilondar-local-cultures-populations-2026-10-05.md`. Owns state/province/burg/cell positions and source culture mapping, NOT fantasy-world lore claims.
 4. **New visual briefs here:** concrete asset proposals consistent with 1–3, but **not canon** until approved.
 
 ## Realm mapping

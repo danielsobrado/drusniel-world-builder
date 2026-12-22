@@ -1,6 +1,6 @@
 # PR I phase I.8 — QA and rollout evidence
 
-Evidence for the [Phase I.8 report](../../plans/ponlai-pr-i-phase-i8-qa-and-rollout-2026-11-21.md). RTX 4080, Windows 11, Chromium 151, native WebGPU, 1600×900. All browser runs used a frozen snapshot of `8bb0106b`.
+Evidence for the [Phase I.8 report](../../plans/ponlai/ponlai-pr-i-phase-i8-qa-and-rollout-2026-11-21.md). RTX 4080, Windows 11, Chromium 151, native WebGPU, 1600×900. All browser runs used a frozen snapshot of `8bb0106b`.
 
 ## Reproduce
 

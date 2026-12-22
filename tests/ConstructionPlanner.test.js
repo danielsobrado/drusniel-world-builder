@@ -209,7 +209,7 @@ test('an edit that does not re-parameterise the wall leaves unrelated modules un
 // rests on: identical hash ⇒ identical geometry, i.e. a module whose stones
 // moved must carry a new hash. The stronger locality goal — far modules
 // bit-identical through a length change — needs the stable local layout origin
-// described in `docs/plans/tiny-glade-wall-builder/phase-11-look-feel-and-usability.md`
+// described in `docs/plans/tiny-glade-wall-builder/phase-11-look-feel-and-usability-2026-10-02.md`
 // §9.4 ("Stable masonry through edits"). That was deliberately deferred: keying
 // the lattice on a per-segment origin would break the wall-global course-grid
 // seam continuity that `tests/ConstructionMasonry.test.js` ("adjacent modules

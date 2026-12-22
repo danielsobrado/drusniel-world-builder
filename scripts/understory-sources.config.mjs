@@ -1,6 +1,6 @@
 /**
  * Poly Haven (CC0 1.0) scans the understory is built from
- * (docs/plans/understory-aaa-plan-2026-11-10.md §4.2). `kind` is the plan's
+ * (docs/plans/vegetation/understory-aaa-plan-2026-11-10.md §4.2). `kind` is the plan's
  * class. A scan is built as a cutout when it ships an alpha map. A null
  * `targetHeight` keeps the scan's own metric size.
  *

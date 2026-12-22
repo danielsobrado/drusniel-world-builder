@@ -9,7 +9,7 @@ Read root AGENTS.md and CLAUDE.md before work. Project-specific skills and curre
 
 ## Grounding
 
-Read: docs/world-partition-browser-qa.md; docs/perf-qa.md; docs/player-entry-2026-12-18.md.
+Read: docs/guides/qa/world-partition-browser-qa-2026-12-08.md; docs/guides/qa/perf-qa-2026-12-22.md; docs/guides/gameplay/player-entry-2026-12-18.md.
 
 Inspect: src/world-partition/WorldPartitionManager.js; StreamingSourceTracker.js; CellPriority.js; StreamingScheduler.js; CellRecord.js; providers/. Short names refer to the preceding directory; locate current equivalents if moved.
 

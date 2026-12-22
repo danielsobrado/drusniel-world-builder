@@ -2,6 +2,8 @@
 
 A D&D-inspired city builder built with Three.js, with biome-driven regions, settlement simulation, adventuring parties, monsters, factions, and a streamed campaign-scale world (Loading Azgaar maps).
 
+Guides, plans, reports and QA evidence are listed in the [documentation index](docs/README.md).
+
 ## World editor
 
 The editor now runs on an effectively unbounded logical world rather than one fixed tile array.
@@ -306,7 +308,7 @@ and preserves the player's position and paused state. Flight uses keyboard and
 mouse controls; its speed and sensitivity are in `config/exploration.yaml`.
 
 The rendering and navigation ports, compressed tree atlas pipeline, and browser
-checks are documented in [Gods' End rendering and navigation migration](docs/gods-end-rendering-navigation-migration.md).
+checks are documented in [Gods' End rendering and navigation migration](docs/reports/migrations/gods-end-rendering-navigation-migration-2026-10-05.md).
 
 The player walks as Drusniel, a rigged dark elf, by default. The **Hero** picker in the top bar swaps live between eight authored characters and the procedural drow. The choice is remembered per browser, `?hero=<id>` overrides it, and `character.hero` in `editor.config.yaml` sets the default. A soft contact shadow grounds the hero, footfalls play surface-aware steps, and tree canopy dithers open around the hero in third person. Movement stays owned by the player controller. The walk and run clips advance by distance travelled, so the feet stay planted at any speed. Each foot is planted on the ground under it on slopes, and the arms rise into a cast with every spell. In deep water he treads water when still, swims a front crawl along the surface when moving, and dives head-first when heading down; the swim is posed procedurally, since no rig ships a swim clip. The model streams in after the first frame and never delays startup.
 
@@ -338,8 +340,8 @@ selected or restored from saves. Workshop texture selectors expose the image map
 npm run validate:assets
 ```
 
-See `docs/object-pipeline.md` for the authoring contract and
-`docs/gods-end-objects-and-textures.md` for import, ownership and validation details.
+See `docs/guides/assets/object-pipeline-2026-10-04.md` for the authoring contract and
+`docs/reports/migrations/gods-end-objects-and-textures-2026-10-05.md` for import, ownership and validation details.
 
 ## Current limits
 

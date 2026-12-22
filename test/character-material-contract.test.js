@@ -31,7 +31,7 @@ test('nothing on the character samples a viewport texture', () => {
   // copy the depth buffer and build a mip chain for the entire frame. The cost
   // is binary and not avoidable by culling or by `visible = false` — measured,
   // one such mesh costs the same as forty. See CLAUDE.md and
-  // docs/perf-investigation-2026-07-28.md.
+  // docs/reports/performance/perf-investigation-2026-07-28.md.
   //
   // The character is on screen only in walk mode, so it must never levy one.
   for (const [name, raw] of sources) {

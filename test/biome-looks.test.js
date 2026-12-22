@@ -168,7 +168,7 @@ test('a tree hands its canopy snow to both its crown and its trunk', async () =>
 });
 
 test('taiga stays below the regional snowfall threshold', () => {
-  // Snowfall over taiga cost ~20 % of the frame (docs/biome-looks.md); it snows
+  // Snowfall over taiga cost ~20 % of the frame (docs/guides/world/biome-looks-2026-11-11.md); it snows
   // only where tundra or glacier, or the snow line, lift the weight.
   const { snowfall } = loadYaml('../config/weather-effects.yaml');
   assert.ok(LOOKS.snow.fall[TAIGA] < snowfall.regionalMinCoverage,

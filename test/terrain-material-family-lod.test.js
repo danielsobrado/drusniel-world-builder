@@ -97,7 +97,7 @@ test('family projection consumes baked shape as a colour multiplier only, while 
   assert.match(projection, /return mix\(vec3\(1\),projected,strength\);/);
   assert.doesNotMatch(stochasticSource, /normalNode/);
 
-  // Supersedes `docs/perf-qa.md` "Terrain normal and forest-floor/dirt layering
+  // Supersedes `docs/guides/qa/perf-qa-2026-12-22.md` "Terrain normal and forest-floor/dirt layering
   // (2026-07-26)". That note flagged assigning `normalNode` while it was a
   // literal local +Z; 318ac383/457b5179 deliberately re-introduced the
   // assignment as a computed surface gradient that shares the geometry's

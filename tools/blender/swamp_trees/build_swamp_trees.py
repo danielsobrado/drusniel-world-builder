@@ -7,7 +7,7 @@ Writes one GLB per tree to assets/runtime-sources/trees/swamp/ (one bark mesh, o
 leaf mesh, the two-material contract StylizedTreeView extracts) and preview
 renders to tmp/swamp/blender/. Everything is seeded, so a rerun is identical.
 
-The silhouette is the point (docs/plans/swamp-aaa-plan-2026-10-21.md §4): a fluted,
+The silhouette is the point (docs/plans/world/swamp-aaa-plan-2026-10-21.md §4): a fluted,
 flaring bole on buttress roots, a twisting trunk that forks into a lattice of
 bare branches, sparse dark leaf clusters at the tips and moss hanging off the
 limbs.

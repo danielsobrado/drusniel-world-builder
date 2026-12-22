@@ -1,7 +1,7 @@
 /**
  * Screenshots of every scene the authored (Sketchfab) props stand in: the
  * furnished rooms, a woodpile street, a farmyard and a harbour wharf
- * (docs/authored-props-placement-2026-12-20.md). Headed, hardware WebGPU only:
+ * (docs/guides/assets/authored-props-placement-2026-12-20.md). Headed, hardware WebGPU only:
  * it runs from the long-run queue, never while the user is at the PC.
  *
  *   node scripts/capture-authored-props.mjs --url http://localhost:5174 --label after

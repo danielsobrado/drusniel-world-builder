@@ -38,7 +38,7 @@ export function buildVisualIdentityYamlObject() {
     authority: {
       loreSite: 'https://www.drusniel.com/',
       culturesCatalog: 'config/cultures.yaml',
-      localPopulationsRef: 'docs/reference/ilondar-local-cultures-populations.md',
+      localPopulationsRef: 'docs/reference/ilondar-local-cultures-populations-2026-10-05.md',
       assetBible: 'docs/asset-bible/README.md',
     },
     azgaarCultureSourceMap: AZGAAR_CULTURE_SOURCE_MAP,

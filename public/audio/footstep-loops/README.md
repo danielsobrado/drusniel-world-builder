@@ -19,4 +19,4 @@ dusty earth (`dry-grass`), loose desert sand (`sand`), coarse gravel and grit
 folds a 40 ms equal-power crossfade across the join, normalises it to −22 dBFS
 RMS and encodes it as 96 kb/s MP3. Then it decodes the MP3 back and checks the
 join for clicks and gaps. Usage, read, and how the game picks them:
-`docs/footstep-loops-2026-12-05.md`.
+`docs/guides/assets/footstep-loops-2026-12-05.md`.

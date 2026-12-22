@@ -2,7 +2,7 @@
 
 [Execution index](00-start-2026-12-20.md) · 20 December 2026 · Implementation specification · [Next](11-acceptance-2026-12-20.md)
 
-Respect [pipeline precaching](../../pipeline-precache-2026-12-07.md), [shared environment work](../shared-gpu-environment-optimization-2026-12-13.md), [player performance](../../perf-qa.md) and [native queue](../../qa/shared-gpu-environment-run-queue-2026-12-18.md). P0 limits are ceilings inside existing budgets.
+Respect [pipeline precaching](../../guides/rendering/pipeline-precache-2026-12-07.md), [shared environment work](../rendering/shared-gpu-environment-optimization-2026-12-13.md), [player performance](../../guides/qa/perf-qa-2026-12-22.md) and [native queue](../../queue/shared-gpu-environment-run-queue-2026-12-18.md). P0 limits are ceilings inside existing budgets.
 
 | Cadence | Jobs |
 |---|---|

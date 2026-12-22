@@ -1,5 +1,5 @@
 /**
- * Desert sand field off-switch proof (docs/plans/desert-sand-field-2026-11-22.md):
+ * Desert sand field off-switch proof (docs/plans/weather/desert-sand-field-2026-11-22.md):
  * builds the WGSL of the shaders the sand field touches that compile without a
  * device (the shared storm field pass and the sandstorm's dust and haze), plus
  * the storm-snow readers it must leave alone, from a source tree, and prints a

@@ -13,7 +13,7 @@ the six runs was 87.2 ms. Construction's longest frames got worse, at 96–100 m
 right after reflection work. The gallery last passed on `0131da4a` and was not
 rerun.
 
-The [follow-up](follow-up.md) supersedes the gallery and hardware status in the
+The [follow-up](follow-up-2026-11-28.md) supersedes the gallery and hardware status in the
 initial checkpoint below. The original report and obstructed captures remain
 available for comparison.
 

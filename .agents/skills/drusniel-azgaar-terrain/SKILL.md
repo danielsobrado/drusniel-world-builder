@@ -9,7 +9,7 @@ Read root AGENTS.md and CLAUDE.md before work. Project-specific skills and curre
 
 ## Grounding
 
-Read: AGENTS.md; docs/adding-a-biome.md; docs/perf-qa.md.
+Read: AGENTS.md; docs/guides/world/adding-a-biome-2026-12-05.md; docs/guides/qa/perf-qa-2026-12-22.md.
 
 Inspect: src/editor/import/AzgaarJsonImporter.js; AzgaarMacroWorldSource.js; src/editor/world/AzgaarElevation.js; src/editor/world/mountains/AzgaarConstrainedMorphology.js. Short names refer to the preceding directory; locate current equivalents if moved.
 

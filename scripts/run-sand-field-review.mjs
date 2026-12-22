@@ -1,5 +1,5 @@
 /**
- * Desert sand field review (docs/plans/desert-sand-field-2026-11-22.md): matched
+ * Desert sand field review (docs/plans/weather/desert-sand-field-2026-11-22.md): matched
  * captures of a sandstorm and its aftermath over hot desert, sand field off and
  * on, at a fixed hour, on hardware WebGPU; the in-app WGSL hashes of the terrain,
  * dust and other storm readers per variant; and a microbenchmark of the shared

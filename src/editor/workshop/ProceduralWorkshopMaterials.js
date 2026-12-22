@@ -289,7 +289,7 @@ export function hasImportedAlbedoFamily(recipe, family) {
  * Baked crevice occlusion strengths.
  *
  * Implements the "AO-like joint emphasis" of
- * docs/plans/procedural-medieval-construction/05-geometry-materials-and-stylized-realism.md
+ * docs/plans/procedural-medieval-construction/05-geometry-materials-and-stylized-realism-2026-09-27.md
  * §9, and the per-stone "local AO strength" attribute of 04-…md §13, without a
  * screen-space pass. Layers combine multiplicatively so the total stays bounded
  * and no single term can crush the albedo — 05-…md §8 ("limit each layer").

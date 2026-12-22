@@ -431,7 +431,7 @@ export function createBeveledQuadProfile({
  * local X. That cannot express a bed joint rising across the stone, nor two head
  * joints leaning by different amounts — the two things that make laid masonry
  * read as laid rather than tiled. Four free corners can, which is the
- * `cornerOffsets` descriptor `04-masonry-and-stone-generation.md` §8 asks for and
+ * `cornerOffsets` descriptor `04-masonry-and-stone-generation-2026-09-27.md` §8 asks for and
  * `05-…md` §5 sanctions ("8-corner prism; controlled corner offsets; one bevel
  * ring").
  *

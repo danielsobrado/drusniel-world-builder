@@ -1,6 +1,6 @@
 # Random map and biome screenshot review — October 16, 2026
 
-[Detailed improvement plan](../../plans/aaa-look-and-feel-plan-2026-10-16.md) ·
+[Detailed improvement plan](../../plans/world/aaa-look-and-feel-plan-2026-10-16.md) ·
 [Clean/HUD gallery](index.html) · [Contact sheet](contact-sheet.jpg)
 
 18 freshly captured views: 12 new random procedural locations covering all
@@ -92,7 +92,7 @@ node tmp/probe-aaa-tree-atlas-2026-10-16.mjs
 ```
 
 The capture and probe use the shared hardware-browser lock. See
-[perf-qa.md](../../perf-qa.md) for the Windows browser route from WSL.
+[perf-qa-2026-12-22.md](../../guides/qa/perf-qa-2026-12-22.md) for the Windows browser route from WSL.
 The scripts import helpers from the current checkout: compare those helpers,
 generator dependencies and configuration with the snapshot hashes for an exact
 historical rerun. The capture script recomputes selection using that checkout;

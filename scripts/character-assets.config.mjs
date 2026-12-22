@@ -4,7 +4,7 @@
  * `input` is the canonical source: a Meshy export whose per-clip files were
  * merged by bone name (grass-test `scripts/merge-glb-animations.mjs`) and whose
  * Draco geometry was decoded, because this pipeline publishes Meshopt/KTX2 only
- * (docs/gltf-asset-optimization-decision.md). `clips` lists the animations the
+ * (docs/guides/assets/gltf-asset-optimization-decision-2026-10-16.md). `clips` lists the animations the
  * runtime binds; every other clip — Meshy ships a `restpose` — is dropped.
  *
  * The files `Arcane_Wizard.glb` and `Devout_Cleric.glb` carry each other's

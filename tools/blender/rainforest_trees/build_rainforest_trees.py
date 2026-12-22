@@ -9,7 +9,7 @@ tree its own root empty with one bark mesh and one leaf mesh) and previews plus
 a contact sheet to tmp/rainforest/blender/. `--only` builds and previews one
 tree and exports nothing. Everything is seeded, so a rerun is identical.
 
-docs/plans/trees-aaa-plan-2026-11-10.md §5.6: a straight fluted bole on plank
+docs/plans/vegetation/trees-aaa-plan-2026-11-10.md §5.6: a straight fluted bole on plank
 buttresses under a domed crown of baked broadleaf sprays, with lianas in the
 bark mesh and epiphytes in the leaf mesh (triangles, no extra draws); a slender
 tree of jacaranda fronds; palms with baked fronds. A liana hangs free here: the

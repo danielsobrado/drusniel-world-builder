@@ -1,5 +1,5 @@
 /**
- * Snow a storm leaves on the ground, 0..1 (docs/plans/storm-weather-plan-2026-11-08.md
+ * Snow a storm leaves on the ground, 0..1 (docs/plans/weather/storm-weather-plan-2026-11-08.md
  * §5.2). It builds up under `stormFrame.snow` over minutes and melts slowly once
  * the fall stops — but only outside snow country, where snow lies for good.
  * Pure: no three.js; main writes `value` into `stormSnowCoverUniform`.

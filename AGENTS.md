@@ -46,6 +46,18 @@ and biome generation). Recommended:
   Contract tests that deliberately assert shipped config matches its YAML are
   the exception.
 
+## Documents
+
+Documents are filed by purpose, then by area, as the [documentation index](docs/README.md) describes: `guides` for how
+something works now, `plans`, `reports` for dated work, `queue` for runs that wait, and `qa` for evidence only.
+Put nothing else directly in `docs/`.
+
+A document's file name ends with the date it was last updated, as
+`name-YYYY-MM-DD.md`, so a reader can tell at a glance whether it may be
+outdated. When you change a document, rename it to the current date
+(`git mv`) and update every link to it, in code and configuration too.
+The index lists the few kinds that carry no date.
+
 ## Azgaar terrain compatibility
 
 Azgaar is the canonical terrain format. Keep its 13 standard biome IDs as the
@@ -60,7 +72,7 @@ future task explicitly asks for it.
 ## QA and performance
 
 Before changing terrain generation, chunk streaming, rendering, or residency
-behavior, read and follow the [player movement performance QA guide](docs/perf-qa.md).
+behavior, read and follow the [player movement performance QA guide](docs/guides/qa/perf-qa-2026-12-22.md).
 Use its deterministic harness to compare streaming-sensitive changes.
 
 Before starting any QA run, check for and kill stalled or leftover QA servers
@@ -79,28 +91,28 @@ release gates).
 
 ## Shared GPU environmental optimization
 
-Follow the [phased environmental GPU plan](docs/plans/shared-gpu-environment-optimization-2026-12-13.md)
-and [native acceptance TODO](docs/qa/shared-gpu-environment-acceptance-todo-2026-12-19.md)
+Follow the [phased environmental GPU plan](docs/plans/rendering/shared-gpu-environment-optimization-2026-12-13.md)
+and [native acceptance TODO](docs/queue/shared-gpu-environment-acceptance-todo-2026-12-19.md)
 when working on vegetation, weather, snow, sand, particles or shared GPU preparation.
 Use existing owners. Since 2026-12-19 the user wants every candidate on in `main`
 ahead of its native acceptance; the runs decide whether one stays on. Keep off only what a
 measurement found costly or wrong (listed at the top of `config/render-enhancements.yaml`).
 Run headed/long tests only with explicit user approval under the existing queue rules.
-The [ordered environmental acceptance queue](docs/qa/shared-gpu-environment-run-queue-2026-12-18.md)
+The [ordered environmental acceptance queue](docs/queue/shared-gpu-environment-run-queue-2026-12-18.md)
 is the dedicated supplement to the general long-run queue; use
 `npm run qa:environment:cpu` for the focused non-browser preflight.
-The [tranche 12 P0 report](docs/critical-path-review-tranche-12-p0-2026-12-14.md)
+The [tranche 12 P0 report](docs/reports/critical-path/critical-path-review-tranche-12-p0-2026-12-14.md)
 records the pending native acceptance for particle orientation, settlement
 materials/animation, shared atmospheric motion and resource lifecycle.
 
 ## Pending ocean GPU acceptance
 
-The [ocean GPU acceptance TODO](docs/qa/ocean-gpu-acceptance-todo-2026-12-20.md)
+The [ocean GPU acceptance TODO](docs/queue/ocean-gpu-acceptance-todo-2026-12-20.md)
 is the dedicated queue for outstanding water/FFT hardware work. Before further
 ocean optimization or enabling experimental flags, read it and check which
 gates have actually passed. When the user explicitly confirms the GPU/PC is
 available for these runs, execute the pending gates in order, following the
-[long-run queue preconditions](docs/long-run-queue-2026-12-22.md). Do not start
+[long-run queue preconditions](docs/queue/long-run-queue-2026-12-22.md). Do not start
 headed tests or long captures without that permission. Record the tested SHA,
 adapter, commands, results, evidence paths and remaining blockers in the TODO;
 update its date and links after editing. CPU tests, theoretical operation counts
@@ -113,9 +125,9 @@ Before adding or substantially changing workshop geometry, walls, roofs,
 openings, stairs/traversal, supports, procedural building detail, workshop
 snapping, or workshop persistence, read and follow:
 
-- [Workshop geometry framework](docs/architecture/workshop-geometry-framework.md)
-- [Workshop implementation plan](docs/plans/workshop-geometry-framework-plan-2026-08-19.md)
-- [Tiny Glade public-behavior review](docs/research/tiny-glade-workshop-behavior-review-2026-08-19.md)
+- [Workshop geometry framework](docs/guides/workshop/workshop-geometry-framework-2026-08-19.md)
+- [Workshop implementation plan](docs/plans/workshop/workshop-geometry-framework-plan-2026-08-19.md)
+- [Tiny Glade public-behavior review](docs/reference/tiny-glade-workshop-behavior-review-2026-08-19.md)
 
 Canonical workshop authoring state is semantic. Generated geometry is derived.
 Automatic building chemistry belongs to the deterministic resolved layer unless
@@ -128,15 +140,15 @@ Code files are not too big unless really necessary and are always SOLID; refacto
 
 ## People, animals and bandits
 
-People without a model are stand-ins built from `config/mock-people.yaml` — see [stand-in people](docs/mock-people-2026-12-18.md).
+People without a model are stand-ins built from `config/mock-people.yaml` — see [stand-in people](docs/guides/gameplay/mock-people-2026-12-18.md).
 Animals, dens and bandit camps are data too: `config/wildlife.yaml` and `lairs` in `config/region-peoples.yaml` — see
-[wildlife, dens and bandit camps](docs/wildlife-and-bandits-2026-12-18.md). Both are drawn by `Crowd`, one draw call to a look: add a race,
+[wildlife, dens and bandit camps](docs/guides/gameplay/wildlife-and-bandits-2026-12-18.md). Both are drawn by `Crowd`, one draw call to a look: add a race,
 trade or animal as a row, never as a mesh or mixer of its own. Where the simulator names a town's
 outlaws they keep its camp (`banditBand`), and the slain stay dead through `SlainPeople`.
 
 ## Combat
 
-Who hurts whom, and how hard, is `config/combat.yaml` — see [combat and difficulty](docs/combat-2026-12-18.md). All harm goes through
+Who hurts whom, and how hard, is `config/combat.yaml` — see [combat and difficulty](docs/guides/gameplay/combat-2026-12-18.md). All harm goes through
 `Combat`, which applies the player's difficulty: never take life from the player or a creature elsewhere.
 What follows a killing depends on who saw it and what the spell left (`evidence`, `trace`); the simulator decides it, never the game. A new spell needs a
 row there with the times of its effect, and a new animal its `life` (and `bite`, if fierce) in `config/wildlife.yaml`.
@@ -144,7 +156,7 @@ row there with the times of its effect, and a new animal its `life` (and `bite`,
 ## Sleep and the World Simulator
 
 The World Simulator moves on only while the player sleeps, in a scenario of the game's own — see
-[sleep and the World Simulator](docs/sleep-and-simulation-2026-12-18.md). The game must work without it. Never step or change any other
+[sleep and the World Simulator](docs/guides/gameplay/sleep-and-simulation-2026-12-18.md). The game must work without it. Never step or change any other
 scenario from the game, and go through `WorldSimulatorClient`. Before each night it tells whom the player has slain (`SlainPeople`) and met
 (`ResidentMemory`).
 

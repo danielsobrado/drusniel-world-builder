@@ -14,7 +14,7 @@ import { frameUniform as uniform } from '../../../render/FrameUniforms.js';
 /**
  * Whether the world shaders are built with spell light, the spell press map
  * and grass marks at all. `?spellWorld=0` compiles them out, as the A/B
- * control for `qa:perf` (docs/perf-qa.md).
+ * control for `qa:perf` (docs/guides/qa/perf-qa-2026-12-22.md).
  */
 export const spellWorldEnabled = typeof location === 'undefined'
   || new URLSearchParams(location.search).get('spellWorld') !== '0';

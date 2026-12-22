@@ -34,7 +34,7 @@ test('terrain keeps the procedural material as fallback while delegating baked L
 });
 
 test('baked terrain normal is a computed surface gradient gated on bake readiness', () => {
-  // Supersedes `docs/perf-qa.md` "Terrain normal and forest-floor/dirt layering
+  // Supersedes `docs/guides/qa/perf-qa-2026-12-22.md` "Terrain normal and forest-floor/dirt layering
   // (2026-07-26)", which flagged assigning `normalNode` while it was a literal
   // local +Z (wrong space). 318ac383/457b5179 re-introduced the assignment as a
   // *computed* surface-gradient normal derived from the same heightfield that

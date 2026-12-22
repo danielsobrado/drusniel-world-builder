@@ -1,6 +1,6 @@
 /**
  * Vegetation response V08: distant meadow card reach from proven visibility
- * (docs/plans/vegetation-lighting-and-motion-2026-12-18.md).
+ * (docs/plans/vegetation/vegetation-lighting-and-motion-2026-12-18.md).
  *
  * Once per view update the controller takes what the view knows about the camera's
  * sightlines and returns a reach factor. Each reduction needs its own proof:

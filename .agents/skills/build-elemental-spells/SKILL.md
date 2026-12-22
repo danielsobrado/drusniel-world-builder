@@ -9,7 +9,7 @@ Read root AGENTS.md and CLAUDE.md before work. Project-specific skills and curre
 
 ## Workflow
 
-Read docs/spell-vfx.md; reuse instanced atlas, virtual effect lights and spell marks. Verify cost, hits, cooldown, variants and qa:spells.
+Read docs/guides/gameplay/spell-vfx-2026-11-03.md; reuse instanced atlas, virtual effect lights and spell marks. Verify cost, hits, cooldown, variants and qa:spells.
 
 ## Upstream
 

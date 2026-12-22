@@ -1,8 +1,8 @@
 # World visual quality evidence
 
 **Release acceptance is blocked.** The complete VQ-01–13 task status is in the
-[implementation report](../world-visual-quality-implementation-2026-10-14.md).
-The fixed requirements remain in the [original implementation specification](../../plans/world-visual-quality-plan-2026-10-13.md).
+[implementation report](../../reports/world/world-visual-quality-implementation-2026-10-14.md).
+The fixed requirements remain in the [original implementation specification](../../plans/world/world-visual-quality-plan-2026-10-13.md).
 
 - [Ocean repetition review and before/after comparison](ocean/README.md): tested
   application source `9b768d9a`, both renderer backends, full repository checks.

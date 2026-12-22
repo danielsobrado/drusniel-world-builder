@@ -3,7 +3,7 @@
 Run from a scratch folder holding wav/<ground>-<gait>.wav (mono float, decoded
 with `ffmpeg -i take.mp3 -ac 1 -ar 44100 -c:a pcm_f32le wav/<name>.wav`); it
 writes out/<name>.mp3 and prints each join's click and gap measures
-(docs/footstep-loops-2026-12-05.md). Copy out/*.mp3 to public/audio/footstep-loops/.
+(docs/guides/assets/footstep-loops-2026-12-05.md). Copy out/*.mp3 to public/audio/footstep-loops/.
 """
 import glob, os, subprocess, sys, numpy as np
 from scipy.io import wavfile

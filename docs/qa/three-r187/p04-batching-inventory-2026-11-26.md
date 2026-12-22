@@ -3,7 +3,7 @@
 Date: 2026-11-26 | Decision: **no batching promoted; no production code changed.**
 Source: frozen snapshot of `05cc6c84` (`scripts/serve-world-visual-snapshot.mjs`), dev mode, WebGPU.
 Hardware: RTX 4080 16 GB, driver 617.14, Windows 11 Pro 26300, headed Chromium (Playwright).
-Roadmap: [Three r187 roadmap](../../plans/three-r187-improvement-roadmap-2026-11-26.md) §8.
+Roadmap: [Three r187 roadmap](../../plans/rendering/three-r187-improvement-roadmap-2026-11-26.md) §8.
 Route: `settlement-approach` (frozen Azgaar burg), Hi-Z occlusion off.
 
 ## 1. Inventory by family

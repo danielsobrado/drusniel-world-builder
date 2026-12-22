@@ -10,7 +10,7 @@ bark mesh and one leaf mesh) and previews plus a contact sheet to
 tmp/boreal/blender/. `--only` builds and previews one tree and exports nothing.
 Everything is seeded, so a rerun is identical.
 
-docs/plans/trees-aaa-plan-2026-11-10.md §5: a straight leader with whorls of
+docs/plans/vegetation/trees-aaa-plan-2026-11-10.md §5: a straight leader with whorls of
 drooping (spruce, fir) or rising (pine) branches, each carrying crossed cards of
 scanned needle sprays.
 """

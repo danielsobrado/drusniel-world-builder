@@ -1,6 +1,6 @@
 # PR I phase I.4 — Offshore normal integration evidence
 
-Evidence for the [Phase I.4 report](../../plans/ponlai-pr-i-phase-i4-offshore-normal-integration-2026-11-21.md). RTX 4080, Windows 11, Chromium, native WebGPU, 1600×900.
+Evidence for the [Phase I.4 report](../../plans/ponlai/ponlai-pr-i-phase-i4-offshore-normal-integration-2026-11-21.md). RTX 4080, Windows 11, Chromium, native WebGPU, 1600×900.
 
 ## Reproduce
 

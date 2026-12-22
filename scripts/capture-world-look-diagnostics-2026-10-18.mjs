@@ -14,7 +14,7 @@ import { createBrowserErrorMonitor } from './lib/perf-browser-errors.mjs';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const url = process.env.AAA_DIAGNOSTIC_URL ?? 'http://localhost:5269';
 const out = path.resolve(root, process.env.AAA_DIAGNOSTIC_OUT ?? 'docs/qa/world-look-implementation-2026-10-18/diagnostics');
-const manifest = JSON.parse(await readFile(path.join(root, 'docs/plans/aaa-look-and-feel-2026-10-18-poses.json'), 'utf8'));
+const manifest = JSON.parse(await readFile(path.join(root, 'docs/plans/world/aaa-look-and-feel-2026-10-18-poses.json'), 'utf8'));
 const original = manifest.poses ?? manifest.requestedPoses;
 const qualityReview = process.env.AAA_DIAGNOSTIC_QUALITY === '1';
 const ids = qualityReview ? ['random-07', 'random-10'] : ['random-01', 'random-04', 'random-05', 'random-06', 'random-07', 'random-10', 'random-12'];

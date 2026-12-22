@@ -1,7 +1,7 @@
 /**
  * Settings for the storm snow field (`weatherEffects.snowField` in
  * config/weather-effects.yaml): where a storm's snow builds and melts first.
- * See docs/plans/storm-snow-field-2026-11-21.md.
+ * See docs/plans/weather/storm-snow-field-2026-11-21.md.
  *
  * Off compiles every coverage reader exactly as before and runs no GPU work,
  * so materials read the registered settings when they are built.

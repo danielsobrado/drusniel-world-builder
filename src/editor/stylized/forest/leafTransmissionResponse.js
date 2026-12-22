@@ -3,7 +3,7 @@ import { markVegetationResponseConsumer, vegetationResponseEnabled, vegetationRe
 
 /**
  * Vegetation response V03: directional leaf transmission by response class
- * (docs/plans/vegetation-lighting-and-motion-2026-12-18.md).
+ * (docs/plans/vegetation/vegetation-lighting-and-motion-2026-12-18.md).
  *
  * A response class scales the transmission a material already resolved; it never replaces
  * authored thickness, absorption or tint. The class comes from the optical profile's
