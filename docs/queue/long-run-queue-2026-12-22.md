@@ -2293,7 +2293,12 @@ were trimmed and levelled offline but not heard in game.
     V03, V05, V06, V07, V08, V09 (V09 GPU p50 +0.8, recheck in the shipped rerun).
   - **Next:** freeze a candidate with V01 off (it also carries the fixture harness `197f9463`, the morph fix and LOD 1D);
     rerun shipped against `off` for three blocks, V02 blocks 4–5, the fixture captures, then the V04 rebake (item 70).
-- **Leave-one-out bisect and fixtures (2026-12-21/22, `laptop-rtx5050`, frozen `b925fc7c`) · paused by the user at 08:03, 17 of 28 runs valid.**
+- **Leave-one-out bisect and fixtures (2026-12-21/22, `laptop-rtx5050`, frozen `b925fc7c`) · all 28 runs done, but CONFOUNDED: do not read a row as that feature's cost.**
+  Any `vegetationResponse` URL option also mutes close foliage (`tone`, `edge`, `optics`; `closeFoliageSettings.js`), and
+  only the B runs carry one. Each delta is therefore the named feature plus all of close foliage. The 2026-12-21
+  "shipped against `off`" gate on `43435e1a` mixed the two the same way, so its FAILED does not stand as a verdict on the
+  vegetation set. V01's own failure stands (close foliage was muted in both arms). Compare `off` with the seven
+  features named explicitly, never with the plain URL.
   Evidence `tmp/vegetation-response/b925fc7c/laptop-rtx5050/batch-01/`. Rainforest dense forest, headed, one ABBA block per
   feature: A is the shipped set, B the same set without the named feature. A negative delta is what leaving it out saves;
   the brackets hold the difference between the two A runs.
@@ -2304,10 +2309,13 @@ were trimmed and levelled offline but not heard in game.
   | V03 | −2.34 (0.68) | −1.39 (0.32) | −3.35 (0.28) | −1.99 (0.22) |
   | V05 | −1.65 (0.11) | −3.12 (2.17) | +0.68 (4.63) | +1.16 (3.89) |
   | V06 | −1.55 (0.09) | −4.03 (3.37) | −7.71 (5.32) | −7.05 (5.60) |
+  | V07 (another test run overlapped B1) | −1.51 (1.68) | −1.74 (2.66) | −4.02 (6.91) | −2.46 (4.04) |
+  | V08 | −0.64 (0.05) | +1.28 (0.38) | −4.69 (1.35) | −4.60 (1.22) |
+  | V09 | −0.78 (1.11) | −1.20 (1.08) | −1.31 (3.48) | +0.28 (3.11) |
 
-  Single blocks are leads, not verdicts, and no switch changed on them. All four exceed the 0.5 ms GPU p50 limit, and
-  together they exceed what the whole set costs (+2.8 to +4.5 ms on `43435e1a`), so they overlap or share a cause.
-  - **Left:** V07 B1, B2, A2, then V08 and V09 (11 runs). `bash tmp/probe/v10-batch.sh` skips every run with an `.ok` marker.
+  No switch changed on these.
+  - **Next, running:** `tmp/probe/v10-gate.sh`: one block of shipped against the seven named features (close foliage alone),
+    then three blocks of `off` against them (`close/`, `gate/`).
   - **Fixture captures (`off`, V01, V02, V08; `occlusion` at 9 and 16) clear nothing.** V02 had 0 certified texels ("casters not
     ready"), fixed in `584a46aa`. The 9 frames are void: bushes and meadow grass stand on the
     scored soil, in different amounts per arm, because layers were hidden once, before the scatter had streamed in. The
