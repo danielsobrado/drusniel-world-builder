@@ -27,3 +27,20 @@ test('GPU pass readback is asynchronous, attributed by context and excluded afte
   profiler.reset(); release(); await profiler.pending;
   assert.equal(profiler.report().total.samples, 0); profiler.dispose();
 });
+
+test('a burst times consecutive frames and reads them back together', async () => {
+  let frame = 0, readbacks = 0, release;
+  const backend = { isWebGPUBackend: true, trackTimestamp: true, beginRender() {},
+    getTimestampUID: context => `r:${context.id}:f${frame}`, getTimestamp: uid => Number(uid.split(':f')[1]) };
+  const renderer = { backend, resolveTimestampsAsync: () => { readbacks++; return new Promise(resolve => { release = resolve; }); } };
+  const profiler = new GpuPassProfiler(renderer, { requested: true, sampleEvery: 8, burstFrames: 3 });
+  const draw = () => { frame++; profiler.beginFrame(frame * 16); backend.beginRender({ id: 1, color: true }); profiler.endFrame(); };
+  draw(); draw(); assert.equal(readbacks, 0);
+  draw(); assert.equal(readbacks, 1);
+  draw(); assert.equal(backend.trackTimestamp, false, 'nothing is timed while a readback is pending');
+  release(); await profiler.pending;
+  assert.deepEqual(profiler.report().frames.map(sample => [sample.timestamp, sample.totalMs]), [[16, 1], [32, 2], [48, 3]]);
+  profiler.reset(); draw(); profiler.reset(); draw(); draw();
+  assert.equal(readbacks, 1, 'a reset drops a half-filled burst');
+  profiler.dispose();
+});

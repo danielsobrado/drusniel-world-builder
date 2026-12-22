@@ -7,9 +7,14 @@ function stats(values) {
     p50Ms: at(0.5), p95Ms: at(0.95), p99Ms: at(0.99), p999Ms: at(0.999), maxMs: sorted.at(-1) ?? null };
 }
 
-/** Optional sampled GPU pass queries. Readback never blocks the animation frame. */
+/**
+ * Optional sampled GPU pass queries. Readback never blocks the animation frame.
+ *
+ * `burstFrames` times that many consecutive frames per readback. A readback takes most of a
+ * second under load, so one frame each leaves about 20 samples in a 20 s run, too few for a p95.
+ */
 export class GpuPassProfiler {
-  constructor(renderer, { requested = false, sampleEvery = 8, retainHistory = true, staggerSamples = false, computeTimings = false } = {}) {
+  constructor(renderer, { requested = false, sampleEvery = 8, retainHistory = true, staggerSamples = false, computeTimings = false, burstFrames = 1 } = {}) {
     this.renderer = renderer;
     this.backend = renderer?.backend;
     this.requested = requested;
@@ -20,6 +25,9 @@ export class GpuPassProfiler {
     this.enabled = requested && this.backend?.isWebGPUBackend === true && this.backend.trackTimestamp === true;
     this.sampleEvery = sampleEvery;
     this.staggerSamples = staggerSamples;
+    // Compute capture holds one frame at a time.
+    this.burstFrames = computeTimings ? 1 : burstFrames;
+    this.burst = [];
     this.retainHistory = retainHistory;
     this.latestSample = null;
     this.scope = null;
@@ -52,7 +60,7 @@ export class GpuPassProfiler {
     this.computeCapture = computeTimings && ComputeTimestampCapture.supported(this.backend)
       ? new ComputeTimestampCapture(this.backend, () => this.active === true) : null;
   }
-  reset() { this.samples.length = 0; this.latestSample = null; this.computeSamples.length = 0; this.latestComputeSample = null; this.scope = null; this.frame = 0; this.generation = (this.generation ?? 0) + 1; }
+  reset() { this.burst.length = 0; this.samples.length = 0; this.latestSample = null; this.computeSamples.length = 0; this.latestComputeSample = null; this.scope = null; this.frame = 0; this.generation = (this.generation ?? 0) + 1; }
   beginFrame(timestamp) {
     if (!this.enabled || this.pending || this.error) return;
     if (this.renderer.backend !== this.backend || this.backend.device !== this.device || this.renderer._isDeviceLost) {
@@ -62,7 +70,7 @@ export class GpuPassProfiler {
     }
     const frame = this.frame++;
     const phase = frame % (this.staggerSamples ? this.sampleEvery * 2 + 1 : this.sampleEvery);
-    if (phase !== 0 && !(this.staggerSamples && phase === this.sampleEvery)) return;
+    if (!this.burst.length && phase !== 0 && !(this.staggerSamples && phase === this.sampleEvery)) return;
     this.active = true;
     this.scope = null;
     this.mixedScope = false;
@@ -96,10 +104,11 @@ export class GpuPassProfiler {
     if (!this.active) return;
     this.active = false;
     this.backend.trackTimestamp = false;
-    const labels = new Map(this.labels);
-    const gameplayLabels = new Map(this.gameplayLabels);
-    const gameplayScope = this.gameplayOpen ? null : this.gameplayScope;
+    this.burst.push({ labels: new Map(this.labels), gameplayLabels: new Map(this.gameplayLabels),
+      gameplayScope: this.gameplayOpen ? null : this.gameplayScope, timestamp: this.timestamp, scope: this.scope });
     this.gameplayOpen = false;
+    if (this.burst.length < this.burstFrames) return;
+    const burst = this.burst.splice(0);
     const timestamp = this.timestamp;
     const generation = this.generation;
     const scope = this.scope;
@@ -114,26 +123,7 @@ export class GpuPassProfiler {
     this.pending = Promise.resolve(readback).then(() => {
       if (generation !== this.generation || !this.enabled || this.renderer.backend !== this.backend
           || this.backend.device !== this.device || this.renderer._isDeviceLost) return;
-      const passes = {}, gameplayPasses = {};
-      let completeGameplay = Boolean(gameplayScope && gameplayLabels.size);
-      for (const [uid, name] of labels) {
-        const available = this.backend.hasTimestampQuery?.(uid) !== false;
-        const value = available ? this.backend.getTimestamp(uid) : undefined;
-        const valid = Number.isFinite(value) && value >= 0;
-        if (valid) passes[name] = (passes[name] ?? 0) + value;
-        if (gameplayLabels.has(uid)) {
-          if (valid) gameplayPasses[name] = (gameplayPasses[name] ?? 0) + value;
-          else completeGameplay = false;
-        }
-      }
-      if (Object.keys(passes).length) {
-        const sample = { timestamp, scope, totalMs: Object.values(passes).reduce((a, b) => a + b, 0), passes };
-        if (completeGameplay) sample.gameplay = { scope: gameplayScope, passes: gameplayPasses,
-          totalMs: Object.values(gameplayPasses).reduce((a, b) => a + b, 0) };
-        this.latestSample = sample;
-        if (this.retainHistory && this.samples.length < 2000) this.samples.push(sample);
-        else if (!this.retainHistory) this.samples[0] = sample;
-      }
+      for (const recorded of burst) this.collectSample(recorded);
     }).then(async () => {
       if (!compute || !this.enabled || this.renderer.backend !== this.backend
           || this.backend.device !== this.device || this.renderer._isDeviceLost) return;
@@ -156,6 +146,29 @@ export class GpuPassProfiler {
       this.latestSample = this.latestComputeSample = null;
     }).finally(() => { this.pending = null; });
   }
+  /** Turns one recorded frame's resolved queries into a sample. */
+  collectSample({ labels, gameplayLabels, gameplayScope, timestamp, scope }) {
+    const passes = {}, gameplayPasses = {};
+    let completeGameplay = Boolean(gameplayScope && gameplayLabels.size);
+    for (const [uid, name] of labels) {
+      const available = this.backend.hasTimestampQuery?.(uid) !== false;
+      const value = available ? this.backend.getTimestamp(uid) : undefined;
+      const valid = Number.isFinite(value) && value >= 0;
+      if (valid) passes[name] = (passes[name] ?? 0) + value;
+      if (gameplayLabels.has(uid)) {
+        if (valid) gameplayPasses[name] = (gameplayPasses[name] ?? 0) + value;
+        else completeGameplay = false;
+      }
+    }
+    if (!Object.keys(passes).length) return;
+    const sample = { timestamp, scope, totalMs: Object.values(passes).reduce((a, b) => a + b, 0), passes };
+    if (completeGameplay) sample.gameplay = { scope: gameplayScope, passes: gameplayPasses,
+      totalMs: Object.values(gameplayPasses).reduce((a, b) => a + b, 0) };
+    this.latestSample = sample;
+    if (this.retainHistory && this.samples.length < 2000) this.samples.push(sample);
+    else if (!this.retainHistory) this.samples[0] = sample;
+  }
+
   report() {
     if (!this.requested) return null;
     const passes = {};
@@ -172,7 +185,7 @@ export class GpuPassProfiler {
       }
     }
     return { supported: this.enabled, error: this.error,
-      source: 'WebGPU timestamp queries', sampleEvery: this.sampleEvery,
+      source: 'WebGPU timestamp queries', sampleEvery: this.sampleEvery, burstFrames: this.burstFrames,
       total: stats(this.samples.map(sample => sample.totalMs)),
       passes: Object.fromEntries(Object.entries(passes).map(([name, values]) => [name, stats(values)])),
       frames: this.samples.slice(),

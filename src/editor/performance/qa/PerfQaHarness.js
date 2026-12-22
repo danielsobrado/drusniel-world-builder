@@ -56,7 +56,7 @@ export class PerfQaHarness {
     this.editorConfig = editorConfig;
     this.profiler = new FrameProfiler({ hitchMs: config.hitchMs });
     this.loafObserver = new LongAnimationFrameObserver();
-    this.gpuProfiler = new GpuPassProfiler(terrainView?.renderer, { requested: config.gpuTimings,
+    this.gpuProfiler = new GpuPassProfiler(terrainView?.renderer, { requested: config.gpuTimings, burstFrames: config.gpuTimingBurst,
       computeTimings: typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('gpuComputeTimings') === '1' });
     this.status = 'idle';
     this.phaseIndex = -1;

@@ -296,6 +296,8 @@ export function parseQaParams(search = '') {
     hlodDomains: params.get('hlodDomains') ?? null,
     districtLod: params.has('districtLod') ? readBoolean(params, 'districtLod', true) : null,
     gpuTimings: readBoolean(params, 'gpuTimings', false),
+    // Consecutive frames timed per GPU readback; 16 keeps three's 1,024-pass query pool from overflowing.
+    gpuTimingBurst: Math.min(16, Math.max(1, Math.round(readNumber(params, 'gpuTimingBurst', 1)))),
     lodBaseline: readBoolean(params, 'lodBaseline', false) || readBoolean(params, 'lodSubmissionDiagnostics', false),
     lodSubmissionDiagnostics: readBoolean(params, 'lodSubmissionDiagnostics', false),
     hitchMs: Math.max(1, readNumber(params, 'hitchMs', 1000 / 30)),

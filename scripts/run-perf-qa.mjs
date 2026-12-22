@@ -110,6 +110,8 @@ const query = new URLSearchParams({
 setOptionalQuery(query, 'buildings', buildings);
 setOptionalQuery(query, 'density', density);
 setOptionalQuery(query, 'gpuTimings', readArg('gpuTimings'));
+// `--gpuTimingBurst 16`: frames timed per GPU readback, for a p95 that is not one frame.
+setOptionalQuery(query, 'gpuTimingBurst', readArg('gpuTimingBurst'));
 // `--vegetationResponse off|V01..V09|p0|all`: the vegetation response QA arm.
 setOptionalQuery(query, 'vegetationResponse', vegetationResponseArg(readArg('vegetationResponse')));
 setOptionalQuery(query, 'lodBaseline', readArg('lodBaseline'));

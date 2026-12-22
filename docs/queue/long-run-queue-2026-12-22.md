@@ -2373,7 +2373,17 @@ were trimmed and levelled offline but not heard in game.
   - **V02's bursts are fixed (`50d78398`):** its certification ran in one 3 ms slice about 26 times a run. Spread at 0.5 ms a frame, the
     WSC update averages +0.12 ms and its p95 no longer separates from `off`.
   - **V06's way back:** one precomputed exposure lookup per plant in place of 12–16 ground texels per vertex, then this split again.
-  - **Next:** the fair gate on the set now shipped, `off` against V02+V03+V05+V07+V08+V09, three blocks on `62780713` (it needs
+  - **Gate on the shipped set: FAILED on GPU p95 and hitches (2026-12-22, 18:17–18:41, `62780713`, `ship.*`).** `off` against
+    V02+V03+V05+V07+V08+V09, 12 of 12 runs valid. Block 1 / 2 / 3 (**median**): GPU p50 +0.29 / −0.21 / −0.44 (**−0.21**, passes), GPU p95
+    +1.11 / +1.76 / +3.56 (**+1.76**, limit 0.75), CPU p95 +0.56 / −1.19 / −0.55 (**−0.55**, passes), frame p95 +2.63 / −0.41 / −2.33
+    (**−0.41**, passes), hitches +29 / +32.5 / +5.5 (**+29**, limit 0).
+  - **The GPU numbers of all these gates rest on 18–20 timed frames a run.** GPU time falls from about 31 ms to 17 ms along the
+    route, so the p95 is each run's first timed frame. At the same route position the shipped set adds +0.19 ms on average
+    (blocks +0.14 / +0.26 / +0.19; identical runs differ by up to 0.72) and **V06 +0.53 ms (+0.70 / +0.61 / +0.28), not the 1.4 ms
+    its p50 suggested**. V06's CPU p95 failure does not depend on this. `gpuTimingBurst=16` now times 16 frames per readback;
+    limits and scoring are unchanged.
+  - **Next:** repeat both, `off` against the shipped set and against V06, with `gpuTimingBurst=16` on both arms. Superseded:
+    the fair gate on the set now shipped, `off` against V02+V03+V05+V07+V08+V09, three blocks on `62780713` (it needs
     the PC free). Not on `4fab7e13` or later: its bark has no matching atlases yet.
   - **V04 (item 70) waits** for item 77's look to be settled: its bark changes the impostor signature, so one bake covers both.
   - **Fixture captures (`off`, V01, V02, V08; `occlusion` at 9 and 16) clear nothing.** V02 had 0 certified texels ("casters not
