@@ -5,7 +5,7 @@
 - **V02:** the 3 ms certification bursts are spread over frames (`50d78398`); its GPU, CPU and frame medians are within limits. Its blocker fixture passed on `8e21638d`.
 - **V03+V05+V07:** GPU, CPU and frame medians within limits. **V09:** CPU p95 median +1.09 ms with split signs, inconclusive.
 - **Repeated with 240 GPU samples a run (`bd943f2e`), same limits:** V06 fails GPU p50 (+0.69), GPU p95 (+1.37), CPU p95 (+4.79) and frame p95 (+3.10); at equal route positions it costs +1.36 ms GPU. The shipped set passes GPU p50 (+0.05) and p95 (+0.52) and **fails** CPU p95 (+1.72), frame p95 (+1.48) and hitches (+22.5).
-- **Gate resolution on this laptop:** two identical builds fail at least one metric 83 % of the time, never through GPU. The set's CPU and frame deltas are inside that noise; its hitch count is above it. Accepting it is the user's decision.
+- **Gate resolution on this laptop:** two identical builds fail at least one metric 83 % of the time, never through GPU. The set's CPU and frame deltas are inside that noise; its hitch count is above it. **The user accepted the set on 2026-12-22** with those failures on record; limits unchanged.
 - **Hitches unresolved** for the single arms: identical runs differ by up to 27 and the limit is 0.
 - **Not cleared yet:** the gate on the combined shipped set, the V04 rebake, the 24-pose release run. Tables: [queue item 68](../../queue/long-run-queue-2026-12-22.md).
 

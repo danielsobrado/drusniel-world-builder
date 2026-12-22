@@ -44,7 +44,7 @@ Built and switched on. The run decides whether each stays on.
 
 | Work | Item | Details |
 |---|---|---|
-| Vegetation response, V02, V03, V05 and V07–V09 | 68, in progress | V06 is off on performance; V02's CPU bursts are fixed. The remaining set meets the GPU limits; CPU, frame and hitch limits fail but identical builds fail them too, so accepting it is the user's decision. [Report](reports/vegetation/vegetation-response-2026-12-22.md), [plan](plans/vegetation/vegetation-lighting-and-motion-2026-12-18.md) |
+| Vegetation response, V02, V03, V05 and V07–V09 | 68, in progress | V06 is off on performance; V02's CPU bursts are fixed. The remaining set meets the GPU limits; CPU, frame and hitch limits fail but identical builds fail them too, and the user accepted the set on 2026-12-22. Left: V04 and the 24-pose release run. [Report](reports/vegetation/vegetation-response-2026-12-22.md), [plan](plans/vegetation/vegetation-lighting-and-motion-2026-12-18.md) |
 | Surface character: moss, lichen, dirt and wear | 77, paused | Round 7 seen, impostors rebaked; bush stems and roofs still score 3 of 5. [Guide](guides/rendering/surface-coatings-2026-12-22.md) |
 | Close foliage tone, edge and optics | 71 | [Report](reports/vegetation/close-foliage-2026-12-20.md), [plan](plans/vegetation/close-foliage-geometry-and-lighting-2026-12-19.md) |
 | Procedural craftsmanship in towns | 72 | [Report](reports/settlements/procedural-craftsmanship-2026-12-20.md) |

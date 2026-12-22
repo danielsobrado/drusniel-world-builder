@@ -2399,7 +2399,8 @@ were trimmed and levelled offline but not heard in game.
     frame p95 32 %, hitches 49 %, at least one metric 83 %; GPU p50 and p95 almost never. So the set's CPU and frame results lie
     inside noise (its mean CPU is +0.11 ms a frame), while its hitches exceed noise in both runs (+29, +22.5): about 3–5 % more
     frames cross 16.7 ms, a line two thirds of all frames cross with everything off. No limit was changed.
-  - **Open decision (user):** accept the set on this laptop, or hold it to CPU, frame and hitch limits on a machine that resolves them.
+  - **Accepted by the user (2026-12-22):** V02, V03, V05, V07, V08 and V09 stay on, on the `laptop-rtx5050` evidence, with the CPU p95, frame p95
+    and hitch failures above on record. The limits are unchanged; V01, V04 and V06 are not covered.
   - **V04 (item 70) waits** for item 77's look to be settled: its bark changes the impostor signature, so one bake covers both.
   - **Fixture captures (`off`, V01, V02, V08; `occlusion` at 9 and 16) clear nothing.** V02 had 0 certified texels ("casters not
     ready"), fixed in `584a46aa`. The 9 frames are void: bushes and meadow grass stand on the

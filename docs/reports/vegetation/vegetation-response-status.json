@@ -128,7 +128,8 @@
         "late collider and positive-work fixtures",
         "native shadow and motion gates"
       ],
-      "reviewerVerdict": "PENDING"
+      "reviewerVerdict": "PENDING",
+      "perfDecision": "Accepted by the user 2026-12-22 as part of the shipped set on laptop-rtx5050 (bd943f2e): GPU limits met; CPU p95, frame p95 and hitch limits failed and stay on record."
     },
     {
       "id": "V03",
@@ -142,7 +143,8 @@
       "blockedBy": [
         "native visual A/B"
       ],
-      "reviewerVerdict": "PENDING"
+      "reviewerVerdict": "PENDING",
+      "perfDecision": "Accepted by the user 2026-12-22 as part of the shipped set on laptop-rtx5050 (bd943f2e): GPU limits met; CPU p95, frame p95 and hitch limits failed and stay on record."
     },
     {
       "id": "V04",
@@ -176,7 +178,8 @@
       "blockedBy": [
         "native visual A/B including provisional and baked transitions"
       ],
-      "reviewerVerdict": "PENDING"
+      "reviewerVerdict": "PENDING",
+      "perfDecision": "Accepted by the user 2026-12-22 as part of the shipped set on laptop-rtx5050 (bd943f2e): GPU limits met; CPU p95, frame p95 and hitch limits failed and stay on record."
     },
     {
       "id": "V06",
@@ -209,7 +212,8 @@
         "restore the 14 missing scenes to verify the proxy colour table",
         "native visual A/B"
       ],
-      "reviewerVerdict": "PENDING"
+      "reviewerVerdict": "PENDING",
+      "perfDecision": "Accepted by the user 2026-12-22 as part of the shipped set on laptop-rtx5050 (bd943f2e): GPU limits met; CPU p95, frame p95 and hitch limits failed and stay on record."
     },
     {
       "id": "V08",
@@ -226,7 +230,8 @@
         "town and indoor sightline certificates",
         "native dense fog and sealed room census"
       ],
-      "reviewerVerdict": "PENDING"
+      "reviewerVerdict": "PENDING",
+      "perfDecision": "Accepted by the user 2026-12-22 as part of the shipped set on laptop-rtx5050 (bd943f2e): GPU limits met; CPU p95, frame p95 and hitch limits failed and stay on record."
     },
     {
       "id": "V09",
@@ -250,7 +255,8 @@
           "fix": "8d28da37",
           "note": "tied texels lifted one at a time; lowest practical-mip coverage 98.76 % of level zero; test/exploration-runtime.test.js passes"
         }
-      ]
+      ],
+      "perfDecision": "Accepted by the user 2026-12-22 as part of the shipped set on laptop-rtx5050 (bd943f2e): GPU limits met; CPU p95, frame p95 and hitch limits failed and stay on record."
     },
     {
       "id": "V10",
@@ -264,8 +270,8 @@
       ],
       "cpuEvidence": "Independent scene/time, clip and reverse LOD plans. Exact bounded-memory temporal p95 and invalid evidence controls passed.",
       "blockedBy": [
-        "Shipped set V02+V03+V05+V07+V08+V09 on bd943f2e: GPU limits met, CPU p95 +1.72, frame p95 +1.48, hitches +22.5 fail; identical builds fail one metric 83 % of the time on laptop-rtx5050. User decision pending.",
-        "V04 rebake (item 70), then the 24-pose release run"
+        "V04 look and perf on the new atlases (item 70)",
+        "24-pose release run"
       ],
       "reviewerVerdict": "PENDING"
     }
