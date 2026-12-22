@@ -31,7 +31,7 @@ import {
 } from '../src/cache/DerivedCacheMetrics.js';
 import { PerfCounters } from '../src/editor/performance/qa/PerfCounters.js';
 import { validateDerivedCacheConfig } from '../src/config/validateDerivedCacheConfig.js';
-import { waitFor } from './helpers/async.js';
+import { settle, waitFor } from './helpers/async.js';
 
 function createFakeIndexedDb({ failQuotaOnPut = false } = {}) {
   const stores = new Map();
@@ -694,10 +694,16 @@ const binaryStore = (put, extra = {}) => ({ async get() { return null; }, put, a
 const stored = { stored: true, evictedBytes: 0, evictedCount: 0 };
 
 test('time queued behind other writes is not a write cost', async (t) => {
-  let clock = 0;
+  let clock = 0, queued = null;
   t.mock.method(performance, 'now', () => clock);
   const cache = new DerivedCache({
-    persistentStore: binaryStore(async () => { await new Promise(setImmediate); clock += 30; return stored; }),
+    persistentStore: binaryStore(async () => {
+      // Encoding is a cost of its own, so the clock stands still until all six are encoded.
+      await (queued ??= waitFor(() => cache.writeGate.waiters.length === 5, { label: 'the other writes to queue' }));
+      await settle();
+      clock += 30;
+      return stored;
+    }),
     logger: { warn() {} }, maxWriteCostMs: 1000,
   });
   const keys = await Promise.all([1, 2, 3, 4, 5, 6].map(x => terrainKey(x)));
