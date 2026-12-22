@@ -2337,7 +2337,22 @@ were trimmed and levelled offline but not heard in game.
     floor. **V08: no visible change, doorway view unchanged, saving not met:** in dense fog tiles go 34 → 18 but cards only
     89,138 → 85,219 (−4.4 %; the sparse horizon band −66 %), read 1.5 s after the capture's own reading, which came too
     early. The sealed room never reduces (kept off until the indoor controller certifies sightlines).
-  - **Next:** rerun the gate on the V08 fix, then bisect by group with `off`-side selectors only.
+  - **Gate on the V08 fix: still FAILED (2026-12-22, `146d40d1`, `tmp/vegetation-response/146d40d1/laptop-rtx5050/batch-01/perf/`).**
+    Same arms, 44 of 44 runs valid at the first try. Medians of three blocks: GPU p50 **+1.03** (limit 0.50), GPU p95 +0.63 (passes),
+    CPU p95 **+7.63** (0.30), frame p95 **+3.77** (0.50), hitches −2.5 (passes).
+  - **Groups against `off`, two blocks each** (block 1 / block 2; a third is needed before any verdict):
+
+    | Group | GPU p50 | GPU p95 | CPU p95 | Frame p95 | Hitches |
+    |---|---|---|---|---|---|
+    | V03+V05+V07 | −0.54 / +0.86 | +1.08 / +1.41 | +2.57 / +2.22 | +2.03 / +1.68 | −24 / −16 |
+    | V06+V09 | +1.67 / +1.12 | −3.72 / +0.12 | +5.11 / +2.36 | +4.62 / +3.97 | −5 / −9.5 |
+    | V02 | +0.34 / −0.17 | +0.74 / −3.80 | +2.48 / +2.02 | +4.63 / +0.16 | +5 / +37 |
+    | V08 | −0.05 / −0.65 | +0.05 / +0.25 | −2.05 / −2.65 | −1.37 / −4.14 | +4.5 / +7.5 |
+
+    Between identical runs GPU p50 moved up to 2.8 ms and CPU p95 up to 4.7 ms, so only the repeated signs count.
+  - **V06 trimmed (unmeasured):** it read 16 ground-context texels per plant vertex. The upwind point now reads only its contact
+    (12), as the plan asks, and a grass blade shares the lookup it already made for its root normal.
+  - **Next:** time V06 and V09 apart on that commit, find V02's CPU p95 and V03+V05+V07's GPU p95, then rerun the gate.
   - **Fixture captures (`off`, V01, V02, V08; `occlusion` at 9 and 16) clear nothing.** V02 had 0 certified texels ("casters not
     ready"), fixed in `584a46aa`. The 9 frames are void: bushes and meadow grass stand on the
     scored soil, in different amounts per arm, because layers were hidden once, before the scatter had streamed in. The

@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { float, vec2, vec3 } from 'three/tsl';
+import * as THREE from 'three/webgpu';
+import { float, positionLocal, vec2, vec3, vec4 } from 'three/tsl';
 
 import { DEFAULT_VEGETATION_RESPONSE_SETTINGS } from '../../src/editor/stylized/forest/vegetationResponseSettings.js';
 import { configureVegetationResponse, vegetationResponseSelectorFromLocation, vegetationResponseState } from '../../src/editor/stylized/forest/vegetationResponse.js';
 import { windExposure, windExposureCpu, windExposureNode } from '../../src/editor/weather/wind/windExposure.js';
+import { buildShader } from '../helpers/buildShader.js';
 import { evaluateShaderNode as evaluate } from '../helpers/evaluateShaderNode.js';
 
 const arm = mode => configureVegetationResponse(undefined, { selector: vegetationResponseSelectorFromLocation({ search: `?qaVisual=1&vegetationResponse=${mode}` }, true), log: { info() {} } });
@@ -73,5 +75,20 @@ test('off: no factor and no consumer; V06: one factor per call site with its fam
 test('negative control: V05 alone leaves wind as it was', () => {
   arm('V05');
   assert.equal(windExposure(vec2(0, 0), vec2(1, 0), { family: 'plant' }), null);
+  arm('off');
+});
+
+test('a plant vertex reads one whole context and only the contact upwind of it', () => {
+  arm('V06');
+  const loads = options => {
+    const material = new THREE.MeshBasicNodeMaterial();
+    material.fragmentNode = vec4(1);
+    material.positionNode = positionLocal.mul(windExposure(positionLocal.xz, vec2(1, 0), { family: 'plant', ...options }));
+    const { vertexShader } = buildShader(new THREE.Mesh(new THREE.PlaneGeometry(), material));
+    return vertexShader.match(/textureLoad\(/g)?.length ?? 0;
+  };
+  assert.equal(loads({}), 12, 'four geo and four eco texels at the root, four eco texels upwind');
+  const context = { canopy: float(0), normal: vec3(0, 1, 0), validity: float(1) };
+  assert.equal(loads({ context }), 4, 'a material that already holds the root context adds the upwind contact alone');
   arm('off');
 });

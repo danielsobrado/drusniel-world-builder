@@ -38,6 +38,7 @@ import { meadowGrowthNodes } from './meadowGrowthNodes.js';
 import { meadowBentNormalNode, meadowBladeWorldNormal } from './meadowBladeNormals.js';
 import { meadowTipFlutterNode, meadowWindFrontNodes } from './meadowWindNodes.js';
 import { sampleGroundContactAt } from '../groundContact/GroundContactState.js';
+import { vegetationResponseEnabled } from '../forest/vegetationResponse.js';
 
 const HALF_PI = Math.PI * 0.5;
 const HIDDEN = 1e9;
@@ -403,10 +404,15 @@ export function createMeadowBladePosition({
       const waveLean = front.mul(0.28).add(secondary).add(turbulence).add(pressure.mul(0.72));
       const compliance = oneMinus(blade.variation.mul(tuning.windStiffnessRange))
         .mul(mix(tufts.windShort, float(1), stature)).mul(profile.wind);
+      // The GPU ground-contact field, sampled once in the vertex stage: slope-matched root
+      // normals, micro-sinking on angled terrain, and V06's shelter (which adds the eco texels).
+      const groundContact = sampleGroundContactAt(blade.canonical, {
+        canonical: true, includeBase: false, includeEco: vegetationResponseEnabled('V06'),
+      });
       const windAngle = tuning.windLean.add(waveLean.mul(tuning.windStrength))
         .mul(compliance).mul(gust).mul(blade.strength).mul(2)
         // V06: shelter and exposure at the blade root (h = 0); the clamp keeps its bounds.
-        .mul(windExposure(blade.canonical, direction, { canonical: true, family: 'meadowBlade' }) ?? float(1))
+        .mul(windExposure(blade.canonical, direction, { canonical: true, family: 'meadowBlade', context: groundContact }) ?? float(1))
         .clamp(-1.3, 1.3);
       const bend = restDirection.mul(restAngle).add(direction.mul(windAngle)).add(facing.mul(baseCurve));
       const arc = meadowBladeArc(bend, bendPower, height.mul(r));
@@ -422,10 +428,6 @@ export function createMeadowBladePosition({
 
       // The player's body, last so it folds whatever the wind has already done.
       if (interaction) foldUnderBody(blade,local,ribbon,height,r,uniforms,interaction);
-
-      // Sample the GPU ground-contact field once in the vertex stage for
-      // slope-matched root normals and micro-sinking on angled terrain.
-      const groundContact = sampleGroundContactAt(blade.canonical, { canonical: true, includeBase: false, includeEco: false });
 
       // Sample the final deformed centreline before LOD shrink/world translation.
       if (normalOutput) {

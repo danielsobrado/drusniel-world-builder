@@ -176,6 +176,20 @@ export function sampleWorldSurfaceContextAt(
 }
 
 /**
+ * Contact occlusion alone, from one lookup of the eco texture: half the loads of a whole context.
+ * Missing texels hold zero contact, so without the validity weights an edge texel can only read
+ * less contact, never placeholder data.
+ *
+ * @param {object} xzNode TSL `vec2` in render space (default) or canonical metres
+ * @param {{ canonical?: boolean }} [options]
+ */
+export function sampleWorldSurfaceContactAt(xzNode, { canonical = false } = {}) {
+  const uv = xzNode.sub(canonical ? wscUniforms.canonicalOrigin : wscUniforms.renderOrigin).mul(wscUniforms.inverseSpan);
+  const { texels, blend } = bilinearTexels(wscEcoTexture, uv.clamp(vec2(0), vec2(1)));
+  return blend(texels.map((t) => t.r)).mul(computeWindowMask(uv));
+}
+
+/**
  * Evaluates the World Surface Context in the vertex stage and forwards three
  * compact varyings (`vGeo`, `vBase`, `vEco`) to fragments (zero fragment loads).
  *

@@ -1,6 +1,6 @@
 import { float, max, mix, select, smoothstep, vec2 } from 'three/tsl';
 import { markVegetationResponseConsumer, vegetationResponseEnabled, vegetationResponseUniform } from '../../stylized/forest/vegetationResponse.js';
-import { sampleWorldSurfaceContextAt } from '../../stylized/worldSurfaceContext/WorldSurfaceContextState.js';
+import { sampleWorldSurfaceContactAt, sampleWorldSurfaceContextAt } from '../../stylized/worldSurfaceContext/WorldSurfaceContextState.js';
 
 /**
  * Vegetation response V06: shelter and exposure (docs/plans/vegetation/vegetation-lighting-and-motion-2026-12-18.md).
@@ -49,9 +49,9 @@ export function windExposure(xz, direction, { h = 0, canonical = false, family, 
   if (!vegetationResponseEnabled('V06')) return null;
   markVegetationResponseConsumer('V06', family);
   const root = context ?? sampleWorldSurfaceContextAt(xz, { canonical, includeBase: false });
-  const upwind = sampleWorldSurfaceContextAt(xz.sub(direction.mul(vegetationResponseUniform('wind.leeMetres'))),
-    { canonical, includeBase: false });
-  return windExposureNode({ canopy: root.canopy, upwindContact: upwind.contact, normal: root.normal, validity: root.validity, direction, h });
+  // This runs for every plant vertex, so the upwind point reads its contact and nothing else.
+  const upwindContact = sampleWorldSurfaceContactAt(xz.sub(direction.mul(vegetationResponseUniform('wind.leeMetres'))), { canonical });
+  return windExposureNode({ canopy: root.canopy, upwindContact, normal: root.normal, validity: root.validity, direction, h });
 }
 
 /** The formula on already sampled context (TSL nodes), with the live `wind.*` rows. */
