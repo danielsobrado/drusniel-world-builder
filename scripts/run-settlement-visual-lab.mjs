@@ -8,6 +8,7 @@ import { parseArgs } from 'node:util';
 import { prepareVisualPose } from './lib/world-visual-prepare-pose.mjs';
 import { captureWorldCanvas } from './lib/world-visual-canvas.mjs';
 import { createBrowserErrorMonitor } from './lib/perf-browser-errors.mjs';
+import { qaBrowserLaunchOptions } from './lib/perf-environment.mjs';
 import { waitForPerfRunLock } from './perf-run-lock.mjs';
 import { lookMetrics } from './lib/look-metrics.mjs';
 import { compareRenderedImages } from './lib/rendered-image-metrics.mjs';
@@ -222,6 +223,7 @@ try {
   const startupStart = Date.now();
   browser = await chromium.launch({
     headless: false,
+    ...qaBrowserLaunchOptions(),
     args: [
       '--enable-unsafe-webgpu',
       '--ignore-gpu-blocklist',

@@ -39,8 +39,9 @@ export function sphericalGrainOctave(u, v, cells) {
       const idy = giy + dy;
       const [rx, ry] = hashTile22(idx, idy, cells);
       const [r2x, r2y] = hashTile22(idx + 37, idy + 91, cells);
-      const cx = idx + 0.25 + rx * 0.5;
-      const cy = idy + 0.25 + ry * 0.5;
+      // Anywhere in its cell: kept to the middle, grains leave empty lanes that draw a grid on the snow.
+      const cx = idx + rx;
+      const cy = idy + ry;
       const radius = 0.30 + r2x * 0.26;
       const d = Math.hypot(gpx - cx, gpy - cy) / radius;
       if (d < 1) {

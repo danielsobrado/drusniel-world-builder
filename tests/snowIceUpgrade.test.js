@@ -16,6 +16,27 @@ import {
 import { createGlacierSeracGeometry, GLACIER_SERAC_KINDS } from '../src/editor/stylized/ice/glacierSeracGeometry.js';
 import { GlacierSeracView } from '../src/editor/stylized/ice/GlacierSeracView.js';
 
+test('snow grains leave no empty lanes that would draw a grid on the snow', () => {
+  const size = 256;
+  const pixels = buildSnowGrainRnmPixels(size);
+  // Share of a normal axis' variance held by whole columns (R) or rows (G): 25 % when grains kept to mid-cell.
+  const laneShare = (channel, alongX) => {
+    const lanes = new Float64Array(size);
+    let sum = 0;
+    let squares = 0;
+    for (let i = 0; i < size * size; i += 1) {
+      const value = pixels[i * 4 + channel];
+      lanes[alongX ? i % size : Math.floor(i / size)] += value / size;
+      sum += value;
+      squares += value * value;
+    }
+    const mean = sum / (size * size);
+    return lanes.reduce((total, lane) => total + (lane - mean) ** 2, 0) / size / (squares / (size * size) - mean * mean);
+  };
+  assert.ok(laneShare(0, true) < 0.05, `columns ${laneShare(0, true)}`);
+  assert.ok(laneShare(1, false) < 0.05, `rows ${laneShare(1, false)}`);
+});
+
 test('spherical snow grain baker tiles seamlessly and produces valid normals, cavity, and height', () => {
   const [h0, c0] = sphericalGrainOctave(0.125, 0.25, 26);
   const [h1, c1] = sphericalGrainOctave(1.125, 1.25, 26);
