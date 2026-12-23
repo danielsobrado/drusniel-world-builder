@@ -1,4 +1,5 @@
 import { SettlementWorkTurns } from './SettlementWorkTurns.js';
+import { doorwayEye } from './interior/RoomDoorways.js';
 import { getSettlementVisualQualityConfig } from '../../../../config/SettlementVisualQualityConfig.js';
 import { Frustum, Group, Matrix4, Sphere } from 'three/webgpu';
 import { ITERATOR_PENDING } from '../../../stylized/ResumableIterator.js';
@@ -460,7 +461,7 @@ export class SettlementView {
       }
       this.prewarmSiteVariants(site, this.predictedFocus ?? focus);
       site.paving.position.set(site.centre.x - origin.x, 0, site.centre.z - origin.z);
-      site.cullInteriors(focus, ROOM_DRAW.range, ROOM_DRAW.hysteresis);
+      site.cullInteriors(focus, ROOM_DRAW.range, ROOM_DRAW.hysteresis, doorwayEye(camera, origin, site.centre));
     }
     if (!this.selectionJob && (this.dirty || (this.fading && timestamp >= this.fadeSettlesAt) || moved || turned)) {
       const fullPass = this.fullSelectionNeeded;

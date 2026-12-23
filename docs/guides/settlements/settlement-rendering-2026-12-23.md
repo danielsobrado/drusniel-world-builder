@@ -91,6 +91,19 @@ The runs do not draw the same scene. The old version prepared no more draws afte
 triangles on screen. So part of the cost is scenery that was missing before. How much is not
 separated: the last fifth of the walk, with little left to prepare, was still 3–4 ms a frame slower.
 
+Standing still at one fully loaded spot in Hatham the two versions draw at the same speed: 17.8 ms
+a frame after, 17.4 before, with single readings from 16.7 to 18.7. The new surfaces
+therefore cost nothing measurable there; the walk's difference is scenery being prepared and drawn. In
+both versions hiding every room indoors saved about 1 ms.
+
+### Rooms seen from the street
+
+Rooms are batched in 256 m cells and drew whenever the player was within 60 m of the cell: about
+250 rooms in view of a street, of which 5 to 9 can be seen. A cell's rooms now draw only while
+one of its doorways is within 95 m, turned to the eye and in front of it (`RoomDoorways`).
+In a planned city of 16,000 that is about a third fewer rooms and batches. Smaller cells would save more, but
+make 3 to 8 times as many meshes to prepare on arrival. Not yet seen or timed on hardware.
+
 ### One draw per material
 
 three refreshes a node material in full on every draw (about 0.025 ms of main

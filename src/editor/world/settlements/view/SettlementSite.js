@@ -12,6 +12,7 @@ import { gradeTownMaterial } from '../../../../render/materials/townGrade.js';
 import { settlementDoorwayJob, settlementInteriorJob } from './SettlementInteriorGeometry.js';
 import { buildingCharacter } from '../../../stylized/surfaceCharacter/characterRule.js';
 import { townBuildingCharacter, townSnow } from './SettlementClimate.js';
+import { anyRoomSeen, roomDoorways } from './interior/RoomDoorways.js';
 import { settlementPlacementsJob } from './SettlementPlacements.js';
 import { prepareSurfaceJob } from './SettlementPreparationJobs.js';
 import { createSettlementHaze, createSettlementSmoke } from './SettlementSmoke.js';
@@ -242,7 +243,9 @@ export class SettlementSite {
     this.interiorMaterials = new Map();
     this.interiorSurfaces = { ...this.surfaces, props: this.props?.surface ?? null, furnishings: this.props?.furnishings ?? null };
     for (const arrays of this.interiorArrays ?? []) {
-      this.stagedMeshes.push(...createInteriorMeshes([arrays], this.interiorSurfaces, this.interiorMaterials));
+      const [mesh] = createInteriorMeshes([arrays], this.interiorSurfaces, this.interiorMaterials);
+      mesh.userData.interiorCell = `${arrays.cellX}:${arrays.cellZ}`;
+      this.stagedMeshes.push(mesh);
       yield;
     }
     if (this.roomIndex) {
@@ -272,13 +275,23 @@ export class SettlementSite {
   /**
    * Draws a cell's room batches only within `range` metres of its bounds (hidden
    * again past `range + hysteresis`). From farther out a doorway is a few pixels,
-   * and every batch was a draw on every frame of an approach.
+   * and every batch was a draw on every frame of an approach. Nearer, only while a
+   * doorway of the cell can be seen into from `eye` (RoomDoorways), where one is given.
    */
-  cullInteriors(focus, range, hysteresis) {
+  cullInteriors(focus, range, hysteresis, eye = null) {
+    const seen = new Map();
+    const hiddenFrom = (cell) => {
+      const doorways = eye && cell ? (this.doorways ??= roomDoorways(this.plan.buildings)).get(cell) : null;
+      if (!doorways) return false;
+      if (!seen.has(cell)) seen.set(cell, anyRoomSeen(doorways, eye));
+      return !seen.get(cell);
+    };
     for (const mesh of this.interiorMeshes ?? []) {
       const sphere = mesh.geometry.boundingSphere;
       const gap = Math.hypot(sphere.center.x + this.centre.x - focus.x, sphere.center.z + this.centre.z - focus.z) - sphere.radius;
-      mesh.visible = gap < (mesh.visible ? range + hysteresis : range);
+      const near = gap < (mesh.userData.interiorNear ? range + hysteresis : range);
+      mesh.userData.interiorNear = near;
+      mesh.visible = near && !hiddenFrom(mesh.userData.interiorCell);
     }
   }
 
