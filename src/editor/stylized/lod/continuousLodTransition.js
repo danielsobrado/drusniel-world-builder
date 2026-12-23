@@ -21,8 +21,11 @@ import { PerfCounters } from '../../performance/qa/PerfCounters.js';
  * Publication gating (plan 1D): with `gated`, a new pair holds at coverage 0 until the view
  * acknowledges that a publication carrying it committed (`acknowledgeContinuousLodPublication`,
  * called from `StagedViewRebuild`), so a budget wait spends no fade time. While it waits, B
- * draws at an invisible epsilon fade so its rows are written into that publication. A wait
- * longer than `publicationTimeoutMs` gives up and fades anyway; it is counted, never ready.
+ * draws at an invisible epsilon fade so its rows are written into that publication. While the
+ * view still has a rebuild to commit (`publicationPending`) the wait has no limit: a rebuild
+ * routinely waits seconds on manifests and first draws, and the screen keeps A until it commits.
+ * `publicationTimeoutMs` counts only time without one, when the publication was lost; the pair
+ * then gives up and fades anyway, which is counted, never ready.
  *
  * `from`, `target`, `complete`, `startedAt` and `representations` keep their legacy
  * meaning for readers (diagnostics, object hierarchy): the active pair, its start time,
@@ -45,7 +48,7 @@ export const CONTINUOUS_LOD_COUNTERS = Object.freeze([
 /** Fade that writes a band's rows into a publication without drawing a pixel. */
 export const AWAITING_PUBLICATION_FADE = Number.EPSILON;
 export const DEFAULT_PUBLICATION_TIMEOUT_MS = 2000;
-const UNGATED = Object.freeze({ gated: false, publicationTimeoutMs: DEFAULT_PUBLICATION_TIMEOUT_MS });
+const UNGATED = Object.freeze({ gated: false, publicationPending: false, publicationTimeoutMs: DEFAULT_PUBLICATION_TIMEOUT_MS });
 
 let pairSequence = 0;
 
@@ -81,6 +84,7 @@ function pair(previous, desired, goal, coverage, updatedAt, awaiting = previous.
     pairId: previous.pairId,
     awaitingPublication: awaiting,
     awaitingSince: previous.awaitingSince,
+    unpublishedSince: previous.unpublishedSince,
     startedAt: previous.startedAt,
     updatedAt,
     complete: false,
@@ -95,7 +99,7 @@ function startPair(from, target, timestamp, gated) {
   PerfCounters.inc(COUNTER_PAIRS);
   pairSequence += 1;
   const identity = { from, target, pairId: pairSequence, awaitingPublication: gated,
-    awaitingSince: gated ? timestamp : null, startedAt: timestamp };
+    awaitingSince: gated ? timestamp : null, unpublishedSince: gated ? timestamp : null, startedAt: timestamp };
   return pair(identity, target, target, 0, timestamp, gated);
 }
 
@@ -114,7 +118,7 @@ function adopt(state, timestamp) {
   const coverage = Number.isFinite(fade) ? Math.min(1, Math.max(0, fade)) : 0;
   pairSequence += 1;
   return pair({ from: state.from, target: state.target, pairId: pairSequence, awaitingPublication: false,
-    awaitingSince: null, startedAt: state.startedAt }, state.target, state.target, coverage, timestamp);
+    awaitingSince: null, unpublishedSince: null, startedAt: state.startedAt }, state.target, state.target, coverage, timestamp);
 }
 
 function elapsedSince(state, timestamp) {
@@ -126,7 +130,7 @@ function elapsedSince(state, timestamp) {
 function stillAwaiting(state, now, timeoutMs) {
   if (!state.awaitingPublication) return false;
   const limit = Number.isFinite(timeoutMs) && timeoutMs > 0 ? timeoutMs : DEFAULT_PUBLICATION_TIMEOUT_MS;
-  if (now - state.awaitingSince < limit) return true;
+  if (now - state.unpublishedSince < limit) return true;
   PerfCounters.inc(COUNTER_TIMEOUTS);
   return false;
 }
@@ -150,7 +154,8 @@ export function advanceContinuousLodTransition(state, desired, timestamp, durati
     return startPair(current.target, desired, now, gated);
   }
 
-  const awaiting = stillAwaiting(current, now, options.publicationTimeoutMs);
+  const publicationPending = current.awaitingPublication && options.publicationPending === true;
+  const awaiting = publicationPending || stillAwaiting(current, now, options.publicationTimeoutMs);
   const safeDuration = Number.isFinite(durationMs) && durationMs > 0 ? Math.max(1, durationMs) : 1;
   // An unpublished pair spends no fade time: B is not on screen yet. A timed-out wait
   // starts fading from now rather than spending the whole wait at once.
@@ -191,7 +196,7 @@ export function advanceContinuousLodTransition(state, desired, timestamp, durati
       && awaiting === current.awaitingPublication) {
     return current;
   }
-  return pair(current, desired, goal, coverage, anchor, awaiting);
+  return pair(publicationPending ? { ...current, unpublishedSince: now } : current, desired, goal, coverage, anchor, awaiting);
 }
 
 /**
@@ -212,5 +217,8 @@ export function drawsVisibleBand(state) {
 /** Re-anchor an active pair without advancing it (renderer suspended, data unavailable). */
 export function holdContinuousLodTransition(state, timestamp) {
   if (!state?.continuous || state.complete || !Number.isFinite(timestamp) || state.updatedAt === timestamp) return state;
-  return { ...state, updatedAt: timestamp, awaitingSince: state.awaitingPublication ? state.awaitingSince + (timestamp - state.updatedAt) : state.awaitingSince };
+  if (!state.awaitingPublication) return { ...state, updatedAt: timestamp };
+  const held = timestamp - state.updatedAt;
+  return { ...state, updatedAt: timestamp, awaitingSince: state.awaitingSince + held,
+    unpublishedSince: state.unpublishedSince + held };
 }

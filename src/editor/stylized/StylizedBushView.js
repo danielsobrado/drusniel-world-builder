@@ -1,7 +1,7 @@
 import { completeIterator, ITERATOR_PENDING } from './ResumableIterator.js';
 import { cachedLodPlan } from './lod/CachedLodPlan.js';
 import { treeAtlasColor } from './lod/treeAtlasColors.js';
-import { stepViewRebuild, cancelStagedViewRebuild } from './StagedViewRebuild.js';
+import { publicationPending, stepViewRebuild, cancelStagedViewRebuild } from './StagedViewRebuild.js';
 import { retainPendingScatterWindow } from './PendingScatterWindow.js';
 import * as THREE from 'three/webgpu';
 import { understoryLookAt } from '../biomes/understoryRampLooks.js';
@@ -649,6 +649,7 @@ export class StylizedBushView {
         regionalLayer: 'bush',
         protectedChunkRadius: this.config.enhancements?.regionalBudget?.protectedChunkRadius,
         continuous: this.config.enhancements?.continuousLodTransitions === true,
+        publicationPending: publicationPending(this),
         radii: {
           meshRadius: settings.meshRadius,
           proxyRadius: settings.proxyRadius,
@@ -768,6 +769,7 @@ export class StylizedBushView {
     // The request keeps refreshing while this rebuild waits; its starting plan may hold
     // the first frame of a cross-fade, which draws the previous layout.
     const latestPlan = this.pendingRebuild?.plan ?? plan;
+    if (this.stagedRebuild) this.stagedRebuild.publishedPlan = latestPlan;
     const activeChunks = new Set();
     const planByChunk = new Map(
       latestPlan.entries.map((entry) => [`${entry.chunkX}:${entry.chunkZ}`, entry]),

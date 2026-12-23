@@ -44,7 +44,7 @@ import { instanceCapacity } from './scatterMath.js';
 import { withCrownShadowCaster } from './forest/crownShadowCaster.js';
 import { TreeManifestStore } from './TreeManifestStore.js';
 import { iterateTreeLod } from './TreeLodAssembler.js';
-import { stepViewRebuild, cancelStagedViewRebuild } from './StagedViewRebuild.js';
+import { publicationPending, stepViewRebuild, cancelStagedViewRebuild } from './StagedViewRebuild.js';
 import {
   buildChunkLodPlan,
   createInstancedRenderers,
@@ -1048,6 +1048,7 @@ export class StylizedTreeView {
         regionalLayer: 'tree',
         protectedChunkRadius: this.config.enhancements?.regionalBudget?.protectedChunkRadius,
         continuous: this.config.enhancements?.continuousLodTransitions === true,
+        publicationPending: publicationPending(this, 'pendingLodRebuild'),
         radii: settings,
         transitionStates: this.chunkLodStates,
         timestamp,

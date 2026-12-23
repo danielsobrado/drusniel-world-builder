@@ -267,11 +267,22 @@ output to `tmp/lod-phase-0b/item5-<sha8>/` (`<out>` below).
 - Record the results in `docs/qa/lod-transitions/phase-0b/` and here. A failed check turns off the switch it
   measured until fixed (the 2026-12-19 rule above).
 
-### 6. LOD Phase 1 smoke pair and A/B — run, not accepted; switch stays off
+### 6. LOD Phase 1 smoke pair and A/B — queued again: repeat steps 2 and 3; switch stays off
 
 - **Run 2026-12-22 (`021a3355`): not accepted.** Step 1 passed on `b925fc7c`. In the A/B most fades time out waiting for their publication (148 of 208
   on `lod-revisit`, 37 of 43 on `chunk-cross`, identical in every run), and the smoke run started no pair. CPU cost is within limits.
-  [Evidence](../qa/lod-transitions/phase-01/README.md). Fix the acknowledgement on the CPU, then repeat steps 2 and 3.
+  [Evidence](../qa/lod-transitions/phase-01/README.md).
+- **Fixed on the CPU 2026-12-23 (the commit that adds `lod-publication-latency.test.js`): repeat steps 2 and 3, both arms, on that commit or later.**
+  Not yet confirmed on hardware.
+  - *Timeouts.* No acknowledgement was missed: the 2 s limit ran from selection, while a rebuild took 1.2 to over 4 s in both arms waiting on
+    manifests and first draws. Whole layers gave up together (rock 14 and bush 16 at one border on `chunk-cross`, 49 and 25 on `lod-revisit`), hence
+    the equal counts. The limit now counts only time in which the view has no rebuild to commit, when a publication really was lost.
+  - *Also found:* a pair that turned back and started again while an identical rebuild was staged was never acknowledged. It now is.
+  - *Runs with no pair.* `lod-reversal` started on a chunk border, walked 48.6 m toward the next one at 128 m, and came back to its start, so it
+    started pairs only when it drifted past the border it began on. It now starts at z = -87.5 (default speed and duration) and crosses the border at
+    -128 on every leg. Its new runs do not compare with older `lod-reversal` runs, so take both arms afresh.
+  - *Expect:* timeouts 0, `lodTransitionReversals` above 0 in every `lod-reversal` run, and pairs still waiting when `chunk-cross` stops, because its
+    last rebuild had not committed by then in either arm. Read `maxPendingPublicationAgeMs` for how long fades wait.
 
 - **Native gate failed (2026-12-19, `laptop-rtx5050`, candidate `98bf9889`): switched off in `eefa7b3a`.** With it on,
   the grassland look pose's collision chunk (`-15:31`) never became owner-ready, so every camera cut and player entry

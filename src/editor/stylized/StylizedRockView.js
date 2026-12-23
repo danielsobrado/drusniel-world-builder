@@ -4,7 +4,7 @@ import { rockShadeEmission } from './forest/foliageLight.js';
 import { groundLitEmission } from './worldSurfaceContext/WorldSurfaceContactNodes.js';
 import { cachedLodPlan } from './lod/CachedLodPlan.js';
 import { completeIterator, ITERATOR_PENDING } from './ResumableIterator.js';
-import { stepViewRebuild, cancelStagedViewRebuild } from './StagedViewRebuild.js';
+import { publicationPending, stepViewRebuild, cancelStagedViewRebuild } from './StagedViewRebuild.js';
 import { RockManifestStore } from './RockManifestStore.js';
 import * as THREE from 'three/webgpu';
 import { PerfCounters } from '../performance/qa/PerfCounters.js';
@@ -470,6 +470,7 @@ export class StylizedRockView {
         regionalLayer: 'rock',
         protectedChunkRadius: this.config.enhancements?.regionalBudget?.protectedChunkRadius,
         continuous: this.config.enhancements?.continuousLodTransitions === true,
+        publicationPending: publicationPending(this),
         radii: {
           meshRadius: settings.meshRadius,
           proxyRadius: settings.proxyRadius,

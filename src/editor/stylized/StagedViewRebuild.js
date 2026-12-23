@@ -1,6 +1,11 @@
 import { createIteratorBuilder } from './ResumableIterator.js';
 import { acknowledgeLodPublication } from './lod/lodPublicationAcknowledgement.js';
 
+/** Whether `view` still has a rebuild to commit, so a waiting LOD pair is late rather than lost. */
+export function publicationPending(view, pendingProperty = 'pendingRebuild') {
+  return Boolean(view[pendingProperty] || view.stagedRebuild);
+}
+
 /** Retain a complete publication while assembling its replacement in small units. */
 export function stepViewRebuild(view, job, shouldYield, factory, pendingProperty = 'pendingRebuild') {
   if (!job) { cancelStagedViewRebuild(view); return false; }
@@ -33,12 +38,17 @@ export function stepViewRebuild(view, job, shouldYield, factory, pendingProperty
   view.stagedRebuild = null;
   view.lastUpdateKey = state.job.updateKey;
   // The commit boundary: pairs this publication carried start fading only now.
-  acknowledgeLodPublication(view.chunkLodStates, state.job.plan?.entries);
+  acknowledgeLodPublication(view.chunkLodStates, (state.publishedPlan ?? state.job.plan)?.entries);
   if (view.instanceRows?.chunks) {
     view.scatterPublication = { rows: view.instanceRows, chunks: view.instanceRows.chunks,
       generation: state.generation, revision: state.revision, prototypes: state.prototypes };
   }
-  if (view[pendingProperty]?.updateKey === state.job.updateKey) view[pendingProperty] = null;
+  const pending = view[pendingProperty];
+  if (pending?.updateKey === state.job.updateKey) {
+    // The same rows under a newer plan, whose pairs may have turned back and restarted since.
+    if (pending !== state.job) acknowledgeLodPublication(view.chunkLodStates, pending.plan?.entries);
+    view[pendingProperty] = null;
+  }
   return true;
 }
 

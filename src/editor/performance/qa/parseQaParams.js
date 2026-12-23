@@ -1,3 +1,4 @@
+import { lodReversalSpawnZ } from './lodReversalRoute.js';
 import { resolvePerfQaDensityProfile } from './PerfQaDensityProfiles.js';
 import {
   POST_PROCESSING_MEASURE_FRAMES,
@@ -246,6 +247,8 @@ export function parseQaParams(search = '') {
     : (defaults.measureFrames ?? null);
   const useFrameBudget = Number.isFinite(warmupFramesRaw) && Number.isFinite(measureFramesRaw);
   const densityDefault = capture?.density ?? 'standard';
+  const durationSeconds = Math.max(0.5, readNumber(params, 'duration', defaults.duration ?? 12));
+  const routeSpawnZ = scenario.id === 'lod-reversal' ? lodReversalSpawnZ(durationSeconds, running) : 0;
 
   const keys = capture?.keys
     ? Object.freeze([...capture.keys])
@@ -257,7 +260,7 @@ export function parseQaParams(search = '') {
     scenarioLabel: capture?.label ?? scenario.label,
     spawn: Object.freeze({
       x: readNumber(params, 'x', capture?.spawn?.x ?? defaults.spawn?.x ?? 0),
-      z: readNumber(params, 'z', capture?.spawn?.z ?? defaults.spawn?.z ?? 0),
+      z: readNumber(params, 'z', capture?.spawn?.z ?? defaults.spawn?.z ?? routeSpawnZ),
     }),
     yawDegrees: readNumber(
       params,
@@ -274,7 +277,7 @@ export function parseQaParams(search = '') {
     // have settled (PerfQaSettleGate), for at most `settleTimeout` seconds.
     settle: indoor || readBoolean(params, 'settle', false),
     settleTimeoutSeconds: Math.max(1, readNumber(params, 'settleTimeout', 120)),
-    durationSeconds: Math.max(0.5, readNumber(params, 'duration', defaults.duration ?? 12)),
+    durationSeconds,
     warmupFrames: useFrameBudget ? Math.max(0, Math.floor(warmupFramesRaw)) : null,
     measureFrames: useFrameBudget ? Math.max(1, Math.floor(measureFramesRaw)) : null,
     useFrameBudget,

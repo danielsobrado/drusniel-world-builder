@@ -547,11 +547,13 @@ export function buildChunkLodPlan({
   continuous = false,
   // Every caller publishes through StagedViewRebuild, which acknowledges committed pairs.
   publicationGated = continuous,
+  // Whether the caller still has a rebuild to commit (`publicationPending` in StagedViewRebuild).
+  publicationPending = false,
   publicationTimeoutMs = DEFAULT_PUBLICATION_TIMEOUT_MS,
 }) {
   const entries = [];
   const transitionOptions = continuous
-    ? { gated: publicationGated === true, publicationTimeoutMs }
+    ? { gated: publicationGated === true, publicationPending, publicationTimeoutMs }
     : null;
   const signatures = [];
   const origin = floatingOrigin.getState();
