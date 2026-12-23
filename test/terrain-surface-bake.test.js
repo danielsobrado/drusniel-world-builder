@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import yaml from 'js-yaml';
 import sharp from 'sharp';
 import { surfacePreset } from 'procedural-texture-lab/surface';
@@ -42,7 +43,7 @@ test('a neutral layer has the mean asked for in every channel', () => {
 test('woodland floors are neutral, so each biome keeps its own colour', async () => {
   assert.equal(bake.floor.tileMetres, resolvePathPaint().repeatMeters);
   for (const name of ['litter', 'mossy']) {
-    const { data, info } = await sharp(new URL(`../${bake.floor.directory}/${name}.webp`, import.meta.url).pathname)
+    const { data, info } = await sharp(fileURLToPath(new URL(`../${bake.floor.directory}/${name}.webp`, import.meta.url)))
       .raw().toBuffer({ resolveWithObject: true });
     assert.deepEqual([info.width, info.height], [bake.floor.size, bake.floor.size]);
     const linear = Float32Array.from(data, (value) => srgbToLinear(value / 255));
@@ -56,7 +57,7 @@ test('woodland floors are neutral, so each biome keeps its own colour', async ()
 test('the baked ground detail fits the terrain atlas and leaves its biomes their brightness', async () => {
   assert.equal(`public${families.detail.url}`, bake.ground.file);
   assert.equal(bake.ground.resolution, families.resolution);
-  const { data, info } = await sharp(new URL(`../${bake.ground.file}`, import.meta.url).pathname).raw().toBuffer({ resolveWithObject: true });
+  const { data, info } = await sharp(fileURLToPath(new URL(`../${bake.ground.file}`, import.meta.url))).raw().toBuffer({ resolveWithObject: true });
   const layers = TERRAIN_MATERIAL_FAMILIES.length * families.variantsPerFamily;
   assert.deepEqual([info.width, info.height], [families.resolution, families.resolution * layers]);
   const bytes = info.width ** 2 * info.channels;
