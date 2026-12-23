@@ -40,7 +40,7 @@ Use `?vegetationResponse=off` for the control.
 |---|---|---|---|
 | V00 | NATIVE_PASS (`laptop-rtx5050`) | controls, selector, runner, release fixture | perf ABBA pass (`92e11f76`); visual `off` against BASE within noise at all 24 views (`d084fd16`); re-verify on `desktop-rtx4080` |
 | V01 | FAILED (perf, `laptop-rtx5050`), off | field, filter, palette, receiver routing and seasonal updates (`e862b403`, `e4f05bc2`, `b2302123`) | CPU p95 +2.2–6.9 ms in render submission; profile the companion binding |
-| V02 | ACCEPTED in the set (`laptop-rtx5050`) | gap field, certifier, wrapper routing (`8c63ce7e`), collision caster feed and WSC job (`ab16d7f7`), receivers (`34bd8749`) | blocker fixture passed (`8e21638d`), motion within noise; wetland rain gate failed and accepted; a late collider was not tested |
+| V02 | ACCEPTED in the set (`laptop-rtx5050`) | gap field, certifier, wrapper routing (`8c63ce7e`), collision caster feed and WSC job (`ab16d7f7`), receivers (`34bd8749`) | blocker fixture passed (`8e21638d`), motion within noise; wetland rain gate failed and accepted; a late collider clears permission in the same frame (CPU test in V02.test.js, not captured on the GPU) |
 | V03 | ACCEPTED in the set (`laptop-rtx5050`) | directional transmission by response class (`770fe73f`) | look 24 of 24 (`6058a5ad`), GPU within limits |
 | V04 | FAILED (perf, `laptop-rtx5050`), off | leaf/cluster/crown normals by distance (`f025dbe7`) | look passes; GPU p50 +0.77 ms on rebaked atlases, needs a cheaper normal graph |
 | V05 | ACCEPTED in the set (`laptop-rtx5050`) | soil pigment from cover, wet-shade moss (`beb1fcd3`) | look 4 of 4 (`a7899ec1`), GPU within limits |
@@ -89,7 +89,7 @@ The broader fast suite did not complete at `workshop-procedural-shapes`. Separat
 
 ### Next execution order
 
-1. **Captured on `8e21638d`; a late collider is still untested · V02/V08.** Original task: build the controlled occlusion and visibility scenes from the plan with production materials, WSC, collision readiness, region masks and submitted-card census. Test a late collider, a clearing fog bank and a reopened doorway. Keep the sealed-room reduction disabled until the indoor controller can certify every sightline.
+1. **Captured on `8e21638d`; the late collider is covered by a CPU test (`V02.test.js`) · V02/V08.** Original task: build the controlled occlusion and visibility scenes from the plan with production materials, WSC, collision readiness, region masks and submitted-card census. Test a late collider, a clearing fog bank and a reopened doorway. Keep the sealed-room reduction disabled until the indoor controller can certify every sightline.
 2. **Run on `43435e1a`: `NO_GAIN` · V09.** Original task: record the six deterministic motion clips with the reference jitter sequence. Exercise the missing sun-facing cameras and border traversals. The live motion suite and the two controlled scene jobs still return a blocking failure.
 3. **Done 2026-12-23 · V10.** Original task: follow queue item 68 with a fresh frozen candidate. Recheck control parity, then V01, V02, V03 and p0. Record positive work, noise, grounding and blocking masks, then run timings, cold starts, resource and compile checks. A passing timing summary alone cannot approve rollout. Keep V04 off until the item 70 bake is verified.
 

@@ -127,7 +127,7 @@
       "blockedBy": [],
       "reviewerVerdict": "Accepted by the user as part of the shipped set, 2026-12-22 and 2026-12-23.",
       "perfDecision": "Accepted by the user 2026-12-22 as part of the shipped set on laptop-rtx5050 (bd943f2e): GPU limits met; CPU p95, frame p95 and hitch limits failed and stay on record.",
-      "nativeResult": "blocker fixture passed (8e21638d), motion within noise; wetland rain gate failed and accepted; a late collider was not tested"
+      "nativeResult": "blocker fixture passed (8e21638d), motion within noise; wetland rain gate failed and accepted; a late collider clears permission in the same frame (CPU test in V02.test.js, not captured on the GPU)"
     },
     {
       "id": "V03",
