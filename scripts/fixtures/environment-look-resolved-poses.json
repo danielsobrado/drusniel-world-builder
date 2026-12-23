@@ -9,6 +9,14 @@
       "water": false,
       "sampled": 616
     },
+    "biome:procedural:3": {
+      "x": -9487,
+      "z": -3067,
+      "yaw": -2.356194490192345,
+      "groundYaw": 0.7853981633974485,
+      "water": true,
+      "sampled": 203541
+    },
     "canopy:procedural:12:-4365:-7367:0.75": {
       "x": -4365,
       "z": -7367,

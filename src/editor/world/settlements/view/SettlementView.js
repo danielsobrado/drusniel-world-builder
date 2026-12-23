@@ -274,16 +274,17 @@ export class SettlementView {
   }
 
   /** One slice of deferred work: site preparation first, then a mesh variant. */
-  advanceWork(shouldYield) {
+  advanceWork(shouldYield, loading = false) {
     // Terrain and scenery streaming can spend the whole deferred budget every
     // frame while a city loads; after `starvationFrames` of that, one unit runs anyway.
+    // Behind a load every frame counts: there is no smooth play to protect yet.
     const starving = shouldYield();
-    if (starving && ++this.starved < SETTLEMENT_VIEW.starvationFrames) return;
+    if (starving && ++this.starved < SETTLEMENT_VIEW.starvationFrames && !loading) return;
     this.starved = 0;
     // A starved slice gets a short share of the frames it waited through, and lets a site start one step even
     // when dispatch and earlier preparation have used up that budget.
     const sliceStart = performance.now();
-    const sliceEnd = sliceStart + this.turns.begin(sliceStart, SETTLEMENT_VIEW.starvedSliceMs);
+    const sliceEnd = sliceStart + this.turns.begin(sliceStart, SETTLEMENT_VIEW.starvedSliceMs, loading);
     const yieldNow = starving ? () => performance.now() >= sliceEnd : shouldYield;
     // The worker generates variants while the site still prepares; installing takes turns with it.
     this.pool.dispatch();
@@ -431,7 +432,7 @@ export class SettlementView {
     const started = performance.now();
     setTimedFadeTime(timestamp);
     this.pool.reveal(budget?.warmup ? SETTLEMENT_VIEW.loadingRevealsPerFrame : SETTLEMENT_VIEW.revealsPerFrame, camera, view.scene);
-    this.advanceWork(shouldYield);
+    this.advanceWork(shouldYield, Boolean(budget?.warmup));
     if (this.residencyNeedsRecheck && [...this.sites.values()].every(site => site.placements)) {
       this.cancelSelection();
       this.pool.prune(settlementResidencyFilter(this.sites.values()));

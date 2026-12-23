@@ -40,6 +40,7 @@ the desktop-only refs of 2026-12-08..11 are gone). Serve any of them with
 | `refs/qa/shore-bank-012` | `shorelineStrength` back to 0.12 | 48 |
 | `refs/qa/horizon-off` | `hlod.horizonOcclusion.enabled: false` | 53 |
 | `refs/qa/cuttings-off` | `cuttingMaxCutMeters: 0` | 54 |
+| *(2026-12-23)* | **These arms no longer give valid pictures or timings on this laptop:** the tree atlases were rebaked on 2026-12-22, so an older arm draws no distant trees. Rebuild an arm from current `main` before using it. | all |
 | `refs/qa/continuous-lod-off` | obsolete: built on `687632f3` before the stall fix; `main` is off now, use `?continuousLodTransitions=1` | 6 |
 
 Items 63, 64, 68 and 69 need no arm: `--vista 0`, `hlodOptions=none`, `?vegetationResponse=off` and
@@ -66,6 +67,8 @@ against an arm as A, both at `cd6e7326` or later.
      `Invoke-RestMethod http://localhost:5195/__worldVisualSource`. If it is down,
      start it in the background:
      `node scripts/serve-world-visual-snapshot.mjs <full sha> <port>`.
+   - On `laptop-rtx5050`, the processor drops to about half speed after two minutes of load (seen 2026-12-23). Log
+     `PercentProcessorPerformance` (`Win32_PerfFormattedData_Counters_ProcessorInformation`) with every timed run, and discard pairs whose states differ.
 3. Run items in order, one at a time, in the background. After a timed run only
    check its exit code; parse nothing heavy until the batch ends.
 4. **Pausing.** If the user needs the PC back mid-run, stop the run and every
@@ -1714,7 +1717,11 @@ were trimmed and levelled offline but not heard in game.
   within `radius` 0.12 m: check slopes for floating or buried blades.
 - Preconditions: the PC is free; no LM Studio model holding VRAM; same `--warmup` across arms.
 
-### 48. Terrain shoreline band 0.12 → 0.35: look A/B — queued, on in `main`
+### 48. Terrain shoreline band 0.12 → 0.35: look A/B — done 2026-12-23, stays on; little visible effect
+
+- **Look (2026-12-23, `laptop-rtx5050`, `d1fbd558` against `refs/qa/shore-bank-012`, `tmp/queue-2026-12-23/`):** savanna pond and coast compared at the same
+  poses. Sand stays sand-coloured, nothing goes olive, so 0.35 stays. The darker bank it was meant to give is barely readable. The old arm drew no trees or grass
+  (its tree atlas manifest no longer matches) and its marine shore never settled, so that pose and the wetland air view were not compared.
 
 - **Decision (2026-12-19):** the user switched it on in `main` ahead of the native run: `render.shorelineStrength` 0.35 in
   `config/terrain-material-bake.yaml`. The look check below still decides whether it stays; if beaches go olive,
@@ -2646,7 +2653,12 @@ were trimmed and levelled offline but not heard in game.
 - **If it fails:** point the dressing's role back at its photographed set in `SettlementDressing.js`; `brick-castle`,
   `brick-weathered` and the photographed cobbles are still shipped.
 
-### 79. Baked ground detail and snow grain · native look and upload — queued
+### 79. Baked ground detail and snow grain · native look and upload — look passed 2026-12-23, perf queued
+
+- **Look passed (2026-12-23, `laptop-rtx5050`, `d1fbd558` against `50d78398`, `tmp/queue-2026-12-23/`):** 11 poses, 0 errors; tundra, deciduous and wetland
+  compared with the commit before the bake. Turf, soil and stone read well, biome tone and snow match. Movement and the upload hitch are not checked yet (`qa:perf`).
+- **Older faults seen on the way, the same before the bake:** the snow at the tundra pose (-31381, -10171) shows a fine woven grid near the camera, and a dark patch in
+  the wetland pond (-4365, -7367) has a hard, cut-out edge.
 
 - Added 2026-12-22. Preconditions as item 75.
 - **What:** the terrain's grass, dirt, rock and snow detail layers and the snow grain are baked offline from Procedural
@@ -2672,7 +2684,10 @@ were trimmed and levelled offline but not heard in game.
   no shimmer on tile rows at distance; town textures stay in budget.
 - **If it fails:** a roof goes back by removing `roofs` from its dressing in `SettlementDressing.js`.
 
-### 81. Leaf litter and calmer moss · native look — queued
+### 81. Leaf litter and calmer moss · native look — look passed 2026-12-23, walk not checked
+
+- **Look passed (2026-12-23, with item 79):** leaves are leaf-sized beside the plants, the rainforest floor stays green, no violet on tundra, wetland fine. Shimmer while
+  walking is not checked yet.
 
 - Added 2026-12-22. Preconditions as item 75; run with item 79, which draws on the same ground.
 - **What:** the `litter` ground layer is baked leaf litter instead of a photograph repeated three times a tile, and `mossy`

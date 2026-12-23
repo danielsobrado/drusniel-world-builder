@@ -3,6 +3,11 @@ const SMOOTH_MS = 50;
 /** Share of any longer wait a starved town may work, so slow frames do not stretch its loading. */
 const STARVED_SHARE = 0.08;
 const STARVED_MAX_MS = 40;
+/**
+ * Share of the time since its last turn while the game loads. A town drawn early makes every later
+ * frame heavy, and at the play share its rooms then took two minutes with nothing else left to do.
+ */
+const LOADING_SHARE = 0.25;
 
 /**
  * Milliseconds a starved slice may take. A fixed slice shrank to nothing beside a
@@ -10,8 +15,10 @@ const STARVED_MAX_MS = 40;
  *
  * @param {number} elapsedMs since the town last had a turn
  * @param {number} floorMs least it gets
+ * @param {boolean} [loading] whether the game is loading rather than being played
  */
-export function starvedSliceMs(elapsedMs, floorMs) {
+export function starvedSliceMs(elapsedMs, floorMs, loading = false) {
+  if (loading) return Math.min(STARVED_MAX_MS, Math.max(floorMs, elapsedMs * LOADING_SHARE));
   return Math.min(STARVED_MAX_MS, floorMs + Math.max(0, elapsedMs - SMOOTH_MS) * STARVED_SHARE);
 }
 
@@ -28,10 +35,10 @@ export class SettlementWorkTurns {
   }
 
   /** Budget of a starved slice starting `now`, which counts as a turn. */
-  begin(now, floorMs) {
+  begin(now, floorMs, loading = false) {
     const elapsed = this.servedAt === null ? 0 : now - this.servedAt;
     this.servedAt = now;
-    return starvedSliceMs(elapsed, floorMs);
+    return starvedSliceMs(elapsed, floorMs, loading);
   }
 
   /** Budget of this frame's selection beyond its one certain slice: none on a smooth frame. */

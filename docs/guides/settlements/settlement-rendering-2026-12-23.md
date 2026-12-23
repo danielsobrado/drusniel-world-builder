@@ -96,6 +96,17 @@ a frame after, 17.4 before, with single readings from 16.7 to 18.7. The new surf
 therefore cost nothing measurable there; the walk's difference is scenery being prepared and drawn. In
 both versions hiding every room indoors saved about 1 ms.
 
+### Time for the rooms while loading
+
+Once streets and houses stand, only the rooms are left, and they are built on the main thread. A slow frame leaves the shared
+budget nothing, and at play's share (2 ms and 8 % of the wait, every second frame) they took over 100 s with nothing else to load.
+While the game loads they get a quarter of the time since their last turn, every frame, at most 40 ms (`SettlementWorkTurns`).
+All of Hatham with loading held, RTX 5050 laptop: 87–88 s cool; once its processor has throttled, 192–193 s with this, 210–229 s
+without, 208 s for the version before the real houses. The GPU batch fence makes no difference in the throttled state (four runs).
+
+**Timing on this laptop:** after about two minutes of load its processor falls from about 135 % to 70 % of base speed and stays
+there for the runs that follow. Compare only runs in the same state: log `PercentProcessorPerformance`, alternate the versions, and rest between runs.
+
 ### Rooms seen from the street
 
 Rooms are batched in 256 m cells and drew whenever the player was within 60 m of the cell: about
