@@ -8,7 +8,7 @@ import { evaluateShaderNode as evaluate } from '../test/helpers/evaluateShaderNo
 import { buildShader, shaderTestRenderer } from '../test/helpers/buildShader.js';
 import { blendCoat } from '../src/render/materials/surfaceLayers/PbrCoatBlend.js';
 import { mossCoat } from '../src/editor/stylized/surfaceCoatings/MossCoat.js';
-import { mossGrowth } from '../src/editor/stylized/surfaceCoatings/MossGrowthMask.js';
+import { gradedMossGrowth, mossGrowth } from '../src/editor/stylized/surfaceCoatings/MossGrowthMask.js';
 import {
   SURFACE_COATING_DEFAULTS, resolveSurfaceCoatings,
 } from '../src/editor/stylized/surfaceCoatings/SurfaceCoatingConfig.js';
@@ -57,6 +57,20 @@ test('moss grows nowhere without potential, and potential widens patches rather 
   // A dry stone (low potential) still grows full moss where its field clears the higher bar.
   close(at(0.95, 0.3), 1);
   close(at(0.6, 0.3), 0);
+});
+
+test('graded moss thins out in tufts and never exceeds its body', () => {
+  const at = (field, grain = 0.5, body = 0.8) => evaluate(gradedMossGrowth({
+    field: float(field), potential: float(1), sparse: 0.8, dense: 0.5, edge: 0.2, grain: float(grain), body: float(body),
+  }));
+  close(at(0.9), 0.8);
+  close(at(0.9, 1), 0.8);
+  close(at(0.2, 0), 0);
+  const fade = [0.35, 0.45, 0.55, 0.65].map((field) => at(field));
+  for (let i = 1; i < fade.length; i += 1) assert.ok(fade[i] > fade[i - 1], `${fade}`);
+  // In the fade, low grain (a fissure) keeps its moss where high grain (a ridge) is bare.
+  assert.ok(at(0.5, 0) > 0.5 && at(0.5, 1) < 0.25, `${at(0.5, 0)} ${at(0.5, 1)}`);
+  assert.equal(evaluate(gradedMossGrowth({ field: float(5), potential: float(0), sparse: 0.8, dense: 0.5, edge: 0.2, grain: float(0), body: float(1) })), 0);
 });
 
 test('a disabled moss coat passes its colour through and adds no normal', () => {

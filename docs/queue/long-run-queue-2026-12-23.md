@@ -2601,7 +2601,7 @@ were trimmed and levelled offline but not heard in game.
 ### 77. Surface character · look loop, impostor rebake and perf A/B — look loop paused, on in `main`
 
 - **What:** trunks, understory, deadwood and town buildings each carry their own moss, lichen, dirt, grime and wear
-  ([character](../guides/rendering/surface-coatings-2026-12-22.md#character-no-two-alike-stylizedsurfacecharacter)).
+  ([character](../guides/rendering/surface-coatings-2026-12-23.md#character-no-two-alike-stylizedsurfacecharacter)).
   First seen on screen 2026-12-22 (step 1).
 - **Preconditions:** the PC is free; native WebGPU adapter; no QA servers or orphaned Playwright processes. Arms from one
   SHA: B as committed, A with `stylizedSurface.surfaceCharacter.enabled: false`.
@@ -2620,6 +2620,12 @@ were trimmed and levelled offline but not heard in game.
   with the page clock, so tiles published later than that stayed invisible. Players never saw it. Any earlier look capture that
   replays the clock may lack grass at random, so look verdicts from before this fix are re-checked by the 24-pose release run.
   The town shots need `npm install` after `78c7fed0` (`procedural-texture-lab` 0.4.0).
+  **User verdict 2026-12-23:** bark and moss are good, but the moss is always too strong; it needs different grades of dithering and gradient.
+  **Round 8 (same day):** each trunk now has its own fade width and density, and thin moss breaks into tufts in the fissures (`gradedMossGrowth`,
+  `surfaceCharacter.barkMoss` 0.92). Checked only in the app's preview pane on the Intel GPU. The atlases carry the older, stronger moss,
+  so step 3 is due again once the user likes the look; steps 2 and 4 then run on this version.
+  **How to go on (user, 2026-12-23):** do not iterate every pose. Make one view excellent, then the next; once 3 or 4 are, run the bigger test (steps 2 to 4) and leave
+  it on for good. Done: `trunk`.
 - **2 · Standard poses:** `core-deciduous-off-12`, `core-rainforest-off-12`, `edge-deciduous-grassland-off-12`,
   `core-taiga-snow-12`, A against B. Watch for pops where a trunk turns proxy or impostor and where a house changes tier.
 - **3 · Rebake, once the look is settled:** `npm run bake:impostors -- --timeout 1800`, `npm run validate:impostors:required`,

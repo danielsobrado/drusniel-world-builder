@@ -40,14 +40,14 @@ Use `?vegetationResponse=off` for the control.
 |---|---|---|---|
 | V00 | NATIVE_PASS (`laptop-rtx5050`) | controls, selector, runner, release fixture | perf ABBA pass (`92e11f76`); visual `off` against BASE within noise at all 24 views (`d084fd16`); re-verify on `desktop-rtx4080` |
 | V01 | FAILED (perf, `laptop-rtx5050`), off | field, filter, palette, receiver routing and seasonal updates (`e862b403`, `e4f05bc2`, `b2302123`) | CPU p95 +2.2–6.9 ms in render submission; profile the companion binding |
-| V02 | CPU_PASS (field, feed, routing, receivers), native pending | gap field, certifier, wrapper routing (`8c63ce7e`), collision caster feed and WSC job (`ab16d7f7`), receivers (`34bd8749`) | motion, blocker and positive-work gates native |
-| V03 | CPU_PASS, native pending | directional transmission by response class (`770fe73f`) | native visual A/B |
+| V02 | ACCEPTED in the set (`laptop-rtx5050`) | gap field, certifier, wrapper routing (`8c63ce7e`), collision caster feed and WSC job (`ab16d7f7`), receivers (`34bd8749`) | blocker fixture passed (`8e21638d`), motion within noise; wetland rain gate failed and accepted; a late collider was not tested |
+| V03 | ACCEPTED in the set (`laptop-rtx5050`) | directional transmission by response class (`770fe73f`) | look 24 of 24 (`6058a5ad`), GPU within limits |
 | V04 | FAILED (perf, `laptop-rtx5050`), off | leaf/cluster/crown normals by distance (`f025dbe7`) | look passes; GPU p50 +0.77 ms on rebaked atlases, needs a cheaper normal graph |
-| V05 | CPU_PASS, native pending | soil pigment from cover, wet-shade moss (`beb1fcd3`) | all bands wired in `80bc3c73`, native transitions pending |
+| V05 | ACCEPTED in the set (`laptop-rtx5050`) | soil pigment from cover, wet-shade moss (`beb1fcd3`) | look 4 of 4 (`a7899ec1`), GPU within limits |
 | V06 | FAILED (perf, `laptop-rtx5050`), off | sheltered motion including flowers and card sheen (`3b60afd1`, `09b03ea9`) | motion and look within noise; GPU p50 +1.39 ms, needs one precomputed exposure lookup |
-| V07 | CPU_PASS, native pending | understory stops toward biome body (`3320203f`) | stand and cache checks in `30d9a88f`, proxy table and native A/B pending |
-| V08 | CPU_PASS, native pending | sky fog and quantized reach (`870a0a3e`, `149565e3`) | town and indoor sightlines, native savings |
-| V09 | CPU_PASS, native pending | flutter and arriving meadow ranks (`53bfbbcf`, `09b03ea9`) | mip 5 fixed (`8d28da37`); motion gate `NO_GAIN` |
+| V07 | ACCEPTED in the set (`laptop-rtx5050`) | understory stops toward biome body (`3320203f`) | look 4 of 4 (`43435e1a`), GPU within limits; proxy colour table unverified (missing source models) |
+| V08 | ACCEPTED in the set (`laptop-rtx5050`) | sky fog and quantized reach (`870a0a3e`, `149565e3`) | look and motion within noise; fog fixture: no visible change, saving not met; sealed rooms never reduce (by design) |
+| V09 | ACCEPTED in the set (`laptop-rtx5050`) | flutter and arriving meadow ranks (`53bfbbcf`, `09b03ea9`) | motion gate `NO_GAIN`, no regression; kept on by the user's acceptance of the set |
 | V10 | ACCEPTED, one gate failure on record | effective selection and paired route scoring (`fe22f9c8`) | 24-pose run 23 of 24 on `021a3355`; the wetland rain gate failed (V02) and was accepted by the user 2026-12-23 |
 
 ## Final-test readiness on 2026-12-19
@@ -62,7 +62,7 @@ Use `?vegetationResponse=off` for the control.
 
 1. **TODO · Rebake for item 70.** The 40 existing impostor payloads passed validation. Required provenance no longer lists missing inputs (2026-12-19, `laptop-rtx5050`): 12 of the 14 tree GLBs match the desktop runtime manifest hashes, and only `alpine/tree10.glb` and `tree11.glb` differ (re-exported from repo-local donors), alongside eight changed source files. A rebake resolves those; no CC0 replacement trees were needed. `toktx` 4.4.2 is unpacked without admin rights at `%USERPROFILE%\tools\ktx-software-4.4.2\bin\toktx.exe` (pass it as `TOKTX`). `dd3f6045` reports them together. `ba22a1a1` stops a partial install from overwriting the proxy colour table. Restore the complete runtime pack, check the proxy colours, then rebake and validate on the acceptance machine. The tracked atlases are unchanged.
 2. **DONE (`8d28da37`) · Prototype 16 at mip 5.** Per-texel coverage settling, rebaked mips at ≥ 98.76 %. Was: The 32 × 8 fallback mip has 11 covered texels against 11.59082 expected, or 94.90% of level-zero coverage. The test requires 95%. The next two alpha values are tied at 125 below cutoff 128. Follow V09's frozen-camera sweep with temporal AA disabled before changing assets. No threshold was relaxed.
-3. **TODO · Complete native evidence.** The fixture layout, analytic masks, clip schedules and scoring exist. The browser motion driver exists (`scripts/run-vegetation-motion-clips.mjs`, `--suite motion`, `8155d257`) and passed its grassland smoke on `eefa7b3a` (calm 0.0075 and rebase 0.0134 error against the converged reference); the motion arms have not been run in full. The occlusion and visibility fixture renderer still blocks those captures (`BLOCKED`). Town and sealed-room sightlines remain unproven. No hardware run or rollout decision was made here.
+3. **Done · Complete native evidence.** The fixture layout, analytic masks, clip schedules and scoring exist. The browser motion driver exists (`scripts/run-vegetation-motion-clips.mjs`, `--suite motion`, `8155d257`) and passed its grassland smoke on `eefa7b3a` (calm 0.0075 and rebase 0.0134 error against the converged reference); the motion arms ran in full on `43435e1a` (6 clips × 4 poses an arm) and the occlusion and visibility fixtures were captured on `8e21638d` (queue item 68). Town and sealed-room sightlines remain unproven. No hardware run or rollout decision was made here.
 
 ## 2026-12-19 implementation and verification
 
@@ -89,8 +89,8 @@ The broader fast suite did not complete at `workshop-procedural-shapes`. Separat
 
 ### Next execution order
 
-1. **TODO V02/V08.** Build the controlled occlusion and visibility scenes from the plan with production materials, WSC, collision readiness, region masks and submitted-card census. Test a late collider, a clearing fog bank and a reopened doorway. Keep the sealed-room reduction disabled until the indoor controller can certify every sightline.
-2. **TODO V09.** Record the six deterministic motion clips with the reference jitter sequence. Exercise the missing sun-facing cameras and border traversals. The live motion suite and the two controlled scene jobs still return a blocking failure.
+1. **Captured on `8e21638d`; a late collider is still untested · V02/V08.** Original task: build the controlled occlusion and visibility scenes from the plan with production materials, WSC, collision readiness, region masks and submitted-card census. Test a late collider, a clearing fog bank and a reopened doorway. Keep the sealed-room reduction disabled until the indoor controller can certify every sightline.
+2. **Run on `43435e1a`: `NO_GAIN` · V09.** Original task: record the six deterministic motion clips with the reference jitter sequence. Exercise the missing sun-facing cameras and border traversals. The live motion suite and the two controlled scene jobs still return a blocking failure.
 3. **Done 2026-12-23 · V10.** Original task: follow queue item 68 with a fresh frozen candidate. Recheck control parity, then V01, V02, V03 and p0. Record positive work, noise, grounding and blocking masks, then run timings, cold starts, resource and compile checks. A passing timing summary alone cannot approve rollout. Keep V04 off until the item 70 bake is verified.
 
 ## V00 · Controls, baseline and evidence

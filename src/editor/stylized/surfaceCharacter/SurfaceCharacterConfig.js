@@ -11,6 +11,8 @@ export const SURFACE_CHARACTER_DEFAULTS = Object.freeze({
   enabled: true,
   /** How far a plant's amounts reach from its biome's: 0 all alike, 1 from bare to double. */
   spread: 0.9,
+  /** How dense a trunk's moss grows at its lushest, 0..1; most trees stay below it. */
+  barkMoss: 0.92,
   /** Crusty pale patches on a trunk's drier side, 0..1. */
   lichen: 0.45,
   /** Yellowed and browned leaves on shrubs and ground plants, 0..1. */
@@ -23,7 +25,7 @@ export const SURFACE_CHARACTER_DEFAULTS = Object.freeze({
 });
 
 const PATH = 'stylizedSurface.surfaceCharacter';
-const UNIT_FIELDS = Object.freeze(['spread', 'lichen', 'dryLeaves', 'blemishes', 'stemMoss']);
+const UNIT_FIELDS = Object.freeze(['spread', 'barkMoss', 'lichen', 'dryLeaves', 'blemishes', 'stemMoss']);
 
 function record(value, path) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${path} must be an object.`);

@@ -45,7 +45,7 @@ Built and switched on. The run decides whether each stays on.
 | Work | Item | Details |
 |---|---|---|
 | Vegetation response, V02, V03, V05 and V07–V09 | 68, done | V06 is off on performance; V02's CPU bursts are fixed. The remaining set meets the GPU limits; CPU, frame and hitch limits fail but identical builds fail them too, and the user accepted the set on 2026-12-22. V04 failed and stays off. The 24-pose release run passed 23 of 24; V02 puts the wetland rain view just over its limit (0.802, limit 0.80). The user accepted that on 2026-12-23, which closes V10. [Report](reports/vegetation/vegetation-response-2026-12-23.md), [plan](plans/vegetation/vegetation-lighting-and-motion-2026-12-18.md) |
-| Surface character: moss, lichen, dirt and wear | 77, paused | Round 7 seen, impostors rebaked; bush stems and roofs still score 3 of 5. [Guide](guides/rendering/surface-coatings-2026-12-22.md) |
+| Surface character: moss, lichen, dirt and wear | 77, paused | Trunk moss now fades and breaks into tufts, different on every tree (round 8, one view polished); the far-tree images still carry the older, stronger moss and need a rebake. Next: polish 2 or 3 more views, then the standard poses and timing. Bush stems and roofs still score 3 of 5. [Guide](guides/rendering/surface-coatings-2026-12-23.md) |
 | Close foliage tone, edge and optics | 71 | [Report](reports/vegetation/close-foliage-2026-12-20.md), [plan](plans/vegetation/close-foliage-geometry-and-lighting-2026-12-19.md) |
 | Procedural craftsmanship in towns | 72 | [Report](reports/settlements/procedural-craftsmanship-2026-12-20.md) |
 | Baked settlement surfaces: brick, setts, gravel, Elenoria and Umbra'kor paving | 78 | [Guide](guides/settlements/settlement-rendering-2026-12-22.md) |
@@ -109,7 +109,7 @@ The guide says how each one works now. A plan is linked only where it is still t
 | World | Shared surface context, PRs 0–9 | [Roadmap](plans/rendering/world-surface-context-architecture-roadmap-2026-11-28.md) |
 | Weather | Storms, snow, sand and wetness | [Storms](plans/weather/storm-weather-plan-2026-12-22.md), [snow](plans/weather/storm-snow-field-2026-11-21.md), [sand](plans/weather/desert-sand-field-2026-11-22.md), [wetness](plans/weather/wetness-field-2026-11-22.md) |
 | Water | Offshore FFT ocean, breakers and caustics | [Ocean](guides/water/offshore-fft-ocean-2026-11-22.md), [water domains](guides/water/water-domain-contract-2026-10-17.md) |
-| Rendering | Lighting, coats, post-processing, precache | [Lighting](guides/rendering/lighting-atmosphere-2026-11-01.md), [coats](guides/rendering/surface-coatings-2026-12-22.md), [baked ground and snow](guides/rendering/terrain-surface-bake-2026-12-22.md), [post-processing](guides/rendering/post-processing-2026-09-28.md), [precache](guides/rendering/pipeline-precache-2026-12-07.md) |
+| Rendering | Lighting, coats, post-processing, precache | [Lighting](guides/rendering/lighting-atmosphere-2026-11-01.md), [coats](guides/rendering/surface-coatings-2026-12-23.md), [baked ground and snow](guides/rendering/terrain-surface-bake-2026-12-22.md), [post-processing](guides/rendering/post-processing-2026-09-28.md), [precache](guides/rendering/pipeline-precache-2026-12-07.md) |
 | Rendering | Frame budgets and admission | [Reports](reports/frame-budget) |
 | Rendering | Derived data cache | [Plan](plans/performance/derived-data-cache-plan-2026-12-08.md) |
 | Vegetation | Foliage lighting | [Guide](guides/vegetation/foliage-lighting-2026-12-01.md) |

@@ -182,7 +182,7 @@ export function applyBarkWeathering(material, { settings }) {
   const micro = worldNoiseField(WORLD_NOISE_LAYERS.micro)(vec2(gathered ? boleAcross() : around, local.y).div(0.8).add(seed.mul(5.3)));
   const growth = gathered
     ? barkMossPads({
-      amount: gathered.x.mul(settings.moss).mul(woodMoss), shade, upward: smoothstep(0.55, 0.92, normalWorld.y),
+      amount: gathered.x.mul(settings.moss).mul(woodMoss), seed, shade, upward: smoothstep(0.55, 0.92, normalWorld.y),
       low, broad, micro, groove,
     }).mul(snowLine.oneMinus())
     : facing.mul(patches).mul(low).mul(snowLine.oneMinus()).mul(settings.moss).mul(woodMoss).mul(groove.mul(0.6).add(0.7));

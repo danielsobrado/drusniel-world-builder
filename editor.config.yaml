@@ -431,6 +431,8 @@ stylizedSurface:
     enabled: true
     # 0 all alike, 1 from bare to double the biome's amount.
     spread: 0.9
+    # How dense a trunk's moss grows at its lushest; each tree has its own density and fade below it.
+    barkMoss: 0.92
     lichen: 0.55
     dryLeaves: 0.75
     # 0 compiles without its texture tap.

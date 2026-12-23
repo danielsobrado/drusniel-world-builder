@@ -76,7 +76,7 @@ together with an impostor rebake.
 
 Snow and moss on rocks, towns and trunks are coats with their own albedo,
 normal and roughness, laid over the surface by its existing coverage mask — see
-[surface coatings](docs/guides/rendering/surface-coatings-2026-12-22.md). Coverage stays with each surface's
+[surface coatings](docs/guides/rendering/surface-coatings-2026-12-23.md). Coverage stays with each surface's
 masks; never add a second snow or moss coverage system, and never mix moss into
 a colour that the moss coat also lays.
 

@@ -65,6 +65,11 @@ potential grows nothing, so `rock.moss: 0` biomes stay bare. Take orientation
 from `normalWorldGeometry`, not the shaded normal, or normal-map bumps speckle
 the edge.
 
+`gradedMossGrowth` is the same rule for moss that thins out (tree trunks): a wide rim,
+dithered by a `grain` field into tufts that hold on in fissures, and a `body` that caps
+how dense the patch gets. At range the grain averages out into a smooth fade. Every trunk
+draws its own fade width and density from its seed; `surfaceCharacter.barkMoss` caps them all.
+
 ## Wet coat (`WetCoat.js`)
 
 `wetCoat(base, { amount, darkening, roughness, soak, flatNormal })` is what rain
