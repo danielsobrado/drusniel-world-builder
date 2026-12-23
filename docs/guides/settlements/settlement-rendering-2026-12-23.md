@@ -102,7 +102,9 @@ Rooms are batched in 256 m cells and drew whenever the player was within 60 m of
 250 rooms in view of a street, of which 5 to 9 can be seen. A cell's rooms now draw only while
 one of its doorways is within 95 m, turned to the eye and in front of it (`RoomDoorways`).
 In a planned city of 16,000 that is about a third fewer rooms and batches. Smaller cells would save more, but
-make 3 to 8 times as many meshes to prepare on arrival. Not yet seen or timed on hardware.
+make 3 to 8 times as many meshes to prepare on arrival. Seen on the RTX 5050 at four
+spots in Hatham: the pictures match with the rule on and off, and up to half the room batches go (60 to 30, 24 to 12). At the
+one spot timed on a quiet PC it saved 0.4 ms a frame, faster in 7 of 8 pairs.
 
 ### One draw per material
 
