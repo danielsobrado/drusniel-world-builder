@@ -125,7 +125,7 @@ export class SettlementSite {
       // rgb = its moss, grime and wear (surfaceCharacter/), w = the town's snow; one array for both
       // tiers, so a house keeps its character across its LODs.
       const biomeLook = Object.freeze([...buildingCharacter({
-        seed: placement.seed, wealthTier: placement.wealthTier, biome: this.buildingBiome,
+        seed: placement.seed, kind: placement.kind, wealthTier: placement.wealthTier, biome: this.buildingBiome,
       }), this.snow]);
       placement.near = { matrix, fade: 0, seed: placement.seed, ditherDirection: 1, colorVariation, biomeLook };
       placement.far = { matrix, fade: 0, seed: placement.seed, ditherDirection: -1, colorVariation, biomeLook };

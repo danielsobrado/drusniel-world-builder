@@ -28,6 +28,12 @@ const WEALTH_FACTORS = Object.freeze({
   prosperous: Object.freeze([0.8, 0.75, 0.8]),
   noble: Object.freeze([0.65, 0.6, 0.65]),
 });
+/**
+ * Goods in daily use, moved and wiped. They also stand wholly inside the damp band moss climbs
+ * from a wall's foot, so at a wall's amount they turned green from top to bottom.
+ */
+const HANDLED_FACTOR = Object.freeze([0.25, 0.7, 1]);
+const HANDLED_KINDS = new Set(['stall', 'barrels', 'cart', 'farmCart', 'bench']);
 
 /**
  * One draw in [-1, 1] about zero. Mostly mild, with about one in six (the outer
@@ -52,8 +58,8 @@ export function treeCharacter({ seed, ageClass = 'mature', biome = null }, setti
   return gather(seed, settings.spread, biome, AGE_FACTORS[ageClass]);
 }
 
-/** `[moss, grime, wear]` of one building; `biome` is its town's `building` row. */
-export function buildingCharacter({ seed, wealthTier = 'common', biome = null }, settings = surfaceCharacter()) {
+/** `[moss, grime, wear]` of one building or piece of street furniture; `biome` is its town's `building` row. */
+export function buildingCharacter({ seed, kind = null, wealthTier = 'common', biome = null }, settings = surfaceCharacter()) {
   if (!settings.enabled || !settings.buildings.enabled) return NEUTRAL_CHARACTER;
-  return gather(seed, settings.buildings.spread, biome, WEALTH_FACTORS[wealthTier]);
+  return gather(seed, settings.buildings.spread, biome, WEALTH_FACTORS[wealthTier], HANDLED_KINDS.has(kind) ? HANDLED_FACTOR : null);
 }

@@ -89,6 +89,14 @@ test('age, wealth and biome lean the amounts the right way, within bounds', () =
   }
 });
 
+test('a stall or barrel in use carries far less moss than a wall', () => {
+  for (const seed of SEEDS.slice(0, 200)) {
+    const [wall] = buildingCharacter({ seed, kind: 'house' }, ON);
+    assert.deepEqual(buildingCharacter({ seed }, ON), buildingCharacter({ seed, kind: 'house' }, ON));
+    for (const kind of ['stall', 'barrels', 'cart']) assert.ok(buildingCharacter({ seed, kind }, ON)[0] <= wall * 0.3);
+  }
+});
+
 test('deserts grow no moss on trunks or walls, and wet woods more than dry ones', () => {
   const DESERT = 1; const DECIDUOUS = 6; const RAINFOREST = 8;
   for (const seed of SEEDS.slice(0, 200)) {

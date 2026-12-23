@@ -30,7 +30,9 @@ export function duskFromSky(skyView) {
   return Math.max(low, dim);
 }
 
-const LANTERN_GLOW = color('#ffae45');
+/** As bright as a window: much more and the tone mapping bleaches it white. */
+const LANTERN_GLOW = color('#ff9a3d');
+const LANTERN_NIGHT = 0.7;
 
 /**
  * Light the workshop's emissive families from the dusk uniform. Window recesses
@@ -45,5 +47,5 @@ export function lightSettlementMaterials(materials) {
     const home = step(0.3, fract(attribute('instanceDither', 'vec3').y.mul(7.31)));
     glazeWindowRecess(materials.recess, { dusk: settlementDusk, home });
   }
-  if (materials.glow) materials.glow.emissiveNode = LANTERN_GLOW.mul(settlementDusk.mul(2.4).add(0.35));
+  if (materials.glow) materials.glow.emissiveNode = LANTERN_GLOW.mul(settlementDusk.mul(LANTERN_NIGHT).add(0.35));
 }

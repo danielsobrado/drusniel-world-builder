@@ -1,4 +1,4 @@
-import { abs, color, floor, fract, min, mix, normalGeometry, positionGeometry, sin, smoothstep, uniform, vec3 } from 'three/tsl';
+import { abs, color, floor, fract, min, mix, normalGeometry, positionGeometry, sin, smoothstep, step, uniform, vec3 } from 'three/tsl';
 
 /** Firelight behind glass: warm, and held under white so the leading and the quarries still read. */
 const WINDOW_GLOW = color('#ff9a3d');
@@ -12,6 +12,12 @@ const PANE = vec3(0.1, 0.105, 0.09);
 const PANE_GREEN = vec3(0.07, 0.1, 0.075);
 const LEAD = vec3(0.03, 0.03, 0.03);
 const PANE_DAY_GLOW = color('#ffe0a8').mul(0.08);
+/**
+ * Still water in a fountain or well: the workshop makes it of the same family, lying flat.
+ * It mirrors the sky and never lights up at dusk.
+ */
+const WATER = vec3(0.035, 0.06, 0.062);
+const WATER_ROUGHNESS = 0.08;
 /** Diamond quarries of the leading, in metres along the diagonal. */
 const QUARRY = 0.22;
 
@@ -45,9 +51,10 @@ function quarries() {
 export function glazeWindowRecess(recess, { dusk, home }) {
   const { lead, piece } = quarries();
   const pane = mix(PANE, PANE_GREEN, piece.mul(piece)).mul(piece.mul(0.5).add(0.75));
-  recess.colorNode = mix(pane, LEAD, lead);
-  recess.roughnessNode = mix(piece.mul(0.12).add(0.06), uniform(0.7), lead);
+  const water = step(0.95, normalGeometry.y);
+  recess.colorNode = mix(mix(pane, LEAD, lead), WATER, water);
+  recess.roughnessNode = mix(mix(piece.mul(0.12).add(0.06), uniform(0.7), lead), WATER_ROUGHNESS, water);
   recess.metalnessNode = mix(uniform(0.12), uniform(0.3), lead);
   const glass = lead.oneMinus().mul(piece.mul(0.6).add(0.7));
-  recess.emissiveNode = mix(PANE_DAY_GLOW, WINDOW_GLOW.mul(1.15), dusk.mul(home)).mul(glass);
+  recess.emissiveNode = mix(PANE_DAY_GLOW, WINDOW_GLOW.mul(1.15), dusk.mul(home)).mul(glass).mul(water.oneMinus());
 }

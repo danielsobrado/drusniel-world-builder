@@ -516,6 +516,11 @@ joint shadow do the drawing.
 - **Infill between timbers** is daub, whatever stone the ground floor is built of
   (`SettlementWallFinish`), unless the town builds in brick.
 - **Moss on buildings** thins out in tufts like the trunks' (`gradedMossGrowth`).
+  Stalls, carts, barrels and benches carry a quarter of a wall's (`HANDLED_KINDS`):
+  they stand wholly inside the damp band moss climbs from the ground.
+- **Dusk.** Lantern glass glows as bright as a window (`SettlementDusk`). Fountain and
+  well water shares the window glass's material: a face lying flat is drawn as water,
+  which never lights up (`townGlass`).
 
 ## Walls up close
 
