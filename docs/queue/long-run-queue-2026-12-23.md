@@ -2097,9 +2097,9 @@ were trimmed and levelled offline but not heard in game.
   `true`; then against `c69465a4` for all of it. Frame-time p95, draws, and hitches when the first animal or person of a
   kind appears.
 
-### 68. Vegetation response · native acceptance of V00 onwards — in progress; V02, V03, V05 and V07–V09 on in `main` (V01 and V06 off: perf)
+### 68. Vegetation response · native acceptance of V00 onwards — done, accepted 2026-12-23; V02, V03, V05 and V07–V09 on in `main` (V01, V04 and V06 off: perf)
 
-- **24-pose release run 2026-12-22/23 (`021a3355`, `laptop-rtx5050`): 23 of 24, one gate FAILED; awaiting the user's decision.** Evidence
+- **24-pose release run 2026-12-22/23 (`021a3355`, `laptop-rtx5050`): 23 of 24, one gate FAILED; accepted by the user 2026-12-23, V02 stays on.** Evidence
   `tmp/vegetation-response/021a3355/laptop-rtx5050/batch-01/` (`look24/`, `wetland/`, `motion/`), 0 page errors in every arm.
   - `off` and its repeat pass 24 of 24. The plain shipped URL and the named set `V02+V03+V05+V07+V08+V09` pass 23 of 24 each and match each other.
   - **Fails:** `wetland-rain-12` `ground.meanRatioMax` (limit 0.80, rain ground against dry ground): 0.802 shipped, 0.806 set, 0.772 `off`.

@@ -259,8 +259,8 @@
     },
     {
       "id": "V10",
-      "status": "IN_PROGRESS",
-      "candidateSha": "ba22a1a1db5a3cd7ca0517c6845be2f4b97f266e",
+      "status": "ACCEPTED",
+      "candidateSha": "021a3355a844daf442b999850526079ff9485022",
       "baseSha": "6dccbdc0b13c36b71c1f3c8649e769af128399f5",
       "implementationCommits": [
         "fe22f9c8",
@@ -268,10 +268,8 @@
         "31ceb732"
       ],
       "cpuEvidence": "Independent scene/time, clip and reverse LOD plans. Exact bounded-memory temporal p95 and invalid evidence controls passed.",
-      "blockedBy": [
-        "User decision: 24-pose release run on 021a3355 passed 23 of 24; wetland-rain-12 ground.meanRatioMax 0.802 against 0.80, caused by V02"
-      ],
-      "reviewerVerdict": "PENDING"
+      "blockedBy": [],
+      "reviewerVerdict": "Accepted by the user 2026-12-23: 24-pose release run 23 of 24 on laptop-rtx5050; wetland-rain-12 ground.meanRatioMax 0.802 against 0.80 (V02) failed and stays on record."
     }
   ],
   "acceptanceMachines": [

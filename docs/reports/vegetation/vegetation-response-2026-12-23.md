@@ -10,7 +10,7 @@
 - **V04 (`021a3355`, rebaked atlases):** look passes on four poses; perf **FAILED** (GPU p50 +0.77, GPU p95 +0.85, CPU p95 +2.51, frame p95 +2.62). It stays off, so the shipped set is final.
 - **24-pose release run (`021a3355`):** 23 of 24, 0 errors. `wetland-rain-12` **FAILED** its rain-to-dry ground ratio (0.802, limit 0.80; `off` 0.772). V02 causes it by moving the shade in the dry view; the rain view is unchanged.
 - **Motion of the shipped set:** within 1 % of `off` on rainforest gust and pan, no regression.
-- **Not cleared yet:** the user's decision on the wetland gate. Tables: [queue item 68](../../queue/long-run-queue-2026-12-23.md).
+- **V10 closed:** the user accepted the wetland result on 2026-12-23. V02 stays on, the failure stays on record and the limit is unchanged. Tables: [queue item 68](../../queue/long-run-queue-2026-12-23.md).
 
 **21 December 2026 (later) · V09 mip blocker fixed, V01 failure located (CPU, `8d28da37`).**
 - **V09 release blocker 2 (prototype 16 mip 5):** fixed in `8d28da37`. A coarse mip's alpha scale moves whole bins, and two texels tied at 125 let mip 5 reach only 11 or 13 of 11.59 covered texels; the builder took 11 (94.90 %). It now lifts tied texels one at a time (ties by index, same 8× gain cap) when a level ends more than half a texel from its coverage. The 40 albedo mip chains are rebaked: lowest practical-mip coverage 98.76 % of level zero, `test/exploration-runtime.test.js` passes. Level zero and colour are unchanged; the KTX2 atlases pick it up at the item 70 rebake. V09's remaining blocker is its motion gate (`NO_GAIN`).
@@ -19,7 +19,7 @@
 **21 December 2026 · motion suite, remaining look poses and perf (`laptop-rtx5050`, `43435e1a`); V01 off on perf.**
 - **Motion:** V02, V06 and V08 within noise on every clip measured; shipped default within noise. V09 `NO_GAIN` (−0.3 %/−0.4 % on rainforest pan/gust; the gate's ≥10 % is not met). `all` regresses rainforest gust +4–7 %, recheck after the V04 rebake. Noise now comes from a repeat of `off` (`a2b16993`).
 - **Look:** V06 and V07 4 of 4, 0 errors; V07 within noise, V06's differences are sway pose only.
-- **Perf:** shipped against `off` **FAILED** in all three blocks (GPU p50 +2.8–4.5 ms, CPU p95 +9–13 ms, frame p95 +7–11 ms). Per feature: **V01 FAILED** (CPU p95 over the limit in all three blocks, GPU p50 +1.1 ms mean) and switched off; V02 needs two more blocks; the others sit within single-block noise. Details and evidence paths: [long-run item 68](../../queue/long-run-queue-2026-12-23.md#68-vegetation-response--native-acceptance-of-v00-onwards--in-progress-v02-v03-v05-and-v07v09-on-in-main-v01-and-v06-off-perf).
+- **Perf:** shipped against `off` **FAILED** in all three blocks (GPU p50 +2.8–4.5 ms, CPU p95 +9–13 ms, frame p95 +7–11 ms). Per feature: **V01 FAILED** (CPU p95 over the limit in all three blocks, GPU p50 +1.1 ms mean) and switched off; V02 needs two more blocks; the others sit within single-block noise. Details and evidence paths: [long-run item 68](../../queue/long-run-queue-2026-12-23.md#68-vegetation-response--native-acceptance-of-v00-onwards--done-accepted-2026-12-23-v02-v03-v05-and-v07v09-on-in-main-v01-v04-and-v06-off-perf).
 - **Not cleared yet:** shipped rerun without V01, V02 blocks 4–5, the fixture captures (harness `197f9463`), the V04 rebake.
 
 **20 December 2026 · V02 fixed & re-enabled, V04 WebGPU storage conflict fixed, native visual clearances (`laptop-rtx5050`).**
@@ -29,7 +29,7 @@
 
 **Updated** 2026-12-23 · **Plan** [vegetation lighting and motion](../../plans/vegetation/vegetation-lighting-and-motion-2026-12-18.md) ·
 **Machine-readable status** [vegetation-response-status.json](vegetation-response-status.json) · **Native runs** queued as
-[long-run item 68](../../queue/long-run-queue-2026-12-23.md#68-vegetation-response--native-acceptance-of-v00-onwards--in-progress-v02-v03-v05-and-v07v09-on-in-main-v01-and-v06-off-perf)
+[long-run item 68](../../queue/long-run-queue-2026-12-23.md#68-vegetation-response--native-acceptance-of-v00-onwards--done-accepted-2026-12-23-v02-v03-v05-and-v07v09-on-in-main-v01-v04-and-v06-off-perf)
 
 `BASE` = `6dccbdc0b13c36b71c1f3c8649e769af128399f5` (the `main` this work started from).
 Latest native-tested code: `a7899ec163603e3a0080136bd39cb3e5afadd5db`.
@@ -48,7 +48,7 @@ Use `?vegetationResponse=off` for the control.
 | V07 | CPU_PASS, native pending | understory stops toward biome body (`3320203f`) | stand and cache checks in `30d9a88f`, proxy table and native A/B pending |
 | V08 | CPU_PASS, native pending | sky fog and quantized reach (`870a0a3e`, `149565e3`) | town and indoor sightlines, native savings |
 | V09 | CPU_PASS, native pending | flutter and arriving meadow ranks (`53bfbbcf`, `09b03ea9`) | mip 5 fixed (`8d28da37`); motion gate `NO_GAIN` |
-| V10 | IN PROGRESS | effective selection and paired route scoring (`fe22f9c8`) | 24-pose run 23 of 24 on `021a3355`; the wetland rain gate failed (V02) and awaits the user's decision |
+| V10 | ACCEPTED, one gate failure on record | effective selection and paired route scoring (`fe22f9c8`) | 24-pose run 23 of 24 on `021a3355`; the wetland rain gate failed (V02) and was accepted by the user 2026-12-23 |
 
 ## Final-test readiness on 2026-12-19
 
@@ -91,7 +91,7 @@ The broader fast suite did not complete at `workshop-procedural-shapes`. Separat
 
 1. **TODO V02/V08.** Build the controlled occlusion and visibility scenes from the plan with production materials, WSC, collision readiness, region masks and submitted-card census. Test a late collider, a clearing fog bank and a reopened doorway. Keep the sealed-room reduction disabled until the indoor controller can certify every sightline.
 2. **TODO V09.** Record the six deterministic motion clips with the reference jitter sequence. Exercise the missing sun-facing cameras and border traversals. The live motion suite and the two controlled scene jobs still return a blocking failure.
-3. **TODO V10.** Follow queue item 68 with a fresh frozen candidate. Recheck control parity, then V01, V02, V03 and p0. Record positive work, noise, grounding and blocking masks, then run timings, cold starts, resource and compile checks. A passing timing summary alone cannot approve rollout. Keep V04 off until the item 70 bake is verified.
+3. **Done 2026-12-23 · V10.** Original task: follow queue item 68 with a fresh frozen candidate. Recheck control parity, then V01, V02, V03 and p0. Record positive work, noise, grounding and blocking masks, then run timings, cold starts, resource and compile checks. A passing timing summary alone cannot approve rollout. Keep V04 off until the item 70 bake is verified.
 
 ## V00 · Controls, baseline and evidence
 
