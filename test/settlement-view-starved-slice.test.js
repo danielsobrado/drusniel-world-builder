@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { Frustum, Matrix4, PerspectiveCamera, Quaternion, Vector3 } from 'three/webgpu';
 import { settlementSiteDrawn } from '../src/editor/world/settlements/view/SettlementSelection.js';
 import { SettlementView } from '../src/editor/world/settlements/view/SettlementView.js';
+import { SettlementWorkTurns } from '../src/editor/world/settlements/view/SettlementWorkTurns.js';
 
 // A city's site used to stall forever while terrain streaming spent the whole
 // deferred budget: the starved slice's one permitted unit went to the checks
@@ -14,6 +15,7 @@ test('a starved slice still advances a preparing site after earlier stages exhau
   let dispatched = 0;
   const view = {
     starved: 0,
+    turns: new SettlementWorkTurns(),
     dirty: false,
     plans: { advance() { clock += 3; } },
     skyline: { advance() {} },
@@ -49,6 +51,7 @@ test('a starved slice installs a finished prototype when earlier work uses the e
   let installed = 0;
   const view = {
     starved: 0,
+    turns: new SettlementWorkTurns(),
     dirty: false,
     plans: { advance() { clock += 3; } },
     skyline: { advance() {} },

@@ -1,4 +1,5 @@
 import { PerfCounters } from '../../editor/performance/qa/PerfCounters.js';
+import { DecodedImages } from './DecodedImages.js';
 
 const MAX_ROWS_PER_WRITE = 128;
 const MAX_WRITES_PER_STEP = 32;
@@ -25,7 +26,7 @@ function levelsFor(texture, block, size) {
 
 /** The detached resource is invisible to Three until every source row is queued. */
 export class StagedTextureUploads {
-  constructor(renderer) { this.renderer = renderer; this.jobs = new Map(); this.unsupported = new WeakMap(); }
+  constructor(renderer) { this.renderer = renderer; this.jobs = new Map(); this.unsupported = new WeakMap(); this.decoded = new DecodedImages(); }
 
   get supported() {
     const { backend, _textures: manager } = this.renderer ?? {};
@@ -74,13 +75,24 @@ export class StagedTextureUploads {
     backend.delete(token);
   }
 
+  /** Decodes a texture this will upload soon; `cancel` or its upload lets the decoded image go. */
+  prefetch(texture) {
+    if (this.supported && !this.renderer._textures.has(texture) && this.unsupported.get(texture) !== texture.version
+      && texture.source?.dataReady === true && !texture.mipmaps?.length) this.decoded.prefetch(texture.image);
+  }
+
   cancel(texture) {
     const job = this.jobs.get(texture);
     if (job) {
       texture.removeEventListener?.('dispose', job.onDispose);
       this.releaseToken(job.token);
-    }
+      this.releaseImages(job);
+    } else this.decoded.release(texture.image);
     this.jobs.delete(texture);
+  }
+
+  releaseImages(job) {
+    for (const { image, data } of job.images) if (!data) this.decoded.release(image);
   }
 
   advance(texture, byteLimit, shouldYield) {
@@ -106,6 +118,8 @@ export class StagedTextureUploads {
     try {
       while (job.level < job.images.length && writes++ < MAX_WRITES_PER_STEP && !shouldYield?.()) {
         const image = job.images[job.level];
+        const source = image.data ? null : this.decoded.sourceOf(image.image);
+        if (!image.data && !source) break;
         const remaining = byteLimit - bytes;
         const availableBlocks = Math.floor(remaining / block.byteLength);
         if (availableBlocks < 1) break;
@@ -124,7 +138,7 @@ export class StagedTextureUploads {
         } else {
           // WebGPU source origin is relative to the unflipped image.
           const sourceY = texture.flipY ? image.image.height - y - height : y;
-          queue.copyExternalImageToTexture({ source: image.image, origin: { x, y: sourceY }, flipY: Boolean(texture.flipY) },
+          queue.copyExternalImageToTexture({ source, origin: { x, y: sourceY }, flipY: Boolean(texture.flipY) },
             { ...dest, premultipliedAlpha: texture.premultiplyAlpha }, { width, height, depthOrArrayLayers: 1 });
         }
         bytes += count;
@@ -169,9 +183,10 @@ export class StagedTextureUploads {
       if (transferred) backend.delete(job.token);
       else this.releaseToken(job.token);
       texture.removeEventListener?.('dispose', job.onDispose);
+      this.releaseImages(job);
       this.jobs.delete(texture);
     }
   }
 
-  dispose() { for (const texture of this.jobs.keys()) this.cancel(texture); }
+  dispose() { for (const texture of this.jobs.keys()) this.cancel(texture); this.decoded.dispose(); }
 }

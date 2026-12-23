@@ -2324,6 +2324,7 @@ const settlementGroundBounce = new SettlementGroundBounce(
     const entryPreparing = playerEntry.state === 'PREPARING_WORLD'
       || playerEntry.state === 'PREPARING_ASSETS'
       || playerEntry.state === 'PREPARING_GPU';
+    if (drawPreparation.loading && settlementView?.arriving) drawPreparation.holdLoading();
     const boosted = perfQa ? perfQa.warmingUp : (drawPreparation.loading || entryPreparing);
     deferredWork.setWarmup(boosted);
     derivedCache.setLoading(boosted);

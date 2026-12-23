@@ -1,3 +1,4 @@
+import { SettlementWorkTurns } from './SettlementWorkTurns.js';
 import { getSettlementVisualQualityConfig } from '../../../../config/SettlementVisualQualityConfig.js';
 import { Frustum, Group, Matrix4, Sphere } from 'three/webgpu';
 import { ITERATOR_PENDING } from '../../../stylized/ResumableIterator.js';
@@ -56,7 +57,7 @@ export const SETTLEMENT_VIEW = Object.freeze({
   cullTolerance: 0.02,
   /** Frames a queued build may be starved of frame budget before it runs anyway. */
   starvationFrames: 2,
-  /** Milliseconds of work a starved slice may still do. */
+  /** Least milliseconds of work a starved slice may still do; it grows with slow frames (SettlementWorkTurns). */
   starvedSliceMs: 2,
 });
 
@@ -149,6 +150,7 @@ export class SettlementView {
     /** When the last fade of the finished pass ends; the GPU runs it until then. */
     this.fadeSettlesAt = 0;
     this.starved = 0;
+    this.turns = new SettlementWorkTurns();
     this.rows = new Map();
     this.frustum = new Frustum();
     this.viewProjection = new Matrix4();
@@ -188,8 +190,12 @@ export class SettlementView {
   getPreparationStatus() { return settlementPreparationStatus(this); }
   hasPendingWork() {
     return this.enabled && !this.disposed && (Boolean(this.selectionJob) || this.skyline.pending > 0 || this.registry.pending > 0 || this.plans.pending > 0 || this.pool.pending > 0
-      || this.terrainView.interiorCells?.pending || this.terrainView.interiorResidency?.pending || [...this.sites.values()]
-      .some(site => site.job || (site.surfaces && !site.pavingReady)));
+      || this.terrainView.interiorCells?.pending || this.terrainView.interiorResidency?.pending || this.arriving);
+  }
+
+  /** A town in reach still lacks its streets or rooms: a load that ended now would leave them to play's trickle. */
+  get arriving() {
+    return this.enabled && !this.disposed && [...this.sites.values()].some(site => site.job || (site.surfaces && !site.pavingReady));
   }
 
   /** Adopt the settlements round `focus` (canonical metres) and drop the ones left behind. */
@@ -273,11 +279,12 @@ export class SettlementView {
     const starving = shouldYield();
     if (starving && ++this.starved < SETTLEMENT_VIEW.starvationFrames) return;
     this.starved = 0;
-    // A starved slice gets a short budget and lets a site start one step even
+    // A starved slice gets a short share of the frames it waited through, and lets a site start one step even
     // when dispatch and earlier preparation have used up that budget.
-    const sliceEnd = performance.now() + SETTLEMENT_VIEW.starvedSliceMs;
+    const sliceStart = performance.now();
+    const sliceEnd = sliceStart + this.turns.begin(sliceStart, SETTLEMENT_VIEW.starvedSliceMs);
     const yieldNow = starving ? () => performance.now() >= sliceEnd : shouldYield;
-    // The worker generates variants while the site still prepares; installing waits below.
+    // The worker generates variants while the site still prepares; installing takes turns with it.
     this.pool.dispatch();
     this.plans.advance(yieldNow);
     if (!starving && yieldNow()) return;
@@ -285,7 +292,13 @@ export class SettlementView {
     if (!starving && yieldNow()) return;
     for (const site of this.sites.values()) {
       if (site.job) {
+        if (this.turns.takeBuildingTurn() && this.pool.advance()) {
+          this.dirty = true;
+          return;
+        }
         const started = performance.now();
+        // The streets go up while the rooms are still being prepared.
+        if (!site.groundReady && site.pavingArrays) site.installPaving(yieldNow);
         if (site.advance(yieldNow)) this.dirty = true;
         PerfCounters.inc('settlementPreparationCpuMs', performance.now() - started);
         return;
@@ -459,8 +472,11 @@ export class SettlementView {
     // At least one slice (SettlementSelection SLICE placements) a frame: run only on
     // spare budget, a capital's selection got none for a minute while the terrain
     // streamed, and the player stood among stand-in boxes the whole time.
+    // A slow frame adds a share of its own length, or one slice of it took minutes over a city.
     let steps = 0;
-    while (this.selectionJob && (steps === 0 || !shouldYield())) {
+    const selectionStart = performance.now();
+    const selectionEnd = selectionStart + this.turns.beginSelection(selectionStart);
+    while (this.selectionJob && (steps === 0 || !shouldYield() || performance.now() < selectionEnd)) {
       steps += 1;
       const step = this.selectionJob.next();
       if (step.done) {

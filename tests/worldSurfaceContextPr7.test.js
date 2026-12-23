@@ -5,6 +5,8 @@ import { gradeTownMaterial } from '../src/render/materials/townGrade.js';
 import { TOWN_GROUND, townSoil } from '../src/render/materials/townGroundContact.js';
 import { createPavingMaterial } from '../src/editor/world/settlements/paving/SettlementPavingMaterial.js';
 import { settlementPavingJob } from '../src/editor/world/settlements/paving/SettlementPavingGeometry.js';
+import { FRAME_INFILL_FINISH, dressedHouseRecipe } from '../src/editor/world/settlements/view/SettlementWallFinish.js';
+import { PLASTER_PALETTES } from '../src/editor/workshop/WorkshopPalettes.js';
 import { buildShader, shaderTestRenderer } from '../test/helpers/buildShader.js';
 
 const luma = c => c[0] * 0.3 + c[1] * 0.55 + c[2] * 0.15;
@@ -84,4 +86,13 @@ test('PR 7 a building apron rim swells organically and never crosses inside the 
   assert.ok(margins.length >= 8);
   assert.ok(Math.min(...margins) > 0.5, `rim inside the wall: ${Math.min(...margins)}`);
   assert.ok(Math.max(...margins) - Math.min(...margins) > 0.5, 'rim is a ruled margin');
+});
+
+test('a house frame is filled with daub unless the town builds in brick', () => {
+  const house = { archetype: 'house', finish: 'masonry' };
+  assert.equal(dressedHouseRecipe(house, { rubble: { name: 'stone-rubble' } }).finish, 'daub');
+  assert.equal(dressedHouseRecipe(house, { rubble: { name: 'brick-english' } }), house);
+  const tower = { archetype: 'tower', finish: 'masonry' };
+  assert.equal(dressedHouseRecipe(tower, { rubble: { name: 'stone-rubble' } }), tower);
+  assert.ok(PLASTER_PALETTES[FRAME_INFILL_FINISH]);
 });

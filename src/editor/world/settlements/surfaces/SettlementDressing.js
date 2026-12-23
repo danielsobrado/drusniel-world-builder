@@ -52,7 +52,7 @@ const CLOSE_UP = Object.freeze({ size: 1024, median: 7 });
 const wallSurface = (surface, tileMetres, options = {}) => Object.freeze({
   surface, tileMetres, size: CLOSE_UP.size, repeat: 1 / (WORKSHOP_UV_DENSITY * tileMetres), ...options,
 });
-const pavingSurface = (surface, tileMetres, weather = null) => Object.freeze({ surface, tileMetres, size: CLOSE_UP.size, weather });
+const pavingSurface = (surface, tileMetres, weather = null, shape = null) => Object.freeze({ surface, tileMetres, size: CLOSE_UP.size, weather, shape });
 
 /** Ageing of a baked set its material tints: no hue and no lichen of its own, lifted by `exposure`. */
 const tintable = (exposure) => Object.freeze({ fade: 1, lichen: 0, occlusionStrength: 1.5, exposure });
@@ -103,7 +103,10 @@ export const SETTLEMENT_SURFACE_SETS = Object.freeze({
   // `hue` is how much of the scan's colour stays.
   'bark-living': Object.freeze({ scan: 'swamp', neutralMean: 190, hue: 0.45, contrast: 0.8 }),
   'plaster-aged': Object.freeze({ ptl: 'designer-aged-plaster', bakeMetres: 2.4, neutralGain: 1.3 }),
-  'cobble-cut': pavingSurface('cobble-setts', 1.8),
+  // Worn round and of one quarry: with the preset's square corners and brown accents a street read as roof tiles.
+  'cobble-cut': pavingSurface('cobble-setts', 1.8, null, Object.freeze({
+    accent: '#6d685f', accentChance: 0.15, corner: 0.036, bevel: 0.034, crown: 0.013, jointDepth: 0.009, jointColour: '#6a6253',
+  })),
   'earth-gravel': pavingSurface('ground-gravel', 1.2),
   'brick-english': wallSurface('brick-english', 1.35, { ownColour: true }),
   'brick-flemish': wallSurface('brick-flemish', 1.35, { ownColour: true }),

@@ -42,9 +42,12 @@ export function settlementKeyCount(site, key) {
   return site.keyCounts.get(key) ?? 0;
 }
 
-/** A paved site is not a replacement for its still-loading building silhouettes. */
+/**
+ * Whether the houses in view stand in for their silhouettes. Only their own meshes count:
+ * waiting for the whole site's rooms and streets as well kept a city in stand-in boxes for minutes.
+ */
 function coverageDrawn(view, site, coverage) {
-  if (!site?.surfaces || site.job || !site.pavingReady || !coverage?.complete
+  if (!site?.surfaces || !coverage?.complete
       || (view.cameraMatrix && cameraDrifted(coverage.camera, view.cameraMatrix, Boolean(view.selectionJob)))) return false;
   for (const [key, bands] of coverage.required) {
     const entry = view.pool.get(key);
@@ -101,7 +104,7 @@ export function* settlementSelectionJob(view, focus, timestamp, settings, budget
         || !site.lastFullFocus
         || Math.hypot(focus.x - site.lastFullFocus.x, focus.z - site.lastFullFocus.z) >= farRefreshMetres;
       if (!siteFullPass) allFullPass = false;
-      const coverage = siteFullPass ? { camera, complete: Boolean(site.placements) && !site.job, required: new Map() } : null;
+      const coverage = siteFullPass ? { camera, complete: Boolean(site.placements), required: new Map() } : null;
       const districtCoverage = siteFullPass && site.districtEnabled ? new Map() : null;
       const source = { style: site.plan.profile.style, kind: '', variant: 0, surfaces: site.surfaces };
       const grid = placementGridFor(site);
@@ -124,7 +127,7 @@ export function* settlementSelectionJob(view, focus, timestamp, settings, budget
           const range = proxy ? 0 : placement.small ? settings.smallRange : settings.farRange;
           let localCoverage = null;
           if (districtCoverage && index < site.plan.buildings.length) {
-            if (!districtCoverage.has(district)) districtCoverage.set(district, { camera, complete: Boolean(site.placements) && !site.job && !proxy, required: new Map() });
+            if (!districtCoverage.has(district)) districtCoverage.set(district, { camera, complete: Boolean(site.placements) && !proxy, required: new Map() });
             localCoverage = districtCoverage.get(district);
           }
           const inView = !view.culls || view.inView(placement);

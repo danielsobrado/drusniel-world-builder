@@ -16,6 +16,7 @@ import { SettlementAuthoredLoads } from './SettlementAuthoredLoads.js';
 import { isStoneKind } from '../SettlementStones.js';
 import { lightSettlementMaterials } from './SettlementDusk.js';
 import { gradeSettlementMaterial } from './SettlementGrade.js';
+import { dressedHouseRecipe } from './SettlementWallFinish.js';
 import { buildSettlementMeshData } from './SettlementMeshData.js';
 import { SettlementMeshWorkerClient } from './SettlementMeshWorkerClient.js';
 import { createSettlementStoneParts } from './SettlementStoneMesh.js';
@@ -207,7 +208,7 @@ export class SettlementPrototypePool {
   /** Materials and instanced renderers for generated mesh data. */
   install(entry, data) {
     const source = buildingRecipe(entry.style, entry.kind, entry.variant, { architecture: entry.architecture });
-    const formed = source.archetype === 'formed', recipe = formed ? source : normalizeProceduralRecipe(source);
+    const formed = source.archetype === 'formed', recipe = formed ? source : dressedHouseRecipe(normalizeProceduralRecipe(source), entry.surfaces);
     const plastered = isGrownKind(source.variant) || hasPlasterWalls(recipe);
     // The same call the generator makes, here so the materials are born on the
     // thread that owns the textures — dressed in the town's own surface sets.

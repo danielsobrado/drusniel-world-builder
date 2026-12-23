@@ -108,3 +108,26 @@ test('a held load outlasts a quiet draw queue and ends when told', () => {
   assert.equal(preparation.loading, false, 'outside a hold the idle frames still end it');
   preparation.dispose();
 });
+
+test('a load sends its next batch once the GPU has finished the last, and play is never held', async () => {
+  const scene = new Scene(), geometry = new PlaneGeometry(), material = new MeshBasicMaterial();
+  scene.add(...Array.from({ length: 6 }, () => new Mesh(geometry, material)));
+  const finish = [];
+  let passes = 0;
+  const preparation = new StreamedDrawPreparation({ scene, renderer: {},
+    settings: { enabled: true, meshesPerFrame: 1, loadingMeshesPerFrame: 2 }, render: () => { passes++; } });
+  preparation.loadBatch.renderer = { backend: { isWebGPUBackend: true,
+    device: { queue: { onSubmittedWorkDone: () => new Promise(resolve => { finish.push(resolve); }) } } } };
+  const flush = warmup => preparation.flush(null, () => false, 1024 * 1024, { warmup });
+  try {
+    preparation.discover();
+    flush(true); flush(true);
+    assert.equal(passes, 1, 'the second batch waits');
+    flush(false);
+    assert.equal(passes, 2, 'play does not');
+    finish[0]();
+    await new Promise(resolve => { setImmediate(resolve); });
+    flush(true);
+    assert.equal(passes, 3);
+  } finally { preparation.dispose(); geometry.dispose(); material.dispose(); }
+});

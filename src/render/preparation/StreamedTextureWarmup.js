@@ -25,7 +25,7 @@ function texturesFor(material) {
   return [...found];
 }
 
-/** Preinitialize one large ordinary texture at a time, via Three's public API. */
+/** Preinitialize large ordinary textures in turn, as far as a frame's bytes and time go, via Three's public API. */
 export class StreamedTextureWarmup {
   constructor(renderer) {
     this.renderer = renderer;
@@ -41,6 +41,7 @@ export class StreamedTextureWarmup {
       if (job) this.cancel(mesh);
       job = { material, textures: texturesFor(material), index: 0 };
       this.jobs.set(mesh, job);
+      for (const texture of job.textures) this.staged.prefetch(texture);
     }
     let bytes = 0;
     while (job.index < job.textures.length) {
@@ -60,8 +61,8 @@ export class StreamedTextureWarmup {
         if (!sliced.ready) return { ready: false, bytes };
         job.index++;
         this.completed.set(texture, texture.version);
-        if (job.index < job.textures.length) return { ready: false, bytes };
-        break;
+        if (job.index < job.textures.length && shouldYield?.()) return { ready: false, bytes };
+        continue;
       }
       if (shouldYield?.() || (budget ? !budget.canPublish(alreadySpent + bytes + estimate) : estimate > bytesAvailable - bytes && alreadySpent + bytes > 0)) {
         return { ready: false, bytes };
@@ -84,12 +85,9 @@ export class StreamedTextureWarmup {
     const job = this.jobs.get(mesh);
     this.jobs.delete(mesh);
     if (!job) return;
-    const texture = job.textures[job.index];
-    if (!texture) return;
-    for (const other of this.jobs.values()) {
-      if (other.textures[other.index] === texture) return;
-    }
-    this.staged.cancel(texture);
+    const wanted = new Set();
+    for (const other of this.jobs.values()) for (let i = other.index; i < other.textures.length; i++) wanted.add(other.textures[i]);
+    for (const texture of job.textures.slice(job.index)) if (!wanted.has(texture)) this.staged.cancel(texture);
   }
   dispose() { this.staged.dispose(); this.jobs.clear(); }
 }

@@ -48,8 +48,9 @@ Built and switched on. The run decides whether each stays on.
 | Surface character: moss, lichen, dirt and wear | 77, paused | Trunk moss now fades and breaks into tufts, different on every tree (round 8, one view polished); the far-tree images still carry the older, stronger moss and need a rebake. Next: polish 2 or 3 more views, then the standard poses and timing. Bush stems and roofs still score 3 of 5. [Guide](guides/rendering/surface-coatings-2026-12-23.md) |
 | Close foliage tone, edge and optics | 71 | [Report](reports/vegetation/close-foliage-2026-12-20.md), [plan](plans/vegetation/close-foliage-geometry-and-lighting-2026-12-19.md) |
 | Procedural craftsmanship in towns | 72 | [Report](reports/settlements/procedural-craftsmanship-2026-12-20.md) |
-| Baked settlement surfaces: brick, setts, gravel, Elenoria and Umbra'kor paving | 78 | [Guide](guides/settlements/settlement-rendering-2026-12-22.md) |
-| House timber grain, plain-tile and shingle roofs | 80 | [Guide](guides/settlements/settlement-rendering-2026-12-22.md) |
+| Town loading and street look: real houses in place of flat stand-ins, daub infill, graded moss, soft earth edges, rounder setts | None yet | Checked on the RTX 5050 at one street in Hatham on 2026-12-23. Open: a run on the Intel GPU that hung before the load was fenced, 2 or 3 more views, then the standard poses and timing. [Guide](guides/settlements/settlement-rendering-2026-12-23.md) |
+| Baked settlement surfaces: brick, setts, gravel, Elenoria and Umbra'kor paving | 78 | [Guide](guides/settlements/settlement-rendering-2026-12-23.md) |
+| House timber grain, plain-tile and shingle roofs | 80 | [Guide](guides/settlements/settlement-rendering-2026-12-23.md) |
 | Leaf litter and calmer moss on woodland floors | 81 | [Guide](guides/rendering/terrain-surface-bake-2026-12-22.md) |
 | Baked ground detail and snow grain | 79 | [Guide](guides/rendering/terrain-surface-bake-2026-12-22.md) |
 | Visual realism: town materials | 75 | [Ledger](reports/world/visual-realism-2026-12-20.md) |
@@ -113,7 +114,7 @@ The guide says how each one works now. A plan is linked only where it is still t
 | Rendering | Frame budgets and admission | [Reports](reports/frame-budget) |
 | Rendering | Derived data cache | [Plan](plans/performance/derived-data-cache-plan-2026-12-08.md) |
 | Vegetation | Foliage lighting | [Guide](guides/vegetation/foliage-lighting-2026-12-01.md) |
-| Settlements | Towns, doors and windows, city kits | [Towns](guides/settlements/settlement-rendering-2026-12-22.md), [openings](guides/settlements/opening-rules-2026-12-17.md), [kits](guides/workshop/workshop-city-kits-2026-11-15.md) |
+| Settlements | Towns, doors and windows, city kits | [Towns](guides/settlements/settlement-rendering-2026-12-23.md), [openings](guides/settlements/opening-rules-2026-12-17.md), [kits](guides/workshop/workshop-city-kits-2026-11-15.md) |
 | Gameplay | Player entry, combat, spells, collision | [Entry](guides/gameplay/player-entry-2026-12-18.md), [combat](guides/gameplay/combat-2026-12-18.md), [spells](guides/gameplay/spell-vfx-2026-11-03.md), [collision](guides/gameplay/prop-collision-architecture-2026-07-27.md) |
 | Gameplay | Inventory | [Plan](plans/gameplay/inventory-system-plan-2026-07-27.md); the [icon art](plans/gameplay/inventory-ui-asset-prompts-2026-07-27.md) is optional |
 | Simulation | World Simulator, its residents and sleep | [Simulator](../world-simulator/README.md), [residents](guides/gameplay/world-sim-residents-2026-12-18.md), [sleep](guides/gameplay/sleep-and-simulation-2026-12-18.md) |

@@ -203,6 +203,8 @@ export function roofPaletteMean(topStyle) {
 }
 
 export const PLASTER_PALETTES = Object.freeze({
+  // Unpainted clay over wattle: a town's infill where the finish is masonry (SettlementWallFinish).
+  daub: Object.freeze({ base: [186, 167, 134], shadow: [132, 116, 90] }),
   masonry: Object.freeze({ base: [134, 132, 121], shadow: [96, 99, 91] }),
   ochre: Object.freeze({ base: [218, 161, 61], shadow: [173, 112, 39] }),
   limewash: Object.freeze({ base: [218, 209, 177], shadow: [166, 157, 130] }),

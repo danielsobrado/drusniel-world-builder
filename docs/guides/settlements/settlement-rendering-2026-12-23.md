@@ -45,13 +45,34 @@ dropping frames (worst frame while a town fills in: 160–250 ms → 44–85 ms)
   surface sets then replace — `createWorkshopMaterials` now skips a family's
   synthesised maps when a set is supplied for it;
 - a variant's nine or so new materials all compiling on first draw — new meshes
-  are held back and shown two a frame (`SettlementPrototypePool.reveal`). They
-  are deliberately kept out of the streamed draw-preparation queue: it runs only
-  on spare frame time and hides what it has not reached, and on a frame slower
-  than `exploration.frameBudget.targetFps` it has none, which hid whole towns.
+  are prepared in the gameplay passes by the streamed draw-preparation queue, and
+  the flat stand-in stays until they are (`SettlementTierPublication`).
 
 The view takes its turn from the frame's deferred budget and runs anyway after
 `starvationFrames`, so a busy frame cannot starve it for good.
+
+### Arriving in a town
+
+A town used to stay flat, untextured boxes for minutes. What decides how fast it
+fills in (Hatham, 1,076 buildings, RTX 5050 laptop, 2026-12-23: streets and the
+nearby houses about 22–32 s after a camera cut, every room by 62 s; before the last
+two points below, neither streets nor rooms had come after 150 s):
+
+- **Slow frames earn longer turns.** `SettlementWorkTurns` gives the town a share of
+  a long frame and alternates finished houses with the streets and rooms.
+- **A house replaces its stand-in when its own meshes are drawn**, not when the whole
+  city is ready.
+- **Textures are decoded once.** They are uploaded in slices, and copying a slice from
+  an image element decoded all of it again: 10 ms against 0.2 ms from a bitmap
+  (`DecodedImages`).
+- **A load is timed in frames, not seconds**, so a slow machine is not dropped back to
+  play's per-frame caps halfway. It sends its next batch of draws only once the GPU
+  has finished the last (`GpuBatchFence`): an integrated GPU hung during one arrival
+  before that was added. The fence has not been tried on that GPU since.
+- **Streets and foundations go up before the rooms** (`SettlementSite.installation`:
+  `groundReady`, then `pavingReady`).
+- **The load lasts while a town in reach lacks streets or rooms**
+  (`SettlementView.arriving`). In play its rooms publish at about one draw a second.
 
 ### One draw per material
 
@@ -489,7 +510,12 @@ joint shadow do the drawing.
   too). Green bounce turned every face out of the sun teal.
 - **Soft ground edges.** Paving is cut by a world-fixed grain as well as by the
   surface's joints, so layers thin out into grass and into each other over a
-  metre. Aprons carry no darkening of their own; the shade layer does that.
+  metre. Aprons carry no darkening of their own; the shade layer does that. Earth
+  is blended over the terrain and thins out to nothing (`EARTH_RIM`), so it has no
+  outline whatever the ground's colour.
+- **Infill between timbers** is daub, whatever stone the ground floor is built of
+  (`SettlementWallFinish`), unless the town builds in brick.
+- **Moss on buildings** thins out in tufts like the trunks' (`gradedMossGrowth`).
 
 ## Walls up close
 

@@ -1,6 +1,6 @@
 import * as THREE from 'three/webgpu';
-import { attribute, color, dot, float, fract, mix, normalMap, positionWorld, sin, smoothstep, step, uv, vec2 } from 'three/tsl';
-import { NOISE, planarNoise } from '../../../locations/materials/locationNoise.js';
+import { attribute, color, float, mix, normalMap, positionWorld, smoothstep, step, uv, vec2 } from 'three/tsl';
+import { NOISE, SIGNED_GAIN, planarNoise } from '../../../locations/materials/locationNoise.js';
 import { untiledPavingSamples } from './pavingUntiling.js';
 import { treadPaving } from '../../../../render/materials/townWeathering.js';
 import { TOWN_WET_FAMILIES, wetTownSurface } from '../../../../render/materials/townWetness.js';
@@ -22,6 +22,15 @@ const STONE_TINT = Object.freeze({
  */
 /** The earth photograph is darker than the tone it is tinted to; this brings the product back to it. */
 const EARTH_LIFT = 1.75;
+/**
+ * How much of the ground trodden earth covers at its heart, and between which edge values it thins
+ * out to nothing. It is blended over the terrain rather than tinted to it: the CPU's idea of the
+ * ground's colour is up to a quarter off what is drawn, which outlined every house.
+ */
+const EARTH_COVER = 0.76;
+const EARTH_RIM = Object.freeze([0.1, 0.8]);
+/** How far, in edge value, noise pushes that rim in and out. */
+const EARTH_RIM_SPREAD = 0.4;
 const DEPTH_BIAS = Object.freeze({ earth: -2, cobble: -3, flagstone: -4 });
 
 /**
@@ -76,17 +85,25 @@ export function createPavingMaterial(layer, set, stoneStyle) {
   });
   // The border breaks up stone by stone: toward the edge only texels standing
   // proud survive — the occlusion map is dark in the joints, so those go first.
-  // The cut is also scattered by a fine grain fixed in the world, so the edge is
-  // a thinning of grit over a metre rather than a line: the paving runs out
-  // into the grass, and one layer into the next, without a seam.
+  // The cut also follows two noises fixed in the world: lobes a metre across, where
+  // feet spread it, and grit within them. Both are mipmapped, so the edge neither
+  // sparkles as a per-pixel hash did nor draws a line.
   const cut = smoothstep(0.05, 1, attribute('pavingEdge', 'float'));
-  const grain = fract(sin(dot(positionWorld.xz.mul(31), vec2(12.9898, 78.233))).mul(43758.5453));
+  const spread = (kind, scale) => planarNoise(kind, positionWorld.xz.mul(scale)).sub(0.5).mul(SIGNED_GAIN).mul(0.5).add(0.5).clamp(0, 1);
+  const grain = spread(NOISE.patch, 0.9).mul(0.55).add(spread(NOISE.grit, 2.3).mul(0.45));
   // Colour, relief and occlusion all from one untiled pair of frames, or the relief alone still tiles.
   const surface = untiledPavingSamples(set, uv());
-  material.opacityNode = step(cut, surface.arm.r.mul(0.38).add(grain.mul(0.58)).add(0.04));
+  if (layer === 'earth') {
+    const rim = attribute('pavingEdge', 'float').add(grain.sub(0.5).mul(EARTH_RIM_SPREAD));
+    material.opacityNode = smoothstep(...EARTH_RIM, rim).oneMinus().mul(EARTH_COVER);
+    material.transparent = true;
+    material.depthWrite = false;
+  } else {
+    material.opacityNode = step(cut, surface.arm.r.mul(0.38).add(grain.mul(0.58)).add(0.04));
+    material.alphaTest = 0.5;
+  }
   material.normalNode = normalMap(surface.normal.rgb, vec2(material.normalScale));
   material.aoNode = surface.arm.r;
-  material.alphaTest = 0.5;
   // Paving lies flat open to the rain: stone's darkening and wet gloss, so a
   // street in the rain reads wet rather than only foggy.
   // With the wetness field on, the street is as wet as the ground it is laid on.

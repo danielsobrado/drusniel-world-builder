@@ -1,7 +1,7 @@
 import { float, mix, normalGeometry, normalWorld, normalize, smoothstep, vec2, vec3 } from 'three/tsl';
 import { NOISE, SIGNED_GAIN, planarNoise, triplanarNoise } from '../../editor/locations/materials/locationNoise.js';
 import { triplanarWeights } from '../../editor/locations/materials/LocationShading.js';
-import { mossGrowth } from '../../editor/stylized/surfaceCoatings/MossGrowthMask.js';
+import { gradedMossGrowth, mossGrowth } from '../../editor/stylized/surfaceCoatings/MossGrowthMask.js';
 
 /**
  * The weather a town's buildings have stood in, shared by both town renderers
@@ -31,6 +31,11 @@ const DEFAULT_DUST = 0.28;
  * tinted, each fully moss rather than half-green.
  */
 const MOSS_GROWTH = Object.freeze({ sparse: 0.6, dense: -0.1, edge: 0.12 });
+/**
+ * A lived-in building's moss thins out as a trunk's does (barkCharacter.js): a wide rim that
+ * breaks into tufts, never quite hiding the stone, densest (`body`) on the mossiest building.
+ */
+const MOSS_FADE = Object.freeze({ edge: 0.34, body: [0.5, 0.88] });
 /** How far a joint or crevice lowers the bar for moss: it grows into the mortar first. */
 const MOSS_CREVICE_BIAS = 0.3;
 
@@ -99,7 +104,17 @@ export function weatherTownLayers(colour, { place, up, height = null, family: am
     ? float(1).sub(smoothstep(0, strength.foot, height)).mul(vertical).mul(normalWorld.z.mul(-0.45).add(0.65)).mul(strength.footMoss)
     : null;
   const mossPotential = (climbing ? facing.max(climbing) : facing).mul(family.moss);
-  const moss = mossGrowth({ field: mossField, potential: mossPotential, ...MOSS_GROWTH });
+  // The coat's fine fBm makes the cushions; the grit, a few millimetres a texel, the tufts.
+  const tuft = triplanarNoise(NOISE.grit, place.mul(20), blend);
+  const growth = { field: mossField, potential: mossPotential, ...MOSS_GROWTH };
+  const moss = gathered
+    ? gradedMossGrowth({
+      ...growth,
+      edge: MOSS_FADE.edge,
+      grain: tuft.mul(0.6).add(fineCoat.mul(0.4)),
+      body: mix(float(MOSS_FADE.body[0]), float(MOSS_FADE.body[1]), smoothstep(0.4, 1.6, gathered.x)),
+    })
+    : mossGrowth(growth);
   // Runs: noise stretched along the fall line on the two wall planes, on faces near vertical.
   const wall = (kind, across, down) => {
     const tap = (u) => planarNoise(kind, vec2(u.mul(across), place.y.mul(down)));
@@ -139,9 +154,8 @@ export function weatherTownLayers(colour, { place, up, height = null, family: am
     moss: {
       mask: moss,
       color: vec3(...WEATHER_MOSS).mul(luma.mul(0.9).add(0.55)).mul(strength.mossTone),
-      // The coat's fine fBm makes the cushions; the grit, a few millimetres a texel, the tufts.
       pillow: fineCoat,
-      tuft: triplanarNoise(NOISE.grit, place.mul(20), blend),
+      tuft,
     },
   };
 }

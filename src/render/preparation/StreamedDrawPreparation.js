@@ -8,6 +8,7 @@ import { isDirectInstanceMesh, bindDrawPreparation, bindInitialInstancePreparati
 import { StagedGeometryUploads } from './StagedGeometryUploads.js';
 import { DrawPreparationPriority, DRAW_PRIORITY } from './DrawPreparationPriority.js';
 import { StreamedTextureWarmup } from './StreamedTextureWarmup.js';
+import { GpuBatchFence } from './GpuBatchFence.js';
 import { StagedGeometryVariants } from './StagedGeometryVariants.js';
 
 const MAX_WAIT_FRAMES = 4;
@@ -15,6 +16,11 @@ const MAX_WAIT_FRAMES = 4;
 const MAX_COMPILING_DRAWS = 8;
 // Loading ends once the draw queue has stayed empty this long.
 const LOADING_IDLE_FRAMES = 120;
+/**
+ * The most one frame counts toward `loadingMaxSeconds`. Play's caps are per frame, so a load cut short
+ * by the clock at a frame a second left a town's 300 draws half an hour of queue.
+ */
+const LOADING_FRAME_MAX_MS = 50;
 export const INITIAL_UPLOAD_BYTES_PER_FRAME = 768 * 1024;
 
 /** New renderers are staged on the same scene/pass cache before publication. */
@@ -49,6 +55,7 @@ export class StreamedDrawPreparation {
     this.critical = new Set();
     this.speculative = new Set();
     this.textureWarmup = new StreamedTextureWarmup(renderer);
+    this.loadBatch = new GpuBatchFence(renderer);
     this.hidden = new Map();
     this.disposed = false;
     this.waitFrames = 0;
@@ -60,13 +67,14 @@ export class StreamedDrawPreparation {
     this.preparationCostMs = null;
     this.compileLimit = MAX_COMPILING_DRAWS;
     // Boot is a load: nothing is playable until the first scenery is drawn.
-    this.loadingSince = performance.now();
-    this.loadingIdleFrames = 0;
+    this.beginLoading();
   }
   /** True after boot or a camera cut until the queue drains; the frame loop then admits loading-sized batches. */
   get loading() { return this.loadingSince !== null; }
   beginLoading() {
     this.loadingSince = performance.now();
+    this.loadingFrameAt = this.loadingSince;
+    this.loadingSpentMs = 0;
     this.loadingIdleFrames = 0;
   }
   /** A caller that knows more is coming (visual QA's settle) keeps the load going over a quiet draw queue. */
@@ -78,9 +86,12 @@ export class StreamedDrawPreparation {
   endLoading() { this.loadingSince = null; }
   updateLoading() {
     if (this.loadingSince === null) return;
+    const now = performance.now();
+    this.loadingSpentMs += Math.min(LOADING_FRAME_MAX_MS, now - this.loadingFrameAt);
+    this.loadingFrameAt = now;
     this.loadingIdleFrames = this.requiredPending ? 0 : this.loadingIdleFrames + 1;
     if (this.loadingIdleFrames >= LOADING_IDLE_FRAMES
-      || performance.now() - this.loadingSince > (this.settings.loadingMaxSeconds ?? 60) * 1000) this.loadingSince = null;
+      || this.loadingSpentMs > (this.settings.loadingMaxSeconds ?? 60) * 1000) this.loadingSince = null;
   }
   /** Queued draws something waits on; speculative warming never holds readiness or a load. */
   get requiredPending() {
@@ -342,6 +353,7 @@ export class StreamedDrawPreparation {
     if (shouldYield?.()) return;
     this.publishCompiled();
     if (this.disposed || !this.settings.enabled || !this.canPrepare) return;
+    if (budget?.warmup && this.loadBatch.busy) { PerfCounters.inc('streamedLoadBatchGpuWaits'); return; }
     const targets = [];
     const materials = new Map();
     const originalGeometries = new Map();
@@ -483,6 +495,7 @@ export class StreamedDrawPreparation {
           return false;
         }
       });
+      if (warming) this.loadBatch.submitted();
       const preparedAt = performance.now();
       const elapsed = preparedAt - prepareStarted;
       if (elapsed > slackMs && Number.isFinite(slackMs)) {
@@ -520,6 +533,7 @@ export class StreamedDrawPreparation {
       this.releaseDrawPreparationBinding?.();
       this.releaseInitialInstanceBinding?.();
       this.textureWarmup.dispose();
+      this.loadBatch.dispose();
       PerfCounters.inc('streamedDrawPreparationFailures');
       console.warn('Streamed draw preparation unavailable.', error);
     } finally {
@@ -655,6 +669,7 @@ export class StreamedDrawPreparation {
     this.geometryUploads.dispose();
     this.releaseDrawPreparationBinding?.();
     this.releaseInitialInstanceBinding?.();
+    this.loadBatch.dispose();
     this.textureWarmup.dispose();
   }
 }

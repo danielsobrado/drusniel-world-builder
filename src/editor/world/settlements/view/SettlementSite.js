@@ -54,6 +54,7 @@ const LAYER_ROLE = Object.freeze({ earth: 'earth', cobble: 'cobble', flagstone: 
 
 /** Preparation is waiting on the prop pack: give the frame back rather than spin. */
 const WAIT_FOR_PROPS = Symbol('wait for interior props');
+const WAIT_FOR_ROOMS = 'wait-for-rooms';
 
 /**
  * One settlement as the view holds it: its dressing, its placements and its
@@ -100,6 +101,8 @@ export class SettlementSite {
     this.smithies = [];
     this.paving = new THREE.Group();
     this.paving.name = `settlement-paving-${this.id}`;
+    /** Streets and foundations are drawn; `pavingReady` follows once the rooms are too. */
+    this.groundReady = false;
     this.pavingReady = false;
     this.surfaceResidencyMeshes = [];
     this.job = this.prepare(generator, tileSize, construction);
@@ -140,6 +143,15 @@ export class SettlementSite {
     if (smoke) this.paving.add(smoke);
     const haze = createSettlementHaze(this.plan, heightAt);
     if (haze) this.paving.add(haze);
+    // Streets and foundations first: a city's rooms take minutes, and they are seen through a door.
+    this.foundationArrays = yield* settlementFoundationJob(this.plan, heightAt);
+    yield;
+    const tileMetres = Object.fromEntries(Object.entries(LAYER_ROLE)
+      .map(([layer, role]) => [layer, SETTLEMENT_SURFACE_SETS[this.dressing[role]].tileMetres]));
+    const pavingArrays = yield* settlementPavingJob(this.plan, heightAt, tileMetres);
+    for (const arrays of pavingArrays) yield* prepareSurfaceJob(arrays, true);
+    if (this.foundationArrays) yield* prepareSurfaceJob(this.foundationArrays, true);
+    this.pavingArrays = pavingArrays;
     // Rooms wear the town's own timber, plaster and stone: built once those are in.
     while (this.props === undefined) yield WAIT_FOR_PROPS;
     const rooms = this.review
@@ -150,14 +162,7 @@ export class SettlementSite {
       ? yield* settlementDoorwayJob(rooms, this.props)
       : yield* settlementInteriorJob(rooms, this.props, buildRoom, this.roomIndex);
     yield;
-    this.foundationArrays = yield* settlementFoundationJob(this.plan, heightAt);
-    yield;
-    const tileMetres = Object.fromEntries(Object.entries(LAYER_ROLE)
-      .map(([layer, role]) => [layer, SETTLEMENT_SURFACE_SETS[this.dressing[role]].tileMetres]));
-    this.pavingArrays = yield* settlementPavingJob(this.plan, heightAt, tileMetres);
-    for (const arrays of this.pavingArrays) yield* prepareSurfaceJob(arrays, true);
     for (const arrays of this.interiorArrays ?? []) yield* prepareSurfaceJob(arrays);
-    if (this.foundationArrays) yield* prepareSurfaceJob(this.foundationArrays, true);
   }
 
   /** Runs preparation until `shouldYield`. Returns true once paving geometry exists. */
@@ -173,11 +178,16 @@ export class SettlementSite {
     }
   }
 
-  /** Turns finished paving geometry into meshes, once the dressing's textures are in. */
+  /** Turns the finished streets into meshes and shows them, then the rooms once those are prepared too. */
   *installation() {
+    yield* this.installGround();
+    while (this.job) yield WAIT_FOR_ROOMS;
+    yield* this.installRooms();
+    this.pavingReady = true;
+  }
+
+  *installGround() {
     this.stagedMeshes = [];
-    this.interiorMaterials = new Map();
-    this.interiorSurfaces = { ...this.surfaces, props: this.props?.surface ?? null, furnishings: this.props?.furnishings ?? null };
     for (const arrays of this.pavingArrays) {
       const material = arrays.kind === SHADE_LAYER
         ? createShadeMaterial()
@@ -185,17 +195,10 @@ export class SettlementSite {
       const mesh = pavingMesh(arrays, material);
       // Occlusion darkens what is under it; it must not take a shadow of its own.
       if (arrays.kind === SHADE_LAYER) mesh.receiveShadow = false;
+      // Earth is blended too, and lies beneath the shade.
+      if (arrays.kind === 'earth') mesh.renderOrder = -1;
       this.stagedMeshes.push(mesh);
       yield;
-    }
-    const firstRoom = this.stagedMeshes.length;
-    for (const arrays of this.interiorArrays ?? []) {
-      this.stagedMeshes.push(...createInteriorMeshes([arrays], this.interiorSurfaces, this.interiorMaterials));
-      yield;
-    }
-    if (this.roomIndex) {
-      this.roomMeshes = this.stagedMeshes.slice(firstRoom);
-      for (const room of this.roomIndex.rooms) Object.assign(room, { site: this, meshes: this.roomMeshes });
     }
     if (this.foundationArrays) {
       const stoneSet = this.surfaces?.stone ?? null;
@@ -228,20 +231,42 @@ export class SettlementSite {
       this.stagedMeshes.push(mesh);
       yield;
     }
+    yield* this.publishStaged();
+    this.foundationArrays = null;
+    this.pavingArrays = null;
+    this.groundReady = true;
+  }
+
+  *installRooms() {
+    this.stagedMeshes = [];
+    this.interiorMaterials = new Map();
+    this.interiorSurfaces = { ...this.surfaces, props: this.props?.surface ?? null, furnishings: this.props?.furnishings ?? null };
+    for (const arrays of this.interiorArrays ?? []) {
+      this.stagedMeshes.push(...createInteriorMeshes([arrays], this.interiorSurfaces, this.interiorMaterials));
+      yield;
+    }
+    if (this.roomIndex) {
+      this.roomMeshes = [...this.stagedMeshes];
+      for (const room of this.roomIndex.rooms) Object.assign(room, { site: this, meshes: this.roomMeshes });
+    }
     if (this.review) {
       this.stagedMeshes.push(...this.review.meshes(this.props, this.surfaces));
       yield;
     }
-    yield* stagedDrawPublication(this.paving, this.stagedMeshes, this.getDrawPreparation());
-    this.paving.add(...this.stagedMeshes);
     // Rooms are seen only through their openings; the street's doorways always draw.
-    this.interiorMeshes = this.stagedMeshes.filter(mesh => mesh.userData.interiorKey && !mesh.userData.interiorKey.startsWith('exterior'));
-    this.surfaceResidencyMeshes = this.stagedMeshes;
-    this.stagedMeshes = null;
+    const interiors = this.stagedMeshes.filter(mesh => mesh.userData.interiorKey && !mesh.userData.interiorKey.startsWith('exterior'));
+    yield* this.publishStaged();
+    this.interiorMeshes = interiors;
     this.interiorArrays = null;
-    this.foundationArrays = null;
-    this.pavingArrays = null;
-    this.pavingReady = true;
+  }
+
+  *publishStaged() {
+    if (this.stagedMeshes.length) {
+      yield* stagedDrawPublication(this.paving, this.stagedMeshes, this.getDrawPreparation());
+      this.paving.add(...this.stagedMeshes);
+    }
+    this.surfaceResidencyMeshes = [...this.surfaceResidencyMeshes ?? [], ...this.stagedMeshes];
+    this.stagedMeshes = null;
   }
 
   /**
@@ -259,12 +284,12 @@ export class SettlementSite {
 
   installPaving(shouldYield = () => false) {
     if (this.pavingReady) return true;
-    if (this.job || !this.pavingArrays || !this.surfaces) return false;
+    if (!this.surfaces || (!this.installJob && !this.pavingArrays)) return false;
     this.installJob ??= this.installation();
     for (;;) {
       const step = this.installJob.next();
       if (step.done) { this.installJob = null; return true; }
-      if (step.value === WAIT_FOR_DRAW_PREPARATION) return false;
+      if (step.value === WAIT_FOR_DRAW_PREPARATION || step.value === WAIT_FOR_ROOMS) return false;
       if (shouldYield()) return false;
     }
   }

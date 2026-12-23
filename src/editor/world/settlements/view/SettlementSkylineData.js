@@ -1,5 +1,6 @@
 import { BufferAttribute, BufferGeometry } from 'three/webgpu';
 import { PLASTER_PALETTES, ROOF_PALETTES, STONE_PALETTES } from '../../../workshop/WorkshopPalettes.js';
+import { FRAME_INFILL_FINISH } from './SettlementWallFinish.js';
 import { finishIndexFor } from '../SettlementBuildingCatalog.js';
 import { settlementSkylineArrays } from './SettlementSkylineGeometry.js';
 
@@ -15,9 +16,7 @@ export function skylineColors(style) {
     wood: [0.27, 0.19, 0.13],
     walls: (building) => {
       const finish = style.finishes[finishIndexFor(building.kind, building.variant) % style.finishes.length];
-      return finish === 'masonry'
-        ? stone
-        : linear(PLASTER_PALETTES[finish].base).map((channel) => channel * 0.84);
+      return linear(PLASTER_PALETTES[finish === 'masonry' ? FRAME_INFILL_FINISH : finish].base).map((channel) => channel * 0.84);
     },
   };
 }
