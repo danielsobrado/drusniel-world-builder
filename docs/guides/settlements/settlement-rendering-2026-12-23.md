@@ -74,6 +74,23 @@ two points below, neither streets nor rooms had come after 150 s):
 - **The load lasts while a town in reach lacks streets or rooms**
   (`SettlementView.arriving`). In play its rooms publish at about one draw a second.
 
+Timed A/B, `7c011553` against `f56bef3f` (`settlement-approach --burg 21 --warmup 10 --settle`, 15 s run, A B B A,
+RTX 5050 laptop, installed Chrome):
+
+| | Before | After |
+|---|---|---|
+| Average FPS | 41.4, 40.9 | 36.5, 38.2 |
+| Frame p50, ms | 19.1, 18.6 | 23.7, 22.1 |
+| Frame p95, ms | 51.7, 51.4 | 55.8, 53.6 |
+| Longest frame, ms | 478, 403 | 283, 142 |
+| GPU p50, ms | 21.9, 22.0 | 22.5, 22.7 |
+| Pipelines compiled in play | 33, 33 | 23, 23 |
+
+The runs do not draw the same scene. The old version prepared no more draws after about the first
+4 s, with 56 still waiting at the end; the new one kept preparing them for most of the walk and ended with about 10 % more
+triangles on screen. So part of the cost is scenery that was missing before. How much is not
+separated: the last fifth of the walk, with little left to prepare, was still 3–4 ms a frame slower.
+
 ### One draw per material
 
 three refreshes a node material in full on every draw (about 0.025 ms of main
