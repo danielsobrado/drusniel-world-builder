@@ -36,8 +36,8 @@ interior:
     shelfBooks: [book-01, book-02, book-03]
     writing: [book-open, scroll, book-02]
     wares: [vessel-01, vessel-02, vessel-03, vessel-04, bottle, bottles]
-    # A shop counter's goods: potions, bottles and a pile of coin (MegaKit) beside a jar.
-    shopWares: [potion-01, potion-02, bottles, coin-pile, vessel-02]
+    # A shop counter's goods: potions and bottles (MegaKit) beside a jar; a pile of coin came out as large as a loaf.
+    shopWares: [potion-01, potion-02, bottles, vessel-02]
     # The book laid beside the open one on a study's table.
     writingSide: [book-02, book-stack]
     # The cup beside the Book on a chapel's altar.

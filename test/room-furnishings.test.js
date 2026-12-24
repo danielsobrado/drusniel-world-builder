@@ -152,8 +152,8 @@ test('MegaKit clutter: a place laid at tables, goods on a shop counter, a cup on
   }
   assert.ok(laid > 12 && laid < 36, `${laid} of 40 tables laid from the pack`);
   const goods = new Set(authoredProps.interior.pieces.shopWares);
-  assert.ok(['potion-01', 'coin-pile'].every((key) => goods.has(key)) && !authoredProps.interior.pieces.wares.includes('coin-pile'),
-    'coin and potions are a shop\'s, not a tavern bar\'s');
+  assert.ok(goods.has('potion-01') && !goods.has('coin-pile') && !authoredProps.interior.pieces.wares.includes('potion-01'),
+    'potions are a shop\'s, not a tavern bar\'s, and no heap of coin lies on a counter');
   const altar = room(), bare = room();
   drawPiece(altar, { type: 'book', x: 0, z: 0, y: 1 }, 0, 2.6, pack());
   const withoutCup = { props: new Map([...pack().props].filter(([key]) => key !== 'chalice')) };

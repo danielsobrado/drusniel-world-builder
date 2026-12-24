@@ -128,12 +128,12 @@ const STAND_IN = {
     return Boolean(fit(b, pack, key, p.x, floor, p.z, lengthwise(pack.get(key), p.length, 0.34), [p.length, 0.46, 0.34]));
   },
   counter(b, p, floor, pack) {
-    if (!takes(standIns.counter, p, 6)) return false;
+    // The pack's bar is one block of a shared atlas: across a shop, seen from a pace away, it is a brown blur.
+    if (p.crosswise || !takes(standIns.counter, p, 6)) return false;
     const key = pick(pack, standIns.counter.props, p);
     if (!key) return false;
     const top = p.top ?? STANDARD_TOPS.counter;
-    // The serving side faces the room: +x for a counter along a side wall, the door for one across it.
-    if (p.crosswise) return Boolean(fit(b, pack, key, p.x, floor, p.z, [0, 1], [p.x1 - p.x0, top, 0.5]));
+    // The serving side faces the room: +x for a counter along a side wall.
     return Boolean(fit(b, pack, key, p.x, floor, (p.z0 + p.z1) / 2, [1, 0], [0.5, top, p.z1 - p.z0]));
   },
   pot(b, p, floor, pack) {

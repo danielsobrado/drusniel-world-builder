@@ -210,6 +210,9 @@ export function resolveEmitters(lights) {
     ? light.wicks.map(at => ({ ...light, at, strength: light.strength / light.wicks.length })) : light);
 }
 
+/** How much more a candle gives where no hearth burns. */
+const LONE_CANDLE = 4.5;
+
 /** Fire, candles and daylight a room is lit by, from what stands in it and where its openings are. */
 export function lightsOf(room, pieces, ceiling) {
   // Daylight falls in through each opening, into the room and down onto the floor in front of it.
@@ -218,6 +221,8 @@ export function lightsOf(room, pieces, ceiling) {
     lights.push({ sky: true, opening: OPENING.left, at: [room.x0 + 0.1, 1.6, room.middleZ], dir: [0.8, -0.6, 0], ...DAYLIGHT });
     lights.push({ sky: true, opening: OPENING.right, at: [room.x1 - 0.1, 1.6, room.middleZ], dir: [-0.8, -0.6, 0], ...DAYLIGHT });
   }
+  // A room with no fire is lit by its candle alone, which has to reach its walls: a shop stood dark behind glowing panes.
+  const alone = pieces.some(({ type }) => type === 'hearth') ? 1 : LONE_CANDLE;
   for (const piece of pieces) {
     if (piece.type === 'hearth') {
       // The fire is the room's brightest thing: hot inside the firebox, and a wide warm pool across the floor before it.
@@ -225,7 +230,7 @@ export function lightsOf(room, pieces, ceiling) {
       lights.push({ at: [piece.x, 0.55, piece.z + 0.85], color: FIRE, hearth: true, strength: 3.6, radius: 1.8 });
     }
     if (piece.type === 'sconce') lights.push({ at: [piece.x + piece.facing[0] * 0.3, piece.y + 0.25, piece.z + piece.facing[1] * 0.3], color: CANDLE, strength: 0.6, radius: 0.9 });
-    if (piece.type === 'candle') lights.push({ at: [piece.x, piece.y + 0.3, piece.z], color: CANDLE, strength: 0.6, radius: 0.8 });
+    if (piece.type === 'candle') lights.push({ at: [piece.x, piece.y + 0.3, piece.z], color: CANDLE, strength: 0.6 * alone, radius: 0.8 * Math.sqrt(alone) });
     lights.push(...furnishingLights(piece, FIRE));
     if (piece.type === 'chandelier') lights.push({ at: [piece.x, ceiling - 0.9, piece.z], wicks: chandelierWicks(piece, ceiling), color: CANDLE, strength: 1.3, radius: 1.5 });
   }

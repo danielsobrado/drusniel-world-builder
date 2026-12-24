@@ -135,7 +135,6 @@ export const authoredProps = {
         "potion-01",
         "potion-02",
         "bottles",
-        "coin-pile",
         "vessel-02"
       ],
       "writingSide": [

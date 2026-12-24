@@ -4,6 +4,8 @@ import { foliageLight } from '../../editor/stylized/forest/foliageLight.js';
 
 /** Firelight behind glass: warm, and held under white so the leading and the quarries still read. */
 const WINDOW_GLOW = color('#ff9a3d');
+/** At 1.15 every pane was one cream card, brighter than the room seen through the door beside it. */
+const WINDOW_NIGHT = 0.6;
 /**
  * Glass as the kit's towns draw it: faintly lit by day, so a window reads as a
  * room behind it. Old crown glass is never one sheet: each quarry is its own
@@ -71,5 +73,5 @@ export function glazeWindowRecess(recess, { dusk, home }) {
   recess.metalnessNode = mix(uniform(0.12), uniform(0.3), lead);
   const glass = lead.oneMinus().mul(piece.mul(0.6).add(0.7));
   const lit = dusk.mul(home);
-  recess.emissiveNode = mix(PANE_DAY_GLOW.add(skyInPanes(piece)), WINDOW_GLOW.mul(1.15), lit).mul(glass).mul(water.oneMinus());
+  recess.emissiveNode = mix(PANE_DAY_GLOW.add(skyInPanes(piece)), WINDOW_GLOW.mul(WINDOW_NIGHT), lit).mul(glass).mul(water.oneMinus());
 }

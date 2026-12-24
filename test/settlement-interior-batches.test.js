@@ -34,7 +34,8 @@ class TriangleInteriorBuilder extends InteriorBuilder {
             const far = d[axis] + (c[axis] - d[axis]) * s;
             point[axis] = near + (far - near) * t;
           }
-          this.vertex(point, n, color, s * width, t * height);
+          // A wooden box's lengthwise faces carry their texture turned.
+          this.vertex(point, n, color, this.grainAlongS ? t * height : s * width, this.grainAlongS ? s * width : t * height);
         }
         this.group.indices.push(base, base + 1, base + 2);
       }

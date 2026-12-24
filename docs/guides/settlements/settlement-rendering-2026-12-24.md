@@ -116,6 +116,9 @@ in or beside one of its houses (`RoomDoorways`). While they do not draw, a dark 
 the same median frame at a street (18 ms) and a tavern door (24 ms) on the RTX 5050 on 2026-12-24, in steps of the display's 6 ms, so
 a smaller cost is not excluded.
 
+While a house is still its plain stand-in, its doorway shows that stand-in's flat wall until the finished house replaces it
+(seen in Marlne for some seconds after a camera cut).
+
 ### Light out of the sun
 
 Walls in shade take `lighting.buildingFill` and `buildingBounce` (live as `buildingShade` in `foliageLight.js`), close to what boulders
@@ -125,7 +128,9 @@ the moonlit bounce, so it costs nothing. By day each pane mirrors the sky at its
 there only: timber diagonals over it read as a tangle.
 
 A log house has no rendered wall, so its finish (ochre, limewash) is replaced by grey lime between the stones of its base
-(`SettlementWallFinish`). The shared projection already runs the grain along a beam: do not quarter-turn it for logs.
+(`SettlementWallFinish`). A room with no hearth is lit by its candle alone, which therefore gives several times a hearth room's
+(`LONE_CANDLE`), and panes glow at night no brighter than the room beside them. `InteriorBuilder.box` grains a wooden box along its
+longest side. A shop's counter is always drawn board by board. The shared projection already runs the grain along a beam: do not quarter-turn it for logs.
 
 ### One draw per material
 

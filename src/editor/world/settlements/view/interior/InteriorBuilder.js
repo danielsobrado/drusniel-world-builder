@@ -111,6 +111,9 @@ export class InteriorBuilder {
     this.shadowed = SHADOWED * fill;
   }
 
+  /** Whether the faces being laid carry their member's grain along their first edge (`box`). */
+  grainAlongS = false;
+
   /** Which material what follows is made of. */
   use(key) {
     if (!INTERIOR_MATERIALS.includes(key)) throw new Error(`Unknown interior material: ${key}.`);
@@ -321,6 +324,8 @@ export class InteriorBuilder {
     const width = length(a, b) * density;
     const height = length(a, d) * density;
     const order = outward ? OUTWARD_ORDER : INWARD_ORDER;
+    // The timber sets are grained along v; a face whose member runs along s takes its texture turned.
+    const turned = this.grainAlongS;
     const paint = typeof color === 'function';
     const stride = columns + 1;
     if ((grid || this.nearBases) && stride * (rows + 1) <= this.batches.maxVertices) {
@@ -328,7 +333,7 @@ export class InteriorBuilder {
       for (let row = 0; row <= rows; row++) for (let column = 0; column <= columns; column++) {
         const s = grid ? grid.columns[column] : column / columns;
         const t = grid ? grid.rows[row] : row / rows, p = at(s, t);
-        this.vertex(p, n, paint ? color(p) : color, uvOrigin[0] + s * width, uvOrigin[1] + t * height);
+        this.vertex(p, n, paint ? color(p) : color, uvOrigin[0] + (turned ? t * height : s * width), uvOrigin[1] + (turned ? s * width : t * height));
         if (!row || !column) continue;
         const end = start + row * stride + column, first = end - stride - 1;
         const second = outward ? first + 1 : end - 1, fourth = outward ? end - 1 : first + 1;
@@ -346,7 +351,7 @@ export class InteriorBuilder {
           const x = column + (index === 1 || index === 2 ? 1 : 0), y = row + (index >= 2 ? 1 : 0);
           const s = grid ? grid.columns[x] : x / columns, t = grid ? grid.rows[y] : y / rows;
           const p = at(s, t);
-          this.vertex(p, n, paint ? color(p) : color, uvOrigin[0] + s * width, uvOrigin[1] + t * height);
+          this.vertex(p, n, paint ? color(p) : color, uvOrigin[0] + (turned ? t * height : s * width), uvOrigin[1] + (turned ? s * width : t * height));
         }
         this.group.indices.push(base + order[0], base + order[1], base + order[2]);
         this.group.indices.push(base + order[3], base + order[4], base + order[5]);
@@ -408,12 +413,19 @@ export class InteriorBuilder {
   /** A box seen from outside: four sides, a top, and a bottom when it hangs in the air. */
   box(x0, x1, z0, z1, bottom, top, color, { underside = false, density } = {}) {
     this.parts?.boundary(this, true);
+    // Wood is cut along its length: each side is grained the way the piece is longest.
+    const [w, d, h] = [Math.abs(x1 - x0), Math.abs(z1 - z0), Math.abs(top - bottom)];
+    const wood = this.materialKey === 'wood', alongX = wood && w > d && w > h, alongZ = wood && !alongX && d > h;
+    this.grainAlongS = alongX;
     this.wall(x0, z1, x1, z1, bottom, top, [0, 1], color, density);
     this.wall(x0, z0, x1, z0, bottom, top, [0, -1], color, density);
+    this.grainAlongS = alongZ;
     this.wall(x1, z0, x1, z1, bottom, top, [1, 0], color, density);
     this.wall(x0, z0, x0, z1, bottom, top, [-1, 0], color, density);
+    this.grainAlongS = alongX;
     this.slab(x0, x1, z0, z1, top, true, color, density);
     if (underside) this.slab(x0, x1, z0, z1, bottom, false, color, density);
+    this.grainAlongS = false;
     this.parts?.boundary(this, false);
   }
 

@@ -66,7 +66,7 @@ function tavern(room, building, pieces) {
 function trade(room, building, pieces) {
   const counter = pieces.find(({ type, crosswise }) => type === 'counter' && crosswise);
   if (!counter || !allows(RULES.wares, building, 3)) return [];
-  return [{ type: 'wares', x: counter.x + 0.15, z: counter.z, along: 'x', length: 0.5, count: 2, goods: 'shop', y: counter.top ?? STANDARD_TOPS.counter }];
+  return [{ type: 'wares', x: counter.x + 0.15, z: counter.z, along: 'x', length: Math.min(1.5, (counter.x1 - counter.x0) * 0.6), count: 4, goods: 'shop', y: counter.top ?? STANDARD_TOPS.counter }];
 }
 
 function chapel(room, building, pieces) {

@@ -198,8 +198,24 @@ const DRAW = {
     const top = floor + (p.top ?? STANDARD_TOPS.counter), seat = top - 0.07;
     const [x0, x1, z0, z1] = p.crosswise ? [p.x0, p.x1, p.z - 0.25, p.z + 0.25] : [p.x - 0.25, p.x + 0.25, p.z0, p.z1];
     b.use('wood');
-    b.box(x0 + 0.04, x1 - 0.04, z0 + 0.04, z1 - 0.04, floor, seat, shade(OAK, 0.8));
-    b.box(x0, x1, z0, z1, seat, top, OAK, { underside: true });
+    b.box(x0 + 0.06, x1 - 0.06, z0 + 0.06, z1 - 0.06, floor, seat, shade(OAK, 0.5));
+    // Boards stood along the front and back, no two of a width or a tone, under a top of three planks.
+    const long = p.crosswise ? [x0, x1] : [z0, z1], deep = p.crosswise ? [z0, z1] : [x0, x1];
+    const plank = (a0, a1, d0, d1, bottom, upper, tone, options) => (p.crosswise
+      ? b.box(a0, a1, d0, d1, bottom, upper, shade(OAK, tone), options) : b.box(d0, d1, a0, a1, bottom, upper, shade(OAK, tone), options));
+    const pick = (n) => ((Math.abs(Math.round(p.x * 31 + (p.z ?? p.z0) * 17)) + n * 37) % 11) / 10;
+    for (let at = long[0] + 0.04, n = 0; at < long[1] - 0.08; n += 1) {
+      const end = Math.min(long[1] - 0.04, at + 0.13 + pick(n) * 0.09);
+      const proud = pick(n + 3) * 0.012;
+      plank(at, end - 0.008, deep[0] + 0.04 - proud, deep[0] + 0.07, floor + 0.02, seat, 0.68 + pick(n + 5) * 0.3);
+      plank(at, end - 0.008, deep[1] - 0.07, deep[1] - 0.04 + proud, floor + 0.02, seat, 0.68 + pick(n + 7) * 0.3);
+      at = end;
+    }
+    const third = (deep[1] - deep[0]) / 3;
+    for (let n = 0; n < 3; n += 1) {
+      plank(long[0] - pick(n) * 0.02, long[1] + pick(n + 4) * 0.02, deep[0] + third * n + 0.003, deep[0] + third * (n + 1) - 0.003,
+        seat, top - pick(n + 2) * 0.004, 0.9 + pick(n + 9) * 0.22, { underside: true });
+    }
   },
   cask(b, p, floor) {
     b.use('wood').prism(p.x, p.z, 0.27, floor, floor + 0.78, OAK, { sides: 12, belly: 0.16 });
