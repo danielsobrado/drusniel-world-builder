@@ -41,7 +41,7 @@ the desktop-only refs of 2026-12-08..11 are gone). Serve any of them with
 | `refs/qa/horizon-off` | `hlod.horizonOcclusion.enabled: false` | 53 |
 | `refs/qa/cuttings-off` | `cuttingMaxCutMeters: 0` | 54 |
 | *(2026-12-23)* | **These arms no longer give valid pictures or timings on this laptop:** the tree atlases were rebaked on 2026-12-22, so an older arm draws no distant trees. Rebuild an arm from current `main` before using it. | all |
-| `refs/qa/continuous-lod-off` | obsolete: built on `687632f3` before the stall fix; `main` is off now, use `?continuousLodTransitions=1` | 6 |
+| `refs/qa/continuous-lod-off` | obsolete: built on `687632f3` before the stall fix; `main` is on now, use `?continuousLodTransitions=0` | 6 |
 
 Items 63, 64, 68 and 69 need no arm: `--vista 0`, `hlodOptions=none`, `?vegetationResponse=off` and
 `?crownShadows=0` give their controls on `main`. Item 44's harness arm was not rebuilt (its old arms drew a white
@@ -270,11 +270,12 @@ output to `tmp/lod-phase-0b/item5-<sha8>/` (`<out>` below).
 - Record the results in `docs/qa/lod-transitions/phase-0b/` and here. A failed check turns off the switch it
   measured until fixed (the 2026-12-19 rule above).
 
-### 6. LOD Phase 1 smoke pair and A/B — passed 2026-12-24; switching on waits for the user
+### 6. LOD Phase 1 smoke pair and A/B — passed and switched on 2026-12-24
 
 - **Step 2 passed 2026-12-24 (`441aa42f`, `laptop-rtx5050`):** `lod-reversal` with the switch on: 210 pairs, 87 reversals, 123 acknowledged, 87 cancelled, no
   timeout; longest frame 98 ms (76 off), frame p95 48.5 against 47.9 ms, GPU p50 11.0 both.
-- **Step 3 passed 2026-12-24 on the same commit and machine:** 18 of 18 runs valid, 0 timeouts, all limits met. The switch stays off until the user decides.
+- **Step 3 passed 2026-12-24 on the same commit and machine:** 18 of 18 runs valid, 0 timeouts, all limits met. The user had it switched on in `main` the same day.
+  With it on by default, the grassland pose that once stalled was ready 13.5 s after the cut, without page errors.
   [Evidence](../qa/lod-transitions/phase-01/README.md). Open, and not caused by the switch: one dead tree was missing from one film with it off.
   Reports `tmp/queue-2026-12-24/perf/6smoke-*`.
 
@@ -326,8 +327,8 @@ output to `tmp/lod-phase-0b/item5-<sha8>/` (`<out>` below).
   `test/lod-publication-gating.test.js`. Counters, read through `--lodBaseline 1`: `lodTransitionReversals`,
   `lodTransitionBridges`, `lodTransitionCoalesced`, `lodTransitionPairsStarted` and the three publication counters
   above. The diagnostics' `observedReversals` also counts a continuous pair whose goal turns.
-- **Arms:** the switch is off in `main` since `eefa7b3a`, so the control is plain `main` and the candidate is
-  `main` with `?continuousLodTransitions=1`, both served from the same SHA (at or after the 1D commit).
+- **Arms for a repeat:** the switch is on in `main` since 2026-12-24, so the candidate is plain `main` and the control is
+  `main` with `?continuousLodTransitions=0`, both served from the same SHA (at or after the 1D commit).
   `refs/qa/continuous-lod-off` (built on `687632f3`, before the stall fix) is obsolete; do not use it.
 - **Step 1, native recheck of the stall (first, on `laptop-rtx5050`, the machine that failed):** rerun
   `tmp/probe/probe5.mjs` on the grassland look pose with `?continuousLodTransitions=1` at the 1D commit. A pass

@@ -25,7 +25,6 @@ exceptions.
 | Switch | File | Why it is off | What would turn it on |
 |---|---|---|---|
 | `detailVisibility`, `r187.depthOnlyOcclusion` | `config/render-enhancements.yaml` | Preparing Hi-Z costs more than it saves ([measured](qa/three-r187/p2-occlusion-and-requests-2026-11-26.md)) | A cheaper prepare pass |
-| `continuousLodTransitions` | `config/render-enhancements.yaml` | The native A/B failed on fades that timed out before their publication ([measured](qa/lod-transitions/phase-01/README.md)). Cause fixed 2026-12-23; the native smoke pair and A/B passed 2026-12-24 without a timeout | The user's decision to switch it on |
 | `spatialPerformanceOverlay` | `config/render-enhancements.yaml` | A debug tool | Nothing: turn it on when needed |
 | `vegetationResponse.features.V01` | `editor.config.yaml` | Failed its performance gate ([report](reports/vegetation/vegetation-response-2026-12-23.md)) | A cheaper version |
 | `vegetationResponse.features.V06` | `editor.config.yaml` | Failed its performance gate twice: +1.4 ms GPU, +4.8 ms CPU p95 ([report](reports/vegetation/vegetation-response-2026-12-23.md)) | One precomputed exposure lookup in place of 12–16 texels a vertex |
@@ -76,7 +75,7 @@ numbered 46.
 |---|---|---|
 | [Visual realism](plans/visual-realism/00-start-2026-12-20.md) | Contracts and material recipes; town materials reach the screen | Terrain receiver; binding of weathering, light, relief, optics and effects; one failing energy check in P8. [Ledger](reports/world/visual-realism-2026-12-20.md) |
 | [Interior lighting](plans/interior-hybrid-gi/README.md) | Prototypes of room streaming and traced bounce, not used by the game | Phases 0, 1, 3 and 4 open, 2 and 5 partial, 6 and 7 planned. [Tracker](plans/interior-hybrid-gi/implementation-tracker-2026-12-19.md) |
-| [LOD transitions](plans/lod-transitions/00-baseline-2026-12-22.md) | Baseline accepted; building transitions; phase 1 built, switched off | Phases [2](plans/lod-transitions/02-replacement-readiness-and-gpu-residency-2026-11-30.md), [3](plans/lod-transitions/03-transition-admission-and-budgeting-2026-11-30.md), [4](plans/lod-transitions/04-dither-noise-and-coverage-2026-11-30.md) and [5](plans/lod-transitions/05-spatial-bands-and-staggering-2026-11-30.md), blocked until phase 1 passes |
+| [LOD transitions](plans/lod-transitions/00-baseline-2026-12-22.md) | Baseline accepted; building transitions; phase 1 passed its native A/B and is on since 2026-12-24 ([evidence](qa/lod-transitions/phase-01/README.md)) | Phases [2](plans/lod-transitions/02-replacement-readiness-and-gpu-residency-2026-11-30.md), [3](plans/lod-transitions/03-transition-admission-and-budgeting-2026-11-30.md), [4](plans/lod-transitions/04-dither-noise-and-coverage-2026-11-30.md) and [5](plans/lod-transitions/05-spatial-bands-and-staggering-2026-11-30.md), starting with 2: phase 1 no longer blocks them |
 | [Settlement visual quality](plans/settlements/aaa-settlement-visual-quality-plan-2026-12-03.md) | P0 | P4, P5, P9 and P10 open; P1–P3 and P6–P8 partial |
 | [Foliage LOD and shadows](plans/vegetation/foliage-lod-and-shadow-roadmap-2026-12-01.md) | Lighting calibration | Proxy fidelity; leaf shadows apart from building shadows |
 | [Pass-specific rendering](plans/pass-specific-rendering/README.md) | Audit and first slice | Item 7 was inconclusive |

@@ -1,6 +1,6 @@
 # LOD Phase 1 native smoke pair and A/B
 
-**Verdict: the gates pass; switching `continuousLodTransitions` on is the user's decision.** 2026-12-24, `laptop-rtx5050`, `441aa42f`, 18 of 18 A/B runs and the
+**Verdict: the gates pass, and `continuousLodTransitions` is on in `main` by the user's decision of the same day.** 2026-12-24, `laptop-rtx5050`, `441aa42f`, 18 of 18 A/B runs and the
 smoke pair settled and exited 0. Runs: [metrics.json](metrics.json). The commands are in queue item 6. Medians of three runs, off against on:
 
 | Gate | Result |

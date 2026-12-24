@@ -3,8 +3,7 @@
 # acceptance (long-run queue). Off only where a measurement found a cost or it is a tool:
 # detailVisibility and r187.depthOnlyOcclusion (Hi-Z prepare outweighs its saving on the
 # CPU-bound routes, docs/qa/three-r187/p2-occlusion-and-requests-2026-11-26.md) and
-# spatialPerformanceOverlay (a debug overlay), and continuousLodTransitions (failed its native
-# collision readiness, see below). regionalLazyTrees is on by the user's choice
+# spatialPerformanceOverlay (a debug overlay). regionalLazyTrees is on by the user's choice
 # (2026-12-19): measured +5.2 s cold boot for about 4x smoother streaming after it.
 detailVisibility: false
 # On ahead of its snow/coast visual and hardware acceptance (2026-12-19).
@@ -129,10 +128,9 @@ slicedInstancePublication: true
 initialInstanceUploadSlicing: true
 # LOD Phase 1: reversals keep coverage and per-band masks, a third band bridges instead of
 # overlapping (docs/plans/lod-transitions/01-transition-state-correctness-2026-12-19.md).
-# Off (native gate failed 2026-12-19, laptop-rtx5050, candidate 98bf9889): with it on the
-# collision chunk at the grassland look pose never became owner-ready (-15:31), so every camera
-# cut and player entry there timed out; on its own off restores it. Back on once fixed and item 6 passes.
-continuousLodTransitions: false
+# On since the user's decision of 2026-12-24, after its native A/B passed on laptop-rtx5050
+# (docs/qa/lod-transitions/phase-01/README.md).
+continuousLodTransitions: true
 initialInstanceUploadBudget:
   sliceBytes: 262144
   maxDetachedBytes: 33554432
