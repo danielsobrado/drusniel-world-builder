@@ -12,7 +12,7 @@ import { gradeTownMaterial } from '../../../../render/materials/townGrade.js';
 import { settlementDoorwayJob, settlementInteriorJob } from './SettlementInteriorGeometry.js';
 import { buildingCharacter } from '../../../stylized/surfaceCharacter/characterRule.js';
 import { townBuildingCharacter, townSnow } from './SettlementClimate.js';
-import { anyRoomSeen, roomDoorways } from './interior/RoomDoorways.js';
+import { anyRoomReached, roomReaches } from './interior/RoomReach.js';
 import { settlementPlacementsJob } from './SettlementPlacements.js';
 import { prepareSurfaceJob } from './SettlementPreparationJobs.js';
 import { createSettlementHaze, createSettlementSmoke } from './SettlementSmoke.js';
@@ -274,17 +274,16 @@ export class SettlementSite {
 
   /**
    * Draws a cell's room batches only within `range` metres of its bounds (hidden
-   * again past `range + hysteresis`). From farther out a doorway is a few pixels,
-   * and every batch was a draw on every frame of an approach. Nearer, only while a
-   * doorway of the cell can be seen into from `eye` (RoomDoorways), where one is given.
+   * again past `range + hysteresis`), and there only while `eye`, where one is given,
+   * is at or in one of the cell's houses: no room shows from the street (RoomReach).
    */
   cullInteriors(focus, range, hysteresis, eye = null) {
-    const seen = new Map();
+    const reached = new Map();
     const hiddenFrom = (cell) => {
-      const doorways = eye && cell ? (this.doorways ??= roomDoorways(this.plan.buildings)).get(cell) : null;
-      if (!doorways) return false;
-      if (!seen.has(cell)) seen.set(cell, anyRoomSeen(doorways, eye));
-      return !seen.get(cell);
+      const houses = eye && cell ? (this.roomReaches ??= roomReaches(this.plan.buildings)).get(cell) : null;
+      if (!houses) return false;
+      if (!reached.has(cell)) reached.set(cell, anyRoomReached(houses, eye));
+      return !reached.get(cell);
     };
     for (const mesh of this.interiorMeshes ?? []) {
       const sphere = mesh.geometry.boundingSphere;

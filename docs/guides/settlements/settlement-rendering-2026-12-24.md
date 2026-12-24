@@ -107,15 +107,14 @@ without, 208 s for the version before the real houses. The GPU batch fence makes
 **Timing on this laptop:** after about two minutes of load its processor falls from about 135 % to 70 % of base speed and stays
 there for the runs that follow. Compare only runs in the same state: log `PercentProcessorPerformance`, alternate the versions, and rest between runs.
 
-### Rooms seen from the street
+### Rooms are not seen from the street
 
-Rooms are batched in 256 m cells and drew whenever the player was within 60 m of the cell: about
-250 rooms in view of a street, of which 5 to 9 can be seen. A cell's rooms now draw only while
-one of its doorways is within 95 m, turned to the eye and in front of it (`RoomDoorways`).
-In a planned city of 16,000 that is about a third fewer rooms and batches. Smaller cells would save more, but
-make 3 to 8 times as many meshes to prepare on arrival. Seen on the RTX 5050 at four
-spots in Hatham: the pictures match with the rule on and off, and up to half the room batches go (60 to 30, 24 to 12). At the
-one spot timed on a quiet PC it saved 0.4 ms a frame, faster in 7 of 8 pairs.
+No room shows from outside: the leaded panes are opaque, and every open door has a dark panel across it, because the shell's
+masonry is never cut (seen up close at a shop and a bakery on 2026-12-24: painting the rooms red changed nothing). So a 256 m
+cell's rooms draw only while the camera is within 3 m of one of its houses or inside it (`RoomReach`); within 60 m of the cell they
+all drew before, about 250 of them. The door's frame, leaf and panel are separate batches and always draw. The tavern review
+fixture, whose doorway is cut through, keeps its own untagged meshes. Whoever cuts doorways through in towns must widen this rule.
+An earlier rule kept rooms while a doorway faced the eye; it saved 0.4 ms a frame at one spot. This one has not been timed.
 
 ### One draw per material
 
