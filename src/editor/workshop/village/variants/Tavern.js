@@ -48,7 +48,7 @@ export function tavernDesign(recipe) {
       const groundFacades = facades.get(ground.id);
       kit.within(storeyRoot(ground), () => {
         for (const facade of Object.values(groundFacades)) joists(kit, facade, floor - 0.14, { out: JETTY + 0.1, spacing: 0.95 });
-        buildHangingSign(kit, groundFacades.front, groundFacades.front.length - 0.45, floor - 0.3, { out: 1.05 });
+        buildHangingSign(kit, groundFacades.front, groundFacades.front.length - 0.45, floor - 0.3, { out: 1.05, device: 'tankard' });
       });
       kit.within(storeyRoot(upper), () => {
         const roof = buildRoof(kit, {

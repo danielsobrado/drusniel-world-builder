@@ -22,6 +22,8 @@ const BORDER = 0.55;
 const APPROACH_RIBBON_WIDTH = 1.15;
 /** Metres of trodden earth past a paved street's or square's border, to meet the houses' own (APRON). */
 const VERGE = 2.6;
+/** Metres a square lies above the streets and door walks that run onto it, so their frayed ends stay under its flags. */
+const SQUARE_SEAT = 0.02;
 /** Cross-section stations, as a fraction of the half-width, and their `edge`. */
 const STATIONS = Object.freeze([[-1, 1], [-0.62, 0.18], [0, 0], [0.62, 0.18], [1, 1]]);
 /** Radius around an interior street junction or square rim over which road crown fades to flat. */
@@ -441,8 +443,8 @@ export function* settlementPavingJob(plan, heightAt, tileMetres) {
       const kind = piece === 0 ? surface : 'earth';
       yield* addRibbon(buffers.get(kind), smoothPath(points, closed), street.width, {
         closed,
-        // A street that springs from another one starts under it; only its free end frays.
-        fadeStart: piece === 1 ? false : street.kind === 'walk',
+        // Both ends fray: a start under another street is hidden by it, and one that springs from open ground is not cut straight.
+        fadeStart: piece === 0,
         fadeEnd: !(piece === 0 && pieces[1]),
         tone: street.kind === 'walk' ? 0.94 : 1,
         rutted: street.kind === 'main' && kind === 'earth' && rank > 0,
@@ -470,7 +472,7 @@ export function* settlementPavingJob(plan, heightAt, tileMetres) {
   }
   for (const square of squares) {
     // Out to the house fronts that wall the square (see `squareFrontage`).
-    yield* addDisc(buffers.get(rank >= 1 ? 'flagstone' : 'earth'), square.radius + 2.2, heightAt, 1.03, square.x, square.z);
+    yield* addDisc(buffers.get(rank >= 1 ? 'flagstone' : 'earth'), square.radius + 2.2, (x, z) => heightAt(x, z) + SQUARE_SEAT, 1.03, square.x, square.z);
     if (rank >= 1) yield* addDisc(buffers.get('earth'), square.radius + 2.2 + VERGE, heightAt, 1, square.x, square.z);
     yield;
   }

@@ -40,7 +40,7 @@ const CAP_STONE = [0.84, 0.82, 0.78];
 const SKIP_KINDS = new Set(['wall', 'tower', 'gatehouse', ...FORMED_KINDS]);
 
 /**
- * Shared bilinear terrain height sampler matching the rendered terrain mesh.
+ * Shared terrain height sampler matching the rendered terrain mesh, triangle for triangle.
  * Used by both `SettlementSite` and `SettlementCollisionProvider` so rendering
  * and collision sample identical ground elevations at every foundation vertex.
  */
@@ -62,9 +62,16 @@ export function createSettlementTerrainHeightSampler(sampleCellHeight, settlemen
     const z0 = Math.floor(cellZ);
     const tx = cellX - x0;
     const tz = cellZ - z0;
-    const north = vertex(x0, z0) + (vertex(x0 + 1, z0) - vertex(x0, z0)) * tx;
-    const south = vertex(x0, z0 + 1) + (vertex(x0 + 1, z0 + 1) - vertex(x0, z0 + 1)) * tx;
-    return north + (south - north) * tz;
+    // The mesh splits a cell along the diagonal from its low corner to its high one. A bilinear
+    // blend curves between them, and on a bent cell the ground came up through paving laid on it.
+    const low = vertex(x0, z0);
+    const high = vertex(x0 + 1, z0 + 1);
+    if (tx >= tz) {
+      const side = vertex(x0 + 1, z0);
+      return low + (side - low) * tx + (high - side) * tz;
+    }
+    const side = vertex(x0, z0 + 1);
+    return low + (side - low) * tz + (high - side) * tx;
   };
 }
 

@@ -50,7 +50,7 @@ export function shopDesign(recipe) {
           if (!opening.door) buildShopFront(kit, front, opening);
         }
         joists(kit, front, ground - 0.14, { out: 0.45, spacing: 0.8 });
-        buildHangingSign(kit, front, 0.45, ground - 0.25, { out: 1.0 });
+        buildHangingSign(kit, front, 0.45, ground - 0.25, { out: 1.0, device: 'scales' });
       });
       kit.within(storeyRoot(dwelling), () => {
         const roof = buildRoof(kit, {

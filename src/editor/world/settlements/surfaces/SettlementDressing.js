@@ -59,7 +59,7 @@ const tintable = (exposure) => Object.freeze({ fade: 1, lichen: 0, occlusionStre
 
 export const SETTLEMENT_SURFACE_SETS = Object.freeze({
   'cobble-grey': Object.freeze({ source: 'cobblestone_floor_08', tileMetres: 1.9, ...CLOSE_UP }),
-  'cobble-mossy': Object.freeze({ source: 'cobblestone_floor_04', tileMetres: 2.2, ...CLOSE_UP }),
+  'cobble-mossy': Object.freeze({ source: 'cobblestone_floor_04', tileMetres: 2.2, saturation: 0.6, ...CLOSE_UP }),
   'cobble-dark': Object.freeze({ source: 'cobblestone_05', tileMetres: 1.7, brightness: 1.12, ...CLOSE_UP }),
   // The medieval kit's own setts (medkit/scans.py), so both town renderers pave alike.
   'cobble-kit': Object.freeze({ source: 'cobblestone_floor_01', tileMetres: 1.6, ...CLOSE_UP }),

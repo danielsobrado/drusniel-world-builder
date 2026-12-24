@@ -126,6 +126,7 @@ While a house is still its plain stand-in, its doorway shows that stand-in's fla
 - **Paving edges.** The last stones sink into soil, joints first, and soil drifts over squares in patches (`SettlementPavingMaterial`).
   Trodden earth reaches 3.4 m from a plot, in rings no more than 0.8 m apart: further apart, the slope pokes through as pale shards.
   Paved streets and squares carry a 2.6 m earth verge of their own (`VERGE`), so no raw terrain shows between house and street.
+  Town ground follows the two triangles each terrain cell is drawn as (`createSettlementTerrainHeightSampler`), and a square lies 2 cm over the streets that meet it (`SQUARE_SEAT`).
 - **Wood** weathers to silver-grey in patches (`silver` in `townWeathering.js`) and is drawn away from the workshop's red (`KIT_HUE.wood`).
 - **Door light.** At night each door throws a fan of firelight on the ground (`DoorGlow`, one draw a town). It multiplies the
   ground already drawn, so it needs no scene light and adds nothing by day. Taverns, inns, shops, bakeries and smithies always have

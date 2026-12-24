@@ -33,6 +33,8 @@ const EARTH_RIM = Object.freeze([0.1, 0.8]);
 const EARTH_RIM_SPREAD = 0.4;
 /** How far, in the height the border is cut by, soil lies up the last stones of a pavement, and how much of them it hides. */
 const SOIL_REACH = 0.42;
+/** The laid earth beside it is the same soil through a photograph of dirt; without that share the rim shone twice as bright. */
+const SOIL_TONE = 0.55;
 const SOIL_COVER = 0.85;
 /** How much of the stones a drift of soil hides out in the open. */
 const DRIFT_COVER = 0.6;
@@ -125,7 +127,7 @@ export function createPavingMaterial(layer, set, stoneStyle) {
     // And soil drifts over the middle in patches metres across, lying in the hollows: a square is not one clean sheet.
     const patch = smoothstep(0.52, 0.72, planarNoise(NOISE.patch, positionWorld.xz.mul(0.21).add(5.3)));
     const drifted = patch.mul(smoothstep(0.35, 0.75, proud).oneMinus()).mul(DRIFT_COVER);
-    laidColour = mix(laidColour, townEarthNode('pavingSoil').mul(grain.mul(0.5).add(0.75)), sunk.max(drifted));
+    laidColour = mix(laidColour, townEarthNode('pavingSoil').mul(grain.mul(0.5).add(0.75)).mul(SOIL_TONE), sunk.max(drifted));
   }
   const wet = wetTownSurface(laidColour, surface.arm.g, float(1), family);
   material.colorNode = wet.color;

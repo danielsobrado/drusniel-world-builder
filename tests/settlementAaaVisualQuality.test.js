@@ -171,7 +171,7 @@ test('6. Rendering & collision parity + outward normals across rotations and per
   const sampleCell = (cx, cz) => 20 - (cx - 10) * 0.45 - (cz - 20) * 0.35;
   const heightA = createSettlementTerrainHeightSampler(sampleCell, settlement, 2);
   const heightB = createSettlementTerrainHeightSampler(sampleCell, settlement, 2);
-  assert.equal(heightA(3.2, -1.7), heightB(3.2, -1.7), 'shared bilinear sampler must be identical across rendering & collision');
+  assert.equal(heightA(3.2, -1.7), heightB(3.2, -1.7), 'shared terrain sampler must be identical across rendering & collision');
 
   for (const yaw of rotations) {
     const building = { kind: 'house', x: 10, z: -8, width: 4.0, depth: 4.0, yaw, pad: 24, front: [10, -2], door: { x: 1.5, z: 2 } };
@@ -195,6 +195,14 @@ test('6. Rendering & collision parity + outward normals across rotations and per
     while (plinthTriangles * 3 < arrays.indices.length && !rises(plinthTriangles)) plinthTriangles += 1;
     assertOutwardBoxWinding(arrays, plinthCenter, 0, plinthTriangles);
   }
+});
+
+test('6b. Town ground follows the two triangles a terrain cell is drawn as, not a blend across them', () => {
+  const corner = (x, z) => (x === 1 && z === 0 ? 1 : 0);
+  const heightAt = createSettlementTerrainHeightSampler(corner, { cellX: 0, cellZ: 0 }, 1);
+  assert.equal(heightAt(0.5, 0.5), 0, 'the split runs from the low corner to the high one');
+  assert.equal(heightAt(0.75, 0.25), 0.5);
+  assert.equal(heightAt(0.25, 0.75), 0);
 });
 
 test('7. Road crossroads & square boundaries: interior junctions flatten road crown smoothly', () => {

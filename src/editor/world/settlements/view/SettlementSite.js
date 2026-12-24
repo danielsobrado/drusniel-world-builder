@@ -27,7 +27,7 @@ const STONE_SINK = 0.06;
 
 /**
  * Ground height at a plan-space point, as the terrain mesh draws it: the
- * generator's height at the four surrounding vertices, bilinearly blended.
+ * generator's height at the corners of the triangle the point falls in.
  * Sampling the height function itself between vertices would follow a surface
  * the mesh does not have, and paving would dip under it on every slope.
  */

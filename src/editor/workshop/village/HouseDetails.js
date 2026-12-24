@@ -192,8 +192,17 @@ export function buildStairs(kit, from, to, { width = 1.1, steps = 8, material = 
   }
 }
 
-/** A Skyrim-style framed signboard hung from an ornate forged-iron scroll bracket. */
-export function buildHangingSign(kit, facade, u, y, { out = 1.0 } = {}) {
+/**
+ * What a trade hangs over its door, cut in pale stone and let through the board so it shows on both
+ * faces: pieces as [up, along, height, length], in metres from the board's middle.
+ */
+const SIGN_DEVICES = Object.freeze({
+  tankard: [[-0.03, -0.03, 0.24, 0.17], [0.115, -0.03, 0.055, 0.2], [0.05, 0.105, 0.032, 0.09], [-0.09, 0.105, 0.032, 0.09], [-0.02, 0.14, 0.15, 0.032]],
+  scales: [[0, 0, 0.32, 0.03], [-0.165, 0, 0.032, 0.16], [0.13, 0, 0.03, 0.42], [0.05, -0.19, 0.14, 0.014], [0.05, 0.19, 0.14, 0.014], [-0.03, -0.19, 0.036, 0.15], [-0.03, 0.19, 0.036, 0.15]],
+});
+
+/** A Skyrim-style framed signboard hung from an ornate forged-iron scroll bracket, with its trade's device. */
+export function buildHangingSign(kit, facade, u, y, { out = 1.0, device = null } = {}) {
   // Wall mounting plate & horizontal cantilever bar with finial tip.
   kit.add('metal', facadeBeam(facade, [u, y - 0.52, 0.01], [u, y + 0.12, 0.01], 0.085, { proud: 0.03 }));
   kit.add('metal', facadeBeam(facade, [u, y, 0], [u, y, out + 0.12], 0.048, { proud: 0.048 }));
@@ -216,6 +225,11 @@ export function buildHangingSign(kit, facade, u, y, { out = 1.0 } = {}) {
     detail: 1,
     bevelRatio: 0.14,
   }));
+  for (const [up, along, height, depth] of SIGN_DEVICES[device] ?? []) {
+    kit.add('stone', beveledBox({
+      width: 0.084, height, depth, position: facadePoint(facade, u, y - 0.44 + up, cz + along), rotation: [0, facade.yaw, 0], detail: 1, bevelRatio: 0.2,
+    }));
+  }
   for (const dy of [-0.26, 0.26]) {
     kit.add('wood', beveledBox({
       width: 0.088,
