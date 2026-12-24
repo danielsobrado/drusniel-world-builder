@@ -5,6 +5,7 @@ import { addFacadeColumn, boxFacades, facadeBeam, facadePoint } from './HouseFac
 import { buildOpenings } from './HouseOpenings.js';
 import { stoneTimberFrame, timberFrame } from './HouseTimberFrame.js';
 import { layLogWall } from './HouseLogWall.js';
+import { wallShell } from './HouseWallShell.js';
 
 /** Masonry is laid this far below the ground line so a gentle slope never shows a gap. */
 export const GROUND_SINK = 0.3;
@@ -179,18 +180,9 @@ export function layQuoins(kit, facade, { thickness, ground = false, roofed = fal
 }
 
 /** One continuous plaster shell across a facade; openings are inserts standing proud of it. */
-export function layPlasterWall(kit, facade, { thickness }) {
+export function layPlasterWall(kit, facade, { thickness, openings = [] }) {
   const span = wallSpan(facade, thickness);
-  const height = facade.y1 - facade.y0;
-  kit.add('mortar', beveledBox({
-    width: span.end - span.start,
-    height,
-    depth: thickness,
-    position: facadePoint(facade, (span.start + span.end) / 2, facade.y0 + height / 2, -thickness / 2),
-    rotation: [0, facade.yaw, 0],
-    detail: 1,
-    bevelRatio: 0.02,
-  }));
+  for (const sheet of wallShell(kit, facade, { ...span, depth: thickness, d: -thickness / 2, openings })) kit.add('mortar', sheet);
 }
 
 /**
@@ -199,17 +191,8 @@ export function layPlasterWall(kit, facade, { thickness }) {
  */
 export function layBoardWall(kit, facade, { thickness, openings = [] }) {
   const span = wallSpan(facade, thickness);
-  const height = facade.y1 - facade.y0;
   // The boards stand upright, so their grain does too.
-  kit.add('wood', quarterTurnUv(beveledBox({
-    width: span.end - span.start,
-    height,
-    depth: thickness,
-    position: facadePoint(facade, (span.start + span.end) / 2, facade.y0 + height / 2, -thickness / 2),
-    rotation: [0, facade.yaw, 0],
-    detail: 1,
-    bevelRatio: 0.02,
-  })));
+  for (const sheet of wallShell(kit, facade, { ...span, depth: thickness, d: -thickness / 2, openings })) kit.add('wood', quarterTurnUv(sheet));
   const extents = openings.map((opening) => {
     const u = facade.length / 2 + opening.centerX;
     return {
@@ -298,7 +281,7 @@ export function buildStorey(kit, storey, resolved) {
       } else if (storey.wall === 'logs') {
         layLogWall(kit, facade, { thickness, openings, phase: side === 'front' || side === 'back' ? 0 : 1 });
       } else {
-        layPlasterWall(kit, facade, { thickness });
+        layPlasterWall(kit, facade, { thickness, openings });
         const { braces = 'none', spacing = 1.5, rails = [] } = frameFor(storey, side);
         timberFrame(kit, framing[side], { braces, spacing, rails, openings });
       }

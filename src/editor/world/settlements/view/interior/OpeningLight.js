@@ -13,7 +13,12 @@ import { ANGLE_STEP, OPENING_RANGE } from './OpeningBake.js';
 export const openingFill = frameUniform(new Color(0.65, 0.72, 0.84));
 export const openingKey = frameUniform(new Color(0, 0, 0));
 export const openingNight = frameUniform(0);
+/** Light with no direction that a room has of its own: moonlit by night, off its floor and walls by day. */
 export const nightBounce = frameUniform(new Color(0, 0, 0));
+/** Share of the day's sky light that reaches every corner of a room off its floor and walls; live for tuning. */
+export const roomDayBounce = { value: getSettlementVisualQualityConfig().lighting.roomDayBounce };
+/** What boards and daub do to the sky light they throw back round a room. */
+const ROOM_WARMTH = Object.freeze({ r: 1.22, b: 0.74 });
 export const windowGain = frameUniform(0);
 export const roomFireGain = frameUniform(1);
 
@@ -31,7 +36,8 @@ export function updateOpeningLight(hemisphere, nightness = 0, directShare = 1) {
     openingFill.value.setRGB(0.65, 0.72, 0.84).multiplyScalar(day);
   }
   const sky = openingFill.value;
-  nightBounce.value.copy(sky).multiplyScalar(roomNightBounce * nightness ** 2 / (1 + 4 * sky.g));
+  const moonlit = roomNightBounce * nightness ** 2 / (1 + 4 * sky.g), daylit = roomDayBounce.value * day;
+  nightBounce.value.setRGB(sky.r * (moonlit + daylit * ROOM_WARMTH.r), sky.g * (moonlit + daylit), sky.b * (moonlit + daylit * ROOM_WARMTH.b));
   openingKey.value.copy(settlementSunlight.radiance.value).multiplyScalar(roomSunGain * day);
 }
 

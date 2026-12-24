@@ -41,10 +41,10 @@ const MOSS_CREVICE_BIAS = 0.3;
 
 /**
  * How strongly the grime shows, metres the damp foot climbs, and how far moss follows it up the wall
- * and leaves the shaded side, how dark moss and damp are, and how ragged a moss patch's outline is. PLAIN is a building with no character of its own (workshop, baked assets).
+ * and leaves the shaded side, the metres of wall it may climb and how green it is, how dark moss and damp are, and how ragged a moss patch's outline is. PLAIN is a building with no character of its own (workshop, baked assets).
  */
-const PLAIN = Object.freeze({ streak: 0.19, drip: 0.27, damp: 0.42, foot: 1.15, wash: 0.42, soot: 0, footMoss: 0, mossTone: 1, dampTone: 1, ragged: 0 });
-const GATHERED = Object.freeze({ streak: 0.36, drip: 0.5, damp: 0.68, foot: 1.9, wash: 0.7, soot: 0.55, footMoss: 1.4, mossTone: 0.6, dampTone: 0.62, ragged: 0.7 });
+const PLAIN = Object.freeze({ streak: 0.19, drip: 0.27, damp: 0.42, foot: 1.15, wash: 0.42, soot: 0, footMoss: 0, mossFoot: 1.15, mossHue: 1, mossTone: 1, dampTone: 1, ragged: 0 });
+const GATHERED = Object.freeze({ streak: 0.36, drip: 0.5, damp: 0.68, foot: 1.9, wash: 0.7, soot: 0.55, footMoss: 0.95, mossFoot: 0.95, mossHue: 0.62, mossTone: 0.6, dampTone: 0.62, ragged: 0.7 });
 
 /** Per material family: how much of each the surface takes. */
 export const WEATHER_FAMILIES = Object.freeze({
@@ -55,6 +55,12 @@ export const WEATHER_FAMILIES = Object.freeze({
   // `soot`: grime lying on the slope itself, where nothing runs or splashes; only on a building with its own character.
   roof: Object.freeze({ moss: 0.38, streaks: 0, damp: 0, dust: 0.32, cracks: 0, wash: 0.45, soot: 0.8 }),
 });
+
+/** The moss green drawn toward its own grey, so it lies on stone as growth, not paint. */
+function mossTint(keep) {
+  const grey = WEATHER_MOSS[0] * 0.3 + WEATHER_MOSS[1] * 0.55 + WEATHER_MOSS[2] * 0.15;
+  return WEATHER_MOSS.map(channel => grey + (channel - grey) * keep);
+}
 
 /** One building's amounts: its family's, scaled by its own moss (x), grime (y) and wear (z). */
 function gatheredFamily(family, gathered) {
@@ -101,7 +107,7 @@ export function weatherTownLayers(colour, { place, up, height = null, family: am
   const vertical = float(1).sub(up.abs()).clamp(0, 1);
   // Splash and shade keep a wall's foot damp: moss climbs from it, highest on the shaded (-Z) side.
   const climbing = height && strength.footMoss > 0
-    ? float(1).sub(smoothstep(0, strength.foot, height)).mul(vertical).mul(normalWorld.z.mul(-0.45).add(0.65)).mul(strength.footMoss)
+    ? float(1).sub(smoothstep(0, strength.mossFoot, height)).mul(vertical).mul(normalWorld.z.mul(-0.45).add(0.65)).mul(strength.footMoss)
     : null;
   const mossPotential = (climbing ? facing.max(climbing) : facing).mul(family.moss);
   // The coat's fine fBm makes the cushions; the grit, a few millimetres a texel, the tufts.
@@ -153,7 +159,7 @@ export function weatherTownLayers(colour, { place, up, height = null, family: am
     color: weathered,
     moss: {
       mask: moss,
-      color: vec3(...WEATHER_MOSS).mul(luma.mul(0.9).add(0.55)).mul(strength.mossTone),
+      color: vec3(...mossTint(strength.mossHue)).mul(luma.mul(0.9).add(0.55)).mul(strength.mossTone),
       pillow: fineCoat,
       tuft,
     },

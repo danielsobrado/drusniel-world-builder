@@ -1,6 +1,6 @@
-import { beveledBox, quarterTurnUv } from '../ProceduralWorkshopGeometry.js';
-import { facadeBeam, facadePoint } from './HouseFacade.js';
+import { facadeBeam } from './HouseFacade.js';
 import { openingExtent } from './HouseTimberFrame.js';
+import { wallShell } from './HouseWallShell.js';
 
 /**
  * Log-built walls: stacked round logs, broken around the openings, whose ends
@@ -43,18 +43,12 @@ function logSegments(u0, u1, y, extents) {
  *   alternate courses at the corners.
  */
 export function layLogWall(kit, facade, { thickness, openings = [], phase = 0 }) {
-  const height = facade.y1 - facade.y0;
   const side = facade.side === 'left' || facade.side === 'right';
   const inset = side ? thickness : 0;
-  kit.add('wood', beveledBox({
-    width: facade.length - inset * 2,
-    height,
-    depth: thickness * 0.6,
-    position: facadePoint(facade, facade.length / 2, facade.y0 + height / 2, -thickness * 0.4),
-    rotation: [0, facade.yaw, 0],
-    detail: 1,
-    bevelRatio: 0.02,
-  }));
+  const height = facade.y1 - facade.y0;
+  for (const sheet of wallShell(kit, facade, { start: inset, end: facade.length - inset, depth: thickness * 0.6, d: -thickness * 0.4, openings })) {
+    kit.add('wood', sheet);
+  }
   const extents = openings.map((opening) => openingExtent(facade, opening, 0.07));
   const pitch = LOG_DIAMETER * COURSE;
   const courses = Math.max(2, Math.round(height / pitch));
@@ -69,14 +63,14 @@ export function layLogWall(kit, facade, { thickness, openings = [], phase = 0 })
     for (const [a, b] of logSegments(start, end, y, extents)) {
       const girth = step / COURSE * (0.9 + kit.random() * 0.2);
       const sway = (kit.random() - 0.5) * 0.03;
-      // Grain runs along the log; the shared projection lays it across a horizontal beam.
-      kit.add('wood', quarterTurnUv(facadeBeam(
+      // The shared projection already runs the grain along a beam: turned, it lay across the log in bands.
+      kit.add('wood', facadeBeam(
         facade,
         [a, y + sway, girth / 2 - thickness * 0.15],
         [b, y - sway, girth / 2 - thickness * 0.15],
         girth,
         { proud: girth, bevelRatio: LOG_BEVEL },
-      )));
+      ));
     }
   }
 }

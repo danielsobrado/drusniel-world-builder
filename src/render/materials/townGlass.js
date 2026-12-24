@@ -1,4 +1,6 @@
-import { abs, color, floor, fract, min, mix, normalGeometry, positionGeometry, sin, smoothstep, step, uniform, vec3 } from 'three/tsl';
+import { abs, color, dot, float, floor, fract, max, min, mix, normalGeometry, normalWorld, positionGeometry, positionWorld, cameraPosition, normalize, reflect, sin, smoothstep, step, uniform, vec3 } from 'three/tsl';
+
+import { foliageLight } from '../../editor/stylized/forest/foliageLight.js';
 
 /** Firelight behind glass: warm, and held under white so the leading and the quarries still read. */
 const WINDOW_GLOW = color('#ff9a3d');
@@ -11,7 +13,9 @@ const WINDOW_GLOW = color('#ff9a3d');
 const PANE = vec3(0.1, 0.105, 0.09);
 const PANE_GREEN = vec3(0.07, 0.1, 0.075);
 const LEAD = vec3(0.03, 0.03, 0.03);
-const PANE_DAY_GLOW = color('#ffe0a8').mul(0.08);
+const PANE_DAY_GLOW = color('#ffe0a8').mul(0.014);
+/** By day a quarry mirrors the sky or the dark street, by how it sits in its lead: tilt, least mirror face on, and gain. */
+const PANE_TILT = 0.34, PANE_MIRROR = 0.3, PANE_SKY = 1.15;
 /**
  * Still water in a fountain or well: the workshop makes it of the same family, lying flat.
  * It mirrors the sky and never lights up at dusk.
@@ -39,6 +43,16 @@ function quarries() {
   return { lead, piece };
 }
 
+/** The sky each quarry gives back, from its own tilt: one flat tan sheet read as board, not glass. */
+function skyInPanes(piece) {
+  const turn = fract(piece.mul(57.31));
+  const normal = normalize(normalWorld.add(vec3(turn.sub(0.5), piece.sub(0.42), fract(piece.mul(91.7)).sub(0.5)).mul(PANE_TILT)));
+  const sight = normalize(positionWorld.sub(cameraPosition));
+  const grazing = float(1).sub(max(dot(sight.negate(), normal), 0));
+  const mirror = mix(float(PANE_MIRROR), float(1), grazing.mul(grazing).mul(grazing));
+  return foliageLight.skyColor.mul(smoothstep(-0.12, 0.5, reflect(sight, normal).y)).mul(mirror).mul(PANE_SKY);
+}
+
 /**
  * Glaze a workshop window recess: leaded glass, faintly lit by day as the kit
  * towns' are, glowing warm with `dusk` where `home` (0..1) says someone is in.
@@ -56,5 +70,6 @@ export function glazeWindowRecess(recess, { dusk, home }) {
   recess.roughnessNode = mix(mix(piece.mul(0.12).add(0.06), uniform(0.7), lead), WATER_ROUGHNESS, water);
   recess.metalnessNode = mix(uniform(0.12), uniform(0.3), lead);
   const glass = lead.oneMinus().mul(piece.mul(0.6).add(0.7));
-  recess.emissiveNode = mix(PANE_DAY_GLOW, WINDOW_GLOW.mul(1.15), dusk.mul(home)).mul(glass).mul(water.oneMinus());
+  const lit = dusk.mul(home);
+  recess.emissiveNode = mix(PANE_DAY_GLOW.add(skyInPanes(piece)), WINDOW_GLOW.mul(1.15), lit).mul(glass).mul(water.oneMinus());
 }

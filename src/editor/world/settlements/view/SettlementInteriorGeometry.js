@@ -54,9 +54,7 @@ const BEAM = [0.3, 0.19, 0.12];
 const DAUB = [0.64, 0.53, 0.38];
 const BASE_STONE = [0.36, 0.34, 0.31];
 const HEARTH_FLAGS = [0.3, 0.29, 0.27];
-/** Doorway and windows seen from the room: the bright street outside, ground below the sky, and leaded glass. */
-const STREET = [0.4, 0.36, 0.28];
-const SKY = [0.5, 0.62, 0.85];
+/** Leaded glass seen from the room. */
 const GLASS = [0.4, 0.5, 0.46];
 /** Height of the stone base course round the room, and spacing of posts and joists. */
 const FRAME = Object.freeze({ base: 0.85, posts: 1.9, joists: 0.95 });
@@ -257,18 +255,11 @@ export function addRoom(b, building, shell, props, layout = null, mood = NEUTRAL
   else standardFrame(b, shell, floor, top, doorTop, hearth, plan);
   b.use('wood');
   // The thickness of the wall in the doorway: both reveals, the soffit and the threshold.
-  const reveal = plan.openEntrance ? front + 0.08 : front;
+  const reveal = front + 0.08;
   b.wall(doorLeft, inner, doorLeft, reveal, floor, doorTop, [1, 0], BEAM, 0.9);
   b.wall(doorRight, inner, doorRight, reveal, floor, doorTop, [-1, 0], BEAM, 0.9);
   b.slab(doorLeft, doorRight, inner, reveal, doorTop, false, BEAM, 0.9);
   b.use(plan.thresholdMaterial ?? 'stone').slab(doorLeft, doorRight, inner, front + 0.3, floor, true, HEARTH_FLAGS, 0.5);
-  if (!plan.openEntrance) {
-    // From inside: daylight in the doorway. The shell's masonry runs unbroken
-    // behind where its door hung, so the opening cannot simply be looked through.
-    const horizon = floor + (doorTop - floor) * 0.36;
-    b.use('sky').wall(doorLeft, inner + 0.02, doorRight, inner + 0.02, floor, horizon, [0, -1], STREET);
-    b.wall(doorLeft, inner + 0.02, doorRight, inner + 0.02, horizon, doorTop, [0, -1], SKY);
-  }
   if (plan.windows) {
     sideWindow(b, x0, 1, shell, floor + SIDE_PANE.sill, Boolean(layout?.drawFrame));
     if (!plan.partition) sideWindow(b, x1, -1, shell, floor + SIDE_PANE.sill, Boolean(layout?.drawFrame));

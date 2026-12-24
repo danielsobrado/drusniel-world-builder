@@ -242,7 +242,8 @@ export const FOLIAGE_BASE_COLOR = '#4c8a37';
 const PLASTERED_ARCHETYPES = new Set(['manor', 'house']);
 
 export function hasPlasterWalls(recipe) {
-  return PLASTERED_ARCHETYPES.has(recipe.archetype) && recipe.finish !== 'masonry';
+  // A log town raises every storey over its stone base in logs (HouseStoreys): no wall of it is rendered.
+  return PLASTERED_ARCHETYPES.has(recipe.archetype) && recipe.finish !== 'masonry' && recipe.walls !== 'logs';
 }
 
 function tagWorkshopMaterial(material, slot) {

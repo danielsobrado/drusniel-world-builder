@@ -1,5 +1,6 @@
 import * as THREE from 'three/webgpu';
 import { clearSkyShare } from '../../../stylized/sky/skyBounce.js';
+import { townGroundShade } from '../../../stylized/forest/foliageLight.js';
 import { getSettlementVisualQualityConfig } from '../../../../config/SettlementVisualQualityConfig.js';
 
 /**
@@ -64,6 +65,7 @@ export class SettlementGroundBounce {
     const daylight = 1 - (look?.nightness ?? Number(Boolean(look?.night)));
     const direct = clearSkyShare(look) * daylight;
     const weight = townBounceWeight(town);
+    townGroundShade.value = getSettlementVisualQualityConfig().lighting.groundShade * weight / STRENGTH;
     const light = this.getLight();
     if (light) {
       const ground = light.groundColor;

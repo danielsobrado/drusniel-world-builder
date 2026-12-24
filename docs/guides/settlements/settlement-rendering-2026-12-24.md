@@ -107,14 +107,25 @@ without, 208 s for the version before the real houses. The GPU batch fence makes
 **Timing on this laptop:** after about two minutes of load its processor falls from about 135 % to 70 % of base speed and stays
 there for the runs that follow. Compare only runs in the same state: log `PercentProcessorPerformance`, alternate the versions, and rest between runs.
 
-### Rooms are not seen from the street
+### Open doors show the room behind them
 
-No room shows from outside: the leaded panes are opaque, and every open door has a dark panel across it, because the shell's
-masonry is never cut (seen up close at a shop and a bakery on 2026-12-24: painting the rooms red changed nothing). So a 256 m
-cell's rooms draw only while the camera is within 3 m of one of its houses or inside it (`RoomReach`); within 60 m of the cell they
-all drew before, about 250 of them. The door's frame, leaf and panel are separate batches and always draw. The tavern review
-fixture, whose doorway is cut through, keeps its own untagged meshes. Whoever cuts doorways through in towns must widen this rule.
-An earlier rule kept rooms while a doorway faced the eye; it saved 0.4 ms a frame at one spot. This one has not been timed.
+A door that stands open is a real opening: the sheet behind a wall's logs, planks or plaster is cut round it (`HouseWallShell`), and
+coursed stone already left it clear. A 256 m cell's rooms draw while one of its doorways within 60 m can be seen into, or the camera is
+in or beside one of its houses (`RoomDoorways`). While they do not draw, a dark panel closes the cell's doorways; the two swap in
+`SettlementSite.cullInteriors`, so a doorway is never both or neither. Window panes stay opaque. Drawing the rooms or the panels gave
+the same median frame at a street (18 ms) and a tavern door (24 ms) on the RTX 5050 on 2026-12-24, in steps of the display's 6 ms, so
+a smaller cost is not excluded.
+
+### Light out of the sun
+
+Walls in shade take `lighting.buildingFill` and `buildingBounce` (live as `buildingShade` in `foliageLight.js`), close to what boulders
+take; at a fifth of that, noon fronts read as dusk. Open ground in a town takes `groundShade`, blended in by `SettlementGroundBounce`
+and zero in the country. A room keeps `roomDayBounce` of its sky light in every corner, warmed by its boards; it shares the uniform of
+the moonlit bounce, so it costs nothing. By day each pane mirrors the sky at its own tilt (`townGlass.js`), and the leading is drawn
+there only: timber diagonals over it read as a tangle.
+
+A log house has no rendered wall, so its finish (ochre, limewash) is replaced by grey lime between the stones of its base
+(`SettlementWallFinish`). The shared projection already runs the grain along a beam: do not quarter-turn it for logs.
 
 ### One draw per material
 

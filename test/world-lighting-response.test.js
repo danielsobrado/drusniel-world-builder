@@ -81,7 +81,8 @@ test('room uniforms contain linear colour values and the moon cannot act as dire
   for (const colour of [openingFill, openingKey]) assert.ok(colour.value.toArray().every(v => Number.isFinite(v) && v > 0));
   assert.ok(openingKey.value.r > openingKey.value.b);
   assert.ok(windowGain.value > 0);
-  assert.equal(nightBounce.value.b, 0);
+  // By day a room keeps some of its sky light in every corner, and less than reaches its openings.
+  assert.ok(nightBounce.value.g > 0 && nightBounce.value.g < openingFill.value.g);
   updateOpeningLight(hemi, 0, 0);
   assert.equal(windowGain.value, 0);
   assert.ok(openingFill.value.g > 0);

@@ -15,10 +15,15 @@ lighting:
   roomNightGain: 0.58
   # Diffuse moonlit fill for rooms with few practical lights.
   roomNightBounce: 0.52
+  # The day's sky light that reaches every corner off the floor and walls; 0 left a noon shop near black.
+  roomDayBounce: 0.9
   lampFadeSeconds: 0.12
-  buildingFill: 0.68
-  buildingBounce: 0.72
-  pavingFill: 0.46
+  # Light on walls out of the sun, close to what boulders take (3.5 and 4). At 0.68 and 0.72 noon fronts read as dusk.
+  buildingFill: 3.2
+  buildingBounce: 3.6
+  # The same for open ground in a town; the country keeps none.
+  groundShade: 2.4
+  pavingFill: 1.4
   pavingBounce: 0.32
   groundShadeOpacity: 0.50
   spatialGroundBounce:

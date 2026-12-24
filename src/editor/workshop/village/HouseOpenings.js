@@ -97,8 +97,8 @@ function timberSurround(facade, frame, d, size, { sill = false } = {}) {
 }
 
 /**
- * Glazing bars: a transom, mullions, and diagonal diamond-lattice muntins across
- * each casement pane, matching the diamond-leaded cottage windows in the reference.
+ * Glazing bars: a transom and mullions. The diamond leading is drawn in the glass
+ * (render/materials/townGlass.js); timber diagonals over it read as a tangle.
  */
 function glazingBars(facade, frame, opening, d) {
   const bars = [];
@@ -115,24 +115,6 @@ function glazingBars(facade, frame, opening, d) {
   for (const u of boundaries) bar([u, frame.bottom, d], [u, frame.springY, d]);
   const transom = frame.bottom + (frame.springY - frame.bottom) * 0.62;
   bar([frame.u - frame.width / 2, transom, d], [frame.u + frame.width / 2, transom, d]);
-
-  // Diamond-lattice diagonal muntin bars inside each pane.
-  const paneEdges = [frame.u - frame.width / 2, ...boundaries, frame.u + frame.width / 2];
-  const y0 = frame.bottom + 0.03;
-  const y1 = frame.springY - 0.03;
-  const yMid = (y0 + y1) / 2;
-  for (let i = 0; i < paneEdges.length - 1; i += 1) {
-    const u0 = paneEdges[i] + 0.03;
-    const u1 = paneEdges[i + 1] - 0.03;
-    if (u1 - u0 < 0.14 || y1 - y0 < 0.22) continue;
-    const uMid = (u0 + u1) / 2;
-    bar([u0, yMid, d], [uMid, y1, d], 0.03, 0.024);
-    bar([uMid, y1, d], [u1, yMid, d], 0.03, 0.024);
-    bar([u1, yMid, d], [uMid, y0, d], 0.03, 0.024);
-    bar([uMid, y0, d], [u0, yMid, d], 0.03, 0.024);
-    bar([u0, y0, d], [u1, y1, d], 0.028, 0.022);
-    bar([u1, y0, d], [u0, y1, d], 0.028, 0.022);
-  }
   return bars;
 }
 
