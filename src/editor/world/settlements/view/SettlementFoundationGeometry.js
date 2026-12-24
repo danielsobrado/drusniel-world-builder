@@ -44,12 +44,13 @@ const TERRACE_STONE = Object.freeze({
   wall: { dark: [0.17, 0.152, 0.126], light: [0.292, 0.264, 0.222], role: 'plinth' },
   pier: { dark: [0.262, 0.24, 0.205], light: [0.402, 0.368, 0.315], role: 'plinth' },
   parapet: { dark: [0.295, 0.272, 0.232], light: [0.41, 0.376, 0.323], role: 'cap' },
-  ledge: { dark: [0.295, 0.272, 0.232], light: [0.377, 0.348, 0.3], role: 'step' },
-  step: { dark: [0.23, 0.212, 0.182], light: [0.369, 0.34, 0.293], role: 'step' },
+  // Whole stones, each cut at the texture's own scale: a doorstep's worn strips would stretch its grain.
+  ledge: { dark: [0.31, 0.282, 0.236], light: [0.377, 0.342, 0.286], role: 'cap' },
+  step: { dark: [0.23, 0.212, 0.182], light: [0.369, 0.335, 0.28], role: 'cap' },
 });
 
 /** Metres of a walk's flagstone and of a tread's block, and the joint left open between two. */
-const LAID = Object.freeze({ ledge: 0.95, step: 1.15, joint: 0.022 });
+const LAID = Object.freeze({ ledge: 0.72, step: 0.95, joint: 0.012 });
 
 /**
  * A walk or tread as the stones it is laid of: uneven lengths, open joints, some

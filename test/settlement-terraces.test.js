@@ -6,6 +6,7 @@ import { CharacterMotor } from '../src/editor/collision/character/CharacterMotor
 import { SettlementCollisionProvider } from '../src/editor/collision/providers/SettlementCollisionProvider.js';
 import { TerrainCollisionProvider } from '../src/editor/collision/providers/TerrainCollisionProvider.js';
 import { rectContains } from '../src/editor/world/settlements/SettlementGeometry.js';
+import { settlementPavingJob } from '../src/editor/world/settlements/paving/SettlementPavingGeometry.js';
 import { TERRACE, planTerrace, terraceFooting, terraceFootprints, terraceHeight, terraceMasonry, terracePavingHeight, terracePoint, terraceSpots } from '../src/editor/world/settlements/SettlementTerraces.js';
 
 const square = { x: 0, z: 0, radius: 27 };
@@ -134,4 +135,18 @@ test('people stand on the masonry, and never on a parapet', () => {
     if (role === 'parapet') assert.equal(footing, false);
   }
   assert.equal(terraceFooting(terrace, 0, 0), null);
+});
+
+test('no paving climbs the drop inside a wall', () => {
+  const hill = slopes['up +x'], terrace = plan(hill), drawn = ground(terrace, hill);
+  const town = { profile: { rank: 2, radius: 90 }, streets: [], buildings: [], squares: [{ ...square, terrace }] };
+  const job = settlementPavingJob(town, drawn, { earth: 2, cobble: 2, flagstone: 2 });
+  let step = job.next();
+  while (!step.done) step = job.next();
+  const flags = step.value.find(({ kind }) => kind === 'flagstone');
+  assert.ok(flags.indices.length > 3000);
+  for (let at = 0; at < flags.indices.length; at += 3) {
+    const heights = [0, 1, 2].map((corner) => flags.positions[flags.indices[at + corner] * 3 + 1]);
+    assert.ok(Math.max(...heights) - Math.min(...heights) <= 0.61);
+  }
 });

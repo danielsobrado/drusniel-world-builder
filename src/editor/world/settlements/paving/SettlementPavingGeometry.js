@@ -266,6 +266,26 @@ function* addRibbon(buffer, path, width, { closed, fadeStart, fadeEnd, tone, rut
   }
 }
 
+/** Rise across one slab that only the drop inside a terrace's wall has, metres. */
+const WALLED_RISE = 0.6;
+
+/**
+ * Leaves out the triangles that climb a terrace's drop, from index `from` on.
+ * They lie inside the masonry, but the paving's depth bias grows with slope and
+ * pulled them out through the stone as thin dark spikes.
+ */
+function dropWalled(buffer, from) {
+  const { indices, positions } = buffer;
+  let kept = from;
+  for (let at = from; at < indices.length; at += 3) {
+    const heights = [0, 1, 2].map((corner) => positions[indices[at + corner] * 3 + 1]);
+    if (Math.max(...heights) - Math.min(...heights) > WALLED_RISE) continue;
+    for (let corner = 0; corner < 3; corner += 1) indices[kept + corner] = indices[at + corner];
+    kept += 3;
+  }
+  indices.length = kept;
+}
+
 function* addDisc(buffer, radius, heightAt, tone, cx = 0, cz = 0, step = STEP) {
   const outer = radius + BORDER * 1.6;
   const rings = Math.max(2, Math.ceil(outer / step));
@@ -475,8 +495,10 @@ export function* settlementPavingJob(plan, heightAt, tileMetres) {
     // A terrace's drop is hidden in a wall one terrain cell thick: finer slabs keep the whole step inside it.
     const ground = square.terrace ? terracePavingHeight(square.terrace, heightAt) : heightAt, step = square.terrace ? STEP / 2 : STEP;
     // Out to the house fronts that wall the square (see `squareFrontage`).
+    const starts = square.terrace ? ['flagstone', 'earth'].map((kind) => [buffers.get(kind), buffers.get(kind).indices.length]) : [];
     yield* addDisc(buffers.get(rank >= 1 ? 'flagstone' : 'earth'), square.radius + 2.2, (x, z) => ground(x, z) + SQUARE_SEAT, 1.03, square.x, square.z, step);
     if (rank >= 1) yield* addDisc(buffers.get('earth'), square.radius + 2.2 + VERGE, ground, 1, square.x, square.z, step);
+    for (const [buffer, from] of starts) dropWalled(buffer, from);
     yield;
   }
   const shade = new SurfaceBuffer(SHADE_LAYER, 1);

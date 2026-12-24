@@ -1950,6 +1950,11 @@ were trimmed and levelled offline but not heard in game.
 
 ### 59. Cities below Umbra'kor towns · native walk in and out — queued
 
+- **Gates partly seen 2026-12-24 (`laptop-rtx5050`, main after `9217866c`), cities not entered.** Metasadhell, Buguall and
+  Kerarithalk show a closed gate set in rock, with nothing of an old town round it. Kerarithalk's first shot, taken as soon
+  as the page called itself ready, showed bare sand and no gate; 6 s later it was there. Duskhynnocrin's slope hid most of
+  its gate from the chosen spot. Still to do: walk in and out, the four city shapes, and the times.
+
 - Added 2026-12-16. Not approved to run. Same preconditions and snapshot server as item 56, at a SHA that contains
   `src/editor/locations/generators/cavern/planCavern.js`.
 - Umbra'kor's towns show only a gate since this change, so look at the surface first: Kerarithalk (98069, -47919) on
@@ -1967,6 +1972,10 @@ were trimmed and levelled offline but not heard in game.
 
 ### 60. Placement rules · native walk and town streaming A/B — queued
 
+- **Seen from above 2026-12-24 (`laptop-rtx5050`):** Persfordbu, Todtlin, Shiz, Thenarienor and Jalfa: squares open, no house in
+  the water. Persfordbu, Todtlin and Jalfa were not fully loaded after 45 s. Thenarienor called itself ready after 5 s while
+  still showing plain stand-in houses. Not done: the walks, Vorkila, Uzar, the farm belts and the A/B.
+
 - Added 2026-12-16. Not approved to run. Same preconditions and snapshot server as item 56, at a SHA that contains
   `src/editor/world/settlements/SettlementRoads.js`. What changed and why:
   [placement rules](../guides/settlements/placement-rules-2026-12-17.md).
@@ -1981,6 +1990,10 @@ were trimmed and levelled offline but not heard in game.
   face a wall, and at stalls round a market hall: its door has to be free.
 
 ### 61. Grown buildings in Sellean · native look and town cost — queued
+
+- **Seen at noon 2026-12-24 (`laptop-rtx5050`):** the home and the workshop stand by the square, grounded and complete. The home's
+  crown is very dark against the sky. Beside them the town is still ordinary houses. Not done: the climb, dusk, rain, the
+  far version and the A/B.
 
 - Added 2026-12-17. Not approved to run. Same preconditions and snapshot server as item 56, at a SHA that contains
   `src/editor/world/settlements/grown/`. What they are: [grown buildings](../guides/settlements/grown-buildings-2026-12-17.md).
