@@ -92,7 +92,7 @@ biomeLooks:
       soil: '#c6a779'
       canopy: '#a19454'
       footsteps: sand
-      calls: { day: [desert-lark, sandgrouse, wheatear], night: [jackal, eagle-owl, desert-cricket] }
+      calls: { day: [desert-lark, sandgrouse], night: [jackal, eagle-owl] }
       arid: sand
       # Sun-bleached, sand-scoured stone: no moss survives the erg.
       rock: { tint: '#e6cfa8', tone: 1.1, moss: 0 }

@@ -1,0 +1,95 @@
+# Sounds made with ElevenLabs Sound Effects by scripts/generate-sounds.mjs (npm run generate:sounds).
+# Only that script reads this file; the game names the files in src/editor/audio/.
+#
+#   groups   where a group's files go under public/, its length in seconds, whether it loops, and its level: `rms` in
+#            dBFS of the sounding part, or per sound `match`, the recording in public/audio/cc0/ it takes turns with.
+#   sounds   <name>-01.mp3, -02 ...: one file to a prompt, or `takes` files of a single prompt.
+#   suffix   what every prompt of a group ends with.
+model: eleven_text_to_sound_v3
+format: mp3_44100_96
+influence: 0.6
+
+groups:
+  # Beds the weather and the ground fade in and out (ambient_soundscape.js, weather_soundscape.js).
+  beds:
+    folder: audio/ambience
+    seconds: 20
+    loop: true
+    rms: -24
+    suffix: Steady, even, seamless outdoor field recording. No voices, no music, no engines.
+    sounds:
+      grass-wind: { match: ambient/meadow-wind.mp3, prompts: [Soft breeze rustling through tall dry meadow grass, Broad gentle wind over open rolling grassland with faint grass hiss] }
+      peak-wind: { match: ambient/alpine-wind.mp3, prompts: [Cold thin wind blowing steadily across a snowy mountain ridge, Low hollow wind moaning around bare rock on a high mountain pass] }
+      desert-wind: { prompts: [Dry warm wind sweeping over sand dunes with fine sand hissing, Low lonely desert wind across bare rock and gravel] }
+      wood-breeze: { match: ambient/forest-01.mp3, prompts: [Breeze moving through the leaves of a broadleaf forest canopy with a few distant songbirds, Quiet conifer forest by day with wind sighing through pine needles and faint far birds] }
+      wood-night: { match: ambient/forest-01.mp3, prompts: [Quiet forest at night with soft leaf rustle and sparse distant crickets, Dark still pine forest at night with low wind in the branches and an occasional wood creak] }
+      marsh: { match: ambient/wetland-01.mp3, prompts: [Marsh with wind in the reeds and small water laps and faint insects, Still swamp with soft bubbling water and insects buzzing and distant frogs] }
+      rainforest-day: { match: ambient/jungle-day.mp3, prompts: [Dense tropical rainforest by day with insects humming and many distant exotic birds] }
+      rainforest-night: { match: ambient/jungle-night.mp3, prompts: [Tropical rainforest at night with a dense chorus of insects and small tree frogs] }
+      calm-sea: { match: ambient/sea-surf.mp3, prompts: [Calm sea waves rolling softly onto a sandy beach, Gentle sea swell washing over pebbles and drawing back] }
+      storm-sea: { prompts: [Heavy storm waves crashing on a rocky coast with deep roar and spray, Rough stormy sea with large breakers pounding a beach in strong wind] }
+      brook: { match: ambient/stream.mp3, prompts: [Small clear brook babbling over stones, Wide shallow river flowing steadily over gravel] }
+      lakeside: { match: ambient/lake-01.mp3, prompts: [Small lake waves lapping softly at a muddy shore, Quiet lake water gently slapping against rocks] }
+      field-crickets: { match: ambient/night-crickets.mp3, prompts: [Field crickets chirping on a warm summer night, Sparse night crickets and a soft katydid pulse in open grassland] }
+      waterfall: { prompts: [Tall waterfall thundering into a deep pool heard close by, Broad mountain cascade rushing over rocks] }
+      drizzle: { match: ambient/rain-light-01.mp3, prompts: [Light drizzle falling on grass and soil] }
+      steady-rain: { match: ambient/rain-medium-01.mp3, prompts: [Steady moderate rain falling on open ground and small puddles] }
+      downpour: { match: ambient/rain-heavy-01.mp3, prompts: [Heavy downpour of rain on open ground] }
+      storm-rain: { match: storm/rain-storm.mp3, prompts: [Torrential storm rain lashed by wind without thunder] }
+      roof-rain: { match: storm/rain-roof.mp3, prompts: [Rain drumming on a wooden shingle roof heard from inside the house] }
+      leaf-rain: { prompts: [Rain pattering on the leaves of a dense forest canopy with heavy drips, Rain falling through trees onto wet leaves on the forest floor] }
+      gale: { match: storm/wind-strong.mp3, prompts: [Strong gale howling and buffeting over open land, Violent storm wind roaring through bending trees] }
+      blizzard: { match: storm/blizzard-howl.mp3, prompts: [Blizzard wind howling with driving snow, Bitter arctic snowstorm with whistling wind and hissing ice grains] }
+      sandstorm: { prompts: [Desert sandstorm roaring with sand grains hissing past, Fierce hot wind driving sand against rock] }
+
+  # Single sounds of the weather and the sea.
+  shots:
+    folder: audio/ambience
+    seconds: 5
+    rms: -20
+    suffix: Clean outdoor recording. No voices, no music.
+    sounds:
+      wave-break: { takes: 3, prompts: [One sea wave breaking on a beach and washing back] }
+      thunder-crack: { takes: 3, seconds: 8, prompts: [One close lightning strike with a sharp thunder crack and a long rolling rumble without rain] }
+      thunder-roll: { takes: 3, seconds: 9, prompts: [One long distant thunder roll with a low deep rumble fading away without rain] }
+      wind-gust: { takes: 3, prompts: [One strong gust of wind swelling up and dying away] }
+
+  # Animals and ground noises by biome (biome_calls.js); three takes each.
+  calls:
+    folder: audio/biome-calls
+    seconds: 4
+    takes: 3
+    rms: -20
+    suffix: Clean close field recording, no background.
+    sounds:
+      sandgrouse: { prompts: [A sandgrouse giving soft gurgling flight calls over the desert by day] }
+      eagle-owl: { prompts: [A Eurasian eagle owl giving deep slow hoots at night] }
+      horned-lark: { prompts: [A horned lark singing a thin high tinkling song over a cold steppe] }
+      marmot: { prompts: [A marmot giving sharp whistled alarm calls on a rocky slope] }
+      fox-bark: { prompts: [A red fox giving a few hoarse barks at night] }
+      guineafowl: { prompts: [A helmeted guineafowl giving rattling cackling calls on the savanna] }
+      ring-dove: { prompts: [A ring-necked dove cooing rhythmically in the dry savanna] }
+      cuckoo: { prompts: [A common cuckoo calling cuckoo three times from a distant tree] }
+      corncrake: { prompts: [A corncrake giving its dry rasping double call in a meadow at night] }
+      grouse-drum: { prompts: [A ruffed grouse drumming its wings on a log slowly then faster] }
+      peafowl: { prompts: [A wild peacock giving two loud wailing calls in a forest] }
+      barbet: { prompts: [A coppersmith barbet giving steady metallic tuk notes] }
+      scops-owl: { prompts: [A scops owl giving single soft whistled hoots at night] }
+      tree-frogs: { prompts: [Two or three tree frogs calling in turn at night after rain] }
+      blackbird: { prompts: [A common blackbird singing a mellow fluting phrase in a wood] }
+      nightingale: { seconds: 5, prompts: [A nightingale singing rich whistles and trills at night] }
+      stag-roar: { prompts: [A red deer stag roaring once in an autumn forest] }
+      macaw: { prompts: [A pair of macaws squawking harshly as they fly over the jungle] }
+      oropendola: { prompts: [A Montezuma oropendola giving its bubbling gurgling call in the rainforest] }
+      varied-thrush: { prompts: [A varied thrush giving one long eerie buzzing whistle in a misty rainforest] }
+      crossbill: { prompts: [A crossbill giving short chipping flight calls and a brief trill in a conifer forest] }
+      great-grey-owl: { prompts: [A great grey owl giving a series of very low soft hoots at night] }
+      snow-bunting: { prompts: [A snow bunting singing a short sweet warble on the open tundra] }
+      wild-geese: { seconds: 5, prompts: [A small flock of wild geese honking as it passes overhead] }
+      snowy-owl: { prompts: [A snowy owl giving deep gruff hoots and a short bark on the tundra at night] }
+      ice-groan: { seconds: 5, prompts: [Glacier ice groaning deeply under strain] }
+      snow-slide: { seconds: 5, prompts: [A slab of snow sliding off a slope with a soft rushing thump far away] }
+      crane: { prompts: [Two common cranes giving loud bugling trumpet calls over a marsh] }
+      bullfrog: { prompts: [A bullfrog giving three deep croaks at night by a pond] }
+      wild-ducks: { prompts: [A few mallard ducks quacking on still water] }
+      canyon-wren: { prompts: [A canyon wren singing a cascade of falling clear whistles in a rocky canyon] }

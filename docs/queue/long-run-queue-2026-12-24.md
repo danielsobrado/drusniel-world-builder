@@ -1396,7 +1396,7 @@ the files gapless (2.96 s / 3.96 s). The in-game walk could not be heard on 2026
 
 ### 36. Biome calls by day and night: live listen — done, pass (measured)
 
-Day and night wildlife one-shots per biome (`docs/guides/world/biome-calls-2026-12-05.md`). Unit tests
+Day and night wildlife one-shots per biome (`docs/guides/world/biome-calls-2026-12-24.md`). Unit tests
 cover the rows, the weights by biome, hour and weather, and loading on first need; the takes
 were trimmed and levelled offline but not heard in game.
 

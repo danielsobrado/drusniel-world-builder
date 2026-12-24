@@ -14,4 +14,7 @@ forest … no background").
 trims silence quieter than −45 dB below its peak at both ends, adds 30 ms
 fades, levels the active part to −20 dBFS RMS with peaks capped at −1.5 dBFS,
 and encodes it as 96 kb/s MP3. Usage, and how the game picks them:
-`docs/guides/world/biome-calls-2026-12-05.md`.
+`docs/guides/world/biome-calls-2026-12-24.md`.
+
+Calls added on 2026-12-24 come from `config/generated-sounds.yaml` (`npm run generate:sounds`), which levels them
+without trimming or encoding them again.
