@@ -86,6 +86,7 @@ spot before it tries the next.
   Past the shore, the ground under it must stay unbuildable and fall at least `drop` (1 m) below the
   shore before its far end. Dry ground that is only too steep to build on does not count. `sink` sets
   its deck 0.25 m above the shore, wherever the seabed lies.
+  A shore that falls more than `cliff` metres in its first 4 m gets none: the piles would hang in the air.
 
 The view loads each variant's scene on first request (`SettlementAuthoredLoads`, at most two at a
 time). It installs one variant per `advance` as a single tier, and grades and snows it as its
@@ -131,7 +132,7 @@ keeps one lantern, a brazier and a torch stand.
   load-and-install path, and the capture poses.
 - `npm run audit:placement`, which counts yard props and wharves apart from other furniture. In
   Ilondar on 2026-12-20 it found 76,721 yard props, one of them touching a river; the other town
-  furniture held its own counts. It found 14 wharves, 10 of them reaching the sea at the audit's
+  furniture held its own counts. It found 14 wharves (12 since the `cliff` rule), 10 of them reaching the sea at the audit's
   sample points. The other 4 reach water only past the shrunken corners the audit samples. Before the
   `drop` rule there were 112 wharves, 43 of them on dry, unbuildable ground.
 - Screenshots: `scripts/capture-authored-props.mjs`, which runs from the

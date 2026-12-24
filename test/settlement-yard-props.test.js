@@ -55,6 +55,9 @@ test('a port runs its wharves from the shore out over its water, decks at the sh
     assert.ok(Number.isFinite(wharf.sink) && wharf.sink > 1, 'its piles stand below the deck');
   }
   assert.equal(yards(plan(TOWN)).filter(({ kind }) => kind === 'wharf').length, 0, 'an inland town has none');
+  // Water at the foot of a cliff is no harbour either.
+  const heights = planSettlement({ settlement: PORT, worldSeed: 1234, routeBearings: [0.4, 2.3, 3.9, 5.2], sampleHeight: (x, z) => (coast(x, z) ? 12 : -4), isBuildable: coast });
+  assert.equal(yards(heights).filter(({ kind }) => kind === 'wharf').length, 0, 'a wharf hung from a cliff');
   // Ground too steep to build on, but dry, is no harbour.
   const cliff = planSettlement({ settlement: PORT, worldSeed: 1234, routeBearings: [0.4, 2.3, 3.9, 5.2], sampleHeight: ground, isBuildable: coast });
   assert.equal(yards(cliff).filter(({ kind }) => kind === 'wharf').length, 0, 'a wharf over dry ground');

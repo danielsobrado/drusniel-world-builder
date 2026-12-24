@@ -106,6 +106,9 @@ function wharves({ profile, occupancy, props, quayBearing, isBuildable, sampleHe
     // Its far end must stand in water: past the shore the ground falls away under it, not a
     // beach margin or a slope too steep to build on that happens to be dry.
     const end = shore + length - WHARVES.landing;
+    // From a cliff its deck would hang over the water on piles that never reach it.
+    const foot = Math.min(...[1, 2, 3, 4].map((step) => sampleHeight(dir[0] * (shore + step), dir[1] * (shore + step))));
+    if (foot < shoreHeight - WHARVES.cliff) continue;
     let wet = false;
     for (let distance = shore + 1; distance <= end - 1; distance += 0.5) {
       const [px, pz] = [dir[0] * distance, dir[1] * distance];

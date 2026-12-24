@@ -53,7 +53,7 @@ export const assets = props.map(({ id, model }) => ({ id, model }));
  * and budgeted by scripts/authored-asset-extraction.config.mjs, then baked by
  * `npm run build:interior-furnishings` into their own pack: one GLB, one atlas
  * (`furnishingsAtlas`), drawn in the rooms' `furnishings` slot. Room plans
- * choose them (RoomPlan, RoomFurnishings); see docs/guides/assets/authored-props-placement-2026-12-20.md.
+ * choose them (RoomPlan, RoomFurnishings); see docs/guides/assets/authored-props-placement-2026-12-24.md.
  *
  * `front` is the side of the extracted piece that faces the room (glTF axes);
  * the build turns it to +z, like the scans. `lay` turns a piece modelled
@@ -69,6 +69,8 @@ const IRON = [0.13, 0.12, 0.115];
 const CLAY = [0.96, 0.8, 0.62];
 // The MegaKit's painted trim sheets are bright and warm: toned down to the town's own, never lifted.
 const KIT = { cell: 'quarter', floor: 0, saturation: 0.3, tone: [0.82, 0.78, 0.74] };
+// Whitewashed scans that stood out pink and lilac among the rooms' brown timber.
+const PALE = { floor: 0.24, tone: [0.72, 0.53, 0.36], saturation: 0.45 };
 const furnish = (key, role, triangles, options = {}) => Object.freeze({
   key, role, triangles, file: `assets/extracted/props/interior/${key}.glb`,
   cell: 'full', front: '+z', lay: false, floor: 0.42, saturation: 0.38, tone: null, color: null, ...options,
@@ -81,12 +83,13 @@ export const furnishings = [
   furnish('drawer', 'wardrobe', 300, { front: '+x' }),
   furnish('bar', 'counter', 240),
   furnish('table-long', 'table', 400),
-  furnish('church-bench', 'pew', 500, { front: '+x' }),
+  furnish('church-bench', 'pew', 500, { front: '+x', ...PALE }),
   furnish('bookcase-tall', 'bookcase', 900, { floor: 0.3 }),
   furnish('bookcase-low', 'bookcase', 600, { floor: 0.3 }),
   furnish('tall-shelf', 'shelves', 600),
-  furnish('carpet', 'rug', 8, { floor: 0.3, saturation: 0.55 }),
-  furnish('chest-01', 'chest', 450, { front: '+x' }),
+  // Four rugs strewn at angles in one scene: the rooms lay one of them, straight.
+  furnish('carpet', 'rug', 8, { floor: 0.3, saturation: 0.55, sheet: 2 }),
+  furnish('chest-01', 'chest', 450, { front: '+x', ...PALE }),
   furnish('door', 'door', 300, { floor: 0.34 }),
   // Smaller pieces and wares: a quarter cell each.
   furnish('table-old', 'table', 300, { cell: 'quarter' }),
@@ -94,7 +97,7 @@ export const furnishings = [
   furnish('chair', 'chair', 500, { cell: 'quarter', floor: 0.3 }),
   furnish('library-shelf', 'bookcase', 213, { cell: 'quarter', front: '+x' }),
   furnish('cabinet', 'wardrobe', 172, { cell: 'quarter' }),
-  furnish('chest-02', 'chest', 450, { cell: 'quarter', front: '+x' }),
+  furnish('chest-02', 'chest', 450, { cell: 'quarter', front: '+x', ...PALE }),
   furnish('cauldron', 'cauldron', 400, { cell: 'quarter', floor: 0.16, saturation: 0.15 }),
   furnish('candles', 'candle', 300, { cell: 'quarter', floor: 0.6, saturation: 0.2 }),
   furnish('wall-candle', 'sconce', 300, { cell: 'quarter', front: '-x', floor: 0.2 }),

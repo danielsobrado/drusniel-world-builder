@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import test from 'node:test';
+import * as THREE from 'three';
+import { interiorPropPack } from '../src/editor/world/settlements/view/interior/RoomProps.js';
 import { InteriorBuilder } from '../src/editor/world/settlements/view/interior/InteriorBuilder.js';
 import { drawPiece, ROOM_PIECE_TYPES } from '../src/editor/world/settlements/view/interior/RoomFurnitureMesh.js';
 import { floorFootprint, planRoom } from '../src/editor/world/settlements/view/interior/RoomPlan.js';
@@ -89,6 +91,13 @@ test('a carpet is laid only in the homes the wealth rule allows', () => {
     }
     assert.equal(laid > 0, expect, `${wealth}: ${laid} carpets`);
   }
+});
+
+test('a perfectly flat piece still has a height to be scaled by', () => {
+  const sheet = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.45).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial());
+  sheet.name = 'carpet';
+  const { props } = interiorPropPack(new THREE.Group().add(sheet));
+  assert.ok(props.get('carpet').size.every((metres) => metres > 0));
 });
 
 test('the pieces only furnishings draw have a plain fallback', () => {

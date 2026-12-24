@@ -1,5 +1,5 @@
 # Authored (downloaded) props: what each stands in for, where it may stand and how often.
-# The rules that use these rows are in docs/guides/assets/authored-props-placement-2026-12-20.md.
+# The rules that use these rows are in docs/guides/assets/authored-props-placement-2026-12-24.md.
 # After editing run `node scripts/sync-authored-props.mjs` (tests check it is in step).
 schema: 1
 
@@ -106,3 +106,5 @@ settlement:
     freeboard: 0.25
     # How far below the shore the ground under its seaward half must fall: water, not a beach.
     drop: 1
+    # A shore that falls further than this in its first 4 m is a cliff: the piles would hang in the air.
+    cliff: 3

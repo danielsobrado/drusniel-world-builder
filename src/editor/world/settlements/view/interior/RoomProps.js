@@ -54,7 +54,8 @@ function propOf(mesh) {
   geometry.computeBoundingBox();
   const { min, max } = geometry.boundingBox;
   const size = [max.x - min.x, max.y - min.y, max.z - min.z];
-  return { positions, normals, minY: min.y, minZ: min.z, uvs: geometry.attributes.uv.array, indices, size, shelves: shelfLevels(positions, normals, indices, size[1]) };
+  // Pieces are scaled by their size: a flat carpet's height of 0 made the whole room batch NaN, and it vanished.
+  return { positions, normals, minY: min.y, minZ: min.z, uvs: geometry.attributes.uv.array, indices, size: size.map((metres) => Math.max(metres, 1e-3)), shelves: shelfLevels(positions, normals, indices, size[1]) };
 }
 
 export function interiorPropPack(scene) {

@@ -1,7 +1,7 @@
 /**
  * Screenshots of every scene the authored (Sketchfab) props stand in: the
  * furnished rooms, a woodpile street, a farmyard and a harbour wharf
- * (docs/guides/assets/authored-props-placement-2026-12-20.md). Headed, hardware WebGPU only:
+ * (docs/guides/assets/authored-props-placement-2026-12-24.md). Headed, hardware WebGPU only:
  * it runs from the long-run queue, never while the user is at the PC.
  *
  *   node scripts/capture-authored-props.mjs --url http://localhost:5174 --label after
@@ -57,7 +57,7 @@ try {
   browser = await chromium.launch({
     headless: false,
     ...qaBrowserLaunchOptions(),
-    args: ['--enable-unsafe-webgpu', '--ignore-gpu-blocklist', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding'],
+    args: ['--enable-unsafe-webgpu', '--ignore-gpu-blocklist', '--force_high_performance_gpu', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding'],
   });
   const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 });
   const monitor = createBrowserErrorMonitor(page);

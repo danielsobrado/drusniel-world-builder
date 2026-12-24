@@ -1,4 +1,4 @@
-"""Bake the Sketchfab furnishings into one runtime pack (docs/guides/assets/authored-props-placement-2026-12-20.md).
+"""Bake the Sketchfab furnishings into one runtime pack (docs/guides/assets/authored-props-placement-2026-12-24.md).
 
 blender -b --factory-startup --python build_interior_furnishings.py -- --config tmp/interior-furnishings/sources.json
 
@@ -104,6 +104,35 @@ def slot_strips(obj, prop, size):
             rgb = np.broadcast_to(srgb(factor[:3]), (strip, size, 3)).copy()
         out[index * strip:(index + 1) * strip, :, :3] = grade(rgb, prop)
     return out, len(slots)
+
+
+def one_sheet(obj, index):
+    """Keeps one of several loose rectangles strewn in a scene, laid flat with its long side along x."""
+    mesh = bmesh.new()
+    mesh.from_mesh(obj.data)
+    left, islands = set(mesh.faces), []
+    while left:
+        stack, island = [left.pop()], []
+        while stack:
+            face = stack.pop()
+            island.append(face)
+            for other in {f for vert in face.verts for f in vert.link_faces} & left:
+                left.discard(other)
+                stack.append(other)
+        islands.append(island)
+    # By where they lie, so the choice does not hang on the import's order.
+    islands.sort(key=lambda faces: sum(f.calc_center_median().x for f in faces) / len(faces))
+    keep = set(islands[index])
+    bmesh.ops.delete(mesh, geom=[f for f in mesh.faces if f not in keep], context='FACES')
+    corners = sorted((edge for edge in mesh.edges if len(edge.link_faces) == 1), key=lambda edge: edge.calc_length())
+    along = corners[-1].verts[1].co - corners[-1].verts[0].co
+    turn = -math.atan2(along.y, along.x)
+    c, s = math.cos(turn), math.sin(turn)
+    for vert in mesh.verts:
+        x, y = vert.co.x, vert.co.y
+        vert.co = (x * c - y * s, x * s + y * c, 0.0)
+    mesh.to_mesh(obj.data)
+    mesh.free()
 
 
 def orient(obj, prop):
@@ -224,6 +253,9 @@ def build(prop, rect, pixels, atlas_px, material, atlas):
     px, py, size = pixels
     cell, strips = slot_strips(obj, prop, size)
     atlas_px[py:py + size, px:px + size] = cell
+    if prop.get('sheet') is not None:
+        one_sheet(obj, prop['sheet'])
+        source = tri_count(obj)
     bounds = orient(obj, prop)
     final = decimate(obj, prop['triangles']) if source > prop['triangles'] else source
     if final > prop['triangles'] * 1.5:

@@ -111,12 +111,12 @@
     "key": "carpet",
     "role": "rug",
     "file": "assets/extracted/props/interior/carpet.glb",
-    "sourceTriangles": 8,
-    "triangles": 8,
+    "sourceTriangles": 2,
+    "triangles": 2,
     "sizeMetres": [
-      1.626,
-      0.013,
-      2.319
+      0.9,
+      0.0,
+      0.45
     ]
   },
   {

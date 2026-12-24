@@ -41527,9 +41527,9 @@
     "src/editor/world/settlements/view/interior/RoomProps.js"
    ],
    "biomes": [],
-   "bytes": 1316028,
-   "sha256": "2bc0e75b13d7bb0eca5154ce739513c8021d401242905b2003fbf898df3acdcd",
-   "triangles": 15109,
+   "bytes": 1299808,
+   "sha256": "79a0d2c3c955bb5bc8bd43a0790e7e73a91db3b80667938187ffe6c459c4b199",
+   "triangles": 15103,
    "meshes": 48,
    "materials": 1,
    "animations": 0,

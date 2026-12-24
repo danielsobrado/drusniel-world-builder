@@ -1916,7 +1916,7 @@ were trimmed and levelled offline but not heard in game.
   stood in 9.6, 8.1 and 30.4 s by cell against 16.4, 19.3 and 46.2 s up front (alternating; the last pair ran with the heap past 6 GB). No failed cell or fallback.
 - **Why it stays off:** the tavern's open door showed a black hole 4 s after arriving, and on a first approach at 6 m/s (by camera
   cuts, so without the game's look-ahead) 132 frames within 25 m still waited for a room. A door must stay shut, or keep its flat stand-in, until its cell is there.
-- **Also seen:** the JS heap grew from 3.3 to 9.1 GB over six resets, in both modes. Not traced: check whether a reset town is released.
+- **Also seen:** the JS heap grew from 3.3 to 9.1 GB over six resets, in both modes. Not a leak: with forced collection it stays at 390–560 MB of JS and about 1.5–1.9 GB of buffers over four resets, ending near where it began.
 
 - Added 2026-12-16. Not approved to run. Same preconditions and snapshot server as item 56, at one frozen SHA that contains the [cell streaming report](../plans/interior-hybrid-gi/fixtures/cells/review-2026-12-16.md).
 - A/B/A/B on the town route with `qa.setInteriorStreaming(false)` and `(true)`, settling after each switch. Record render CPU, GPU time, draw calls, frame p95/p99, settlement preparation and installation CPU, tracked resource bytes and peak memory. The gate is the town's render CPU: 256 m batches saved about 1.8 ms in November.
@@ -2520,9 +2520,14 @@ were trimmed and levelled offline but not heard in game.
 - Added 2026-12-20. Follow the [implementation and QA handoff](../reports/settlements/procedural-craftsmanship-2026-12-20.md) for the frozen control `1db723659770527d451144e8e47a16bcfc5f781b` and candidate `3dced3f4e38ec94bb9d502ef4521e537ca89a575`. All craft groups are enabled.
 - **Progress (2026-12-20, `laptop-rtx5050`, `a7899ec1` / `afa2eae8`):** CPU checks all passed (`sync-craftsmanship --check`, `test/craftsmanship.test.js` 8/8, `check:settlement-doors`, `check:settlement-gates`, `qa:interiors:check -- --candidate` — tavern 174 / chapel 220 / house 162 samples). Fixed `run-interior-storage-qa.mjs` (`afa2eae8`) to forward `qaBrowserLaunchOptions()`; **`qa:interiors:storage` PASSED** (exit 0: 24 kills / 19 written, 8 room revisits `183 ms → 4 ms`, 8/8 damaged replaced, 8/8 two-tab safe, small-budget & full-disk quotas verified). Still pending: unattended integrated A/B timing & visual review (`1db72365` vs `3dced3f4`).
 
-### 73. Authored Sketchfab props · screenshots of every scene they stand in — queued
+### 73. Authored Sketchfab props · screenshots of every scene they stand in — candidate rooms seen 2026-12-24, no control pair
 
-- Added 2026-12-20 (see [authored props placement](../guides/assets/authored-props-placement-2026-12-20.md)). Control: `682b98f9` (before the room furnishings). Candidate: the `main` commit that adds `scripts/capture-authored-props.mjs`. Record both SHAs when the item is run.
+- **Candidate only (2026-12-24, `laptop-rtx5050`, `246bc432`, burgs 2 and 32):** 34 pictures, no browser error, in `tmp/queue-2026-12-24/props/after`. Rooms read as one set and nothing floats.
+  Fixed after it: pale pink pews and chests (toned in `interior-props-sources.config.mjs`), four rugs strewn crookedly as one carpet (now one, straight; chapel aisles take the drawn runner) and a wharf hung from a cliff in Kelden (`wharves.cliff`). The capture now asks for the
+  discrete GPU: without the flag the device hung (`DXGI_ERROR_DEVICE_HUNG`) while the world loaded.
+- **Not covered:** the farmyard poses and Kelden's woodpile pose stand inside houses (`AuthoredPropPoses` does not check for walls), no wharf on a low shore was seen, and the biome props and the control pair were not run.
+
+- Added 2026-12-20 (see [authored props placement](../guides/assets/authored-props-placement-2026-12-24.md)). Control: `682b98f9` (before the room furnishings). Candidate: the `main` commit that adds `scripts/capture-authored-props.mjs`. Record both SHAs when the item is run.
 - **Preconditions:** the user has said in chat that the PC is free. Hardware WebGPU (the script refuses a fallback adapter). Kill leftover QA servers and Playwright browsers first. Serve the candidate on `5174` (`npm run dev -- --port 5174`) and the control from a separate checkout of `682b98f9` on `5175`. Never switch branches in the shared checkout.
 - **Commands:**
   1. `node scripts/capture-authored-props.mjs --url http://localhost:5174 --label after` picks the first port with a wharf and the first farm town with a tavern in `ilondar`, or takes `--burgs 18,<id>`.
@@ -2666,7 +2671,7 @@ were trimmed and levelled offline but not heard in game.
 - **Look passed (2026-12-23, `laptop-rtx5050`, `d1fbd558` against `50d78398`, `tmp/queue-2026-12-23/`):** 11 poses, 0 errors; tundra, deciduous and wetland
   compared with the commit before the bake. Turf, soil and stone read well, biome tone and snow match. Movement and the upload hitch are not checked yet (`qa:perf`).
 - **Older faults seen on the way, the same before the bake:** the snow at the tundra pose (-31381, -10171) shows a fine woven grid near the camera, and a dark patch in
-  the wetland pond (-4365, -7367) has a hard, cut-out edge.
+  the wetland pond (-4365, -7367) has a hard, cut-out edge. (2026-12-24: the outer edge reads soft in this view; one contour remains inside the water, and it stays with shadows off.)
 
 - Added 2026-12-22. Preconditions as item 75.
 - **What:** the terrain's grass, dirt, rock and snow detail layers and the snow grain are baked offline from Procedural

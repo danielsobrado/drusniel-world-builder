@@ -17,6 +17,8 @@ import { turnedWare } from './TurnedWare.js';
  */
 
 const { standIns, pieces: PIECES, rooms: ROOMS } = authoredProps.interior;
+/** Metres of the scene's carpets, across and deep, that its cushions were laid out over. */
+const CUSHION_SPREAD = Object.freeze([1.626, 2.319]);
 const SALT = 0x6f;
 /** The anvil's stump, as the plan's own anvil stands on one, and its wood: a tint over the town's timber. */
 const ANVIL_STUMP = 0.44;
@@ -214,13 +216,13 @@ const STAND_IN = {
     return Boolean(key && place(b, pack, key, p.x, floor, p.z, { yaw: hash(p.x, p.z, 21) * 6, width: 0.3, height: 0.3 }));
   },
   rug(b, p, floor, pack) {
-    if (p.fur || !takes(standIns.rug, p, 10)) return false;
+    // A long aisle takes the drawn runner: the carpet would stretch to three times its length.
+    if (p.fur || p.depth > p.width * 1.5 || !takes(standIns.rug, p, 10)) return false;
     const key = pick(pack, standIns.rug.props, p);
     if (!key) return false;
-    const carpet = pack.get(key);
-    const scale = [p.width / carpet.size[0], 1, p.depth / carpet.size[2]];
+    const scale = [p.width / CUSHION_SPREAD[0], 1, p.depth / CUSHION_SPREAD[1]];
     if (!place(b, pack, key, p.x, floor + 0.004, p.z, { box: [p.width, 0.013, p.depth] })) return false;
-    // Cushions laid as the carpets were authored, at the same scale.
+    // Cushions spread over the carpet as they were authored over theirs.
     const cushions = pack.get('cushions');
     if (cushions && hash(p.x, p.z, SALT + 11) < ROOMS.cushions.share) {
       place(b, pack, 'cushions', p.x, floor + 0.012, p.z,

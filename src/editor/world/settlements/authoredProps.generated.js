@@ -278,7 +278,8 @@ export const authoredProps = {
       "reach": 9,
       "deck": 2.7,
       "freeboard": 0.25,
-      "drop": 1
+      "drop": 1,
+      "cliff": 3
     }
   }
 };
