@@ -2021,6 +2021,13 @@ were trimmed and levelled offline but not heard in game.
 
 ### 62. Carved cities of Umbra'kor · native look of the four factions — queued
 
+- **Entered 2026-12-24 (`laptop-rtx5050`), only the first view seen; pictures `tmp/queue-2026-12-24/cities/`.** The temple city sat on "Lighting the lamps" for
+  over 150 s: the bake ran in 4 ms slices and a whole frame of the hidden world was drawn after each. Slices now grow with the pause before them
+  (`LocationWorkSteps.js`). From opening the page to standing inside: temple 57 s, web 56, warden 55, great houses 57, of which the lighting takes 32 to
+  35 s (18 s for the temple in one go, `?locationIncrementalLighting=0`).
+- **Finding:** just inside the gate all four are nearly black. Floor, people and a far light show; the tunnel's walls and roof do not. Not changed.
+- Still to do: the terraces, market, courts and open homes, the four towns by their own gates, and frame times.
+
 - Added 2026-12-17. Not approved to run. Run with item 59, at a SHA that contains
   `src/editor/locations/generators/cavern/carved/`. What they are:
   [carved city](../plans/settlements/umbrakor-carved-city-2026-12-17.md).
@@ -2116,6 +2123,10 @@ were trimmed and levelled offline but not heard in game.
 - `npm run qa:perf` with a settlement approach to a ruin, A B A B against the commit before.
 
 ### 66. Skylit holds of Stonehold · native look and cost — queued
+
+- **Entered 2026-12-24 (`laptop-rtx5050`), only the first view seen; pictures `tmp/queue-2026-12-24/cities/`.** From opening the page to standing inside, with the
+  lighting fix of item 62: crown 34 s, forge 33, mine 34; `showcase-stonehold-hall` 126 s, 100 of them lighting. The way from the gate room into the lit
+  hold reads well, with no hole or seam in view. Still to do: everything past the gate room, the three holds by their mountain gates, and frame times.
 
 - Added 2026-12-17. Not approved to run. Same preconditions and snapshot server as item 56, at a SHA that contains
   `src/editor/locations/generators/hold/`. What they are: [skylit holds](../guides/settlements/skylit-holds-2026-12-17.md).

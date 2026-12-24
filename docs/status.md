@@ -55,8 +55,8 @@ Built and switched on. The run decides whether each stays on.
 | Baked ground detail and snow grain | 79 | [Guide](guides/rendering/terrain-surface-bake-2026-12-22.md) |
 | Visual realism: town materials (cost measured 2026-12-24: none; look not seen) | 75 | [Ledger](reports/world/visual-realism-2026-12-20.md) |
 | Regional HLOD and far vistas (vistas cost under 0.1 ms, 2026-12-24; stills not seen) | 63, 64 | [Report](reports/settlements/regional-hlod-2026-12-19.md), [plan](plans/rendering/hlod-architecture-and-phased-plan-2026-12-08.md) |
-| Umbra'kor cities, ruins and towers | 59, 62, 65 | [Carved city](plans/settlements/umbrakor-carved-city-2026-12-17.md), [region peoples](guides/world/region-peoples-2026-12-17.md) |
-| Stonehold skylit holds | 66 | [Guide](guides/settlements/skylit-holds-2026-12-17.md) |
+| Umbra'kor cities (enter in under a minute since 2026-12-24, before that minutes; tunnel behind the gate nearly black), ruins and towers | 59, 62, 65 | [Carved city](plans/settlements/umbrakor-carved-city-2026-12-17.md), [region peoples](guides/world/region-peoples-2026-12-17.md) |
+| Stonehold skylit holds (first views seen 2026-12-24; the great hall takes two minutes to enter) | 66 | [Guide](guides/settlements/skylit-holds-2026-12-17.md) |
 | Grown buildings, in Sellean only | 61 | [Guide](guides/settlements/grown-buildings-2026-12-17.md) |
 | Placement rules | 60 | [Guide](guides/settlements/placement-rules-2026-12-17.md) |
 | People, wildlife and bandit camps | 67 | [People](guides/gameplay/mock-people-2026-12-18.md), [wildlife](guides/gameplay/wildlife-and-bandits-2026-12-18.md) |

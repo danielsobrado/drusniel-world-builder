@@ -75,3 +75,24 @@ test('lighting is independently opt-in and validates its time target', () => {
   assert.equal(resolveRenderEnhancements({}, '?locationIncrementalLighting=1').locationStructureBudget.lightingEnabled, true);
   assert.throws(() => resolveRenderEnhancements({ locationStructureBudget: { lightingSliceMs: 0 } }), RangeError);
 });
+
+test('slow frames between slices do not starve the lighting', async () => {
+  let now = 0;
+  const work = function* () { for (let step = 0; step < 4000; step += 1) { now += 1; yield; } return 'lit'; };
+  const run = async (frameMs) => {
+    now = 0;
+    const slices = [];
+    let last = 0;
+    const result = await runLocationSteps(work(), 4, {
+      clock: () => now,
+      pause: async () => { slices.push(now - last); now += frameMs; last = now; },
+    });
+    assert.equal(result, 'lit');
+    return { total: now, longest: Math.max(...slices) };
+  };
+  const slow = await run(40);
+  assert.ok(slow.total < 4000 * 1.6, `${slow.total} ms for 4000 ms of work`);
+  assert.ok(slow.longest <= 201);
+  assert.ok((await run(400)).longest <= 201, 'a slice stays short enough to cancel');
+  assert.equal((await run(0)).longest, 4);
+});
