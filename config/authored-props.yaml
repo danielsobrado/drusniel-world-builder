@@ -18,7 +18,8 @@ interior:
     pew: { props: [church-bench], share: 0.7 }
     counter: { props: [bar], share: 0.85 }
     pot: { props: [cauldron], share: 0.5 }
-    candle: { props: [candles, lantern], share: 0.5 }
+    # The scanned candles are chalk-white blocks beside a turned candle, and stay out.
+    candle: { props: [lantern], share: 0.3 }
     sconce: { props: [wall-candle], share: 0.6 }
     rug: { props: [carpet], share: 0.6, wealth: [prosperous, noble] }
     # A place laid at a table: a plate and a mug (MegaKit).

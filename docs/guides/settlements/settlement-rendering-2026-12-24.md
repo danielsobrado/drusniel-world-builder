@@ -142,7 +142,7 @@ there only: timber diagonals over it read as a tangle.
 A log house has no rendered wall, so its finish (ochre, limewash) is replaced by grey lime between the stones of its base
 (`SettlementWallFinish`). A room with no hearth is lit by its candle alone, which therefore gives several times a hearth room's
 (`LONE_CANDLE`), and panes glow at night no brighter than the room beside them. `InteriorBuilder.box` grains a wooden box along its
-longest side. A shop's counter is always drawn board by board. The shared projection already runs the grain along a beam: do not quarter-turn it for logs.
+longest side. and each box is cut from its own place in the texture. A shop's counter is always drawn board by board, with round turned ware on it that keeps clear of the light. The shared projection already runs the grain along a beam: do not quarter-turn it for logs.
 
 ### One draw per material
 

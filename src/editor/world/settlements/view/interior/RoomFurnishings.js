@@ -1,7 +1,8 @@
 import { authoredProps } from '../../authoredProps.generated.js';
 import { bowlFlame, candleFlame } from './HearthFire.js';
 import { STANDARD_TOPS } from './Worktops.js';
-import { facingYaw, hash, place } from './RoomProps.js';
+import { emit, facingYaw, hash, place } from './RoomProps.js';
+import { turnedWare } from './TurnedWare.js';
 
 /**
  * The Sketchfab furnishings (interior-furnishings.glb) in a room: which piece of
@@ -20,6 +21,19 @@ const SALT = 0x6f;
 /** The anvil's stump, as the plan's own anvil stands on one, and its wood: a tint over the town's timber. */
 const ANVIL_STUMP = 0.44;
 const STUMP = [0.36, 0.23, 0.14];
+
+/** A shop's own turned ware: round and glazed, where the pack's few-sided jars show their corners a pace away. */
+const TURNED_SHARE = 0.7;
+const GLAZES = [[0.24, 0.09, 0.04], [0.27, 0.17, 0.085], [0.06, 0.1, 0.06], [0.13, 0.065, 0.04], [0.07, 0.095, 0.12]];
+const TURNED = [['pot', 1, 1], ['pot', 0.78, 1.45], ['bowl', 1.15, 1], ['pot', 1.2, 0.8], ['cup', 1, 0.8]];
+
+function turned(b, x, y, z, salt) {
+  const roll = (offset) => hash(x + offset, z - offset, 21 + salt);
+  const [role, wide, tall] = TURNED[Math.floor(roll(0) * TURNED.length) % TURNED.length];
+  const scale = 0.62 + roll(1) * 0.3;
+  const tint = GLAZES[Math.floor(roll(2) * GLAZES.length) % GLAZES.length];
+  emit(b, { prop: { ...turnedWare(role), tint }, x, y, z, yaw: roll(3) * 6, scale: [wide * scale, tall * scale, wide * scale] });
+}
 
 /** Spot-picked key of `keys` that the pack holds, or null. */
 function pick(pack, keys, p, salt = 0) {
@@ -256,7 +270,13 @@ const ADDED = {
     for (let index = 0; index < p.count; index += 1) {
       const t = (index + 0.5) / p.count - 0.5;
       const spot = p.along === 'z' ? { x: p.x, z: p.z + t * p.length } : { x: p.x + t * p.length, z: p.z };
-      if (hash(spot.x, spot.z, 12) < 0.25) continue;
+      if (p.clear?.some((x) => Math.abs(x - spot.x) < 0.24)) continue;
+      if (hash(spot.x, spot.z, 12) < (p.goods === 'shop' ? 0.1 : 0.25)) continue;
+      if (p.goods === 'shop' && hash(spot.x, spot.z, 14) < TURNED_SHARE) {
+        turned(b, spot.x, y, spot.z + (hash(spot.z, spot.x, 16) - 0.5) * 0.16, index);
+        placed = true;
+        continue;
+      }
       const key = pick(pack, p.goods === 'shop' ? PIECES.shopWares : PIECES.wares, spot, index);
       if (key) placed = Boolean(place(b, pack, key, spot.x, y, spot.z, { yaw: hash(spot.x, spot.z, 13) * 6, height: 0.2 + hash(spot.z, spot.x) * 0.14 })) || placed;
     }

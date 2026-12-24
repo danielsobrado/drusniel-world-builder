@@ -143,6 +143,10 @@ const WARES = [
   ['goblets-01', 'cup'], ['bucket-01'], ['plate-wood-01', 'plate'],
 ];
 
+/** Metres of shelf to one ware, and the share of places left bare. */
+const WARE_PITCH = 0.34;
+const BARE_SHARE = 0.22;
+
 const STAND_IN = {
   crate(b, p, floor, props) {
     const key = hash(p.x, p.z, 1) < 0.5 ? 'crate-01' : 'crate-02';
@@ -193,22 +197,26 @@ const STAND_IN = {
       const shelf = place(b, props, 'bookshelf-01', x, floor, z, { yaw, box: [unit, height, depth], defer: b.fitShelves });
       // What a shop keeps on them.
       const levels = prop.shelves.map((level) => level * scaleY);
+      const slots = Math.max(1, Math.round(unit / WARE_PITCH));
       levels.forEach((level, row) => {
         const gap = (levels[row + 1] ?? height) - level;
-        const pick = hash(x, z, row);
-        // A thing on most shelves, not every one: wares are the dearest vertices in a shop.
-        if (pick < 0.3) return;
-        const [key, vessel] = WARES[Math.floor(pick * 97) % WARES.length];
-        let side = (hash(z, x, row) - 0.5) * unit * 0.6;
-        let width = Math.min(0.3, depth * 0.9);
-        if (b.fitShelves) {
-          width = Math.min(width, unit - 2 * SIDE_THICKNESS);
-          if (width <= 0) return;
-          const limit = (unit - width) / 2 - SIDE_THICKNESS;
-          side = Math.sign(side) * Math.min(Math.abs(side), Math.max(0, limit));
+        for (let slot = 0; slot < slots; slot += 1) {
+          const pick = hash(x, z, row + slot * 17);
+          // Wares are the dearest vertices in a shop: a gap here and there, as if just sold.
+          if (pick < BARE_SHARE) continue;
+          const [key, vessel] = WARES[Math.floor(pick * 97) % WARES.length];
+          const room = unit / slots;
+          let width = Math.min(0.3, depth * 0.9, room * 0.88);
+          let side = (slot + 0.5) * room - unit / 2 + (hash(z, x, row + slot * 17) - 0.5) * Math.max(0, room - width);
+          if (b.fitShelves) {
+            width = Math.min(width, unit - 2 * SIDE_THICKNESS);
+            if (width <= 0) continue;
+            const limit = (unit - width) / 2 - SIDE_THICKNESS;
+            side = Math.sign(side) * Math.min(Math.abs(side), Math.max(0, limit));
+          }
+          place(b, props, key, x, floor + level, z + side, { yaw: pick * 20, width, height: gap * 0.75,
+            vessel, support: shelf, level: prop.shelves[row] });
         }
-        place(b, props, key, x, floor + level, z + side, { yaw: pick * 20, width, height: gap * 0.75,
-          vessel, support: shelf, level: prop.shelves[row] });
       });
       if (b.fitShelves) emit(b, shelf);
     }

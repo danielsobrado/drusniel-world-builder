@@ -31,6 +31,8 @@ const SHADOWED = 0.2;
 const SHADOW_FLOOR = 0.03;
 
 const UV_ORIGIN = Object.freeze([0, 0]);
+/** A stable place in the texture, 0..1, for a piece standing at these room coordinates. */
+const cutAt = (a, b, c) => { const v = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return v - Math.floor(v); };
 const CARD_UV = Object.freeze([0, 0, 1, 0, 1, 1, 0, 1]);
 const OUTWARD_ORDER = Object.freeze([0, 1, 2, 0, 2, 3]);
 const INWARD_ORDER = Object.freeze([0, 3, 2, 0, 2, 1]);
@@ -113,6 +115,8 @@ export class InteriorBuilder {
 
   /** Whether the faces being laid carry their member's grain along their first edge (`box`). */
   grainAlongS = false;
+  /** Where in the texture the piece being laid was cut from. */
+  cutOrigin = UV_ORIGIN;
 
   /** Which material what follows is made of. */
   use(key) {
@@ -288,7 +292,7 @@ export class InteriorBuilder {
    * from `uvOrigin`. `color` is an RGB array, or a function of each corner's
    * frame point returning one (read at once, so it may reuse a scratch array).
    */
-  quad(a, b, c, d, n, color, density = 0.6, uvOrigin = UV_ORIGIN, spacing = CELL, grid = null) {
+  quad(a, b, c, d, n, color, density = 0.6, uvOrigin = this.cutOrigin, spacing = CELL, grid = null) {
     const length = (p, q) => Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]);
     if (this.contacts && n[1] > 0 && frameRole(this.materialKey)) {
       this.nearBases = this.contacts.select(a, b, c, d);
@@ -416,6 +420,8 @@ export class InteriorBuilder {
     // Wood is cut along its length: each side is grained the way the piece is longest.
     const [w, d, h] = [Math.abs(x1 - x0), Math.abs(z1 - z0), Math.abs(top - bottom)];
     const wood = this.materialKey === 'wood', alongX = wood && w > d && w > h, alongZ = wood && !alongX && d > h;
+    // Each its own cut: from one origin, every board of a counter had the same crack.
+    if (wood) this.cutOrigin = [cutAt(x0, z0, bottom), cutAt(z0, bottom, x0)];
     this.grainAlongS = alongX;
     this.wall(x0, z1, x1, z1, bottom, top, [0, 1], color, density);
     this.wall(x0, z0, x1, z0, bottom, top, [0, -1], color, density);
@@ -426,6 +432,7 @@ export class InteriorBuilder {
     this.slab(x0, x1, z0, z1, top, true, color, density);
     if (underside) this.slab(x0, x1, z0, z1, bottom, false, color, density);
     this.grainAlongS = false;
+    this.cutOrigin = UV_ORIGIN;
     this.parts?.boundary(this, false);
   }
 

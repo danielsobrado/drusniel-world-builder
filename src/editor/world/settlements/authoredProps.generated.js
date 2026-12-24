@@ -49,10 +49,9 @@ export const authoredProps = {
       },
       "candle": {
         "props": [
-          "candles",
           "lantern"
         ],
-        "share": 0.5
+        "share": 0.3
       },
       "sconce": {
         "props": [
