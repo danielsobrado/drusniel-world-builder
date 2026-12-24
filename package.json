@@ -157,6 +157,7 @@
   },
   "dependencies": {
     "@drusniel/procedural-stone": "github:danielsobrado/drusniel-procedural-stones#94a51a3",
+    "@elevenlabs/elevenlabs-js": "^2.86.0",
     "@xyflow/react": "^13.0.3",
     "js-yaml": "4.3.2",
     "meshoptimizer": "^1.2.0",

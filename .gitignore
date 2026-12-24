@@ -21,3 +21,5 @@ assets-src/medieval-town-kit/previews/**/_warm.png
 assets/source-cache/
 assets/runtime-sources/**/_textures/
 docs/reference/*.zip
+# Local secrets written by `elevenlabs onboard`
+/.env
