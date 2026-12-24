@@ -7,6 +7,7 @@
 #   delved     Peoples of a surface region whose towns also keep a hold in the rock (`settlementEntrances`
 #              in config/instanced-locations.yaml). The World Simulator says what each has to contain.
 #   outposts   Lone ruins and kept towers an underground region has above ground.
+#   terraces   Towns whose steep squares are laid out as level terraces with walls and steps.
 #   buildings  What the region's towns are built of. Numbers are parts, not percent: shop 2 beside
 #              house 4 is one shop for every two houses. `zones` run from the middle of a town outward
 #              (core, mid, edge). `districts` replace them in quarters with a purpose. A region without
@@ -15,7 +16,7 @@
 #   lairs      (below the regions) Caves of beasts and camps of outlaws in the country round the towns of every region.
 #              Who lives in them: config/wildlife.yaml and `bandits` in config/mock-people.yaml.
 #
-# After changing `setting`, `outposts`, `buildings` or `lairs` run `npm run generate:region-peoples`, or the game will not see it.
+# After changing `setting`, `outposts`, `terraces`, `buildings` or `lairs` run `npm run generate:region-peoples`, or the game will not see it.
 #
 # Regions are the lore realms of config/visual-identity.yaml, which names their states on the map.
 # Peoples are the cultures and seeds of config/cultures.yaml. Races are the ancestries of
@@ -114,6 +115,9 @@ regions:
         core: { hall: 2, tavern: 2, smithy: 2, house: 4 }
         mid: { farmhouse: 4, house: 4, barn: 2 }
         edge: { farmhouse: 5, barn: 2 }
+    # Steep squares laid out as terraces, in the towns where the look is being judged (SettlementTerraces).
+    # Off until the paving stays under the steps and the stone is toned down:
+    # terraces: { towns: [Lonsnesber] }
 
   # Elven. Few outsiders are let in to stay.
   elenoria:

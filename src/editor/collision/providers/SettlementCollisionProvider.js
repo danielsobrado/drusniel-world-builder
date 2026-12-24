@@ -3,6 +3,7 @@ import { formedSolids, isFormedKind } from '../../world/settlements/formed/Forme
 import { buildingEntry } from '../../world/settlements/SettlementBuildingCatalog.js';
 import { SETTLEMENT_PLAN_VERSION } from '../../world/settlements/SettlementPlanner.js';
 import { isStoneKind } from '../../world/settlements/SettlementStones.js';
+import { terraceMasonry } from '../../world/settlements/SettlementTerraces.js';
 import { WALL_STAIR } from '../../world/settlements/SettlementTrim.js';
 import { createSettlementTerrainHeightSampler, planBuildingFoundations } from '../../world/settlements/view/SettlementFoundationGeometry.js';
 import { HOUSE_SHELL, houseShell, roomSolids } from '../../world/settlements/view/SettlementInteriorGeometry.js';
@@ -213,6 +214,13 @@ export class SettlementCollisionProvider {
         walkable: true,
       });
     }
+    (plan.squares ?? []).forEach(({ terrace }, square) => {
+      if (!terrace) return;
+      terraceMasonry(terrace).forEach(({ x, z, width, depth, bottomY, topY, role }, piece) => {
+        solids.push({ id: `q${square}.${piece}`, ...planToWorld(settlement, tileSize, x, z), y: bottomY, yaw: 0, width, depth,
+          height: topY - bottomY, walkable: role === 'step' || role === 'ledge' });
+      });
+    });
     plan.props.forEach((prop, index) => {
       if (prop.kind === 'wallStair') {
         // One box a tread, each solid to the ground, each a little higher: a

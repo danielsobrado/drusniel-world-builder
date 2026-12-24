@@ -1283,13 +1283,14 @@ const settlementGroundBounce = new SettlementGroundBounce(
   resources.own(waterfallMist);
   // Rain on the ground and wind in the open, for the ambient beds; the sea
   // reads the same rain. Snow and lightning feed the storm beds and thunder.
-  const weatherAudioLevelsScratch = { rain: 0, wind: 0.25, snow: 0, lightning: 0 };
+  const weatherAudioLevelsScratch = { rain: 0, wind: 0.25, snow: 0, lightning: 0, sand: 0 };
   const weatherAudioLevels = () => {
     const storm = stormFrame();
     weatherAudioLevelsScratch.rain = Math.min(1, storm.rain);
     weatherAudioLevelsScratch.wind = Math.max(0.25, storm.wind);
     weatherAudioLevelsScratch.snow = Math.min(1, storm.snow);
     weatherAudioLevelsScratch.lightning = storm.lightning;
+    weatherAudioLevelsScratch.sand = weatherSettings.weatherMode === 'sandstorm' ? Math.min(1, storm.wind) : 0;
     return weatherAudioLevelsScratch;
   };
   const surfaceWetness = new SurfaceWetness(config.stylizedSurface.wetness);

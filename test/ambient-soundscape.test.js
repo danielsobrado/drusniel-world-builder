@@ -54,6 +54,17 @@ test('the ground and water around the listener pick the beds', () => {
   assert.ok(river.stream > 0.5);
 });
 
+test('wind raises the sea, night quiets the wood and the desert has its own wind', () => {
+  const coast = { ...DAY, tiles: [4, 4], water: [1, 1, 0, 0], heightAboveSea: 1 };
+  assert.equal(soundscapeWeights(coast).surfStorm, 0);
+  const gale = soundscapeWeights({ ...coast, wind: 1 });
+  assert.ok(gale.surfStorm > 0.9 && gale.surf < 0.4);
+  const wood = soundscapeWeights({ ...DAY, tiles: [6, 6], night: true });
+  assert.ok(wood.forestNight > 0.9 && wood.forest === 0);
+  const desert = soundscapeWeights({ ...DAY, tiles: [1, 1, 1] });
+  assert.ok(desert.desert > 0.5 && desert.meadow === 0);
+});
+
 test('waves pan toward the sea', () => {
   const points = [{ dx: 0, dz: 0 }, { dx: 30, dz: 0 }, { dx: -30, dz: 0 }, { dx: 0, dz: 30 }];
   const bearing = seaBearing(points, [0, 1, 0, 0]);

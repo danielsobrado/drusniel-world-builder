@@ -61,9 +61,15 @@ export function lairsOf(lairs = {}) {
   }));
 }
 
+/** Towns whose steep squares are laid out as terraces (SettlementTerraces). */
+function terracesOf({ towns }, owner) {
+  if (!(Array.isArray(towns) && towns.length)) throw new Error(`${owner}.towns needs the towns it is tried in`);
+  return { towns };
+}
+
 /** @param {object} regions from config/region-peoples.yaml */
 export function regionBuildings(regions) {
-  return Object.fromEntries(Object.entries(regions).map(([region, { setting, gate, buildings, trial, outposts }]) => {
+  return Object.fromEntries(Object.entries(regions).map(([region, { setting, gate, buildings, trial, terraces, outposts }]) => {
     if (!SETTINGS.includes(setting)) throw new Error(`${region}.setting must be one of ${SETTINGS.join(', ')}`);
     if (setting === 'underground') {
       if (buildings) throw new Error(`${region}.buildings: an underground region shows no buildings above ground`);
@@ -74,7 +80,8 @@ export function regionBuildings(regions) {
     const zones = buildings?.zones ?? {};
     if (ZONES.some(zone => !zones[zone]) || Object.keys(zones).length !== ZONES.length) throw new Error(`${region}.buildings.zones needs ${ZONES.join(', ')}`);
     return [region, { setting, zones: mixes(zones, `${region}.zones`), districts: buildings.districts ? mixes(buildings.districts, `${region}.districts`) : null,
-      ...(trial ? { trial: trialOf(trial, `${region}.trial`) } : {}) }];
+      ...(trial ? { trial: trialOf(trial, `${region}.trial`) } : {}),
+      ...(terraces ? { terraces: terracesOf(terraces, `${region}.terraces`) } : {}) }];
   }));
 }
 

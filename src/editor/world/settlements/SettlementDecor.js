@@ -1,6 +1,7 @@
 import { buildingEntry } from './SettlementBuildingCatalog.js';
 import { rect } from './SettlementGeometry.js';
 import { marketHallReach, squareHeart } from './SettlementMarkets.js';
+import { terraceHeart, terraceSpots } from './SettlementTerraces.js';
 import { hasTrait } from './SettlementSignature.js';
 import { STREET_WIDTH } from './SettlementStreets.js';
 
@@ -153,11 +154,25 @@ function squareFurniture({ profile, signature, occupancy, square, props, random 
   const fountain = kind === 'grand-square' || (kind === 'square' && cx === 0 && cz === 0 && hasTrait(signature, 'fountain-square'));
   if (kind !== 'market-hall') {
     const heart = fountain ? 'fountain' : 'well', yaw = random() * Math.PI * 2;
-    const box = squareHeart(square, buildingEntry(heart, 0).footprint, yaw, occupancy);
+    const box = square.terrace ? squareHeart({ ...terraceHeart(square.terrace), radius: 0 }, buildingEntry(heart, 0).footprint, 0, occupancy)
+      : squareHeart(square, buildingEntry(heart, 0).footprint, yaw, occupancy);
     if (box) {
       occupancy.claim(box, { soft: true });
-      props.push({ kind: heart, variant: 0, x: box.x, z: box.z, yaw });
+      props.push({ kind: heart, variant: 0, x: box.x, z: box.z, yaw: square.terrace ? 0 : yaw });
     }
+  }
+  if (square.terrace) {
+    for (const { kind: spot, x, z, yaw } of terraceSpots(square.terrace)) {
+      // A pitch in five stands empty, and goods are heaped beside half of the rest.
+      if (spot === 'stall' && random() < 0.2) continue;
+      const angle = Math.atan2(x - cx, z - cz), distance = Math.hypot(x - cx, z - cz);
+      put(spot, spot === 'stall' ? Number(random() < 0.5) : 0, angle, distance, yaw);
+      if (spot !== 'stall' || random() < 0.5) continue;
+      const beside = [x + Math.cos(yaw) * 2.7 - cx, z - Math.sin(yaw) * 2.7 - cz];
+      put('barrels', Number(random() < 0.5), Math.atan2(...beside), Math.hypot(...beside), yaw + (random() - 0.5) * 0.6);
+    }
+    occupancy.claim(rect(cx, cz, squareRadius * 2, squareRadius * 2, 0), { soft: true });
+    return;
   }
   const stalls = profile.market || kind !== 'square' ? 2 + profile.rank * 2 : 0;
   // Stall rings as [share of the radius, count]; round a hall, midway from its corners to the rim.

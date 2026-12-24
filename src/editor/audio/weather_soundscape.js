@@ -10,6 +10,7 @@
  */
 
 import { BedSet, fadeGain } from './ambient_beds.js';
+import { generatedSounds } from './generated_ambience.js';
 import { panToward } from './ambient_soundscape.js';
 import { ShuffleBag } from './audio_variations.js';
 import {
@@ -22,22 +23,25 @@ const numbered = (stem, count) => Array.from(
   (_, index) => `storm/${stem}-${String(index + 1).padStart(2, '0')}.mp3`,
 );
 
-/** See public/audio/cc0/CATALOG.md. */
+/** Recordings by bed. See public/audio/cc0/CATALOG.md and public/audio/ambience/README.md. */
 const BEDS = Object.freeze({
-  rainLight: 'ambient/rain-light-01.mp3',
-  rainMedium: 'ambient/rain-medium-01.mp3',
-  rainHeavy: 'ambient/rain-heavy-01.mp3',
-  rainStorm: 'storm/rain-storm.mp3',
-  rainRoof: 'storm/rain-roof.mp3',
-  windStrong: 'storm/wind-strong.mp3',
-  blizzard: 'storm/blizzard-howl.mp3',
+  rainLight: ['ambient/rain-light-01.mp3', ...generatedSounds('drizzle', 1)],
+  rainMedium: ['ambient/rain-medium-01.mp3', ...generatedSounds('steady-rain', 1)],
+  rainHeavy: ['ambient/rain-heavy-01.mp3', ...generatedSounds('downpour', 1)],
+  rainStorm: ['storm/rain-storm.mp3', ...generatedSounds('storm-rain', 1)],
+  rainRoof: ['storm/rain-roof.mp3', ...generatedSounds('roof-rain', 1)],
+  rainLeaves: generatedSounds('leaf-rain', 2),
+  windStrong: ['storm/wind-strong.mp3', ...generatedSounds('gale', 2)],
+  blizzard: ['storm/blizzard-howl.mp3', ...generatedSounds('blizzard', 2)],
+  sandstorm: generatedSounds('sandstorm', 2),
 });
 const BED_VOLUME = Object.freeze({
-  rainLight: 0.4, rainMedium: 0.45, rainHeavy: 0.5, rainStorm: 0.55, rainRoof: 0.5, windStrong: 0.45, blizzard: 0.5,
+  rainLight: 0.4, rainMedium: 0.45, rainHeavy: 0.5, rainStorm: 0.55, rainRoof: 0.5, rainLeaves: 0.35,
+  windStrong: 0.45, blizzard: 0.5, sandstorm: 0.55,
 });
-const THUNDER_NEAR = numbered('thunder-near', 4);
-const THUNDER_FAR = numbered('thunder-far', 5);
-const GUSTS = numbered('gust', 5);
+const THUNDER_NEAR = [...numbered('thunder-near', 4), ...generatedSounds('thunder-crack', 3)];
+const THUNDER_FAR = [...numbered('thunder-far', 5), ...generatedSounds('thunder-roll', 3)];
+const GUSTS = [...numbered('gust', 5), ...generatedSounds('wind-gust', 3)];
 const THUNDER_VOLUME = 0.9;
 const MAX_THUNDER_VOICES = 3;
 /** Longest thunder sample plus slack, before its nodes are released. */
@@ -59,7 +63,7 @@ export class WeatherSoundscape {
     Object.assign(this, { bank, getContext, getDestination, random });
     this.bus = null;
     this.filter = null;
-    this.beds = new BedSet(bank, BEDS, BED_VOLUME);
+    this.beds = new BedSet(bank, BEDS, BED_VOLUME, undefined, random);
     this.roofed = 0;
     this.gusts = new GustTrigger();
     this.bags = { near: new ShuffleBag(THUNDER_NEAR, random), far: new ShuffleBag(THUNDER_FAR, random), gust: new ShuffleBag(GUSTS, random) };
@@ -89,7 +93,7 @@ export class WeatherSoundscape {
    * @param {number} dt seconds
    * @param {object} state
    * @param {object} state.weights soundscapeWeights(...): the rain beds and `canopy`
-   * @param {{ rain: number, snow: number, wind: number, lightning: number }} state.storm
+   * @param {{ rain: number, snow: number, wind: number, lightning: number, sand?: number }} state.storm
    * @param {number} [state.roofed] 0..1 share of the listener under a roof
    * @param {number} [state.gust] 0..1 world wind gust at the listener
    * @param {{ x: number, z: number, yaw: number }} state.listener
@@ -111,6 +115,8 @@ export class WeatherSoundscape {
     mix.rainLight = (weights.rainLight ?? 0) * ground;
     mix.rainMedium = (weights.rainMedium ?? 0) * ground;
     mix.rainHeavy = (weights.rainHeavy ?? 0) * ground;
+    mix.rainLeaves = (weights.rainLeaves ?? 0) * ground;
+    mix.sandstorm = underwater ? 0 : clamp(storm.sand ?? 0, 0, 1);
     this.beds.update(mix, this.bus, dt);
 
     if (storm.lightning > 0 && !this.thunderLoading) {

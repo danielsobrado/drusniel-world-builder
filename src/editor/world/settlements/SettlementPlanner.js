@@ -21,6 +21,7 @@ import { planStones } from './SettlementStones.js';
 import { planGatePost } from './SettlementGatePost.js';
 import { LAIR_PLANS } from './SettlementLairPlan.js';
 import { planOutpost } from './SettlementOutpostPlan.js';
+import { planTerrace, terraceFootprints, terraceHeight } from './SettlementTerraces.js';
 import { planTrim } from './SettlementTrim.js';
 import { planWallDressing } from './SettlementWallDressing.js';
 import { planYardProps } from './SettlementYardProps.js';
@@ -107,7 +108,14 @@ export function planSettlement({
   const { streets: rawStreets, squareRadius, bearings, quayBearing } = planStreets({ profile, signature, routeBearings: bearingsOut, ways, random, isBuildable });
   const stream = (tag) => planRandom(hashInts(worldSeed, settlement.id, tag));
   const maxPadFall = profile.hasRegionalIdentity && profile.identity?.activeOverlays?.includes('mountain-pass') ? 5.2 : undefined;
-  const squares = placeSquares({ profile, signature, streets: rawStreets, squareRadius, quayBearing, isBuildable });
+  const openSquares = placeSquares({ profile, signature, streets: rawStreets, squareRadius, quayBearing, isBuildable });
+  const vertexAt = (axis) => (axis === 'x' ? -settlement.cellX : -settlement.cellZ) * tileSize;
+  const squares = profile.terraces ? openSquares.map((square) => {
+    const terrace = planTerrace({ square, sampleHeight, tileSize, vertexAt });
+    return terrace ? { ...square, terrace } : square;
+  }) : openSquares;
+  // The hillside as its terraces leave it. Plots are still chosen on the hillside itself, so terracing moves no house.
+  const groundHeight = (x, z) => squares.reduce((height, { terrace }) => (terrace ? terraceHeight(terrace, x, z, height) : height), sampleHeight(x, z));
   const contouredStreets = contourRefineLanes(rawStreets, sampleHeight, isBuildable);
   const alleys = planPedestrianAlleys({ streets: contouredStreets, squares, profile, isBuildable, random: stream(RNG_TAGS.morphology) });
   const streets = [...contouredStreets, ...alleys];
@@ -129,23 +137,24 @@ export function planSettlement({
   const withPad = (item) => {
     const building = {
       ...item,
-      pad: sampleHeight(item.x, item.z),
+      pad: groundHeight(item.x, item.z),
       door: item.front ? buildingDoor(styleKey, item.kind, item.variant) : null,
       // Cut into the room behind the door and lit by the sun through them.
       windows: item.front ? buildingWindows(styleKey, item.kind, item.variant) : [],
       grammar: resolveBuildingGrammar(item, profile, grammarRandom, architectureGrammar),
     };
-    return { ...building, pad: entranceAdjustedPad(building, sampleHeight) };
+    return { ...building, pad: entranceAdjustedPad(building, groundHeight) };
   };
   const resolvedBuildings = buildings.map(withPad);
   const resolvedFarms = farms.map(withPad);
   const resolvedDefences = defences.map(withPad);
   const allBuildings = [...resolvedBuildings, ...resolvedFarms, ...resolvedDefences];
   const padIndex = indexPlan({ buildings: allBuildings, streets: [] });
-  const gradedHeight = (x, z) => gradeSettlementIndex(padIndex, x, z, sampleHeight(x, z));
+  const gradedHeight = (x, z) => gradeSettlementIndex(padIndex, x, z, groundHeight(x, z));
   const heightAt = tileSize > 0 ? createSettlementTerrainHeightSampler((x, z) => gradedHeight((x - settlement.cellX) * tileSize, (z - settlement.cellZ) * tileSize), settlement, tileSize) : gradedHeight;
-  const rawHeightAt = tileSize > 0 ? createSettlementTerrainHeightSampler((x, z) => sampleHeight((x - settlement.cellX) * tileSize, (z - settlement.cellZ) * tileSize), settlement, tileSize) : sampleHeight;
+  const rawHeightAt = tileSize > 0 ? createSettlementTerrainHeightSampler((x, z) => groundHeight((x - settlement.cellX) * tileSize, (z - settlement.cellZ) * tileSize), settlement, tileSize) : groundHeight;
   const stairBox = (step) => rect(step.planX, step.planZ, step.width, step.depth, step.yaw);
+  for (const { terrace } of squares) if (terrace) for (const box of terraceFootprints(terrace)) occupancy.claim(box);
   const foundationPlan = planBuildingFoundations({ buildings: allBuildings }, heightAt, {
     plinthHeightAt: rawHeightAt,
     canPlace: (building, steps) => {

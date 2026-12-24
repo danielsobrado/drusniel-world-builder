@@ -1,3 +1,4 @@
+import { terracePavingHeight } from '../SettlementTerraces.js';
 import { DOOR_GLOW_LAYER, addDoorGlow } from './DoorGlow.js';
 import { typedArrayJob } from '../SettlementArrayJobs.js';
 import { getSettlementVisualQualityConfig } from '../../../../config/SettlementVisualQualityConfig.js';
@@ -265,14 +266,14 @@ function* addRibbon(buffer, path, width, { closed, fadeStart, fadeEnd, tone, rut
   }
 }
 
-function* addDisc(buffer, radius, heightAt, tone, cx = 0, cz = 0) {
+function* addDisc(buffer, radius, heightAt, tone, cx = 0, cz = 0, step = STEP) {
   const outer = radius + BORDER * 1.6;
-  const rings = Math.max(2, Math.ceil(outer / STEP));
+  const rings = Math.max(2, Math.ceil(outer / step));
   const centre = buffer.vertex(cx, cz, 0, heightAt, tone);
   let previous = null;
   for (let ring = 1; ring <= rings; ring += 1) {
     const r = outer * ring / rings;
-    const segments = Math.max(12, Math.ceil(Math.PI * 2 * r / STEP));
+    const segments = Math.max(12, Math.ceil(Math.PI * 2 * r / step));
     const edge = Math.max(0, Math.min(1, (r - (radius - 0.4)) / (outer - radius + 0.4)));
     const row = Array.from({ length: segments }, (_, index) => {
       const angle = Math.PI * 2 * index / segments;
@@ -471,9 +472,11 @@ export function* settlementPavingJob(plan, heightAt, tileMetres) {
     yield;
   }
   for (const square of squares) {
+    // A terrace's drop is hidden in a wall one terrain cell thick: finer slabs keep the whole step inside it.
+    const ground = square.terrace ? terracePavingHeight(square.terrace, heightAt) : heightAt, step = square.terrace ? STEP / 2 : STEP;
     // Out to the house fronts that wall the square (see `squareFrontage`).
-    yield* addDisc(buffers.get(rank >= 1 ? 'flagstone' : 'earth'), square.radius + 2.2, (x, z) => heightAt(x, z) + SQUARE_SEAT, 1.03, square.x, square.z);
-    if (rank >= 1) yield* addDisc(buffers.get('earth'), square.radius + 2.2 + VERGE, heightAt, 1, square.x, square.z);
+    yield* addDisc(buffers.get(rank >= 1 ? 'flagstone' : 'earth'), square.radius + 2.2, (x, z) => ground(x, z) + SQUARE_SEAT, 1.03, square.x, square.z, step);
+    if (rank >= 1) yield* addDisc(buffers.get('earth'), square.radius + 2.2 + VERGE, ground, 1, square.x, square.z, step);
     yield;
   }
   const shade = new SurfaceBuffer(SHADE_LAYER, 1);

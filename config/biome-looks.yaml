@@ -92,7 +92,7 @@ biomeLooks:
       soil: '#c6a779'
       canopy: '#a19454'
       footsteps: sand
-      calls: { day: [desert-lark], night: [jackal] }
+      calls: { day: [desert-lark, sandgrouse, wheatear], night: [jackal, eagle-owl, desert-cricket] }
       arid: sand
       # Sun-bleached, sand-scoured stone: no moss survives the erg.
       rock: { tint: '#e6cfa8', tone: 1.1, moss: 0 }
@@ -108,7 +108,7 @@ biomeLooks:
       trunk: { moss: 0.1, lichen: 0.8, dirt: 1.2 }
       building: { moss: 0.1, grime: 0.8, wear: 1.3 }
       footsteps: gravel
-      calls: { day: [hawk-cry], night: [wolf-howl] }
+      calls: { day: [hawk-cry, horned-lark, marmot], night: [wolf-howl, fox-bark, eagle-owl] }
       # Grey-buff steppe gravel and dusty sage crowns: the map's ochre and the
       # species' summer green read as a hot desert (2026-11-05 review). Graded
       # crowns follow the canopy at ratio^0.3, so the target sits well past sage.
@@ -135,7 +135,7 @@ biomeLooks:
       trunk: { moss: 0.1, lichen: 0.6, dirt: 1.5 }
       building: { moss: 0.1, grime: 0.8, wear: 1.3 }
       footsteps: dry-grass
-      calls: { day: [hornbill], night: [hyena] }
+      calls: { day: [hornbill, guineafowl, ring-dove], night: [hyena, nightjar, scops-owl] }
       canopy: '#aeae5a'
       soil: '#9b744b'
       rock: { tint: '#e0c9a6', tone: 0.9, moss: 0 }
@@ -160,7 +160,7 @@ biomeLooks:
       trunk: { moss: 0.7, lichen: 0.9, dirt: 1 }
       building: { moss: 0.8, grime: 0.9, wear: 1 }
       footsteps: grass
-      calls: { day: [skylark], night: [nightjar] }
+      calls: { day: [skylark, cuckoo, blackbird], night: [nightjar, corncrake, fox-bark] }
       canopy: '#7ea149'
       soil: '#6b5d3e'
       formations: 0.12
@@ -172,7 +172,7 @@ biomeLooks:
       trunk: { moss: 1, lichen: 0.8, dirt: 1.1 }
       building: { moss: 1.1, grime: 1.1, wear: 1.1 }
       footsteps: leaves
-      calls: { day: [parakeets], night: [gecko] }
+      calls: { day: [parakeets, peafowl, barbet], night: [gecko, scops-owl, tree-frogs] }
       canopy: '#699c3e'
       soil: '#694e31'
       rock: { tint: '#cdbfa6', tone: 0.9 }
@@ -182,7 +182,7 @@ biomeLooks:
       trunk: { moss: 1, lichen: 1, dirt: 1 }
       building: { moss: 1, grime: 1, wear: 1 }
       footsteps: leaves
-      calls: { day: [woodpecker, songthrush], night: [tawny-owl] }
+      calls: { day: [woodpecker, songthrush, cuckoo, blackbird, stag-roar], night: [tawny-owl, nightingale, fox-bark] }
       canopy: '#678f3c'
       soil: '#5a3f26'
       formations: 0.08
@@ -194,7 +194,7 @@ biomeLooks:
       trunk: { moss: 1.5, lichen: 0.7, dirt: 1 }
       building: { moss: 1.6, grime: 1.4, wear: 1.1 }
       footsteps: damp-litter
-      calls: { day: [howler-monkey, toucan], night: [potoo, gecko] }
+      calls: { day: [howler-monkey, toucan, macaw, oropendola], night: [potoo, gecko, tree-frogs] }
       canopy: '#3f8f34'
       soil: '#54412c'
       rock: { moss: 1.4 }
@@ -205,7 +205,7 @@ biomeLooks:
       trunk: { moss: 1.7, lichen: 1.2, dirt: 0.9 }
       building: { moss: 1.7, grime: 1.4, wear: 1 }
       footsteps: damp-litter
-      calls: { day: [wren, raven], night: [screech-owl] }
+      calls: { day: [wren, raven, varied-thrush, stag-roar], night: [screech-owl, tree-frogs, great-grey-owl] }
       canopy: '#4c9142'
       soil: '#3a4f2c'
       understory: { tint: '#90c274', tone: 0.92, saturation: 0.88 }
@@ -224,7 +224,7 @@ biomeLooks:
       trunk: { moss: 0.9, lichen: 1.6, dirt: 0.9 }
       building: { moss: 0.9, grime: 1, wear: 1 }
       footsteps: needles
-      calls: { day: [woodpecker, raven], night: [wolf-howl, tawny-owl] }
+      calls: { day: [woodpecker, raven, crossbill, grouse-drum], night: [wolf-howl, tawny-owl, great-grey-owl] }
       canopy: '#4a7a55'
       soil: '#54432d'
       formations: 0.2
@@ -243,7 +243,7 @@ biomeLooks:
       trunk: { moss: 0.2, lichen: 1.7, dirt: 0.8 }
       building: { moss: 0.2, grime: 0.8, wear: 1.2 }
       footsteps: snow
-      calls: { day: [ptarmigan], night: [wolf-howl] }
+      calls: { day: [ptarmigan, snow-bunting, wild-geese], night: [wolf-howl, snowy-owl, fox-bark] }
       canopy: '#8a9a62'
       # Cold frost-heaved peat and grey-brown scree: without a soil entry, bare
       # slopes between drifts showed Azgaar's warm chocolate-brown map colour.
@@ -264,7 +264,7 @@ biomeLooks:
       trunk: { moss: 0, lichen: 0.6, dirt: 0.4 }
       building: { moss: 0, grime: 0.5, wear: 1.2 }
       footsteps: ice
-      calls: { day: [ice-crack], night: [ice-crack] }
+      calls: { day: [ice-crack, ice-groan, snow-slide], night: [ice-crack, ice-groan, snowy-owl] }
       # Bare glacier ice through the snow, as on a scanned Icelandic glacier:
       # weathered grey-white hummocks, blue in the hollows, grit streaks.
       glacier: 0.85
@@ -286,7 +286,7 @@ biomeLooks:
       trunk: { moss: 1.6, lichen: 0.9, dirt: 1.5 }
       building: { moss: 1.7, grime: 1.5, wear: 1.2 }
       footsteps: mud
-      calls: { day: [reed-warbler, heron], night: [bittern] }
+      calls: { day: [reed-warbler, heron, crane, wild-ducks], night: [bittern, bullfrog, tree-frogs] }
       canopy: '#3f5434'
       soil: '#424a30'
       rock: { moss: 1.5 }
@@ -302,7 +302,7 @@ biomeLooks:
       trunk: { moss: 0, lichen: 0.6, dirt: 1.4 }
       building: { moss: 0, grime: 0.8, wear: 1.4 }
       footsteps: gravel
-      calls: { day: [rockfall, hawk-cry], night: [jackal, rockfall] }
+      calls: { day: [rockfall, hawk-cry, canyon-wren, marmot], night: [jackal, rockfall, eagle-owl] }
       soil: '#b3a68c'
       arid: sand
       crags: true

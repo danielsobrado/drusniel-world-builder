@@ -174,6 +174,20 @@ test('every storm sample the soundscape names is in the bank and the catalog', (
   }
 });
 
+test('a sandstorm has its own bed, and rain sounds on the leaves of a wood', () => {
+  const { context } = fakeAudio();
+  const bank = new SampleBank({ getContext: () => context, getDestination: () => ({}), fetchBytes: async () => new ArrayBuffer(8) });
+  const weather = new WeatherSoundscape({ bank, getContext: () => context, getDestination: () => ({ connect() {} }), random: () => 0.5 });
+  const rainIn = (tiles) => soundscapeWeights({ tiles, heightAboveSea: 50, rain: 0.6, wind: 0.25, night: false, underwater: false });
+  assert.equal(rainIn([4, 4]).rainLeaves, 0);
+  const listener = { x: 0, z: 0, yaw: 0 };
+  weather.update(0.1, { weights: rainIn([6, 6]), storm: { rain: 0.6, snow: 0, wind: 0.25, lightning: 0, sand: 1 }, listener });
+  assert.equal(weather.mixWeights.sandstorm, 1);
+  assert.ok(weather.mixWeights.rainLeaves > 0.9);
+  weather.update(0.1, { weights: {}, storm: { rain: 0, snow: 0, wind: 1, lightning: 0, sand: 1 }, listener, underwater: true });
+  assert.equal(weather.mixWeights.sandstorm, 0);
+});
+
 test('LightningScheduler strikes schedule thunder at distance / 343 s', async () => {
   const { LightningScheduler } = await import('../src/editor/weather/storm/LightningScheduler.js');
   const { context, started } = fakeAudio();

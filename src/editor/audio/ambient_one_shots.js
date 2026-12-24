@@ -24,7 +24,11 @@ export class AmbientOneShots {
     if (!enabled) return;
     for (const [name, kind] of Object.entries(this.definitions)) {
       const weight = weights[name] ?? 0;
-      if (weight <= 0.02) { this.timers.delete(name); continue; }
+      if (weight <= 0.02) {
+        // Gone from here: its decoded takes go too, and load again when it is back.
+        if (this.timers.delete(name)) for (const path of kind.samples) this.bank.forget?.(path);
+        continue;
+      }
       if (!this.timers.has(name)) for (const path of kind.samples) this.bank.load(path);
       const left = (this.timers.get(name) ?? this.nextInterval(kind)) - dt * (0.4 + weight * 0.6);
       if (left > 0) { this.timers.set(name, left); continue; }

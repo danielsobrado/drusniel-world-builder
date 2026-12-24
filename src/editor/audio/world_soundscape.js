@@ -5,7 +5,7 @@ import { AmbientSoundscape } from './ambient_soundscape.js';
 import { WeatherSoundscape } from './weather_soundscape.js';
 import { roofedShare } from './settlement_shelter.js';
 import { seaBearing, soundscapeWeights, wildlifeHush } from './soundscape_weights.js';
-import { BiomeCalls, biomeCallWeights } from './biome_calls.js';
+import { BiomeCalls, CallCast, biomeCallWeights } from './biome_calls.js';
 import { ringPoints, sampleTilesAround } from '../world/sampleTilesAround.js';
 
 /** Rings the ground around the listener is sampled on, in metres. */
@@ -31,7 +31,7 @@ export class WorldSoundscape {
    * @param {() => number} options.getTileSize
    * @param {() => number} options.getSeaLevel
    * @param {() => { x: number, z: number }} options.getOrigin floating origin
-   * @param {() => { rain: number, wind: number, snow?: number, lightning?: number }} options.getWeather 0..1 each
+   * @param {() => { rain: number, wind: number, snow?: number, lightning?: number, sand?: number }} options.getWeather 0..1 each
    * @param {() => { collectCandidates: Function } | null} [options.getCollisionWorld]
    *   the settlement collision, for whether the listener stands under a roof
    * @param {() => number} [options.getGust] 0..1 world wind gust at the listener
@@ -50,6 +50,7 @@ export class WorldSoundscape {
   }) {
     this.getBiomeCalls = getBiomeCalls;
     this.callWeights = {};
+    this.callCast = new CallCast();
     this.biomeCalls = new BiomeCalls({
       getContext: () => audioBus.synthManager.ctx,
       getDestination: () => this.soundscape.ensureBus(),
@@ -124,6 +125,7 @@ export class WorldSoundscape {
     });
     this.callWeights = biomeCallWeights({
       tiles, callsByTile: this.getBiomeCalls(), night, hush: wildlifeHush(weather), underwater: this.underwater,
+      pick: this.callCast.pick,
     });
     // Shelter only matters while something falls or blows.
     const collision = weather.rain > 0 || weather.snow > 0 || weather.wind > 0.5 ? this.getCollisionWorld() : null;
@@ -144,6 +146,7 @@ export class WorldSoundscape {
     camera.getWorldDirection(this.forward);
     const yaw = Math.atan2(-this.forward.x, -this.forward.z);
     this.sinceSample += dt;
+    this.callCast.advance(dt);
     if (this.sinceSample >= RESAMPLE_SECONDS || !this.weights) {
       this.sinceSample = 0;
       this.resample(x, camera.position.y, z, yaw);

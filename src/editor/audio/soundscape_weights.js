@@ -8,6 +8,8 @@ const FOREST = new Set([6, 8, 9]);
 const JUNGLE = new Set([5, 7]);
 const OPEN = new Set([1, 2, 3, 4, 10, 11, 13, 14]);
 const WETLAND = 12;
+/** Open sand and bare rock: hot desert and badlands have a wind of their own. */
+const DESERT = new Set([1, 32]);
 
 /** Water kinds, as WaterConstants numbers them. */
 export const WATER_NONE = 0;
@@ -32,9 +34,9 @@ export function wildlifeHush({ rain, snow = 0, wind }) {
 }
 
 export const SILENT_WEIGHTS = Object.freeze({
-  meadow: 0, alpine: 0, forest: 0, wetland: 0, jungleDay: 0, jungleNight: 0,
-  surf: 0, stream: 0, lake: 0, nightCrickets: 0,
-  rainLight: 0, rainMedium: 0, rainHeavy: 0, canopy: 0,
+  meadow: 0, desert: 0, alpine: 0, forest: 0, forestNight: 0, wetland: 0, jungleDay: 0, jungleNight: 0,
+  surf: 0, surfStorm: 0, stream: 0, lake: 0, nightCrickets: 0,
+  rainLight: 0, rainMedium: 0, rainHeavy: 0, rainLeaves: 0, canopy: 0,
   birds: 0, crows: 0, crickets: 0, frogs: 0, mosquitoes: 0,
   seagulls: 0, waves: 0, jungleCalls: 0, cicadas: 0,
 });
@@ -59,6 +61,7 @@ export function soundscapeWeights({
   const jungle = share(tiles, (tile) => JUNGLE.has(tile));
   const wetland = share(tiles, (tile) => tile === WETLAND);
   const open = share(tiles, (tile) => OPEN.has(tile));
+  const desert = share(tiles, (tile) => DESERT.has(tile));
   const ocean = share(water, (kind) => kind === WATER_OCEAN);
   const lake = share(water, (kind) => kind === WATER_LAKE);
   const river = share(water, (kind) => kind === WATER_RIVER);
@@ -72,22 +75,28 @@ export function soundscapeWeights({
   // Any sea in reach is heard; most when it surrounds you. Close to it on low
   // ground, the waves and gulls come in too.
   const surf = clamp01(Math.sqrt(ocean) * 1.3);
+  // Wind raises the sea: the calm shore gives way to breakers.
+  const rough = clamp01((wind - 0.45) / 0.45);
   const beach = surf * clamp01(1 - (heightAboveSea - 4) / 20);
   const lowland = 1 - snow;
   return {
-    meadow: clamp01(exposure * gust),
+    meadow: clamp01(exposure * gust * (1 - desert)),
+    desert: clamp01(desert * 1.2 * gust) * lowland,
     alpine: clamp01(snow * gust * 1.1),
-    forest: clamp01(forest * 1.4) * lowland,
+    forest: night ? 0 : clamp01(forest * 1.4) * lowland,
+    forestNight: night ? clamp01(forest * 1.4) * lowland : 0,
     wetland: clamp01(wetland * 1.6),
     jungleDay: night ? 0 : clamp01(jungle * 1.5),
     jungleNight: night ? clamp01(jungle * 1.5) : 0,
-    surf,
+    surf: surf * (1 - rough * 0.7),
+    surfStorm: surf * rough,
     stream: clamp01(Math.sqrt(river) * 1.4),
     lake: clamp01(Math.sqrt(lake) * 1.2),
     nightCrickets: night ? clamp01((open + forest * 0.4) * dry * lowland) : 0,
     rainLight: rainAmount > 0 ? clamp01(1 - Math.abs(rainAmount - 0.25) / 0.3) : 0,
     rainMedium: clamp01(1 - Math.abs(rainAmount - 0.6) / 0.3),
     rainHeavy: clamp01((rainAmount - 0.65) / 0.3),
+    rainLeaves: clamp01((forest + jungle) * 1.2) * clamp01(rainAmount * 2.5),
     // Calls. Birds by day in trees and meadows, fewer in rain and none on the
     // snowfields; crows over open ground; gulls and single waves at the beach.
     birds: night ? 0 : clamp01((forest + open * 0.5) * dry * lowland),

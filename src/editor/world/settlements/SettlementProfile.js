@@ -126,6 +126,9 @@ function trialBuildings(realm, name) {
   return trial?.towns.includes(name) ? trial.buildings : NO_TRIAL;
 }
 
+/** Whether this town's steep squares are laid out as terraces (config/region-peoples.yaml). */
+const terracesOf = (realm, name) => REGION_BUILDINGS[realm]?.terraces?.towns.includes(name) ?? false;
+
 /** A place where nobody lives in what one sees: a gate to what is below, or an outpost. `wardens` is all who stand there. */
 function bareProfile({ size, style, identity, recipe }, { radius, reach, wardens }, what) {
   return Object.freeze({
@@ -178,6 +181,7 @@ export function settlementProfile(settlement, options = {}) {
     chapel: rank >= 1 || Boolean(settlement.temple),
     market: rank >= 1,
     trade: rank >= 2,
+    terraces: hasRegionalIdentity && terracesOf(identity.loreRealm, settlement.name),
     trial: hasRegionalIdentity ? trialBuildings(identity.loreRealm, settlement.name) : NO_TRIAL,
     port: Boolean(settlement.port) || (hasRegionalIdentity && identity.geography.hasWaterAccess && Boolean(settlement.port)),
   });

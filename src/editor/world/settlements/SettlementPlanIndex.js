@@ -1,6 +1,7 @@
 import { SETTLEMENT_BUILDINGS, buildingEntry } from './SettlementBuildingCatalog.js';
 import { PlanGrid, rect } from './SettlementGeometry.js';
 import { SETTLEMENT_STONES } from './SettlementStones.js';
+import { terraceHeight } from './SettlementTerraces.js';
 const PAD_BLEND = 3;
 /** Widest margin `standing` is asked with, metres. */
 export const STANDING_REACH = 2;
@@ -84,8 +85,9 @@ export function indexPlan(plan) {
 }
 
 
-/** Blend a terrain vertex towards the nearest dominant building pad. */
+/** Lay a terrain vertex to a terraced square, then blend it towards the nearest dominant building pad. */
 export function gradeSettlementIndex(index, x, z, height) {
+  for (const { terrace } of index.squares) if (terrace) height = terraceHeight(terrace, x, z, height);
   let weight = 0;
   let pad = 0;
   for (const item of index.grid.near(x, z, 0)) {

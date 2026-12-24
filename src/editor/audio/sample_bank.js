@@ -36,8 +36,9 @@ export class SampleBank {
     this.loopBuffers = new WeakMap();
   }
 
+  /** A path that starts with `/` is taken from the site base instead of the bank's folder. */
   url(path) {
-    return `${this.baseUrl}${this.root}${path}`;
+    return path.startsWith('/') ? `${this.baseUrl}${path.slice(1)}` : `${this.baseUrl}${this.root}${path}`;
   }
 
   /** The decoded buffer, or null — and start loading it if it is not. */
@@ -68,6 +69,11 @@ export class SampleBank {
       .finally(() => this.pending.delete(path));
     this.pending.set(path, promise);
     return promise;
+  }
+
+  /** Drop a decoded buffer; what still plays it keeps it, and asking again loads it again. */
+  forget(path) {
+    this.buffers.delete(path);
   }
 
   /**

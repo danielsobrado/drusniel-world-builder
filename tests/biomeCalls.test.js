@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { load } from 'js-yaml';
 
 import { resolveBiomeLooks } from '../src/editor/biomes/BiomeLooks.js';
-import { BIOME_CALLS, BIOME_CALL_TAKES, BiomeCalls, biomeCallWeights } from '../src/editor/audio/biome_calls.js';
+import { BIOME_CALLS, BIOME_CALL_TAKES, BiomeCalls, CallCast, biomeCallWeights } from '../src/editor/audio/biome_calls.js';
 
 const looks = resolveBiomeLooks(load(readFileSync(new URL('../config/biome-looks.yaml', import.meta.url), 'utf8')).biomeLooks);
 
@@ -31,6 +31,28 @@ test('calls follow the biome, the hour and the weather', () => {
   const rain = biomeCallWeights({ tiles, callsByTile: looks.calls, night: false, hush: 1 });
   assert.ok(Math.abs(rain.woodpecker - day.woodpecker * 0.2) < 1e-9);
   assert.deepEqual(biomeCallWeights({ tiles, callsByTile: looks.calls, night: false, hush: 0, underwater: true }), {});
+});
+
+test('the animals about change with time, and every one gets its turn', () => {
+  const row = Object.freeze(['a', 'b', 'c', 'd']);
+  let seed = 7;
+  const cast = new CallCast({ random: () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; } });
+  const first = cast.pick(row);
+  assert.equal(new Set(first).size, 2);
+  cast.advance(5);
+  assert.deepEqual(cast.pick(row), first, 'they stay a while');
+  const heard = new Set(first);
+  for (let minute = 0; minute < 40; minute += 1) {
+    cast.advance(60);
+    const about = cast.pick(row);
+    assert.equal(new Set(about).size, 2, 'never the same animal twice');
+    about.forEach((call) => heard.add(call));
+  }
+  assert.deepEqual([...heard].sort(), [...row]);
+  const pair = Object.freeze(['a', 'b']);
+  assert.equal(cast.pick(pair), pair);
+  const weights = biomeCallWeights({ tiles: [1, 1], callsByTile: { day: { 1: row }, night: {} }, night: false, hush: 0, pick: cast.pick });
+  assert.deepEqual(Object.keys(weights).sort(), [...cast.pick(row)].sort());
 });
 
 test('nothing loads until a call is first heard', () => {

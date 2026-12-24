@@ -2,6 +2,7 @@ import { craft } from '../../../craft/settings.generated.js';
 import { finishFor, tone } from '../../../craft/finish.js';
 import { plinthSkin, wornCap } from '../../../craft/Masonry.js';
 import { FORMED_KINDS } from '../formed/FormedKinds.js';
+import { terraceMasonry } from '../SettlementTerraces.js';
 import { typedArrayJob } from '../SettlementArrayJobs.js';
 
 /**
@@ -36,6 +37,15 @@ export const FOUNDATION_SPEC = Object.freeze({
 const STONE_BASE = [0.76, 0.74, 0.71];
 const STONE_DARK = [0.56, 0.54, 0.52];
 const CAP_STONE = [0.84, 0.82, 0.78];
+
+/** How each piece of a terraced square is cut: coursed faces for walls, a worn dressed top for what is walked on. */
+const TERRACE_STONE = Object.freeze({
+  wall: { dark: STONE_DARK, light: STONE_BASE, role: 'plinth' },
+  pier: { dark: STONE_DARK, light: STONE_BASE, role: 'plinth' },
+  parapet: { dark: STONE_BASE, light: CAP_STONE, role: 'cap' },
+  ledge: { dark: STONE_BASE, light: CAP_STONE, role: 'step' },
+  step: { dark: STONE_DARK, light: CAP_STONE, role: 'step' },
+});
 
 const SKIP_KINDS = new Set(['wall', 'tower', 'gatehouse', ...FORMED_KINDS]);
 
@@ -409,6 +419,16 @@ export function* settlementFoundationJob(plan, heightAt) {
       heightAt, finishFor(plan.buildings?.[s.buildingIndex] ?? s, plan.profile), 'step',
     );
     if (index % 24 === 23) yield;
+  }
+  for (const { terrace } of plan.squares ?? []) {
+    if (!terrace) continue;
+    const finish = finishFor(terrace, plan.profile);
+    for (const [index, stone] of terraceMasonry(terrace).entries()) {
+      const { dark, light, role } = TERRACE_STONE[stone.role];
+      buffer.orientedBox(stone.x, stone.z, 0, -stone.width / 2, stone.width / 2, -stone.depth / 2, stone.depth / 2,
+        stone.bottomY, stone.topY, dark, light, heightAt, finish, role);
+      if (index % 12 === 11) yield;
+    }
   }
   return yield* buffer.arraysJob();
 }
