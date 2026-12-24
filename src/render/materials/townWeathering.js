@@ -35,16 +35,18 @@ const MOSS_GROWTH = Object.freeze({ sparse: 0.6, dense: -0.1, edge: 0.12 });
  * A lived-in building's moss thins out as a trunk's does (barkCharacter.js): a wide rim that
  * breaks into tufts, never quite hiding the stone, densest (`body`) on the mossiest building.
  */
-const MOSS_FADE = Object.freeze({ edge: 0.34, body: [0.5, 0.88] });
+const MOSS_FADE = Object.freeze({ edge: 0.34, body: [0.4, 0.78] });
 /** How far a joint or crevice lowers the bar for moss: it grows into the mortar first. */
 const MOSS_CREVICE_BIAS = 0.3;
+/** Metres a wall's foot of moss climbs more in one place than another: level, it read as a painted band. */
+const MOSS_CLIMB = 0.6;
 
 /**
  * How strongly the grime shows, metres the damp foot climbs, and how far moss follows it up the wall
  * and leaves the shaded side, the metres of wall it may climb and how green it is, how dark moss and damp are, and how ragged a moss patch's outline is. PLAIN is a building with no character of its own (workshop, baked assets).
  */
 const PLAIN = Object.freeze({ streak: 0.19, drip: 0.27, damp: 0.42, foot: 1.15, wash: 0.42, soot: 0, footMoss: 0, mossFoot: 1.15, mossHue: 1, mossTone: 1, dampTone: 1, ragged: 0, silver: 0 });
-const GATHERED = Object.freeze({ streak: 0.36, drip: 0.5, damp: 0.68, foot: 1.9, wash: 0.7, soot: 0.55, footMoss: 0.95, mossFoot: 0.95, mossHue: 0.62, mossTone: 0.6, dampTone: 0.62, ragged: 0.7, silver: 1 });
+const GATHERED = Object.freeze({ streak: 0.36, drip: 0.5, damp: 0.68, foot: 1.9, wash: 0.7, soot: 0.55, footMoss: 0.4, mossFoot: 0.95, mossHue: 0.62, mossTone: 0.6, dampTone: 0.62, ragged: 0.7, silver: 1 });
 
 /** How much paler leached wood is than fresh. */
 const SILVER_LIFT = 1.3;
@@ -111,7 +113,7 @@ export function weatherTownLayers(colour, { place, up, height = null, family: am
   const vertical = float(1).sub(up.abs()).clamp(0, 1);
   // Splash and shade keep a wall's foot damp: moss climbs from it, highest on the shaded (-Z) side.
   const climbing = height && strength.footMoss > 0
-    ? float(1).sub(smoothstep(0, strength.mossFoot, height)).mul(vertical).mul(normalWorld.z.mul(-0.45).add(0.65)).mul(strength.footMoss)
+    ? float(1).sub(smoothstep(0, strength.mossFoot, height.sub(patch.mul(MOSS_CLIMB)))).mul(crevice ? crevice.mul(0.65).add(0.35) : 1).mul(vertical).mul(normalWorld.z.mul(-0.45).add(0.65)).mul(strength.footMoss)
     : null;
   const mossPotential = (climbing ? facing.max(climbing) : facing).mul(family.moss);
   // The coat's fine fBm makes the cushions; the grit, a few millimetres a texel, the tufts.

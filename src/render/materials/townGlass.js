@@ -17,8 +17,8 @@ const PANE = vec3(0.1, 0.105, 0.09);
 const PANE_GREEN = vec3(0.07, 0.1, 0.075);
 const LEAD = vec3(0.03, 0.03, 0.03);
 const PANE_DAY_GLOW = color('#ffe0a8').mul(0.014);
-/** By day a quarry mirrors the sky or the dark street, by how it sits in its lead: tilt, least mirror face on, and gain. */
-const PANE_TILT = 0.34, PANE_MIRROR = 0.3, PANE_SKY = 1.15;
+/** By day a quarry mirrors the sky or the dark street, by how it sits in its lead (more tilt than this and a window is a chequerboard): tilt, least mirror face on, and gain. */
+const PANE_TILT = 0.13, PANE_MIRROR = 0.3, PANE_SKY = 1.15;
 /**
  * Still water in a fountain or well: the workshop makes it of the same family, lying flat.
  * It mirrors the sky and never lights up at dusk.
@@ -62,8 +62,8 @@ function skyInPanes(piece) {
  */
 function roomBehind() {
   const across = positionGeometry.x.mul(normalGeometry.z.abs()).add(positionGeometry.z.mul(normalGeometry.x.abs()));
-  const flame = planarNoise(NOISE.patch, vec2(across.mul(0.9), positionGeometry.y.mul(0.7)));
-  return mix(float(0.28), float(1.5), smoothstep(0.3, 0.72, flame));
+  const flame = planarNoise(NOISE.patch, vec2(across.mul(1.4), positionGeometry.y.mul(1.1)));
+  return mix(float(0.22), float(1.7), smoothstep(-0.32, 0.34, flame));
 }
 
 /**

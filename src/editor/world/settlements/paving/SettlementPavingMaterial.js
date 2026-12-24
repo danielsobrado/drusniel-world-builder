@@ -1,6 +1,6 @@
 import * as THREE from 'three/webgpu';
 import { attribute, color, float, mix, normalMap, positionWorld, smoothstep, step, uv, vec2 } from 'three/tsl';
-import { NOISE, SIGNED_GAIN, planarNoise } from '../../../locations/materials/locationNoise.js';
+import { NOISE, planarNoise } from '../../../locations/materials/locationNoise.js';
 import { untiledPavingSamples } from './pavingUntiling.js';
 import { treadPaving } from '../../../../render/materials/townWeathering.js';
 import { TOWN_WET_FAMILIES, wetTownSurface } from '../../../../render/materials/townWetness.js';
@@ -28,13 +28,15 @@ const EARTH_LIFT = 1.75;
  * ground's colour is up to a quarter off what is drawn, which outlined every house.
  */
 const EARTH_COVER = 0.76;
+/** How much paler than the soil its small stones are. */
+const EARTH_STONES = 0.6;
 const EARTH_RIM = Object.freeze([0.1, 0.8]);
 /** How far, in edge value, noise pushes that rim in and out. */
 const EARTH_RIM_SPREAD = 0.4;
 /** How far, in the height the border is cut by, soil lies up the last stones of a pavement, and how much of them it hides. */
 const SOIL_REACH = 0.42;
 /** The laid earth beside it is the same soil through a photograph of dirt; without that share the rim shone twice as bright. */
-const SOIL_TONE = 0.55;
+const SOIL_TONE = 0.46;
 const SOIL_COVER = 0.85;
 /** How much of the stones a drift of soil hides out in the open. */
 const DRIFT_COVER = 0.6;
@@ -96,7 +98,7 @@ export function createPavingMaterial(layer, set, stoneStyle) {
   // feet spread it, and grit within them. Both are mipmapped, so the edge neither
   // sparkles as a per-pixel hash did nor draws a line.
   const cut = smoothstep(0.05, 1, attribute('pavingEdge', 'float'));
-  const spread = (kind, scale) => planarNoise(kind, positionWorld.xz.mul(scale)).sub(0.5).mul(SIGNED_GAIN).mul(0.5).add(0.5).clamp(0, 1);
+  const spread = (kind, scale) => planarNoise(kind, positionWorld.xz.mul(scale)).mul(0.9).add(0.5).clamp(0, 1);
   const grain = spread(NOISE.patch, 0.9).mul(0.55).add(spread(NOISE.grit, 2.3).mul(0.45));
   // Colour, relief and occlusion all from one untiled pair of frames, or the relief alone still tiles.
   const surface = untiledPavingSamples(set, uv());
@@ -121,11 +123,17 @@ export function createPavingMaterial(layer, set, stoneStyle) {
   // Earth is the soil of the terrain it is laid on (WSC PR 7), TOWN_GROUND beyond the WSC window.
   const tint = layer === 'earth' ? townEarthNode('pavingEarth').mul(EARTH_LIFT) : color(material.color);
   let laidColour = pavingColour(surface, tint);
+  if (layer === 'earth') {
+    // Small stones and clods a finger to a hand across, which the photograph's 3 m do not hold.
+    const stones = smoothstep(0.24, 0.36, planarNoise(NOISE.grit, positionWorld.xz.mul(12)));
+    const clods = spread(NOISE.fbm, 2.6).mul(0.7).add(0.65);
+    laidColour = laidColour.mul(clods).mul(stones.mul(EARTH_STONES).add(1));
+  }
   if (layer !== 'earth') {
     // The last stones sink into the soil, joints first: cut clean, a pavement ended like a sheet of paper.
     const sunk = smoothstep(proud.sub(SOIL_REACH), proud, cut).mul(smoothstep(0, 0.25, cut)).mul(SOIL_COVER);
     // And soil drifts over the middle in patches metres across, lying in the hollows: a square is not one clean sheet.
-    const patch = smoothstep(0.52, 0.72, planarNoise(NOISE.patch, positionWorld.xz.mul(0.21).add(5.3)));
+    const patch = smoothstep(0.12, 0.4, planarNoise(NOISE.patch, positionWorld.xz.mul(0.21).add(5.3)));
     const drifted = patch.mul(smoothstep(0.35, 0.75, proud).oneMinus()).mul(DRIFT_COVER);
     laidColour = mix(laidColour, townEarthNode('pavingSoil').mul(grain.mul(0.5).add(0.75)).mul(SOIL_TONE), sunk.max(drifted));
   }

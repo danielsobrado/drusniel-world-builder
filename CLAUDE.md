@@ -129,7 +129,7 @@ Rerun its measurement command before proposing PVS or occlusion work again.
 
 Timed runs, anything that opens test windows, and long headless captures do not
 run while the user is at the PC. Add them to the
-[long-run queue](docs/queue/long-run-queue-2026-12-23.md) with the command, server,
+[long-run queue](docs/queue/long-run-queue-2026-12-24.md) with the command, server,
 SHA, preconditions and what to check afterwards, and carry on with the rest of
 the task. Run the queue only when the user says in chat that the PC is free
 (night or away), only the items they cover, after checking its preconditions.
@@ -159,7 +159,7 @@ is the dedicated queue for outstanding water/FFT hardware work. Before further
 ocean optimization or enabling experimental flags, read it and check which
 gates have actually passed. When the user explicitly confirms the GPU/PC is
 available for these runs, execute the pending gates in order, following the
-[long-run queue preconditions](docs/queue/long-run-queue-2026-12-23.md). Do not start
+[long-run queue preconditions](docs/queue/long-run-queue-2026-12-24.md). Do not start
 headed tests or long captures without that permission. Record the tested SHA,
 adapter, commands, results, evidence paths and remaining blockers in the TODO;
 update its date and links after editing. CPU tests, theoretical operation counts

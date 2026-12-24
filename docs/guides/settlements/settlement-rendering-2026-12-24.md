@@ -138,7 +138,7 @@ While a house is still its plain stand-in, its doorway shows that stand-in's fla
 Walls in shade take `lighting.buildingFill` and `buildingBounce` (live as `buildingShade` in `foliageLight.js`), close to what boulders
 take; at a fifth of that, noon fronts read as dusk. Open ground in a town takes `groundShade`, blended in by `SettlementGroundBounce`
 and zero in the country. A room keeps `roomDayBounce` of its sky light in every corner, warmed by its boards; it shares the uniform of
-the moonlit bounce, so it costs nothing. By day each pane mirrors the sky at its own tilt (`townGlass.js`), and the leading is drawn
+the moonlit bounce, so it costs nothing. By day each pane mirrors the sky at its own small tilt (`townGlass.js`; more tilt reads as a chequerboard), by night `roomBehind` makes it brighter where a flame stands, and the leading is drawn
 there only: timber diagonals over it read as a tangle.
 
 A log house has no rendered wall, so its finish (ochre, limewash) is replaced by grey lime between the stones of its base

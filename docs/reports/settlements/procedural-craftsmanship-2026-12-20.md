@@ -2,7 +2,7 @@
 
 **Status on 2026-12-20** · Implementation on; CPU checks, Marlne candidate check, and native IndexedDB storage QA PASSED (`a7899ec1` / `afa2eae8`); unattended integrated A/B timing & visual comparison pending.
 - **2026-12-20 evidence (`laptop-rtx5050`, Chrome `159.0.8154.108`):** `sync-craftsmanship --check` (0), `test/craftsmanship.test.js` (8/8), `check:settlement-doors` (0), `check:settlement-gates` (0), `qa:interiors:check -- --candidate` (0 — tavern 174, chapel 220, house 162 samples), and `qa:interiors:storage` (0 — 24 kills / 19 written, 8 room revisits `183 ms → 4 ms`, 8/8 damaged replaced, 8/8 two-tab safe, small-budget & full-disk quotas passed after wiring `qaBrowserLaunchOptions()` in `afa2eae8`).
-- Run one integrated comparison on a free, authorized PC. Use the RTX 4080 desktop first, or the RTX 5050 laptop if necessary. Keep all measurements on one machine. No GitHub Actions, feature branches or worktrees. Coordinate with [the long-run queue, item 72](../../queue/long-run-queue-2026-12-23.md) and follow [the performance guide](../../guides/qa/perf-qa-2026-12-22.md).
+- Run one integrated comparison on a free, authorized PC. Use the RTX 4080 desktop first, or the RTX 5050 laptop if necessary. Keep all measurements on one machine. No GitHub Actions, feature branches or worktrees. Coordinate with [the long-run queue, item 72](../../queue/long-run-queue-2026-12-24.md) and follow [the performance guide](../../guides/qa/perf-qa-2026-12-22.md).
 
 ## Freeze these revisions
 
@@ -90,7 +90,7 @@ Reject visibly detached supports, intersections through traversable openings, in
 
 ## 4. Exercise streaming and record costs
 
-Use the settlement and interior QA controls already described in [queue items 56–58](../../queue/long-run-queue-2026-12-23.md). Record the real active mode. Enter the same room ten times in a single session. Include an immediate reversal, a fast doorway crossing, a teleport to a cold interior and a return after eviction. Exercise standard, nearby frame and light-only updates. Verify the cell worker, frame worker and a single controlled cell-worker fallback. Never force a fault during timing runs.
+Use the settlement and interior QA controls already described in [queue items 56–58](../../queue/long-run-queue-2026-12-24.md). Record the real active mode. Enter the same room ten times in a single session. Include an immediate reversal, a fast doorway crossing, a teleport to a cold interior and a return after eviction. Exercise standard, nearby frame and light-only updates. Verify the cell worker, frame worker and a single controlled cell-worker fallback. Never force a fault during timing runs.
 
 - Compare emitted positions, normals, indices and vertex ordering for shared cloth, plain and flame streams. Only the replaceable frame roles may change topology. Verify bounce and receiver passes use the same positions and light updates target the original ranges. Reject missing rooms, stale channels, fallback loops, unlit receivers and detached shadows.
 - Record cold bake, warm in-memory revisit, IndexedDB revisit, worker-to-main transfer, first visible frame, evictions, resident bytes and worst update. Require no growth trend after the working set stabilizes and no unexpected fallback. Check `interiorStreamingStatus().needed` while interiors are visible.

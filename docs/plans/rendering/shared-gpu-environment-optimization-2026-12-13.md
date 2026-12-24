@@ -46,7 +46,7 @@ strict validation, appropriate logging and bounded resource ownership.
   [auxiliary admission](../../reports/frame-budget/auxiliary-pass-admission-2026-11-26.md).
 - [Pipeline precache](../../guides/rendering/pipeline-precache-2026-12-07.md).
 - [Surface coatings](../../guides/rendering/surface-coatings-2026-12-23.md).
-- [Long-run queue](../../queue/long-run-queue-2026-12-23.md): native runs require explicit
+- [Long-run queue](../../queue/long-run-queue-2026-12-24.md): native runs require explicit
   user permission for this run, quiet GPU and no other checkout edits.
 - Read relevant canonical .agents skills before touching shaders, art or QA.
 

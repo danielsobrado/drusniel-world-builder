@@ -1910,7 +1910,13 @@ were trimmed and levelled offline but not heard in game.
 - Added 2026-12-16 under the same approval. Compare [shared construction](../plans/interior-hybrid-gi/fixtures/construction/review-2026-12-16.md) using `--tavern joinery` and `--tavern frame` at the same frozen revision. Inspect the store header, floor seams, sill and candle mounts in motion. Keep the low plinth pose outside the walk. Separately compare the normal settlement route with the documented construction toggle off and on in a disposable QA session. Reset and settle each time. Log cold generation, uploads, peak memory, draws and frame tails. Stop on memory pressure. Keep rollout disabled pending P3 and owner acceptance.
 - Under the same approval, compare the ordinary control with [one nearby frame](../plans/interior-hybrid-gi/fixtures/residency/review-2026-12-16.md) on matched cold and warm routes. Confirm the building index, publication phase and fallback count. Include a doorway reversal, rebase, teleport and pressure recovery. Record worker startup and scan copy, renderer uploads, peak overlap, p95/p99 and visible geometry changes. Retain the standard room on failure. No native run or rollout approved by this addition.
 
-### 57. Standard rooms by cell · native draws, memory and arrival — queued
+### 57. Standard rooms by cell · native draws, memory and arrival — failed first look 2026-12-24, stays off
+
+- **First look (2026-12-24, `laptop-rtx5050`, working tree after `72aa80f4`, Lonsnesber, 22 room meshes):** after a reset at the tavern, rooms
+  stood in 9.6, 8.1 and 30.4 s by cell against 16.4, 19.3 and 46.2 s up front (alternating; the last pair ran with the heap past 6 GB). No failed cell or fallback.
+- **Why it stays off:** the tavern's open door showed a black hole 4 s after arriving, and on a first approach at 6 m/s (by camera
+  cuts, so without the game's look-ahead) 132 frames within 25 m still waited for a room. A door must stay shut, or keep its flat stand-in, until its cell is there.
+- **Also seen:** the JS heap grew from 3.3 to 9.1 GB over six resets, in both modes. Not traced: check whether a reset town is released.
 
 - Added 2026-12-16. Not approved to run. Same preconditions and snapshot server as item 56, at one frozen SHA that contains the [cell streaming report](../plans/interior-hybrid-gi/fixtures/cells/review-2026-12-16.md).
 - A/B/A/B on the town route with `qa.setInteriorStreaming(false)` and `(true)`, settling after each switch. Record render CPU, GPU time, draw calls, frame p95/p99, settlement preparation and installation CPU, tracked resource bytes and peak memory. The gate is the town's render CPU: 256 m batches saved about 1.8 ms in November.
@@ -2641,7 +2647,9 @@ were trimmed and levelled offline but not heard in game.
   is worse, first set `blemishes: 0` (its texture tap compiles out) and repeat.
 - **Afterwards:** record SHA, adapter, scores and timings here. A failed gate turns off its part in `editor.config.yaml`.
 
-### 78. Baked settlement surfaces · native look and bake time — queued
+### 78. Baked settlement surfaces · native look and bake time — partly seen 2026-12-24
+
+- **Look (2026-12-24, `laptop-rtx5050`):** the elven paving sits in its town once its soil rim was darkened; Sylnenor (burg 2) loaded without losing the device, which an earlier lab run did. `umbral-depth`, the brick dressings at distance and bake times are not checked.
 
 - Added 2026-12-22. Preconditions as item 75.
 - **What:** brick walls (`brick-english`, `brick-flemish`), setts, gravel and the Elenoria and Umbra'kor paving are
@@ -2673,7 +2681,9 @@ were trimmed and levelled offline but not heard in game.
   fully, revert the commit. For snow alone, point
   `snowTextures.js` back at the `snow007c_*` files, which are still shipped.
 
-### 80. House timber grain and new roofs · native look — queued
+### 80. House timber grain and new roofs · native look — grain and shingle passed 2026-12-24, terracotta not seen
+
+- **Look (2026-12-24, `laptop-rtx5050`):** grain runs along beams, posts and boards in Lonsnesber, Marlne and Sylnenor, and slate roofs sit well beside the walls. A terracotta town and shimmer in motion are not checked.
 
 - Added 2026-12-22. Preconditions as item 75. Do not change checkout during item 78: this alters the same towns.
 - **What:** wood grain on houses now runs along each member instead of across it (`HouseKit`). Towns dressed in `dark-quarter`,

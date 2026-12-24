@@ -263,8 +263,9 @@ export function buildAwningParts(createBuilder, variant, stoneColor) {
     const top1 = drapeAt(x1, 1);
     const bot0 = [x0, top0[1] - dropAt(x0), top0[2] + 0.025];
     const bot1 = [x1, top1[1] - dropAt(x1), top1[2] + 0.025];
-    const valN = [0, 0.1, 0.995];
-    cloth.smoothQuad(bot0, bot1, top1, top0, valN, valN, valN, valN, shade(stripeColor, 0.86));
+    // Lit part-way like the slope it hangs from, or the same cloth turns black at the fold.
+    const valN = [0, 0.6, 0.8];
+    cloth.smoothQuad(bot0, bot1, top1, top0, valN, valN, valN, valN, shade(stripeColor, 0.95));
   }
 
   return { wood, iron, cloth, stone };
