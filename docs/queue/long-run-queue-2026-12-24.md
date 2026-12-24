@@ -270,10 +270,12 @@ output to `tmp/lod-phase-0b/item5-<sha8>/` (`<out>` below).
 - Record the results in `docs/qa/lod-transitions/phase-0b/` and here. A failed check turns off the switch it
   measured until fixed (the 2026-12-19 rule above).
 
-### 6. LOD Phase 1 smoke pair and A/B — queued again: repeat steps 2 and 3; switch stays off
+### 6. LOD Phase 1 smoke pair and A/B — passed 2026-12-24; switching on waits for the user
 
 - **Step 2 passed 2026-12-24 (`441aa42f`, `laptop-rtx5050`):** `lod-reversal` with the switch on: 210 pairs, 87 reversals, 123 acknowledged, 87 cancelled, no
-  timeout; longest frame 98 ms (76 off), frame p95 48.5 against 47.9 ms, GPU p50 11.0 both. Step 3 is running.
+  timeout; longest frame 98 ms (76 off), frame p95 48.5 against 47.9 ms, GPU p50 11.0 both.
+- **Step 3 passed 2026-12-24 on the same commit and machine:** 18 of 18 runs valid, 0 timeouts, all limits met. The switch stays off until the user decides.
+  [Evidence](../qa/lod-transitions/phase-01/README.md). Open, and not caused by the switch: one dead tree was missing from one film with it off.
   Reports `tmp/queue-2026-12-24/perf/6smoke-*`.
 
 - **Run 2026-12-22 (`021a3355`): not accepted.** Step 1 passed on `b925fc7c`. In the A/B most fades time out waiting for their publication (148 of 208

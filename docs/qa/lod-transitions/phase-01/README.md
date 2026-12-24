@@ -1,19 +1,25 @@
 # LOD Phase 1 native smoke pair and A/B
 
-**Verdict: not accepted; `continuousLodTransitions` stays off.** 2026-12-22, `laptop-rtx5050`, `021a3355`, 20 of 20 runs valid, 0 browser errors.
-Runs: [metrics.json](metrics.json). Both arms carried `gpuTimingBurst=16`; the commands are in queue item 6.
+**Verdict: the gates pass; switching `continuousLodTransitions` on is the user's decision.** 2026-12-24, `laptop-rtx5050`, `441aa42f`, 18 of 18 A/B runs and the
+smoke pair settled and exited 0. Runs: [metrics.json](metrics.json). The commands are in queue item 6. Medians of three runs, off against on:
 
 | Gate | Result |
 |---|---|
-| Publications acknowledged, timeouts 0 or explained | **Fails.** `lod-revisit` times out 148 of 208 pairs and `chunk-cross` 37 of 43, the same count in all three runs |
-| `lodTransitionReversals` above 0 in the smoke run | **Fails.** 0 pairs in the smoke run and in `lod-reversal-on-2`; 39 reversals in the other two |
-| No frame over 100 ms that the off arm lacks | Passes |
-| Render CPU at most +0.25 ms a frame | Passes: +0.20, -0.10 and -0.10 ms by route |
-| Steady GPU at most +2 % | Passes on `lod-reversal` (-0.5 %) and `chunk-cross` (0.0 %); unresolved on `lod-revisit` (+6.7 %, while its off runs span 9.7 to 11.8 ms) |
+| Publications acknowledged, timeouts 0 | Passes: 0 timeouts in all nine runs (148 and 37 a run on 2026-12-22) |
+| `lodTransitionReversals` above 0 in every `lod-reversal` run | Passes: 82, 87, 87 |
+| No frame over 100 ms that the off arm lacks | Passes: none on `lod-reversal` and `chunk-cross`; 3 to 5 against 4 to 6 on `lod-revisit` |
+| Render CPU at most +0.25 ms a frame | Passes: -0.2, +0.2 and -0.1 ms on `lod-reversal`, `lod-revisit` and `chunk-cross` |
+| Steady GPU at most +2 % | Passes on `lod-reversal` (+0.2 %) and `chunk-cross` (0.0 %); `lod-revisit` reads -5 % but its runs span 10.0 to 12.0 ms |
 
-A pair that times out fades after 2 s whether or not its new rows were published, which is the fault Phase 1D was meant to remove. Not done: the
-frame-by-frame look at reversals, pointless until publications are acknowledged.
+- **Look at the reversals:** `lod-reversal` filmed three times each way (`tmp/queue-2026-12-24/video/`). Stills every 0.16 s round one turn of one film
+  each way, and every 0.4 s over the walk of the other films, show no tree or bush jumping at a turn. The route has few trees, and the film is too
+  compressed to judge the dither of a single fade.
+- **Seen in passing, not caused by the switch:** a dead tree near the turning point is missing from one of the three films with the switch off and
+  present in the other five.
+- `lod-reversal` with the switch on has slightly longer slow frames in every run: maximum 77 to 80 ms against 72 to 73 ms.
+- A fade waits for its new rows up to 0.9 s on `lod-reversal`, 3.9 s on `chunk-cross` and 5.9 s on `lod-revisit`; the old band stays drawn meanwhile.
+- When the route stops, 30 pairs still wait on `chunk-cross` and 56 to 61 on `lod-revisit`: their last rebuild had not committed.
+- The processor's speed was sampled only before and after each run and varied between about 30 and 115 %.
 
-**Cause, found 2026-12-23 from these runs' samples.** The publications had not committed yet: rebuilds took 1.2 to over 4 s in both arms, longer than the
-2 s limit, which ran from selection. The reversal runs without pairs never crossed a chunk border. Both are fixed on the CPU
-(`test/lod-publication-latency.test.js`, `test/lod-baseline-motion-routes.test.js`); the smoke pair and A/B must be repeated (queue item 6).
+The run of 2026-12-22 (`021a3355`) failed because the 2 s limit ran from selection while rebuilds took 1.2 to over 4 s, and because the reversal route
+did not cross a chunk border. Both were fixed on 2026-12-23.
