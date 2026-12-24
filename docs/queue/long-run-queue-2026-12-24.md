@@ -272,6 +272,10 @@ output to `tmp/lod-phase-0b/item5-<sha8>/` (`<out>` below).
 
 ### 6. LOD Phase 1 smoke pair and A/B — queued again: repeat steps 2 and 3; switch stays off
 
+- **Step 2 passed 2026-12-24 (`441aa42f`, `laptop-rtx5050`):** `lod-reversal` with the switch on: 210 pairs, 87 reversals, 123 acknowledged, 87 cancelled, no
+  timeout; longest frame 98 ms (76 off), frame p95 48.5 against 47.9 ms, GPU p50 11.0 both. Step 3 is running.
+  Reports `tmp/queue-2026-12-24/perf/6smoke-*`.
+
 - **Run 2026-12-22 (`021a3355`): not accepted.** Step 1 passed on `b925fc7c`. In the A/B most fades time out waiting for their publication (148 of 208
   on `lod-revisit`, 37 of 43 on `chunk-cross`, identical in every run), and the smoke run started no pair. CPU cost is within limits.
   [Evidence](../qa/lod-transitions/phase-01/README.md).
@@ -2030,6 +2034,12 @@ were trimmed and levelled offline but not heard in game.
 
 ### 63. Azgaar vistas and adaptive horizon geometry · native A/B — queued, on in `main`
 
+- **Cost 2026-12-24: +0.08 ms GPU (limit 0.3), stays on.** `441aa42f`, `laptop-rtx5050`, one frozen server, A B B A, `--warmup 40 --settle`; every run settled, no synchronous compile. The user's Chrome was open and
+  the processor's speed was only sampled before and after each run (30 to 118 %), so 1 to 2 FPS mean nothing. Reports `tmp/queue-2026-12-24/perf/``63-*`.
+  `chunk-cross`, `--vista 0` against `1`: FPS 38.4 and 39.3 against 40.2 and 38.9, GPU p50 11.0 and 10.9 against 11.1 and 11.0 ms, frame p95 50.0 and 48.7
+  against 49.1 and 52.5 ms. No origin snap happened on the route. The reports hold no vista counter, so the 12 sectors are not confirmed. Not done:
+  that, the import and biome checks, and the stills.
+
 - **Decision (2026-12-19):** the user switched it on in `main` ahead of the native run: `world.farTerrain.vista.enabled: true`
   in `editor.config.yaml`. "Leave the YAML default off" below is superseded; `--vista 0` / `--vista 1` still select the arms.
 
@@ -2471,6 +2481,11 @@ were trimmed and levelled offline but not heard in game.
 
 ### 69. Soft crown shadows · native look and frame cost — queued
 
+- **Cost on the forest route 2026-12-24: within noise, stays on.** `441aa42f`, `laptop-rtx5050`, one frozen server, A B B A, `--warmup 40 --settle`; every run settled, no synchronous compile. The user's Chrome was open and
+  the processor's speed was only sampled before and after each run (30 to 118 %), so 1 to 2 FPS mean nothing. Reports `tmp/queue-2026-12-24/perf/``69-*`.
+  `chunk-cross`, `?crownShadows=0` against `1`: FPS 41.1 and 38.9 against 40.1 and 38.7, GPU p50 10.9 and 11.0 against 11.1 and 11.0 ms, frame p95
+  46.5 and 47.3 against 47.6 and 50.5 ms. Not done: the town pose, and the comparison with the leaf cards it replaced (BASE).
+
 - Added 2026-12-19. Near tree crowns now cast one soft-rimmed ellipsoid each (`src/editor/stylized/forest/crownShadowCaster.js`)
   instead of their alpha-tested leaf cards; still behind render-enhancements `crownShadows` (on).
 - **Native visual look PASS (2026-12-20, `laptop-rtx5050`):** compared `680b1095` (parent, `tmp/crown-shadows/a1111e88/laptop-rtx5050/look-4pose/base/`) against `3ff53fc3` (`crownShadows` ON) on `edge-deciduous-grassland-off-12` and `forest-off-7` (low sun). Crown ground shadows read as clean soft-rimmed dappled shapes with no leaf holes, no 25 cm stipple, no rim grain/grid noise, and intact trunk-to-crown joins. Still pending: unattended `--headed` `qa:perf` cost comparison (`?crownShadows=0` vs `1`).
@@ -2578,6 +2593,16 @@ were trimmed and levelled offline but not heard in game.
   one run (a flock was drawn). Record the SHA, adapter and result here.
 
 ### 75. Visual realism P2 town kit · native look and perf A/B — queued
+
+- **Cost 2026-12-24: no measurable cost, stays on; the absolute limit is missed with and without it.** `441aa42f`, `laptop-rtx5050`, one frozen server, A B B A, `--warmup 40 --settle`; every run settled, no synchronous compile. The user's Chrome was open and
+  the processor's speed was only sampled before and after each run (30 to 118 %), so 1 to 2 FPS mean nothing. Reports `tmp/queue-2026-12-24/perf/``75*`.
+  A is `?realismOff=surfaceDetail`. GPU p95 / frame p95 in ms, A1 A2 against B1 B2:
+  - `construction-ring`: 11.0 11.1 against 10.9 11.2 / 33.9 34.9 against 36.3 35.3.
+  - `settlement-approach --burg 18`: 31.2 30.5 against 28.5 29.1 / 68.4 63.6 against 55.7 53.0.
+  - `settlement-approach --burg 21` (an extra): 25.1 28.5 against 33.1 25.8 / 52.2 61.6 against 53.1 51.9.
+  - Frame p95 of 16.667 ms is out of this laptop's reach in either arm, so that gate says nothing about the stone. On `construction-ring` CPU p95 is 28.3
+    against 29.4 ms, 1.1 ms over a 0.25 ms limit but less than the 2 ms between equal runs. Not run through `verdict.js`.
+  - Not done: the four look views, and reading `townRuntime.realismStatus`, so that the bakes were in use is assumed.
 
 - Added 2026-12-21. Ledger: [visual realism](../reports/world/visual-realism-2026-12-20.md). Only P2 reaches the screen: town kit
   stone, granite, plaster, flagstone and cobble sample the served bakes in `public/assets/textures/visual-realism/`

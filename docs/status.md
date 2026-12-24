@@ -25,7 +25,7 @@ exceptions.
 | Switch | File | Why it is off | What would turn it on |
 |---|---|---|---|
 | `detailVisibility`, `r187.depthOnlyOcclusion` | `config/render-enhancements.yaml` | Preparing Hi-Z costs more than it saves ([measured](qa/three-r187/p2-occlusion-and-requests-2026-11-26.md)) | A cheaper prepare pass |
-| `continuousLodTransitions` | `config/render-enhancements.yaml` | The native A/B failed on fades that timed out before their publication ([measured](qa/lod-transitions/phase-01/README.md)). Cause fixed on the CPU 2026-12-23, not yet confirmed on hardware | Repeat the native smoke pair and A/B (item 6, steps 2 and 3) |
+| `continuousLodTransitions` | `config/render-enhancements.yaml` | The native A/B failed on fades that timed out before their publication ([measured](qa/lod-transitions/phase-01/README.md)). Cause fixed 2026-12-23; the native smoke pair passed 2026-12-24 without a timeout | The native A/B (item 6, step 3) |
 | `spatialPerformanceOverlay` | `config/render-enhancements.yaml` | A debug tool | Nothing: turn it on when needed |
 | `vegetationResponse.features.V01` | `editor.config.yaml` | Failed its performance gate ([report](reports/vegetation/vegetation-response-2026-12-23.md)) | A cheaper version |
 | `vegetationResponse.features.V06` | `editor.config.yaml` | Failed its performance gate twice: +1.4 ms GPU, +4.8 ms CPU p95 ([report](reports/vegetation/vegetation-response-2026-12-23.md)) | One precomputed exposure lookup in place of 12–16 texels a vertex |
@@ -53,8 +53,8 @@ Built and switched on. The run decides whether each stays on.
 | House timber grain, plain-tile and shingle roofs | 80 | [Guide](guides/settlements/settlement-rendering-2026-12-24.md) |
 | Leaf litter and calmer moss on woodland floors | 81 | [Guide](guides/rendering/terrain-surface-bake-2026-12-22.md) |
 | Baked ground detail and snow grain | 79 | [Guide](guides/rendering/terrain-surface-bake-2026-12-22.md) |
-| Visual realism: town materials | 75 | [Ledger](reports/world/visual-realism-2026-12-20.md) |
-| Regional HLOD and far vistas | 63, 64 | [Report](reports/settlements/regional-hlod-2026-12-19.md), [plan](plans/rendering/hlod-architecture-and-phased-plan-2026-12-08.md) |
+| Visual realism: town materials (cost measured 2026-12-24: none; look not seen) | 75 | [Ledger](reports/world/visual-realism-2026-12-20.md) |
+| Regional HLOD and far vistas (vistas cost under 0.1 ms, 2026-12-24; stills not seen) | 63, 64 | [Report](reports/settlements/regional-hlod-2026-12-19.md), [plan](plans/rendering/hlod-architecture-and-phased-plan-2026-12-08.md) |
 | Umbra'kor cities, ruins and towers | 59, 62, 65 | [Carved city](plans/settlements/umbrakor-carved-city-2026-12-17.md), [region peoples](guides/world/region-peoples-2026-12-17.md) |
 | Stonehold skylit holds | 66 | [Guide](guides/settlements/skylit-holds-2026-12-17.md) |
 | Grown buildings, in Sellean only | 61 | [Guide](guides/settlements/grown-buildings-2026-12-17.md) |
