@@ -108,6 +108,7 @@ The guide says how each one works now. A plan is linked only where it is still t
 | World | Mountains and compressed world scale | [Mountains](guides/world/mountain-morphology-2026-12-03.md), [scale](plans/world/world-scale-assessment-2026-12-02.md) |
 | World | Mines, cities below ground, holds and ice sites | [Design record](plans/world/instanced-underground-and-ice-locations-master-plan-2026-12-22.md), [ice](guides/world/frostgard-ice-environments-2026-11-14.md) |
 | World | Shared surface context, PRs 0–9 | [Roadmap](plans/rendering/world-surface-context-architecture-roadmap-2026-11-28.md) |
+| Gameplay | Music by place, time of day and fight (not yet listened to in the game) | [Guide](guides/gameplay/music-2026-12-24.md) |
 | World | Animal calls and ambient sound by biome and weather, in turns (not yet listened to in the game) | [Guide](guides/world/biome-calls-2026-12-24.md) |
 | Weather | Storms, snow, sand and wetness | [Storms](plans/weather/storm-weather-plan-2026-12-22.md), [snow](plans/weather/storm-snow-field-2026-11-21.md), [sand](plans/weather/desert-sand-field-2026-11-22.md), [wetness](plans/weather/wetness-field-2026-11-22.md) |
 | Water | Offshore FFT ocean, breakers and caustics | [Ocean](guides/water/offshore-fft-ocean-2026-11-22.md), [water domains](guides/water/water-domain-contract-2026-10-17.md) |

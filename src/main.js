@@ -88,6 +88,7 @@ import { ThirdPersonCamera } from './editor/player/ThirdPersonCamera.js';
 import { createCharacterView } from './editor/character/createCharacterView.js';
 import { audioBus, emitAudio } from './editor/audio/index.js';
 import { WorldSoundscape } from './editor/audio/world_soundscape.js';
+import { WorldMusic } from './editor/audio/world_music.js';
 import { SurfaceWetness } from './editor/weather/surfaceWetness.js';
 import { WetnessFieldPass } from './editor/weather/wetness/WetnessFieldPass.js';
 import { SnowCover } from './editor/weather/storm/SnowCover.js';
@@ -100,6 +101,7 @@ import { DayNightCycle, TIME_PRESET_ANCHORS } from './editor/stylized/sky/dayNig
 import mockPeopleConfig from '../config/mock-people.yaml?compiled';
 import sleepConfig from '../config/sleep.yaml?compiled';
 import combatConfig from '../config/combat.yaml?compiled';
+import musicConfig from '../config/music.yaml?compiled';
 import wildlifeConfig from '../config/wildlife.yaml?compiled';
 import { resolveAssetUrl } from './editor/assets/assetUrl.js';
 import { PeopleLibrary } from './editor/people/PeopleLibrary.js';
@@ -1194,6 +1196,7 @@ const settlementGroundBounce = new SettlementGroundBounce(
     resources.defer(() => window.removeEventListener(DIFFICULTY_EVENT, followDifficulty));
   }
   let sleep = null;
+  let worldMusic = null;
   hudKeyHandler = (event) => {
     if (gameplayOverlayController.isWorldInputBlocked()) return false;
     if (event.code === sleepConfig.key && !event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey && viewModeController.mode === PLAYER_MODE_WALK) {
@@ -1976,6 +1979,23 @@ const settlementGroundBounce = new SettlementGroundBounce(
     onInstalled: (root) => drawPreparation.register(root),
     invalidateHistory: () => postProcessingController.invalidate(POST_PROCESSING_RESET_REASONS.ACTIVE_CAMERA_REPLACED) });
   resources.own(exploration);
+  worldMusic = perfQaConfig ? null : new WorldMusic({
+    config: musicConfig, audioBus, baseUrl: import.meta.env.BASE_URL,
+    readScene: () => {
+      const site = locations.runtime.activeSite;
+      if (site) return { playing: true, site };
+      const status = viewModeController.mode === PLAYER_MODE_WALK && !playerVitals.dead ? viewModeController.getPlayerFrameStatus() : null;
+      if (!status) return { playing: false };
+      const { position } = status, focus = terrainView.floatingOrigin.toCanonical(position.x, position.z);
+      return {
+        playing: true, battle: exploration.embattled(position, musicConfig.battle.reach),
+        town: settlementView.enabled ? settlementView.nearestTown(focus) : null,
+        place: settlementView.enabled ? settlementView.nearestOutpost(focus) : null,
+        tile: worldSoundscape.commonTile(), night: Boolean(skyLooks?.night),
+      };
+    },
+  });
+  if (worldMusic) resources.own(worldMusic);
   simulated = { roster: exploration.residents.people, nameplate: exploration.nameplate };
   const sleepCurtain = new SleepCurtain({ parent: ui.viewport, overlays: gameplayOverlayController });
   resources.own(sleepCurtain);
@@ -1990,7 +2010,7 @@ const settlementGroundBounce = new SettlementGroundBounce(
     onPeople: (people) => exploration.residents.people?.adopt(people),
     notify: (notice) => viewModeUi.hud.notify(notice),
   });
-  if (import.meta.env.DEV && window.__editor) Object.assign(window.__editor, { exploration, deferredWork, drawPreparation });
+  if (import.meta.env.DEV && window.__editor) Object.assign(window.__editor, { exploration, worldMusic, deferredWork, drawPreparation });
   if (restoreState) await startup.wait(restoreEditorRecoveryState(restoreState, { controller, editorCamera, playerController, viewModeController, proceduralWorkshop }));
   boot.finish();
   if (import.meta.env.DEV && window.__editor) window.__editor.locations = locations.runtime;
@@ -2308,6 +2328,8 @@ const settlementGroundBounce = new SettlementGroundBounce(
       try { locations.runtime.frame(frameTimestamp); }
       finally { runtimeGpuProfiler?.endFrame(); }
       viewModeUi.update(frameTimestamp);
+      worldSoundscape.updateAway(locationSeconds);
+      worldMusic?.update(locationSeconds);
       return;
     }
     lastLocationSeconds = null;
@@ -2603,6 +2625,7 @@ const settlementGroundBounce = new SettlementGroundBounce(
     waterInteraction.update(surfaceSeconds, viewModeController.mode === PLAYER_MODE_WALK && !viewModeController.paused,
       { ...surfaceLook.ripples, drops: surfaceLook.ripples.drops + frameWeatherAudio.rain * 24 });
     worldSoundscape.update(frameTimestamp / 1000, viewModeController.camera);
+    worldMusic?.update(frameTimestamp / 1000);
     footstepLoops.update(frameTimestamp / 1000, footstepLoopBody());
     const frameSeconds = frameTimestamp / 1000;
     const frameDelta = lastWetnessSeconds === null ? 0 : Math.min(1, frameSeconds - lastWetnessSeconds);

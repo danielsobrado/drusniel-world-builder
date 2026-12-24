@@ -93,3 +93,26 @@ groups:
       bullfrog: { prompts: [A bullfrog giving three deep croaks at night by a pond] }
       wild-ducks: { prompts: [A few mallard ducks quacking on still water] }
       canyon-wren: { prompts: [A canyon wren singing a cascade of falling clear whistles in a rocky canyon] }
+
+  # The score (music_director.js, config/music.yaml). `music` composes with the model named there instead.
+  music:
+    folder: audio/music
+    music: music_v2_5
+    seconds: 85
+    rms: -21
+    suffix: Instrumental fantasy role-playing game score with real acoustic instruments. Soft and unobtrusive, no vocals, no choir words, no drum kit, no synth lead, quiet fade at the end.
+    sounds:
+      explore-green: { prompts: [Slow gentle wandering theme for open green fields with harp and wooden flute over warm quiet strings, Calm pastoral travelling music with plucked lute and soft clarinet and light strings] }
+      explore-forest: { prompts: [Quiet mysterious old forest theme with solo cello and soft harp and distant low whistle, Tender woodland ambience with celesta and muted strings and breathy flute] }
+      explore-dry: { prompts: [Sparse desert travelling theme with soft oud and ney flute over a low warm drone and faint frame drum] }
+      explore-cold: { prompts: [Still lonely snowfield theme with solo piano and glassy high strings, Austere northern mountain theme with solo nyckelharpa and slow low strings] }
+      explore-wet: { prompts: [Humid jungle and marsh theme with soft marimba and bamboo flute and low woodwinds] }
+      explore-night: { prompts: [Peaceful night music with sparse harp notes and very soft strings under the stars, Slow moonlit theme with solo viola and quiet bells] }
+      town-day: { prompts: [Friendly medieval town theme with lute and recorder and light hand percussion at an easy walking pace, Warm market square music with fiddle and hurdy-gurdy and plucked cittern at a relaxed pace] }
+      town-night: { prompts: [Cosy quiet town at night with solo lute and soft low recorder like a distant tavern] }
+      place-ruin: { prompts: [Uneasy hushed music for ancient ruins with low bowed strings and sparse bells and a distant horn] }
+      place-deep: { prompts: [Dark still underground theme with deep drones and bass flute and slow dripping harp notes, Elegant sinister underground city theme with low harp and bowed psaltery and slow contrabass] }
+      place-hold: { prompts: [Noble slow dwarven mountain hall theme with low brass and deep soft drums and cellos] }
+      place-ice: { prompts: [Cold crystalline cavern theme with glass harmonica and bowed vibraphone and airy strings] }
+      battle: { seconds: 70, suffix: Instrumental fantasy role-playing game combat score with acoustic orchestra. Steady energy from the first second with no slow intro and no fade at the end, no vocals., prompts: [Tense fast fight theme with driving low strings and hand drums and short brass accents, Urgent skirmish music with taiko and staccato violins and low horns, Dark dangerous fight theme with galloping cellos and frame drums and bassoon] }
+      battle-won: { seconds: 9, prompts: [Short soft relief phrase after a fight with warm horn and strings resolving to a calm chord] }

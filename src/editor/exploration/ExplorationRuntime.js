@@ -1,3 +1,4 @@
+import { MOOD } from '../creatures/instinct.js';
 import { PLAYER_MODE_WALK } from '../player/playerConstants.js';
 import { SettlementResidents } from '../actors/SettlementResidents.js';
 import { ResidentNameplate } from '../actors/ResidentNameplate.js';
@@ -102,6 +103,14 @@ export class ExplorationRuntime {
   /** Whether somebody who means the player harm is within so many metres of them. */
   inDanger({ x, z }, metres) {
     for (const position of this.hostiles()) if (Math.hypot(position.x - x, position.z - z) < metres) return true;
+    return false;
+  }
+  /** Whether somebody within so many metres is after the player, or has just been hit. */
+  embattled({ x, z }, metres) {
+    for (const { mood, vigour, position } of this.foes()) {
+      if (vigour.slain || !(mood === MOOD.chase || mood === MOOD.menace || vigour.provoked > 0)) continue;
+      if (Math.hypot(position.x - x, position.z - z) < metres) return true;
+    }
     return false;
   }
   /** Where all those are that mean the player harm, in render space. */

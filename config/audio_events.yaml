@@ -3,6 +3,7 @@ global:
   master_volume: 0.55
   ui_volume: 0.60
   world_volume: 0.50
+  music_volume: 0.60
   debug_volume: 0.40
 
 events:

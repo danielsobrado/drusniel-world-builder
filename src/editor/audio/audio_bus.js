@@ -26,6 +26,8 @@ class AudioBus {
   synthManager = new ProceduralAudio();
   throttle = new AudioThrottle();
   config = defaultAudioConfig;
+  /** 0..1 of the score, under the master volume. */
+  musicVolume = defaultAudioConfig.global.music_volume;
   samples = new SampleBank({
     getContext: () => this.synthManager.ctx,
     getDestination: () => this.synthManager.master,
@@ -50,6 +52,8 @@ class AudioBus {
           ? this.config.global.master_volume
           : normalizedVolume(savedVol, this.config.global.master_volume)
       );
+      const savedMusic = localStorage.getItem("drusniel_audio_music_volume");
+      if (savedMusic !== null) this.musicVolume = normalizedVolume(savedMusic, this.config.global.music_volume);
     } catch {
     }
   }
@@ -58,6 +62,7 @@ class AudioBus {
     try {
       localStorage.setItem("drusniel_audio_enabled", String(this.synthManager.isEnabled()));
       localStorage.setItem("drusniel_audio_master_volume", String(this.synthManager.getMasterVolume()));
+      localStorage.setItem("drusniel_audio_music_volume", String(this.musicVolume));
     } catch {
     }
   }
@@ -145,8 +150,16 @@ class AudioBus {
     this.savePersistence();
     return true;
   }
+  setMusicVolume(volume) {
+    const normalized = normalizedVolume(volume, null);
+    if (normalized === null) return false;
+    this.musicVolume = normalized;
+    this.savePersistence();
+    return true;
+  }
   getAudioState() {
     return {
+      musicVolume: this.musicVolume,
       enabled: this.synthManager.isEnabled(),
       masterVolume: this.synthManager.getMasterVolume(),
       initialized: this.synthManager.isInitialized()

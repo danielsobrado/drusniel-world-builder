@@ -18,7 +18,8 @@ import { GAIN_STEP_DB, gainMp3 } from './lib/mp3-gain.mjs';
 import { plannedSounds } from './lib/sound-plan.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const PARALLEL = 5;
+/** The account composes two pieces of music at a time. */
+const PARALLEL = 2;
 const PEAK_DB = -1.5;
 
 const argument = (name) => { const at = process.argv.indexOf(name); return at < 0 ? null : process.argv[at + 1]; };
@@ -41,10 +42,15 @@ async function generate() {
       return levels.get(match);
     };
     const make = async (sound) => {
-      const { data, rawResponse } = await elevenlabs.textToSoundEffects.convert({
-        text: sound.prompt, durationSeconds: sound.seconds, loop: sound.loop,
-        promptInfluence: config.influence, modelId: config.model, outputFormat: config.format,
-      }, { maxRetries: 4 }).withRawResponse();
+      const { data, rawResponse } = await (sound.music
+        ? elevenlabs.music.compose({
+          prompt: sound.prompt, musicLengthMs: sound.seconds * 1000, forceInstrumental: true,
+          modelId: sound.music, outputFormat: config.format,
+        }, { maxRetries: 4, timeoutInSeconds: 240 })
+        : elevenlabs.textToSoundEffects.convert({
+          text: sound.prompt, durationSeconds: sound.seconds, loop: sound.loop,
+          promptInfluence: config.influence, modelId: config.model, outputFormat: config.format,
+        }, { maxRetries: 4 })).withRawResponse();
       const raw = Buffer.from(await new Response(data).arrayBuffer());
       credits += Number(rawResponse.headers.get('character-cost') ?? 0);
       const before = await measure(raw);
@@ -68,6 +74,6 @@ async function generate() {
       }
     }));
   });
-  console.log(`${missing.length - failed.length} generated for ${credits} credits, ${failed.length} failed.`);
+  console.log(`${missing.length - failed.length} generated, ${failed.length} failed. Credits: ${credits} for sounds (what music costs is not reported).`);
   if (failed.length) process.exitCode = 1;
 }

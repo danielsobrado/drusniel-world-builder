@@ -1,0 +1,57 @@
+# The score: what plays where (src/editor/audio/music_director.js). The tracks are made from the prompts of the
+# `music` group in config/generated-sounds.yaml.
+#
+#   moods    `tracks`: name and how many of it there are (public/audio/music/<name>-01.mp3 ...). `volume` 0..1.
+#            `fade`: seconds to come in. `before`: seconds of quiet before the first track, `rest`: between two, each
+#            [least, most]. Moods of one `family` let a track that is playing finish. `loops`: no rest, one track runs
+#            into the next.
+#   biomes   the mood of the open country by day, by Azgaar biome id; elsewhere `open`. By night it is `night`.
+#   sites    the mood of the places below ground and in the ice, by archetype (config/instanced-locations.yaml).
+settle: 3                 # seconds a place must last before the music follows
+# A town is entered at this many times its radius, and left at the second; ruins, camps and dens in metres past theirs.
+town: [1.05, 1.35]
+place: [20, 45]
+battle:
+  reach: 45               # metres within which somebody who is after the player makes a fight
+  linger: 7               # seconds it goes on after the last of them
+  won: 10                 # a fight of at least so many seconds ends with the closing phrase
+open: green
+
+moods:
+  green:     { family: explore, tracks: { explore-green: 2 }, volume: 0.42, fade: 5, before: [6, 18], rest: [45, 120] }
+  forest:    { family: explore, tracks: { explore-forest: 2 }, volume: 0.42, fade: 5, before: [6, 18], rest: [45, 120] }
+  dry:       { family: explore, tracks: { explore-dry: 1, explore-green: 1 }, volume: 0.42, fade: 5, before: [6, 18], rest: [50, 130] }
+  cold:      { family: explore, tracks: { explore-cold: 2 }, volume: 0.42, fade: 5, before: [6, 18], rest: [50, 130] }
+  wet:       { family: explore, tracks: { explore-wet: 1, explore-forest: 1 }, volume: 0.42, fade: 5, before: [6, 18], rest: [50, 130] }
+  night:     { family: explore, tracks: { explore-night: 2 }, volume: 0.38, fade: 6, before: [8, 20], rest: [60, 150] }
+  town:      { family: town, tracks: { town-day: 2 }, volume: 0.42, fade: 3, before: [0, 1], rest: [25, 60] }
+  townNight: { family: town, tracks: { town-night: 1 }, volume: 0.38, fade: 4, before: [0, 2], rest: [40, 90] }
+  ruin:      { family: place, tracks: { place-ruin: 1 }, volume: 0.42, fade: 3, before: [0, 1], rest: [30, 70] }
+  deep:      { family: place, tracks: { place-deep: 2 }, volume: 0.42, fade: 3, before: [1, 3], rest: [20, 50] }
+  hold:      { family: place, tracks: { place-hold: 1 }, volume: 0.42, fade: 3, before: [1, 3], rest: [25, 60] }
+  ice:       { family: place, tracks: { place-ice: 1 }, volume: 0.42, fade: 3, before: [1, 3], rest: [25, 60] }
+  battle:    { family: battle, tracks: { battle: 3 }, volume: 0.5, fade: 1.2, before: [0, 0], loops: true }
+  won:       { family: battle, tracks: { battle-won: 1 }, volume: 0.45, fade: 0.4, before: [0, 0] }
+
+biomes:
+  - { ids: [4], mood: green }
+  - { ids: [6, 8], mood: forest }
+  - { ids: [1, 3, 32], mood: dry }
+  - { ids: [2, 9, 10, 11], mood: cold }
+  - { ids: [5, 7, 12], mood: wet }
+
+sites:
+  working_mine: deep
+  drow_cavern_city: deep
+  drow_temple_city: deep
+  drow_web_city: deep
+  drow_warden_city: deep
+  dwarven_mountain_hold: hold
+  vondari_crown_hold: hold
+  vondari_forge_hold: hold
+  vondari_mine_hold: hold
+  stonehold_gate_approach: hold
+  stonehold_throne_hall: hold
+  frostgard_glacier: ice
+  frostgard_glacier_front: ice
+  frostgard_hold: ice

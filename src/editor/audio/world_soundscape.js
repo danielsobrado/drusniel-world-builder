@@ -110,7 +110,7 @@ export class WorldSoundscape {
     this.seaPoints = waterPoints.filter((point, index) => water[index] === WATER_KIND_OCEAN && (point.dx || point.dz))
       .map(point => ({ x: point.x, z: point.z, y: this.getSeaLevel() }));
     this.sea = seaBearing(waterPoints, water);
-    const tiles = this.sampleTiles(x, z);
+    const tiles = this.tiles = this.sampleTiles(x, z);
     const night = Boolean(this.isNight());
     this.weights = soundscapeWeights({
       tiles,
@@ -173,6 +173,20 @@ export class WorldSoundscape {
       enabled,
       underwater: this.underwater,
     });
+  }
+
+  /** The commonest tile round the listener. */
+  commonTile() {
+    const counts = new Map();
+    for (const tile of this.tiles ?? []) counts.set(tile, (counts.get(tile) ?? 0) + 1);
+    return [...counts].sort((a, b) => b[1] - a[1])[0]?.[0];
+  }
+
+  /** The player is below ground: the world above falls silent, until the next `update`. */
+  updateAway(seconds) {
+    const dt = this.lastSeconds === null ? 0 : Math.min(0.25, seconds - this.lastSeconds);
+    this.lastSeconds = seconds;
+    if (this.soundscape.bus && dt > 0) this.soundscape.fade(this.soundscape.bus.gain, 0, dt);
   }
 
   /** Thunder for a LightningScheduler strike: `{ bearing, distance }`. */

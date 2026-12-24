@@ -12,6 +12,7 @@ import {
   getAudioState,
   setAudioEnabled,
   setMasterVolume,
+  setMusicVolume,
 } from '../audio/index.js';
 import { NATURAL_EDITOR_UI_CONFIG } from './NaturalEditorUiConfig.generated.js';
 
@@ -47,8 +48,9 @@ function applyReducedMotion(enabled) {
 
 const { difficulty: DIFFICULTY } = combatConfig;
 
-function settingsMarkup({ audioEnabled, masterVolume, reducedMotion, metrics, hudPrefs, difficulty }) {
+function settingsMarkup({ audioEnabled, masterVolume, musicVolume, reducedMotion, metrics, hudPrefs, difficulty }) {
   const volumePercent = Math.round(masterVolume * 100);
+  const musicPercent = Math.round(musicVolume * 100);
   return `
     <section class="natural-player-settings" aria-label="Player settings">
       <div class="natural-player-settings__head">
@@ -92,6 +94,21 @@ function settingsMarkup({ audioEnabled, masterVolume, reducedMotion, metrics, hu
           value="${masterVolume}"
           data-natural-setting="volume"
           aria-label="Master volume"
+        />
+      </label>
+      <label class="natural-player-setting natural-player-setting--range">
+        <span>
+          <strong>Music</strong>
+          <small><output data-natural-music-output>${musicPercent}%</output></small>
+        </span>
+        <input
+          type="range"
+          min="0"
+          max="1"
+          step="0.01"
+          value="${musicVolume}"
+          data-natural-setting="music"
+          aria-label="Music volume"
         />
       </label>
       <label class="natural-player-setting natural-player-setting--toggle">
@@ -188,6 +205,7 @@ class NaturalPlayerSettings {
     this.host.innerHTML = settingsMarkup({
       audioEnabled: audio.enabled,
       masterVolume: audio.masterVolume,
+      musicVolume: audio.musicVolume,
       reducedMotion: this.reducedMotion,
       metrics: readHudMetricsPreference(),
       hudPrefs,
@@ -201,6 +219,8 @@ class NaturalPlayerSettings {
 
     this.volume = this.host.querySelector('[data-natural-setting="volume"]');
     this.volumeOutput = this.host.querySelector('[data-natural-volume-output]');
+    this.music = this.host.querySelector('[data-natural-setting="music"]');
+    this.musicOutput = this.host.querySelector('[data-natural-music-output]');
     this.sound = this.host.querySelector('[data-natural-setting="sound"]');
     this.motion = this.host.querySelector('[data-natural-setting="reduced-motion"]');
     this.navMode = this.host.querySelector('[data-natural-setting="hud-nav-mode"]');
@@ -240,7 +260,11 @@ class NaturalPlayerSettings {
     });
     this.sound.addEventListener('change', () => {
       setAudioEnabled(this.sound.checked);
-      this.volume.disabled = !this.sound.checked;
+      this.volume.disabled = this.music.disabled = !this.sound.checked;
+    });
+    this.music.addEventListener('input', () => {
+      const value = Number(this.music.value);
+      if (setMusicVolume(value)) this.musicOutput.value = `${Math.round(value * 100)}%`;
     });
     this.volume.addEventListener('input', () => {
       const value = Number(this.volume.value);
@@ -254,7 +278,7 @@ class NaturalPlayerSettings {
         this.reducedMotion,
       );
     });
-    this.volume.disabled = !this.sound.checked;
+    this.volume.disabled = this.music.disabled = !this.sound.checked;
   }
 }
 

@@ -337,6 +337,17 @@ export class SettlementView {
     return { distance, radius: site.plan.profile.radius, rank: site.plan.profile.rank, smithy };
   }
 
+  /** The nearest ruin, watchtower, camp or den: metres to its centre, and its radius. */
+  nearestOutpost(focus) {
+    let nearest = null;
+    for (const { plan: { profile }, centre } of this.sites.values()) {
+      if (!profile.outpost) continue;
+      const distance = Math.hypot(centre.x - focus.x, centre.z - focus.z);
+      if (!nearest || distance < nearest.distance) nearest = { distance, radius: profile.radius };
+    }
+    return nearest;
+  }
+
   /** Whether a placement, or the shadow it throws, can reach the view frustum. */
   inView(placement) {
     const radius = placement.small ? SETTLEMENT_VIEW.cullRadius.small : SETTLEMENT_VIEW.cullRadius.building;

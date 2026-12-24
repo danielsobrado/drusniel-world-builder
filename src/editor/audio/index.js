@@ -6,6 +6,7 @@ const setAudioEnabled = (enabled) => {
   audioBus.setAudioEnabled(enabled);
 };
 const setMasterVolume = (volume) => audioBus.setMasterVolume(volume);
+const setMusicVolume = (volume) => audioBus.setMusicVolume(volume);
 const getAudioState = () => {
   return audioBus.getAudioState();
 };
@@ -15,5 +16,6 @@ export {
   emitAudio,
   getAudioState,
   setAudioEnabled,
-  setMasterVolume
+  setMasterVolume,
+  setMusicVolume
 };
