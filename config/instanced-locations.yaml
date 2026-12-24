@@ -332,10 +332,12 @@ instancedLocations:
       normalStrength: 0.8
       roughness: 0.97
       seam: { color: '#2b2c38', strength: 0.72, damp: 0.4 }
+    # The same dark scan as umbra_basalt, brought up a little less so that buildings stand out from the rock.
     umbra_ashlar:
       surface: basalt
       scale: 0.34
       tint: '#b9bdd0'
+      albedoGain: 3.2
       normalStrength: 1.38
       roughness: 0.68
       cavityShade: 0.82
@@ -347,6 +349,7 @@ instancedLocations:
       surface: basalt
       scale: 0.42
       tint: '#c3c7d8'
+      albedoGain: 3.2
       normalStrength: 0.95
       roughness: 0.62
       chiselGrain: 0.6

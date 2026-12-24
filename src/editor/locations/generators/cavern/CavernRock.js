@@ -17,6 +17,11 @@ export const SHELVES = Object.freeze({
   beds: { halfWidth: 10, thickness: 14, alongZ: false },
 });
 
+/** The room cut over a district, so that no part of its shelf runs on into the rock. */
+export const alcoveOver = ({ role, at, yaw, halfLength }) => ({
+  at, halfLength: halfLength + 3, halfWidth: SHELVES[role].halfWidth + 3.5, height: 15, yaw: (SHELVES[role].alongZ ? ALONG_Z : 0) - yaw,
+});
+
 /** The void, then what the rock left standing in it: the city's places, natural pillars, stalactites. */
 export function shapeRock(b, plan, { stalactites, carving }, homes) {
   const { gate, ledge, market, districts, perches } = plan;

@@ -41,6 +41,7 @@ export class LocationRuntime {
    * @param {?import('../people/PeopleLibrary.js').PeopleLibrary} [deps.people] who is seen in a location
    * @param {() => { roster?: import('../actors/WorldSimRoster.js').WorldSimRoster, nameplate?: import('../actors/ResidentNameplate.js').ResidentNameplate }} [deps.simulated]
    *   the World Simulator's people, and the plate with the name of who stands near
+   * @param {() => void} [deps.abandonWorldEntry] ends a pending entry into the world (PlayerEntryTransition)
    * @param {?import('./TownNeeds.js').TownNeeds} [deps.townNeeds] what each town's own city has to hold
    */
   constructor(deps) {
@@ -48,6 +49,7 @@ export class LocationRuntime {
     this.storage = deps.storage ?? null;
     this.readSky = deps.readSky ?? (() => null);
     this.simulated = deps.simulated ?? (() => ({}));
+    this.abandonWorldEntry = deps.abandonWorldEntry ?? (() => {});
     this.state = IDLE;
     this.current = null;
     this.anchor = null;
@@ -55,6 +57,8 @@ export class LocationRuntime {
     this.barred = false;
     this.worldRenderer = null;
     this.surfaceReturnHold = false;
+    /** The opaque curtain is up and the next place is being prepared: nothing behind it needs drawing. */
+    this.covered = false;
     this.record = this.#read();
   }
 
@@ -156,6 +160,7 @@ export class LocationRuntime {
     try {
       session.start('resolve-manifest');
       await nextPaint();
+      this.covered = true;
       const next = await LocationScene.prepare({
         site: await this.#furnished(site), generator, quality: this.catalog.quality, baseUrl: this.baseUrl, renderer: this.renderer,
         camera: player.camera, decorationBudget: this.decorationBudget, structureBudget: this.structureBudget, atmosphericBudget: this.atmosphericBudget,
@@ -172,10 +177,13 @@ export class LocationRuntime {
       const previous = this.current;
       this.#takeRenderer(site.lighting.exposure, Boolean(next.postProcessing));
       this.current = next;
+      this.covered = false;
       this.nearExit = null;
       this.anchor = anchor;
       next.nav.lastGround = spawn.y;
       player.groundOverride = next.nav;
+      // A pending way into the world waits on frames that now stop: it would hold the player for good.
+      this.abandonWorldEntry();
       player.emit?.();
       // The hero's body lives in the world scene; inside a location the view is first person.
       if (this.viewModeController.isThirdPerson) this.viewModeController.toggleCameraView();
@@ -201,6 +209,7 @@ export class LocationRuntime {
       this.state = returnTo;
     } finally {
       if (this.preparation === preparation) this.preparation = null;
+      this.covered = false;
       player.cutBlocked = false;
     }
     if (failed) await new Promise((resolve) => { setTimeout(resolve, FAILURE_NOTICE_MS); });
@@ -345,17 +354,20 @@ export class LocationRuntime {
     else this.prompt.show(entrance?.label ?? '');
   }
 
-  /** Capture-phase key handler. Inside a location or at the way into one, the interact key is not the world's doors'. */
+  /**
+   * Capture-phase key handler; returns true when it claimed the key. Inside a location or at the way into one, the
+   * interact key is not the world's doors'. Belongs in `attachCaptureHotkey`: a walking player swallows every later one.
+   */
   handleKey(event) {
-    if (event.code !== this.catalog.policy.interactCode) return;
+    if (event.code !== this.catalog.policy.interactCode || this.playerController.uiBlocked || this.viewModeController.paused) return false;
+    if (event.target?.closest?.('input, textarea, select, [contenteditable]')) return false;
     if (!this.active) {
-      if (!this.nearEntrance || this.state !== IDLE || event.target?.closest?.('input, textarea, select, [contenteditable]')) return;
-      event.stopImmediatePropagation();
+      if (!this.nearEntrance || this.state !== IDLE) return false;
       if (!event.repeat && !this.barred) void this.enter(this.catalog.settlementSite(this.nearEntrance.settlement).id);
-      return;
+      return true;
     }
-    event.stopImmediatePropagation();
     if (!event.repeat && this.state === INSIDE && this.nearExit) void this.useExit(this.nearExit);
+    return true;
   }
 
   /** Takes a way out: on to the site it is linked to in the catalog, or back to the surface. */

@@ -133,16 +133,15 @@ test('the prompt appears only to a walking player and the key goes down once', (
   runtime.surfaceFrame();
   assert.deepEqual(shown, ['Enter Town 6 below']);
   const held = press({ repeat: true }), typing = press({ target: { closest: () => ({}) } }), key = press();
-  for (const event of [held, typing, key]) runtime.handleKey(event);
-  assert.deepEqual([held.stopped, typing.stopped, key.stopped], [1, 0, 1]);
+  const claimed = [held, typing, key].map(event => runtime.handleKey(event));
+  assert.deepEqual(claimed, [true, false, true]);
   assert.deepEqual(entered, ['settlement-6']);
 
   view.mode = 'edit';
   runtime.surfaceFrame();
   assert.equal(shown.at(-1), '');
   const elsewhere = press();
-  runtime.handleKey(elsewhere);
-  assert.equal(elsewhere.stopped, 0);
+  assert.equal(runtime.handleKey(elsewhere), false);
   assert.equal(entered.length, 1);
 });
 

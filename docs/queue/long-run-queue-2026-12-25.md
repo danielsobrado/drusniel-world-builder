@@ -1965,7 +1965,18 @@ were trimmed and levelled offline but not heard in game.
 
 - Check [proxy recovery and floor coverage](../plans/interior-hybrid-gi/fixtures/indoor/proxies-2026-12-17.md) during a rebase and rapid doorway turns. Compare proxyRootsSkipped with actual GPU draws and time the first visible frame.
 
-### 59. Cities below Umbra'kor towns · native walk in and out — queued
+### 59. Cities below Umbra'kor towns · native walk in and out — walked 2026-12-24, some shapes open
+
+- **`E` did nothing at a real gate.** A walking player's controller keeps every key, and the gate's listener was registered after it, so no
+  town city or hold could be entered in play. The key is claimed ahead of the player now (`attachCaptureHotkey` in `main.js`), as is the showcase menu's `F8`.
+- **The way back was held too.** Whoever went below while the world was still being prepared could not walk: the entry gate waited for world frames that had stopped.
+  Stepping into a place ends a pending world entry (`abandonWorldEntry`).
+- **Metasadhell (burg 6), by its own gate with `E` (`laptop-rtx5050`):** inside after 13.4 s, frame p50 6.1 ms, p95 7.2, 59 to 89 draws; back outside in
+  6.3 s on the same spot, the prompt there again. JS heap 1.7 GB before, 2.3 GB inside.
+- **Vhaltha (238) and Cyvazin (18):** inside after 32.1 and 76.0 s, p95 13.0 and 15.8 ms; Vhaltha back on the same spot in 52 s. Another session was rendering on the
+  same graphics card, so these times and those of Shuzanbund are not fair. Cyvazin's page crashed on the way out, as in item 66.
+- Still to do: Olothionfena (96, the terrain worker failed on loading), Xaalben (58) and Narirethlas (9) (the script did not find them), Kerarithalk, Buguall, resuming
+  inside a city after a reload, and all times again on a free PC.
 
 - **Gates partly seen 2026-12-24 (`laptop-rtx5050`, main after `9217866c`), cities not entered.** Metasadhell, Buguall and
   Kerarithalk show a closed gate set in rock, with nothing of an old town round it. Kerarithalk's first shot, taken as soon
@@ -2009,8 +2020,8 @@ were trimmed and levelled offline but not heard in game.
 ### 61. Grown buildings in Sellean · native look and town cost — queued
 
 - **Seen at noon 2026-12-24 (`laptop-rtx5050`):** the home and the workshop stand by the square, grounded and complete. The home's
-  crown was nearly black: town leaves got no sky light. Fixed the same day and seen again, green. Its far stand-in is lighter in colour but still dark on its
-  shaded side. Beside them the town is still ordinary houses. Not done: the climb, dusk, rain, the
+  crown was nearly black: town leaves got no sky light. Fixed the same day and seen again, green. Its far stand-in had the same fault and matches the real one now
+  (`buildingShadeEmission` on baked building stand-ins). Beside them the town is still ordinary houses. Not done: the climb, dusk, rain, the
   far version and the A/B.
 
 - Added 2026-12-17. Not approved to run. Same preconditions and snapshot server as item 56, at a SHA that contains
@@ -2022,7 +2033,7 @@ were trimmed and levelled offline but not heard in game.
 - `npm run qa:perf` with a settlement approach to Sellean, A B A B against the commit before. Compare draws, GPU time,
   shader compiles and mesh worker time on arrival.
 
-### 62. Carved cities of Umbra'kor · native look of the four factions — queued
+### 62. Carved cities of Umbra'kor · native look of the four factions — walked 2026-12-24, A/B open
 
 - **Entered 2026-12-24 (`laptop-rtx5050`), only the first view seen; pictures `tmp/queue-2026-12-24/cities/`.** The temple city sat on "Lighting the lamps" for
   over 150 s: the bake ran in 4 ms slices and a whole frame of the hidden world was drawn after each. Slices now grow with the pause before them
@@ -2034,7 +2045,12 @@ were trimmed and levelled offline but not heard in game.
   runs in workers and rays skip through open air; the baked light is the same to 0.0001. Cavern city 56 s to 38–40 s, with the processor at about 38 % speed. The
   other three were timed only in a slower run (87–90 s), so they have no fair figure yet.
 - The small map showed the surface, or black, inside these places. It is hidden there now.
-- Still to do: the terraces, market, courts and open homes, the four towns by their own gates, and frame times.
+- **Walked the same day, four showcases:** the hidden world is no longer drawn while a place is prepared and the lighting runs in 16 ms slices. From opening the page
+  to standing inside: 30 s for the temple with a cool processor, 66 to 79 s for all four when it is slowed by heat. Walking: p50 6 to 12 ms, p95 7 to 19, 59 to 178 draws.
+- **Findings, fixed:** dressed and carved basalt was black where the raw rock was readable (`albedoGain` 3.2 on `umbra_ashlar` and `umbra_carved`). In the
+  hand-drawn showcase city the fungus beds ran on inside the rock, so one looked out through its back into black; it has the room over its districts and at the gate
+  that towns always had (`alcoveOver`), with a test.
+- Still to do: courts, open homes and the hanging house looked at on purpose, and the A/B against the commit before.
 
 - Added 2026-12-17. Not approved to run. Run with item 59, at a SHA that contains
   `src/editor/locations/generators/cavern/carved/`. What they are:
@@ -2130,12 +2146,19 @@ were trimmed and levelled offline but not heard in game.
 - No town name may appear on arrival and no town sounds may play.
 - `npm run qa:perf` with a settlement approach to a ruin, A B A B against the commit before.
 
-### 66. Skylit holds of Stonehold · native look and cost — queued
+### 66. Skylit holds of Stonehold · native look and cost — walked 2026-12-24, details open
 
 - **Entered 2026-12-24 (`laptop-rtx5050`), only the first view seen; pictures `tmp/queue-2026-12-24/cities/`.** From opening the page to standing inside, with the
   lighting fix of item 62: crown 34 s, forge 33, mine 34; `showcase-stonehold-hall` 126 s, 100 of them lighting; the same
   day, after the lighting moved to workers, 65 s with 37 of lighting (processor at about 38 % speed). The way from the gate room into the lit
-  hold reads well, with no hole or seam in view. Still to do: everything past the gate room, the three holds by their mountain gates, and frame times.
+  hold reads well, with no hole or seam in view.
+- **Walked the same day.** Showcases, from opening the page to inside: crown 30 s and forge 30 s with a cool processor; 66 to 72 s for the three and 110 s for the great hall when slowed
+  by heat. Walking: holds p50 6 to 9 ms, p95 7 to 13, up to 118 draws; great hall p95 up to 19 ms, 310 draws. No hole or seam seen.
+- **By the mountain gate with `E`:** Zibuled (429) inside after 18.0 s, p95 8.9 ms, back in 5.3 s; Kilarar (118) 26.6 s and, with the processor slowed, 59.7 s, p95 12.8 to 14.6,
+  back in 19 s. Both return to the same spot. Residents are named. Shuzanbund (88) 43.3 s beside another session's renders, then its page crashed.
+- **Finding, open:** six runs ended in a page crash, at least the last two beside another session's browsers. The PC runs out of memory: in Kilarar, alone on the PC, the page holds 5.7 GB and the browser's graphics process 6.2, and Windows had 1.4 GB left to promise.
+  After forced collection 2.4 GB of the page is live, 0.9 GB of it copies of static town meshes that are on the graphics card already.
+- Still to do: every flight of stairs, the bridge, the light through the day, and the great hall's darkest corners.
 
 - Added 2026-12-17. Not approved to run. Same preconditions and snapshot server as item 56, at a SHA that contains
   `src/editor/locations/generators/hold/`. What they are: [skylit holds](../guides/settlements/skylit-holds-2026-12-17.md).

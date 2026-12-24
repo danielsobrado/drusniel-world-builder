@@ -1,7 +1,7 @@
 # Where QA settle time goes, and what a load may do about it
 
 Measured 2026-12-22 from reports already recorded on the RTX 5050 laptop. The changes below are tested without a GPU;
-their native result is item 76 of the [long-run queue](../../queue/long-run-queue-2026-12-24.md).
+their native result is item 76 of the [long-run queue](../../queue/long-run-queue-2026-12-25.md).
 
 ## Where the time went
 

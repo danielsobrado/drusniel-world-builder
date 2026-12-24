@@ -72,7 +72,7 @@ npm run build
 
 ## TODO: native acceptance
 
-Follow the [performance QA guide](../../guides/qa/perf-qa-2026-12-22.md), [long-run queue](../../queue/long-run-queue-2026-12-24.md)
+Follow the [performance QA guide](../../guides/qa/perf-qa-2026-12-22.md), [long-run queue](../../queue/long-run-queue-2026-12-25.md)
 and [environmental acceptance](../../queue/shared-gpu-environment-acceptance-todo-2026-12-19.md).
 Wait for explicit PC availability approval, a quiet native RTX 4080 and a clean
 checkout. Use the commit containing InstanceStagingNativeProbe or later clean

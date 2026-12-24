@@ -1,6 +1,7 @@
 import { BufferAttribute, DataTexture, DoubleSide, LinearFilter, LinearMipmapLinearFilter,
   MeshLambertNodeMaterial, RepeatWrapping, RGFormat } from 'three/webgpu';
 import { mix, normalWorld, smoothstep, texture, uv, vec3, vertexColor } from 'three/tsl';
+import { buildingShadeEmission } from '../forest/foliageLight.js';
 import { stormRainUniform, stormSnowCoverUniform } from '../../weather/storm/stormGroundUniforms.js';
 
 const TILE = 64;
@@ -45,6 +46,9 @@ export function proxyMaterial(architecture = false) {
   }
   material.colorNode = mix(base.mul(stormRainUniform.mul(-0.15).add(1)),
     vec3(0.84, 0.88, 0.92), up.mul(stormSnowCoverUniform));
+  // The buildings it stands for get sky and ground light in their shade (townGrade): without it their
+  // stand-ins go dark there, and a town changes tone as one walks up to it.
+  if (architecture) material.emissiveNode = buildingShadeEmission(material.colorNode, { fill: 1.1, bounce: 1.3, ambient: false });
   material.name = architecture ? 'hlod-baked-architecture' : 'hlod-baked-landscape';
   return material;
 }

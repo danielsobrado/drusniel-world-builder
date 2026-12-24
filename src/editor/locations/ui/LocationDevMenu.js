@@ -7,11 +7,6 @@ function isTextEntry(target) {
   return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target?.isContentEditable === true;
 }
 
-function consume(event) {
-  event.preventDefault();
-  event.stopImmediatePropagation();
-}
-
 function menuRow(key, label, active) {
   const item = document.createElement('li');
   if (active) item.setAttribute('aria-current', 'location');
@@ -52,10 +47,6 @@ export class LocationDevMenu {
     hint.textContent = `${toggleCode} to close · number to travel`;
     this.element.append(this.list, hint);
     root.append(this.element);
-
-    // Capture phase, so the walker's own key handling never sees a menu key.
-    this.onKeyDown = (event) => this.#handleKey(event);
-    window.addEventListener('keydown', this.onKeyDown, true);
   }
 
   get isOpen() {
@@ -72,36 +63,37 @@ export class LocationDevMenu {
   }
 
   dispose() {
-    window.removeEventListener('keydown', this.onKeyDown, true);
     this.element.remove();
   }
 
-  #handleKey(event) {
-    if (isTextEntry(event.target)) return;
+  /** Returns true when the key is the menu's. Called ahead of the walker, who would keep it (`attachCaptureHotkey`). */
+  handleKey(event) {
+    if (isTextEntry(event.target)) return false;
     if (event.code === this.toggleCode) {
-      consume(event);
-      if (event.repeat) return;
+      event.preventDefault();
+      if (event.repeat) return true;
       if (this.isOpen) this.close();
       else this.open();
-      return;
+      return true;
     }
-    if (!this.isOpen) return;
-    if (event.code === 'Escape') {
-      consume(event);
-      this.close();
-      return;
-    }
+    if (!this.isOpen) return false;
     const digit = DIGIT_CODE.exec(event.code)?.[1];
-    if (digit === undefined) return;
+    if (event.code !== 'Escape' && digit === undefined) return false;
     // Every digit is the menu's while it is open, so a miss never reaches the game.
-    consume(event);
-    if (digit === '0') {
+    event.preventDefault();
+    if (event.code === 'Escape') this.close();
+    else this.#choose(Number(digit));
+    return true;
+  }
+
+  #choose(digit) {
+    if (digit === 0) {
       if (this.#activeSiteId() === null) return;
       this.close();
       this.#call('onExit');
       return;
     }
-    const site = this.sites[Number(digit) - 1];
+    const site = this.sites[digit - 1];
     if (!site) return;
     this.close();
     this.#call('onEnter', site.id);

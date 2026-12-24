@@ -16,12 +16,13 @@ import { LocationDevMenu } from './ui/LocationDevMenu.js';
  * transition runtime, the ways down from towns, the interact prompt and key, and
  * the development menu of showcase sites.
  *
- * @returns {{ runtime: LocationRuntime, dispose(): void }}
+ * @returns {{ runtime: LocationRuntime, handleKey(event: KeyboardEvent): boolean, dispose(): void }}
  */
 export function createLocationRuntime({
   renderer, loading, playerController, viewModeController, cameraCutCoordinator, floatingOrigin, walkMode, baseUrl,
   decorationBudget = null, structureBudget = null,
   atmosphericBudget = null, surface = null, surfaceBudget = null, readSettlementView = () => null, readSky = () => null, people = null, simulated = () => ({}),
+  abandonWorldEntry = () => {},
   search = window.location.search, storage = window.localStorage,
 }) {
   setDefaultMineTimberConfig(mineTimberSource);
@@ -35,7 +36,7 @@ export function createLocationRuntime({
   const runtime = new LocationRuntime({
     entrances: new SettlementEntrances(catalog.entrances, readSettlementView),
     townNeeds: new TownNeeds({ url: resolveAssetUrl(baseUrl, catalog.policy.townNeeds) }),
-    readSky, people, simulated, catalog, generators: LOCATION_GENERATORS, renderer, loading, playerController, viewModeController,
+    readSky, people, simulated, abandonWorldEntry, catalog, generators: LOCATION_GENERATORS, renderer, loading, playerController, viewModeController,
     cameraCutCoordinator, floatingOrigin, prompt, baseUrl, walkMode, storage, decorationBudget, structureBudget, atmosphericBudget, surfaceResidency,
   });
   const menu = new LocationDevMenu({
@@ -45,12 +46,11 @@ export function createLocationRuntime({
     getActiveSiteId: () => runtime.activeSiteId,
     toggleCode: catalog.policy.devMenuCode,
   });
-  const onKey = (event) => runtime.handleKey(event);
-  window.addEventListener('keydown', onKey, true);
   return {
     runtime,
+    /** For `attachCaptureHotkey`, before the player controller; returns true when a key was claimed. */
+    handleKey: (event) => menu.handleKey(event) || runtime.handleKey(event),
     dispose() {
-      window.removeEventListener('keydown', onKey, true);
       menu.dispose();
       prompt.dispose();
       runtime.dispose();

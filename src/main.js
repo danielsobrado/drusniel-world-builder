@@ -750,6 +750,10 @@ async function initializeEditor(restoreState, resources, startup, launch = null)
   let cameraViewKeyHandler = null;
   const detachCameraViewHotkey = attachCaptureHotkey(() => cameraViewKeyHandler);
   resources.defer(() => { detachCameraViewHotkey(); });
+// Ways into and out of places below ground (E) and their dev menu; registered before the player controller swallows keys.
+let locationKeyHandler = null;
+const detachLocationHotkey = attachCaptureHotkey(() => locationKeyHandler);
+resources.defer(() => { locationKeyHandler = null; detachLocationHotkey(); });
 // Doors in kit towns (E); registered before the player controller swallows keys.
 let townKeyHandler = null;
 const detachTownHotkey = attachCaptureHotkey(() => townKeyHandler);
@@ -870,6 +874,7 @@ const kitTowns = kitTownsEnabled();
   let simulated = {};
   const locations = createLocationRuntime({
     people, simulated: () => simulated,
+    abandonWorldEntry: () => playerEntry.abandon(),
     surface: stylizedSurface, surfaceBudget: terrainView.stylizedConfig?.enhancements?.locationStructureBudget,
     renderer: terrainView.renderer, loading, playerController, viewModeController, cameraCutCoordinator,
     floatingOrigin, walkMode: PLAYER_MODE_WALK, baseUrl: import.meta.env.BASE_URL,
@@ -882,6 +887,7 @@ const kitTowns = kitTownsEnabled();
     atmosphericBudget: terrainView.stylizedConfig?.enhancements?.atmosphericPassAdmission ? terrainView.stylizedConfig.enhancements.atmosphericPassBudget : null,
   });
   resources.own(locations);
+  locationKeyHandler = (event) => locations.handleKey(event);
 
   controller = new TerrainAwareEditorController({
     tileMap,
@@ -2316,7 +2322,9 @@ const settlementGroundBounce = new SettlementGroundBounce(
     terrainView.renderer.setRenderTarget(null);
     terrainView.renderer.setMRT?.(null);
     // Inside an instanced location the world is not drawn or advanced, but for its clock; it resumes where it stopped.
-    if (locations.runtime.active) {
+    // Nor is anything drawn while the next place is prepared behind the opaque curtain: those frames took three
+    // quarters of the wait (2026-12-24).
+    if (locations.runtime.active || locations.runtime.covered) {
       const locationSeconds = frameTimestamp / 1000;
       skyClock.advance(lastLocationSeconds === null ? 0 : Math.min(1, locationSeconds - lastLocationSeconds));
       lastLocationSeconds = locationSeconds;
@@ -2326,7 +2334,7 @@ const settlementGroundBounce = new SettlementGroundBounce(
       stylizedSurface.auxiliaryGpuPressure = null;
       spatialOverlay?.update(frameTimestamp, true);
       runtimeGpuProfiler?.beginFrame(frameTimestamp);
-      try { locations.runtime.frame(frameTimestamp); }
+      try { if (!locations.runtime.covered) locations.runtime.frame(frameTimestamp); }
       finally { runtimeGpuProfiler?.endFrame(); }
       viewModeUi.update(frameTimestamp);
       worldSoundscape.updateAway(locationSeconds);

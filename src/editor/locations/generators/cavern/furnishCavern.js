@@ -1,5 +1,5 @@
 import { CavernFloor } from './CavernFloor.js';
-import { LAKE, SHELVES } from './CavernRock.js';
+import { LAKE, alcoveOver } from './CavernRock.js';
 import { P, flat, lerp, outline, outside } from './cavernGeometry.js';
 import { cavernWays } from './cavernWays.js';
 import { settle } from './settleCavern.js';
@@ -74,7 +74,7 @@ export function furnishCavern(layout, shared, programme, r) {
       { at: P(market.at.x, market.at.y + 8, market.at.z), rx: market.radius + 9, ry: 27, rz: market.radius + 9, smooth: 4 },
       { at: P(r(-30, 30), r(16, 26), r(-100, -46)), rx: r(26, 34), ry: r(26, 33), rz: r(26, 34), smooth: 5 }],
     alcoves: [
-      ...districts.map(({ role, at, yaw, halfLength }) => ({ at, halfLength: halfLength + 3, halfWidth: SHELVES[role].halfWidth + 3.5, height: 15, yaw: (SHELVES[role].alongZ ? Math.PI / 2 : 0) - yaw })),
+      ...districts.map(alcoveOver),
       ...perches.map(({ at, half }) => ({ at, halfLength: half + 2.5, halfWidth: 9, height: 11, yaw: Math.PI / 2 })),
     ],
     headroom: [

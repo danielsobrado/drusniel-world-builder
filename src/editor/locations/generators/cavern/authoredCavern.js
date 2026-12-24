@@ -1,3 +1,4 @@
+import { alcoveOver } from './CavernRock.js';
 import { LEDGE, PARASOLS, dressed } from './placeDressing.js';
 
 const P = (x, y, z) => ({ x, y, z });
@@ -9,6 +10,11 @@ const TURN = Math.PI * 2;
  */
 export function authoredCavern() {
   const market = P(0, 8, -72);
+  const districts = [
+    { role: 'homes', at: P(-41, 14, -72), yaw: 0, halfLength: 27, storeys: [5.5, 10] },
+    { role: 'compound', at: P(41, 2, -78), yaw: 0, halfLength: 23 },
+    { role: 'beds', at: P(0, -6, -113), yaw: 0, halfLength: 25, rows: 3 },
+  ].map(dressed);
   return {
     form: 'authored',
     gate: P(0, 16, 7),
@@ -18,8 +24,8 @@ export function authoredCavern() {
       { at: P(28, 24, -52), rx: 31, ry: 31, rz: 31, smooth: 5 },
       { at: P(-30, 16, -96), rx: 33, ry: 29, rz: 31, smooth: 5 },
     ],
-    alcoves: [],
-    headroom: [],
+    alcoves: districts.map(alcoveOver),
+    headroom: [{ from: P(0, 16, 7), to: P(0, 16, -14), halfWidth: 3.6, height: 6 }],
     market: {
       at: market, radius: 21.5, core: 'citadel', crown: true, 
       crystals: Array.from({ length: 6 }, (_, index) => ({ angle: index / 6 * TURN, radius: 8.6 })),
@@ -27,11 +33,7 @@ export function authoredCavern() {
       ring: Array.from({ length: 9 }, (_, index) => ({ angle: index / 9 * Math.PI * 2 + 0.35, stall: index % 3 === 2, radius: 14 })),
     },
     spindle: P(0, 29, -72),
-    districts: [
-      { role: 'homes', at: P(-41, 14, -72), yaw: 0, halfLength: 27, storeys: [5.5, 10] },
-      { role: 'compound', at: P(41, 2, -78), yaw: 0, halfLength: 23 },
-      { role: 'beds', at: P(0, -6, -113), yaw: 0, halfLength: 25, rows: 3 },
-    ].map(dressed),
+    districts,
     parasols: PARASOLS,
     perches: [
       { at: P(-46, 29, -58), half: 12 }, { at: P(46, 23, -50), half: 11 },

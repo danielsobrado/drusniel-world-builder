@@ -71,6 +71,15 @@ for (const form of ['canyon', 'island', 'pillar', 'terraces']) {
   });
 }
 
+test('the showcase city, drawn by hand, keeps its walkers out of the rock too', () => {
+  const site = catalog.site('showcase-umbrakor-temple');
+  const city = generateLocation(site, LOCATION_GENERATORS[site.generatorKey]);
+  const ground = walk(city);
+  const inRock = ground.filter(({ x, y, z }) => city.grid.sample(x, y + EYE, z) < 0);
+  assert.ok(ground.length > 1000, `${ground.length} spots reached`);
+  assert.ok(inRock.length <= ground.length * 0.002, `${inRock.length} of ${ground.length} spots put the eye in rock`);
+});
+
 test('a turned builder moves props, lights and walkable ground together', () => {
   const at = { x: 10, y: 2, z: -20 }, yaw = 0.7, calls = [];
   const b = turned({ light: p => calls.push(p), flame: p => calls.push(p), nav: { block: p => calls.push(p), addRect: (p, l, w, own) => calls.push({ ...p, own }) } }, at, yaw);

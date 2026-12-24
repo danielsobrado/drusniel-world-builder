@@ -14,7 +14,7 @@ commit. Details stay in the linked document.
 - [Built](#built)
 - [Known defects](#known-defects)
 
-"Item" means a numbered entry of the [long-run queue](queue/long-run-queue-2026-12-24.md). Those runs need the PC, so they
+"Item" means a numbered entry of the [long-run queue](queue/long-run-queue-2026-12-25.md). Those runs need the PC, so they
 start only when the user says it is free.
 
 ## Switched off, and why
@@ -54,13 +54,13 @@ Built and switched on. The run decides whether each stays on.
 | Baked ground detail and snow grain | 79 | [Guide](guides/rendering/terrain-surface-bake-2026-12-22.md) |
 | Visual realism: town materials (cost measured 2026-12-24: none; look not seen) | 75 | [Ledger](reports/world/visual-realism-2026-12-20.md) |
 | Regional HLOD and far vistas (vistas cost under 0.1 ms, 2026-12-24; stills not seen) | 63, 64 | [Report](reports/settlements/regional-hlod-2026-12-19.md), [plan](plans/rendering/hlod-architecture-and-phased-plan-2026-12-08.md) |
-| Umbra'kor cities (since 2026-12-24 the cavern city opens in about 40 s and rock and tunnel are readable; walks not yet seen), ruins and towers | 59, 62, 65 | [Carved city](plans/settlements/umbrakor-carved-city-2026-12-17.md), [region peoples](guides/world/region-peoples-2026-12-17.md) |
-| Stonehold skylit holds (first views seen 2026-12-24; the great hall opens in about a minute) | 66 | [Guide](guides/settlements/skylit-holds-2026-12-17.md) |
+| Umbra'kor cities (walked 2026-12-24; `E` at a town's gate works since then, about 13 s to get in), ruins and towers | 59, 62, 65 | [Carved city](plans/settlements/umbrakor-carved-city-2026-12-17.md), [region peoples](guides/world/region-peoples-2026-12-17.md) |
+| Stonehold skylit holds (walked 2026-12-24; 18 to 60 s to get in from a town; large towns can run the PC out of memory) | 66 | [Guide](guides/settlements/skylit-holds-2026-12-17.md) |
 | Grown buildings, in Sellean only | 61 | [Guide](guides/settlements/grown-buildings-2026-12-17.md) |
 | Placement rules | 60 | [Guide](guides/settlements/placement-rules-2026-12-17.md) |
 | People, wildlife and bandit camps | 67 | [People](guides/gameplay/mock-people-2026-12-18.md), [wildlife](guides/gameplay/wildlife-and-bandits-2026-12-18.md) |
-| Mountain road cuttings and far terrain colour | 54, 55 | [Queue](queue/long-run-queue-2026-12-24.md) |
-| Fix for the instanced morph crash | 74 | [Queue](queue/long-run-queue-2026-12-24.md) |
+| Mountain road cuttings and far terrain colour | 54, 55 | [Queue](queue/long-run-queue-2026-12-25.md) |
+| Fix for the instanced morph crash | 74 | [Queue](queue/long-run-queue-2026-12-25.md) |
 | Ocean P3 and P4 (P0–P2 passed on the RTX 5050) | Own queue | [Ocean TODO](queue/ocean-gpu-acceptance-todo-2026-12-20.md) |
 | Shared environment GPU work, P3 onwards | Own queue | P0 and P1 passed on the CPU. P2, impostor compaction, was correct but 15–25% slower, so it was rejected. [TODO](queue/shared-gpu-environment-acceptance-todo-2026-12-19.md), [run order](queue/shared-gpu-environment-run-queue-2026-12-18.md), [plan](plans/rendering/shared-gpu-environment-optimization-2026-12-13.md) |
 | Particle orientation, settlement materials, shared air motion | Own report | [Tranche 12](reports/critical-path/critical-path-review-tranche-12-p0-2026-12-14.md) |

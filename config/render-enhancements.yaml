@@ -37,7 +37,7 @@ locationStructureBudget:
   generationMaxCopyBytes: 67108864
   generationWorkerTimeoutMs: 120000
   lightingEnabled: true
-  lightingSliceMs: 4
+  lightingSliceMs: 16           # nothing is drawn behind the curtain: short slices only added pauses (2026-12-24)
   surfaceReclamationEnabled: true
   surfaceMeadowReclamationEnabled: true
   surfaceMeadowProtectMeters: 32
