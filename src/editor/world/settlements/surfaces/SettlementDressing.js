@@ -65,9 +65,10 @@ export const SETTLEMENT_SURFACE_SETS = Object.freeze({
   'cobble-kit': Object.freeze({ source: 'cobblestone_floor_01', tileMetres: 1.6, ...CLOSE_UP }),
   'flag-slate': Object.freeze({ source: 'stone_tiles_02', tileMetres: 1.7, ...CLOSE_UP }),
   // Irregular old flags with deep joints: what a medieval square is laid in.
+  // At its own 2.6 m a flag was as long as a man is tall.
   // Lifted toward the other sets' brightness: at its photograph's luma (88 of 255)
   // a square paved in it read as a black hole beside the painted world.
-  'flag-monastery': Object.freeze({ source: 'monastery_stone_floor', tileMetres: 2.6, saturation: 0.3, brightness: 1.45, ...CLOSE_UP }),
+  'flag-monastery': Object.freeze({ source: 'monastery_stone_floor', tileMetres: 1.9, saturation: 0.3, brightness: 1.45, ...CLOSE_UP }),
   // Rough, worn field cobbles for back lanes.
   'cobble-old': Object.freeze({ source: 'cobblestone_floor_13', tileMetres: 2.2, saturation: 0.9, ...CLOSE_UP }),
   // The photograph is an orange clay; a town's trodden ground is duller than its setts.

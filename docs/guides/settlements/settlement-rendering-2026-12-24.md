@@ -125,6 +125,7 @@ While a house is still its plain stand-in, its doorway shows that stand-in's fla
   `rockColor` takes over with height and in crag biomes. The far band beyond 260 m still bakes `rockColor` at every height.
 - **Paving edges.** The last stones sink into soil, joints first, and soil drifts over squares in patches (`SettlementPavingMaterial`).
   Trodden earth reaches 3.4 m from a plot, in rings no more than 0.8 m apart: further apart, the slope pokes through as pale shards.
+  Paved streets and squares carry a 2.6 m earth verge of their own (`VERGE`), so no raw terrain shows between house and street.
 - **Wood** weathers to silver-grey in patches (`silver` in `townWeathering.js`) and is drawn away from the workshop's red (`KIT_HUE.wood`).
 - **Door light.** At night each door throws a fan of firelight on the ground (`DoorGlow`, one draw a town). It multiplies the
   ground already drawn, so it needs no scene light and adds nothing by day. Taverns, inns, shops, bakeries and smithies always have
@@ -142,7 +143,7 @@ there only: timber diagonals over it read as a tangle.
 A log house has no rendered wall, so its finish (ochre, limewash) is replaced by grey lime between the stones of its base
 (`SettlementWallFinish`). A room with no hearth is lit by its candle alone, which therefore gives several times a hearth room's
 (`LONE_CANDLE`), and panes glow at night no brighter than the room beside them. `InteriorBuilder.box` grains a wooden box along its
-longest side. and each box is cut from its own place in the texture. A shop's counter is always drawn board by board, with round turned ware on it that keeps clear of the light. The shared projection already runs the grain along a beam: do not quarter-turn it for logs.
+longest side, and each box is cut from its own place in the texture. A shop's counter is always drawn board by board, with round turned ware on it that keeps clear of the light. The shared projection already runs the grain along a beam: do not quarter-turn it for logs.
 
 ### One draw per material
 

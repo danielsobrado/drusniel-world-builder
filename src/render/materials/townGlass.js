@@ -1,5 +1,6 @@
-import { abs, color, dot, float, floor, fract, max, min, mix, normalGeometry, normalWorld, positionGeometry, positionWorld, cameraPosition, normalize, reflect, sin, smoothstep, step, uniform, vec3 } from 'three/tsl';
+import { abs, color, dot, float, floor, fract, max, min, mix, normalGeometry, normalWorld, positionGeometry, positionWorld, cameraPosition, normalize, reflect, sin, smoothstep, step, uniform, vec2, vec3 } from 'three/tsl';
 
+import { NOISE, planarNoise } from '../../editor/locations/materials/locationNoise.js';
 import { foliageLight } from '../../editor/stylized/forest/foliageLight.js';
 
 /** Firelight behind glass: warm, and held under white so the leading and the quarries still read. */
@@ -56,6 +57,16 @@ function skyInPanes(piece) {
 }
 
 /**
+ * The lit room as a pane shows it: brighter where a flame stands, dim toward the corners. From noise
+ * over the wall in metres, for a recess has no UVs to say where its own middle is.
+ */
+function roomBehind() {
+  const across = positionGeometry.x.mul(normalGeometry.z.abs()).add(positionGeometry.z.mul(normalGeometry.x.abs()));
+  const flame = planarNoise(NOISE.patch, vec2(across.mul(0.9), positionGeometry.y.mul(0.7)));
+  return mix(float(0.28), float(1.5), smoothstep(0.3, 0.72, flame));
+}
+
+/**
  * Glaze a workshop window recess: leaded glass, faintly lit by day as the kit
  * towns' are, glowing warm with `dusk` where `home` (0..1) says someone is in.
  * Shared by settlements (per-instance `home`) and the workshop and its baked
@@ -73,5 +84,5 @@ export function glazeWindowRecess(recess, { dusk, home }) {
   recess.metalnessNode = mix(uniform(0.12), uniform(0.3), lead);
   const glass = lead.oneMinus().mul(piece.mul(0.6).add(0.7));
   const lit = dusk.mul(home);
-  recess.emissiveNode = mix(PANE_DAY_GLOW.add(skyInPanes(piece)), WINDOW_GLOW.mul(WINDOW_NIGHT), lit).mul(glass).mul(water.oneMinus());
+  recess.emissiveNode = mix(PANE_DAY_GLOW.add(skyInPanes(piece)), WINDOW_GLOW.mul(WINDOW_NIGHT).mul(roomBehind()), lit).mul(glass).mul(water.oneMinus());
 }

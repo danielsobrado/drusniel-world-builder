@@ -20,6 +20,8 @@ const STEP = 1.6;
 const BORDER = 0.55;
 /** Metres of earth ribbon, edge to edge, per metre of a gate approach's cleared half-width: the sightline stays far wider than the worn ground. */
 const APPROACH_RIBBON_WIDTH = 1.15;
+/** Metres of trodden earth past a paved street's or square's border, to meet the houses' own (APRON). */
+const VERGE = 2.6;
 /** Cross-section stations, as a fraction of the half-width, and their `edge`. */
 const STATIONS = Object.freeze([[-1, 1], [-0.62, 0.18], [0, 0], [0.62, 0.18], [1, 1]]);
 /** Radius around an interior street junction or square rim over which road crown fades to flat. */
@@ -450,6 +452,12 @@ export function* settlementPavingJob(plan, heightAt, tileMetres) {
     }
     yield;
   }
+  for (const street of plan.streets) {
+    if (street.kind === 'walk' || street.points.length < 2 || surfaceFor(street.kind, rank, street.avenue) === 'earth') continue;
+    const inTown = street.kind === 'main' ? splitAtRadius(street.points, radius * 1.06)[0] : street.points;
+    if (inTown?.length > 1) yield* addRibbon(buffers.get('earth'), smoothPath(inTown), street.width + VERGE * 2, { closed: false, fadeStart: true, fadeEnd: true, tone: 1 }, heightAt);
+    yield;
+  }
   for (const { points, halfWidths } of plan.approaches ?? []) {
     // Flares at the gate and is the road again by the far end, so the road stays what leads the eye.
     const widthAt = (t) => {
@@ -463,6 +471,7 @@ export function* settlementPavingJob(plan, heightAt, tileMetres) {
   for (const square of squares) {
     // Out to the house fronts that wall the square (see `squareFrontage`).
     yield* addDisc(buffers.get(rank >= 1 ? 'flagstone' : 'earth'), square.radius + 2.2, heightAt, 1.03, square.x, square.z);
+    if (rank >= 1) yield* addDisc(buffers.get('earth'), square.radius + 2.2 + VERGE, heightAt, 1, square.x, square.z);
     yield;
   }
   const shade = new SurfaceBuffer(SHADE_LAYER, 1);
