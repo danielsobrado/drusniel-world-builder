@@ -195,6 +195,7 @@ export function planSettlement({
     outcropRandom: stream(RNG_TAGS.outcrops),
   });
   const trim = planTrim({
+    squares,
     profile,
     occupancy,
     buildings: [...resolvedBuildings, ...resolvedFarms, ...resolvedDefences],

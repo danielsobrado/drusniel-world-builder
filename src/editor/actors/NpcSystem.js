@@ -23,11 +23,11 @@ const LOD_DISTANCES = [0, 14, 32, 70], LOD_HYSTERESIS = 0.9;
 
 /** Gods' End animation/wander/LOD behavior, owned by a bounded resident manifest. */
 export class NpcSystem {
-  constructor({ scene, terrainView, assets, people = null, onInstalled, canStand = () => true, combat = null,
+  constructor({ scene, terrainView, assets, people = null, onInstalled, canStand = () => true, footing = () => null, combat = null,
     farAnimationLod = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('residentFarAnimationLod') === '1',
     sharedClips = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('residentSharedClips') === '1',
     animationTelemetry = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('residentAnimationTelemetry') === '1' }) {
-    Object.assign(this, { scene, terrainView, assets, onInstalled, canStand, combat });
+    Object.assign(this, { scene, terrainView, assets, onInstalled, canStand, footing, combat });
     this.farAnimationLod = farAnimationLod === true;
     this.animationTelemetry = animationTelemetry === true;
     this.animationFrame = 0;
@@ -206,7 +206,7 @@ export class NpcSystem {
   }
   place(entry) {
     const position = this.terrainView.floatingOrigin.toRender(entry.x, entry.z);
-    entry.root.position.set(position.x, this.terrainView.getCanonicalHeight(entry.x, entry.z), position.z);
+    entry.root.position.set(position.x, this.footing(entry.x, entry.z) ?? this.terrainView.getCanonicalHeight(entry.x, entry.z), position.z);
     entry.position = entry.root.position;
   }
   updateMixer(entry, dt) {

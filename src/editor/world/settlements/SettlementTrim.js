@@ -1,3 +1,4 @@
+import { wallFeet } from './SettlementTerraces.js';
 import { FORMED_KINDS } from './formed/FormedKinds.js';
 import { rect, rectsOverlap } from './SettlementGeometry.js';
 
@@ -156,6 +157,10 @@ export function planTrim(context) {
   ivy({ ...context, random: streams.ivy ?? context.random }, props);
   wallStairs({ ...context, random: streams.stair ?? context.random }, props);
   livestock({ ...context, random: streams.livestock ?? context.random }, props);
-  foundationWeeds({ ...context, random: streams.weeds ?? context.random }, props);
+  const weeds = streams.weeds ?? context.random;
+  foundationWeeds({ ...context, random: weeds }, props);
+  for (const { terrace } of context.squares ?? []) {
+    if (terrace) for (const { x, z } of wallFeet(terrace, weeds)) props.push(trimPiece('weedTuft', x, z, weeds() * Math.PI * 2, weeds));
+  }
   return props;
 }

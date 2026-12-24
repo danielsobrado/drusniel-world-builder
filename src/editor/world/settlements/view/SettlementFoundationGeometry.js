@@ -1,5 +1,5 @@
 import { craft } from '../../../craft/settings.generated.js';
-import { finishFor, tone } from '../../../craft/finish.js';
+import { finishFor, noise, tone } from '../../../craft/finish.js';
 import { plinthSkin, wornCap } from '../../../craft/Masonry.js';
 import { FORMED_KINDS } from '../formed/FormedKinds.js';
 import { terraceMasonry } from '../SettlementTerraces.js';
@@ -40,12 +40,40 @@ const CAP_STONE = [0.84, 0.82, 0.78];
 
 /** How each piece of a terraced square is cut: coursed faces for walls, a worn dressed top for what is walked on. */
 const TERRACE_STONE = Object.freeze({
-  wall: { dark: STONE_DARK, light: STONE_BASE, role: 'plinth' },
-  pier: { dark: STONE_DARK, light: STONE_BASE, role: 'plinth' },
-  parapet: { dark: STONE_BASE, light: CAP_STONE, role: 'cap' },
-  ledge: { dark: STONE_BASE, light: CAP_STONE, role: 'step' },
-  step: { dark: STONE_DARK, light: CAP_STONE, role: 'step' },
+  // Darker than a house's plinth: long faces in full sun, which the plinth's own tone turned white.
+  wall: { dark: [0.17, 0.152, 0.126], light: [0.292, 0.264, 0.222], role: 'plinth' },
+  pier: { dark: [0.262, 0.24, 0.205], light: [0.402, 0.368, 0.315], role: 'plinth' },
+  parapet: { dark: [0.295, 0.272, 0.232], light: [0.41, 0.376, 0.323], role: 'cap' },
+  ledge: { dark: [0.295, 0.272, 0.232], light: [0.377, 0.348, 0.3], role: 'step' },
+  step: { dark: [0.23, 0.212, 0.182], light: [0.369, 0.34, 0.293], role: 'step' },
 });
+
+/** Metres of a walk's flagstone and of a tread's block, and the joint left open between two. */
+const LAID = Object.freeze({ ledge: 0.95, step: 1.15, joint: 0.022 });
+
+/**
+ * A walk or tread as the stones it is laid of: uneven lengths, open joints, some
+ * settled by a finger's breadth. For the eye alone; what is walked on stays whole.
+ */
+function laidStones(piece) {
+  const length = LAID[piece.role];
+  if (!length) return [piece];
+  const alongX = piece.width >= piece.depth, long = Math.max(piece.width, piece.depth), short = Math.min(piece.width, piece.depth);
+  const seed = (...key) => noise(Math.round(piece.x * 50), Math.round(piece.z * 50), Math.round(piece.topY * 50), ...key);
+  const rows = piece.role === 'ledge' ? 3 : 1, stones = [];
+  for (let row = 0; row < rows; row += 1) {
+    const count = Math.max(1, Math.round(long / length)), edge = (i) => (i === 0 ? 0 : i === count ? long : long * (i + (seed(row, i, 'split') - 0.5) * 0.5) / count);
+    for (let i = 0; i < count; i += 1) {
+      const from = edge(i) + (i ? LAID.joint / 2 : 0), to = edge(i + 1) - (i < count - 1 ? LAID.joint / 2 : 0);
+      const near = short * row / rows + (row ? LAID.joint / 2 : 0), far = short * (row + 1) / rows - (row < rows - 1 ? LAID.joint / 2 : 0);
+      const along = (from + to) / 2 - long / 2, across = (near + far) / 2 - short / 2;
+      stones.push({ ...piece, x: piece.x + (alongX ? along : across), z: piece.z + (alongX ? across : along),
+        width: alongX ? to - from : far - near, depth: alongX ? far - near : to - from,
+        topY: piece.topY - seed(row, i, 'settled') ** 3 * 0.018, shade: 0.82 + seed(row, i, 'shade') * 0.32 });
+    }
+  }
+  return stones;
+}
 
 const SKIP_KINDS = new Set(['wall', 'tower', 'gatehouse', ...FORMED_KINDS]);
 
@@ -92,6 +120,8 @@ class FoundationBuffer {
     this.colors = [];
     this.footHeights = [];
     this.indices = [];
+    /** Where in the stone's texture the next pieces are cut from, so that neighbours are not cut alike. */
+    this.cut = [0, 0];
   }
 
   /** Appends an oriented quad in settlement-local space with outward CCW winding and per-vertex footHeight. */
@@ -109,7 +139,7 @@ class FoundationBuffer {
     ];
     for (const [p, uv, col, fh] of verts) {
       this.positions.push(p[0], p[1], p[2]);
-      this.uvs.push(uv[0], uv[1]);
+      this.uvs.push(uv[0] + this.cut[0], uv[1] + this.cut[1]);
       this.colors.push(col[0], col[1], col[2]);
       this.footHeights.push(fh);
     }
@@ -120,7 +150,7 @@ class FoundationBuffer {
    * Appends an oriented 3D box in a building's local frame `(cx, cz, yaw)` with
    * outward normals and per-vertex ground-relative `footHeight`.
    */
-  orientedBox(cx, cz, yaw, lx0, lx1, lz0, lz1, y0, y1, colorBottom, colorTop, heightAt, finish, role) {
+  orientedBox(cx, cz, yaw, lx0, lx1, lz0, lz1, y0, y1, colorBottom, colorTop, heightAt, finish, role, faces) {
     const sin = Math.sin(yaw);
     const cos = Math.cos(yaw);
     const toPlan = (lx, lz) => [cx + cos * lx + sin * lz, cz - sin * lx + cos * lz];
@@ -136,7 +166,7 @@ class FoundationBuffer {
     if (cap) y1 -= Math.min(craft.wear.nose,(lx1-lx0)*0.09,(lz1-lz0)*0.09);
     const quad = ([a,b,c,d], low, high) => this.quad(a.p,b.p,c.p,d.p,low,high,a.fh,b.fh,c.fh,d.fh);
     if (textured && !cap) {
-      plinthSkin(corner,quad,[lx0,lx1,lz0,lz1,y0,y1],finish,colorTop);
+      plinthSkin(corner,quad,[lx0,lx1,lz0,lz1,y0,y1],finish,colorTop,faces);
       colorTop = tone(colorTop,0.68);
       colorBottom = tone(colorBottom,0.76);
     }
@@ -420,15 +450,19 @@ export function* settlementFoundationJob(plan, heightAt) {
     );
     if (index % 24 === 23) yield;
   }
+  // Moss and damp gather at the foot of a wall, never on stone that is walked on all day.
+  const trodden = (x, z) => heightAt(x, z) - 1.5;
   for (const { terrace } of plan.squares ?? []) {
     if (!terrace) continue;
-    const finish = finishFor(terrace, plan.profile);
-    for (const [index, stone] of terraceMasonry(terrace).entries()) {
+    for (const [index, stone] of terraceMasonry(terrace).flatMap(laidStones).entries()) {
+      const finish = finishFor(stone, plan.profile);
       const { dark, light, role } = TERRACE_STONE[stone.role];
+      buffer.cut = [noise(finish.id, 'u') * 7, noise(finish.id, 'v') * 7];
       buffer.orientedBox(stone.x, stone.z, 0, -stone.width / 2, stone.width / 2, -stone.depth / 2, stone.depth / 2,
-        stone.bottomY, stone.topY, dark, light, heightAt, finish, role);
+        stone.bottomY, stone.topY, tone(dark, stone.shade ?? 1), tone(light, stone.shade ?? 1), stone.role === 'step' || stone.role === 'ledge' ? trodden : heightAt, finish, role, stone.faces);
       if (index % 12 === 11) yield;
     }
+    buffer.cut = [0, 0];
   }
   return yield* buffer.arraysJob();
 }

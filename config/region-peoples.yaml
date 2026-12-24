@@ -116,8 +116,7 @@ regions:
         mid: { farmhouse: 4, house: 4, barn: 2 }
         edge: { farmhouse: 5, barn: 2 }
     # Steep squares laid out as terraces, in the towns where the look is being judged (SettlementTerraces).
-    # Off until the paving stays under the steps and the stone is toned down:
-    # terraces: { towns: [Lonsnesber] }
+    terraces: { towns: [Lonsnesber] }
 
   # Elven. Few outsiders are let in to stay.
   elenoria:

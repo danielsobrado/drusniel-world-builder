@@ -23,11 +23,11 @@ export function courses(width, height, finish, face, emit) {
   }
 }
 
-/** Local vertices run along each face with the outside on their right. */
-export function plinthSkin(corner, quad, bounds, finish, stone) {
+/** Local vertices run along each face with the outside on their right. `faces`: which sides are cut (+z, -x, -z, +x). */
+export function plinthSkin(corner, quad, bounds, finish, stone, faces = [0, 1, 2, 3]) {
   const [x0,x1,z0,z1,base,top] = bounds;
   const points = [[x1,z1],[x0,z1],[x0,z0],[x1,z0]];
-  for (let face=0; face<4; face++) {
+  for (const face of faces) {
     const [x,z] = points[face], [nx,nz] = points[(face+1)%4];
     const width = Math.hypot(nx-x,nz-z);
     const dx = (nx-x)/width, dz = (nz-z)/width;

@@ -26,6 +26,13 @@ export const TERRACE = Object.freeze({
   /** How far off the middle a flight stands, to one side and the other in turn, clear of the well or fountain. */
   flightOffset: 8,
   rise: 0.18,
+  /** The ground lies this far under a flight's treads, its paving deeper: neither may show through a worn edge. */
+  underTread: 0.06,
+  underPaving: 0.3,
+  /** Dressed stone laid on past the head of a flight, over the paving's return to the terrace. */
+  landing: 0.9,
+  /** Dressed tops stand this far over the ground behind them: a low kerb above the paving, which itself lies 0.1 m up. */
+  lip: 0.16,
   footing: 0.9,
   capHeight: 0.14,
   overhang: 0.08,
@@ -121,7 +128,7 @@ function surface(terrace, u, v) {
   for (const flight of flights) {
     // The vertices at a flight's sides already lie at the terrace, inside its masonry.
     if (u > flight.from && u < flight.to && Math.abs(v - flight.v) < flight.half - tileSize / 2) {
-      return flight.low + (flight.high - flight.low) * (u - flight.from) / (flight.to - flight.from);
+      return flight.low + (flight.high - flight.low) * (u - flight.from) / (flight.to - flight.from) - TERRACE.underTread;
     }
   }
   let index = 0;
@@ -147,12 +154,18 @@ export function terraceHeight(terrace, x, z, height) {
 export function terracePavingHeight(terrace, heightAt) {
   return (x, z) => {
     const [u, v] = local(terrace, x, z);
+    if (Math.hypot(u, v) > terrace.reach) return heightAt(x, z);
+    const flight = terrace.flights.find((each) => u > each.from && u < each.to && Math.abs(v - each.v) < each.half);
+    if (flight) return Math.max(flight.low, flight.low + (flight.high - flight.low) * (u - flight.from) / (flight.to - flight.from) - TERRACE.underPaving);
     const index = terrace.walls.findIndex(({ from, to }) => u > from && u < to);
-    if (index < 0 || Math.hypot(u, v) > terrace.reach || Math.abs(v - terrace.flights[index].v) < terrace.flights[index].half) return heightAt(x, z);
+    if (index < 0) return heightAt(x, z);
     const { from, to } = terrace.walls[index];
     return u < (from + to) / 2 ? bandHeight(terrace.bands[index], from) : bandHeight(terrace.bands[index + 1], to);
   };
 }
+
+/** Faces of a box in the order the masonry cuts them (craft/Masonry.js `plinthSkin`): +z, -x, -z, +x. */
+const FACE = Object.freeze({ z: { 1: 0, '-1': 2 }, x: { '-1': 1, 1: 3 } });
 
 const box = (terrace, u0, u1, v0, v1, y0, y1, role) => {
   const [ax, az] = terracePoint(terrace, u0, v0), [bx, bz] = terracePoint(terrace, u1, v1);
@@ -170,27 +183,42 @@ function stretches({ reach, walls, flights }, index) {
  * The masonry as axis-aligned boxes `{ x, z, width, depth, bottomY, topY, role }`
  * for both the view and the solids. Roles: `wall`, `ledge` (the dressed walk on
  * top of it), `pier`, `parapet`, `step`.
+ *
+ * `solid`: each tread runs on under those above it. A walker stands only on a
+ * box wider than itself, which one tread is not.
  */
-export function terraceMasonry(terrace) {
+export function terraceMasonry(terrace, { solid = false } = {}) {
   const boxes = [], { pier, parapet, capHeight, overhang } = TERRACE;
+  const across = terrace.axis === 'x' ? 'z' : 'x', downhill = FACE[terrace.axis][-terrace.sign];
+  // In two lifts: a face is cut into only so many courses, and a tall one would get giant's stones.
+  const lifts = (u0, u1, v0, v1, y0, y1, role, faces) => {
+    const middle = y0 + (y1 - y0) * 0.56;
+    boxes.push({ ...box(terrace, u0, u1, v0, v1, y0, middle, role), faces }, { ...box(terrace, u0, u1, v0, v1, middle, y1, role), faces });
+  };
   terrace.walls.forEach(({ from, to }, index) => {
-    const low = bandHeight(terrace.bands[index], from), high = bandHeight(terrace.bands[index + 1], to) + 0.03;
+    const low = bandHeight(terrace.bands[index], from), high = bandHeight(terrace.bands[index + 1], to) + TERRACE.lip;
     for (const [v0, v1] of stretches(terrace, index)) {
-      boxes.push(box(terrace, from, to, v0, v1, low - TERRACE.footing, high - capHeight, 'wall'));
       const bays = Math.max(1, Math.round((v1 - v0) / pier.every)), bay = (v1 - v0) / bays;
       for (let i = 0; i <= bays; i += 1) {
         const at = Math.max(v0 + pier.width / 2, Math.min(v1 - pier.width / 2, v0 + bay * i));
-        boxes.push(box(terrace, from - 0.16, from + 0.52, at - pier.width / 2, at + pier.width / 2, low - TERRACE.footing, high + pier.height, 'pier'));
+        lifts(from - 0.16, from + 0.52, at - pier.width / 2, at + pier.width / 2, low - TERRACE.footing, high + pier.height, 'pier');
         if (i === bays) continue;
+        // Short lengths, since a face is cut into only so many stones; each second one stands a little proud, as rebuilt walls do.
+        for (let part = 0; part < 2; part += 1) {
+          const proud = ((i * 2 + part + index) % 3) * 0.025;
+          // Only what is seen is cut into stones: the face downhill, and the two ends.
+          const faces = [downhill, ...(i + part === 0 ? [FACE[across][-1]] : []), ...(i === bays - 1 && part === 1 ? [FACE[across][1]] : [])];
+          lifts(from - proud, to, v0 + bay * (i + part / 2), v0 + bay * (i + (part + 1) / 2), low - TERRACE.footing, high - capHeight, 'wall', faces);
+        }
         boxes.push(box(terrace, from - overhang, to + 0.25, v0 + bay * i, v0 + bay * (i + 1), high - capHeight, high, 'ledge'));
         boxes.push(box(terrace, from, from + parapet.width, v0 + bay * i + pier.width / 2, v0 + bay * (i + 1) - pier.width / 2, high, high + parapet.height, 'parapet'));
       }
     }
     const flight = terrace.flights[index];
-    const steps = Math.ceil((flight.high + 0.03 - flight.low) / TERRACE.rise), run = (flight.to - flight.from) / steps;
+    const steps = Math.ceil((flight.high + TERRACE.lip - flight.low) / TERRACE.rise), run = (flight.to - flight.from) / steps;
     for (let i = 0; i < steps; i += 1) {
-      boxes.push(box(terrace, flight.from + run * i, flight.from + run * (i + 1), flight.v - flight.half, flight.v + flight.half,
-        flight.low - TERRACE.footing, flight.low + (flight.high + 0.03 - flight.low) * (i + 1) / steps, 'step'));
+      boxes.push(box(terrace, flight.from + run * i, solid || i === steps - 1 ? flight.to + TERRACE.landing : flight.from + run * (i + 1), flight.v - flight.half, flight.v + flight.half,
+        flight.low - TERRACE.footing, flight.low + (flight.high + TERRACE.lip - flight.low) * (i + 1) / steps, 'step'));
     }
   });
   return boxes;
@@ -204,6 +232,38 @@ export function terraceFootprints(terrace) {
     return [...stretches(terrace, index).map(([v0, v1]) => flat(box(terrace, from - 0.2, to + 0.3, v0, v1, 0, 0))),
       flat(box(terrace, foot - 1.2, head + 1.2, v - half, v + half, 0, 0))];
   });
+}
+
+/**
+ * What somebody on a terraced square stands on, over the ground there: the top
+ * of a flight's tread or of the walk along a wall as a height, `false` on a
+ * parapet or a wall's brink, null where they stand on the ground itself.
+ */
+export function terraceFooting(terrace, x, z) {
+  const [u, v] = local(terrace, x, z);
+  if (Math.hypot(u, v) > terrace.reach) return null;
+  for (const [index, { from, to, v: middle, half, low, high }] of terrace.flights.entries()) {
+    if (Math.abs(v - middle) < half && u > from && u < to + TERRACE.landing) {
+      const steps = Math.ceil((high + TERRACE.lip - low) / TERRACE.rise);
+      return low + (high + TERRACE.lip - low) * Math.min(1, Math.ceil((u - from) / (to - from) * steps) / steps);
+    }
+    const wall = terrace.walls[index];
+    if (u > wall.from - 0.5 && u < wall.from + TERRACE.pier.width + 0.2) return false;
+    if (u > wall.from && u < wall.to + 0.25) return bandHeight(terrace.bands[index + 1], wall.to) + TERRACE.lip;
+  }
+  return null;
+}
+
+/** Spots along the feet of the walls where nobody treads and weeds take hold; `random` spreads them. */
+export function wallFeet(terrace, random) {
+  return terrace.walls.flatMap(({ from }, index) => stretches(terrace, index).flatMap(([v0, v1]) => {
+    const spots = [];
+    for (let v = v0 + random() * 1.5; v < v1; v += 0.5 + random() ** 2 * 5) {
+      const [x, z] = terracePoint(terrace, from - 0.22 - random() * 0.2, v);
+      spots.push({ x, z });
+    }
+    return spots;
+  }));
 }
 
 /** The middle of the terrace a square's well or fountain stands on, between its walls. */
@@ -229,7 +289,7 @@ export function terraceSpots(terrace) {
     const back = last ? to - 5 : to - 1.95, half = chord(terrace.reach, Math.max(Math.abs(from), Math.abs(back))) - 3;
     // Alternate bands start a little further out, so the rows do not line up down the hill.
     for (let v = 3.4 + (index % 2) * 2.2; v < half; v += 5.4) { add('stall', back, v); add('stall', back, -v); }
-    if (index > 0) for (const v of [-half * 0.55, half * 0.55]) add('bench', from + 1.1, v);
+    if (index > 0) for (const v of [-half * 0.55, half * 0.55]) add('bench', from + 1.0, v);
   });
   for (const { from, v, half } of terrace.flights) for (const side of [-1, 1]) add('lantern', from + 0.4, v + side * (half + 0.95));
   return spots;

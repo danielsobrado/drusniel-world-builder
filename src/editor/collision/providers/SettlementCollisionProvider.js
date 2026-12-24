@@ -15,7 +15,7 @@ import { COLLIDER_TYPE_BOX, createPrimitiveCollider } from '../colliders/Collide
 import { COLLISION_BUILD_DEFERRED } from '../CollisionBuildResult.js';
 import { SettlementSamplingPreparation } from '../../world/settlements/SettlementSamplingPreparation.js';
 
-const SETTLEMENT_COLLISION_SCHEMA = `settlements:v1:plan${SETTLEMENT_PLAN_VERSION}`;
+const SETTLEMENT_COLLISION_SCHEMA = `settlements:v2:plan${SETTLEMENT_PLAN_VERSION}`;
 const PLOT_MARGIN = HOUSE_SHELL.plotMargin;
 /** Walls stand taller than their eaves: roofs, gables and battlements. */
 const HEIGHT_HEADROOM = 3;
@@ -83,6 +83,25 @@ const SOLID_PROPS = Object.freeze({
   spur: [1, 0.85, 0.85],
   wallButtress: [1.8, 2, 3.6],
 });
+
+/** Metres a doorstep's solid runs on beneath the higher one behind it. */
+const TREAD_UNDERLAP = 0.6;
+
+/**
+ * The solid of one doorstep, in plan space: the tread, run on under the step
+ * above it (`above`, or the house for the topmost). A walker stands only on a
+ * box wider than itself, and a tread is shallower than that: left as drawn, a
+ * step up to a door was a wall.
+ */
+function treadSolid(step, above) {
+  let { lx0, lx1, lz0, lz1 } = step;
+  const alongX = above ? step.localX - above.localX : 0, alongZ = above ? step.localZ - above.localZ : 1;
+  if (Math.abs(alongX) > Math.abs(alongZ)) { if (alongX > 0) lx0 -= TREAD_UNDERLAP; else lx1 += TREAD_UNDERLAP; }
+  else if (alongZ > 0) lz0 -= TREAD_UNDERLAP;
+  else lz1 += TREAD_UNDERLAP;
+  const localX = (lx0 + lx1) / 2, localZ = (lz0 + lz1) / 2, sin = Math.sin(step.yaw), cos = Math.cos(step.yaw);
+  return { x: step.x + cos * localX + sin * localZ, z: step.z - sin * localX + cos * localZ, width: Math.abs(lx1 - lx0), depth: Math.abs(lz1 - lz0) };
+}
 
 function boxRecord({ sourceId, x, y, z, yaw, width, depth, height, walkable, chunkWorldSize }) {
   // A footprint's local +x is (cos yaw, −sin yaw) in plan space and plan z is
@@ -198,25 +217,29 @@ export class SettlementCollisionProvider {
         width: plinth.width,
         depth: plinth.depth,
         height,
+        // Its top is the house's floor: where the ground lies a hand lower, the walker has to step up on to it.
+        walkable: true,
       });
     }
-    for (const step of foundationSteps) {
-      const world = planToWorld(settlement, tileSize, step.planX, step.planZ);
+    for (const [index, step] of foundationSteps.entries()) {
+      const before = foundationSteps[index - 1];
+      const tread = treadSolid(step, before?.buildingIndex === step.buildingIndex ? before : null);
+      const world = planToWorld(settlement, tileSize, tread.x, tread.z);
       const height = Math.max(0.15, step.topY - step.bottomY);
       solids.push({
         id: `fs${step.buildingIndex}.${step.stepIndex}`,
         ...world,
         y: step.bottomY,
         yaw: step.yaw,
-        width: step.width,
-        depth: step.depth,
+        width: tread.width,
+        depth: tread.depth,
         height,
         walkable: true,
       });
     }
     (plan.squares ?? []).forEach(({ terrace }, square) => {
       if (!terrace) return;
-      terraceMasonry(terrace).forEach(({ x, z, width, depth, bottomY, topY, role }, piece) => {
+      terraceMasonry(terrace, { solid: true }).forEach(({ x, z, width, depth, bottomY, topY, role }, piece) => {
         solids.push({ id: `q${square}.${piece}`, ...planToWorld(settlement, tileSize, x, z), y: bottomY, yaw: 0, width, depth,
           height: topY - bottomY, walkable: role === 'step' || role === 'ledge' });
       });

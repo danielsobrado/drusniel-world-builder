@@ -1,6 +1,6 @@
 // Generated from config/region-peoples.yaml by scripts/generate-region-peoples.mjs. Do not edit.
 /** Changes with the data, so stored town plans made from other shares are not reused. */
-export const REGION_BUILDINGS_KEY = 'dcaa9c70';
+export const REGION_BUILDINGS_KEY = '3d24c1f7';
 export const REGION_BUILDINGS = {
   "lumeshire": {
     "setting": "surface",
@@ -471,7 +471,12 @@ export const REGION_BUILDINGS = {
         ]
       ]
     },
-    "districts": null
+    "districts": null,
+    "terraces": {
+      "towns": [
+        "Lonsnesber"
+      ]
+    }
   },
   "elenoria": {
     "setting": "canopy",

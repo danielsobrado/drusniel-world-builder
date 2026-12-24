@@ -202,6 +202,22 @@ Colour, normals and occlusion all come from the same two copies; untiling the
 colour alone (the earlier two-sample blend) left the relief tiling, and the
 relief is what reads at a grazing angle.
 
+### Terraced squares
+
+A square that falls 5 m or more from side to side can be laid out as terraces (`SettlementTerraces.js`): nearly level
+bands every 10 m up the slope, a retaining wall between each two, and one flight of steps per wall, to one side and the
+other in turn. Towns get it by name, `terraces.towns` in `config/region-peoples.yaml`; run
+`npm run generate:region-peoples` afterwards. Only Lonsnesber has it so far.
+
+One record on the square, `square.terrace`, gives the ground, the paving, the masonry, the solids, the stalls' places and
+what people stand on (`terraceFooting`): change it there, never in one of them. Plots are chosen on the hillside before
+terracing, so no house moves. Walls lie on the terrain's own vertices, because the ground can only drop over a whole
+cell and the wall has to hide that drop. Dressed tops stand 0.16 m over the ground: paving is drawn 0.1 m over it.
+
+A walker stands only on a solid wider than itself (about 0.7 m), and a tread is not. So the solid of every step, in a
+flight or before a door, runs on under the higher one, and a house's plinth can be stood on
+(`test/settlement-doorsteps.test.js`).
+
 ## Dressings and textures
 
 `npm run fetch:settlement-textures` downloads eleven CC0 sets from Poly Haven

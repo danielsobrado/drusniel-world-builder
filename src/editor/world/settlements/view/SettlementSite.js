@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu';
-import { attribute } from 'three/tsl';
+import { attribute, vec3 } from 'three/tsl';
 import { settlementPavingJob } from '../paving/SettlementPavingGeometry.js';
 import { SHADE_LAYER } from '../paving/SettlementPavingGeometry.js';
 import { createPavingMaterial, createShadeMaterial } from '../paving/SettlementPavingMaterial.js';
@@ -34,6 +34,9 @@ const STONE_SINK = 0.06;
 function terrainHeightSampler(generator, settlement, tileSize) {
   return createSettlementTerrainHeightSampler((x, z) => generator.sampleHeight(x, z), settlement, tileSize);
 }
+
+/** Moss, grime and wear of plinths, steps and terraces: the soft growth of the houses they carry, and less of it, being walked on. */
+const FOUNDATION_WEATHER = Object.freeze([0.6, 0.9, 1]);
 
 function pavingMesh(arrays, material) {
   const geometry = new THREE.BufferGeometry();
@@ -223,7 +226,7 @@ export class SettlementSite {
         metalness: 0,
       });
       material.userData.workshopSlot = 'stone';
-      gradeTownMaterial(material, 'stone', { plastered: false, heightNode: attribute('footHeight', 'float') });
+      gradeTownMaterial(material, 'stone', { plastered: false, heightNode: attribute('footHeight', 'float'), gathered: vec3(...FOUNDATION_WEATHER) });
       const geometry = new THREE.BufferGeometry();
       geometry.setAttribute('position', new THREE.BufferAttribute(this.foundationArrays.positions, 3));
       geometry.setAttribute('uv', new THREE.BufferAttribute(this.foundationArrays.uvs, 2));

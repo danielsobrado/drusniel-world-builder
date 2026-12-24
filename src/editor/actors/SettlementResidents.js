@@ -6,6 +6,7 @@ import { residentManifest, nearbySettlements } from './ResidentManifest.js';
 import { WorldSimRoster } from './WorldSimRoster.js';
 import { townOfLair } from '../world/settlements/SettlementLairs.js';
 import { rectContains } from '../world/settlements/SettlementGeometry.js';
+import { terraceFooting } from '../world/settlements/SettlementTerraces.js';
 import { gatheringSpots } from '../world/settlements/SettlementGathering.js';
 import { settlementPreparationFor } from '../world/settlements/SettlementPreparation.js';
 import { SettlementSamplingPreparation } from '../world/settlements/SettlementSamplingPreparation.js';
@@ -21,13 +22,14 @@ export class SettlementResidents {
     this.people = people ?? (worldSim ? new WorldSimRoster({ baseUrl, settings: worldSim, live: simulator }) : null);
     const assets = new ResidentAssets({ renderer: terrainView.renderer, roster, baseUrl, loader });
     this.npcs = new NpcSystem({ scene, terrainView, assets, people: standIns, onInstalled, combat,
-      canStand: (x, z) => this.canStand(x, z) });
+      canStand: (x, z) => this.canStand(x, z), footing: (x, z) => this.terraceFooting(x, z) || null });
     this.manifests = new Map(); this.generator = null; this.nextRefresh = 0;
     this.sampling = new SettlementSamplingPreparation(terrainView.worldStore);
   }
   canStand(x, z) {
     const field = this.generator?.ensureSettlementField?.();
     if (!field) return true;
+    if (this.terraceFooting(x, z) === false) return false;
     const cellX = x / field.tileSize, cellZ = -z / field.tileSize;
     for (const candidate of field.candidates(cellX, cellZ)) {
       const entry = field.ensurePlan(candidate), [localX, localZ] = field.local(entry, cellX, cellZ);
@@ -36,6 +38,20 @@ export class SettlementResidents {
       }
     }
     return true;
+  }
+  /** What the masonry of a terraced square gives to stand on here (see SettlementTerraces); null off it, or before its town is planned. */
+  terraceFooting(x, z) {
+    const field = this.generator?.ensureSettlementField?.();
+    if (!field) return null;
+    const cellX = x / field.tileSize, cellZ = -z / field.tileSize;
+    for (const entry of field.candidates(cellX, cellZ)) {
+      if (!entry.index) continue;
+      for (const { terrace } of entry.index.squares) {
+        const footing = terrace ? terraceFooting(terrace, ...field.local(entry, cellX, cellZ)) : null;
+        if (footing !== null) return footing;
+      }
+    }
+    return null;
   }
   refresh(focus) {
     const field = this.generator?.ensureSettlementField?.();

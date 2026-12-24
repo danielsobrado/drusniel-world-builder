@@ -163,13 +163,14 @@ function squareFurniture({ profile, signature, occupancy, square, props, random 
   }
   if (square.terrace) {
     for (const { kind: spot, x, z, yaw } of terraceSpots(square.terrace)) {
-      // A pitch in five stands empty, and goods are heaped beside half of the rest.
-      if (spot === 'stall' && random() < 0.2) continue;
+      const heap = (side) => {
+        const at = [x + Math.cos(yaw) * side - cx, z - Math.sin(yaw) * side - cz];
+        put('barrels', Number(random() < 0.5), Math.atan2(...at), Math.hypot(...at), yaw + (random() - 0.5) * 0.7);
+      };
+      // A pitch in four has no stall: goods stand there in heaps.
+      if (spot === 'stall' && random() < 0.25) { heap(-1.2); heap(1.2); continue; }
       const angle = Math.atan2(x - cx, z - cz), distance = Math.hypot(x - cx, z - cz);
       put(spot, spot === 'stall' ? Number(random() < 0.5) : 0, angle, distance, yaw);
-      if (spot !== 'stall' || random() < 0.5) continue;
-      const beside = [x + Math.cos(yaw) * 2.7 - cx, z - Math.sin(yaw) * 2.7 - cz];
-      put('barrels', Number(random() < 0.5), Math.atan2(...beside), Math.hypot(...beside), yaw + (random() - 0.5) * 0.6);
     }
     occupancy.claim(rect(cx, cz, squareRadius * 2, squareRadius * 2, 0), { soft: true });
     return;
