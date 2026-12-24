@@ -151,11 +151,11 @@ const dressing = (key, cobble, flagstone, timberTone, { plaster = 'plaster-lime'
 const DRESSINGS = Object.freeze([
   dressing('grey-setts', 'cobble-grey', 'flag-monastery', 'brown', { plaster: 'plaster-painted' }),
   dressing('mossy-lanes', 'cobble-mossy', 'flag-monastery', 'grey', { plaster: 'plaster-flaking', roofs: { slate: 'roof-shingle' } }),
-  dressing('dark-quarter', 'cobble-dark', 'flag-slate', 'dark', { plaster: 'plaster-daub', rubble: 'brick-english', roofs: { terracotta: 'roof-plain-tile' } }),
+  dressing('dark-quarter', 'cobble-dark', 'flag-monastery', 'dark', { plaster: 'plaster-daub', rubble: 'brick-english', roofs: { terracotta: 'roof-plain-tile' } }),
   dressing('river-stone', 'cobble-old', 'flag-monastery', 'dark', { plaster: 'plaster-daub', roofs: { slate: 'roof-shingle' } }),
   dressing('old-market', 'cobble-cut', 'flag-monastery', 'grey', { plaster: 'plaster-painted', earth: 'earth-gravel', roofs: { terracotta: 'roof-plain-tile' } }),
   dressing('black-setts', 'cobble-dark', 'flag-monastery', 'brown', { plaster: 'plaster-flaking', rubble: 'brick-flemish', roofs: { terracotta: 'roof-plain-tile' } }),
-  dressing('kit-setts', 'cobble-kit', 'flag-slate', 'dark', { plaster: 'plaster-painted' }),
+  dressing('kit-setts', 'cobble-kit', 'flag-monastery', 'dark', { plaster: 'plaster-painted' }),
   dressing('old-town', 'cobble-old', 'flag-monastery', 'brown', { plaster: 'plaster-painted', earth: 'earth-gravel' }),
 ]);
 

@@ -205,6 +205,9 @@ where the stones stop at an opening. Towers, gatehouses and chimneys always had
 a core; house walls were stones alone, so every joint the jitter opened looked
 through the wall, as a dark crack or a line of daylight between courses.
 
+No town is paved in `flag-slate`: its pale joints between flat dark stones read as cracked mud across a square. It stays as the
+fallback and for other uses. Paving needs joints darker than its stones.
+
 ### Baked surfaces
 
 A set with a `surface` is a [Procedural Texture Lab](https://github.com/danielsobrado/drusniel-procedural-textures)

@@ -29,8 +29,10 @@ const CLOTH = new Set(['awning', 'gateBanner']);
  * gathers, bleached in broad patches where the sun has had it. No weave: at
  * street distance a thread-scale pattern only shimmers.
  */
-function canvasColour() {
-  const at = uv();
+/** An awning's threads against its stains: at 1 the weave read as a printed check a hand wide. */
+const CANVAS_WEAVE = 5;
+function canvasColour(weave = 1) {
+  const at = uv().div(weave);
   const stain = smoothstep(0.1, 0.6, mx_noise_float(vec3(at.x.mul(2.2), at.y.mul(5.5), 1.3))).mul(0.24);
   const bleach = smoothstep(0, 0.5, mx_noise_float(vec3(at.mul(0.9), 7.1))).mul(0.025);
   return vertexColor().rgb.mul(stain.oneMinus()).add(bleach);
@@ -477,8 +479,8 @@ function createTrimPart(builder, role, surfaces, { doubleSide = false } = {}) {
   material.userData.workshopSlot = masonry ? 'stone' : iron ? 'metal' : 'wood';
   if (masonry) gradeSettlementMaterial(material, 'stone', { plastered: false });
   else if (wooden) gradeSettlementMaterial(material, 'wood', { plastered: false });
-  if (cloth) material.colorNode = canvasColour();
-  const uvDensity = masonry ? 0.58 : iron ? 2.2 : cloth ? 1.6 : set ? 1.1 : 1.0;
+  if (cloth) material.colorNode = canvasColour(CANVAS_WEAVE);
+  const uvDensity = masonry ? 0.58 : iron ? 2.2 : cloth ? 1.6 * CANVAS_WEAVE : set ? 1.1 : 1.0;
   return { geometry: builder.geometry({ uvDensity }), material, matrix: new THREE.Matrix4() };
 }
 
