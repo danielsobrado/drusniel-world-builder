@@ -1566,6 +1566,15 @@ were trimmed and levelled offline but not heard in game.
 
 ### 42. Pipeline precache misses and the warm list — queued
 
+- **Misses recorded 2026-12-24 (`441aa42f`, `laptop-rtx5050`), warm list not done.** `renderPipelinesSyncGameplay` over the whole page load, target 0:
+  7 on `chunk-cross`, 23 on `settlement-approach --burg 21`, all `unrequested`.
+  - Both: `ocean-fft-output-complex-0/1`, `ocean-foam-step-0/1` for foam a and b, `stylized-pine-impostor`.
+  - Town only: `settlement-smoke`, `settlement-haze` and 14 passes of the generated town surfaces (`PTL *`).
+  - No slow frame (over 16.7 ms) recorded on the route holds one, in any of the 30 comparison runs of this day, so they fall in loading or cost nothing visible.
+  - The arms of items 63, 64, 69 and 75 miss the same families; one run of 69 also missed the player's own shadows (`Hero ...`).
+  - `measuredCounters` in a report does not contain these keys; read `counters`.
+  - Still to do: request these families, then `build-precache-manifest.mjs --write` and the reruns.
+
 - Build: the commit adding `tests/pipelinePrecacheDiagnostics.test.js`; `npm run dev`.
 - Run `npm run qa:perf -- --qa chunk-cross --warmup 8 --duration 12` and the
   `settlement-approach` route, then `node scripts/parse-perf-qa.mjs <report>` on each.
@@ -2036,7 +2045,7 @@ were trimmed and levelled offline but not heard in game.
 
 ### 63. Azgaar vistas and adaptive horizon geometry · native A/B — queued, on in `main`
 
-- **Cost 2026-12-24: +0.08 ms GPU (limit 0.3), stays on.** `441aa42f`, `laptop-rtx5050`, one frozen server, A B B A, `--warmup 40 --settle`; every run settled, no synchronous compile. The user's Chrome was open and
+- **Cost 2026-12-24: +0.08 ms GPU (limit 0.3), stays on.** `441aa42f`, `laptop-rtx5050`, one frozen server, A B B A, `--warmup 40 --settle`; every run settled; synchronous compiles: see item 42. The user's Chrome was open and
   the processor's speed was only sampled before and after each run (30 to 118 %), so 1 to 2 FPS mean nothing. Reports `tmp/queue-2026-12-24/perf/``63-*`.
   `chunk-cross`, `--vista 0` against `1`: FPS 38.4 and 39.3 against 40.2 and 38.9, GPU p50 11.0 and 10.9 against 11.1 and 11.0 ms, frame p95 50.0 and 48.7
   against 49.1 and 52.5 ms. No origin snap happened on the route. The reports hold no vista counter, so the 12 sectors are not confirmed. Not done:
@@ -2071,6 +2080,11 @@ were trimmed and levelled offline but not heard in game.
   intervals, 26 deep-water road samples and one missing settlement.
 
 ### 64. Regional HLOD and horizon cost · native A/B queued, on in `main`
+
+- **Cost 2026-12-24 (`441aa42f`, `laptop-rtx5050`, `chunk-cross`, A B B A, `--warmup 40 --settle`): within noise.** `?hlodOptions=none` against the
+  defaults (`publishedHandoff` off): FPS 38.3 and 40.8 against 39.1 and 40.5, GPU p50 10.9 and 10.9 against 10.9 and 11.1 ms, frame p95 53.9 and 48.5
+  against 49.9 and 47.6 ms. So no gain was seen on this route either. Reports `tmp/queue-2026-12-24/perf/64-*`. Not done: each switch alone, the
+  settlement view, the underground gate and the `publishedHandoff` fix.
 
 - **`publishedHandoff` failed its native look (2026-12-19, `laptop-rtx5050`, candidate `eefa7b3a`): off since the
   next commit.** With it on, flat dark green stand slabs stood in place of near forest in the look shots
@@ -2483,7 +2497,13 @@ were trimmed and levelled offline but not heard in game.
 
 ### 69. Soft crown shadows · native look and frame cost — queued
 
-- **Cost on the forest route 2026-12-24: within noise, stays on.** `441aa42f`, `laptop-rtx5050`, one frozen server, A B B A, `--warmup 40 --settle`; every run settled, no synchronous compile. The user's Chrome was open and
+- **Cost in a town 2026-12-24: within noise, stays on.** Same commit, machine and method as the forest run below, `settlement-approach --burg 21`,
+  `?crownShadows=0` against `1`: FPS 41.4 and 42.1 against 39.1 and 41.9, GPU p50 22.0 and 21.1 against 22.2 and 20.6 ms, GPU p95 25.6 and 25.3 against
+  25.7 and 33.2 ms, frame p95 54.0 and 52.4 against 52.1 and 50.8 ms. No `crown-shadow-caster` compile miss. Reports `tmp/queue-2026-12-24/perf/69town-*`.
+  The 33 ms peaks at this town (three of five runs on the defaults) are single frames: a run has about 18 GPU samples there, so its p95 is its
+  slowest one, and in `42-town` that frame also drew a water reflection face (11.3 ms).
+
+- **Cost on the forest route 2026-12-24: within noise, stays on.** `441aa42f`, `laptop-rtx5050`, one frozen server, A B B A, `--warmup 40 --settle`; every run settled; synchronous compiles: see item 42. The user's Chrome was open and
   the processor's speed was only sampled before and after each run (30 to 118 %), so 1 to 2 FPS mean nothing. Reports `tmp/queue-2026-12-24/perf/``69-*`.
   `chunk-cross`, `?crownShadows=0` against `1`: FPS 41.1 and 38.9 against 40.1 and 38.7, GPU p50 10.9 and 11.0 against 11.1 and 11.0 ms, frame p95
   46.5 and 47.3 against 47.6 and 50.5 ms. Not done: the town pose, and the comparison with the leaf cards it replaced (BASE).
@@ -2596,7 +2616,7 @@ were trimmed and levelled offline but not heard in game.
 
 ### 75. Visual realism P2 town kit · native look and perf A/B — queued
 
-- **Cost 2026-12-24: no measurable cost, stays on; the absolute limit is missed with and without it.** `441aa42f`, `laptop-rtx5050`, one frozen server, A B B A, `--warmup 40 --settle`; every run settled, no synchronous compile. The user's Chrome was open and
+- **Cost 2026-12-24: no measurable cost, stays on; the absolute limit is missed with and without it.** `441aa42f`, `laptop-rtx5050`, one frozen server, A B B A, `--warmup 40 --settle`; every run settled; synchronous compiles: see item 42. The user's Chrome was open and
   the processor's speed was only sampled before and after each run (30 to 118 %), so 1 to 2 FPS mean nothing. Reports `tmp/queue-2026-12-24/perf/``75*`.
   A is `?realismOff=surfaceDetail`. GPU p95 / frame p95 in ms, A1 A2 against B1 B2:
   - `construction-ring`: 11.0 11.1 against 10.9 11.2 / 33.9 34.9 against 36.3 35.3.
