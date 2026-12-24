@@ -119,6 +119,18 @@ a smaller cost is not excluded.
 While a house is still its plain stand-in, its doorway shows that stand-in's flat wall until the finished house replaces it
 (seen in Marlne for some seconds after a camera cut).
 
+### Ground, wood and stalls
+
+- **Banks.** Rock below the mountains is `lowlandRockColor` (`config/terrain-material-bake.yaml`), a warm grey; the mountains' blue-grey
+  `rockColor` takes over with height and in crag biomes. The far band beyond 260 m still bakes `rockColor` at every height.
+- **Paving edges.** The last stones sink into soil, joints first, and soil drifts over squares in patches (`SettlementPavingMaterial`).
+  Trodden earth reaches 3.4 m from a plot, in rings no more than 0.8 m apart: further apart, the slope pokes through as pale shards.
+- **Wood** weathers to silver-grey in patches (`silver` in `townWeathering.js`) and is drawn away from the workshop's red (`KIT_HUE.wood`).
+- **Door light.** At night each door throws a fan of firelight on the ground (`DoorGlow`, one draw a town). It multiplies the
+  ground already drawn, so it needs no scene light and adds nothing by day. Taverns, inns, shops, bakeries and smithies always have
+  lit windows (`dwellingSeed`); 3 in 10 other houses stay dark.
+- **Stalls** carry trays of produce (`MarketGoods`), 4,000–7,000 triangles each.
+
 ### Light out of the sun
 
 Walls in shade take `lighting.buildingFill` and `buildingBounce` (live as `buildingShade` in `foliageLight.js`), close to what boulders

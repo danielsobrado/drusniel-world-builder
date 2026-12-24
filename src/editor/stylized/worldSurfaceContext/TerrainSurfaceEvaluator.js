@@ -438,7 +438,9 @@ export function createTerrainSurfaceEvaluator(stylizedConfig = {}, { soilGround 
   const dirtSoftness = Number.isFinite(dirtCfg.softness) ? dirtCfg.softness : 0.045;
   const dirtWarp = Number.isFinite(dirtCfg.warp) ? dirtCfg.warp : 0.35;
 
-  const rockColor = hexToLinearRgb(render.rockColor, C.DEFAULT_ROCK_HEX);
+  const alpineRockColor = hexToLinearRgb(render.rockColor, C.DEFAULT_ROCK_HEX);
+  const lowlandRockColor = hexToLinearRgb(render.lowlandRockColor ?? render.rockColor, C.DEFAULT_ROCK_HEX);
+  const rockColor = [0, 0, 0];
   const snowColor = hexToLinearRgb(render.snowColor, C.DEFAULT_SNOW_HEX);
   const shorelineColor = hexToLinearRgb(render.shorelineColor, C.DEFAULT_SHORELINE_HEX);
   const nearMacroStrength = Number.isFinite(render.nearMacroStrength) ? render.nearMacroStrength : 0.45;
@@ -808,6 +810,8 @@ export function createTerrainSurfaceEvaluator(stylizedConfig = {}, { soilGround 
     nearG = clamp01(nearG);
     nearB = clamp01(nearB);
 
+    const alpine = craggyFlags[id] ? 1 : smoothstep(C.ALPINE_ROCK_HEIGHT, C.ALPINE_ROCK_HEIGHT + 200, height);
+    for (let c = 0; c < 3; c += 1) rockColor[c] = lerp(lowlandRockColor[c], alpineRockColor[c], alpine);
     let midR = gr * wGrass + dirtColor[0] * wDirt + rockColor[0] * wRock + snowColor[0] * wSnow;
     let midG = gg * wGrass + dirtColor[1] * wDirt + rockColor[1] * wRock + snowColor[1] * wSnow;
     let midB = gb * wGrass + dirtColor[2] * wDirt + rockColor[2] * wRock + snowColor[2] * wSnow;
@@ -850,7 +854,6 @@ export function createTerrainSurfaceEvaluator(stylizedConfig = {}, { soilGround 
     midG = lerp(midG, snowColor[1] * heightShade, snowPurity);
     midB = lerp(midB, snowColor[2] * heightShade, snowPurity);
 
-    const alpine = craggyFlags[id] ? 1 : smoothstep(C.ALPINE_ROCK_HEIGHT, C.ALPINE_ROCK_HEIGHT + 200, height);
     const rockPurity = clamp01(wRock * alpine * C.ALPINE_ROCK_PURITY);
     midR = lerp(midR, rockColor[0] * heightShade, rockPurity);
     midG = lerp(midG, rockColor[1] * heightShade, rockPurity);

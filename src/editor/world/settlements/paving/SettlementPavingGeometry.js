@@ -1,3 +1,4 @@
+import { DOOR_GLOW_LAYER, addDoorGlow } from './DoorGlow.js';
 import { typedArrayJob } from '../SettlementArrayJobs.js';
 import { getSettlementVisualQualityConfig } from '../../../../config/SettlementVisualQualityConfig.js';
 /**
@@ -90,7 +91,7 @@ const RUT = Object.freeze({ gauge: 0.8, half: 0.28, depth: 0.012, shade: 0.72 })
  * Height above the ground, per surface. Surfaces overlap at every junction, so
  * each rides its own level: the higher one wins cleanly instead of z-fighting.
  */
-const LIFT = Object.freeze({ earth: 0.045, cobble: 0.06, flagstone: 0.075, shade: 0.09 });
+const LIFT = Object.freeze({ earth: 0.045, cobble: 0.06, flagstone: 0.075, shade: 0.09, [DOOR_GLOW_LAYER]: 0.095 });
 export const PAVING_LAYERS = Object.freeze(['earth', 'cobble', 'flagstone']);
 /** The occlusion layer: not a surface, a darkening laid over all of them. */
 export const SHADE_LAYER = 'shade';
@@ -304,11 +305,18 @@ function* addDisc(buffer, radius, heightAt, tone, cx = 0, cz = 0) {
  * the wall and laid a straight dark band a metre out from it, with lit ground between.
  */
 const UNDER_WALL_TUCK = 1.6;
-/** Metres of trodden ground round a footprint. */
-const APRON = Object.freeze({ reach: 1.9, tuck: UNDER_WALL_TUCK });
+/** Metres of trodden ground round a footprint: to the next house or the street, or raw ground shows between them. */
+const APRON = Object.freeze({ reach: 3.4, tuck: UNDER_WALL_TUCK });
 /** Rings of an apron, from under the wall outward: `[offset, edge, tone]`. */
 // Fraying from the wall outward, with no darkening of its own: the shade layer does that.
-const APRON_RINGS = Object.freeze([[-APRON.tuck, 0, 1], [0.2, 0.15, 1], [APRON.reach * 0.45, 0.55, 1], [APRON.reach, 1, 1]]);
+// No two rings stand further apart than APRON_STEP, or the slope between them pokes through as pale shards.
+const APRON_STEP = 0.8;
+const APRON_OUTER_RINGS = Math.ceil((APRON.reach - 0.2) / APRON_STEP);
+const APRON_RINGS = Object.freeze([[-APRON.tuck, 0, 1], [0.2, 0.15, 1],
+  ...Array.from({ length: APRON_OUTER_RINGS }, (_, index) => {
+    const share = (index + 1) / APRON_OUTER_RINGS;
+    return [0.2 + (APRON.reach - 0.2) * share, 0.15 + 0.85 * share, 1];
+  })]);
 
 /** Walls and towers wear a wider strip: patrols, carts and rain-off keep their foot bare. */
 const DEFENCE_KINDS = new Set(['wall', 'tower']);
@@ -459,9 +467,12 @@ export function* settlementPavingJob(plan, heightAt, tileMetres) {
   }
   const shade = new SurfaceBuffer(SHADE_LAYER, 1);
   buffers.set(SHADE_LAYER, shade);
+  const doorGlow = new SurfaceBuffer(DOOR_GLOW_LAYER, 1);
+  buffers.set(DOOR_GLOW_LAYER, doorGlow);
   for (const [index, building] of plan.buildings.entries()) {
     addApron(buffers.get('earth'), building, heightAt);
     addShade(shade, building, heightAt);
+    addDoorGlow(doorGlow, building, heightAt);
     if (index % 12 === 11) yield;
   }
   const arrays = [];

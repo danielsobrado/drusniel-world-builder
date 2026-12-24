@@ -34,6 +34,19 @@ export function duskFromSky(skyView) {
 const LANTERN_GLOW = color('#ff9a3d');
 const LANTERN_NIGHT = 0.7;
 
+/** The share of houses with nobody home, and the spin that draws it from an instance's seed. */
+const EMPTY_SHARE = 0.3;
+const HOME_SPIN = 7.31;
+/** Houses open to callers: dark panes round a doorway lit by its own hearth read as a fault. */
+const OPEN_LATE = new Set(['tavern', 'inn', 'shop', 'bakery', 'smithy']);
+
+/** A placement's seed, moved as little as it takes for someone to be home where the house is open. */
+export function dwellingSeed(kind, seed) {
+  if (!OPEN_LATE.has(kind) || (seed * HOME_SPIN) % 1 >= EMPTY_SHARE) return seed;
+  const nudge = (EMPTY_SHARE + 0.02) / HOME_SPIN;
+  return seed + nudge < 1 ? seed + nudge : seed - 2 * nudge;
+}
+
 /**
  * Light the workshop's emissive families from the dusk uniform. Window recesses
  * are leaded glass, faintly lit by day as the kit towns' are, and glow warm in
@@ -44,7 +57,7 @@ const LANTERN_NIGHT = 0.7;
 export function lightSettlementMaterials(materials) {
   if (materials.recess) {
     // The dithered instance material packs a stable per-instance seed in `instanceDither.y`.
-    const home = step(0.3, fract(attribute('instanceDither', 'vec3').y.mul(7.31)));
+    const home = step(EMPTY_SHARE, fract(attribute('instanceDither', 'vec3').y.mul(HOME_SPIN)));
     glazeWindowRecess(materials.recess, { dusk: settlementDusk, home });
   }
   if (materials.glow) materials.glow.emissiveNode = LANTERN_GLOW.mul(settlementDusk.mul(LANTERN_NIGHT).add(0.35));

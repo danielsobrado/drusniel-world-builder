@@ -247,6 +247,9 @@ render:
   canopyStrength: 0.30
   fallbackRoughness: 0.90
   rockColor: '#5f6975'
+  # Stone breaking through soil below the mountains (TerrainMaterialBakedNodes `alpine`): the
+  # mountains' blue-grey read as spilt ink on a town's banks.
+  lowlandRockColor: '#6f675b'
   snowColor: '#e8eef2'
   shorelineColor: '#59604f'
 

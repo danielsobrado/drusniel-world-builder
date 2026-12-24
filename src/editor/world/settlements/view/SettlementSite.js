@@ -3,6 +3,9 @@ import { attribute } from 'three/tsl';
 import { settlementPavingJob } from '../paving/SettlementPavingGeometry.js';
 import { SHADE_LAYER } from '../paving/SettlementPavingGeometry.js';
 import { createPavingMaterial, createShadeMaterial } from '../paving/SettlementPavingMaterial.js';
+import { DOOR_GLOW_LAYER } from '../paving/DoorGlow.js';
+import { dwellingSeed } from './SettlementDusk.js';
+import { createDoorGlowMaterial } from '../paving/DoorGlowMaterial.js';
 import { dressingFor, SETTLEMENT_SURFACE_SETS, TIMBER_TONES } from '../surfaces/SettlementDressing.js';
 import { loadInteriorProps } from './interior/RoomProps.js';
 import { isGrownKind } from '../grown/GrownKinds.js';
@@ -49,6 +52,9 @@ function pavingMesh(arrays, material) {
   mesh.castShadow = false;
   return mesh;
 }
+
+/** Layers laid over the paving, with a material of their own. */
+const OVERLAYS = Object.freeze({ [SHADE_LAYER]: createShadeMaterial, [DOOR_GLOW_LAYER]: createDoorGlowMaterial });
 
 /** Which role of a dressing each paving layer is laid in. */
 const LAYER_ROLE = Object.freeze({ earth: 'earth', cobble: 'cobble', flagstone: 'flagstone' });
@@ -128,8 +134,9 @@ export class SettlementSite {
       const biomeLook = Object.freeze([...buildingCharacter({
         seed: placement.seed, kind: placement.kind, wealthTier: placement.wealthTier, biome: this.buildingBiome,
       }), this.snow]);
-      placement.near = { matrix, fade: 0, seed: placement.seed, ditherDirection: 1, colorVariation, biomeLook };
-      placement.far = { matrix, fade: 0, seed: placement.seed, ditherDirection: -1, colorVariation, biomeLook };
+      const seed = dwellingSeed(placement.kind, placement.seed);
+      placement.near = { matrix, fade: 0, seed, ditherDirection: 1, colorVariation, biomeLook };
+      placement.far = { matrix, fade: 0, seed, ditherDirection: -1, colorVariation, biomeLook };
       placement.shown = 0;
       placement.key = `${this.buildingDressingKey}|${placement.key}`;
       keyCounts.set(placement.key, (keyCounts.get(placement.key) ?? 0) + 1);
@@ -190,14 +197,15 @@ export class SettlementSite {
   *installGround() {
     this.stagedMeshes = [];
     for (const arrays of this.pavingArrays) {
-      const material = arrays.kind === SHADE_LAYER
-        ? createShadeMaterial()
-        : createPavingMaterial(arrays.kind, this.surfaces[LAYER_ROLE[arrays.kind]], this.plan.profile.style.style);
+      const material = OVERLAYS[arrays.kind]?.()
+        ?? createPavingMaterial(arrays.kind, this.surfaces[LAYER_ROLE[arrays.kind]], this.plan.profile.style.style);
       const mesh = pavingMesh(arrays, material);
-      // Occlusion darkens what is under it; it must not take a shadow of its own.
-      if (arrays.kind === SHADE_LAYER) mesh.receiveShadow = false;
+      // Occlusion and door light change what is under them; they must not take a shadow of their own.
+      if (OVERLAYS[arrays.kind]) mesh.receiveShadow = false;
       // Earth is blended too, and lies beneath the shade.
       if (arrays.kind === 'earth') mesh.renderOrder = -1;
+      // Light falls on the ground once everything on it is laid.
+      if (arrays.kind === DOOR_GLOW_LAYER) mesh.renderOrder = 1;
       this.stagedMeshes.push(mesh);
       yield;
     }

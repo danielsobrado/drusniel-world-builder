@@ -4,6 +4,7 @@ import { clamp } from '../village/HouseDesign.js';
 import { addValance, detailedProp } from '../CraftGeometry.js';
 import { buildRoof } from '../village/HouseRoof.js';
 import { barrel, crate, lantern } from './PropParts.js';
+import { layMarketGoods } from './MarketGoods.js';
 
 /**
  * A market stall: four posts, a plank counter across the front, a small tiled
@@ -24,7 +25,7 @@ export function buildMarketStall(kit, recipe) {
   const boards = Math.max(4, Math.round(width / 0.28));
   for (let index = 0; index < boards; index += 1) {
     const bx = -width / 2 + 0.1 + (width - 0.2) * (index + 0.5) / boards;
-    kit.add('wood', beveledBox({ width: (width - 0.2) / boards * 0.95, height: 0.86, depth: 0.04, position: [bx, 0.46, z + 0.04], detail: 1, bevelRatio: 0.1 }));
+    kit.add('wood', beveledBox({ width: (width - 0.2) / boards * 0.985, height: 0.86, depth: 0.04, position: [bx, 0.46, z + 0.04], detail: 1, bevelRatio: 0.1 }));
   }
   if (detailedProp(kit)) addValance(kit,width,eave,z);
   buildRoof(kit, {
@@ -40,8 +41,7 @@ export function buildMarketStall(kit, recipe) {
   }, { gableEnds: { start: 'boards', end: 'boards' }, tiles: false });
   lantern(kit, { x: x - 0.35, top: eave - 0.12, z: z - 0.05, size: 0.2, height: 0.3 });
   kit.add('metal', beamBetween([x - 0.35, eave - 0.06, z - 0.05], [x - 0.35, eave - 0.14, z - 0.05], 0.015));
-  crate(kit, { x: -width * 0.22, y: 0.955, z: z - 0.26, size: 0.42, height: 0.28, yaw: 0.1 });
-  crate(kit, { x: width * 0.18, y: 0.955, z: z - 0.24, size: 0.38, height: 0.24, yaw: -0.2 });
+  layMarketGoods(kit, { width: width - 0.3, y: 0.955, z: z - 0.25 });
   barrel(kit, { x: x + 0.45, y: 0, z: z - 0.2, radius: 0.27, height: 0.72 });
   crate(kit, { x: x + 0.42, y: 0, z: -z + 0.25, size: 0.55, yaw: 0.3 });
 }

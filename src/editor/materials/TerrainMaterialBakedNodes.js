@@ -282,7 +282,13 @@ export function createTerrainMaterialBakedSurface({
     render.grassTintStrength,
   );
   const dirtColor = colorNode(stylizedConfig.dirt.color);
-  const rockColor = colorNode(render.rockColor);
+  // Where rock is the mountains' own: up high, and at any height in crag biomes (biome-looks
+  // `crags`), which are bare: their low cliffs took the soil's tint and read as sand banks.
+  const craggyIds = [...(stylizedConfig.biomeLooks?.crags ?? [])].flatMap((flag, id) => (flag ? [id] : []));
+  const craggy = craggyIds.reduce((any, id) => any.or(tileId.equal(id)), bool(false));
+  const alpine = craggy.select(float(1), smoothstep(ALPINE_ROCK_HEIGHT, ALPINE_ROCK_HEIGHT + 200, terrainHeight));
+  const alpineRock = colorNode(render.rockColor);
+  const rockColor = mix(colorNode(render.lowlandRockColor ?? render.rockColor), alpineRock, alpine);
   const snowColor = colorNode(render.snowColor);
   let midColor = grassColor.mul(weights.r)
     .add(dirtColor.mul(weights.g))
@@ -366,11 +372,6 @@ export function createTerrainMaterialBakedSurface({
   // Storm snow is fresh: it buries the forest floor's tint outright.
   midColor = mix(midColor, snowColor.mul(heightShade), weights.a.mul(SNOW_ALBEDO_PURITY).add(stormSnow.mul(1 - SNOW_ALBEDO_PURITY)));
   // High rock is bare: lichen and the macro tint turned alpine faces mossy green.
-  // Crag biomes (biome-looks `crags`) are bare at any height: lower down their
-  // cliffs took the soil's tint and read as sand banks.
-  const craggyIds = [...(stylizedConfig.biomeLooks?.crags ?? [])].flatMap((flag, id) => (flag ? [id] : []));
-  const craggy = craggyIds.reduce((any, id) => any.or(tileId.equal(id)), bool(false));
-  const alpine = craggy.select(float(1), smoothstep(ALPINE_ROCK_HEIGHT, ALPINE_ROCK_HEIGHT + 200, terrainHeight));
   midColor = mix(midColor, rockColor.mul(heightShade), weights.b.mul(alpine).mul(ALPINE_ROCK_PURITY));
 
   const nearMacro =mix(vec3(1), macroMultiplier, render.nearMacroStrength);

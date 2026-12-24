@@ -52,7 +52,8 @@ const KIT_HUE = Object.freeze({
   // The rubble photograph is darker and greyer than dressed faces: lifted, and pulled a little more.
   rubble: Object.freeze({ hue: [1.24, 1.0, 0.74], keep: 0.55, gain: 1.28 }),
   render: Object.freeze({ hue: [1.14, 1.0, 0.78], keep: 0.72, gain: 1.14 }),
-  wood: Object.freeze({ hue: [1.28, 0.96, 0.70], keep: 0.65, gain: 0.94 }),
+  // Pulled hard: the workshop's browns are red ones, and a log town came out all mahogany.
+  wood: Object.freeze({ hue: [1.2, 0.98, 0.76], keep: 0.42, gain: 0.94 }),
 });
 const LUMA = [0.3, 0.55, 0.15];
 const FORGED_IRON = new THREE.Color('#464039');

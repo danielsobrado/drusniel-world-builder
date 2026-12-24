@@ -215,6 +215,7 @@ function normalizeRender(source) {
   for (const field of ['rockColor', 'snowColor', 'shorelineColor']) {
     assertHexColor(source[field], `render.${field}`);
   }
+  if (source.lowlandRockColor !== undefined) assertHexColor(source.lowlandRockColor, 'render.lowlandRockColor');
   return Object.freeze({ ...source });
 }
 

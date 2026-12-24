@@ -43,15 +43,18 @@ const MOSS_CREVICE_BIAS = 0.3;
  * How strongly the grime shows, metres the damp foot climbs, and how far moss follows it up the wall
  * and leaves the shaded side, the metres of wall it may climb and how green it is, how dark moss and damp are, and how ragged a moss patch's outline is. PLAIN is a building with no character of its own (workshop, baked assets).
  */
-const PLAIN = Object.freeze({ streak: 0.19, drip: 0.27, damp: 0.42, foot: 1.15, wash: 0.42, soot: 0, footMoss: 0, mossFoot: 1.15, mossHue: 1, mossTone: 1, dampTone: 1, ragged: 0 });
-const GATHERED = Object.freeze({ streak: 0.36, drip: 0.5, damp: 0.68, foot: 1.9, wash: 0.7, soot: 0.55, footMoss: 0.95, mossFoot: 0.95, mossHue: 0.62, mossTone: 0.6, dampTone: 0.62, ragged: 0.7 });
+const PLAIN = Object.freeze({ streak: 0.19, drip: 0.27, damp: 0.42, foot: 1.15, wash: 0.42, soot: 0, footMoss: 0, mossFoot: 1.15, mossHue: 1, mossTone: 1, dampTone: 1, ragged: 0, silver: 0 });
+const GATHERED = Object.freeze({ streak: 0.36, drip: 0.5, damp: 0.68, foot: 1.9, wash: 0.7, soot: 0.55, footMoss: 0.95, mossFoot: 0.95, mossHue: 0.62, mossTone: 0.6, dampTone: 0.62, ragged: 0.7, silver: 1 });
+
+/** How much paler leached wood is than fresh. */
+const SILVER_LIFT = 1.3;
 
 /** Per material family: how much of each the surface takes. */
 export const WEATHER_FAMILIES = Object.freeze({
   stone: Object.freeze({ moss: 0.48, streaks: 0.65, damp: 0.75, dust: 0.34, cracks: 0.45, wash: 0.35 }),
   plaster: Object.freeze({ moss: 0.14, streaks: 0.5, damp: 0.65, dust: 0.28, cracks: 0.7, wash: 1 }),
   mortar: Object.freeze({ moss: 0.26, streaks: 0.45, damp: 0.75, dust: 0.32, cracks: 0.35, wash: 0.5 }),
-  timber: Object.freeze({ moss: 0.18, streaks: 0.35, damp: 0.55, dust: 0.24, cracks: 0, wash: 0.3 }),
+  timber: Object.freeze({ moss: 0.18, streaks: 0.35, damp: 0.55, dust: 0.24, cracks: 0, wash: 0.3, silver: 0.72 }),
   // `soot`: grime lying on the slope itself, where nothing runs or splashes; only on a building with its own character.
   roof: Object.freeze({ moss: 0.38, streaks: 0, damp: 0, dust: 0.32, cracks: 0, wash: 0.45, soot: 0.8 }),
 });
@@ -73,6 +76,7 @@ function gatheredFamily(family, gathered) {
     dust: own(family.dust ?? DEFAULT_DUST, gathered.z),
     cracks: own(family.cracks, gathered.z),
     wash: own(family.wash, gathered.z),
+    silver: family.silver && own(family.silver, gathered.z).clamp(0, 0.9),
   };
 }
 
@@ -140,6 +144,12 @@ export function weatherTownLayers(colour, { place, up, height = null, family: am
     .add(fineCoat.sub(0.5).mul(0.6));
   const wash = coat.mul(family.wash ?? 0).mul(strength.wash).add(1);
   let weathered = colour.mul(wash).mul(float(1).sub(streak).sub(drips).sub(cracks).max(0.3));
+  // Sun and rain leach wood to silver-grey, in patches and most where it stands open to them.
+  if (family.silver && strength.silver > 0) {
+    const open = smoothstep(-0.3, 0.35, patch.add(fineCoat.sub(0.5).mul(0.5))).mul(up.mul(0.35).add(0.65).clamp(0, 1));
+    const silver = vec3(1.06, 1.01, 0.92).mul(weathered.dot(vec3(0.3, 0.55, 0.15))).mul(SILVER_LIFT);
+    weathered = mix(weathered, silver, open.mul(family.silver).mul(strength.silver));
+  }
   // Old soot and damp hang on a dirty wall in patches metres wide.
   if (strength.soot > 0) {
     const held = vertical.mul(family.streaks).add(facing.mul(family.soot ?? 0));

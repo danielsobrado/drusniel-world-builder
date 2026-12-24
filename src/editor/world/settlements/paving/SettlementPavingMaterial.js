@@ -31,6 +31,11 @@ const EARTH_COVER = 0.76;
 const EARTH_RIM = Object.freeze([0.1, 0.8]);
 /** How far, in edge value, noise pushes that rim in and out. */
 const EARTH_RIM_SPREAD = 0.4;
+/** How far, in the height the border is cut by, soil lies up the last stones of a pavement, and how much of them it hides. */
+const SOIL_REACH = 0.42;
+const SOIL_COVER = 0.85;
+/** How much of the stones a drift of soil hides out in the open. */
+const DRIFT_COVER = 0.6;
 const DEPTH_BIAS = Object.freeze({ earth: -2, cobble: -3, flagstone: -4 });
 
 /**
@@ -93,13 +98,14 @@ export function createPavingMaterial(layer, set, stoneStyle) {
   const grain = spread(NOISE.patch, 0.9).mul(0.55).add(spread(NOISE.grit, 2.3).mul(0.45));
   // Colour, relief and occlusion all from one untiled pair of frames, or the relief alone still tiles.
   const surface = untiledPavingSamples(set, uv());
+  const proud = surface.arm.r.mul(0.38).add(grain.mul(0.58)).add(0.04);
   if (layer === 'earth') {
     const rim = attribute('pavingEdge', 'float').add(grain.sub(0.5).mul(EARTH_RIM_SPREAD));
     material.opacityNode = smoothstep(...EARTH_RIM, rim).oneMinus().mul(EARTH_COVER);
     material.transparent = true;
     material.depthWrite = false;
   } else {
-    material.opacityNode = step(cut, surface.arm.r.mul(0.38).add(grain.mul(0.58)).add(0.04));
+    material.opacityNode = step(cut, proud);
     material.alphaTest = 0.5;
   }
   material.normalNode = normalMap(surface.normal.rgb, vec2(material.normalScale));
@@ -112,7 +118,16 @@ export function createPavingMaterial(layer, set, stoneStyle) {
     : TOWN_WET_FAMILIES.stone;
   // Earth is the soil of the terrain it is laid on (WSC PR 7), TOWN_GROUND beyond the WSC window.
   const tint = layer === 'earth' ? townEarthNode('pavingEarth').mul(EARTH_LIFT) : color(material.color);
-  const wet = wetTownSurface(pavingColour(surface, tint), surface.arm.g, float(1), family);
+  let laidColour = pavingColour(surface, tint);
+  if (layer !== 'earth') {
+    // The last stones sink into the soil, joints first: cut clean, a pavement ended like a sheet of paper.
+    const sunk = smoothstep(proud.sub(SOIL_REACH), proud, cut).mul(smoothstep(0, 0.25, cut)).mul(SOIL_COVER);
+    // And soil drifts over the middle in patches metres across, lying in the hollows: a square is not one clean sheet.
+    const patch = smoothstep(0.52, 0.72, planarNoise(NOISE.patch, positionWorld.xz.mul(0.21).add(5.3)));
+    const drifted = patch.mul(smoothstep(0.35, 0.75, proud).oneMinus()).mul(DRIFT_COVER);
+    laidColour = mix(laidColour, townEarthNode('pavingSoil').mul(grain.mul(0.5).add(0.75)), sunk.max(drifted));
+  }
+  const wet = wetTownSurface(laidColour, surface.arm.g, float(1), family);
   material.colorNode = wet.color;
   material.roughnessNode = wet.roughness;
   material.emissiveNode = buildingShadeEmission(material.colorNode, { fill: pavingFillGain(), bounce: pavingBounceGain() });

@@ -4,6 +4,7 @@ import test from 'node:test';
 import { surfacePreset } from 'procedural-texture-lab/surface';
 import { planSettlement } from '../src/editor/world/settlements/SettlementPlanner.js';
 import { rect, rectsOverlap } from '../src/editor/world/settlements/SettlementGeometry.js';
+import { DOOR_GLOW_LAYER } from '../src/editor/world/settlements/paving/DoorGlow.js';
 import { PAVING_LAYERS, SHADE_LAYER, settlementPavingJob, smoothPath } from '../src/editor/world/settlements/paving/SettlementPavingGeometry.js';
 import {
   dressingFor,
@@ -120,7 +121,7 @@ test('a smoothed path stays wider in its bends than a walk is', () => {
 
 test('paving faces up, hugs the ground and frays only at its border', () => {
   const layers = drain(settlementPavingJob(plan(CITY), ground, TILE_METRES));
-  assert.deepEqual(layers.map(({ kind }) => kind).sort(), [...PAVING_LAYERS, SHADE_LAYER].sort());
+  assert.deepEqual(layers.map(({ kind }) => kind).sort(), [...PAVING_LAYERS, SHADE_LAYER, DOOR_GLOW_LAYER].sort());
   for (const { kind, positions, uvs, edges, colors, indices } of layers) {
     assert.equal(uvs.length / 2, positions.length / 3);
     assert.equal(colors.length, positions.length);
@@ -143,7 +144,7 @@ test('paving faces up, hugs the ground and frays only at its border', () => {
 
 test('a hamlet is paved in earth alone', () => {
   const layers = drain(settlementPavingJob(plan(HAMLET, [2]), ground, TILE_METRES));
-  assert.deepEqual(layers.map(({ kind }) => kind), ['earth', SHADE_LAYER]);
+  assert.deepEqual(layers.map(({ kind }) => kind), ['earth', SHADE_LAYER, DOOR_GLOW_LAYER]);
 });
 
 test('every settlement gets a complete dressing, and towns differ', () => {
