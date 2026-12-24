@@ -63,25 +63,30 @@ export class DayBake {
   #field = null;
 
   /**
-   * @param {{ grid: import('./DensityGrid.js').DensityGrid, lights: DayLights, absorption: number, bounce: ?object }} options
+   * @param {{ grid: import('./DensityGrid.js').DensityGrid, air?: import('./AirReach.js').AirReach, pool?: ?import('./BouncePool.js').BouncePool, lights: DayLights, absorption: number, bounce: ?object }} options
    *   `absorption` of the rock per metre; `bounce` the lighting profile's `indirectBounce`
    */
-  constructor({ grid, lights, absorption, bounce }) {
-    Object.assign(this, { grid, lights, absorption, bounce });
+  constructor({ grid, air = grid, pool = null, lights, absorption, bounce }) {
+    Object.assign(this, { grid, air, pool, lights, absorption, bounce });
     /** How much sunlit ground each sun makes beside the average one: its share of the bounce. */
     this.bounceShares = new Array(DAY_SUNS).fill(1);
   }
 
   /** Share of a parallel light that reaches a point, 0..1. */
   #through(x, y, z, ux, uy, uz, distance, start) {
-    const { grid, absorption } = this, step = grid.voxel;
+    const { grid, air, absorption } = this, step = grid.voxel;
     // Over the box there is only air.
     const reach = uy > 0 ? Math.min(distance, (grid.min.y + grid.ny * step - y) / uy) : distance;
     let solid = 0;
-    for (let t = start; t < reach; t += step) {
-      if (!grid.solidAt(x + ux * t, y + uy * t, z + uz * t)) continue;
+    for (let t = start; t < reach;) {
+      const clear = air.airCells(x + ux * t, y + uy * t, z + uz * t);
+      if (clear > 0) {
+        t += step * clear;
+        continue;
+      }
       solid += step;
       if (solid * absorption > OPAQUE) return 0;
+      t += step;
     }
     return Math.exp(-solid * absorption);
   }
@@ -133,7 +138,7 @@ export class DayBake {
       }
       const mean = lit.reduce((sum, value) => sum + value, 0) / DAY_SUNS;
       if (mean > 0) this.bounceShares = lit.map((value) => value / mean);
-      this.#field = yield* createBounceFieldSteps({ grid: this.grid, positions, normals, directLight: direct, ...this.bounce });
+      this.#field = yield* createBounceFieldSteps({ grid: this.grid, air: this.air, positions, normals, directLight: direct, ...this.bounce });
     }
     return yield* this.#finish(traced, positions, normals, shade);
   }
@@ -147,7 +152,7 @@ export class DayBake {
     const count = positions.length / 3, bounced = new Float32Array(count * 3), { strength } = this.lights;
     if (this.#field) {
       yield* gatherBounceLightSteps(this.#field, {
-        positions, normals, light: bounced, dir: new Float32Array(count * 3), shade, shadeSize, strength: this.bounce.strength, wrap: this.bounce.wrap,
+        positions, normals, light: bounced, dir: new Float32Array(count * 3), shade, shadeSize, strength: this.bounce.strength, wrap: this.bounce.wrap, pool: this.pool,
       });
     }
     const bytes = new Uint8Array(count * DAY_SIZE), root = (value) => Math.round(Math.sqrt(Math.min(1, value / DAY_RANGE)) * 255);

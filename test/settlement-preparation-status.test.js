@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { settlementPreparationStatus } from '../src/editor/world/settlements/view/SettlementPreparationStatus.js';
+import { SettlementView } from '../src/editor/world/settlements/view/SettlementView.js';
 import { sceneryPreparationStatus } from '../src/editor/stylized/SceneryPreparationStatus.js';
 
 function fixture() {
@@ -24,6 +25,8 @@ test('all settlement preparation and publication stages block full scenery readi
   assert.equal(settlementPreparationStatus(view).ready, true);
   view.sites.clear(); view.dirty = true;
   assert.equal(settlementPreparationStatus(view).ready, true);
+  view.surveyed = null;
+  assert.equal(settlementPreparationStatus(view).ready, false, 'nobody has looked for towns yet');
   view.enabled = false; view.pool.pending = 100;
   assert.equal(settlementPreparationStatus(view).ready, true);
 });
@@ -34,4 +37,15 @@ test('far-terrain publication and settlement tier replacement prevent false scen
   assert.equal(settlementPreparationStatus(view).ready, false);
   const terrainView = { macroFarTerrain: { getPreparationStatus: () => ({ ready: false }) } };
   assert.equal(sceneryPreparationStatus({ terrainView }).ready, false);
+});
+
+test('a camera jump voids the towns\' readiness until the new place has been looked at', () => {
+  const view = fixture();
+  view.sites.clear();
+  view.surveyed = { x: 0, z: 0 };
+  assert.equal(settlementPreparationStatus(view).ready, true);
+  SettlementView.prototype.resurvey.call(view);
+  const status = settlementPreparationStatus(view);
+  assert.equal(status.ready, false);
+  assert.equal(status.survey, 1);
 });

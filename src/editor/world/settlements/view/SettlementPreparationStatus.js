@@ -8,6 +8,8 @@ export function settlementPreparationStatus(view) {
   const errors = [...(view.plans?.errors ?? []), ...(view.registry?.errors ?? []), ...(skyline.errors ?? [])];
   const plans = view.plans?.pending ?? 0;
   const rooms = view.terrainView?.interiorCells?.needed ?? 0;
+  // Nobody has looked yet which towns are in reach: none being known says nothing.
+  const survey = Number(view.surveyed === null);
   const selection = Number(Boolean(view.selectionJob));
   for (const site of view.sites.values()) {
     sites += Number(Boolean(site.job));
@@ -34,9 +36,9 @@ export function settlementPreparationStatus(view) {
   const variants = pool.pending;
   const compilation = pool.uncompiled.length + pool.compiling + (pool.publications?.pending.size ?? 0);
   const reveal = pool.unrevealed.length;
-  return { ready: registry + plans + selection + sites + surfaces + installation + rooms + variants + compilation + reveal === 0 && skyline.ready
+  return { ready: survey + registry + plans + selection + sites + surfaces + installation + rooms + variants + compilation + reveal === 0 && skyline.ready
     && errors.length === 0 && (view.sites.size === 0 || (!view.dirty && !view.fading)),
-  enabled: true, registry, skyline, plans, selection, sites, surfaces, installation, rooms, variants, compilation, reveal,
+  enabled: true, survey, registry, skyline, plans, selection, sites, surfaces, installation, rooms, variants, compilation, reveal,
   prototypeQueue: pool.getQueueStatus?.() ?? null,
   houseLod, districtProxyTargets: [...view.sites.values()].reduce((sum, site) => sum + (site.districtTargets?.size ?? 0), 0),
   requestedBuildings, requestedProps, visibleBuildings: view.visibleBuildings ?? 0,

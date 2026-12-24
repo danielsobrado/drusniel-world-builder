@@ -15,7 +15,8 @@ smoke pair settled and exited 0. Runs: [metrics.json](metrics.json). The command
   each way, and every 0.4 s over the walk of the other films, show no tree or bush jumping at a turn. The route has few trees, and the film is too
   compressed to judge the dither of a single fade.
 - **Seen in passing, not caused by the switch:** a dead tree near the turning point is missing from one of the three films with the switch off and
-  present in the other five.
+  present in the other five. Cause, fixed 2026-12-24: ground pieces and rocks were picked by the order their models loaded in
+  (`BiomePrototypeSelector`, `communityKey`), so each load could plant another piece there.
 - `lod-reversal` with the switch on has slightly longer slow frames in every run: maximum 77 to 80 ms against 72 to 73 ms.
 - A fade waits for its new rows up to 0.9 s on `lod-reversal`, 3.9 s on `chunk-cross` and 5.9 s on `lod-revisit`; the old band stays drawn meanwhile.
 - When the route stops, 30 pairs still wait on `chunk-cross` and 56 to 61 on `lod-revisit`: their last rebuild had not committed.

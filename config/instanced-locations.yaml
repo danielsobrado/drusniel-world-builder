@@ -300,11 +300,13 @@ instancedLocations:
       floorTint: '#7a8298'
       floorRoughness: 0.84
       scale: 0.16
-      tint: '#c2c6d6'
+      tint: '#a9b4d2'
+      # The scan reflects 3 %, and tint, strata and detail took that to 0.3 %: black beside any lamp.
+      albedoGain: 4.2
       normalStrength: 1.2
       roughness: 0.9
       cavityShade: 0.72
-      strata: { frequency: 0.55, warp: 5, dip: 0.05, dark: '#77777f', light: '#c5c7d2', relief: 0.8 }
+      strata: { frequency: 0.55, warp: 5, dip: 0.05, dark: '#a2a3ac', light: '#e2e4ee', relief: 0.8 }
       # Bioluminescent veins: in a cavern with no sky they are what shows the rock's
       # shape. At glow 0.07 the city's walls read as black (2026-11-16 captures).
       vein: { color: '#63e6b4', scale: 0.9, sharpness: 10, roughness: 0.2, f0: 0.3, glow: 0.85, floor: 0.75 }
@@ -312,15 +314,15 @@ instancedLocations:
     # The same rock under each faction's own light: what glows in its veins.
     umbra_basalt_temple:
       <<: *umbra_basalt
-      tint: '#c8ccd8'
+      tint: '#adb8d6'
       vein: { color: '#a8d4ff', scale: 0.9, sharpness: 10, roughness: 0.2, f0: 0.3, glow: 0.85, floor: 0.75 }
     umbra_basalt_web:
       <<: *umbra_basalt
-      tint: '#c4bfd6'
+      tint: '#b3acd4'
       vein: { color: '#a878ff', scale: 0.7, sharpness: 12, roughness: 0.2, f0: 0.3, glow: 0.95, floor: 0.8 }
     umbra_basalt_warden:
       <<: *umbra_basalt
-      tint: '#c6c2c2'
+      tint: '#b9b4bb'
       vein: { color: '#ff7a3c', scale: 1.1, sharpness: 12, roughness: 0.3, f0: 0.2, glow: 0.62, floor: 0.7 }
     # Umbra'kor fungus-bed compost; the props' vertex tint carries the loam and its mycelium.
     fungus_loam:

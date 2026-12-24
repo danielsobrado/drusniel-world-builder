@@ -41,7 +41,10 @@ export class HudMinimap {
     getFocusPoint,
     describeRegion = null,
     setZoom = null,
+    isMapped = () => true,
   }) {
+    /** Whether the map shows where the player is; an instanced location is on no map. */
+    this.isMapped = isMapped;
     this.getFrame = getFrame;
     this.frame = null;
     this.getWindow = getWindow;
@@ -100,11 +103,14 @@ export class HudMinimap {
       return;
     }
     this.dock();
-    this.element.hidden = !this.home;
+    this.element.hidden = !this.home || !this.isMapped();
   }
 
   update(heading, nowMs) {
     if (!this.home || !this.enabled) return;
+    const mapped = this.isMapped();
+    if (this.element.hidden === mapped) this.element.hidden = !mapped;
+    if (!mapped) return;
     this.updateHeading(heading);
     const point = this.getFocusPoint?.();
     if (!point || !Number.isFinite(point.x) || !Number.isFinite(point.z)) return;

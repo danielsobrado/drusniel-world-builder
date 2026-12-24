@@ -10,6 +10,10 @@ import { finishLocationSteps } from './LocationWorkSteps.js';
  * fills dark tunnel intervals without leaking through solid rock walls.
  */
 
+/** Lookup bins to the reach of a bounce: enough that most of the surfels read are within it. */
+const BINS_PER_RADIUS = 3;
+/** A packed surfel: position, normal, colour, its luma and its weight. */
+const SURFEL_SIZE = 11;
 const SURF_BIAS = 1024;
 const SURF_Y_MUL = 2048;
 const SURF_Z_MUL = 2048 * 2048;
@@ -18,12 +22,18 @@ function cellKey(ix, iy, iz) {
   return (ix + SURF_BIAS) + (iy + SURF_BIAS) * SURF_Y_MUL + (iz + SURF_BIAS) * SURF_Z_MUL;
 }
 
+/** Metres from `at` to the nearest side of bin `index` along one axis; 0 inside it. */
+function beyond(at, index, size) {
+  return Math.max(0, index * size - at, at - (index + 1) * size);
+}
+
 /**
  * Builds bounce emitter surfels + spatial lookup bins from already-baked
  * terrain direct irradiance.
  *
  * @param {object} options
  * @param {import('./DensityGrid.js').DensityGrid} options.grid
+ * @param {import('./AirReach.js').AirReach} [options.air] see `bakeLighting`
  * @param {Float32Array} options.positions
  * @param {Float32Array} options.normals
  * @param {Float32Array} options.directLight
@@ -37,6 +47,7 @@ export function createBounceField(options) {
 
 export function* createBounceFieldSteps({
   grid,
+  air = grid,
   positions,
   normals,
   directLight,
@@ -73,7 +84,7 @@ export function* createBounceFieldSteps({
 
   const surfels = [];
   const bins = new Map();
-  const binSize = Math.max(2, radius);
+  const binSize = Math.max(2, radius / BINS_PER_RADIUS);
   const invBin = 1 / binSize;
   const nudge = grid.voxel * 0.65;
 
@@ -105,7 +116,17 @@ export function* createBounceFieldSteps({
     list.push(idx);
   }
 
-  return { grid, surfels, bins, binSize, radius };
+  // Read millions of times: each bin's surfels lie side by side as plain numbers, in the order they came.
+  for (const [key, list] of bins) {
+    const packed = new Float64Array(list.length * SURFEL_SIZE);
+    list.forEach((index, at) => {
+      const { x, y, z, nx, ny, nz, r, g, b } = surfels[index], luma = r * 0.3 + g * 0.5 + b * 0.2;
+      packed.set([x, y, z, nx, ny, nz, r, g, b, luma, Math.max(0.18, Math.min(1, luma / 0.32))], at * SURFEL_SIZE);
+    });
+    bins.set(key, packed);
+  }
+
+  return { grid, air, surfels, bins, binSize, radius };
 }
 
 /**
@@ -121,12 +142,19 @@ export function* createBounceFieldSteps({
  * @param {number} target.shadeSize
  * @param {number} [target.strength=0.44]
  * @param {number} [target.wrap=0.52]
+ * @param {?import('./BouncePool.js').BouncePool} [target.pool] workers to do it; only where the steps are run by `runLocationSteps`
  */
 export function gatherBounceLight(field, target) {
   return finishLocationSteps(gatherBounceLightSteps(field, target));
 }
 
-export function* gatherBounceLightSteps(field, {
+export function* gatherBounceLightSteps(field, target) {
+  const { pool = null, ...own } = target;
+  if (pool && field.surfels.length > 0 && own.strength !== 0 && (yield pool.gather(field, own))) return;
+  yield* gatherHere(field, own);
+}
+
+function* gatherHere(field, {
   positions,
   normals,
   light,
@@ -136,12 +164,13 @@ export function* gatherBounceLightSteps(field, {
   strength = 0.44,
   wrap = 0.52,
 }) {
-  const { grid, surfels, bins, binSize, radius } = field;
-  if (surfels.length === 0 || strength <= 0) return;
+  const { grid, air, bins, binSize, radius } = field;
+  if (bins.size === 0 || strength <= 0) return;
 
   const invBin = 1 / binSize;
   const binSpan = Math.ceil(radius / binSize);
   const step = Math.max(0.35, grid.voxel * 1.15);
+  const cellsToSteps = grid.voxel / step;
   const radiusSq = radius * radius;
   const count = positions.length / 3;
 
@@ -153,9 +182,9 @@ export function* gatherBounceLightSteps(field, {
     const sy = py + ny * (grid.voxel * 0.72);
     const sz = pz + nz * (grid.voxel * 0.72);
 
-    const bx0 = Math.floor(px * invBin);
-    const by0 = Math.floor(py * invBin);
-    const bz0 = Math.floor(pz * invBin);
+    const bx0 = Math.floor(sx * invBin);
+    const by0 = Math.floor(sy * invBin);
+    const bz0 = Math.floor(sz * invBin);
 
     let br = 0, bg = 0, bb = 0, wSum = 0;
     let dx = 0, dy = 0, dz = 0, dWeight = 0;
@@ -163,18 +192,22 @@ export function* gatherBounceLightSteps(field, {
     for (let ox = -binSpan; ox <= binSpan; ox += 1) {
       for (let oy = -binSpan; oy <= binSpan; oy += 1) {
         for (let oz = -binSpan; oz <= binSpan; oz += 1) {
+          // A bin wholly out of reach holds nothing to add.
+          const gx = beyond(sx, bx0 + ox, binSize), gy = beyond(sy, by0 + oy, binSize), gz = beyond(sz, bz0 + oz, binSize);
+          if (gx * gx + gy * gy + gz * gz >= radiusSq) continue;
           const list = bins.get(cellKey(bx0 + ox, by0 + oy, bz0 + oz));
           if (!list) continue;
-          for (let k = 0; k < list.length; k += 1) {
-            const s = surfels[list[k]];
-            const vx = s.x - sx, vy = s.y - sy, vz = s.z - sz;
+          for (let k = 0; k < list.length; k += SURFEL_SIZE) {
+            const vx = list[k] - sx, vy = list[k + 1] - sy, vz = list[k + 2] - sz;
             const distSq = vx * vx + vy * vy + vz * vz;
             if (distSq < 0.25 || distSq >= radiusSq) continue;
+            const emitted = -(list[k + 3] * vx + list[k + 4] * vy + list[k + 5] * vz);
+            if (emitted <= 0) continue;
 
             const dist = Math.sqrt(distSq);
-            const ux = vx / dist, uy = vy / dist, uz = vz / dist;
-            const emitFace = -(s.nx * ux + s.ny * uy + s.nz * uz);
+            const emitFace = emitted / dist;
             if (emitFace <= 0.04) continue;
+            const ux = vx / dist, uy = vy / dist, uz = vz / dist;
 
             const recvFace = (nx * ux + ny * uy + nz * uz + wrap) / (1 + wrap);
             if (recvFace <= 0) continue;
@@ -182,24 +215,24 @@ export function* gatherBounceLightSteps(field, {
             // Block any bounce across solid rock walls separating passages.
             let occluded = false;
             const marchEnd = dist - step * 0.5;
-            for (let t = step; t < marchEnd; t += step) {
-              if (grid.solidAt(sx + ux * t, sy + uy * t, sz + uz * t)) {
+            for (let t = step; t < marchEnd;) {
+              const clear = air.airCells(sx + ux * t, sy + uy * t, sz + uz * t);
+              if (clear === 0) {
                 occluded = true;
                 break;
               }
+              t += step * (Math.floor((clear - 1) * cellsToSteps) + 1);
             }
             if (occluded) continue;
 
             const fade = 1 - distSq / radiusSq;
             const form = (fade * fade * emitFace * recvFace) / (1 + distSq * 0.09);
-            const sLuma = s.r * 0.3 + s.g * 0.5 + s.b * 0.2;
-            const lumWeight = Math.min(1, sLuma / 0.32);
-            br += s.r * form;
-            bg += s.g * form;
-            bb += s.b * form;
-            wSum += form * Math.max(0.18, lumWeight);
+            br += list[k + 6] * form;
+            bg += list[k + 7] * form;
+            bb += list[k + 8] * form;
+            wSum += form * list[k + 10];
 
-            const bounceLuma = sLuma * form;
+            const bounceLuma = list[k + 9] * form;
             dx += ux * bounceLuma; dy += uy * bounceLuma; dz += uz * bounceLuma;
             dWeight += bounceLuma;
           }

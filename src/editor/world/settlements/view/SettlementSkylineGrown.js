@@ -2,7 +2,7 @@ import { CANOPY_HOME } from '../grown/canopyHomeForm.js';
 import { ROOT_WORKSHOP } from '../grown/rootWorkshopForm.js';
 
 /** Linear colours of the massing: foliage and bark, as the detailed mesh reads from a distance. */
-const LEAF = [0.075, 0.14, 0.045], ROOF = [0.1, 0.16, 0.055], BARK = [0.19, 0.16, 0.12];
+const LEAF = [0.11, 0.19, 0.045], ROOF = [0.12, 0.18, 0.05], BARK = [0.32, 0.28, 0.21];
 const SIDES = 7;
 
 const { crown, deck, room, roof } = CANOPY_HOME, { half, eave, ridge } = ROOT_WORKSHOP;

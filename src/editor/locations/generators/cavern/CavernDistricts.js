@@ -19,6 +19,16 @@ const GROWTH_TINTS = ['#79e3c4', '#9b7ef0', '#6fd0ff'];
  * about its own `at` and turned by its plan, and how much stands in it comes from the plan too.
  * The homes are cut into the rock round all of it (carved/CarvedHomes).
  */
+/** Metres from the middle of the entrance tunnel to what lights it: against the wall, clear of the way. */
+const TUNNEL_EDGE = 2.3;
+/** Stronger than a street's lamps: here there is no void light to help them. */
+const TUNNEL_POWER = 6;
+/** What lights the tunnel, by its side and its metres in from the gate. */
+const TUNNEL_LIGHTS = [
+  { side: 1, back: 1.5, crystal: true }, { side: -1, back: 5 }, { side: -1, back: 9.5, crystal: true },
+  { side: 1, back: 13 }, { side: 1, back: 17, crystal: true },
+];
+
 export class CavernDistricts {
   constructor(b, { windowTint, crystalTint, cloth, gateWeb = false }) {
     Object.assign(this, { b, windowTint, crystalTint, cloth, gateWeb });
@@ -43,6 +53,18 @@ export class CavernDistricts {
   gate({ at, crystals }) {
     buildDrowGatePortal(this.b, P(at.x, at.y, at.z + 8.5), this.crystalTint, { web: this.gateWeb });
     for (const crystal of crystals) this.lampIn(this.b, at, crystal);
+  }
+
+  /**
+   * The way in from the surface: growth at the foot of one wall, then of the other, and the city's own
+   * crystal between. Nothing else reaches in here, and unlit rock is black.
+   */
+  tunnel(gate) {
+    for (const { side, back, crystal } of TUNNEL_LIGHTS) {
+      const at = P(gate.x + side * TUNNEL_EDGE, gate.y, gate.z - back);
+      if (crystal) this.lamp(this.b, P(at.x, this.b.terrainAt(at.x, at.y + 1.5, at.z) ?? at.y, at.z), 0.75, TUNNEL_POWER);
+      else this.growth(this.b, at);
+    }
   }
 
   /** A crystal given in the frame of the place it stands on. */

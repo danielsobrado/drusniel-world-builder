@@ -276,7 +276,8 @@ output to `tmp/lod-phase-0b/item5-<sha8>/` (`<out>` below).
   timeout; longest frame 98 ms (76 off), frame p95 48.5 against 47.9 ms, GPU p50 11.0 both.
 - **Step 3 passed 2026-12-24 on the same commit and machine:** 18 of 18 runs valid, 0 timeouts, all limits met. The user had it switched on in `main` the same day.
   With it on by default, the grassland pose that once stalled was ready 13.5 s after the cut, without page errors.
-  [Evidence](../qa/lod-transitions/phase-01/README.md). Open, and not caused by the switch: one dead tree was missing from one film with it off.
+  [Evidence](../qa/lod-transitions/phase-01/README.md). The dead tree missing from one film had another cause, fixed the same day:
+  ground pieces and rocks were picked by the order their models loaded in. Two fresh loads of the spot now look the same.
   Reports `tmp/queue-2026-12-24/perf/6smoke-*`.
 
 - **Run 2026-12-22 (`021a3355`): not accepted.** Step 1 passed on `b925fc7c`. In the A/B most fades time out waiting for their publication (148 of 208
@@ -2008,7 +2009,8 @@ were trimmed and levelled offline but not heard in game.
 ### 61. Grown buildings in Sellean · native look and town cost — queued
 
 - **Seen at noon 2026-12-24 (`laptop-rtx5050`):** the home and the workshop stand by the square, grounded and complete. The home's
-  crown is very dark against the sky. Beside them the town is still ordinary houses. Not done: the climb, dusk, rain, the
+  crown was nearly black: town leaves got no sky light. Fixed the same day and seen again, green. Its far stand-in is lighter in colour but still dark on its
+  shaded side. Beside them the town is still ordinary houses. Not done: the climb, dusk, rain, the
   far version and the A/B.
 
 - Added 2026-12-17. Not approved to run. Same preconditions and snapshot server as item 56, at a SHA that contains
@@ -2026,7 +2028,12 @@ were trimmed and levelled offline but not heard in game.
   over 150 s: the bake ran in 4 ms slices and a whole frame of the hidden world was drawn after each. Slices now grow with the pause before them
   (`LocationWorkSteps.js`). From opening the page to standing inside: temple 57 s, web 56, warden 55, great houses 57, of which the lighting takes 32 to
   35 s (18 s for the temple in one go, `?locationIncrementalLighting=0`).
-- **Finding:** just inside the gate all four are nearly black. Floor, people and a far light show; the tunnel's walls and roof do not. Not changed.
+- **Finding:** just inside the gate all four are nearly black. Floor, people and a far light show; the tunnel's walls and roof do not.
+- **Fixed the same day:** the basalt was multiplied down to about 0.3 % of white, so no lamp could light it (`albedoGain`), and the tunnel has crystals and
+  growths of its own (`CavernDistricts.tunnel`). All four seen again from six places each: walls, ledges and factions are readable. The bounce of the light now
+  runs in workers and rays skip through open air; the baked light is the same to 0.0001. Cavern city 56 s to 38–40 s, with the processor at about 38 % speed. The
+  other three were timed only in a slower run (87–90 s), so they have no fair figure yet.
+- The small map showed the surface, or black, inside these places. It is hidden there now.
 - Still to do: the terraces, market, courts and open homes, the four towns by their own gates, and frame times.
 
 - Added 2026-12-17. Not approved to run. Run with item 59, at a SHA that contains
@@ -2126,7 +2133,8 @@ were trimmed and levelled offline but not heard in game.
 ### 66. Skylit holds of Stonehold · native look and cost — queued
 
 - **Entered 2026-12-24 (`laptop-rtx5050`), only the first view seen; pictures `tmp/queue-2026-12-24/cities/`.** From opening the page to standing inside, with the
-  lighting fix of item 62: crown 34 s, forge 33, mine 34; `showcase-stonehold-hall` 126 s, 100 of them lighting. The way from the gate room into the lit
+  lighting fix of item 62: crown 34 s, forge 33, mine 34; `showcase-stonehold-hall` 126 s, 100 of them lighting; the same
+  day, after the lighting moved to workers, 65 s with 37 of lighting (processor at about 38 % speed). The way from the gate room into the lit
   hold reads well, with no hole or seam in view. Still to do: everything past the gate room, the three holds by their mountain gates, and frame times.
 
 - Added 2026-12-17. Not approved to run. Same preconditions and snapshot server as item 56, at a SHA that contains

@@ -74,6 +74,6 @@ export async function createSettlementSkylineCacheKey({
     planVersion,
     architectureGrammarHash,
     overridesHash,
-    format: 'settlement-skyline-bin-v1',
+    format: 'settlement-skyline-bin-v2',
   });
 }

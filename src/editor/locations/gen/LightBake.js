@@ -40,6 +40,8 @@ export const SHADE_SIZE = 4;
 /**
  * @param {object} options
  * @param {import('./DensityGrid.js').DensityGrid} options.grid
+ * @param {{ airCells: (x: number, y: number, z: number) => number }} [options.air] an `AirReach` of the grid, worth
+ *   making for more than a few hundred points
  * @param {import('./PropOcclusionGrid.js').PropOcclusionGrid|null} [options.propGrid]
  * @param {{ minTransmit?: number, contactStrength?: number, isProp?: boolean }|null} [options.propShadows]
  * @param {Float32Array} options.positions
@@ -61,6 +63,7 @@ export function bakeLighting(options) {
 
 export function* bakeLightingSteps({
   grid,
+  air = grid,
   propGrid = null,
   propShadows = null,
   positions,
@@ -134,16 +137,20 @@ export function* bakeLightingSteps({
       // ray stops being worth following once that medium has swallowed it.
       crossed[0] = sigma[0]; crossed[1] = sigma[1]; crossed[2] = sigma[2];
       let solid = 0, limit = OPAQUE / thinnest;
-      for (let t = jitter; t < distance; t += step) {
-        if (grid.solidAt(sx + ux * t, sy + uy * t, sz + uz * t)) {
-          if (solid === 0 && mediumAt) {
-            const share = mediumAt(sx + ux * t, sy + uy * t, sz + uz * t);
-            for (let c = 0; c < 3; c += 1) crossed[c] = absorption.rock[c] + (absorption.ice[c] - absorption.rock[c]) * share;
-            limit = OPAQUE / Math.min(crossed[0], crossed[1], crossed[2]);
-          }
-          solid += step;
-          if (solid > limit) break;
+      for (let t = jitter; t < distance;) {
+        const clear = air.airCells(sx + ux * t, sy + uy * t, sz + uz * t);
+        if (clear > 0) {
+          t += step * clear;
+          continue;
         }
+        if (solid === 0 && mediumAt) {
+          const share = mediumAt(sx + ux * t, sy + uy * t, sz + uz * t);
+          for (let c = 0; c < 3; c += 1) crossed[c] = absorption.rock[c] + (absorption.ice[c] - absorption.rock[c]) * share;
+          limit = OPAQUE / Math.min(crossed[0], crossed[1], crossed[2]);
+        }
+        solid += step;
+        if (solid > limit) break;
+        t += step;
       }
       const reach = falloff * facing;
       let propTransmit = 1;

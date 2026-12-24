@@ -84,8 +84,10 @@ export function stoneSurface(profile, maps, mask = null, mask2 = null) {
     ? point.add(vec3(blocks.id.mul(3.7), blocks.id2.mul(2.9), blocks.id.add(blocks.id2).mul(2.3)).mul(dressed))
     : point;
 
-  let albedo = triplanarSample(maps.color, samplePoint, weights, scale).rgb.mul(color(profile.tint));
-  const detailAlbedo = triplanarSample(maps.color, samplePoint.add(vec3(0.37, 0.71, 0.19)), weights, scale * 2.8).rgb;
+  // A scan darker than its rock is brought up here, before the layers below multiply it down again.
+  const gain = profile.albedoGain ?? 1;
+  let albedo = triplanarSample(maps.color, samplePoint, weights, scale).rgb.mul(color(profile.tint)).mul(gain);
+  const detailAlbedo = triplanarSample(maps.color, samplePoint.add(vec3(0.37, 0.71, 0.19)), weights, scale * 2.8).rgb.mul(gain);
   albedo = albedo.mul(mix(float(1), detailAlbedo.mul(1.16), float(0.36)));
 
   let normal = triplanarNormal(maps.normal, samplePoint, geometryNormal, weights, scale, profile.normalStrength ?? 1);

@@ -48,6 +48,7 @@ export function createHudMinimapSource({
       active = regionMap.isAvailable() ? regionAdapter : editorMap;
       return active.frame;
     },
+    isMapped: () => !getLocationLabel(),
     getWindow: () => active.getWindow(),
     recenter: (cell) => active.recenter(cell),
     getFocusPoint: () => {

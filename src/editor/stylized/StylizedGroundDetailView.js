@@ -294,6 +294,7 @@ export class StylizedGroundDetailView {
           Number.isFinite(definition.minShoreClearance) ? definition.minShoreClearance : 0,
         );
         this.prototypeBiomeRules.push({
+          communityKey: `${definition.id ?? definition.scene}:${groupIndex}`,
           tileIds: definition.tileIds ?? null,
           // The tile the part materials' ramp is built for (cloneDetailMaterial below).
           paletteTileId: definition.paletteTileId ?? definition.tileIds?.[0],
@@ -439,6 +440,7 @@ export class StylizedGroundDetailView {
         this.prototypeScanSyncHooks.push(definition.syncScannedBark);
       }
       this.prototypeBiomeRules.push({
+        communityKey: `${definition.id}:0`,
         tileIds: definition.tileIds ?? null,
         paletteTileId: definition.paletteTileId ?? definition.tileIds?.[0],
         weight: definition.weight ?? 1,

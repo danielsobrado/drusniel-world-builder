@@ -16,7 +16,7 @@ const LONGEST_SLICE_MS = 200;
  * `sliceMs` is the shortest slice. A pause lets the game draw a frame of the world behind
  * the loading screen, which on a slow machine takes many times that: fixed 4 ms slices left
  * a city's lighting a tenth of the time, and a player waiting for minutes. So a slice grows
- * with the pause before it.
+ * with the pause before it. A step that yields a promise is given what it resolves to.
  */
 export async function runLocationSteps(iterator, sliceMs, {
   signal, clock = () => performance.now(), pause = yieldTask, onYield = () => {},
@@ -25,12 +25,19 @@ export async function runLocationSteps(iterator, sliceMs, {
   try {
     let started = clock();
     let budget = sliceMs;
+    let answer;
     for (;;) {
       signal?.throwIfAborted();
-      const step = iterator.next();
+      const step = iterator.next(answer);
+      answer = undefined;
       if (step.done) {
         completed = true;
         return step.value;
+      }
+      if (typeof step.value?.then === 'function') {
+        answer = await step.value;
+        started = clock();
+        continue;
       }
       if (clock() - started >= budget) {
         onYield();

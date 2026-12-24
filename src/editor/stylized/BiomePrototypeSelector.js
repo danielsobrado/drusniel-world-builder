@@ -106,7 +106,8 @@ export function createBiomePrototypeSelector({ rules, regionalCharacterField = n
   }
   const normalized = rules.map((rule) => normalizeBiomePrototypeRule(rule));
   const order = rules.map((_rule, index) => index);
-  // Streamed prototypes use asset identities so reloading them cannot reshuffle the roll or field.
+  // Streamed prototypes use asset identities: models arrive in the order they load, and a pick that
+  // followed it planted a termite mound in one run where bones lay in the next (2026-12-24).
   if (rules.every(rule => rule.communityKey != null)) {
     order.sort((a, b) => {
       const first = rules[a].communityKey, second = rules[b].communityKey;

@@ -184,6 +184,11 @@ export class DensityGrid {
     return this.data[i + j * this.sy + k * this.sz] < 0;
   }
 
+  /** 0 in rock, 1 in air: what `AirReach` answers with the distance to the rock instead. */
+  airCells(x, y, z) {
+    return this.solidAt(x, y, z) ? 0 : 1;
+  }
+
   /** Unit vector toward open air at a world point. */
   gradient(x, y, z, out) {
     const e = this.voxel * 0.75;

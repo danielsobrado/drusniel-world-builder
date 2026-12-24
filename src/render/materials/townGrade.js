@@ -56,6 +56,8 @@ const KIT_HUE = Object.freeze({
   wood: Object.freeze({ hue: [1.2, 0.98, 0.76], keep: 0.42, gain: 0.94 }),
 });
 const LUMA = [0.3, 0.55, 0.15];
+/** Sky and ground light in a leaf's shade, beside a wall's 1. */
+const LEAF_SHADE = Object.freeze({ fill: 1.8, bounce: 1.6 });
 const FORGED_IRON = new THREE.Color('#464039');
 
 function kitHued(albedo, { hue, keep, gain }) {
@@ -93,6 +95,11 @@ export function gradeTownMaterial(material, slot, { plastered = true, seed = flo
     if (slot === 'metal') {
       const shade = buildingShadeEmission(material.colorNode, { fill: 1.4, bounce: 1.6 });
       material.emissiveNode = material.emissiveNode ? material.emissiveNode.add(shade) : shade;
+    }
+    if (slot === 'foliage') {
+      // Leaves let the sky through: without it an ivy or a grown crown is black wherever the sun is not.
+      const leaf = material.vertexColors ? material.colorNode.rgb.mul(vertexColor().rgb) : material.colorNode.rgb;
+      material.emissiveNode = buildingShadeEmission(leaf, LEAF_SHADE);
     }
     return;
   }

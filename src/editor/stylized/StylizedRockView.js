@@ -299,6 +299,7 @@ export class StylizedRockView {
       }
       for (let index = 0; index < variants.length; index += 1) {
         this.prototypeBiomeRules.push({
+          communityKey: `${definition.id ?? definition.scene}:${index}`,
           tileIds: definition.tileIds ?? null,
           weight: definition.weight ?? 1,
           character: definition.character ?? null,
@@ -319,13 +320,14 @@ export class StylizedRockView {
       this.proceduralAlpineInstalled = true;
       const alpineFirstIndex = firstNewPrototype + extracted.length;
       const biomePrototypes = buildFracturedBiomeRockPrototypes();
-      for (const proto of biomePrototypes) {
+      for (const [index, proto] of biomePrototypes.entries()) {
         extracted.push({ geometry: proto.geometry, source: null, flatShading: false, family: proto.family });
         proxyOverrides.push(proto.proxyGeometry);
         // Yielded so a cancelled install disposes them (installVariants tracks yields).
         yield proto.geometry;
         yield proto.proxyGeometry;
         this.prototypeBiomeRules.push({
+          communityKey: `procedural-biome-fractured:${index}`,
           tileIds: proto.tileIds,
           weight: proto.weight,
           character: null,

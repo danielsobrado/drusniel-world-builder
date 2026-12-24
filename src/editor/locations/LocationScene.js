@@ -104,8 +104,9 @@ export class LocationScene {
         structureBudget: structure,
         preparedSurface,
       };
-      const group = structure?.lightingEnabled
-        ? await builder.buildCooperatively(buildOptions, { signal, sliceMs: structure.lightingSliceMs })
+      // Every place is lit in slices, whether or not its structures stream.
+      const group = structureBudget?.lightingEnabled
+        ? await builder.buildCooperatively(buildOptions, { signal, sliceMs: structureBudget.lightingSliceMs })
         : builder.build(buildOptions);
       location.scene.add(group);
       signal?.throwIfAborted();

@@ -201,3 +201,25 @@ for (const kind of ['rock', 'bush']) test(`${kind} procedural prototypes install
   // The second install adds its three authored meshes only, not the procedural set again.
   assert.equal(view.prototypes.length - after, 3);
 });
+
+// Models install in the order they finish loading. A pick that followed that order planted a termite
+// mound in one run where bones lay in the next (2026-12-24).
+for (const kind of ['rock', 'bush', 'detail']) test(`${kind}: what grows where does not depend on which model loaded first`, t => {
+  const { view, reference, variants } = fixture(t, kind);
+  const named = ['bones', 'mound', 'stump'].map(id => ({ ...variants[0], definition: { ...variants[0].definition, id } }));
+  for (const variant of named) view.appendVariants([variant]);
+  for (const variant of [...named].reverse()) reference.appendVariants([variant]);
+  const selector = target => target.prototypeIndexForRoll ?? target.createPrototypeSelector?.();
+  const assetAt = (target, ...at) => {
+    const index = selector(target)(...at);
+    for (const [asset, indices] of target.prototypeIndicesByAsset) if (indices.includes(index)) return `${asset}:${indices.indexOf(index)}`;
+    return assert.fail(`prototype ${index} belongs to no asset`);
+  };
+  const seen = new Set();
+  for (let step = 0; step < 200; step++) {
+    const at = [(step * 0.618) % 1, 4, step * 7.3, step * -11.9], asset = assetAt(view, ...at);
+    assert.equal(assetAt(reference, ...at), asset);
+    seen.add(asset);
+  }
+  assert.ok(seen.size >= 4, 'the pieces are mixed');
+});

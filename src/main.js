@@ -806,6 +806,7 @@ const kitTowns = kitTownsEnabled();
     viewModeController, shiftWorld: shiftWorldForOrigin,
     refreshObjects: () => objectView.syncResidency(true),
     notifyCut: () => {
+      terrainView.settlementView?.resurvey();
       if (viewModeController.mode === PLAYER_MODE_WALK) playerEntry.begin('teleport');
       stylizedSurface.reflections?.invalidate();
       stylizedSurface.meadowGrass?.clearTransientInteraction();

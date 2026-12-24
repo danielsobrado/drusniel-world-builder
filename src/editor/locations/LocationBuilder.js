@@ -1,5 +1,7 @@
 import * as THREE from 'three/webgpu';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { AirReach } from './gen/AirReach.js';
+import { BouncePool } from './gen/BouncePool.js';
 import { DensityGrid } from './gen/DensityGrid.js';
 import { createBounceFieldSteps, gatherBounceLightSteps } from './gen/IndirectBounce.js';
 import { peoplePlace } from './residents/peoplePlace.js';
@@ -412,11 +414,16 @@ export class LocationBuilder {
 
   async buildCooperatively(options, { signal, sliceMs }) {
     const started = performance.now();
+    const pool = options.indirectBounce?.strength > 0 && globalThis.Worker ? new BouncePool() : null;
+    const abandon = () => pool?.dispose();
+    signal?.addEventListener('abort', abandon, { once: true });
     try {
-      return await runLocationSteps(this.buildSteps(options), sliceMs, {
+      return await runLocationSteps(this.buildSteps({ ...options, bouncePool: pool }), sliceMs, {
         signal, onYield: () => PerfCounters.inc('locationLighting.yields'),
       });
     } finally {
+      signal?.removeEventListener('abort', abandon);
+      pool?.dispose();
       PerfCounters.inc('locationLighting.buildMs', performance.now() - started);
     }
   }
@@ -432,6 +439,7 @@ export class LocationBuilder {
     decorationBudget = null,
     structureBudget = null,
     preparedSurface = null,
+    bouncePool = null,
   }) {
     const group = new THREE.Group();
     const preparedProps = [];
@@ -497,8 +505,10 @@ export class LocationBuilder {
         p.x = x; p.y = y; p.z = z;
         return this.classify(p, level, m, m2);
       };
+      const air = yield* AirReach.steps(this.grid);
       const baked = yield* bakeLightingSteps({
         grid: this.grid,
+        air,
         propGrid,
         propShadows,
         positions: surface.positions,
@@ -516,7 +526,7 @@ export class LocationBuilder {
       let dayBake = null, terrainDay = null;
       if (this.day) {
         dayBake = new DayBake({
-          grid: this.grid, lights: this.day, absorption: absorption.rock[0], bounce: indirectBounce && { ...indirectBounce, cellSize: this.day.bounceCell },
+          grid: this.grid, air, pool: bouncePool, lights: this.day, absorption: absorption.rock[0], bounce: indirectBounce && { ...indirectBounce, cellSize: this.day.bounceCell },
         });
         terrainDay = yield* dayBake.terrain(surface.positions, surface.normals, { array: baked.shade, size: SHADE_SIZE },
           (array, size) => smoothAttributeSteps(surface.indices, array, size, 1));
@@ -527,6 +537,7 @@ export class LocationBuilder {
       if (indirectBounce && indirectBounce.strength > 0) {
         bounceField = yield* createBounceFieldSteps({
           grid: this.grid,
+          air,
           positions: surface.positions,
           normals: surface.normals,
           directLight: baked.light,
@@ -543,6 +554,7 @@ export class LocationBuilder {
           shadeSize: SHADE_SIZE,
           strength: indirectBounce.strength,
           wrap: indirectBounce.wrap ?? 0.52,
+          pool: bouncePool,
         });
       }
 
@@ -643,6 +655,7 @@ export class LocationBuilder {
         const runBake = function* (posArr, normArr) {
           const res = yield* bakeLightingSteps({
             grid,
+            air,
             propGrid: pGrid,
             propShadows: pShadows,
             positions: posArr,
@@ -667,6 +680,7 @@ export class LocationBuilder {
               shadeSize: SHADE_SIZE,
               strength: indirectBounce.strength,
               wrap: indirectBounce.wrap ?? 0.52,
+              pool: bouncePool,
             });
           }
           if (dayBake) {

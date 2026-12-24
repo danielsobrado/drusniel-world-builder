@@ -49,6 +49,8 @@ export const SETTLEMENT_VIEW = Object.freeze({
   /** Metres the camera may move before levels of detail are re-chosen. */
   reselectMetres: 2,
   refreshMs: 500,
+  /** A focus this far from the last refresh jumped there: look round it at once, or the old place's readiness stands for it. */
+  leapMetres: 120,
   /**
    * Radius, in metres, a placement is kept for round the view frustum. Generous
    * for buildings: one just off screen still throws its shadow into the street.
@@ -144,6 +146,8 @@ export class SettlementView {
     this.predictor = new ApproachPredictor({ lookaheadSeconds: 8, maxLookaheadMetres: 140 });
     this.predictedFocus = null;
     this.selected = { x: Infinity, z: Infinity };
+    /** Where the towns in reach were last looked for; null before the first look. */
+    this.surveyed = null;
     this.dirty = false;
     this.fullSelectionNeeded = true;
     this.fading = false;
@@ -184,9 +188,13 @@ export class SettlementView {
     this.residencyNeedsRecheck = false;
     this.predictor.reset();
     this.predictedFocus = null;
+    this.surveyed = null;
     this.nextRefresh = 0;
     this.dirty = true;
   }
+
+  /** The camera jumped: until the next update has looked round the new place, nothing here is ready. */
+  resurvey() { this.surveyed = null; }
 
   getPreparationStatus() { return settlementPreparationStatus(this); }
   hasPendingWork() {
@@ -418,7 +426,9 @@ export class SettlementView {
       updateOpeningLight(sunlight.hemisphere, sunlight.nightness, clearSkyShare(sunlight.look));
     }
 
-    if (timestamp >= this.nextRefresh) {
+    const leapt = !this.surveyed || Math.hypot(focus.x - this.surveyed.x, focus.z - this.surveyed.z) > SETTLEMENT_VIEW.leapMetres;
+    if (leapt || timestamp >= this.nextRefresh) {
+      this.surveyed = { x: focus.x, z: focus.z };
       this.nextRefresh = timestamp + SETTLEMENT_VIEW.refreshMs;
       const ahead = this.predictor.update(focus, timestamp);
       const approach = settlementApproach(view.worldPartition, focus, ahead, this.predictor.maxLookaheadMetres);
