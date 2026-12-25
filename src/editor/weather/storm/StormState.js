@@ -62,13 +62,13 @@ export function stormTargetForSettings(settings, enabled = true) {
   const mode = enabled ? settings?.weatherMode : 'off';
   const intensity = Math.max(0, finite(settings?.weatherIntensity, 0));
   const level = Math.min(1, intensity);
-  const target = { storm: 0, cloud: 0, wind: 0, kind: 'auto', thunder: false, gain: Math.max(1, intensity) };
+  const target = { storm: 0, cloud: 0, wind: 0, sand: 0, kind: 'auto', thunder: false, gain: Math.max(1, intensity) };
   if (mode === 'rain') Object.assign(target, { storm: level, kind: 'rain' });
   else if (mode === 'snow') Object.assign(target, { storm: level, kind: 'snow' });
   else if (mode === 'storm') Object.assign(target, { storm: level, thunder: true });
   else if (mode === 'overcast') target.cloud = level;
-  // A sandstorm's dust is its own system; the sky only dims under it, and it is a gale.
-  else if (mode === 'sandstorm') Object.assign(target, { cloud: level * 0.4, wind: level });
+  // A sandstorm's puffs are their own system; its air is the sky's (`sandAirLook`), and it is a gale.
+  else if (mode === 'sandstorm') Object.assign(target, { cloud: level * 0.4, wind: level, sand: level });
   else if (mode === 'wind') target.wind = level;
   return target;
 }
@@ -92,6 +92,7 @@ export class StormState {
   storm = 0;
   cloud = 0;
   wind = 0;
+  sand = 0;
   precip = 0;
   snowShare = 0;
   target = stormTargetForSettings(null);
@@ -103,7 +104,7 @@ export class StormState {
   frame = StormState.emptyFrame();
 
   static emptyFrame() {
-    return Object.freeze({ storm: 0, cloud: 0, wind: 0, precip: 0, rain: 0, snow: 0, lightning: 0, snowShare: 0, gain: 1, squall: 0, squallFactor: 1 });
+    return Object.freeze({ storm: 0, cloud: 0, wind: 0, sand: 0, precip: 0, rain: 0, snow: 0, lightning: 0, snowShare: 0, gain: 1, squall: 0, squallFactor: 1 });
   }
 
   /** @param {ReturnType<typeof stormTargetForSettings>} target */
@@ -121,6 +122,7 @@ export class StormState {
     this.storm = this.target.storm;
     this.cloud = this.cloudTarget();
     this.wind = this.windTarget();
+    this.sand = this.target.sand ?? 0;
     this.precip = this.precipTarget();
     this.publish();
     return this.frame;
@@ -135,6 +137,7 @@ export class StormState {
       if (Math.abs(this.target.storm - this.storm) < 1e-4) this.storm = this.target.storm;
       this.cloud = lag(this.cloud, this.cloudTarget(), CLOUD_TAU, dt);
       this.wind = lag(this.wind, this.windTarget(), WIND_TAU, dt);
+      this.sand = lag(this.sand, this.target.sand ?? 0, WIND_TAU, dt);
       this.precip = lag(this.precip, this.precipTarget(), PRECIP_TAU, dt);
     }
     this.publish();
@@ -168,6 +171,8 @@ export class StormState {
       storm: this.storm,
       cloud: this.cloud < CHANNEL_EPSILON ? 0 : this.cloud,
       wind: Math.min(1.3, wind * factor),
+      /** The dust in the air, eased like the wind that lifts it. */
+      sand: this.sand < CHANNEL_EPSILON ? 0 : this.sand,
       precip,
       rain: precip * (1 - share) * gain * factor,
       snow: precip * share * gain * factor,

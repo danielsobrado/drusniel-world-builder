@@ -2045,8 +2045,12 @@ were trimmed and levelled offline but not heard in game.
   white band to nothing measurable at 9 m, and to 2 of 255 levels at 140 m. Frame p50 with it: calm 11.9, high 9.7, low sun 11.0,
   storm 11.3 ms (before: 12.2, 12.4, 14.3, 13.8; one run each, so not proof of a gain).
 - Short looks the same day, one run each, no errors: snow 13.1 ms and snowstorm 12.1 ms (Ilondar, x -31381, z -10171), sand 10.6 ms and
-  sandstorm 10.4 ms (`erg-ridge`). These are looks, not the A/B runs of the snow and sand items. At full strength the snowstorm whites
-  out nearly the whole view, and the sandstorm is thin by comparison.
+  sandstorm 10.4 ms (`erg-ridge`). These are looks, not the A/B runs of the snow and sand items. At full strength the snowstorm whited
+  out nearly the whole view, and the sandstorm was thin by comparison.
+- **Storms rebalanced 2026-12-25** at the user's word: a full blizzard is seen through to 520 m instead of 160 m, in a haze a shade under
+  the snow (`stormAirLook.js`), and a sandstorm closes and colours the air itself to 260 m (`sandAirLook.js`), easing in and out with its
+  wind. Looked at headless in half and full strength at the same places: ridges and rocks read in the blizzard, the skyline goes in the
+  sandstorm. The snow and sand A/B items need new captures from this commit on.
 - Seen and not fixed: Klear's square still slopes.
 - **Seen from above 2026-12-24 (`laptop-rtx5050`):** Persfordbu, Todtlin, Shiz, Thenarienor and Jalfa: squares open, no house in
   the water. Persfordbu, Todtlin and Jalfa were not fully loaded after 45 s. Thenarienor called itself ready after 5 s while

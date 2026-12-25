@@ -134,7 +134,7 @@ took over its job.
 | Defect | Where |
 |---|---|
 | Two of Ilondar's 502 towns, Khuzd and Ellenemyuet, have no place in the world: no land lies within 5 km of their map points. The other 34 that were missing were brought back on 2026-12-25; six of them have been seen in the game | Item 60 |
-| At full strength a snowstorm whites out nearly the whole view, and a sandstorm is thin by comparison (2026-12-25) | Item 60 |
+| Leaving an underground city after a reload takes about 52 s, against 4.5 to 10 s without one: the surface world is loaded only on the way out | Item 59 |
 | After several camera cuts in a row, the grass blades never appear | Item 77 |
 | The impostors do not match the meadow trees' new bark scale, so `validate:assets:production` fails until the rebake | Item 77 |
 | `npm run qa:postprocessing:browser` needs a new run on the current Three.js revision | [Guide](guides/rendering/post-processing-2026-09-28.md) |

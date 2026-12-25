@@ -3,6 +3,7 @@ import { mixSkyLooks, overcastSkyLook, resolveSkyLook } from './SkyLook.js';
 import { bogMurkLook, regionalSkyLook } from './regionalSkyLook.js';
 import { NEUTRAL_AIR, NEUTRAL_SKY_REGION, SKY_CLIMATES } from './skyRegionClimate.js';
 import { snowCountryLook } from './snowCountryLook.js';
+import { sandAirLook } from './sandAirLook.js';
 import { stormAirLook } from './stormAirLook.js';
 
 /** Seconds a change of time of day takes to settle. */
@@ -62,7 +63,7 @@ export class SkyLookController {
     this.overcast = 0;
     this.overcastTarget = 0;
     /** StormState's eased storm and snow share; already eased, so taken as given. */
-    this.weather = { storm: 0, snowShare: 0, squall: 0 };
+    this.weather = { storm: 0, snowShare: 0, squall: 0, sand: 0 };
     this.snowCountry = 0;
     this.snowCountryTarget = 0;
     this.region = cloneRegion(NEUTRAL_SKY_REGION);
@@ -127,7 +128,7 @@ export class SkyLookController {
   /**
    * The storm frame (StormState): its cloud is the overcast; the storm value
    * darkens past full cover and closes the fog.
-   * @param {{ cloud: number, storm: number, snowShare: number }} frame
+   * @param {{ cloud: number, storm: number, snowShare: number, sand: number }} frame
    */
   setStorm(frame) {
     this.setOvercast(frame?.cloud ?? 0);
@@ -135,8 +136,9 @@ export class SkyLookController {
     const snowShare = Math.max(0, Math.min(1, frame?.snowShare ?? 0));
     // Quantized: a squall re-grades the air every frame otherwise.
     const squall = Math.round(Math.max(0, Math.min(1, frame?.squall ?? 0)) * 50) / 50;
-    if (storm === this.weather.storm && snowShare === this.weather.snowShare && squall === this.weather.squall) return;
-    this.weather = { storm, snowShare, squall };
+    const sand = Math.max(0, Math.min(1, frame?.sand ?? 0));
+    if (storm === this.weather.storm && sand === this.weather.sand && snowShare === this.weather.snowShare && squall === this.weather.squall) return;
+    this.weather = { storm, snowShare, squall, sand };
     this.dirty = true;
   }
 
@@ -208,10 +210,11 @@ export class SkyLookController {
     const timeOfDay = mixSkyLooks(this.from, this.to, easeTransition(this.progress));
     // A bog wears its own low lid whatever the weather does; rain only adds to it.
     const bogOvercast = BOG_OVERCAST * (this.region.weights.wetland ?? 0) ** 2;
-    this.current = stormAirLook(bogMurkLook(snowCountryLook(
+    const baseFogDensity = this.skyView.baseFogDensity ?? this.skyView.config.sky.fogDensity;
+    this.current = sandAirLook(stormAirLook(bogMurkLook(snowCountryLook(
       overcastSkyLook(regionalSkyLook(timeOfDay, this.region), Math.max(this.overcast, bogOvercast), this.weather.storm),
       this.snowCountry,
-    ), this.region.weights.wetland ?? 0), this.weather, this.skyView.baseFogDensity ?? this.skyView.config.sky.fogDensity);
+    ), this.region.weights.wetland ?? 0), this.weather, baseFogDensity), this.weather, baseFogDensity);
     this.skyView.applyLook(this.current);
     this.onLook?.(this.current);
     return true;

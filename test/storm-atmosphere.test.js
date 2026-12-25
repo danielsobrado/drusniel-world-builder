@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import { overcastSkyLook, resolveSkyLook, stormLadder } from '../src/editor/stylized/sky/SkyLook.js';
 import { SkyLookController } from '../src/editor/stylized/sky/SkyLookController.js';
 import { stormAirLook, stormFogDensity, stormWhiteout } from '../src/editor/stylized/sky/stormAirLook.js';
+import { sandAirLook, SAND_STORM_VISIBILITY } from '../src/editor/stylized/sky/sandAirLook.js';
+import { StormState, stormTargetForSettings } from '../src/editor/weather/storm/StormState.js';
 import { WorldAmbience } from '../src/editor/stylized/ambient/WorldAmbience.js';
 
 const SKY = {
@@ -55,11 +57,11 @@ test('storm fog meets the visibility targets and never thins a look', () => {
   assert.ok(Math.abs(visibility(0.25, 0) - 5000) < 1e-6);
   assert.ok(Math.abs(visibility(0.75, 0) - 1000) < 1e-6);
   assert.ok(Math.abs(visibility(1, 0) - 600) < 1e-6);
-  assert.ok(Math.abs(visibility(1, 1) - 160) < 1e-6);
+  assert.ok(Math.abs(visibility(1, 1) - 520) < 1e-6);
   const hazy = { ...day, fogDensityScale: 3 };
   assert.equal(stormAirLook(hazy, { storm: 0.25, snowShare: 0 }, 0.0015).fogDensityScale, 3, 'light rain keeps a hazier look');
   const full = stormAirLook(day, { storm: 1, snowShare: 1 }, 0.0015);
-  assert.ok(Math.abs(0.0015 * full.fogDensityScale - 1.73 / 160) < 1e-9);
+  assert.ok(Math.abs(0.0015 * full.fogDensityScale - 1.73 / 520) < 1e-9);
   assert.equal(stormAirLook(day, { storm: 0, snowShare: 1 }, 0.0015), day, 'clear is the look itself');
 });
 
@@ -89,7 +91,7 @@ test('the controller lays the storm over the look and settles', () => {
   for (let i = 0; i < 60; i += 1) controller.update(0.1);
   const look = applied.at(-1);
   assert.equal(look.whiteout, 1);
-  assert.ok(Math.abs(0.0015 * look.fogDensityScale - 1.73 / 160) < 1e-9);
+  assert.ok(Math.abs(0.0015 * look.fogDensityScale - 1.73 / 520) < 1e-9);
   assert.equal(controller.update(0.1), false, 'settled');
   controller.setStorm({ cloud: 1, storm: 1, snowShare: 1 });
   assert.equal(controller.update(0.1), false, 'a repeated frame writes nothing');
@@ -104,4 +106,20 @@ test('storm wind lifts ambient windiness up to twice the reference', () => {
   const breeze = { enabled: true, mode: 'wind', windX: 1, windZ: 0, intensity: 0.5 };
   assert.equal(windFor(breeze), 0.5, 'a weak weather wind stays weak at clear');
   assert.ok(Math.abs(windFor({ ...breeze, storm: 0.5 }) - 3.6) < 1e-9);
+});
+
+test('a sandstorm closes and colours the air, and builds up with its wind', () => {
+  assert.equal(sandAirLook(day, { sand: 0 }, 0.0015), day, 'no sand leaves the look itself');
+  const full = sandAirLook(day, { sand: 1 }, 0.0015);
+  assert.ok(Math.abs(0.0015 * full.fogDensityScale - 1.73 / SAND_STORM_VISIBILITY) < 1e-9);
+  const [r, , b] = [16, 8, 0].map((shift) => (parseInt(full.fogColor.slice(1), 16) >> shift) & 255);
+  assert.ok(r > b + 40, 'the air turns ochre');
+  assert.ok(full.directionalIntensity < day.directionalIntensity * 0.5);
+  assert.ok(luminance(sandAirLook({ ...day, nightness: 1, fogColor: '#1a2230' }, { sand: 1 }, 0.0015).fogColor)
+    < luminance(full.fogColor) * 0.5, 'dust stays dark at night');
+  const state = new StormState();
+  state.setTarget(stormTargetForSettings({ weatherMode: 'sandstorm', weatherIntensity: 1 }));
+  assert.ok(state.step(1).sand < 0.2, 'the dust rises, it does not cut in');
+  assert.equal(state.snap().sand, 1);
+  assert.equal(state.frame.storm, 0, 'no rain or snow comes with it');
 });

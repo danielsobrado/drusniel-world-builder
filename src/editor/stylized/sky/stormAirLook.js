@@ -22,18 +22,19 @@ import { stormLadder } from './SkyLook.js';
  */
 const RAIN_VISIBILITY = Object.freeze([Infinity, 5000, 2000, 1000, 600]);
 /**
- * A blizzard keeps its near field: FogExp2 at 140 m leaves ~20 % fog at 40 m and
- * ~60 % at 80 m, so footing and rocks read and only the distance goes; the flakes
- * and their curtain carry the density (50 m erased everything past ~25 m).
+ * A blizzard keeps its near field: footing, rocks and the next ridge read and only
+ * the distance goes; the flakes and their curtain carry the density. 520
+ * (2026-12-25): at 160 the sky's aerial haze, which thickens with the same scale,
+ * took the middle ground as well and the whole view went blank.
  */
-// 160 (2026-12-04): at 140 the glacier blizzard's near relief measured 29.9 contrast against 30.
-const SNOW_STORM_VISIBILITY = 160;
+const SNOW_STORM_VISIBILITY = 520;
 /** How much thicker the storm's air is at the height of a squall. */
 const SQUALL_FOG = 0.7;
 /** FogExp2: visibility at 5 % contrast ≈ 1.73 / density. */
 const CONTRAST_DISTANCE = 1.73;
 const RAIN_FOG = '#4a535c';
-const SNOW_FOG = '#dde4ec';
+/** A shade under lit snow, and cooler: in the snow's own white the ground had nothing to stand against. */
+const SNOW_FOG = '#a7b4c2';
 /**
  * Exposure a daylight rainstorm opens to, as a share of the look's: the eye (and a
  * camera) opens up under a dark deck as it stops down for snow (`snowCountryLook`).
@@ -97,7 +98,7 @@ export function stormAirLook(look, { storm = 0, snowShare = 0, squall = 0 } = {}
   result.skyFog = Math.max(look.skyFog ?? 0, (0.45 + 0.25 * share) * smoothstep(0.4, 1, s), whiteout);
   result.whiteout = Math.max(look.whiteout ?? 0, whiteout);
   // Snow light comes from everywhere: the white air lifts the ambient the cloud took.
-  result.ambientIntensity = look.ambientIntensity * (1 + 0.35 * share * s);
+  result.ambientIntensity = look.ambientIntensity * (1 + 0.1 * share * s);
   // Rain only: snow air is already bright. A night storm opens less and stays darker than day.
   const open = (RAIN_EXPOSURE - 1) * smoothstep(0.2, 1, s) * (1 - share) * (1 - (1 - NIGHT_RAIN_OPENING) * nightness);
   result.exposure = (look.exposure ?? 1) * (1 + open);
