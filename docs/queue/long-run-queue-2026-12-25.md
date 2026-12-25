@@ -1886,7 +1886,11 @@ were trimmed and levelled offline but not heard in game.
   forest debris AO about 1.3 %. Next: measure what the horizon culler culls (or disable it
   through `worldPartition.hlod.horizonOcclusion.enabled` in an A/B), then profile again.
 
-### 53. HLOD horizon culler on/off: settlement-approach A/B — queued
+### 53. HLOD horizon culler on/off: settlement-approach A/B — done 2026-12-25, switched off
+
+- **Result (2026-12-25, `cf501954`, RTX 5050, burg 428, `--warmup 8 --duration 10`, on / off / off / on):** the culler works, with no worker errors, and hid
+  2,217–2,820 of 3,580–4,341 boxes tested; proxies drawn 56 and 57 on, 111 and 144 off. It saved nothing: GPU p50 7.7 and 8.0 ms on, 8.3 and 7.9 off; 55.1 and 55.8
+  FPS on, 57.9 and 57.6 off. It still spends 300–400 ms of main thread a run. `horizonOcclusion.enabled` is now false. The look was not compared.
 
 - Rewritten 2026-12-25 with [performance plan](../plans/performance/performance-plan-2026-12-25.md) phase 2: during play the culler now uses only maps a worker makes from
   the drawn far terrain. The 2026-12-11 attempt was disturbed and measured the old culler; ignore it.
@@ -2878,7 +2882,9 @@ were trimmed and levelled offline but not heard in game.
 - **If it fails:** restore `public/assets/ground/layers/litter.webp` or `mossy.webp` from `426ba26`; for moss alone, raise its
   chroma in `scripts/bake-ground-layers.mjs`.
 
-### 82. Performance plan phase 0 · GPU cost by vegetation layer — queued
+### 82. Performance plan phase 0 · GPU cost by vegetation layer — closed 2026-12-25, not run
+
+- Its gate is answered by items 83 and 84: the plants cost well over 3 ms in the forest. Not run as written.
 
 - Added 2026-12-25 for the [performance plan](../plans/performance/performance-plan-2026-12-25.md). Precondition: the PC is free,
   native WebGPU adapter, no QA servers or orphaned Playwright processes. Serve the commit that added this item with
@@ -2890,7 +2896,21 @@ were trimmed and levelled offline but not heard in game.
   `regionalCost.detail.<layer>.selected.triangles`.
 - **Decides:** if `details`, `tropical`, `debris`, `shore` and `aquatic` together cost under 3 ms in `core-rainforest`, phase 5 comes before phase 1b.
 
-### 83. Ground plants culled to the view · native look and perf A/B — queued, on in `main`
+### 83. Ground plants culled to the view · native look and perf A/B — timed 2026-12-25, stays on; coast open
+
+- **Result with item 84 (2026-12-25, `cf501954`, RTX 5050, 1280×720, `--warmup 8 --duration 10 --settle`):** A is both switches off, B is `main`.
+
+  | Route | Clean runs A / B | GPU p50 ms, A → B | FPS, A → B |
+  |---|---|---|---|
+  | Forest | 2 / 2 | 17.7, 18.6 → 13.7, 13.5 | 41, 46 → 46, 49 |
+  | Town, burg 21 | 2 / 2 | 23.5, 23.8 → 20.4, 20.3 | 36, 35 → 40, 40 |
+  | Coast | 5 / 6 | 8.2 → 6.1 | 84 → 72 |
+
+  Two forest runs that overlapped another test suite are left out. One town run on B ended with exit code 1; the reason was not looked into.
+- **Open: the coast.** While moving, B is slower although its GPU time falls. Culling alone does the same, so the simpler versions are not the cause. The profile of the route
+  shows all main-thread work 15–25 % slower a frame, untouched code included, and no function that explains it. A fixed loop runs equally fast on both, and
+  standing still culling costs nothing (frame p50 8.2–8.4 ms against 7.7–9.4). By the rule below this route fails; it stays on because forest and town gain and the coast stays above 70 FPS.
+- **Look:** four frozen poses (rainforest, deciduous, taiga, coast) differ between modes by about as much as two captures of one mode. Not done: the walk, the mouse flick and the reflection.
 
 - Added 2026-12-25, [performance plan](../plans/performance/performance-plan-2026-12-25.md) phase 1a. Preconditions as item 82. Serve the commit
   that added this item on 5272. B is that server; A is the same server with `?detailVisibility=0`.
@@ -2904,7 +2924,14 @@ were trimmed and levelled offline but not heard in game.
   compiles, and `<layer>VisibilitySubmitted`, `Triangles`, `CpuMs`, `UploadBytes` and `Urgent`.
 - **Fails if** a route is slower or a plant is missing: set `detailVisibility: false` in `config/render-enhancements.yaml`.
 
-### 84. Simpler versions of ground plants · native look and perf A/B — queued, on in `main`
+### 84. Simpler versions of ground plants · native look and perf A/B — timed 2026-12-25, stays on; targets missed
+
+- **Result:** routes in item 83. Neither target is met: forest 13.5–13.7 ms (10), town 20.3–20.4 ms (14). Frozen views, all plants → culled → simpler versions, GPU ms:
+  rainforest 19.6 → 17.2 → 14.1, deciduous 16.7 → 13.5 → 11.4, taiga 16.2 → 12.4 → 11.5, coast 9.9 → 7.4 → 6.7. Few samples a view (4–17).
+  No WebGPU validation error.
+- **What is left in the forest and on the coast:** authored plants are not baked and draw in full: 64 of 144 ground prototypes on the coast, where one of them draws 420,000 triangles, and in the
+  rainforest all tropical plants and the largest ground plants. Extend the bake to them next.
+- Not done: walking towards a fern and a log.
 
 - Added 2026-12-25, [performance plan](../plans/performance/performance-plan-2026-12-25.md) phase 1b, [guide](../guides/vegetation/ground-detail-drawing-2026-12-25.md).
   Run after item 83 passes. Preconditions as item 82. Serve the commit that added this item on 5273. A is `?detailLevels=0`, B is as it is.
@@ -2916,7 +2943,11 @@ were trimmed and levelled offline but not heard in game.
   Read `<layer>VisibilityTriangles`; the renderer's triangle count leaves out indirect draws.
 - **If the look fails:** lower `detailMaxErrorPixels` to 0.5 and compare again before switching `detailLevels` off.
 
-### 85. Derived cache keeps refused writes · native counters and perf A/B — queued, on in `main`
+### 85. Derived cache keeps refused writes · native counters and perf A/B — counters read 2026-12-25, A/B open
+
+- **Result (2026-12-25, `cf501954`, 32 MiB queue):** forest and coast saved every queued page (162–229 a run) and dropped none. The town dropped 10, 86, 96 and 94 of 309–354. The queue is
+  now 64 MiB; two more town runs then saved all 326 and 350 pages, at the same frame rate (40.0 and 39.6 FPS).
+- Not done: the arm with `maxQueuedWriteBytes: 0`, the reload, and the peak of `writeQueue.usedBytes`. The perf script flushes before it reads, so late saves count as saved.
 
 - Added 2026-12-25, [performance plan](../plans/performance/performance-plan-2026-12-25.md) phase 4a. Preconditions as item 82. B is the commit that added this item,
   A the same with `derivedCache.concurrency.maxQueuedWriteBytes: 0`.

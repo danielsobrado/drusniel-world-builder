@@ -103,6 +103,25 @@ Rough estimate: 23 M detail triangles in the forest become 1–2 M.
 
 **Not repeated, already measured as slower or useless:** baked visibility, Hi-Z, GPU impostor compaction, two shadow cascades, warming every shader at start.
 
+## Measured 2026-12-25, and what comes next
+
+Results are in queue items 53 and 82–85. GPU p50 fell from 18 to 13.6 ms in the forest, 23.6 to 20.4 in the town and 8.2 to 6.1 on the coast. The first two miss their targets, and the coast runs at
+72 FPS instead of 84 while moving, for a reason not found.
+
+**Three town ideas, tried in the middle of Hatleham (burg 21), two views, frozen.** The town itself costs 20–21 of 26–28 ms.
+
+| Idea | GPU saving | Verdict |
+|---|---|---|
+| Leave out houses and props hidden behind other houses | 9.7 and 8.2 ms (25 → 15–17) | Build it. Houses looked the same in both views |
+| No town shadows at all, the most any shadow work can save | 5.5 and 3.6 ms | Second; hidden houses already took 2–2.5 ms off the shadow pass |
+| Merge districts nearer than 360 m, by cutting the view at 360 m | 5.8 and none | Unclear, and the views are noisy (n 6). After the first two |
+
+The occlusion test hid 221 and 167 buildings and about 1,000 props with boxes of footprint by eave height, in under 50 ms of unoptimised code. It is a prototype in one standing view. The real one belongs in
+`SettlementView.inView` and must: hide only what stays hidden until the next selection, as the camera moves; keep houses whose shadow falls into view; count doors, arches and gates as open;
+and leave a house out of coverage checks rather than call it missing.
+
+**Next, in this order:** street occlusion; the bake for authored plants; the coast slowdown; then phases 3, 4b, 5 and 4c.
+
 ## Order and commits
 
 0 → 1a → 2 → 4a → 1b → measure → 3 → 4b → 5 → 4c. Phases 1, 2 and 4a touch different files and can run in parallel. Each step is its own

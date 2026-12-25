@@ -201,8 +201,9 @@ worldPartition:
       forestThreshold: 0.34
       cliffSlope: 0.4
       sliceMs: 0.65
+    # Off: it halved the distant proxies drawn at the one town where it hides any, and saved no time (queue item 53).
     horizonOcclusion:
-      enabled: true
+      enabled: false
       minDistanceMeters: 512
       maxSubdivisions: 4
     settlements:
@@ -249,7 +250,8 @@ derivedCache:
     writes: 1
     maxPendingWrites: 8
     # Finished pages waiting for a write slot; past this the oldest is dropped. 0 keeps none.
-    maxQueuedWriteBytes: 33554432
+    # 32 MiB dropped up to 96 of 310 pages on the way into a town.
+    maxQueuedWriteBytes: 67108864
 camera:
   viewSize: 180
   minZoom: 0.3
