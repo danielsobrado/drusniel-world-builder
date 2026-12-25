@@ -455,8 +455,11 @@ test('validateDerivedCacheConfig accepts valid defaults and rejects malformed wa
     admission: { minGenerateMs: 1.5, maxWriteToGenerateRatio: 0.75 },
     records: { maxBytes: 16 * 1024 * 1024 },
     integrity: { hash: 'sha256' },
-    concurrency: { reads: 4, writes: 1 },
+    concurrency: { reads: 4, writes: 1, maxPendingWrites: 8, maxQueuedWriteBytes: 0 },
   }));
+  for (const maxQueuedWriteBytes of [-1, Number.NaN, '32MB']) {
+    assert.throws(() => validateDerivedCacheConfig({ enabled: true, concurrency: { maxQueuedWriteBytes } }), /maxQueuedWriteBytes/);
+  }
 
   assert.throws(() => validateDerivedCacheConfig({
     enabled: true,
@@ -491,6 +494,7 @@ test('DerivedCache enforces write backpressure, deduplication, clear(), and repo
     metrics,
     logger: { warn: () => {} },
     maxPendingWrites: 1,
+    maxQueuedWriteBytes: 0,
     minGenerateMs: 0,
   });
 
@@ -502,7 +506,7 @@ test('DerivedCache enforces write backpressure, deduplication, clear(), and repo
   // Duplicate key write while k1 is already pending is deduplicated.
   const dup = await cache.putAsync(k1, bytes, simpleBinaryCodec, { generateMs: 12 });
   assert.equal(dup, false);
-  // Second distinct key hits maxPendingWrites=1 backpressure (L1 still populated!).
+  // With no queue, a second distinct key is lost to maxPendingWrites=1 (L1 still populated!).
   const dropped = await cache.putAsync(k2, bytes, simpleBinaryCodec, { generateMs: 12 });
   assert.equal(dropped, false);
   assert.equal(metrics.snapshot().totals.writeBackpressureDrops, 1);
@@ -789,4 +793,180 @@ test('a database that cannot list its keys still answers lookups', async () => {
     persistentStore: new IndexedDbDerivedCacheStore({ indexedDB: { open() { throw new Error('denied'); } } }) });
   assert.equal(await cache.get(await terrainKey(1), simpleBinaryCodec), null);
   cache.dispose();
+});
+
+/** One write slot whose writes finish only when released; `saved` lists them in order as [key id, last byte]. */
+async function queueHarness({ memory = true, ...options } = {}) {
+  const saved = [];
+  const waiting = [];
+  let open = false;
+  const metrics = new DerivedCacheMetrics({ publishToPerfCounters: false });
+  const cache = new DerivedCache({
+    memoryStore: memory ? new MemoryDerivedCache({ maxBytes: 1024 * 1024 }) : null,
+    persistentStore: binaryStore(async (id, record) => {
+      if (!open) await new Promise(resolve => waiting.push(resolve));
+      saved.push([id, record.at(-1)]);
+      return stored;
+    }),
+    metrics, logger: { warn() {} }, maxPendingWrites: 1, ...options,
+  });
+  const keys = await Promise.all([0, 1, 2, 3, 4].map(x => terrainKey(x)));
+  const put = (x, byte, extra = {}) => cache.putAsync(keys[x], new Uint8Array([0, 0, 0, byte]), simpleBinaryCodec, { generateMs: 50, ...extra });
+  const release = () => { open = true; waiting.splice(0).forEach(resolve => resolve()); };
+  const savedAs = () => saved.map(([id, byte]) => [keys.findIndex(key => key.id === id), byte]);
+  return { cache, metrics, keys, put, release, savedAs, waiting, totals: () => metrics.snapshot().totals };
+}
+
+test('a write refused under pressure is saved when a slot frees', async () => {
+  const h = await queueHarness();
+  const results = [h.put(0, 10), h.put(1, 11), h.put(2, 12)];
+  assert.equal(h.cache.getStats().writeQueue.entries, 2);
+  assert.equal(h.totals().queuedWrites, 2);
+  h.release();
+  assert.deepEqual(await Promise.all(results), [true, true, true]);
+  assert.deepEqual(h.savedAs(), [[0, 10], [1, 11], [2, 12]]);
+  assert.equal(h.totals().drainedWrites, 2);
+  assert.equal(h.totals().writes, 3);
+  assert.equal(h.totals().writeBackpressureDrops, 0);
+  assert.deepEqual(h.cache.getStats().writeQueue, { entries: 0, usedBytes: 0, maxBytes: 32 * 1024 * 1024 });
+  h.cache.dispose();
+});
+
+test('play starts one queued write per idle turn; a load and a flush do not wait for one', async () => {
+  const idle = [];
+  const h = await queueHarness({ maxPendingWrites: 2, scheduleIdle: callback => idle.push(callback) });
+  const first = [h.put(0, 1), h.put(1, 1)];
+  const queued = [h.put(2, 1), h.put(3, 1), h.put(4, 1)];
+  h.release();
+  await Promise.all(first);
+  await settle();
+  assert.equal(idle.length, 1, 'one turn is asked for, however many slots are free');
+  assert.equal(h.cache.writeQueue.size, 3);
+  idle.shift()();
+  assert.equal(h.cache.writeQueue.size, 2);
+  assert.equal(await queued[0], true);
+  await h.cache.flushWrites();
+  assert.deepEqual(await Promise.all(queued), [true, true, true]);
+
+  const loading = await queueHarness({ scheduleIdle: () => {} });
+  loading.put(0, 1);
+  loading.put(1, 1);
+  loading.cache.setLoading(true);
+  assert.equal(loading.cache.writeQueue.size, 0, 'a load has more slots, so the queue moves into them');
+  loading.release();
+  await loading.cache.flushWrites();
+  assert.equal(loading.savedAs().length, 2);
+  h.cache.dispose();
+  loading.cache.dispose();
+});
+
+test('the queue stays within its bytes: the oldest entry is dropped and counted', async () => {
+  const h = await queueHarness({ maxQueuedWriteBytes: 8 });
+  const results = [0, 1, 2, 3].map(x => h.put(x, x));
+  assert.equal(await results[1], false, 'the oldest queued write made room');
+  assert.equal(h.cache.writeQueue.usedBytes, 8);
+  assert.equal(h.totals().writeBackpressureDrops, 1);
+  // Larger than the whole queue: lost itself, without emptying the queue for it.
+  assert.equal(await h.cache.putAsync(h.keys[4], new Uint8Array(9), simpleBinaryCodec, { generateMs: 50 }), false);
+  // A size nobody can tell cannot be held to the limit.
+  const { estimateBytes: _, ...unsized } = simpleBinaryCodec;
+  assert.equal(await h.cache.putAsync(h.keys[4], new Uint8Array(4), unsized, { generateMs: 50 }), false);
+  assert.equal(h.cache.writeQueue.usedBytes, 8);
+  assert.equal(h.totals().writeBackpressureDrops, 3);
+  h.release();
+  await h.cache.flushWrites();
+  assert.deepEqual(h.savedAs(), [[0, 0], [2, 2], [3, 3]]);
+  h.cache.dispose();
+});
+
+test('clear() and dispose() empty the queue, and nothing from it is written afterwards', async () => {
+  for (const end of ['clear', 'dispose']) {
+    const h = await queueHarness();
+    const results = [h.put(0, 1), h.put(1, 1), h.put(2, 1)];
+    await waitFor(() => h.waiting.length === 1, { label: 'the first write to reach the store' });
+    await h.cache[end]();
+    assert.deepEqual(h.cache.getStats().writeQueue.entries, 0);
+    assert.equal(h.cache.writeQueue.usedBytes, 0);
+    h.release();
+    assert.deepEqual(await Promise.all(results), [false, false, false]);
+    await h.cache.flushWrites();
+    assert.deepEqual(h.savedAs(), [[0, 1]], 'only the write already inside the store');
+    if (end === 'clear') {
+      assert.equal(await h.put(1, 2), true, 'the cache still saves after a clear');
+      h.cache.dispose();
+    }
+  }
+});
+
+test('a write that outlives clear() does not release the key of the newer write', async () => {
+  const h = await queueHarness({ maxPendingWrites: 4, writeConcurrency: 4 });
+  const old = h.put(0, 1);
+  await waitFor(() => h.waiting.length === 1, { label: 'the old write to reach the store' });
+  await h.cache.clear();
+  const newer = h.put(0, 2);
+  await waitFor(() => h.waiting.length === 2, { label: 'the newer write to reach the store' });
+  h.waiting.shift()();
+  assert.equal(await old, false);
+  assert.equal(h.cache.inFlightWriteKeys.has(h.keys[0].id), true);
+  h.release();
+  assert.equal(await newer, true);
+  h.cache.dispose();
+});
+
+test('an edit after queueing does not reach the saved value, and one snapshot serves memory and queue', async (t) => {
+  for (const memory of [true, false]) {
+    const h = await queueHarness({ memory });
+    const clones = t.mock.method(globalThis, 'structuredClone');
+    h.put(0, 1);
+    const page = new Uint8Array([0, 0, 0, 7]);
+    h.cache.putAsync(h.keys[1], page, simpleBinaryCodec, { generateMs: 50 });
+    assert.equal(clones.mock.callCount(), 2, 'one clone to a write');
+    clones.mock.restore();
+    page[3] = 99;
+    // A reader's copy is its own as well.
+    if (memory) (await h.cache.get(h.keys[1], simpleBinaryCodec))[3] = 98;
+    h.release();
+    await h.cache.flushWrites();
+    assert.deepEqual(h.savedAs(), [[0, 1], [1, 7]]);
+    h.cache.dispose();
+  }
+});
+
+test('a newer value replaces the queued one, and the old one is never written after it', async () => {
+  const h = await queueHarness({ scheduleIdle: () => {} });
+  const first = h.put(0, 1);
+  const older = h.put(1, 1);
+  const newer = h.put(1, 2);
+  assert.equal(await older, false);
+  assert.equal(h.cache.writeQueue.size, 1);
+  assert.equal(h.cache.writeQueue.usedBytes, 4);
+  // Speculative work is not accepted in play, but this key already was: the value must not go stale.
+  h.put(1, 3, { speculative: true });
+  assert.equal(await newer, false);
+  assert.equal(await h.put(2, 1, { speculative: true }), false);
+  assert.equal(h.cache.writeQueue.size, 1);
+  h.release();
+  await first;
+  await settle();
+  // The slot is free and the idle turn has not come: a direct write overtakes the queue.
+  assert.equal(await h.put(1, 4), true);
+  assert.equal(h.cache.writeQueue.size, 0);
+  await h.cache.flushWrites();
+  assert.deepEqual(h.savedAs(), [[0, 1], [1, 4]]);
+  h.cache.dispose();
+});
+
+test('admission limits still hold for queued writes', async () => {
+  const h = await queueHarness({ minGenerateMs: 5, maxWriteCostMs: 1000 });
+  h.put(0, 1);
+  assert.equal(await h.put(1, 1, { generateMs: 1 }), false, 'too cheap to be worth queueing');
+  assert.equal(h.cache.writeQueue.size, 0);
+  const queued = h.put(2, 1);
+  await waitFor(() => h.waiting.length === 1, { label: 'the first write to reach the store' });
+  h.cache.observedWriteCostMs.set(CACHE_DOMAINS.TERRAIN_PAGE, 1e6);
+  h.release();
+  assert.equal(await queued, false, 'the domain became too slow while it waited');
+  assert.equal(h.totals().drainedWrites, 0);
+  assert.equal(h.totals().writeBackpressureDrops, 0);
+  h.cache.dispose();
 });

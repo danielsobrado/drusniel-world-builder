@@ -1,4 +1,4 @@
-import { DerivedCache } from './DerivedCache.js';
+import { DEFAULT_MAX_QUEUED_WRITE_BYTES, DerivedCache } from './DerivedCache.js';
 import { DerivedCacheMetrics } from './DerivedCacheMetrics.js';
 import { IndexedDbDerivedCacheStore } from './IndexedDbDerivedCacheStore.js';
 import { MemoryDerivedCache } from './MemoryDerivedCache.js';
@@ -31,6 +31,7 @@ export const DEFAULT_DERIVED_CACHE_CONFIG = Object.freeze({
     reads: 4,
     writes: 1,
     maxPendingWrites: 8,
+    maxQueuedWriteBytes: DEFAULT_MAX_QUEUED_WRITE_BYTES,
   }),
 });
 
@@ -83,5 +84,7 @@ export function createDerivedCache(config = DEFAULT_DERIVED_CACHE_CONFIG, {
     writeConcurrency: effective.concurrency?.writes ?? DEFAULT_DERIVED_CACHE_CONFIG.concurrency.writes,
     maxPendingWrites: effective.concurrency?.maxPendingWrites
       ?? DEFAULT_DERIVED_CACHE_CONFIG.concurrency.maxPendingWrites,
+    maxQueuedWriteBytes: effective.concurrency?.maxQueuedWriteBytes
+      ?? DEFAULT_DERIVED_CACHE_CONFIG.concurrency.maxQueuedWriteBytes,
   });
 }

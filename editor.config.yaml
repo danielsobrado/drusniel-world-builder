@@ -246,6 +246,8 @@ derivedCache:
     reads: 4
     writes: 1
     maxPendingWrites: 8
+    # Finished pages waiting for a write slot; past this the oldest is dropped. 0 keeps none.
+    maxQueuedWriteBytes: 33554432
 camera:
   viewSize: 180
   minZoom: 0.3

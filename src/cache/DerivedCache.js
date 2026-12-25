@@ -10,7 +10,10 @@ import {
 } from './DerivedCacheRecord.js';
 import { bytesEqual, sha256Bytes } from './DerivedCacheKey.js';
 import { DerivedCacheMetrics } from './DerivedCacheMetrics.js';
+import { DerivedWriteQueue, scheduleWhenIdle } from './DerivedWriteQueue.js';
 import { cloneForCache } from './MemoryDerivedCache.js';
+
+export const DEFAULT_MAX_QUEUED_WRITE_BYTES = 32 * 1024 * 1024;
 
 function nowMs() {
   return typeof performance !== 'undefined' && typeof performance.now === 'function'
@@ -69,6 +72,8 @@ export class DerivedCache {
     readConcurrency = 4,
     writeConcurrency = 1,
     maxPendingWrites = 8,
+    maxQueuedWriteBytes = DEFAULT_MAX_QUEUED_WRITE_BYTES,
+    scheduleIdle = scheduleWhenIdle,
     now = nowMs,
   } = {}) {
     this.memoryStore = memoryStore;
@@ -91,6 +96,13 @@ export class DerivedCache {
     this.inFlightCreates = new Map();
     this.inFlightWriteKeys = new Set();
     this.pendingWrites = new Set();
+    this.writeQueue = new DerivedWriteQueue({
+      maxBytes: maxQueuedWriteBytes,
+      onDrop: ({ key }) => this.metrics.recordWriteBackpressureDrop(key.domain),
+    });
+    this.scheduleIdle = scheduleIdle;
+    this.drainScheduled = false;
+    this.activeFlushes = 0;
     this.observedWriteCostMs = new Map();
     this.observedWriteBytes = new Map();
     /** When a domain stopped by its write cost may try again. */
@@ -106,6 +118,7 @@ export class DerivedCache {
     this.loading = active;
     this.writeGate.limit = Math.max(1, Math.floor(active
       ? Math.max(this.writeConcurrency, LOADING_WRITE_CONCURRENCY) : this.writeConcurrency));
+    this.drainQueue();
   }
 
   warnOnce(kind, message, context) {
@@ -217,11 +230,14 @@ export class DerivedCache {
     }
   }
 
-  shouldAdmitPersistent(generateMs, domain = null) {
+  /** The part of admission that never changes for a value, so it can be asked before queueing. */
+  isWorthPersisting(generateMs) {
     if (!this.persistentStore || !this.enabled || this.disposed) return false;
-    if (this.minGenerateMs > 0 && Number.isFinite(generateMs) && generateMs < this.minGenerateMs) {
-      return false;
-    }
+    return !(this.minGenerateMs > 0 && Number.isFinite(generateMs) && generateMs < this.minGenerateMs);
+  }
+
+  shouldAdmitPersistent(generateMs, domain = null) {
+    if (!this.isWorthPersisting(generateMs)) return false;
     if (this.loading || !domain) return true;
     const observedMs = this.observedWriteCostMs.get(domain);
     if (observedMs === undefined) return true;
@@ -250,6 +266,8 @@ export class DerivedCache {
     _clearEpoch = this.clearEpoch,
   } = {}) {
     if (!this.enabled || this.disposed || _clearEpoch !== this.clearEpoch) return false;
+    // This value is newer than one still waiting for a slot.
+    this.writeQueue.discard(key.id);
     if (!_skipMemoryPut) {
       const estimatedBytes = codec.estimateBytes ? codec.estimateBytes(value) : 0;
       this.memoryStore?.put(key.id, value, estimatedBytes);
@@ -340,50 +358,109 @@ export class DerivedCache {
   }
 
   /**
-   * Fire-and-forget asynchronous publication with deduplication and bounded
-   * backpressure so fast camera sweeps cannot accumulate unbounded write queues.
+   * Fire-and-forget asynchronous publication with deduplication. When every write
+   * slot is taken the value waits in a byte-limited queue, so a fast camera sweep
+   * neither loses its pages nor holds unbounded memory. Resolves to whether the
+   * value was saved, which for a queued one is only known once its turn has come.
    */
   putAsync(key, value, codec, options = {}) {
     if (!this.enabled || this.disposed) return Promise.resolve(false);
-    const clearEpoch = this.clearEpoch;
     // Always populate L1 memory immediately even if persistent write is throttled.
     const estimatedBytes = codec.estimateBytes ? codec.estimateBytes(value) : 0;
-    this.memoryStore?.put(key.id, value, estimatedBytes);
+    const inMemory = this.memoryStore?.put(key.id, value, estimatedBytes);
 
-    if (options.speculative && !this.loading) {
+    // A key that is already waiting was accepted before; only its value is newer.
+    if (options.speculative && !this.loading && !this.writeQueue.has(key.id)) {
       return Promise.resolve(false);
     }
 
     if (this.inFlightWriteKeys.has(key.id)) {
       return Promise.resolve(false);
     }
-    if (this.pendingWrites.size >= (this.loading ? Math.max(LOADING_PENDING_WRITES, this.maxPendingWrites) : this.maxPendingWrites)) {
+    if (!this.isWorthPersisting(options.generateMs ?? 0)) {
+      this.writeQueue.discard(key.id);
+      return Promise.resolve(false);
+    }
+    const slotFree = this.hasWriteSlot();
+    if (!slotFree && !this.writeQueue.fits(estimatedBytes)) {
+      this.writeQueue.discard(key.id);
       this.metrics.recordWriteBackpressureDrop(key.domain);
       return Promise.resolve(false);
     }
 
-    const safeSnapshot = cloneForCache(value);
+    // Later edits must not reach the write. The memory store has just made such a copy.
+    const snapshot = (inMemory ? this.memoryStore.peek?.(key.id) : null) ?? cloneForCache(value);
+    if (slotFree) return this.startWrite(key, snapshot, codec, options);
+    this.metrics.recordWriteQueued(key.domain);
+    return this.writeQueue.push({ key, value: snapshot, codec, options, byteLength: estimatedBytes });
+  }
+
+  hasWriteSlot() {
+    return this.pendingWrites.size < (this.loading
+      ? Math.max(LOADING_PENDING_WRITES, this.maxPendingWrites) : this.maxPendingWrites);
+  }
+
+  /** Takes a slot for a value that nothing else changes. */
+  startWrite(key, snapshot, codec, options) {
+    const clearEpoch = this.clearEpoch;
     this.inFlightWriteKeys.add(key.id);
-    const task = this.put(key, safeSnapshot, codec, {
+    const task = this.put(key, snapshot, codec, {
       ...options,
       _skipMemoryPut: true,
       _clearEpoch: clearEpoch,
     })
       .catch(() => false)
       .finally(() => {
-        this.inFlightWriteKeys.delete(key.id);
+        // After a clear the same key may be in flight again, for a newer write.
+        if (clearEpoch === this.clearEpoch) this.inFlightWriteKeys.delete(key.id);
         this.pendingWrites.delete(task);
+        this.drainQueue();
       });
     this.pendingWrites.add(task);
     return task;
   }
 
+  startQueuedWrite() {
+    const { key, value, codec, options, settle } = this.writeQueue.shift();
+    this.startWrite(key, value, codec, options).then((saved) => {
+      if (saved) this.metrics.recordWriteDrained(key.domain);
+      settle(saved);
+    });
+  }
+
+  /** A load or a flush fills every free slot at once; play starts one write per idle turn. */
+  drainQueue() {
+    if (this.disposed) return;
+    if (this.loading || this.activeFlushes > 0) {
+      while (this.writeQueue.size > 0 && this.hasWriteSlot()) this.startQueuedWrite();
+      return;
+    }
+    if (this.drainScheduled || this.writeQueue.size === 0 || !this.hasWriteSlot()) return;
+    this.drainScheduled = true;
+    this.scheduleIdle(() => {
+      this.drainScheduled = false;
+      if (this.disposed) return;
+      if (this.writeQueue.size > 0 && this.hasWriteSlot()) this.startQueuedWrite();
+      this.drainQueue();
+    });
+  }
+
+  /** Waits for every write accepted so far, queued ones included. */
   async flushWrites() {
-    await Promise.allSettled([...this.pendingWrites]);
+    const accepted = [...this.pendingWrites, ...this.writeQueue.results()];
+    this.activeFlushes += 1;
+    try {
+      this.drainQueue();
+      await Promise.allSettled(accepted);
+    } finally {
+      this.activeFlushes -= 1;
+      this.drainQueue();
+    }
   }
 
   async clear() {
     this.clearEpoch += 1;
+    this.writeQueue.clear();
     this.memoryStore?.clear?.();
     this.inFlightReads.clear();
     this.inFlightCreates.clear();
@@ -445,6 +522,7 @@ export class DerivedCache {
     return {
       enabled: this.enabled,
       metrics: this.metrics.snapshot(),
+      writeQueue: this.writeQueue.getStats(),
       memory: this.memoryStore?.getStats?.() ?? null,
       persistent: this.persistentStore?.getStats?.() ?? null,
     };
@@ -453,6 +531,7 @@ export class DerivedCache {
   dispose() {
     if (this.disposed) return;
     this.disposed = true;
+    this.writeQueue.clear();
     this.memoryStore?.clear?.();
     this.persistentStore?.dispose?.();
     this.inFlightReads.clear();

@@ -11,6 +11,8 @@ export const PERF_COUNTER_DDC_HIT_BYTES = 'ddcHitBytes';
 export const PERF_COUNTER_DDC_CORRUPT_DISCARDS = 'ddcCorruptDiscards';
 export const PERF_COUNTER_DDC_QUOTA_SKIPS = 'ddcQuotaSkips';
 export const PERF_COUNTER_DDC_WRITE_BACKPRESSURE_DROPS = 'ddcWriteBackpressureDrops';
+export const PERF_COUNTER_DDC_QUEUED_WRITES = 'ddcQueuedWrites';
+export const PERF_COUNTER_DDC_DRAINED_WRITES = 'ddcDrainedWrites';
 export const PERF_COUNTER_DDC_LOOKUP_MS = 'ddcLookupMs';
 export const PERF_COUNTER_DDC_DECODE_MS = 'ddcDecodeMs';
 export const PERF_COUNTER_DDC_ENCODE_MS = 'ddcEncodeMs';
@@ -63,6 +65,8 @@ function createDomainBucket() {
     evictedBytes: 0,
     corruptDiscards: 0,
     quotaSkips: 0,
+    queuedWrites: 0,
+    drainedWrites: 0,
     writeBackpressureDrops: 0,
     staleRejected: 0,
     determinismMismatches: 0,
@@ -216,6 +220,21 @@ export class DerivedCacheMetrics {
     this.incPerf(PERF_COUNTER_DDC_QUOTA_SKIPS, 1);
   }
 
+  /** A write that found every slot taken and waits for one. */
+  recordWriteQueued(domain) {
+    this.domainBucket(domain).queuedWrites += 1;
+    this.totals.queuedWrites += 1;
+    this.incPerf(PERF_COUNTER_DDC_QUEUED_WRITES, 1);
+  }
+
+  /** A queued write that was saved. It counts under `writes` too. */
+  recordWriteDrained(domain) {
+    this.domainBucket(domain).drainedWrites += 1;
+    this.totals.drainedWrites += 1;
+    this.incPerf(PERF_COUNTER_DDC_DRAINED_WRITES, 1);
+  }
+
+  /** A write lost under pressure: the queue had no room for it, or dropped it for a newer one. */
   recordWriteBackpressureDrop(domain) {
     const bucket = this.domainBucket(domain);
     bucket.writeBackpressureDrops += 1;

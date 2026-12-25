@@ -121,5 +121,11 @@ export function validateDerivedCacheConfig(block) {
         'derivedCache.concurrency.maxPendingWrites',
       );
     }
+    if (block.concurrency.maxQueuedWriteBytes !== undefined) {
+      assertNonNegativeNumber(
+        block.concurrency.maxQueuedWriteBytes,
+        'derivedCache.concurrency.maxQueuedWriteBytes',
+      );
+    }
   }
 }

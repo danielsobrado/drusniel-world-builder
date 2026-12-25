@@ -2883,6 +2883,17 @@ were trimmed and levelled offline but not heard in game.
   Read `<layer>VisibilityTriangles`; the renderer's triangle count leaves out indirect draws.
 - **If the look fails:** lower `detailMaxErrorPixels` to 0.5 and compare again before switching `detailLevels` off.
 
+### 85. Derived cache keeps refused writes · native counters and perf A/B — queued, on in `main`
+
+- Added 2026-12-25, [performance plan](../plans/performance/performance-plan-2026-12-25.md) phase 4a. Preconditions as item 82. B is the commit that added this item,
+  A the same with `derivedCache.concurrency.maxQueuedWriteBytes: 0`.
+- Coast route of item 82 from an empty cache, then a reload and the same route. Same `--warmup` on both arms, order A B B A.
+- **Counters, read before `flushWrites()` too** (the perf script flushes first, which hides what drained during play): on B `writeBackpressureDrops` near 0
+  (was 96 of 342 pages) and `drainedWrites` close to `queuedWrites`. If they differ without drops, look at `maxWriteCostMs` and `maxWriteToGenerateRatio`.
+  After the reload: more `persistentHits`, less `generateMs`.
+- **Risk:** the saved pages are encoded on the main thread during play. Frame p95 and hitches on B may not exceed A. Watch the peak of `writeQueue.usedBytes` and
+  `evictedCount`: more pages fill the 256 MiB store sooner.
+
 ## Findings waiting for the 0B report
 
 Recorded 2026-12-01, from reading the code at `1643ea82` (nothing run):

@@ -31,6 +31,11 @@ export class MemoryDerivedCache {
     return cloneForCache(entry.value);
   }
 
+  /** The stored copy itself, for a reader that never changes it: nothing writes to it after `put`. */
+  peek(keyId) {
+    return this.entries.get(keyId)?.value ?? null;
+  }
+
   put(keyId, value, byteLength = 0) {
     const normalizedBytes = Number.isFinite(byteLength) && byteLength > 0
       ? Math.floor(byteLength)
