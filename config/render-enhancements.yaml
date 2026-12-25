@@ -8,6 +8,10 @@
 # Ground plants, debris, shore and water plants outside the view are not submitted. It uses no
 # Hi-Z. On ahead of its native run (queue item 83); ?detailVisibility=0 is the control.
 detailVisibility: true
+# Those plants are drawn in the simplest baked version whose error is under detailMaxErrorPixels
+# (npm run bake:detail-levels). Needs detailVisibility. On ahead of queue item 84; ?detailLevels=0 is the control.
+detailLevels: true
+detailMaxErrorPixels: 1
 # On ahead of its snow/coast visual and hardware acceptance (2026-12-19).
 geologyLod: true
 regionalGeologyAdmission: true

@@ -2871,6 +2871,18 @@ were trimmed and levelled offline but not heard in game.
   compiles, and `<layer>VisibilitySubmitted`, `Triangles`, `CpuMs`, `UploadBytes` and `Urgent`.
 - **Fails if** a route is slower or a plant is missing: set `detailVisibility: false` in `config/render-enhancements.yaml`.
 
+### 84. Simpler versions of ground plants · native look and perf A/B — queued, on in `main`
+
+- Added 2026-12-25, [performance plan](../plans/performance/performance-plan-2026-12-25.md) phase 1b, [guide](../guides/vegetation/ground-detail-drawing-2026-12-25.md).
+  Run after item 83 passes. Preconditions as item 82. Serve the commit that added this item on 5273. A is `?detailLevels=0`, B is as it is.
+- **First:** `detailLevelParts` is 119 and `detailLevelMismatches` 0 in a loaded forest, and the console shows no WebGPU validation error. Indirect draws of these
+  meshes have not run on a GPU yet.
+- **Look:** `npm run qa:look` at the four usual poses, A twice, then B. B may not differ from A by more than A does from itself. Then walk
+  towards a fern and a fallen log in `core-rainforest` and `core-deciduous`: no visible change of shape or brightness on the way.
+- **Perf:** the three routes of item 83, order A B B A. The targets of the plan: forest GPU p50 10 ms or less (was 17.1), town 14 ms or less (was 23.3).
+  Read `<layer>VisibilityTriangles`; the renderer's triangle count leaves out indirect draws.
+- **If the look fails:** lower `detailMaxErrorPixels` to 0.5 and compare again before switching `detailLevels` off.
+
 ## Findings waiting for the 0B report
 
 Recorded 2026-12-01, from reading the code at `1643ea82` (nothing run):

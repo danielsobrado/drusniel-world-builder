@@ -99,6 +99,18 @@ export class AuxiliaryDetailMeshes {
     this.published = null;
   }
 
+  /** Draws each prototype's rows with one level, through the draw range: no indirect draw is needed. */
+  setLevels(levelOf) {
+    for (const [prototype, parts] of this.meshes.entries()) {
+      if (!parts[0]?.count) continue;
+      const level = levelOf(prototype);
+      for (const { geometry } of parts) {
+        const range = geometry.userData.detailLevels?.[level];
+        if (range) geometry.setDrawRange(range.start, range.count);
+      }
+    }
+  }
+
   /** Shows these in place of the main meshes while `operation` renders. */
   draw(operation) {
     const { view } = this;

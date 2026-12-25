@@ -1,11 +1,11 @@
 import { Sphere } from 'three/webgpu';
 import { TurnEnvelopeFrustum } from '../../../../render/visibility/TurnEnvelopeFrustum.js';
 import { PerfCounters } from '../../../performance/qa/PerfCounters.js';
-import { geometryTriangles } from '../../../performance/RegionalRenderCost.js';
 import { completeIterator, ITERATOR_PENDING } from '../../ResumableIterator.js';
 import { writeInstances } from '../StylizedLodRuntime.js';
 import { AuxiliaryDetailMeshes } from './AuxiliaryDetailMeshes.js';
 import { DetailCameraPose } from './DetailCameraPose.js';
+import { DetailLevelSelector, drawingBufferHeight, levelTriangles, pixelsPerMeter } from './DetailLevelSelector.js';
 import { DetailPreparationLeases } from './DetailPreparationLeases.js';
 
 /** Added to every plant's bounds: wind, placement padding and the camera's movement between selections. */
@@ -16,9 +16,12 @@ const RESELECT_METERS = 1.5, COVERED_METERS = 2.25;
 const RESELECT_TURN = 0.3, COVERED_TURN = 0.8;
 const DEFAULT_TURN_MARGIN_DEGREES = 12;
 const ROWS_PER_STEP = 64;
+const FULL_ONLY = Object.freeze([0]);
 
 /**
  * Draws only the plants in and just around the player's view.
+ *
+ * With `detailLevels`, each is drawn in the simplest version that looks the same from there.
  *
  * Resident rows stay on the CPU (`ScatterInstanceRows`); the view's meshes hold the current
  * selection. The last complete selection keeps drawing while the next is made, also through a
@@ -37,6 +40,10 @@ export class DetailVisibility {
     this.turnEnvelope = new TurnEnvelopeFrustum();
     this.spheres = new WeakMap();
     this.localSphere = new Sphere();
+    const enhancements = view.config?.enhancements;
+    this.levels = enhancements?.detailLevels
+      ? new DetailLevelSelector(view.terrainView.renderer, enhancements.detailMaxErrorPixels) : null;
+    this.viewportHeight = 0;
     this.auxiliary = new AuxiliaryDetailMeshes(view);
     this.leases = new DetailPreparationLeases();
   }
@@ -78,6 +85,7 @@ export class DetailVisibility {
       return;
     }
     const current = this.publishedRows === this.instances && this.selectionPose
+      && (!this.levels || this.viewportHeight === drawingBufferHeight(this.view.terrainView.renderer))
       && this.pose.within(this.selectionPose, RESELECT_METERS, this.marginDegrees * RESELECT_TURN);
     if (this.job || !current) runDeferred(() => this.advance(shouldYield));
     else {
@@ -111,22 +119,37 @@ export class DetailVisibility {
     // Without a camera yet, everything resident is drawn, as a view without culling would.
     const pose = camera ? this.pose.read(camera, origin).clone() : null;
     const frustum = camera ? this.turnEnvelope.update(camera, this.marginDegrees) : null;
-    return { pose, steps: this.select(this.instances, pose, frustum, origin) };
+    return { pose, steps: this.select(this.instances, pose, frustum, origin, this.lens(camera, origin)) };
   }
 
-  *select(instances, pose, frustum, origin) {
-    const selected = instances.map(() => []);
+  /** Where the levels are judged from; null draws every plant in full. */
+  lens(camera, origin) {
+    if (!camera || !this.levels?.enabled) return null;
+    this.viewportHeight = drawingBufferHeight(this.view.terrainView.renderer);
+    if (!(this.viewportHeight > 0)) return null;
+    return { x: camera.position.x + origin.x, y: camera.position.y, z: camera.position.z + origin.z,
+      pixels: pixelsPerMeter(camera, this.viewportHeight), perspective: camera.isPerspectiveCamera === true };
+  }
+
+  *select(instances, pose, frustum, origin, lens) {
+    const selected = instances.map(() => []), counts = [];
     let visits = 0;
     for (const [prototype, rows] of instances.entries()) {
+      const errors = lens ? this.levels.errorsOf(this.view.prototypes[prototype]) : FULL_ONLY;
+      const byLevel = errors.map(() => []);
       for (const row of rows) {
         if (++visits % ROWS_PER_STEP === 0) yield;
-        if (!frustum || this.inView(frustum, this.sphereFor(prototype, row), origin)) selected[prototype].push(row);
+        const sphere = this.sphereFor(prototype, row);
+        if (frustum && !this.inView(frustum, sphere, origin)) continue;
+        byLevel[errors.length > 1 ? this.levelOf(errors, row, sphere, lens) : 0].push(row);
       }
+      selected[prototype] = byLevel.length > 1 ? byLevel.flat() : byLevel[0];
+      counts[prototype] = byLevel.map(list => list.length);
     }
     const growth = this.view.poolGrowth();
     try {
       yield* growth.prepare(selected.map(rows => rows.length));
-      this.publish(selected, growth);
+      this.publish(selected, counts, growth);
     } finally {
       growth.cancel();
     }
@@ -135,7 +158,7 @@ export class DetailVisibility {
   }
 
   /** One synchronous step: anchor, rows, counts and grown meshes change together. */
-  publish(selected, growth) {
+  publish(selected, counts, growth) {
     const { view } = this;
     const uploadedBefore = PerfCounters.get('attributeBytesUploaded');
     const origin = view.terrainView.floatingOrigin.getState();
@@ -143,11 +166,34 @@ export class DetailVisibility {
     const submitted = writeInstances(growth.renderers, selected, view.instanceAnchor);
     for (const prototype of growth.replacements.keys()) this.auxiliary.drop(prototype);
     growth.commit();
+    this.drawLevels(counts);
     view.instanceAnchor.place(view.root, origin);
     PerfCounters.inc(this.counter('UploadBytes'), PerfCounters.get('attributeBytesUploaded') - uploadedBefore);
     PerfCounters.set(this.counter('Submitted'), submitted);
-    PerfCounters.set(this.counter('Triangles'), view.meshes.flat()
-      .reduce((sum, mesh) => sum + mesh.count * (geometryTriangles(mesh.geometry) ?? 0), 0));
+  }
+
+  drawLevels(counts) {
+    let triangles = 0;
+    for (const [prototype, parts] of this.view.meshes.entries()) {
+      const levels = counts[prototype] ?? [0];
+      for (const mesh of parts) {
+        // A mesh keeps its indirect draw once it has one, also while every plant is full.
+        if (levels.length > 1 || mesh.geometry.indirect) this.levels.draw(mesh, levels);
+        for (const [level, count] of levels.entries()) triangles += count * levelTriangles(mesh, level);
+      }
+    }
+    PerfCounters.set(this.counter('Triangles'), triangles);
+  }
+
+  /**
+   * The bounds already hold the movement until the next selection, so the error is judged
+   * from nearer than the plant ever gets before it is chosen again.
+   */
+  levelOf(errors, row, sphere, lens) {
+    const { center, radius } = sphere;
+    const distance = Math.hypot(center.x - lens.x, center.y - lens.y, center.z - lens.z) - radius;
+    if (distance <= 0) { this.levels.previous.set(row.matrix, 0); return 0; }
+    return this.levels.levelFor(errors, row, lens.perspective ? lens.pixels / distance : lens.pixels, row.matrix.getMaxScaleOnAxis());
   }
 
   inView(frustum, sphere, origin) {
@@ -183,9 +229,30 @@ export class DetailVisibility {
   }
 
   /** Another camera sees every resident plant, or this selection until those rows are ready. */
-  withAuxiliaryCamera(_camera, operation) {
+  withAuxiliaryCamera(camera, operation) {
     this.auxiliary.request();
-    return this.auxiliary.ready ? this.auxiliary.draw(operation) : operation();
+    if (!this.auxiliary.ready) return operation();
+    if (this.levels) this.auxiliary.setLevels(prototype => this.auxiliaryLevel(camera, prototype));
+    return this.auxiliary.draw(operation);
+  }
+
+  /** One level for all of a prototype, from its nearest plant: a capture is small and shows few up close. */
+  auxiliaryLevel(camera, prototype) {
+    const errors = this.levels.errorsOf(this.view.prototypes[prototype]);
+    if (errors.length < 2) return 0;
+    const { renderer, floatingOrigin } = this.view.terrainView;
+    const origin = floatingOrigin.getState(), eye = camera.matrixWorld.elements;
+    const height = renderer?.getRenderTarget?.()?.height || drawingBufferHeight(renderer);
+    let nearest = Infinity, scale = 0;
+    for (const row of this.auxiliary.published[prototype]) {
+      const { center, radius } = this.sphereFor(prototype, row);
+      nearest = Math.min(nearest, Math.hypot(center.x - origin.x - eye[12], center.y - eye[13], center.z - origin.z - eye[14])
+        - radius + PADDING_METERS);
+      scale = Math.max(scale, row.matrix.getMaxScaleOnAxis());
+    }
+    if (!(nearest > 0) || !(height > 0)) return 0;
+    const pixels = pixelsPerMeter(camera, height) * scale;
+    return this.levels.level(errors, camera.isPerspectiveCamera ? pixels / nearest : pixels, errors.length);
   }
 
   /** Finish now, for tools and tests that cannot wait for frames. */

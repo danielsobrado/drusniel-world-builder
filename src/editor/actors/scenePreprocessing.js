@@ -180,7 +180,7 @@ export async function resolveStages(preprocessing, sourcePath, geometries, reque
 // The data is served pre-gzipped. A host that answers with Content-Encoding:
 // gzip has already inflated it, and inflating twice fails (as it did for the
 // baked terrain, see BakedLandscape.js); otherwise inflate it here.
-async function inflate(response) {
+export async function inflateGzipResponse(response) {
   const encoding = (response.headers.get('content-encoding') ?? '').toLowerCase();
   if (encoding.includes('gzip')) return response.arrayBuffer();
   if (!response.body || typeof globalThis.DecompressionStream === 'undefined') return null;
@@ -202,7 +202,7 @@ export async function loadScenePreprocessing(signal) {
     dataUrl.searchParams.set('v', manifest.dataSha256?.slice(0, 16) ?? '');
     const dataResponse = await fetch(dataUrl, { signal });
     if (!dataResponse.ok) return null;
-    const [buffer] = await Promise.all([inflate(dataResponse), MeshoptDecoder.ready]);
+    const [buffer] = await Promise.all([inflateGzipResponse(dataResponse), MeshoptDecoder.ready]);
     if (!buffer) return null;
     if (!validateScenePreprocessing(manifest, buffer.byteLength)) {
       logger.warn('Baked scene preprocessing is malformed; simplifying at runtime.');

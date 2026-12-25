@@ -36,6 +36,7 @@ import { StylizedBuildQueue } from './StylizedBuildQueue.js';
 import { StylizedChunkRevisionTracker } from './StylizedChunkRevisionTracker.js';
 import { StylizedFlowerView } from './StylizedFlowerView.js';
 import { StylizedGroundDetailView } from './StylizedGroundDetailView.js';
+import { loadDetailLevelPack } from './lod/detail/DetailLevelPack.js';
 import { createForestDebrisPrototypeStepper } from './forest/forestDebrisPrototypes.js';
 import { createBiomeUnderstoryPrototypeStepper } from './flora/biomeUnderstoryPrototypes.js';
 import { createShoreLifePrototypes } from './shoreLifePrototypes.js';
@@ -385,6 +386,12 @@ export class StylizedSurfaceView {
     // nor post-boot frames stall; `getPreparationStatus()` tracks them for settle gates.
     this.proceduralPrototypeFramesSeen = 0;
     this.pendingProceduralPrototypes = [];
+    // Plants wait for their baked levels, or for knowing there are none: a level cannot join a live mesh.
+    this.detailLevels = { settled: true, pack: null };
+    if (this.enabled && !this.impostorBakeMode && config.enhancements?.detailVisibility && config.enhancements.detailLevels) {
+      const levels = this.detailLevels = { settled: false, pack: null };
+      loadDetailLevelPack(baseUrl).then(pack => { levels.pack = pack; levels.settled = true; });
+    }
     const proceduralEnv = {
       soilColor: config.trees?.forestFloor?.litterColor,
       floorColor: config.trees?.forestFloor?.groundCoreColor,
@@ -1075,13 +1082,14 @@ export class StylizedSurfaceView {
     // increment per slot on every frame.
     resetWaterChunkGauges();
     // Skip frame 0 so procedural prototype slicing never delays first-frame presentation.
-    if (this.pendingProceduralPrototypes?.length > 0 && ++this.proceduralPrototypeFramesSeen > 1) {
+    if (this.pendingProceduralPrototypes?.length > 0 && this.detailLevels.settled && ++this.proceduralPrototypeFramesSeen > 1) {
       const stepNext = () => {
         const job = this.pendingProceduralPrototypes[0];
         if (!job) return;
         job.stepper ??= job.createStepper();
         const slice = job.stepper.step(4);
-        if (slice.length > 0) job.built.push(...slice);
+        for (const definition of slice) this.detailLevels.pack?.apply(definition);
+        job.built.push(...slice);
         if (job.stepper.remaining <= 0) {
           this.pendingProceduralPrototypes.shift();
           job.view?.appendProceduralPrototypes(job.built);

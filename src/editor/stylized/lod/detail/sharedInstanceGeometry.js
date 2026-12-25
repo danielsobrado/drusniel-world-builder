@@ -16,6 +16,7 @@ export function sharedInstanceGeometry(source, capacity) {
       : attribute);
   }
   geometry.setIndex(source.index);
+  geometry.userData = source.userData;
   geometry.morphAttributes = source.morphAttributes;
   geometry.morphTargetsRelative = source.morphTargetsRelative;
   for (const group of source.groups) geometry.addGroup(group.start, group.count, group.materialIndex);

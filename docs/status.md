@@ -60,7 +60,8 @@ Built and switched on. The run decides whether each stays on.
 | Grown buildings, in Sellean only | 61 | [Guide](guides/settlements/grown-buildings-2026-12-17.md) |
 | Placement rules | 60 | [Guide](guides/settlements/placement-rules-2026-12-25.md) |
 | People, wildlife and bandit camps (one den and one camp seen from outside, 2026-12-25) | 67 | [People](guides/gameplay/mock-people-2026-12-18.md), [wildlife](guides/gameplay/wildlife-and-bandits-2026-12-18.md) |
-| Ground plants, debris, shore and water plants culled to the view, each plant on its own | 83 | [Plan](plans/performance/performance-plan-2026-12-25.md), phase 1a |
+| Ground plants, debris, shore and water plants culled to the view, each plant on its own | 83 | [Guide](guides/vegetation/ground-detail-drawing-2026-12-25.md) |
+| Simpler versions of code-made ground plants and debris, chosen by pixel error | 84 | [Guide](guides/vegetation/ground-detail-drawing-2026-12-25.md) |
 | Mountain road cuttings and far terrain colour | 54, 55 | [Queue](queue/long-run-queue-2026-12-25.md) |
 | Fix for the instanced morph crash | 74 | [Queue](queue/long-run-queue-2026-12-25.md) |
 | Ocean P3 and P4 (P0–P2 passed on the RTX 5050; all candidates on cost nothing at the coast, 2026-12-25) | Own queue | [Ocean TODO](queue/ocean-gpu-acceptance-todo-2026-12-25.md) |
@@ -81,7 +82,7 @@ numbered 46.
 | [Settlement visual quality](plans/settlements/aaa-settlement-visual-quality-plan-2026-12-03.md) | P0 | P4, P5, P9 and P10 open; P1–P3 and P6–P8 partial |
 | [Foliage LOD and shadows](plans/vegetation/foliage-lod-and-shadow-roadmap-2026-12-01.md) | Lighting calibration | Proxy fidelity; leaf shadows apart from building shadows |
 | [Pass-specific rendering](plans/pass-specific-rendering/README.md) | Audit and first slice | Item 7 was inconclusive |
-| [Performance](plans/performance/performance-plan-2026-12-25.md) | Phase 0: cost counters by ground-detail layer, and QA switches for debris, shore, aquatic and town. Phase 1a: plants culled to the view | Native runs (items 82 and 83); phases 1b to 5 |
+| [Performance](plans/performance/performance-plan-2026-12-25.md) | Phase 0: cost counters by ground-detail layer, and QA switches for debris, shore, aquatic and town. Phase 1: plants culled to the view, simpler versions by pixel error | Native runs (items 82 to 84); phases 2 to 5 |
 | [Movement memory](plans/memory-optimization/movement-memory-retention-plan-2026-12-02.md) | Root leak fixed | Native A/B, stress matrix and WebGL soak; two disposal sites. [Wider plan](plans/memory-optimization/memory-optimization-plan-2026-12-01.md) |
 | [Three.js r187](plans/rendering/three-r187-improvement-roadmap-2026-11-26.md) | Running on r187; PRs 03, 04 and 06 measured, not promoted | The remaining candidates are fixtures only |
 | [Wall builder](plans/tiny-glade-wall-builder/README.md) | Phases 1–10 | [Phase 11](plans/tiny-glade-wall-builder/phase-11-look-feel-and-usability-2026-10-02.md) and the [fidelity ledger](plans/tiny-glade-wall-builder/full-fidelity-improvements-2026-10-02.md) |

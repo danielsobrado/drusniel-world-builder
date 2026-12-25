@@ -72,6 +72,12 @@ per-material constants; sweep changes with the vegetation lab. A key that change
 baked impostor pixels (`canopy*`, `crownCoreGrade`, normal blends) lands
 together with an impostor rebake.
 
+## Ground plants
+
+Ground plants, debris and shore life are culled one by one and drawn in the simplest baked version that looks the same — see
+[ground detail drawing](docs/guides/vegetation/ground-detail-drawing-2026-12-25.md). After changing a code-made plant or debris geometry run
+`npm run bake:detail-levels` and commit its two files, or that plant is drawn in full at every distance.
+
 ## Snow and moss coats
 
 Snow and moss on rocks, towns and trunks are coats with their own albedo,

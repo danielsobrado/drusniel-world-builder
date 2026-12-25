@@ -20,7 +20,7 @@ tracks this.
 | Area | Covers |
 |---|---|
 | [world](guides/world) | Biomes, looks, skies, mountains and who lives where |
-| [vegetation](guides/vegetation) | Foliage lighting |
+| [vegetation](guides/vegetation) | Foliage lighting, how ground plants are drawn |
 | [water](guides/water) | Water domains and the offshore ocean |
 | [rendering](guides/rendering) | Lighting, materials, snow and moss coats, post-processing, pipeline precache |
 | [settlements](guides/settlements) | Towns, grown buildings, skylit holds, placement and openings |
