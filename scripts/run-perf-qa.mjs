@@ -212,9 +212,12 @@ const environmentModule = import(${JSON.stringify(pathToFileURL(path.join(root, 
     // Activate the owned blank window before cold renderer work can block it.
     const startupFocus = await focusPerfBrowser(browser, page, { headed: ${hasFlag('headed')} });
     if (!(await startupFocus()).passed) throw new Error('Benchmark startup did not retain foreground focus.');
+    const { shieldStartup } = await import(${JSON.stringify(pathToFileURL(path.join(root, 'scripts/lib/perf-startup-shield.mjs')).href)});
+    const liftShield = await shieldStartup(context, ${JSON.stringify(targetUrl)});
     await page.goto(${JSON.stringify(targetUrl)}, { waitUntil: 'commit' });
     const captureFocus = await focusPerfBrowser(browser, page, { headed: ${hasFlag('headed')} });
     await page.waitForFunction(() => window.__perfQa != null, null, { timeout: ${timeoutMs} });
+    await liftShield();
 
     const rendererBackend = await page.evaluate(() => {
       const canvas = document.querySelector(

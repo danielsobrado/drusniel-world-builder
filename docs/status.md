@@ -54,15 +54,15 @@ Built and switched on. The run decides whether each stays on.
 | Baked ground detail and snow grain | 79 | [Guide](guides/rendering/terrain-surface-bake-2026-12-22.md) |
 | Visual realism: town materials (cost measured 2026-12-24: none; look not seen) | 75 | [Ledger](reports/world/visual-realism-2026-12-20.md) |
 | Regional HLOD and far vistas (vistas cost under 0.1 ms, 2026-12-24; stills not seen) | 63, 64 | [Report](reports/settlements/regional-hlod-2026-12-19.md), [plan](plans/rendering/hlod-architecture-and-phased-plan-2026-12-08.md) |
-| Umbra'kor cities (walked 2026-12-24; `E` at a town's gate works since then, about 13 s to get in), ruins and towers | 59, 62, 65 | [Carved city](plans/settlements/umbrakor-carved-city-2026-12-17.md), [region peoples](guides/world/region-peoples-2026-12-17.md) |
+| Umbra'kor cities (walked 2026-12-24; `E` at a town's gate works since then, 13 to 47 s to get in), ruins and towers (three seen from outside, 2026-12-25) | 59, 62, 65 | [Carved city](plans/settlements/umbrakor-carved-city-2026-12-17.md), [region peoples](guides/world/region-peoples-2026-12-17.md) |
 | Stonehold skylit holds (walked 2026-12-24; 18 to 60 s to get in from a town; large towns can run the PC out of memory) | 66 | [Guide](guides/settlements/skylit-holds-2026-12-17.md) |
 | Grown buildings, in Sellean only | 61 | [Guide](guides/settlements/grown-buildings-2026-12-17.md) |
 | Placement rules | 60 | [Guide](guides/settlements/placement-rules-2026-12-17.md) |
-| People, wildlife and bandit camps | 67 | [People](guides/gameplay/mock-people-2026-12-18.md), [wildlife](guides/gameplay/wildlife-and-bandits-2026-12-18.md) |
+| People, wildlife and bandit camps (one den and one camp seen from outside, 2026-12-25) | 67 | [People](guides/gameplay/mock-people-2026-12-18.md), [wildlife](guides/gameplay/wildlife-and-bandits-2026-12-18.md) |
 | Mountain road cuttings and far terrain colour | 54, 55 | [Queue](queue/long-run-queue-2026-12-25.md) |
 | Fix for the instanced morph crash | 74 | [Queue](queue/long-run-queue-2026-12-25.md) |
-| Ocean P3 and P4 (P0–P2 passed on the RTX 5050) | Own queue | [Ocean TODO](queue/ocean-gpu-acceptance-todo-2026-12-20.md) |
-| Shared environment GPU work, P3 onwards | Own queue | P0 and P1 passed on the CPU. P2, impostor compaction, was correct but 15–25% slower, so it was rejected. [TODO](queue/shared-gpu-environment-acceptance-todo-2026-12-19.md), [run order](queue/shared-gpu-environment-run-queue-2026-12-18.md), [plan](plans/rendering/shared-gpu-environment-optimization-2026-12-13.md) |
+| Ocean P3 and P4 (P0–P2 passed on the RTX 5050; all candidates on cost nothing at the coast, 2026-12-25) | Own queue | [Ocean TODO](queue/ocean-gpu-acceptance-todo-2026-12-25.md) |
+| Shared environment GPU work, P3 onwards | Own queue | All candidates on against off, 2026-12-25: a third faster in a town, equal at the coast. P0 and P1 passed on the CPU. P2, impostor compaction, was correct but 15–25% slower, so it was rejected. [TODO](queue/shared-gpu-environment-acceptance-todo-2026-12-25.md), [run order](queue/shared-gpu-environment-run-queue-2026-12-18.md), [plan](plans/rendering/shared-gpu-environment-optimization-2026-12-13.md) |
 | Particle orientation, settlement materials, shared air motion | Own report | [Tranche 12](reports/critical-path/critical-path-review-tranche-12-p0-2026-12-14.md) |
 | Settlement work of December 3 and 4 | None yet | [Integration](reports/settlements/settlement-integration-2026-12-03.md), [skyline](reports/settlements/settlement-skyline-architecture-2026-12-04.md), [trades](reports/settlements/settlement-trade-architecture-2026-12-03.md) |
 
@@ -128,6 +128,7 @@ took over its job.
 
 | Defect | Where |
 |---|---|
+| 36 of Ilondar's 502 towns, Winchwark (38,543 people) the largest, are missing from the world: their map points lie in water and `SettlementField.onLand` looks for land only about 1 km away | Item 59 |
 | After several camera cuts in a row, the grass blades never appear | Item 77 |
 | The impostors do not match the meadow trees' new bark scale, so `validate:assets:production` fails until the rebake | Item 77 |
 | `npm run qa:postprocessing:browser` needs a new run on the current Three.js revision | [Guide](guides/rendering/post-processing-2026-09-28.md) |

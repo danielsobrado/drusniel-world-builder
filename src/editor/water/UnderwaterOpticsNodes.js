@@ -104,7 +104,9 @@ export function createUnderwaterOpticsNodes({ beauty, depthTexture, cameraMatrix
         .mul(0.5).add(0.5)
         .mul(sin(angle.mul(13).sub(clock.mul(0.22)).add(1.7)).mul(0.5).add(0.5));
       const beams = fan.pow(3).mul(mix(float(0.3), float(1), smoothstep(-0.3, 1, alongSun)))
-        .mul(smoothstep(0, 0.02, oneMinus(alongSun.abs()))).mul(mix(transmittance.g, seaTransmission.g, state.oceanWeight).oneMinus()).mul(state.sun);
+        .mul(smoothstep(0, 0.02, oneMinus(alongSun.abs()))).mul(mix(transmittance.g, seaTransmission.g, state.oceanWeight).oneMinus()).mul(state.sun)
+        // Shafts are seen from inside the water: an eye above the waterline looks at its surface.
+        .mul(smoothstep(0, 0.15, state.depth));
       const inlandWater = mix(murk, seen, transmittance)
         .add(murk.mul(beams).mul(settings.shaftStrength));
       // A single water-column extinction applies to submerged geometry.

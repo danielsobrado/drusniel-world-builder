@@ -24,6 +24,7 @@ import {
   isSwimmingWaterState,
 } from '../../player/PlayerWaterState.js';
 import { CharacterMotionState } from '../CharacterMotionState.js';
+import { cutBodyAtEye } from '../firstPersonBody.js';
 import { createGait } from '../gait.js';
 import { CharacterAnimator } from './CharacterAnimator.js';
 import { ContactShadow } from './ContactShadow.js';
@@ -169,17 +170,21 @@ export class GlbCharacterView {
     model.scale.setScalar(scale);
     model.position.set(0, -bounds.min.y * scale - pivot, 0);
 
+    const materials = new Set();
     let triangles = 0;
     let vertices = 0;
     model.traverse((object) => {
       if (!object.isMesh) return;
       object.castShadow = true;
       object.receiveShadow = true;
+      for (const material of [object.material].flat()) materials.add(material);
       const geometry = object.geometry;
       const count = geometry.index?.count ?? geometry.attributes.position?.count ?? 0;
       triangles += Math.floor(count / 3);
       vertices += geometry.attributes.position?.count ?? 0;
     });
+
+    for (const material of materials) cutBodyAtEye(material);
 
     this.body = new THREE.Group();
     this.body.name = 'hero-body';

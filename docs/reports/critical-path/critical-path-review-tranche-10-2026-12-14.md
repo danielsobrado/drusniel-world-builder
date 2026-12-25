@@ -107,7 +107,7 @@ npm run build
 
 Wait for explicit PC availability and follow
 [performance QA](../../guides/qa/perf-qa-2026-12-22.md),
-[environment acceptance](../../queue/shared-gpu-environment-acceptance-todo-2026-12-19.md),
+[environment acceptance](../../queue/shared-gpu-environment-acceptance-todo-2026-12-25.md),
 [environment run queue](../../queue/shared-gpu-environment-run-queue-2026-12-18.md),
 and [long-run queue](../../queue/long-run-queue-2026-12-25.md). Use a clean frozen SHA,
 native RTX 4080 reference adapter, matching viewport, map, seed, clock,

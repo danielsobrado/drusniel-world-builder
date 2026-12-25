@@ -117,6 +117,7 @@ import { SnowPowderKicks } from './editor/stylized/powder/SnowPowderKicks.js';
 import { WorldAmbience } from './editor/stylized/ambient/WorldAmbience.js';
 import { HeroSelectUi } from './editor/character/HeroSelectUi.js';
 import { updateCharacterOcclusion } from './editor/character/CharacterOcclusion.js';
+import { setBodySeenFromInside } from './editor/character/firstPersonBody.js';
 import { WorldWindPass } from './editor/weather/wind/WorldWindPass.js';
 import { WaterfallMist } from './editor/stylized/mist/WaterfallMist.js';
 import { WaterInteractionSurface } from './editor/stylized/WaterInteractionSurface.js';
@@ -2427,6 +2428,7 @@ const settlementGroundBounce = new SettlementGroundBounce(
       const wantVisible = walking && !characterView.captureHidden
         && (viewModeController.isThirdPerson || characterInFirstPerson);
       if (characterView.visible !== wantVisible) characterView.setVisible(wantVisible);
+      setBodySeenFromInside(!viewModeController.isThirdPerson);
       if (wantVisible) {
         const deltaSeconds = lastCharacterTimestamp === null
           ? 0

@@ -33,7 +33,7 @@ strict validation, appropriate logging and bounded resource ownership.
 
 ### Required reading / existing ownership
 
-- [Ocean GPU acceptance TODO](../../queue/ocean-gpu-acceptance-todo-2026-12-20.md):
+- [Ocean GPU acceptance TODO](../../queue/ocean-gpu-acceptance-todo-2026-12-25.md):
   hardware gate for the source techniques; do not promote them by association.
 - [Ocean phase II](../water/ocean-storm-phase-ii-2026-12-12.md).
 - [Player movement performance QA](../../guides/qa/perf-qa-2026-12-22.md).
@@ -1055,7 +1055,7 @@ P2 isolated correctness/timing fixture now exercises actual GpuTreeImpostorBatch
 control and workgroup candidate with exact expected visible IDs, partial groups,
 empty reset and 65,536-record capacity. Timing is optional and uses ABBA cull
 runs. It tests compute only, not the real impostor material draw or world
-performance. See the [native acceptance TODO](../../queue/shared-gpu-environment-acceptance-todo-2026-12-19.md).
+performance. See the [native acceptance TODO](../../queue/shared-gpu-environment-acceptance-todo-2026-12-25.md).
 All hardware runs are pending. Full-world opt-in plumbing and async pilot
 integration remain TODO.
 

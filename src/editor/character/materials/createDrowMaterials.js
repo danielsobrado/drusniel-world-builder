@@ -19,6 +19,7 @@
  * `test/character-material-contract.test.js` pins it.
  */
 
+import { cutBodyAtEye } from '../firstPersonBody.js';
 import * as THREE from 'three/webgpu';
 import {
   attribute, clamp, dot, float, fract, positionLocal, sin, smoothstep, uv, vec2, vec3,
@@ -45,7 +46,7 @@ function baseMaterial(name) {
   material.side = THREE.DoubleSide;
   material.metalness = 0;
   material.sheenRoughness = 0.65;
-  return material;
+  return cutBodyAtEye(material);
 }
 
 /**

@@ -96,7 +96,7 @@ release gates).
 ## Shared GPU environmental optimization
 
 Follow the [phased environmental GPU plan](docs/plans/rendering/shared-gpu-environment-optimization-2026-12-13.md)
-and [native acceptance TODO](docs/queue/shared-gpu-environment-acceptance-todo-2026-12-19.md)
+and [native acceptance TODO](docs/queue/shared-gpu-environment-acceptance-todo-2026-12-25.md)
 when working on vegetation, weather, snow, sand, particles or shared GPU preparation.
 Use existing owners. Since 2026-12-19 the user wants every candidate on in `main`
 ahead of its native acceptance; the runs decide whether one stays on. Keep off only what a
@@ -111,7 +111,7 @@ materials/animation, shared atmospheric motion and resource lifecycle.
 
 ## Pending ocean GPU acceptance
 
-The [ocean GPU acceptance TODO](docs/queue/ocean-gpu-acceptance-todo-2026-12-20.md)
+The [ocean GPU acceptance TODO](docs/queue/ocean-gpu-acceptance-todo-2026-12-25.md)
 is the dedicated queue for outstanding water/FFT hardware work. Before further
 ocean optimization or enabling experimental flags, read it and check which
 gates have actually passed. When the user explicitly confirms the GPU/PC is

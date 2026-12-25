@@ -48,6 +48,20 @@ Items 63, 64, 68 and 69 need no arm: `--vista 0`, `hlodOptions=none`, `?vegetati
 terrain disc); compare its runner against the previous runner by SHA instead. Run every A/B with `main` as B
 against an arm as A, both at `cd6e7326` or later.
 
+**Everything on against everything off (2026-12-25, `1ef060ac`, `laptop-rtx5050`): on is as fast or faster, so the set stays on.**
+The off arm is `1ef060ac` with the 65 switches of `ambient-effects`, `exploration`, `render-enhancements`, `terrain-material-bake`
+and `water-visual` that had not been accepted yet, and five `hlod.options`, turned off (`refs/qa/all-off-1225`, local). Order on, off, off, on;
+`--headed --warmup 8 --settle --gpuTimings 1`. Medians and p95 in ms:
+
+| Route | Frame p50 on / off | Frame p95 on / off | Longest frame on / off | GPU p50 on / off |
+|---|---|---|---|---|
+| Town, `settlement-approach --burg 21` | 24.2, 24.0 / 31.5, 32.5 | 55, 65 / 110, 101 | 120, 108 / 1206, 1306 | 23.3, 23.4 / 33.7, 34.0 |
+| Coast, `chunk-cross --pose coast` | 13.8, 14.3 / 14.2, 14.1 | 47, 51 / 47, 41 | 107, 99 / 89, 84 | 7.7, 7.2 / 7.6, 7.7 |
+| Forest, `chunk-cross --pose core-rainforest` | 17.2 / 22.0 | 51 / 51 | 123 / 155 | 17.1 / 17.6 |
+
+The forest has one run a side: the first run of each server never finished loading. This judges the set, not each switch, and
+no snow, sand or storm was on these routes. Reports `tmp/alloff/`.
+
 ## How to run the queue
 
 1. **Ask first.** The go-ahead must come from the user in chat, for this run.
@@ -1975,8 +1989,13 @@ were trimmed and levelled offline but not heard in game.
   6.3 s on the same spot, the prompt there again. JS heap 1.7 GB before, 2.3 GB inside.
 - **Vhaltha (238) and Cyvazin (18):** inside after 32.1 and 76.0 s, p95 13.0 and 15.8 ms; Vhaltha back on the same spot in 52 s. Another session was rendering on the
   same graphics card, so these times and those of Shuzanbund are not fair. Cyvazin's page crashed on the way out, as in item 66.
-- Still to do: Olothionfena (96, the terrain worker failed on loading), Xaalben (58) and Narirethlas (9) (the script did not find them), Kerarithalk, Buguall, resuming
-  inside a city after a reload, and all times again on a free PC.
+- **Olothionfena (96), 2026-12-25, free graphics card:** inside after 47.0 s, frame p50 6.9 ms, p95 9.2, 47 draws; back outside after 73.6 s on the same spot.
+- **Xaalben (58) and Narirethlas (9) do not exist in the world**, nor do Sirdluven, Melranderi and the hold Bizarbar: 36 of the map's 502 towns are lost, Winchwark
+  (38,543 people) the largest. Their points lie in water and `SettlementField.onLand` looks for land only about 1 km away; 34 of them have firm ground within 5 km.
+- **Sshanderi (60), 2026-12-25:** inside after 13.9 s, frame p50 6.1 ms, p95 7.0, 67 draws; back outside after 8.3 s on the same spot.
+- **Buguall (313) and Duskhynnocrin (325), 2026-12-25:** the gate and its prompt appear; the script's own time limit ended both runs as `E` was pressed, so neither was
+  entered. Both gates stand on steep ground beside water, and at Duskhynnocrin a sheet of water lies along the slope before the gate: look at that again.
+- Still to do: Buguall, Duskhynnocrin, Kerarithalk, resuming inside a city after a reload, and fair times for Vhaltha, Cyvazin and Shuzanbund.
 
 - **Gates partly seen 2026-12-24 (`laptop-rtx5050`, main after `9217866c`), cities not entered.** Metasadhell, Buguall and
   Kerarithalk show a closed gate set in rock, with nothing of an old town round it. Kerarithalk's first shot, taken as soon
@@ -2136,7 +2155,11 @@ were trimmed and levelled offline but not heard in game.
   incomplete scenery, missing regional work, lost focus and divergent routes.
   Record results by switch, camera pose, adapter and revision.
 
-### 65. Ruins and towers above Umbra'kor · native look and approach cost — queued
+### 65. Ruins and towers above Umbra'kor · native look and approach cost — partly seen 2026-12-25
+
+- **Seen 2026-12-25 (`laptop-rtx5050`):** one tower and two ruins from 30 and 95 m at noon and 30 m at dusk; pictures `tmp/tour/op-*`. They stand on the ground in the
+  region's own dark stone, with rocks round them. For about the first 9 s after a teleport the plain far version stands even at 30 m. Walking up within half a minute of
+  the teleport, frame p50 was 53 to 59 ms and p95 96 to 149, so that is streaming, not the cost of the ruin. Not done: snow, fire, wardens, doors, sounds and the A/B.
 
 - Added 2026-12-17. Not approved to run. Same preconditions and snapshot server as item 56, at a SHA that contains
   `src/editor/world/settlements/ruins/`. What they are: [ruins and towers](../guides/world/region-peoples-2026-12-17.md#ruins-and-towers).
@@ -2170,7 +2193,10 @@ were trimmed and levelled offline but not heard in game.
 - Walk up every flight, over the bridge, into a forge and an open home. The camera must stay out of the rock.
 - Frame-time p95, draws and load time at the gate and on the top terrace, beside `showcase-umbrakor-cavern`.
 
-### 67. People, daylight in the holds, wildlife and bandit camps · native look and cost — queued
+### 67. People, daylight in the holds, wildlife and bandit camps · native look and cost — partly seen 2026-12-25
+
+- **Seen 2026-12-25 (`laptop-rtx5050`):** one den and one camp, 30 and 95 m, noon and dusk (`tmp/tour/op-den0-*`, `op-camp0-*`): both stand on the ground and read from afar.
+  Their animals and bandits were not looked at.
 
 - Added 2026-12-17. Not approved to run. Same preconditions and snapshot server as item 56, at a SHA that contains
   `src/editor/creatures/`. What they are: [stand-in people](../guides/gameplay/mock-people-2026-12-18.md),
