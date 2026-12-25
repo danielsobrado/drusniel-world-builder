@@ -3,7 +3,13 @@ import { prototypeRootSeat } from '../../stylized/forest/treeRootSeat.js';
 
 const LAYERS = Object.freeze({ grass: 'meadowGrass', trees: 'treeView', rocks: 'rockView',
   bushes: 'bushView', flowers: 'flowerView', details: 'groundDetailView', tropical: 'tropicalKitView',
-  crags: 'alpineRockView' });
+  crags: 'alpineRockView', debris: 'forestDebrisView', shore: 'shoreLifeView',
+  aquatic: 'aquaticPlantView', town: 'settlementView' });
+
+/** Towns hang off the terrain, every other layer off the stylized surface. */
+function layerView(editor, name) {
+  return name === 'town' ? editor.terrainView?.settlementView : editor.stylizedSurface[LAYERS[name]];
+}
 
 function renderRoots(view) {
   if (!view) return [];
@@ -25,7 +31,7 @@ export class WorldVisualLayerControls {
     for (const [name, visible] of Object.entries(values)) {
       if (typeof visible !== 'boolean') throw new Error(`Visual layer ${name} must be boolean`);
       if (visible) continue;
-      for (const root of renderRoots(this.editor.stylizedSurface[LAYERS[name]])) {
+      for (const root of renderRoots(layerView(this.editor, name))) {
         root.traverse(node => {
           if (this.originalMasks.has(node)) return;
           this.originalMasks.set(node, node.layers.mask);
@@ -67,9 +73,9 @@ export function worldVisualVegetation(editor, { radius = 160, limit = 96 } = {})
           visible: Math.abs(project.x) <= 1 && Math.abs(project.y) <= 1 && Math.abs(project.z) <= 1 } };
     });
   const materials = {};
-  for (const [layer, key] of Object.entries(LAYERS)) {
+  for (const layer of Object.keys(LAYERS)) {
     const found = new Set(); materials[layer] = [];
-    for (const root of renderRoots(e.stylizedSurface[key])) root.traverse(node => {
+    for (const root of renderRoots(layerView(e, layer))) root.traverse(node => {
       for (const material of Array.isArray(node.material) ? node.material : [node.material]) {
         if (!material || found.has(material)) continue;
         found.add(material);

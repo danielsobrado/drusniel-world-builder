@@ -150,3 +150,16 @@ test('pressure reserves published town tiers while preserving full near demand t
   selected.unknown = 1;
   assert.equal(evaluateSceneryDemand(cells, new Set(), settings, true).pressured.has('3:0'), true);
 });
+
+test('each ground-detail layer reports its own share, and the shares add up to the detail kind', () => {
+  const s = surface();
+  const view = (layerName, triangles) => ({ layerName, layerConfig: {}, prototypes: [[part(triangles)]],
+    manifestCache: new Map([['0:0', { placements: [{ prototypeIndex: 0 }, { prototypeIndex: 0 }] }]]) });
+  s.detailViews = [view('groundDetail', 100), view('forestDebris', 300)];
+  const cells = drain(collectRegionalSceneryDemand(s, { chunkX: 0, chunkZ: 0 }, 128, settings, new WeakMap(), new RegionalRenderCostModel(s)));
+  const { detailCosts, layerCosts, requestedCost } = evaluateSceneryDemand(cells, new Set(), settings, true);
+  assert.equal(detailCosts.groundDetail.requested.triangles, 200);
+  assert.equal(detailCosts.forestDebris.selected.triangles, 600);
+  assert.equal(layerCosts.detail.requested.triangles, 800);
+  assert.equal(requestedCost.triangles, 800, 'attribution does not count a layer twice');
+});

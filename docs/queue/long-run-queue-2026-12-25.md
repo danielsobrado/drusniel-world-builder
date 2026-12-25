@@ -2845,6 +2845,18 @@ were trimmed and levelled offline but not heard in game.
 - **If it fails:** restore `public/assets/ground/layers/litter.webp` or `mossy.webp` from `426ba26`; for moss alone, raise its
   chroma in `scripts/bake-ground-layers.mjs`.
 
+### 82. Performance plan phase 0 · GPU cost by vegetation layer — queued
+
+- Added 2026-12-25 for the [performance plan](../plans/performance/performance-plan-2026-12-25.md). Precondition: the PC is free,
+  native WebGPU adapter, no QA servers or orphaned Playwright processes. Serve the commit that added this item with
+  `node scripts/serve-world-visual-snapshot.mjs <sha> 5271`: later commits cull or simplify the plants this measures.
+- **Cost by layer:** `node scripts/run-vegetation-family-cost.mjs --url http://127.0.0.1:5271 --out tmp/perf-plan/family-cost.json`. It now also
+  hides debris, shore, aquatic and town. It opens a window; about 12 sets of 480 frames, twice, at four poses.
+- **Culling as it was:** `npm run qa:perf -- --headed --qa chunk-cross --pose core-rainforest --warmup 8 --duration 12 --settle --gpuTimings 1 --url
+  "http://127.0.0.1:5271/?detailVisibility=<0|1>" --out tmp/perf-plan/vis-<0|1>-<n>.json`, in the order 0, 1, 1, 0. Compare GPU p50, frame p50 and p95, and
+  `regionalCost.detail.<layer>.selected.triangles`.
+- **Decides:** if `details`, `tropical`, `debris`, `shore` and `aquatic` together cost under 3 ms in `core-rainforest`, phase 5 comes before phase 1b.
+
 ## Findings waiting for the 0B report
 
 Recorded 2026-12-01, from reading the code at `1643ea82` (nothing run):

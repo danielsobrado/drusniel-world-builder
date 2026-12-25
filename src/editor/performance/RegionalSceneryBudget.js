@@ -4,13 +4,28 @@ import { RegionalRenderCostModel, addRenderCost, effectiveRenderCost, emptyRende
 import { PerfCounters } from './qa/PerfCounters.js';
 import { chunkRingDistance, collectRegionalSceneryDemand, sceneryChunkKey } from './RegionalSceneryDemand.js';
 
+function addPhaseCosts(target, costs) {
+  for (const [name, cost] of Object.entries(costs ?? {})) {
+    const layer = target[name] ??= { requested: emptyRenderCost(), selected: emptyRenderCost() };
+    addRenderCost(layer.requested, cost.requested);
+    addRenderCost(layer.selected, cost.selected);
+  }
+}
+
+function publishPhaseCosts(prefix, costs) {
+  for (const phase of ['requested', 'selected']) {
+    PerfCounters.set(`${prefix}.${phase}.triangles`, costs?.[phase]?.triangles ?? 0);
+    PerfCounters.set(`${prefix}.${phase}.draws`, costs?.[phase]?.draws ?? 0);
+  }
+}
+
 export function evaluateSceneryDemand(cells, previous, settings, geometryCosts = false) {
   const pressured = new Set();
   let maxUnits = 0;
   let totalUnits = 0;
   const totals = {};
   const requestedCost = emptyRenderCost(), selectedCost = emptyRenderCost();
-  const layerCosts = {};
+  const layerCosts = {}, detailCosts = {};
   let peakTriangles = 0, peakDraws = 0, fallbackChunks = 0;
   for (const [key, demand] of cells) {
     let units = 0;
@@ -27,11 +42,8 @@ export function evaluateSceneryDemand(cells, previous, settings, geometryCosts =
       const { requested, selected } = demand.renderCost;
       addRenderCost(requestedCost, requested);
       addRenderCost(selectedCost, selected);
-      for (const [kind, cost] of Object.entries(demand.renderCost.layers ?? {})) {
-        const layer = layerCosts[kind] ??= { requested: emptyRenderCost(), selected: emptyRenderCost() };
-        addRenderCost(layer.requested, cost.requested);
-        addRenderCost(layer.selected, cost.selected);
-      }
+      addPhaseCosts(layerCosts, demand.renderCost.layers);
+      addPhaseCosts(detailCosts, demand.renderCost.detailLayers);
       // Town tier selection is independent of spatial pressure. Reserve its current
       // published cost instead of charging every distant building at the near tier.
       const town = demand.renderCost.layers?.town;
@@ -51,7 +63,7 @@ export function evaluateSceneryDemand(cells, previous, settings, geometryCosts =
     } else if (geometryCosts) fallbackChunks++;
     if (pressure) pressured.add(key);
   }
-  return { pressured, maxUnits, totalUnits, totals, requestedCost, selectedCost, peakTriangles, peakDraws, fallbackChunks, layerCosts };
+  return { pressured, maxUnits, totalUnits, totals, requestedCost, selectedCost, peakTriangles, peakDraws, fallbackChunks, layerCosts, detailCosts };
 }
 
 function sameKeys(a, b) {
@@ -178,11 +190,11 @@ export class RegionalSceneryBudget {
         PerfCounters.set('regionalCostPeakEffectiveDraws', result.peakDraws);
         PerfCounters.set('regionalCostFallbackChunks', result.fallbackChunks);
         for (const kind of Object.keys(this.settings.spatialWeights)) {
-          for (const phase of ['requested', 'selected']) {
-            const cost = result.layerCosts[kind]?.[phase];
-            PerfCounters.set(`regionalCost.${kind}.${phase}.triangles`, cost?.triangles ?? 0);
-            PerfCounters.set(`regionalCost.${kind}.${phase}.draws`, cost?.draws ?? 0);
-          }
+          publishPhaseCosts(`regionalCost.${kind}`, result.layerCosts[kind]);
+        }
+        // A layer that left the window reports zero, not its last value.
+        for (const { layerName } of surface.detailViews ?? []) {
+          publishPhaseCosts(`regionalCost.detail.${layerName}`, result.detailCosts[layerName]);
         }
       }
       PerfCounters.inc('regionalSpatialSamples');

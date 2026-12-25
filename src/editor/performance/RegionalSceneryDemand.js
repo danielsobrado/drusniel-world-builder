@@ -39,7 +39,7 @@ export function* collectRegionalSceneryDemand(surface, focus, size, settings, to
     if (!cell) cells.set(key, cell = {});
     cell[kind] = (cell[kind] ?? 0) + count;
   };
-  const addCost = (key, kind, estimate) => {
+  const addCost = (key, kind, estimate, detailLayer = null) => {
     if (!estimate || !inScope(key)) return;
     let cell = cells.get(key);
     if (!cell) cells.set(key, cell = {});
@@ -49,6 +49,12 @@ export function* collectRegionalSceneryDemand(surface, focus, size, settings, to
     addRenderCost(cell.renderCost.selected, estimate.selected);
     addRenderCost(layer.requested, estimate.requested);
     addRenderCost(layer.selected, estimate.selected);
+    if (detailLayer) {
+      // Attribution only: admission and pressure keep treating detail as one kind.
+      const share = (cell.renderCost.detailLayers ??= {})[detailLayer] ??= { requested: emptyRenderCost(), selected: emptyRenderCost() };
+      addRenderCost(share.requested, estimate.requested);
+      addRenderCost(share.selected, estimate.selected);
+    }
     if (admissionContext?.rendererAdmission) {
       layer.active ??= emptyRenderCost();
       layer.current ??= emptyRenderCost();
@@ -81,7 +87,8 @@ export function* collectRegionalSceneryDemand(surface, focus, size, settings, to
           && view.previousPlan && !costModel.planEntry(view, key)) { yield; continue; }
       add(key, kind, entry.placements?.length ?? 0);
       if (costModel && inScope(key)) {
-        addCost(key, kind, yield* costModel.manifest(view, kind, key, entry.placements, admissionContext?.rendererAdmission));
+        addCost(key, kind, yield* costModel.manifest(view, kind, key, entry.placements, admissionContext?.rendererAdmission),
+          kind === 'detail' ? view.layerName : null);
       }
       yield;
     }

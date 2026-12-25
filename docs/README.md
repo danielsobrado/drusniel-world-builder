@@ -39,6 +39,7 @@ Single plans are filed by area. A plan in several parts has a folder of its own:
 | Visual realism | [00 Start](plans/visual-realism/00-start-2026-12-20.md) |
 | LOD transitions | [00 Baseline](plans/lod-transitions/00-baseline-2026-12-22.md) |
 | Pass-specific rendering | [README](plans/pass-specific-rendering/README.md) |
+| Performance | [Plan](plans/performance/performance-plan-2026-12-25.md) |
 | Memory | [Optimization plan](plans/memory-optimization/memory-optimization-plan-2026-12-01.md) |
 | Medieval construction | [README](plans/procedural-medieval-construction/README.md) |
 | Wall builder | [README](plans/tiny-glade-wall-builder/README.md) |

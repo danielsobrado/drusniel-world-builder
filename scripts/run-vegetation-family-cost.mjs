@@ -13,7 +13,7 @@ import { familyCosts } from './lib/vegetation-family-cost.mjs';
 const { values: args } = parseArgs({ options: {
   url: { type: 'string' }, out: { type: 'string', default: 'tmp/vegetation-family-cost.json' },
   poses: { type: 'string', default: 'core-rainforest,core-wetland,core-deciduous,grassland' },
-  families: { type: 'string', default: 'trees,bushes,grass,details,flowers,rocks,tropical' },
+  families: { type: 'string', default: 'trees,bushes,grass,details,flowers,rocks,tropical,debris,shore,aquatic,town' },
   frames: { type: 'string', default: '480' }, rounds: { type: 'string', default: '2' },
 } });
 if (!args.url) throw new Error('Usage: node scripts/run-vegetation-family-cost.mjs --url <server>');
