@@ -1,3 +1,4 @@
+import { setFarSeaAir } from '../FarSeaColor.js';
 import * as THREE from 'three/webgpu';
 import {
   abs,
@@ -155,6 +156,7 @@ export class SunHazeFog {
     this.density.value = active.density ?? 0;
     this.presence.value = sky ? sunPresence : 0;
     this.aerialScale.value = sky ? densityScale : 0;
+    setFarSeaAir({ distance: this.settings.aerialDistance / Math.max(1e-6, this.aerialScale.value), most: this.settings.aerialMax });
   }
 
   dispose() {

@@ -73,7 +73,8 @@ import { createFrozenWaterNodes } from './FrozenWaterNodes.js';
 import { rippleFieldSlope } from '../water/rippleFieldNode.js';
 import { sampleCoastalRockImpactState } from './CoastalRockImpactStateNodes.js';
 import { surfaceMaskTextureUv } from '../world/SurfaceMaskTexture.js';
-import { WATER_RIM_CREST_LEVEL, waterHorizonColor, waterRimFlattenWeight, waterRimWeight } from './WaterHorizonRim.js';
+import { WATER_RIM_CREST_LEVEL, waterRimFlattenWeight, waterRimWeight } from './WaterHorizonRim.js';
+import { waterRimColor } from './FarSeaColor.js';
 
 const FRESNEL_POWER = 5;
 const LOW_SURFACE_RAMP_MIN = 0.2;
@@ -842,9 +843,9 @@ export function createStylizedWaterMaterial({
       .mul(sea.mask).mul(waterCoverage).mul(reflectionVisibility).mul(open)
       .mul(oneMinus(clamp(foamAmount, 0, 1))));
   }
-  // Past the rim there is only sky: any water there takes the horizon haze, opaque.
+  // Past the rim the far ground carries the water on: any water there takes the far sea's colour, opaque.
   // Not only the sea's: a chunk compiled without the ocean variant stood out as a dark slab.
-  lit = mix(lit, waterHorizonColor, rim);
+  lit = mix(lit, waterRimColor(), rim);
   alpha = mix(alpha, waterCoverage.mul(waterlineFade), rim);
   material.colorNode = lit;
   material.opacityNode = alpha;

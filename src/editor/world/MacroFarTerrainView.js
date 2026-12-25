@@ -8,6 +8,7 @@ import {
   distance,
   mix,
   oneMinus,
+  positionGeometry,
   positionWorld,
   smoothstep,
   uniform,
@@ -23,7 +24,9 @@ import { FarTerrainSampleCache } from './FarTerrainSampleCache.js';
 import { settlementPreparationFor } from './settlements/SettlementPreparation.js';
 import { stormSnowCoverUniform } from '../weather/storm/stormGroundUniforms.js';
 import { groundAirEmission } from '../stylized/forest/foliageLight.js';
+import { configureFarSea, farSeaColor, raiseFarSea } from '../stylized/FarSeaColor.js';
 
+const WATER_TILE_ID = 0;
 const DEFAULT_RADIUS_METERS = 10000;
 const DEFAULT_INNER_RADIUS_METERS = 256;
 const DEFAULT_RADIAL_RESOLUTION = 160;
@@ -212,9 +215,19 @@ export class MacroFarTerrainView {
     material.colorNode = ground;
     material.normalNode = surface.normal;
     // The near terrain's air in-scatter at its full reach, so the seam between them does not step.
-    material.emissiveNode = groundAirEmission(config.stylizedSurface?.sky?.groundAir ?? 1);
+    const air = groundAirEmission(config.stylizedSurface?.sky?.groundAir ?? 1);
+    // Water is drawn unlit, in the very colour the resident sheet runs out into, so no band parts them.
+    const water = oneMinus(smoothstep(0, 0.5, attribute('environmentBiome', 'float').sub(WATER_TILE_ID).abs()));
+    material.positionNode = raiseFarSea(material.positionNode ?? positionGeometry, water);
+    const sea = varying(water);
+    const land = oneMinus(sea);
+    material.emissiveNode = mix(air, farSeaColor(), sea);
     const aerial = config.stylizedSurface?.sky?.aerial;
-    if (!aerial || !(aerial.strength > 0)) return material;
+    configureFarSea({ aerial, seaLevel: config.world?.seaLevel, depth: this.heightBias });
+    if (!aerial || !(aerial.strength > 0)) {
+      material.colorNode = ground.mul(land);
+      return material;
+    }
 
     // One haze per view: the backdrop fades to the scene's fog colour, which the
     // sky's look writes (setFogColor). A separate horizon colour drew far land cyan.
@@ -242,7 +255,7 @@ export class MacroFarTerrainView {
     const valley = this.vistaConfig && oneMinus(smoothstep(
       config.world.seaLevel ?? 0, this.vistaConfig.alpineStartMeters, positionWorld.y,
     )).mul(distanceHaze).mul(aerial.strength * this.vistaConfig.valleyHaze);
-    material.colorNode = mix(ground, horizon, valley ? mix(haze, 1, clamp(valley, 0, 1)) : haze);
+    material.colorNode = mix(ground, horizon, valley ? mix(haze, 1, clamp(valley, 0, 1)) : haze).mul(land);
     return material;
   }
 

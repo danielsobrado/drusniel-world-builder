@@ -27,6 +27,7 @@ import { createCoastPatternOrigins } from './stylized/CoastSwashShading.js';
 import { CoastalSwashField } from './water/CoastalSwashField.js';
 import { waterVisualClock } from './water/WaterVisualClock.js';
 import { updateWaterResidentRim } from './stylized/WaterHorizonRim.js';
+import { updateFarSea } from './stylized/FarSeaColor.js';
 import { createTerrainTransitionPatterns } from './materials/TerrainTransitionNodes.js';
 import { resolveBlownStreaks } from './stylized/ambient/BlownStreaks.js';
 import { resolveFrost } from './stylized/ambient/FrostShading.js';
@@ -664,6 +665,7 @@ export class InfiniteTerrainView {
     this.coastalSwash?.update(camera, waterVisualClock.value);
     updateWaterResidentRim({ focusChunk: this.focusChunk, chunkSize: this.chunkSize, tileSize: this.worldStore.tileSize,
       loadRadius: this.streamingConfig.loadRadius, floatingOrigin: this.floatingOrigin, fogColor: this.scene?.fog?.color });
+    updateFarSea({ present: this.macroFarTerrain?.mesh?.visible, fog: this.scene?.fog });
     try {
       this.beforeMainRender?.(camera);
       // With GPU occlusion on, `draw` runs without the renderer's scene-matrix walk

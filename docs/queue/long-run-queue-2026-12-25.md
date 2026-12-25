@@ -2009,7 +2009,9 @@ were trimmed and levelled offline but not heard in game.
 
 - **Open:** the second browser to use the same QA server was ready only after about 205 s, three times out of three, against about 70 s on a fresh server. The
   script's own time limit then ended those visits (Buguall, Xaalben, Cyvazin); the times above are from fresh servers. The cause of the wait is not known.
-- Still to do: resuming inside a city after a reload.
+- Resuming inside a city after a reload: **passed** (2026-12-25, Duskhynnocrin). Reloaded twice inside, at the QA address and at the
+  plain one: back in the same city after 28 and 26 s, at its entrance, with the way out kept. Leaving then took 52 s, because the
+  surface world had not been loaded yet, and ended by the same gate. No errors.
 
 - **Gates partly seen 2026-12-24 (`laptop-rtx5050`, main after `9217866c`), cities not entered.** Metasadhell, Buguall and
   Kerarithalk show a closed gate set in rock, with nothing of an old town round it. Kerarithalk's first shot, taken as soon
@@ -2038,7 +2040,14 @@ were trimmed and levelled offline but not heard in game.
 - **Two faults seen there and fixed 2026-12-25.** Towns were planned before the rivers cut their valleys, so 2,357 houses stood more than 5 m off their ground;
   now none does (`learnValleys`). Ormelve (15 ms) and Klear (428, 19.5 ms) were looked at after it. And the far ground had a hole 256 m wide that showed once
   the player had gone far enough from where the world was centred (`world.farTerrain.innerRadiusMeters`, now 4).
-- Seen and not fixed: from high up the near sea is a pale square against the far sea; Klear's square still slopes.
+- **Pale near sea fixed 2026-12-25** (`FarSeaColor.js`): the sheet's rim and the far ground's water take one colour, read from the
+  line of sight, and the sheet makes up the fog that the lower far ground takes. At x 69103, z -73060 the step at the join fell from a
+  white band to nothing measurable at 9 m, and to 2 of 255 levels at 140 m. Frame p50 with it: calm 11.9, high 9.7, low sun 11.0,
+  storm 11.3 ms (before: 12.2, 12.4, 14.3, 13.8; one run each, so not proof of a gain).
+- Short looks the same day, one run each, no errors: snow 13.1 ms and snowstorm 12.1 ms (Ilondar, x -31381, z -10171), sand 10.6 ms and
+  sandstorm 10.4 ms (`erg-ridge`). These are looks, not the A/B runs of the snow and sand items. At full strength the snowstorm whites
+  out nearly the whole view, and the sandstorm is thin by comparison.
+- Seen and not fixed: Klear's square still slopes.
 - **Seen from above 2026-12-24 (`laptop-rtx5050`):** Persfordbu, Todtlin, Shiz, Thenarienor and Jalfa: squares open, no house in
   the water. Persfordbu, Todtlin and Jalfa were not fully loaded after 45 s. Thenarienor called itself ready after 5 s while
   still showing plain stand-in houses. Not done: the walks, Vorkila, Uzar, the farm belts and the A/B.

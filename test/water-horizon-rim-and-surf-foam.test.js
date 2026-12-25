@@ -4,6 +4,7 @@ import { createTerrainChunkDescriptor } from '../src/editor/world/TerrainStreami
 import {
   updateWaterResidentRim, waterResidentCenter, waterResidentHalfExtent, waterRimAmount, waterRimFlattenAmount, WATER_RIM_START,
 } from '../src/editor/stylized/WaterHorizonRim.js';
+import { FAR_SEA_MIRROR, farSeaExtraFog, farSeaSkyShare } from '../src/editor/stylized/FarSeaColor.js';
 import { surfFoamEnvelope, SURF_FOAM_BREAKUP, SWASH_FOAM_BREAKUP } from '../src/editor/water/SeaSurfMath.js';
 
 test('the water rim is level and hazed at the edge of the always-resident square', () => {
@@ -51,4 +52,30 @@ test('swash foam on the water keeps to the waterline instead of netting the shel
   // A metre and more under a shallow shelf, nothing is left of the wash's lace.
   assert.equal(surfFoamEnvelope(0.5, b.depthFadeEndMeters, 1, b), 0);
   assert.equal(surfFoamEnvelope(b.reachMeters, 0.1, 0.5, b), 0);
+});
+
+test('the far sea keeps its own colour near the sheet and pales only toward the horizon', () => {
+  // Down at the sheet's edge from a hilltop, and from a beach-goer's eye: water, not haze.
+  assert.ok(farSeaSkyShare(0.4, 140) < 0.1);
+  assert.ok(farSeaSkyShare(9 / 320, 9) <= FAR_SEA_MIRROR);
+  // The flatter the look, the more sky; never less with distance.
+  let last = 0;
+  for (const drop of [0.9, 0.4, 0.1, 0.03, 0.01, 0.002, 0.0002]) {
+    const share = farSeaSkyShare(drop, 20);
+    assert.ok(share >= last);
+    last = share;
+  }
+  assert.ok(last > 0.9);
+});
+
+test('the sheet makes up the fog the lower far ground takes along the same line of sight', () => {
+  const [distance, eye, density, depth] = [320, 9, 0.0015, 15];
+  const through = (metres) => Math.exp(-((density * metres) ** 2));
+  const far = distance * (eye + depth) / eye;
+  assert.ok(Math.abs(through(distance) * (1 - farSeaExtraFog(distance, eye, density, depth)) - through(far)) < 1e-9);
+  assert.equal(farSeaExtraFog(distance, eye, 0, depth), 0);
+  // The sky's aerial haze thickens with distance too.
+  const air = (metres) => 1 - 0.85 * (1 - Math.exp(-metres / 2200));
+  const both = through(distance) * air(distance) * (1 - farSeaExtraFog(distance, eye, density, depth, 1 / 2200, 0.85));
+  assert.ok(Math.abs(both - through(far) * air(far)) < 1e-9);
 });
