@@ -89,6 +89,7 @@ numbered 46.
 | [Wall builder](plans/tiny-glade-wall-builder/README.md) | Phases 1–10 | [Phase 11](plans/tiny-glade-wall-builder/phase-11-look-feel-and-usability-2026-10-02.md) and the [fidelity ledger](plans/tiny-glade-wall-builder/full-fidelity-improvements-2026-10-02.md) |
 | [Medieval construction](plans/procedural-medieval-construction/README.md) | Workshop, free-form roofs, masonry LOD 0–2 | GPU construction renderer; damage and gameplay |
 | [Workshop geometry](plans/workshop/workshop-geometry-framework-plan-2026-08-19.md) | Phases 1–5, by the plan's own record | Later milestones |
+| [Procedural House Lab](https://github.com/danielsobrado/drusniel-procedural-houses) | The house workshop and the wall builder as a library with an app of its own, in its own repository (2026-12-25) | Use the library here in place of `src/editor/workshop` and `src/editor/construction`. Until then both copies exist, and two wall fixes are only there: raising a wall moves no stones far away, and steep tops climb in whole blocks |
 | [RPG HUD](plans/gameplay/drusniel-rpg-hud-design-system-2026-11-27.md) | Phases 1–8 under way, by the plan's own record | Phases 9–18 |
 | [Coherence polish](plans/world/coherence-polish-plan-2026-11-11.md) | Part of the stages | Several stages; check each against the code first |
 | [Shore quality](plans/water/water-shore-quality-review-2026-10-19.md) | Review | River-bank scallops, shore composition, highlights, crown values, motion |
