@@ -50,7 +50,7 @@ The [December 2 review](critical-path-performance-review-2026-12-02.md) measured
 
 ## TODO: native acceptance
 
-Use [performance QA](../../guides/qa/perf-qa-2026-12-22.md), [pipeline precache](../../guides/rendering/pipeline-precache-2026-12-07.md), [long-run queue](../../queue/long-run-queue-2026-12-25.md) and the existing environmental GPU and ocean acceptance queues. No headed or timed captures until the PC is explicitly available.
+Use [performance QA](../../guides/qa/perf-qa-2026-12-22.md), [pipeline precache](../../guides/rendering/pipeline-precache-2026-12-25.md), [long-run queue](../../queue/long-run-queue-2026-12-25.md) and the existing environmental GPU and ocean acceptance queues. No headed or timed captures until the PC is explicitly available.
 
 - Compare pinned baseline/candidate A/B/A/B on identical native WebGPU adapter, resolution, quality, map/seed, camera path and settle. Include player entry, camera cuts, rapid chunk crossing, biome transition, edited terrain, near-water approach and cold/warm revisit.
 - Require stable collision and visible terrain; compare p95/p99/max, hitch distribution, main submission CPU, GPU time, frame deferred work and upload counts. Compare screenshot parity and recovery.

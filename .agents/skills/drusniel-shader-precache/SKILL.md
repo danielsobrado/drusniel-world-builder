@@ -9,7 +9,7 @@ Read root AGENTS.md and CLAUDE.md before work. Project-specific skills and curre
 
 ## Grounding
 
-Read: docs/guides/rendering/pipeline-precache-2026-12-07.md; docs/reports/performance/startup-shader-optimization-2026-12-02.md; docs/guides/qa/perf-qa-2026-12-22.md.
+Read: docs/guides/rendering/pipeline-precache-2026-12-25.md; docs/reports/performance/startup-shader-optimization-2026-12-02.md; docs/guides/qa/perf-qa-2026-12-22.md.
 
 Inspect: src/render/preparation/StreamedDrawPreparation.js; AsyncRenderPipelines.js; DrawPreparationPriority.js; SceneWarmup.js. Short names refer to the preceding directory; locate current equivalents if moved.
 

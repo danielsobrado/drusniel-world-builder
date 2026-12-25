@@ -12,6 +12,8 @@ const INDEXED_ARGS = 5, LIST_ARGS = 4;
 const IDENTITY_TRANSLATION = 12;
 const sphere = new THREE.Sphere();
 const EMPTY = new Uint32Array(INDEXED_ARGS);
+/** Most vertices, or indices, a rebuilt buffer leaves spare (12 MB of the widest layout): a city's spare room was 370 MB when it was a share. */
+const MAX_SPARE = 2 ** 18;
 
 /** Power-of-two capacity with 1.5x headroom; shrinks on rebuild when demand drops below 25%. */
 function sizeCapacity(needed, current) {
@@ -21,7 +23,10 @@ function sizeCapacity(needed, current) {
   return target;
 }
 
-function vertexAttributes(geometry) {
+/** Room for what a group holds and half as much again, up to `MAX_SPARE`. Growing copies on the card, so it need not be rare. */
+const withSpare = used => used + Math.min(Math.ceil(used / 2), MAX_SPARE);
+
+export function vertexAttributes(geometry) {
   return Object.entries(geometry.attributes).filter(([, attribute]) => !attribute.isInstancedBufferAttribute);
 }
 
@@ -40,10 +45,11 @@ function markRange(attribute, start, count) {
  * Every pooled settlement mesh of one material, drawn as one mesh.
  *
  * Each member keeps its own instanced mesh, which selection and publication
- * write exactly as before. The group mirrors them: their geometry appended to
- * one vertex buffer, their instance rows copied to their own range of one
- * instance buffer, and one indirect draw per member, all in a single draw
- * call. three refreshes a node material in full on every draw (~0.025 ms), and
+ * write exactly as before. The group mirrors their instance rows into ranges of
+ * one instance buffer, and takes their geometry over: a member's vertices move
+ * into the group's buffers, on the card alone (GpuOnlyAttributes), and the member
+ * lets its own go once the group draws it. One indirect draw per member, all in a
+ * single draw call. three refreshes a node material in full on every draw (~0.025 ms), and
  * a town drew each of its variants' four to seven materials separately.
  *
  * Indirect draws with a non-zero first instance need WebGPU's
@@ -51,8 +57,8 @@ function markRange(attribute, start, count) {
  */
 export class SettlementDrawGroup {
   /** `material`: the instance material every member draws with; its owner disposes it. */
-  constructor({ parent, renderer, material, castShadow, receiveShadow, indexed, getPreparation = () => null }) {
-    Object.assign(this, { parent, renderer, material, castShadow, receiveShadow, indexed, getPreparation });
+  constructor({ parent, renderer, material, castShadow, receiveShadow, indexed, vertexStore, getPreparation = () => null }) {
+    Object.assign(this, { parent, renderer, material, castShadow, receiveShadow, indexed, vertexStore, getPreparation });
     this.stride = indexed ? INDEXED_ARGS : LIST_ARGS;
     this.members = [];
     this.mesh = null;
@@ -100,24 +106,51 @@ export class SettlementDrawGroup {
     const capacity = slot.mesh.instanceMatrix.count;
     // What one draw covers: its indices, or for a triangle list its vertices.
     const drawCount = this.indexed ? geometry.index.count : geometry.attributes.position.count;
-    for (const [name, attribute] of vertexAttributes(geometry)) {
-      const into = target.attributes[name];
-      into.array.set(attribute.array, vertexStart * attribute.itemSize);
-      markRange(into, vertexStart, attribute.count);
-    }
-    if (this.indexed) {
-      target.index.array.set(geometry.index.array, indexStart);
-      markRange(target.index, indexStart, drawCount);
-      usage.indexUsed += drawCount;
-    }
+    this.vertexStore.fill(this.geometryRanges(slot).map(({ name, from, fromStart, count }) => ({ from, fromStart, count,
+      into: name === 'index' ? target.index : target.attributes[name],
+      intoStart: name === 'index' ? indexStart : vertexStart })));
+    if (this.indexed) usage.indexUsed += drawCount;
     usage.vertexUsed += geometry.attributes.position.count;
     usage.instanceUsed += capacity;
     return { vertexStart, indexStart, instanceStart, capacity, drawCount };
   }
 
+  /** Where a member's vertices and indices are now: in the live mesh once claimed, its own attributes before. */
+  geometryRanges(slot) {
+    const { geometry } = slot.mesh;
+    const held = slot.claimed ? this.mesh.geometry : null;
+    const ranges = vertexAttributes(geometry).map(([name, attribute]) => ({ name, count: attribute.count,
+      from: held ? held.attributes[name] : attribute, fromStart: held ? slot.placement.vertexStart : 0 }));
+    if (this.indexed) ranges.push({ name: 'index', count: geometry.index.count,
+      from: held ? held.index : geometry.index, fromStart: held ? slot.placement.indexStart : 0 });
+    return ranges;
+  }
+
+  /** From here the group draws the member, and holds the only copy of its geometry. */
   claim(slot) {
+    if (slot.claimed) return;
+    const { geometry, layers } = slot.mesh;
     slot.claimed = true;
-    slot.mesh.layers.set(GROUPED_LAYER);
+    layers.set(GROUPED_LAYER);
+    // Its instances are bounded by it for as long as it lives (InstanceBoundsUpdate).
+    if (!geometry.boundingSphere) geometry.computeBoundingSphere();
+    for (const [, attribute] of vertexAttributes(geometry)) this.vertexStore.release(attribute);
+    if (this.indexed) this.vertexStore.release(geometry.index);
+  }
+
+  /** Gives `replacement`, a larger mesh made from claimed `member`, geometry of its own again. False if `member` still has its own. */
+  returnGeometry(member, replacement) {
+    const slot = this.members.find(({ mesh, claimed }) => mesh === member && claimed);
+    if (!slot) return false;
+    const { attributes, index } = replacement.geometry;
+    this.vertexStore.fill(this.geometryRanges(slot).map(({ name, from, fromStart, count }) => {
+      const into = name === 'index' ? index : attributes[name];
+      // The group widened its index.
+      into.array = new from.array.constructor(0);
+      this.vertexStore.allocate(replacement.geometry, name, count);
+      return { from, fromStart, into, intoStart: 0, count };
+    }));
+    return true;
   }
 
   /** A mesh sized for every live member and more, compiled before it replaces the live one. */
@@ -128,15 +161,16 @@ export class SettlementDrawGroup {
     if (!first) return;
     const vertices = live.reduce((sum, slot) => sum + slot.mesh.geometry.attributes.position.count, 0);
     const instances = live.reduce((sum, slot) => sum + slot.mesh.instanceMatrix.count, 0);
-    const vertexCapacity = sizeCapacity(vertices, this.mesh ? this.mesh.geometry.attributes.position.count : 0);
     const geometry = new THREE.BufferGeometry();
     for (const [name, attribute] of vertexAttributes(first.geometry)) {
       const Type = attribute.array.constructor;
-      geometry.setAttribute(name, new THREE.BufferAttribute(new Type(vertexCapacity * attribute.itemSize), attribute.itemSize, attribute.normalized));
+      geometry.setAttribute(name, new THREE.BufferAttribute(new Type(0), attribute.itemSize, attribute.normalized));
+      this.vertexStore.allocate(geometry, name, withSpare(vertices));
     }
     if (this.indexed) {
       const indices = live.reduce((sum, slot) => sum + slot.mesh.geometry.index.count, 0);
-      geometry.setIndex(new THREE.BufferAttribute(new Uint32Array(sizeCapacity(indices, this.mesh?.geometry.index.count ?? 0)), 1));
+      geometry.setIndex(new THREE.BufferAttribute(new Uint32Array(0), 1));
+      this.vertexStore.allocate(geometry, 'index', withSpare(indices));
     }
     const instanceCapacity = sizeCapacity(instances, this.mesh?.instanceMatrix.count ?? 0);
     for (const [name, attribute] of instanceAttributes(first)) {
@@ -150,6 +184,10 @@ export class SettlementDrawGroup {
     Object.assign(mesh, { count: instanceCapacity, castShadow: this.castShadow, receiveShadow: this.receiveShadow, matrixAutoUpdate: false,
       name: `settlement-group-${this.material.userData?.workshopSlot ?? 'part'}` });
     mesh.userData.skipWarmup = true;
+    // three culls by the mesh's sphere, which its members set (`updateBounds`), and sorts by the geometry's.
+    // Without them it would measure vertices that are not in memory.
+    mesh.boundingSphere = new THREE.Sphere(new THREE.Vector3(), Infinity);
+    geometry.boundingSphere = mesh.boundingSphere.clone();
     const staged = { mesh, stale: false, vertexUsed: 0, indexUsed: 0, instanceUsed: 0, placements: new Map(), job: null };
     for (const slot of live) staged.placements.set(slot, this.placeInto(slot, mesh, staged));
     this.building = staged;
@@ -157,10 +195,9 @@ export class SettlementDrawGroup {
   }
 
   /**
-   * Readies a built mesh off the frame. A rebuild re-uploads the whole merged
-   * geometry, which in one frame cost up to 83 ms (2026-12-02), so the
-   * draw-preparation queue uploads it in slices while the old mesh, and members
-   * admitted since, still draw (`advance`). Without the queue it compiles async.
+   * Readies a built mesh off the frame: the draw-preparation queue builds its shaders
+   * while the old mesh, and members admitted since, still draw (`advance`). Without the
+   * queue it compiles async.
    */
   compile(mesh, camera, scene) {
     const preparation = this.getPreparation();
@@ -244,6 +281,7 @@ export class SettlementDrawGroup {
     const mesh = this.mesh;
     if (!mesh) return false;
     const args = mesh.geometry.indirect.array;
+    const drawn = [];
     let argsChanged = false;
     this.members.forEach((slot, index) => {
       const offset = index * this.stride;
@@ -252,7 +290,10 @@ export class SettlementDrawGroup {
       const placement = slot.placedIn === mesh ? slot.placement : null;
       const placed = placement !== null;
       const count = placed && slot.alive && slot.claimed && slot.mesh.visible ? slot.mesh.count : 0;
-      if (count > 0) this.copyInstances(slot, mesh);
+      if (count > 0) {
+        this.copyInstances(slot, mesh);
+        drawn.push(offset * 4);
+      }
       const row = !placed ? EMPTY.subarray(0, this.stride) : this.indexed
         ? [placement.drawCount, count, placement.indexStart, placement.vertexStart, placement.instanceStart]
         : [placement.drawCount, count, placement.vertexStart, placement.instanceStart];
@@ -263,10 +304,10 @@ export class SettlementDrawGroup {
       if (slot.count !== count) { slot.count = count; this.boundsDirty = true; }
     });
     if (argsChanged) mesh.geometry.indirect.needsUpdate = true;
-    // One encoded draw per member slot this mesh holds, none for its spare capacity.
-    const draws = Math.min(this.members.length, mesh.geometry.indirect.count);
-    if (mesh.geometry.indirectOffset.length !== draws) {
-      mesh.geometry.indirectOffset = Array.from({ length: draws }, (_, index) => index * this.stride * 4);
+    // Members in view only: an indirect draw of nothing still costs the browser its encoding and checking, in every pass.
+    const offsets = mesh.geometry.indirectOffset;
+    if (offsets.length !== drawn.length || drawn.some((offset, index) => offset !== offsets[index])) {
+      mesh.geometry.indirectOffset = drawn;
     }
     if (this.boundsDirty) this.updateBounds(mesh);
     return false;

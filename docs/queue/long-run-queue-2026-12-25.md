@@ -2178,8 +2178,27 @@ were trimmed and levelled offline but not heard in game.
   by heat. Walking: holds p50 6 to 9 ms, p95 7 to 13, up to 118 draws; great hall p95 up to 19 ms, 310 draws. No hole or seam seen.
 - **By the mountain gate with `E`:** Zibuled (429) inside after 18.0 s, p95 8.9 ms, back in 5.3 s; Kilarar (118) 26.6 s and, with the processor slowed, 59.7 s, p95 12.8 to 14.6,
   back in 19 s. Both return to the same spot. Residents are named. Shuzanbund (88) 43.3 s beside another session's renders, then its page crashed.
-- **Finding, open:** six runs ended in a page crash, at least the last two beside another session's browsers. The PC runs out of memory: in Kilarar, alone on the PC, the page holds 5.7 GB and the browser's graphics process 6.2, and Windows had 1.4 GB left to promise.
+- **Finding, cause fixed 2026-12-25:** six runs ended in a page crash, at least the last two beside another session's browsers. The PC runs out of memory: in Kilarar, alone on the PC, the page holds 5.7 GB and the browser's graphics process 6.2, and Windows had 1.4 GB left to promise.
   After forced collection 2.4 GB of the page is live, 0.9 GB of it copies of static town meshes that are on the graphics card already.
+  The graphics process held 2.2 GB of parsed shaders that nothing needed any more. Both are gone: merged town geometry lives on the card
+  alone, and [shader modules are let go after use](../guides/rendering/pipeline-precache-2026-12-25.md#shader-modules-are-let-go-after-use).
+  Each town entered and left by its gate, `e360ba17` against the same commit with the change, one run a side,
+  1280×720, `laptop-rtx5050`; private MB, and what Windows had left to promise after leaving:
+
+  | Town | Graphics process after leaving | Page after leaving | Left in Windows | Standing frame p50 / p95, ms |
+  |---|---|---|---|---|
+  | Kilarar (118) | 6,348 → 4,079 | 6,158 → 5,165 | 3,118 → 7,165 | 18.0 / 29.8 → 18.9 / 27.7 |
+  | Cyvazin (18) | 4,733 → 3,265 | 4,153 → 4,603 | 6,270 → 7,708 | 37.1 / 60.5 → 36.5 / 55.9 |
+  | Shuzanbund (88) | 6,840 → 4,472 | 6,561 → 5,466 | 1,257 → 6,412 | 23.6 / 28.5 → 23.5 / 26.3 |
+
+  No page crashed on either side, so the crash itself was not reproduced; the memory it ran out of is there now. The page's
+  figure swings by up to 1 GB with when the browser collects garbage. The final version, which also skips draws of members out of
+  view, ran Shuzanbund once more: 4,686 and 5,133 left.
+- **Frame times of that change (2026-12-25, PC quiet and cool): equal once loaded, 1.8 ms slower while loading.** Burg 21 loaded, four views, old, new, new, old:
+  mean p50 25.9, 25.8 old, 25.9, 26.0 new. `settlement-approach --burg 21 --headed --warmup 8 --settle --gpuTimings 1`, six old and four new
+  runs: p50 20.2 to 24.5 (mean 22.6) against 22.4 to 25.6 (24.4), p95 55.3 against 58.9, render time equal. All of it falls in the last 4 of 12 s: there the old
+  build waits for one 300 MB upload of merged geometry and puts other scenery off; the new one has no such upload and goes on loading,
+  ending with a backlog of 91 pages instead of 182. One old and one new run were flagged for browser network errors. Reports `tmp/townmem-perf-*.json`.
 - Still to do: every flight of stairs, the bridge, the light through the day, and the great hall's darkest corners.
 
 - Added 2026-12-17. Not approved to run. Same preconditions and snapshot server as item 56, at a SHA that contains

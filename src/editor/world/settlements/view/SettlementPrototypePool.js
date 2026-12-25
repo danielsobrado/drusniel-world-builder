@@ -335,7 +335,7 @@ export class SettlementPrototypePool {
 
   /**
    * The instanced meshes of one tier, grown to hold `count` instances. Growing
-   * re-creates the renderers from their own geometry, so a second town of the
+   * re-creates the renderers from their own geometry, or their draw group's copy of it, so a second town of the
    * same style costs a buffer, not a regeneration.
    */
   tier(entry, name, count, holdRows = false) {
@@ -356,7 +356,10 @@ export class SettlementPrototypePool {
       timedFade: true,
     });
     const result = { ...tier, meshes, capacity, publication: null };
-    if (tier.grouped) for (const mesh of meshes) this.groups.add(mesh);
+    if (tier.grouped) for (const [index, mesh] of meshes.entries()) {
+      this.groups.returnGeometry(tier.meshes[index], mesh);
+      this.groups.add(mesh);
+    }
     if (!this.publications.stage(result, tier, holdRows)) {
       this.publications.release(tier);
       this.stage(meshes);
@@ -427,6 +430,7 @@ export class SettlementPrototypePool {
       // A mesh grown or released since it was staged is no longer in the scene.
       if (!mesh.parent) continue;
       mesh.visible = !mesh.isInstancedMesh || mesh.count > 0;
+      mesh.userData.published = true;
       shown += 1;
     }
   }

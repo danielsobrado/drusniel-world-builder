@@ -105,7 +105,7 @@ npm run lint
 npm run build
 ```
 
-Follow [perf QA](../../guides/qa/perf-qa-2026-12-22.md), [pipeline precache](../../guides/rendering/pipeline-precache-2026-12-07.md),
+Follow [perf QA](../../guides/qa/perf-qa-2026-12-22.md), [pipeline precache](../../guides/rendering/pipeline-precache-2026-12-25.md),
 [environment acceptance](../../queue/shared-gpu-environment-acceptance-todo-2026-12-25.md),
 [environment run queue](../../queue/shared-gpu-environment-run-queue-2026-12-18.md)
 and [long-run queue](../../queue/long-run-queue-2026-12-25.md).

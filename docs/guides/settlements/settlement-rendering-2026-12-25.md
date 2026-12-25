@@ -160,13 +160,20 @@ coverage:
   Grouped renderers of one material also share one instance material, which
   the pool owns (`sharedInstanceMaterial`), so the shader is built once.
 - `SettlementDrawGroups` mirrors every published near or far mesh of one
-  material into one mesh (`SettlementDrawGroup`): member geometry appended to
+  material into one mesh (`SettlementDrawGroup`): member geometry moved into
   one vertex buffer and instance rows copied to the member's own range of one
-  instance buffer, drawn with one `drawIndirect` per member whose
+  instance buffer, drawn with one `drawIndirect` per member in view whose
   `firstInstance` selects its rows. Instance attributes are read unchanged, so
   every material decoration works as before. The members stay where selection
   writes them, on a layer no camera draws (`GROUPED_LAYER`); until a member is
   in a ready group it draws itself, so nothing gaps.
+- The merged vertices exist once, on the graphics card (`GpuOnlyAttributes`). A
+  member drops its own copy, in memory and on the card, when its group takes it;
+  a group that grows copies its vertices on the card. So never read a grouped
+  mesh's `position` array: it is empty. A tier that needs its geometry again gets
+  it back through `SettlementDrawGroups.returnGeometry`. Losing the device
+  restarts the editor, which builds the geometry anew. Paving, rooms and the
+  skyline keep their arrays, because `LocationSurfaceResidency` restores from them.
 
 At the gate that is 41 draws and 30 in shadow, from 18 groups. A group that
 outgrows its buffers is rebuilt and uploaded in slices by the draw-preparation

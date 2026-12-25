@@ -1,10 +1,14 @@
 import { Group } from 'three/webgpu';
-import { SettlementDrawGroup } from './SettlementDrawGroup.js';
+import { GpuOnlyAttributes } from '../../../../render/geometry/GpuOnlyAttributes.js';
+import { SettlementDrawGroup, vertexAttributes } from './SettlementDrawGroup.js';
 
 function layoutKey(mesh) {
   const describe = ([name, attribute]) => `${name}:${attribute.itemSize}:${attribute.normalized}:${attribute.array.constructor.name}:${Boolean(attribute.isInstancedBufferAttribute)}`;
   return Object.entries(mesh.geometry.attributes).map(describe).sort().join(',');
 }
+
+/** An index is widened on its way in; every other layout goes as it is. */
+const storable = ({ geometry }) => vertexAttributes(geometry).every(([, attribute]) => GpuOnlyAttributes.storable(attribute));
 
 function supportsFirstInstance(renderer) {
   try {
@@ -33,37 +37,48 @@ export class SettlementDrawGroups {
     this.enabled = null;
     this.container = new Group();
     this.container.name = 'settlement-draw-groups';
+    this.vertexStore = new GpuOnlyAttributes(renderer);
     this.groups = new Map();
+    /** Claimed or not, the group each admitted mesh belongs to. */
+    this.groupOf = new WeakMap();
     /** Registered, waiting to be published: mesh → group key and source. */
     this.waiting = new Map();
   }
 
   /** Register a pooled mesh; it groups with those drawn with the same instance material. */
   add(mesh) {
-    if (this.enabled === false || !this.wanted) return;
+    if (this.enabled === false || !this.wanted || !storable(mesh)) return;
     const key = `${mesh.material.uuid}|${mesh.castShadow}|${mesh.receiveShadow}|${Boolean(mesh.geometry.index)}|${layoutKey(mesh)}`;
     this.waiting.set(mesh, key);
     mesh.addEventListener('dispose', () => this.waiting.delete(mesh));
   }
 
+  /** `replacement` was made from `member`, whose geometry its group may have taken over: hand it a copy. */
+  returnGeometry(member, replacement) {
+    this.groupOf.get(member)?.returnGeometry(member, replacement);
+  }
+
   /** Once a frame, after the rows are placed: admit published meshes and mirror every member. */
   update(camera, scene) {
     if (this.enabled === null) {
-      this.enabled = this.wanted && this.renderer?.backend?.isWebGPUBackend === true && supportsFirstInstance(this.renderer);
+      this.enabled = this.wanted && this.renderer?.backend?.isWebGPUBackend === true && supportsFirstInstance(this.renderer)
+        && this.vertexStore.supported;
       if (this.enabled) this.root.add(this.container);
       else this.waiting.clear();
     }
     if (!this.enabled) return;
     for (const [mesh, key] of this.waiting) {
-      if (mesh.parent !== this.root || !mesh.visible) continue;
+      // Published, whether or not any of it is in view yet: until then it keeps geometry of its own.
+      if (mesh.parent !== this.root || !(mesh.visible || mesh.userData.published)) continue;
       this.waiting.delete(mesh);
       let group = this.groups.get(key);
       if (!group) {
         group = new SettlementDrawGroup({ parent: this.container, renderer: this.renderer, material: mesh.material,
           castShadow: mesh.castShadow, receiveShadow: mesh.receiveShadow, indexed: Boolean(mesh.geometry.index),
-          getPreparation: this.getPreparation });
+          vertexStore: this.vertexStore, getPreparation: this.getPreparation });
         this.groups.set(key, group);
       }
+      this.groupOf.set(mesh, group);
       group.admit(mesh, camera, scene);
     }
     for (const [key, group] of this.groups) if (group.sync(this.root, camera, scene)) this.groups.delete(key);

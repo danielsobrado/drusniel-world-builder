@@ -123,7 +123,7 @@ variant without them for anything that does not need them
 
 A pipeline a visible frame compiles synchronously is a precache miss; perf QA
 counts each by pass, family and reason — see
-[pipeline precache](docs/guides/rendering/pipeline-precache-2026-12-07.md). Fix a miss through
+[pipeline precache](docs/guides/rendering/pipeline-precache-2026-12-25.md). Fix a miss through
 `StreamedDrawPreparation`, not with startup warmup of every variant.
 
 A baked terrain PVS was measured and rejected: terrain hides almost nothing

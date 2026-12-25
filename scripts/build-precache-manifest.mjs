@@ -1,6 +1,6 @@
 // Usage: node scripts/build-precache-manifest.mjs <perf-report.json>... [--min-uses 2] [--max 64] [--write]
 // Prints the deferred draw families worth warming after boot; --write stores them as
-// exploration.drawPreparation.warmFamilies (docs/guides/rendering/pipeline-precache-2026-12-07.md).
+// exploration.drawPreparation.warmFamilies (docs/guides/rendering/pipeline-precache-2026-12-25.md).
 import { readFileSync, writeFileSync } from 'node:fs';
 import { selectWarmFamilies, writeWarmFamilies } from './lib/precacheManifest.mjs';
 

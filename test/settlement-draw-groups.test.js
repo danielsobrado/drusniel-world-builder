@@ -5,8 +5,9 @@ import * as THREE from 'three/webgpu';
 import { SettlementDrawGroups } from '../src/editor/world/settlements/view/SettlementDrawGroups.js';
 import { GROUPED_LAYER } from '../src/editor/world/settlements/view/SettlementDrawGroup.js';
 import { SettlementMaterialCanon, workshopMaterialSignature } from '../src/editor/world/settlements/view/SettlementMaterialCanon.js';
+import { fakeVertexGpu } from './helpers/fakeVertexGpu.js';
 
-const renderer = { backend: { isWebGPUBackend: true }, hasFeature: name => name === 'indirect-first-instance' };
+const gpu = fakeVertexGpu(), { renderer } = gpu;
 
 function member(root, source, { capacity, count, x, list = false }) {
   const box = new THREE.BoxGeometry(1, 1, 1);
@@ -47,7 +48,7 @@ test('meshes of one material draw as one indirect multi-draw, each from its own 
   // b's third instance, at its anchor: translation 2 + (-50).
   assert.equal(mesh.instanceMatrix.array[(8 + 2) * 16 + 12], -48);
   assert.equal(mesh.geometry.attributes.instanceDither.array[(8 + 1) * 3 + 1], Math.fround(0.1));
-  assert.equal(mesh.geometry.index.array[indices], a.geometry.index.array[0]);
+  assert.equal(gpu.read(mesh.geometry.index)[indices], new THREE.BoxGeometry(1, 1, 1).index.array[0]);
 
   // A selection write reaches the group on the next update; a dropped member draws nothing.
   b.setMatrixAt(0, new THREE.Matrix4().makeTranslation(7, 0, 0));
@@ -83,6 +84,25 @@ test('a member waits for publication, and a full group rebuilds with every live 
   assert.notEqual(group.mesh, before, 'outgrew its instance buffer');
   assert.equal(before.parent, null);
   assert.deepEqual([...group.mesh.geometry.indirect.array.subarray(5, 7)], [big.geometry.index.count, 1]);
+});
+
+test('a published member out of view joins its group, so its geometry is not kept twice', () => {
+  const card = fakeVertexGpu(), root = new THREE.Group(), groups = new SettlementDrawGroups({ root, renderer: card.renderer });
+  const mesh = member(root, new THREE.MeshStandardNodeMaterial(), { capacity: 8, count: 0, x: 0 });
+  mesh.visible = false;
+  groups.add(mesh);
+  groups.update(null, null);
+  assert.equal(groups.groups.size, 0);
+  mesh.userData.published = true;
+  groups.update(null, null);
+  const [group] = groups.groups.values();
+  assert.equal(mesh.geometry.attributes.position.array.length, 0);
+  assert.equal(group.mesh.geometry.indirect.array[1], 0, 'nothing of it is drawn');
+  assert.ok(group.mesh.geometry.boundingSphere, 'three sorts by it, and must not measure vertices that are only on the card');
+  mesh.count = 1;
+  mesh.visible = true;
+  groups.update(null, null);
+  assert.equal(group.mesh.geometry.indirect.array[1], 1);
 });
 
 test('without indirect-first-instance nothing is grouped', () => {
@@ -131,6 +151,26 @@ test('triangle-list members draw with four indirect arguments each', () => {
   assert.equal(group.mesh.geometry.index, null);
   assert.deepEqual([...group.mesh.geometry.indirect.array.subarray(0, 8)], [vertices, 2, 0, 0, vertices, 1, vertices, 8]);
   assert.deepEqual(group.mesh.geometry.indirectOffset, [0, 16]);
+});
+
+test('a member with nothing in view issues no draw, and issues one again when it has', () => {
+  const root = new THREE.Group(), groups = new SettlementDrawGroups({ root, renderer });
+  const source = new THREE.MeshStandardNodeMaterial();
+  const a = member(root, source, { capacity: 8, count: 2, x: 0 }), b = member(root, source, { capacity: 8, count: 1, x: 0 });
+  groups.add(a);
+  groups.add(b);
+  groups.update(null, null);
+  const { geometry } = [...groups.groups.values()][0].mesh;
+  assert.deepEqual(geometry.indirectOffset, [0, 20]);
+  a.count = 0;
+  groups.update(null, null);
+  assert.deepEqual(geometry.indirectOffset, [20]);
+  const steady = geometry.indirectOffset;
+  groups.update(null, null);
+  assert.equal(geometry.indirectOffset, steady);
+  a.count = 1;
+  groups.update(null, null);
+  assert.deepEqual(geometry.indirectOffset, [0, 20]);
 });
 
 test('a rebuild waits for the draw-preparation queue while the old mesh keeps drawing', () => {
@@ -206,4 +246,77 @@ test('removed members release mesh references immediately and compaction shrinks
   assert.equal(group.mesh.instanceMatrix.count, 64, 'shrank to minimum capacity for remaining 8-instance member');
   assert.equal(group.members.length, 1);
   assert.equal(group.mesh.geometry.indirect.array[1], 1);
+});
+
+const box = new THREE.BoxGeometry(1, 1, 1);
+const bytesOf = geometry => [geometry.index, ...Object.values(geometry.attributes)]
+  .reduce((sum, attribute) => sum + (attribute?.array.byteLength ?? 0), 0);
+/** The vertices and indices a group's mesh draws for its `index`th member, from its indirect row. */
+function drawn({ read }, { mesh }, index) {
+  const [count, , first, base] = mesh.geometry.indirect.array.subarray(index * 5);
+  return { indices: [...read(mesh.geometry.index).subarray(first, first + count)],
+    positions: [...read(mesh.geometry.attributes.position).subarray(base * 3, base * 3 + box.attributes.position.array.length)] };
+}
+
+test('the group keeps the only copy of its members geometry, on the card, through every rebuild', () => {
+  const card = fakeVertexGpu(), root = new THREE.Group(), groups = new SettlementDrawGroups({ root, renderer: card.renderer });
+  const source = new THREE.MeshStandardNodeMaterial(), members = [];
+  for (let index = 0; index < 12; index += 1) {
+    const mesh = member(root, source, { capacity: 8, count: 1, x: 0 });
+    mesh.geometry.attributes.position.array.forEach((value, at, array) => { array[at] = value + index; });
+    // Every other one has drawn itself first, as in the game, so its buffers are on the card.
+    if (index % 2) for (const name of ['position', 'normal', 'uv']) card.renderer._attributes.update(mesh.geometry.attributes[name]);
+    members.push(mesh);
+    groups.add(mesh);
+    groups.update(null, null);
+  }
+  const [group] = groups.groups.values();
+  for (const [index, mesh] of members.entries()) {
+    const { indices, positions } = drawn(card, group, index);
+    assert.deepEqual(indices, [...box.index.array]);
+    assert.deepEqual(positions, [...box.attributes.position.array].map(value => Math.fround(value + index)), `member ${index}`);
+    assert.equal(mesh.geometry.attributes.position.array.length, 0);
+    assert.equal(mesh.geometry.attributes.position.count, box.attributes.position.count, 'still counted');
+    assert.ok(mesh.geometry.boundingSphere.radius > 0, 'still bounded');
+    assert.equal(card.renderer._attributes.has(mesh.geometry.attributes.position), false);
+  }
+  const { position, normal, uv } = group.mesh.geometry.attributes;
+  for (const attribute of [position, normal, uv, group.mesh.geometry.index]) assert.equal(attribute.array.length, 0);
+  assert.ok(card.residentBytes() <= 12 * bytesOf(box) * 1.5, 'one copy and its spare room');
+  assert.equal(card.renderer.info.memory.total, card.residentBytes(), 'three counts what the card holds');
+  groups.dispose();
+  assert.equal(card.residentBytes(), 0);
+});
+
+test('a claimed member that must grow gets its geometry back from the group', () => {
+  const card = fakeVertexGpu(), root = new THREE.Group(), groups = new SettlementDrawGroups({ root, renderer: card.renderer });
+  const source = new THREE.MeshStandardNodeMaterial();
+  for (let index = 0; index < 2; index += 1) groups.add(member(root, source, { capacity: 8, count: 1, x: index }));
+  groups.update(null, null);
+  groups.update(null, null);
+  const [, old] = root.children.filter(child => child.isInstancedMesh), grown = member(root, source, { capacity: 64, count: 20, x: 1 });
+  // As `instanceGeometryArrays` makes it: attributes over the old one's arrays, which are gone.
+  for (const name of ['position', 'normal', 'uv']) {
+    grown.geometry.setAttribute(name, new THREE.BufferAttribute(old.geometry.attributes[name].array, box.attributes[name].itemSize));
+  }
+  grown.geometry.setIndex(new THREE.BufferAttribute(old.geometry.index.array, 1));
+  groups.returnGeometry(old, grown);
+  assert.equal(grown.geometry.index.count, box.index.count);
+  assert.deepEqual([...card.read(grown.geometry.attributes.position)], [...box.attributes.position.array], 'it can draw itself');
+  root.remove(old);
+  groups.add(grown);
+  groups.update(null, null);
+  const [group] = groups.groups.values();
+  assert.deepEqual(drawn(card, group, group.members.findIndex(({ mesh }) => mesh === grown)).positions, [...box.attributes.position.array]);
+});
+
+test('geometry dropped before it was ever drawn leaves nothing on the card', () => {
+  const card = fakeVertexGpu(), root = new THREE.Group();
+  const preparation = { settings: { enabled: true }, requestMaterial() {}, isMaterialReady: () => false, cancel() {} };
+  const groups = new SettlementDrawGroups({ root, renderer: card.renderer, getPreparation: () => preparation });
+  groups.add(member(root, new THREE.MeshStandardNodeMaterial(), { capacity: 8, count: 1, x: 0 }));
+  groups.update(null, null);
+  assert.ok(card.residentBytes() > 0, 'the first build is waiting for its shaders');
+  groups.dispose();
+  assert.equal(card.residentBytes(), 0);
 });

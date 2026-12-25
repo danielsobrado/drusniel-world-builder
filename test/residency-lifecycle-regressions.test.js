@@ -22,6 +22,7 @@ import { settlementSiteDrawn } from '../src/editor/world/settlements/view/Settle
 import { SettlementMeshWorkerClient } from '../src/editor/world/settlements/view/SettlementMeshWorkerClient.js';
 import { SettlementMaterialCanon } from '../src/editor/world/settlements/view/SettlementMaterialCanon.js';
 import { settle } from './helpers/async.js';
+import { fakeVertexGpu } from './helpers/fakeVertexGpu.js';
 
 test('stagedDrawPublication exits and detaches its stage when preparation is disposed', () => {
   const parent = new THREE.Group();
@@ -323,7 +324,7 @@ test('InfiniteWorldStore procedural memo does not cache authored overrides from 
 });
 
 test('SettlementDrawGroup mirrors sliced GPU updates via groupRevision even when attribute.version is unchanged', () => {
-  const renderer = { backend: { isWebGPUBackend: true }, hasFeature: name => name === 'indirect-first-instance' };
+  const { renderer } = fakeVertexGpu();
   const root = new THREE.Group();
   const groups = new SettlementDrawGroups({ root, renderer });
   const source = new THREE.MeshStandardNodeMaterial();

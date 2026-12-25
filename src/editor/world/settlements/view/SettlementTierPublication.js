@@ -38,7 +38,11 @@ export class SettlementTierPublication {
     this.pending.delete(publication);
     delete tier.publication;
     this.root.add(...tier.meshes);
-    for (const mesh of tier.meshes) mesh.visible = !mesh.isInstancedMesh || mesh.count > 0;
+    for (const mesh of tier.meshes) {
+      mesh.visible = !mesh.isInstancedMesh || mesh.count > 0;
+      // Out of view it is hidden, but its draw group may take it (SettlementDrawGroups).
+      mesh.userData.published = true;
+    }
     if (previous) this.disposeMeshes(previous.meshes);
   }
 

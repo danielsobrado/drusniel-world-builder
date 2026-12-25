@@ -24,7 +24,7 @@ drawPreparation:
   meshesPerFrame: 2
   loadingMeshesPerFrame: 16  # after boot or a camera cut, until the draw queue drains (and in QA warmup)
   loadingMaxSeconds: 60      # a load never stays boosted longer than this; a frame counts as 50 ms at most
-  # Deferred dormant pools warmed speculatively after boot (docs/guides/rendering/pipeline-precache-2026-12-07.md).
+  # Deferred dormant pools warmed speculatively after boot (docs/guides/rendering/pipeline-precache-2026-12-25.md).
   # Recorded from QA reports by scripts/build-precache-manifest.mjs; empty until a capture fills it.
   warmFamilies: []
   warmLeases: 2              # zero-count pools prepared at once

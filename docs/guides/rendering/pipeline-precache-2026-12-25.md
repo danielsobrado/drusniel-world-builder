@@ -80,6 +80,15 @@ callback instead. The list starts empty until a capture fills it.
 `parse-perf-qa` prints a report-only gate, `sync gameplay pipelines == 0`. Make it
 fail runs only once captures show it is reachable.
 
+## Shader modules are let go after use
+
+A pipeline needs its shader modules only while it is made, but three keeps them as long as the material, and Chrome's
+graphics process keeps the parsed shader with them: about 1.8 MB each, 2.2 GB for the 1,200 of a large town.
+`installShaderModuleRelease` (`src/render/ShaderModuleRelease.js`) drops a module ten seconds after its last use and makes
+it again from its source if a later pipeline shares the program, which happened to 8 to 25 of 1,250 in a town visit.
+Replaying one town's 738 pipelines on a blank page took the process from 2,925 to 779 MB. Memory returns when the
+browser next collects garbage, not at once. `terrainView.shaderModuleRelease.stats` counts made, remade and held.
+
 ## Not built, and why
 
 - Binary shader caches, custom compilers, exhaustive permutation warmup: the

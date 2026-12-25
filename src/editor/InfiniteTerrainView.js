@@ -6,6 +6,7 @@ import { installCompressedTextureAccounting } from '../render/compressedTextureA
 import { installUnusedSamplerPruning } from '../render/UnusedSamplerBindings.js';
 import { installSurfaceAnisotropy } from '../render/SurfaceAnisotropyController.js';
 import { installEmptyDrawSkip } from '../render/skipEmptyDraws.js';
+import { installShaderModuleRelease } from '../render/ShaderModuleRelease.js';
 import { installOpaqueShadowColor } from '../render/shadows/OpaqueShadowColor.js';
 import { createShaderComplexityProfiler } from '../render/diagnostics/ShaderComplexityProfiler.js';
 import { assetStartupTelemetry } from './performance/AssetStartupTelemetry.js';
@@ -517,6 +518,7 @@ export class InfiniteTerrainView {
       });
     }
     await assetStartupTelemetry.trace.measure('terrain.rendererInit', () => this.renderer.init());
+    this.shaderModuleRelease = installShaderModuleRelease(this.renderer);
     this.rendererBackendStatus = inspectRendererBackend(this.renderer);
     const search = typeof window !== 'undefined' ? new URLSearchParams(window.location?.search ?? '') : null;
     this.progressiveStartupTerrain = Boolean(
@@ -1505,6 +1507,7 @@ export class InfiniteTerrainView {
     this.shaderProfiler = null;
     this.surfaceAnisotropy?.dispose();
     this.emptyDrawSkip?.dispose();
+    this.shaderModuleRelease?.dispose();
     this.samplerPruning?.dispose();
     if (typeof this.worldStore.cancelChunk === 'function') {
       for (const slot of this.slots) {
