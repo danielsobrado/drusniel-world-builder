@@ -4,10 +4,12 @@
  * heightfield proofs (`src/render/visibility/TerrainHorizonOcclusion.js`).
  *
  * Performance & Safety Contract:
- *  1. Incremental sliced grid build (`advance(focus, shouldYield)`) over a quantized
- *     macro window (`1024 m` snap) so building the height pyramid never spikes a frame.
- *  2. Conservative sub-cell minimum sampling (`2x2` samples per grid vertex minus
- *     `reliefMarginMeters`) so narrow passes or coarse terrain LODs never cause false hides.
+ *  1. With a `backdrop`, `advance` only ever asks a worker to rasterize the far terrain
+ *     mesh that is on screen (`BackdropHorizon`). Without a mesh, a worker or a finished
+ *     map it culls nothing; it never samples heights on the main thread instead.
+ *  2. Without one, or in `buildNow` (tests, offline tools), a sliced grid build over the
+ *     same quantized window (`1024 m` snap) samples `sampleHeight`: a sub-cell minimum
+ *     minus `reliefMarginMeters`, so narrow passes and coarse LODs never cause false hides.
  *  3. While a pyramid is still building (or outside its bounds), `isBoxOccluded` always
  *     returns `false` (visible — zero holes).
  *  4. Camera positions are quantized to an `8 m x 4 m x 8 m` source volume (`sourceBox`),
@@ -61,6 +63,7 @@ export class HlodHorizonCuller {
     this.pyramid = null;
     this.pyramidCenter = null;
     this.pyramidRevision = null;
+    this.eyeClears = null; // whether a map made from a drawn mesh proves anything for an eye
     this.buildJob = null;
 
     this.cameraCellKey = null;
@@ -106,6 +109,7 @@ export class HlodHorizonCuller {
     this.pyramid = null;
     this.pyramidCenter = null;
     this.pyramidRevision = null;
+    this.eyeClears = null;
     this.buildJob = null;
     this.clearCameraCache();
   }
@@ -129,10 +133,14 @@ export class HlodHorizonCuller {
 
   /**
    * Incrementally maintain the coarse `MinHeightPyramid` within frame budgets.
+   * @returns {boolean} whether there is a map to cull with
    */
   advance(focus, shouldYield = () => false, { maxSliceMs = 1.0 } = {}) {
-    if (!this.enabled || typeof this.sampleHeight !== 'function' || !focus) return false;
-    if (this.demandDriven && maxSliceMs !== Infinity && !this.requested) return false;
+    if (!this.enabled || !focus) return false;
+    const inPlay = maxSliceMs !== Infinity;
+    const rasterized = inPlay && this.raster !== null;
+    if (!rasterized && typeof this.sampleHeight !== 'function') return false;
+    if (this.demandDriven && inPlay && !this.requested) return false;
     const revision = this.getRevision();
     const snappedX = quantizeWindowCenter(focus.x);
     const snappedZ = quantizeWindowCenter(focus.z);
@@ -143,18 +151,15 @@ export class HlodHorizonCuller {
       || Math.hypot(snappedX - this.pyramidCenter.x, snappedZ - this.pyramidCenter.z) >= WINDOW_SNAP_METERS;
 
     if (!needsRebuild) {
-      if (this.raster?.pending) this.raster.dispose();
       this.buildJob = null;
       this.requested = false;
       return true;
     }
     if (shouldYield()) return this.pyramid !== null;
-    if (this.raster && maxSliceMs !== Infinity && this.raster.request(this.backdrop(), this,
-      { x: snappedX, z: snappedZ }, revision)) {
-      this.buildJob = null;
+    if (rasterized) {
+      this.raster.request(this.backdrop(), this, { x: snappedX, z: snappedZ }, revision);
       return this.pyramidRevision === revision && this.pyramid !== null;
     }
-    if (this.raster?.pending) this.raster.dispose();
 
     if (
       !this.buildJob
@@ -237,8 +242,9 @@ export class HlodHorizonCuller {
     return this.pyramid !== null;
   }
 
-  publish(pyramid, center, revision) {
+  publish(pyramid, center, revision, eyeClears = null) {
     this.pyramid = pyramid;
+    this.eyeClears = eyeClears;
     this.pyramidCenter = center;
     this.pyramidRevision = revision;
     this.buildJob = null;
@@ -281,7 +287,6 @@ export class HlodHorizonCuller {
   isBoxOccluded(targetKey, targetBox, cameraCanonicalPos) {
     if (!this.enabled || !targetBox || !cameraCanonicalPos) return false;
 
-
     const midX = (targetBox.minX + targetBox.maxX) * 0.5;
     const midZ = (targetBox.minZ + targetBox.maxZ) * 0.5;
     const halfSpan = Math.hypot(targetBox.maxX - midX, targetBox.maxZ - midZ);
@@ -293,6 +298,7 @@ export class HlodHorizonCuller {
 
     this.requested = true;
     if (!this.pyramid || this.pyramidRevision !== this.getRevision()) return false;
+    if (this.eyeClears && !this.eyeClears(cameraCanonicalPos)) return false;
     const sourceBox = this.#ensureCameraVolume(cameraCanonicalPos);
     if (targetKey) {
       const cached = this.resultCache.get(targetKey);

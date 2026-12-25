@@ -1886,24 +1886,21 @@ were trimmed and levelled offline but not heard in game.
   forest debris AO about 1.3 %. Next: measure what the horizon culler culls (or disable it
   through `worldPartition.hlod.horizonOcclusion.enabled` in an A/B), then profile again.
 
-### 53. HLOD horizon culler off: chunk-cross A/B — queued (first attempt disturbed)
+### 53. HLOD horizon culler on/off: settlement-approach A/B — queued
 
-- A = `395f5a62` or later (it fixes the backpressure deadlock that stalled several first-attempt
-  runs at collision 0/9). B = A with only `worldPartition.hlod.horizonOcclusion.enabled: false` in
-  `editor.config.yaml`, built as an unreferenced commit under `refs/qa/horizon-off`; the existing
-  ref (`61e7af43`) sits on `03d39ba0`, before that fix, so rebuild it on the new A. Serve each with `node scripts/serve-world-visual-snapshot.mjs <ref> <port>`.
-- Perf, alternated: `npm run qa:perf -- --headed --url http://localhost:<port> --qa chunk-cross --warmup 40 --duration 12`.
-- Check: frame p50/p95/p99, hitches and `cpuUpdate` of B against A; `hlodProxiesVisible` of B
-  against A (more visible proxies on B means the culler was culling); `hlodHorizonCpuMs` (4.0–5.8 s
-  per run on A in item 52).
-- **2026-12-11 first attempt: invalid, not to be read as a result.** Six of eight runs lost
-  foreground focus (exit 3) and several then never loaded (collision 0/9, 155–169 placement
-  pages pending), which also produced fast "empty world" frames. The cleanest pair, A1 (focus
-  lost) / B1: p95 29.8 / 24.3 ms, hitches 14 / 8, FPS 75 / 87, `cpuUpdate` p50 10.7 / 9.2 ms;
-  B showed 1 visible proxy against 0, so no culling evidence either way. Reports in the session
-  scratchpad `ab53/`.
-- Preconditions: the PC is free and nothing takes window focus during the runs (the harness
-  invalidates any run that loses foreground focus); same `--warmup` on both arms.
+- Rewritten 2026-12-25 with [performance plan](../plans/performance/performance-plan-2026-12-25.md) phase 2: during play the culler now uses only maps a worker makes from
+  the drawn far terrain. The 2026-12-11 attempt was disturbed and measured the old culler; ignore it.
+- A = the commit containing this change, or later. B = A with only `worldPartition.hlod.horizonOcclusion.enabled: false` in `editor.config.yaml`, built as an
+  unreferenced commit under `refs/qa/horizon-off` (rebuild it: the existing ref predates this). Serve each with
+  `node scripts/serve-world-visual-snapshot.mjs <ref> <port>`.
+- Perf, at least three alternated pairs: `npm run qa:perf -- --headed --url http://localhost:<port> --qa settlement-approach --burg 428 --warmup 40 --duration 12 --settle --gpuTimings 1`.
+  Then one pair with `--burg 21`, where nothing should be hidden, for the cost alone.
+- Not `chunk-cross` (no far terrain mesh, so both arms hide nothing), and not `hlodOptions=none` as the control (it also turns the horizon worker off).
+- Check on A: `hlodHorizonWorkerMs` > 0, `hlodHorizonWorkerErrors` 0, `hlodHorizonCulled` > 0 at burg 428, `hlodHorizonCpuMs` a few ms a run (was 4.0–5.8 s).
+- Compare frame p50/p95/p99, hitches, `cpuUpdate`, GPU p50 and `hlodProxiesVisible` (lower on A).
+- Look: same pose on both arms; the distance must be identical. A proxy missing on A is a fault and turns the culler off. Offline it hid only 3–7 % of the 512 m
+  boxes, and in one of ten towns, so switch it off too if it saves nothing.
+- Preconditions: the PC is free, nothing takes window focus, no other program holds VRAM; same `--warmup` on both arms. Stop both servers afterwards.
 
 ### 54. Spur cuttings on mountain roads: screenshot and perf A/B — queued
 
@@ -2149,7 +2146,7 @@ were trimmed and levelled offline but not heard in game.
 - **Decision (2026-12-19):** the user switched it on in `main` ahead of the native run: all six `worldPartition.hlod.options`
   switches are `true`. "Keep all six candidates disabled" below is superseded; `hlodOptions=none` is now the control arm.
 
-- TODO Run the [HLOD comparison](../reports/settlements/regional-hlod-2026-12-19.md) on one clean
+- TODO Run the [HLOD comparison](../reports/settlements/regional-hlod-2026-12-25.md) on one clean
   revision including the regional fallback and QA switches. Follow the lock
   and foreground rules above. Keep all six candidates disabled until accepted.
 - Repeat items 43 and 53 with clean coverage. Frame a visible above-ground

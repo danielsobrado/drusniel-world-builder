@@ -238,6 +238,7 @@ import {
   TerrainCellProvider,
   VegetationCellProvider,
   WorldPartitionManager,
+  backdropRevision,
 } from './world-partition/index.js';
 
 const TERRAIN_PREFETCH_REFRESH_MS = 200;
@@ -601,11 +602,9 @@ async function initializeEditor(restoreState, resources, startup, launch = null)
     minDistanceMeters: hlodConfig?.horizonOcclusion?.minDistanceMeters ?? 512,
     maxSubdivisions: hlodConfig?.horizonOcclusion?.maxSubdivisions ?? 4,
     sampleHeight: (x, z) => terrainView.getCanonicalHeight(x, z),
-    getRevision: () => {
-      const backdrop = hlodConfig?.options?.backdropWorker && terrainView.macroFarTerrain;
-      const surface = backdrop?.mesh?.visible ? backdrop.geometry.attributes.position.version : -1;
-      return `${worldStore.baseTerrainRevision}:${worldStore.revision}:${surface}`;
-    },
+    getRevision: hlodConfig?.options?.backdropWorker
+      ? () => backdropRevision(terrainView.macroFarTerrain, worldStore.baseTerrainRevision)
+      : () => `${worldStore.baseTerrainRevision}:${worldStore.revision}`,
   });
   resources.own(hlodHorizonCuller);
 

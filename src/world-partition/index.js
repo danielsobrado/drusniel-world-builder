@@ -42,6 +42,7 @@ export {
   validateWorldPartitionConfig,
 } from './WorldPartitionConfig.js';
 export { WorldPartitionManager } from './WorldPartitionManager.js';
+export { backdropRevision } from './BackdropHorizon.js';
 export { HlodHorizonCuller } from './HlodHorizonCuller.js';
 export { TerrainCellProvider } from './providers/TerrainCellProvider.js';
 export { VegetationCellProvider } from './providers/VegetationCellProvider.js';

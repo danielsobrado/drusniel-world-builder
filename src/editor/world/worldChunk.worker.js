@@ -2,6 +2,7 @@ import { bakeTerrainMaterialPage } from '../materials/TerrainMaterialBakeCpu.js'
 import { sampleTableBuffers } from './PreparedSampleTable.js';
 import { generatePreparedPlacementChunk } from './PreparedPlacementChunk.js';
 import { generateBaseWorldChunk } from './generateWorldChunk.js';
+import { sampleHeightVertices } from './HeightVertices.js';
 import { createWorldGenerator } from './WorldGeneratorFactory.js';
 import { generateSettlementPlan, generateSettlementRegistry } from './settlements/SettlementPlanRequest.js';
 import { SettlementPlanPortAuthority, SettlementPlanPortClient } from './settlements/SettlementPlanPorts.js';
@@ -37,6 +38,11 @@ async function preparePlans(generator, request, revision) {
   const field = generator.ensureSettlementField?.();
   if (!field) return;
   field.requirePreparedPlans = true;
+  if (request.heightVertices) {
+    // Far points name the towns they touch by asking for them.
+    field.planCache.pin(request, request.settlementPins = new Set());
+    return;
+  }
   const margin = Math.max(2, getSurfaceMaskSearchRadius(request.surfaceMaskConfig?.blendCells ?? 1,
     request.surfaceMaskConfig?.tileSize ?? 2, request.surfaceMaskConfig?.environment ?? null),
     ...(request.placementSamplingConfig?.targets ?? []).map(target => Math.ceil(target.maxCells) + 1));
@@ -57,6 +63,7 @@ async function generatePage(generator, request, revision) {
     for (;;) {
       assertCurrent(revision);
       try {
+        if (request.heightVertices) return sampleHeightVertices(request, generator);
         return request.placementSamplingConfig ? generatePreparedPlacementChunk(request, generator)
           : generateBaseWorldChunk({ ...request, worldGenerator: generator });
       } catch (error) {
@@ -123,6 +130,10 @@ self.addEventListener('message', async (event) => {
     }
     const page = await generatePage(generator, request, revision);
     assertCurrent(revision);
+    if (request.heightVertices) {
+      self.postMessage({ id, page }, [page.heights.buffer]);
+      return;
+    }
     if (page.canonicalHeights) {
       self.postMessage({ id, page }, [page.tiles.buffer, page.canonicalHeights.buffer,
         ...Object.values(page.fields).map(field => field.distances.buffer),

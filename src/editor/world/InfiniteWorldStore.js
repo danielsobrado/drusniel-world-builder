@@ -310,6 +310,33 @@ export class InfiniteWorldStore {
     for (const index of this.heightOverrides.block(chunkX, chunkZ)?.keys() ?? []) block.filled[index] = 0;
   }
 
+  /** A test for vertices whose generated height is more than a lookup away; for use at once, it is not kept up. */
+  missingGeneratedHeight() {
+    const size = this.chunkSize, blocks = new Map();
+    return (vertexX, vertexZ) => {
+      const blockX = Math.floor(vertexX / size), blockZ = Math.floor(vertexZ / size);
+      const key = chunkKey(blockX, blockZ);
+      if (!blocks.has(key)) {
+        blocks.set(key, { prepared: Boolean(this.preparedPlacementSamples?.get(blockX, blockZ)),
+          filled: this.generatedHeightBlocks.get(key)?.filled });
+      }
+      const { prepared, filled } = blocks.get(key);
+      return !prepared && !filled?.[(vertexZ - blockZ * size) * size + (vertexX - blockX * size)];
+    };
+  }
+
+  /** Install a worker's heights for x, z vertex pairs into the generated-value memo; edits stay on top of it. */
+  installGeneratedHeights(vertices, heights) {
+    const size = this.chunkSize;
+    for (let i = 0; i < heights.length; i += 1) {
+      const blockX = Math.floor(vertices[i * 2] / size), blockZ = Math.floor(vertices[i * 2 + 1] / size);
+      const block = this.generatedHeightBlock(blockX, blockZ);
+      const index = (vertices[i * 2 + 1] - blockZ * size) * size + (vertices[i * 2] - blockX * size);
+      block.heights[index] = heights[i];
+      block.filled[index] = 1;
+    }
+  }
+
   generatedHeight(vertexX, vertexZ) {
     const size = this.chunkSize;
     const blockX = Math.floor(vertexX / size);

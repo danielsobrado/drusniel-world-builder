@@ -1,6 +1,7 @@
 import { bakeTerrainMaterialPage } from '../materials/TerrainMaterialBakeCpu.js';
 import { generatePreparedPlacementChunk } from './PreparedPlacementChunk.js';
 import { generateBaseWorldChunk } from './generateWorldChunk.js';
+import { sampleHeightVertices } from './HeightVertices.js';
 import { createTerrainWorkerBaseTerrain } from './TerrainWorkerBaseTerrain.js';
 import { createWorldGenerator } from './WorldGeneratorFactory.js';
 import { WorkerPriorityQueue } from './WorkerPriorityQueue.js';
@@ -173,6 +174,7 @@ export class WorldChunkWorkerClient {
         if (request.settlementPlanId !== null && request.settlementPlanId !== undefined) {
           return generateSettlementPlan(this.ensureWorldGenerator(), request.settlementPlanId);
         }
+        if (request.heightVertices) return sampleHeightVertices(request, this.ensureWorldGenerator());
         return request.placementSamplingConfig
           ? generatePreparedPlacementChunk(request, this.ensureWorldGenerator())
           : generateBaseWorldChunk({ ...request, worldGenerator: this.ensureWorldGenerator() });
@@ -220,7 +222,7 @@ export class WorldChunkWorkerClient {
     return this.settlementWorker;
   }
 
-  request(chunkX, chunkZ, { priority = 0, placementSamplingConfig = null, materialBakeRequest = null, terrainOverrides = null, settlementPlanId = null, settlementRegistry = false, sourcePreparation = null } = {}) {
+  request(chunkX, chunkZ, { priority = 0, placementSamplingConfig = null, materialBakeRequest = null, terrainOverrides = null, settlementPlanId = null, settlementRegistry = false, sourcePreparation = null, heightVertices = null } = {}) {
     if (this.disposed) {
       return Promise.reject(disposedError());
     }
@@ -241,6 +243,7 @@ export class WorldChunkWorkerClient {
       settlementPlanId,
       settlementRegistry,
       sourcePreparation,
+      heightVertices,
       sharedSettlementPlans: !this.settlementLane && Boolean(this.baseTerrain?.settlements?.length),
     };
     // CPU generation is an explicit non-browser backend; browser failure pauses streaming.
@@ -251,6 +254,7 @@ export class WorldChunkWorkerClient {
     const id = this.nextId;
     this.nextId += 1;
     const key = sourcePreparation ? `source-preparation:${id}` : settlementRegistry ? 'settlement-registry' : settlementPlanId !== null ? `settlement:${settlementPlanId}`
+      : heightVertices ? `heights:${id}`
       : materialBakeRequest ? `material:${materialBakeRequest.descriptor.key}`
       : `${placementSamplingConfig ? 'placement:' : ''}${chunkKey(chunkX, chunkZ)}`;
     return new Promise((resolve, reject) => {

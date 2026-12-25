@@ -14,6 +14,7 @@ import {
 } from './ChunkRenderPixels.js';
 import { assertCompatibleWaterDomainMetadata } from '../water/WaterConfig.js';
 import { seaDiffractionTileHalo } from '../water/SeaDiffraction.js';
+import { verticesUnder } from './HeightVertices.js';
 import { chunkKey } from './WorldCoordinates.js';
 import { INFINITE_WORLD_FORMAT_VERSION } from './worldConstants.js';
 import { TerrainPageCodec } from '../../cache/TerrainPageCodec.js';
@@ -21,6 +22,8 @@ import { createTerrainPageCacheKey } from '../../cache/TerrainPageRecipe.js';
 
 const MAX_TILE_ID = 255;
 const EDIT_QUIET_PERIOD_MS = 50;
+// After the placement pages round the player (100 and up, by distance), before texture bakes (200 and up).
+const FAR_HEIGHT_PRIORITY = 110;
 const PAGE_BUFFER_FIELDS = [
   'tiles',
   'heights',
@@ -232,6 +235,25 @@ export class WorkerBackedWorldStore extends InfiniteWorldStore {
     const current = this.pageEditState(chunkX, chunkZ);
     return state.tiles === current.tiles && state.heights === current.heights
       && state.tileVersion === current.tileVersion && state.heightVersion === current.heightVersion;
+  }
+
+  /**
+   * Has a worker generate the ground under canonical x, z pairs, so that sampling them next is only a lookup.
+   * @returns {Promise<{ generateMs: number } | null>} null when it could not: sampling then generates as ever
+   */
+  async prepareHeights(points) {
+    const generator = this.generator;
+    const vertices = verticesUnder(points, this.tileSize, this.missingGeneratedHeight());
+    if (vertices.length === 0) return { generateMs: 0 };
+    try {
+      const { heights, generateMs } = await this.chunkWorker.request(null, null,
+        { priority: FAR_HEIGHT_PRIORITY, heightVertices: vertices });
+      if (this.disposed || generator !== this.generator || heights.length * 2 !== vertices.length) return null;
+      this.installGeneratedHeights(vertices, heights);
+      return { generateMs };
+    } catch {
+      return null;
+    }
   }
 
   async requestWorkerPage(chunkX, chunkZ, priority, retriesRemaining = 1, isCancelled = () => false) {

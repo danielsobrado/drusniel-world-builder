@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { MinHeightPyramid, isTargetTerrainOccluded } from '../src/render/visibility/TerrainHorizonOcclusion.js';
+import { drawnHeight, horizonMap, polarBackdrop } from '../test/helpers/backdropView.js';
 
 const SIZE = 201; // 400 m at 2 m
 function field(heightAt) {
@@ -85,3 +86,39 @@ test('brute-force rays never see a target the test calls hidden', () => {
   }
   assert.ok(hidden > 0, 'the hills should hide some cells');
 });
+
+for (const vista of [false, true]) {
+  test(`rays over the drawn ${vista ? 'vista' : 'plain'} backdrop never reach a box its map calls hidden`, (t) => {
+    const heightAt = (x, z) => 90 * Math.max(0, Math.sin(x / 310) * Math.cos(z / 420)) + 12 * Math.sin((x + z) / 170);
+    // Relief that raises some ground and lowers other ground as the camera moves away.
+    const liftAt = vista ? (x, z) => 70 * Math.sin(x / 900) * Math.cos(z / 700) : null;
+    const view = polarBackdrop({ heightAt, liftAt });
+    const { pyramid, eyeClears } = horizonMap(t, view, { x: 0, z: 0 });
+    const eyes = [[0, 0], [700, -300], [-1200, 500]].map(([x, z]) => {
+      const ground = drawnHeight(view, x, z, { x, z }) ?? heightAt(x, z);
+      return { x, z, y: ground + 3 };
+    });
+    let hidden = 0;
+    for (const eye of eyes) {
+      assert.ok(eyeClears(eye));
+      const source = box(eye.x - 4, eye.x + 4, eye.z - 4, eye.z + 4, eye.y - 1, eye.y + 1);
+      for (let x = -3200; x < 3200; x += 256) for (let z = -3200; z < 3200; z += 256) {
+        if (Math.hypot(x + 128 - eye.x, z + 128 - eye.z) < 700) continue;
+        const target = box(x, x + 256, z, z + 256, -20, 30);
+        if (!isTargetTerrainOccluded(source, target, pyramid, { maxTests: 32, margin: 32 })) continue;
+        hidden += 1;
+        for (let i = 0; i < 16; i += 1) {
+          const q = { x: x + 256 * ((i * 0.732) % 1), y: 30 - 50 * ((i * 0.271) % 1), z: z + 256 * ((i * 0.913) % 1) };
+          let blocked = false;
+          for (let s = 1; s < 200 && !blocked; s += 1) {
+            const at = s / 200;
+            const drawn = drawnHeight(view, eye.x + (q.x - eye.x) * at, eye.z + (q.z - eye.z) * at, eye);
+            blocked = drawn !== null && eye.y + (q.y - eye.y) * at < drawn;
+          }
+          assert.ok(blocked, `ray ${i} from ${eye.x},${eye.z} reaches ${x},${z}`);
+        }
+      }
+    }
+    assert.ok(hidden > 0, 'the ridges should hide some boxes');
+  });
+}

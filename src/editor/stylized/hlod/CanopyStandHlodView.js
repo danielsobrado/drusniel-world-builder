@@ -2,6 +2,7 @@ import { canopyBody } from '../forest/canopyFillPalette.js';
 import { clusterOverrides, watchClusterEdits } from './ClusterEdits.js';
 import { bakeProxyVertices, proxyMaterial } from './BakedProxyMaterial.js';
 import { clusterPublished } from './ProxyCoverage.js';
+import { buildOnPreparedHeights } from './ClusterHeights.js';
 import * as THREE from 'three/webgpu';
 import { mx_noise_float, normalWorld, normalize, positionWorld, smoothstep, vertexColor } from 'three/tsl';
 import { disposeRenderableObject } from '../../../render/disposeRenderableObject.js';
@@ -514,18 +515,25 @@ export class CanopyStandHlodView {
         }
       }
 
-      const { value: payload, cpuMs: generateMs } = await this.builds.run(cluster.key, canopyStandClusterSteps({
-        rx: cluster.rx,
-        rz: cluster.rz,
-        clusterCells: this.clusterCells,
-        cellSizeMeters: this.cellSizeMeters,
-        seaLevel,
-        sampleHeight: (x, z) => this.terrainView.getCanonicalHeight(x, z),
-        sampleTileId: (x, z) => this.terrainView.tileMap?.get(Math.floor(x / tileSize), Math.floor(-z / tileSize)) ?? 0,
-        biomeLooks,
-        snowBand,
-        getCachedChunkPlacements: placements,
-      }));
+      const { value: payload, cpuMs: generateMs } = await buildOnPreparedHeights({
+        builds: this.builds,
+        key: cluster.key,
+        steps: canopyStandClusterSteps,
+        store,
+        isCurrent: () => !this.disposed && this.epoch === epoch && this.clusters.get(cluster.key) === cluster,
+        options: {
+          rx: cluster.rx,
+          rz: cluster.rz,
+          clusterCells: this.clusterCells,
+          cellSizeMeters: this.cellSizeMeters,
+          seaLevel,
+          sampleHeight: (x, z) => this.terrainView.getCanonicalHeight(x, z),
+          sampleTileId: (x, z) => this.terrainView.tileMap?.get(Math.floor(x / tileSize), Math.floor(-z / tileSize)) ?? 0,
+          biomeLooks,
+          snowBand,
+          getCachedChunkPlacements: placements,
+        },
+      });
       if (this.disposed || this.epoch !== epoch || this.clusters.get(cluster.key) !== cluster) return;
 
       if (!payload) {

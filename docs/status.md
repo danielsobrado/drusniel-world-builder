@@ -54,7 +54,7 @@ Built and switched on. The run decides whether each stays on.
 | Leaf litter and calmer moss on woodland floors | 81 | [Guide](guides/rendering/terrain-surface-bake-2026-12-22.md) |
 | Baked ground detail and snow grain | 79 | [Guide](guides/rendering/terrain-surface-bake-2026-12-22.md) |
 | Visual realism: town materials (cost measured 2026-12-24: none; look not seen) | 75 | [Ledger](reports/world/visual-realism-2026-12-20.md) |
-| Regional HLOD and far vistas (vistas cost under 0.1 ms, 2026-12-24; stills not seen) | 63, 64 | [Report](reports/settlements/regional-hlod-2026-12-19.md), [plan](plans/rendering/hlod-architecture-and-phased-plan-2026-12-08.md) |
+| Regional HLOD and far vistas (vistas cost under 0.1 ms, 2026-12-24; stills not seen) | 63, 64 | [Report](reports/settlements/regional-hlod-2026-12-25.md), [plan](plans/rendering/hlod-architecture-and-phased-plan-2026-12-08.md) |
 | Umbra'kor cities (walked 2026-12-24; `E` at a town's gate works since then, 13 to 47 s to get in), ruins and towers (three seen from outside, 2026-12-25) | 59, 62, 65 | [Carved city](plans/settlements/umbrakor-carved-city-2026-12-17.md), [region peoples](guides/world/region-peoples-2026-12-17.md) |
 | Stonehold skylit holds (walked 2026-12-24; 18 to 60 s to get in from a town; large towns can run the PC out of memory) | 66 | [Guide](guides/settlements/skylit-holds-2026-12-17.md) |
 | Grown buildings, in Sellean only | 61 | [Guide](guides/settlements/grown-buildings-2026-12-17.md) |
@@ -82,7 +82,7 @@ numbered 46.
 | [Settlement visual quality](plans/settlements/aaa-settlement-visual-quality-plan-2026-12-03.md) | P0 | P4, P5, P9 and P10 open; P1–P3 and P6–P8 partial |
 | [Foliage LOD and shadows](plans/vegetation/foliage-lod-and-shadow-roadmap-2026-12-01.md) | Lighting calibration | Proxy fidelity; leaf shadows apart from building shadows |
 | [Pass-specific rendering](plans/pass-specific-rendering/README.md) | Audit and first slice | Item 7 was inconclusive |
-| [Performance](plans/performance/performance-plan-2026-12-25.md) | Phase 0: cost counters by ground-detail layer, and QA switches for debris, shore, aquatic and town. Phase 1: plants culled to the view, simpler versions by pixel error. Phase 4a: the cache saves refused pages later instead of dropping them | Native runs (items 82 to 85); phases 2, 3, 4b, 4c and 5 |
+| [Performance](plans/performance/performance-plan-2026-12-25.md) | Phase 0: cost counters by ground-detail layer, and QA switches for debris, shore, aquatic and town. Phase 1: plants culled to the view, simpler versions by pixel error. Phase 4a: the cache saves refused pages later instead of dropping them. Phase 2: the horizon culler and cluster heights left the main thread | Native runs (items 53 and 82 to 85); phases 3, 4b, 4c and 5 |
 | [Movement memory](plans/memory-optimization/movement-memory-retention-plan-2026-12-02.md) | Root leak fixed | Native A/B, stress matrix and WebGL soak; two disposal sites. [Wider plan](plans/memory-optimization/memory-optimization-plan-2026-12-01.md) |
 | [Three.js r187](plans/rendering/three-r187-improvement-roadmap-2026-11-26.md) | Running on r187; PRs 03, 04 and 06 measured, not promoted | The remaining candidates are fixtures only |
 | [Wall builder](plans/tiny-glade-wall-builder/README.md) | Phases 1–10 | [Phase 11](plans/tiny-glade-wall-builder/phase-11-look-feel-and-usability-2026-10-02.md) and the [fidelity ledger](plans/tiny-glade-wall-builder/full-fidelity-improvements-2026-10-02.md) |
