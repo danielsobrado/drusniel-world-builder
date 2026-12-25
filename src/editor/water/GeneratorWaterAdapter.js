@@ -4,6 +4,7 @@ import {
   serializeWaterDomainConfig,
 } from './WaterConfig.js';
 import { learnLakes } from './GeneratorLakes.js';
+import { learnValleys } from './GeneratorValleys.js';
 import { WaterTerrainModel } from './WaterTerrainModel.js';
 import { preparedWaterTerrain, waterPreparationKey } from './PreparedWaterTerrain.js';
 
@@ -61,6 +62,7 @@ export function ensureWaterDomainGenerator(generator, metadata = {}) {
   const baseMacroColumn = resolveBaseMacroColumn(generator);
   const prepared = preparedWaterTerrain(generator.source, metadata);
   const lakeBodies = learnLakes(generator, config);
+  learnValleys(generator, config);
   const model = createModel({
     generator,
     config,

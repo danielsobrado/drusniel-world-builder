@@ -123,8 +123,10 @@ world:
     # Polar grid, graded toward the camera. A uniform grid at this radius spent
     # ~750 m per vertex in the near band and made peaks read as blobs; grading
     # cuts that several-fold for the same vertex budget, with no ring seams.
-    # innerRadiusMeters sits inside the streamed chunk area so no gap shows.
-    innerRadiusMeters: 256
+    # The grid is centred on the floating origin, which follows the player only every
+    # floatingOriginThreshold (4 km): a wide central hole shows once the player has walked away from it.
+    # So the grid runs on under the near ground, heightBias below it, and leaves only a point open.
+    innerRadiusMeters: 4
     radialResolution: 160
     angularResolution: 256
     radialFalloff: 2.2

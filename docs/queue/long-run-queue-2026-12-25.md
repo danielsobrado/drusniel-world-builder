@@ -1990,9 +1990,22 @@ were trimmed and levelled offline but not heard in game.
 - **Fixed 2026-12-25, see item 60.** Until then Xaalben (58) and Narirethlas (9) did not exist in the world, nor did Sirdluven, Melranderi and the hold Bizarbar: 36 of the map's 502 towns were lost, Winchwark
   (38,543 people) the largest. Their points lie in water and `SettlementField` looked for land only about 1 km away; 34 of them had firm ground within 5 km.
 - **Sshanderi (60), 2026-12-25:** inside after 13.9 s, frame p50 6.1 ms, p95 7.0, 67 draws; back outside after 8.3 s on the same spot.
-- **Buguall (313) and Duskhynnocrin (325), 2026-12-25:** the gate and its prompt appear; the script's own time limit ended both runs as `E` was pressed, so neither was
-  entered. Both gates stand on steep ground beside water, and at Duskhynnocrin a sheet of water lies along the slope before the gate: look at that again.
-- Still to do: Buguall, Duskhynnocrin, Kerarithalk, resuming inside a city after a reload, and fair times for Vhaltha, Cyvazin and Shuzanbund.
+- **Every remaining city entered 2026-12-25 with `E` at its own gate, free graphics card, back outside on the same spot.** Frame p50 6.0 to 6.1 ms and p95 6.8 to 7.3 in all of them.
+
+  | City | Inside after | Back outside after |
+  | --- | --- | --- |
+  | Duskhynnocrin (325) | 9.0 s | 6.2 s |
+  | Buguall (313) | 16.3 s | 5.9 s |
+  | Kerarithalk (448) | 10.9 s | 9.8 s |
+  | Narirethlas (9) | 13.7 s | 5.9 s |
+  | Xaalben (58) | 14.6 s | 5.8 s |
+  | Vhaltha (238) | 10.8 s | 4.5 s |
+  | Cyvazin (18) | 15.4 s | 10.0 s |
+  | Shuzanbund (88, a hold) | 13.1 s | 4.8 s |
+
+- **Open:** the second browser to use the same QA server was ready only after about 205 s, three times out of three, against about 70 s on a fresh server. The
+  script's own time limit then ended those visits (Buguall, Xaalben, Cyvazin); the times above are from fresh servers. The cause of the wait is not known.
+- Still to do: resuming inside a city after a reload.
 
 - **Gates partly seen 2026-12-24 (`laptop-rtx5050`, main after `9217866c`), cities not entered.** Metasadhell, Buguall and
   Kerarithalk show a closed gate set in rock, with nothing of an old town round it. Kerarithalk's first shot, taken as soon
@@ -2016,8 +2029,12 @@ were trimmed and levelled offline but not heard in game.
 
 ### 60. Placement rules · native walk and town streaming A/B — queued
 
-- **34 lost towns brought back 2026-12-25** (`SettlementLand`), checked without a browser only. Still to look at: Winchwark (4) and Lyalofeluma (1)
-  from the shore, Bizarbar (49, a hold, moved off a mountainside), Hertford (27, moved farthest, 4.9 km), and the gates of Xaalben (58) and Narirethlas (9).
+- **34 lost towns brought back 2026-12-25** (`SettlementLand`). Seen in the game the same day: Winchwark (4, p50 15 to 17 ms), Hertford (27, 24 ms), Bizarbar (49, 11 ms) and
+  Lyalofeluma (1, 13.7 ms) stand on their ground with squares, people and streets; Xaalben (58) and Narirethlas (9) were entered by their gates (item 59).
+- **Two faults seen there and fixed 2026-12-25.** Towns were planned before the rivers cut their valleys, so 2,357 houses stood more than 5 m off their ground;
+  now none does (`learnValleys`). Ormelve (15 ms) and Klear (428, 19.5 ms) were looked at after it. And the far ground had a hole 256 m wide that showed once
+  the player had gone far enough from where the world was centred (`world.farTerrain.innerRadiusMeters`, now 4).
+- Seen and not fixed: from high up the near sea is a pale square against the far sea; Klear's square still slopes.
 - **Seen from above 2026-12-24 (`laptop-rtx5050`):** Persfordbu, Todtlin, Shiz, Thenarienor and Jalfa: squares open, no house in
   the water. Persfordbu, Todtlin and Jalfa were not fully loaded after 45 s. Thenarienor called itself ready after 5 s while
   still showing plain stand-in houses. Not done: the walks, Vorkila, Uzar, the farm belts and the A/B.

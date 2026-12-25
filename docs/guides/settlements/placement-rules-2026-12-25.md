@@ -29,6 +29,12 @@ Doors and windows have [rules of their own](opening-rules-2026-12-17.md), and th
   lakes that are filled. A town whose point is in the water moves to the nearest land.
   One that has to go farther than about 1 km also needs dry, fairly level room for itself and keeps clear of every other town
   ([`SettlementLand`](../../../src/editor/world/settlements/SettlementLand.js)).
+- **A town is planned on the ground the rivers leave.** Rivers cut their valleys, and lakes their shores, into ground that
+  already carries the towns. So a town asks `sampleTownGround`, which has both already
+  ([`learnValleys`](../../../src/editor/water/GeneratorValleys.js)). Before 25 December 2026 it did not, and 2,357 houses
+  stood more than 5 m, at worst 549 m, off their ground. Now none does, and 79 are off by more than 1 m.
+- **A town's centre is ground one can build on.** A burg whose point lies on a cliff or a valley wall moves to the nearest
+  place that is not steep there.
 - **Towns drain their ground.** Bog pools fade out across a town's edge (`settledShare`), so a bog town has dry streets
   with pools round it.
 - **A town's land is not wild.** `SettlementField.occupied` reports fields, fences, wells, stalls and large stones. The
@@ -61,8 +67,10 @@ had 221,890 buildings before. Towns that had to leave the sea or a lake are smal
 
 Of the map's 502 burgs, 36 had no town, because no dry land lies within about 1 km of them. Since 25 December 2026 such a burg
 is looked for out to 5 km, and 34 of them stand again, 1.2 to 4.9 km from their map points. Khuzd (6.8 km from land) and
-Ellenemyuet (none within 9 km) stay without a town. No other town, outpost, den or camp moved; 38 new outposts, dens and
-camps stand near the returned towns.
+Ellenemyuet (none within 9 km) stay without a town.
+
+Keeping centres off steep ground moved 27 other towns the same day: 22 by less than 180 m, the others Himlari (256 m), Nealean
+(370 m), Rymamargor (781 m), Klear (896 m) and Ormelve (1,220 m). 2 towers, 21 dens and 12 camps near valleys moved with them.
 
 ## Left as it is
 

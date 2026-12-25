@@ -35,6 +35,18 @@ test('a mountainside is passed over for the level ground beyond it', () => {
   assert.ok(placed.cellX * TILE > 2900, `stands at ${placed.cellX * TILE} m`);
 });
 
+test('a hillside is taken where there is no gentle ground within reach', () => {
+  const [placed] = land((x) => x > 2000, 128, (x) => x * 0.3).place([burg(1, 0)]);
+  assert.ok(placed.cellX * TILE > 2000 && placed.cellX * TILE < 2600, `stands at ${placed.cellX * TILE} m`);
+});
+
+test('a burg on a valley wall moves to the ground beside it, and stays put where there is none', () => {
+  const wall = (x) => Math.max(0, Math.min(200, x + 100)), at = burg(1, 0);
+  const [moved] = land(() => true, 128, wall).place([at]);
+  assert.ok(moved.shifted && metres(moved, at) <= 144, `moved ${metres(moved, at)} m`);
+  assert.deepEqual(land(() => true, 128, (x) => x).place([at]), [at]);
+});
+
 test('a burg brought from afar keeps off other towns, whichever comes first in the map', () => {
   const lost = burg(1, 0), home = burg(2, 2100);
   const placed = land((x) => x > 2000).place([lost, home]);

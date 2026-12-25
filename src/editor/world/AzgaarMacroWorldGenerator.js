@@ -541,6 +541,12 @@ export class AzgaarMacroWorldGenerator {
     return trails ? trails.grade(vertexX, vertexZ, height) : height;
   }
 
+  /** The ground a town is planned on: with the valleys and lake shores the water cuts later (`learnValleys`). */
+  sampleTownGround(vertexX, vertexZ) {
+    const ground = this.sampleGroundHeight(vertexX, vertexZ);
+    return this.shapeTownGround?.(vertexX, vertexZ, ground) ?? ground;
+  }
+
   /**
    * Azgaar burgs planned as settlements (world/settlements). Built on first use;
    * each settlement is planned only when something asks about ground inside it.
@@ -566,7 +572,7 @@ export class AzgaarMacroWorldGenerator {
       worldSeed: this.seed,
       architectureGrammar: this.settlementArchitectureGrammar,
       routes: (this.source.routes ?? []).map((route) => route.points.map(toCell)),
-      sampleGround: (cellX, cellZ) => this.sampleGroundHeight(cellX, cellZ),
+      sampleGround: (cellX, cellZ) => this.sampleTownGround(cellX, cellZ),
       isBuildable: (cellX, cellZ) => this.isDryLand(cellX, cellZ),
       tracksNear: (x, z, radius) => this.ensureTrailGrading()?.tracksNear(x, z, radius) ?? null,
       landSearchStepCells: bounds.widthCells / atlas.width,
@@ -594,7 +600,7 @@ export class AzgaarMacroWorldGenerator {
     if (!validSettlementRegistry(registry, this.settlementRegistryKey)) throw new Error('Mismatched settlement registry.');
     this.settlementField = SettlementField.fromRegistry(registry, {
       architectureGrammar: this.settlementArchitectureGrammar,
-      sampleGround: (x, z) => this.sampleGroundHeight(x, z),
+      sampleGround: (x, z) => this.sampleTownGround(x, z),
       isBuildable: (x, z) => this.isDryLand(x, z),
       tracksNear: (x, z, radius) => this.ensureTrailGrading()?.tracksNear(x, z, radius) ?? null,
     });
