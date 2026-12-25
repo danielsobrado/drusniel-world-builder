@@ -1192,7 +1192,7 @@ export class StylizedSurfaceView {
     syncViewRebuildQueue(this.bushBuildQueue, [this.bushView]);
     for (const view of this.detailViews) view.update();
     for (const view of this.detailViews) {
-      if (view.visibility) this.runDeferredWork?.(() => view.visibility.update(camera, this.shouldYieldWork));
+      view.visibility?.update(camera, this.shouldYieldWork, this.runDeferredWork);
     }
     syncViewRebuildQueue(this.detailBuildQueue, this.detailViews);
     this.sceneryScheduler.flush(this.sceneryConsumers, this.shouldYieldWork);

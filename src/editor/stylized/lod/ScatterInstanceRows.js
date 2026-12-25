@@ -152,6 +152,27 @@ export class ScatterInstanceRows {
     return { near: nearCount, proxy: proxyCount, manifestsChanged: job.manifestsChanged };
   }
 
+  /** Publish a staged rebuild's rows alone, for a layer that writes its meshes from a selection of them. */
+  *publishRows(job, prototypes) {
+    const nextStorage = this.storage.slice();
+    let near = 0, changedRows = 0;
+    for (let prototype = 0; prototype < prototypes; prototype++) {
+      const changes = job.changes[prototype], old = this.storage[prototype];
+      const storage = nextStorage[prototype] = !old ? new InstanceLodRows(['near', 'proxy'])
+        : changes?.size ? yield* old.fork() : old;
+      if (changes?.size) {
+        const plan = yield* storage.iteratePatch(changes, 0);
+        changedRows += plan.changedRows.near.length;
+      }
+      near += storage.buckets.near.length;
+      yield;
+    }
+    this.storage = nextStorage;
+    this.chunks = job.chunks;
+    PerfCounters.inc(`${this.name}RowsChanged`, changedRows);
+    return { near };
+  }
+
   /** Assemble replacement storage and attribute rows without changing published data. */
   *prepareCommit(job, nearRenderers, proxyRenderers, anchor, forceFull = false, grown = null) {
     const rebased = anchor.x !== this.anchorX || anchor.z !== this.anchorZ;

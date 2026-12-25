@@ -21,7 +21,7 @@ including the RTX 5050 laptop (checkout `C:\Development\drusniel-world-builder`)
 
 **Every candidate is on in `main`** by the user's decision (`5dff7b1d`, `cd6e7326`): a queued run now
 checks whether a switch *stays* on, and a failed run turns it off until fixed. Still off, each with a reason:
-`detailVisibility` and `r187.depthOnlyOcclusion` (Hi-Z prepare outweighs its saving on the CPU-bound routes),
+`r187.depthOnlyOcclusion` (Hi-Z prepare outweighs its saving on the CPU-bound routes),
 `spatialPerformanceOverlay` (debug), water `shortWaveGeometry` (the CPU
 water query would disagree with the drawn surface), vegetation V04 (impostor rebake first),
 meadow clump mode (item 47 picks N).
@@ -2856,6 +2856,20 @@ were trimmed and levelled offline but not heard in game.
   "http://127.0.0.1:5271/?detailVisibility=<0|1>" --out tmp/perf-plan/vis-<0|1>-<n>.json`, in the order 0, 1, 1, 0. Compare GPU p50, frame p50 and p95, and
   `regionalCost.detail.<layer>.selected.triangles`.
 - **Decides:** if `details`, `tropical`, `debris`, `shore` and `aquatic` together cost under 3 ms in `core-rainforest`, phase 5 comes before phase 1b.
+
+### 83. Ground plants culled to the view · native look and perf A/B — queued, on in `main`
+
+- Added 2026-12-25, [performance plan](../plans/performance/performance-plan-2026-12-25.md) phase 1a. Preconditions as item 82. Serve the commit
+  that added this item on 5272. B is that server; A is the same server with `?detailVisibility=0`.
+- **What:** `detailVisibility` now covers all five ground-detail layers and submits only plants within 12° and 2.75 m of the view. A
+  view that turns out of the selection gets the next one before its frame is drawn. Reflections still draw every plant.
+- **Look:** `npm run qa:look` at the four usual poses, A twice (their difference is the noise), then B. No plant may differ by more than A
+  differs from itself. Then walk, sprint and flick the mouse in `core-rainforest`: nothing may pop in at the screen edge. Look once at still
+  water beside plants: the reflection keeps plants that are behind the player.
+- **Perf:** `npm run qa:perf -- --headed --warmup 8 --settle --gpuTimings 1` on `--qa settlement-approach --burg 21`, `--qa chunk-cross --pose
+  core-rainforest` and `--qa chunk-cross --pose coast`, order A B B A. Compare GPU p50, frame p50 and p95, longest frame, synchronous pipeline
+  compiles, and `<layer>VisibilitySubmitted`, `Triangles`, `CpuMs`, `UploadBytes` and `Urgent`.
+- **Fails if** a route is slower or a plant is missing: set `detailVisibility: false` in `config/render-enhancements.yaml`.
 
 ## Findings waiting for the 0B report
 

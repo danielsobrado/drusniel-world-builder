@@ -170,17 +170,26 @@ test('bush proxies grow on their own, and a plant can move between bands as they
   assert.deepEqual(drawnX(view.meshes[0][0]), Array.from({ length: 1500 }, (_, index) => index));
 });
 
-test('detail culling copies the grown meshes, not the ones they replaced', t => {
-  const { view, chunks, rebuild } = fixture(t, 'detail', { visibility: true });
+for (const staged of [false, true]) test(`detail culling, ${staged ? 'staged' : 'direct'}: a rebuild publishes its rows through the selection, and grows the pool`, t => {
+  const { view, chunks, rebuild } = fixture(t, 'detail', { visibility: true, staged });
   assert.ok(view.visibility, 'the fixture must enable detail culling');
   chunks.set('0:0', plants(1000, 0));
   rebuild();
+  assert.equal(view.meshes[0][0].count, 1000);
   chunks.set('1:0', plants(500, 1000));
   rebuild();
-  assert.equal(view.visibility.fullMeshes.length, view.meshes.flat().length);
-  const copy = view.visibility.fullMeshes[view.meshes.flat().indexOf(view.meshes[0][0])];
-  assert.equal(copy.instanceMatrix.count, view.meshes[0][0].instanceMatrix.count);
-  assert.deepEqual(drawnX(copy), Array.from({ length: 1500 }, (_, index) => index));
+  assert.deepEqual(drawnX(view.meshes[0][0]), Array.from({ length: 1500 }, (_, index) => index));
+  // Looking along +x from the start of the row: what lies behind is resident but not submitted.
+  const camera = new THREE.PerspectiveCamera(60, 1.5, 0.1, 300);
+  camera.position.set(700, 0, 0);
+  camera.lookAt(701, 0, 0);
+  view.visibility.update(camera);
+  const shown = drawnX(view.meshes[0][0]);
+  assert.ok(shown[0] >= 690 && shown.at(-1) <= 1010 && shown.length > 290, `${shown[0]} to ${shown.at(-1)}`);
+  assert.equal(PerfCounters.get('groundDetailVisibilityEligible'), 1500);
+  chunks.delete('1:0');
+  rebuild();
+  assert.ok(drawnX(view.meshes[0][0]).at(-1) === 999, 'a rebuild leaves with its own rows published');
 });
 
 test('countAfter predicts each band exactly', () => {

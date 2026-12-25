@@ -26,7 +26,7 @@ PVS brief are therefore not implemented; see the checklist.
 | Far terrain | `src/editor/world/MacroFarTerrainView.js` | single backdrop to `farTerrain.radiusMeters` 60 km; not chunk-culled |
 | Height sampling | `AzgaarMacroWorldGenerator.sampleHeight(vertexX, vertexZ)` | vertex units = tiles; deterministic, Node-runnable (~14 µs/sample) |
 | Runtime occlusion | `src/render/occlusion/GpuOcclusion.js`, `src/editor/world/terrainOccluderProxy.js` | same-frame Hi-Z, terrain occludes via per-chunk depth proxies; `renderer.gpuOcclusion.enabled: false` |
-| Frustum culling | three.js per object; `src/render/visibility/TurnEnvelopeFrustum.js`, `src/editor/stylized/lod/BudgetedDetailVisibility.js` | per batch, not per instance |
+| Frustum culling | three.js per object; `src/render/visibility/TurnEnvelopeFrustum.js`, `src/editor/stylized/lod/detail/DetailVisibility.js` | per batch; ground plants, debris and shore life per instance |
 | Scatter LOD | `buildChunkLodPlan` in `src/editor/stylized/lod/StylizedLodRuntime.js` | per-chunk band `near/proxy/impostor/culled`; instances repacked from the plan — **the integration point if PVS is ever adopted** |
 | Tree/rock/bush ranges | `editor.config.yaml` `stylizedSurface.lod` | tree mesh 1 chunk, impostor 5; rock mesh/proxy 3; bush 1/2 |
 | Meadow | `src/editor/stylized/meadow/` | one batch per band across all tiles — no per-cell drop possible |

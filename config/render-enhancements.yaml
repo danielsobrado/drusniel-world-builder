@@ -1,11 +1,13 @@
 # Optional quality features. These are deliberately independent of world generation.
 # Since 2026-12-19 every candidate is on by the user's decision, ahead of its native
 # acceptance (long-run queue). Off only where a measurement found a cost or it is a tool:
-# detailVisibility and r187.depthOnlyOcclusion (Hi-Z prepare outweighs its saving on the
+# r187.depthOnlyOcclusion (Hi-Z prepare outweighs its saving on the
 # CPU-bound routes, docs/qa/three-r187/p2-occlusion-and-requests-2026-11-26.md) and
 # spatialPerformanceOverlay (a debug overlay). regionalLazyTrees is on by the user's choice
 # (2026-12-19): measured +5.2 s cold boot for about 4x smoother streaming after it.
-detailVisibility: false
+# Ground plants, debris, shore and water plants outside the view are not submitted. It uses no
+# Hi-Z. On ahead of its native run (queue item 83); ?detailVisibility=0 is the control.
+detailVisibility: true
 # On ahead of its snow/coast visual and hardware acceptance (2026-12-19).
 geologyLod: true
 regionalGeologyAdmission: true

@@ -49,8 +49,8 @@ export function registerInitialInstanceDraw(mesh) {
   preparations.get(meshRenderers.get(mesh))?.registerInitialInstance(mesh);
 }
 
-export function acquireInitialInstanceHandoff(mesh) {
-  return preparations.get(meshRenderers.get(mesh))?.acquireInitialInstanceHandoff(mesh) ?? null;
+export function acquireInitialInstanceHandoff(mesh, priority = undefined) {
+  return preparations.get(meshRenderers.get(mesh))?.acquireInitialInstanceHandoff(mesh, priority) ?? null;
 }
 
 export function cancelInitialInstanceDraw(mesh) {

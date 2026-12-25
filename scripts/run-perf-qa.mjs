@@ -372,9 +372,8 @@ const environmentModule = import(${JSON.stringify(pathToFileURL(path.join(root, 
       .filter(view => view.visibility).map(view => {
         const visibility = view.visibility;
         const eligible = visibility.instances?.reduce((sum, rows) => sum + rows.length, 0) ?? 0;
-        const full = visibility.fullMeshes.some(mesh => mesh.visible);
-        return { layer: view.layerName, eligible, full, pending: Boolean(visibility.job),
-          submitted: full ? eligible : view.meshes.reduce((sum, parts) => sum + (parts[0]?.count ?? 0), 0) };
+        return { layer: view.layerName, eligible, pending: Boolean(visibility.job),
+          submitted: view.meshes.reduce((sum, parts) => sum + (parts[0]?.count ?? 0), 0) };
       }));
     if (${hasFlag('grass-diagnostics')}) await readGrassDiagnostics(true);
     // Observe recovery before transferring the multi-megabyte frame report.

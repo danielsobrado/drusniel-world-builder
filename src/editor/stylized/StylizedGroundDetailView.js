@@ -1,7 +1,7 @@
 import { applyJungleMist } from './ambient/jungleMistOutput.js';
 import { valueNoise } from '../world/valueNoise2d.js';
 import { completeIterator, ITERATOR_PENDING } from './ResumableIterator.js';
-import { BudgetedDetailVisibility } from './lod/BudgetedDetailVisibility.js';
+import { DetailVisibility } from './lod/detail/DetailVisibility.js';
 import { applyReflectionParticipation } from '../../render/visibility/RenderPassParticipation.js';
 import { stepViewRebuild, cancelStagedViewRebuild } from './StagedViewRebuild.js';
 import { retainPendingScatterWindow } from './PendingScatterWindow.js';
@@ -172,7 +172,7 @@ export class StylizedGroundDetailView {
       placement => this.placementMatrix(placement), placement => this.placementAppearance(placement));
     this.root.name = `stylized-${layerName}`;
     this.visibility = config.enhancements?.detailVisibility && layerConfig.castShadow !== true
-      && ['groundDetail', 'tropicalPlant'].includes(layerName) ? new BudgetedDetailVisibility(this) : null;
+      ? new DetailVisibility(this) : null;
     applyReflectionParticipation(this.root, layerConfig.reflection);
     terrainView.scene.add(this.root);
   }
@@ -491,7 +491,7 @@ export class StylizedGroundDetailView {
     }
     if (upgraded && this.prototypes.length > 0 && this.terrainView?.renderer) {
       cancelStagedViewRebuild(this);
-      this.visibility?.dispose();
+      this.visibility?.reset();
       disposeInstancedRenderers(this.root, this.meshes);
       this.meshes = [];
       const capacity = Math.min(SCATTER_START_CAPACITY, this.maxInstances());
@@ -917,21 +917,27 @@ export class StylizedGroundDetailView {
     }
     yield* this.instanceRows.stageRetired(job);
     yield;
-    const origin = this.terrainView.floatingOrigin.getState();
-    const proposed = this.instanceAnchor.proposed(origin);
-    const rebased = proposed.x !== this.instanceRows.anchorX || proposed.z !== this.instanceRows.anchorZ;
     const changed = job.changes.some(changes => changes?.size > 0);
-    if (!this.visibility || changed || rebased || job.manifestsChanged) {
+    if (this.visibility) {
+      // Rows only: the selection publishes them, and moves the anchor when it does.
+      if (changed || job.manifestsChanged) {
+        const counts = yield* this.instanceRows.publishRows(job, this.meshes.length);
+        this.visibility.adopt(this.instanceRows.storage.map(storage => storage.buckets.near));
+        PerfCounters.set(`${this.layerName}Instances`, counts.near);
+      } else this.instanceRows.chunks = job.chunks;
+      yield* this.visibility.settle();
+    } else {
+      const proposed = this.instanceAnchor.proposed(this.terrainView.floatingOrigin.getState());
       let counts;
       const growth = this.poolGrowth();
       try {
         yield* growth.prepare(this.instanceRows.requestedCounts(job, 'near'));
         const grown = { near: growth.replacements };
         if (this.sceneryPublicationBudget) {
-          const publication = yield* this.instanceRows.prepareCommit(job, growth.renderers, [], proposed, Boolean(this.visibility), grown);
+          const publication = yield* this.instanceRows.prepareCommit(job, growth.renderers, [], proposed, false, grown);
           counts = yield* publication.publish(() => this.sceneryPublicationBudget);
         } else {
-          counts = this.instanceRows.commit(job, growth.renderers, [], proposed, Boolean(this.visibility), grown);
+          counts = this.instanceRows.commit(job, growth.renderers, [], proposed, false, grown);
         }
         growth.commit();
       } finally {
@@ -939,13 +945,7 @@ export class StylizedGroundDetailView {
       }
       this.instanceAnchor.x = proposed.x;
       this.instanceAnchor.z = proposed.z;
-      const count = counts.near;
-      if (this.visibility) {
-        this.visibility.reset(this.instanceRows.storage.map(storage => storage.buckets.near));
-      }
-      PerfCounters.set(`${this.layerName}Instances`, count);
-    } else {
-      this.instanceRows.chunks = job.chunks;
+      PerfCounters.set(`${this.layerName}Instances`, counts.near);
     }
     this.instanceAnchor.place(this.root, this.terrainView.floatingOrigin.getState());
     for (const key of this.manifestCache.keys()) {

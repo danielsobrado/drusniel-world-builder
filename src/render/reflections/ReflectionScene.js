@@ -12,8 +12,7 @@ export function withAuxiliaryScene(surface, camera, origin, timestamp, operation
       PerfCounters.inc('reflectionHiddenDetailLayersSkipped');
       continue;
     }
-    const next = draw; draw = () => view.visibility.withAuxiliaryCamera
-      ? view.visibility.withAuxiliaryCamera(camera, next) : view.visibility.withFull(next);
+    const next = draw; draw = () => view.visibility.withAuxiliaryCamera(camera, next);
   }
   let cameraView;
   for (const batch of surface.treeView?.impostorBatches ?? []) {

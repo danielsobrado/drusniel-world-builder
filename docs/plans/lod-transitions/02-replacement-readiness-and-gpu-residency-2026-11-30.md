@@ -36,7 +36,7 @@ Prerequisites: accepted Phase 0B and Phase 1 evidence, exact control SHA, passed
 | src/editor/stylized/impostor/GpuTreeImpostorBatch.js | Storage inputs, indirect draw and cull outputs, dormant initial compute preparation, record publication, regeneration and disposal. Check compute ordering and generation validity. |
 | src/editor/stylized/StylizedVariantResidency.js | Resumable prototype installation, source leases, cancellation and preparation registration. Reuse source ownership; source residency is not identical to draw residency. |
 | src/editor/stylized/StylizedGroundDetailView.js | Existing staged publication support and auxiliary visibility; verify replacement coverage and auxiliary clone ownership. |
-| src/editor/stylized/lod/BudgetedDetailVisibility.js | Full-resident auxiliary meshes and main-camera selection; avoid retiring/duplicating resources unnoticed. |
+| src/editor/stylized/lod/detail/DetailVisibility.js, AuxiliaryDetailMeshes.js | Main-camera selection, and full-resident meshes for reflections that borrow its vertex buffers; avoid retiring/duplicating resources unnoticed. |
 | src/editor/ObjectLodController.js and src/editor/stylized/lod/InstanceLodRows.js | Individual object publication and sparse row lifecycle; extend only where actual replacement semantics and ownership are known. |
 | src/editor/performance/RegionalResourceBudget.js | Texture accounting and idle pool retirement; active/pending texture protection already exists. Add transition protection to the same eviction decisions, not another independent memory budget. |
 | src/editor/locations/LocationGpuImpostorResidency.js | Location-mode GPU impostor reclamation protects pending/staged/compute jobs and nearby batches; coordinate restoration generations and leases. |
