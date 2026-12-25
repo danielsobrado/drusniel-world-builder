@@ -2907,9 +2907,12 @@ were trimmed and levelled offline but not heard in game.
   | Coast | 5 / 6 | 8.2 → 6.1 | 84 → 72 |
 
   Two forest runs that overlapped another test suite are left out. One town run on B ended with exit code 1; the reason was not looked into.
-- **Open: the coast.** While moving, B is slower although its GPU time falls. Culling alone does the same, so the simpler versions are not the cause. The profile of the route
-  shows all main-thread work 15–25 % slower a frame, untouched code included, and no function that explains it. A fixed loop runs equally fast on both, and
-  standing still culling costs nothing (frame p50 8.2–8.4 ms against 7.7–9.4). By the rule below this route fails; it stays on because forest and town gain and the coast stays above 70 FPS.
+- **The coast: cause narrowed down 2026-12-25, not fixed.** While moving, B runs at 73 FPS against 84 (`4ea5a1ea`), with 1.9 ms more processor time a frame, spread evenly over all main-thread work.
+  It is not the culling code: the same code drawing every plant runs at 82 and 86 FPS, and a fixed tenth of the plants, never reselected, at 71. Nor is it a lighter graphics load as such: the old drawing at
+  800×450 runs at 85. Inside the page a pure arithmetic loop takes 3.0 ms on both, but a loop reading 32 MB takes 3.6–4.5 ms on B and 3.0–3.1 on A. Why memory is slower with fewer triangles is not known;
+  a busy helper thread does not cure it. An earlier note here said a fixed loop runs equally fast on both: that loop was too short to tell. By the rule below this route fails; it stays on because
+  forest and town gain. The coast is limited by processor time (11.4 ms a frame, about 7 of it issuing draws), so that is what to cut.
+  With normal frame pacing the runs were too disturbed to compare. Leave 20 s between runs: this laptop throttles after about half an hour of them.
 - **Look:** four frozen poses (rainforest, deciduous, taiga, coast) differ between modes by about as much as two captures of one mode. Not done: the walk, the mouse flick and the reflection.
 
 - Added 2026-12-25, [performance plan](../plans/performance/performance-plan-2026-12-25.md) phase 1a. Preconditions as item 82. Serve the commit

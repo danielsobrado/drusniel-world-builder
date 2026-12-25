@@ -106,7 +106,7 @@ Rough estimate: 23 M detail triangles in the forest become 1–2 M.
 ## Measured 2026-12-25, and what comes next
 
 Results are in queue items 53 and 82–85. GPU p50 fell from 18 to 13.6 ms in the forest, 23.6 to 20.4 in the town and 8.2 to 6.1 on the coast. The first two miss their targets, and the coast runs at
-72 FPS instead of 84 while moving, for a reason not found.
+73 FPS instead of 84 while moving: with fewer plants drawn, memory reads get slower on this laptop, whichever way the plants are left out (item 83). The cure is less processor work a frame there.
 
 **Three town ideas, tried in the middle of Hatleham (burg 21), two views, frozen.** The town itself costs 20–21 of 26–28 ms.
 
