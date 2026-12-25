@@ -1,5 +1,6 @@
 import { rectContains } from './SettlementGeometry.js';
 import { STANDING_REACH, gradeSettlementIndex, indexPlan } from './SettlementPlanIndex.js';
+import { SettlementLand } from './SettlementLand.js';
 import { placeLairs } from './SettlementLairs.js';
 import { placeOutposts } from './SettlementOutposts.js';
 import { planSettlement } from './SettlementPlanner.js';
@@ -15,17 +16,6 @@ const SQUARE_PAVED_MARGIN = 2.5;
 const INDEX_BUCKET_METRES = 512;
 /** Width of the edge over which a town's drained ground gives way to the country round it. */
 const DRAINED_EDGE_METRES = 12;
-/**
- * Coastal burgs often sit in the sea on the coarse terrain atlas, whose pixels
- * are kilometres wide on a planet-scale world. Such a burg is moved to the
- * nearest dry land: first in atlas-pixel steps (as the minimap snaps markers),
- * then refined locally until its centre stands on solid ground.
- */
-const COARSE_LAND_RINGS = 4;
-const FINE_LAND_SHIFT_METRES = 320;
-const LAND_RING_METRES = 22;
-const LAND_SHARE = 0.75;
-
 /** Bearings, in plan space, at which the routes leave a circle round the burg. */
 export function routeBearings(routes, center, radiusCells) {
   const bearings = [];
@@ -99,7 +89,7 @@ export class SettlementField {
     this.tracksNear = tracksNear;
     this.landSearchStepCells = landSearchStepCells;
     this.planCache = new SettlementPlanCache();
-    const towns = settlements.map((source) => this.onLand(source)).filter(Boolean);
+    const towns = new SettlementLand({ tileSize, isBuildable, sampleGround, landSearchStepCells }).place(settlements);
     const world = { worldSeed, tileSize, sampleGround, isBuildable, tracksNear }, places = [...towns, ...placeOutposts({ ...world, settlements: towns })];
     // `lairs`: the rules caves and camps are placed by, in a world that has them.
     this.entries = [...places, ...(lairs ? placeLairs({ ...world, settlements: places }, lairs) : [])].map((settlement) => ({ settlement, reachCells: settlementProfile(settlement).reach / tileSize, plan: undefined, index: null }));
@@ -146,54 +136,6 @@ export class SettlementField {
       if (distance <= radiusCells + entry.reachCells) result.push({ settlement: entry.settlement, plan: this.ensurePlan(entry).plan, distance });
     }
     return result.sort((left, right) => left.distance - right.distance);
-  }
-
-  /** Share of a small ring round a cell that is dry land. */
-  landShare(cellX, cellZ) {
-    if (!this.isBuildable(cellX, cellZ)) return 0;
-    const radius = LAND_RING_METRES / this.tileSize;
-    let dry = 0;
-    for (let index = 0; index < 12; index += 1) {
-      const angle = Math.PI * 2 * index / 12;
-      if (this.isBuildable(cellX + Math.sin(angle) * radius, cellZ + Math.cos(angle) * radius)) dry += 1;
-    }
-    return dry / 12;
-  }
-
-  /** Nearest point on a ring search that satisfies `accept`, or null. */
-  static ringSearch(origin, step, rings, accept) {
-    for (let ring = 1; ring <= rings; ring += 1) {
-      const samples = Math.max(8, ring * 8);
-      let best = null;
-      for (let index = 0; index < samples; index += 1) {
-        const angle = Math.PI * 2 * index / samples;
-        const cellX = origin.cellX + Math.sin(angle) * ring * step;
-        const cellZ = origin.cellZ + Math.cos(angle) * ring * step;
-        const score = accept(cellX, cellZ);
-        if (score > 0 && (!best || score > best.score)) best = { cellX, cellZ, score };
-      }
-      if (best) return best;
-    }
-    return null;
-  }
-
-  /** The burg on solid ground, moved if its point is in water; null if no land is near. */
-  onLand(settlement) {
-    const solid = (cellX, cellZ) => {
-      const share = this.landShare(cellX, cellZ);
-      return share >= LAND_SHARE ? share : 0;
-    };
-    if (solid(settlement.cellX, settlement.cellZ)) return settlement;
-    let origin = settlement;
-    if (this.landSearchStepCells > 0 && !this.isBuildable(settlement.cellX, settlement.cellZ)) {
-      const coarse = SettlementField.ringSearch(settlement, this.landSearchStepCells, COARSE_LAND_RINGS, (x, z) => (this.isBuildable(x, z) ? 1 : 0));
-      if (!coarse) return null;
-      origin = { cellX: coarse.cellX, cellZ: coarse.cellZ };
-      if (solid(origin.cellX, origin.cellZ)) return { ...settlement, ...origin, shifted: true };
-    }
-    const fineStep = 16 / this.tileSize;
-    const fine = SettlementField.ringSearch(origin, fineStep, Math.floor(FINE_LAND_SHIFT_METRES / 16), solid);
-    return fine ? { ...settlement, cellX: fine.cellX, cellZ: fine.cellZ, shifted: true } : null;
   }
 
   /** What a plan is told of the roads: themselves, or only their bearings where they are not graded. */

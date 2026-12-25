@@ -258,7 +258,7 @@ stay where the form puts them, and moss and snow stay with their coats.
 ## Placement
 
 What may stand where is a rule asked at placement, never an offset tuned by eye or a clean-up after — see
-[placement rules](docs/guides/settlements/placement-rules-2026-12-17.md). Towns ask `SettlementOccupancy`, cavern cities `CavernFloor`,
+[placement rules](docs/guides/settlements/placement-rules-2026-12-25.md). Towns ask `SettlementOccupancy`, cavern cities `CavernFloor`,
 and trees, bushes, rocks and undergrowth the one keep-clear field (`createPathClearanceField`). Give a new kind of
 thing to the rule that covers it, and run `npm run audit:placement` after changing any of them.
 

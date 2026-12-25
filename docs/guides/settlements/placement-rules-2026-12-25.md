@@ -27,6 +27,8 @@ Doors and windows have [rules of their own](opening-rules-2026-12-17.md), and th
   that serve it are its main streets (`SettlementRoads`). A gate stands wherever a road crosses the wall.
 - **Land is what the finished map calls land.** `isDryLand` asks the same map cell that draws the sea, and the same
   lakes that are filled. A town whose point is in the water moves to the nearest land.
+  One that has to go farther than about 1 km also needs dry, fairly level room for itself and keeps clear of every other town
+  ([`SettlementLand`](../../../src/editor/world/settlements/SettlementLand.js)).
 - **Towns drain their ground.** Bog pools fade out across a town's edge (`settledShare`), so a bog town has dry streets
   with pools round it.
 - **A town's land is not wild.** `SettlementField.occupied` reports fields, fences, wells, stalls and large stones. The
@@ -57,8 +59,10 @@ Counts over all of Ilondar's towns, 453 before and 466 after, 16 December 2026.
 These counts are from after Umbra'kor's towns became gates, and before the rules for doors and windows. The map now has 224,589 buildings and 527 gatehouses; it
 had 221,890 buildings before. Towns that had to leave the sea or a lake are smaller or a little further inland.
 
-Of the map's 502 burgs, 36 have no town: no dry land lies within about 1 km of them. The search went out one step less
-before, and the stricter test for dry land alone would have left 50 without one.
+Of the map's 502 burgs, 36 had no town, because no dry land lies within about 1 km of them. Since 25 December 2026 such a burg
+is looked for out to 5 km, and 34 of them stand again, 1.2 to 4.9 km from their map points. Khuzd (6.8 km from land) and
+Ellenemyuet (none within 9 km) stay without a town. No other town, outpost, den or camp moved; 38 new outposts, dens and
+camps stand near the returned towns.
 
 ## Left as it is
 

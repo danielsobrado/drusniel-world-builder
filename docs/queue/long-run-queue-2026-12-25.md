@@ -1990,8 +1990,8 @@ were trimmed and levelled offline but not heard in game.
 - **Vhaltha (238) and Cyvazin (18):** inside after 32.1 and 76.0 s, p95 13.0 and 15.8 ms; Vhaltha back on the same spot in 52 s. Another session was rendering on the
   same graphics card, so these times and those of Shuzanbund are not fair. Cyvazin's page crashed on the way out, as in item 66.
 - **Olothionfena (96), 2026-12-25, free graphics card:** inside after 47.0 s, frame p50 6.9 ms, p95 9.2, 47 draws; back outside after 73.6 s on the same spot.
-- **Xaalben (58) and Narirethlas (9) do not exist in the world**, nor do Sirdluven, Melranderi and the hold Bizarbar: 36 of the map's 502 towns are lost, Winchwark
-  (38,543 people) the largest. Their points lie in water and `SettlementField.onLand` looks for land only about 1 km away; 34 of them have firm ground within 5 km.
+- **Fixed 2026-12-25, see item 60.** Until then Xaalben (58) and Narirethlas (9) did not exist in the world, nor did Sirdluven, Melranderi and the hold Bizarbar: 36 of the map's 502 towns were lost, Winchwark
+  (38,543 people) the largest. Their points lie in water and `SettlementField` looked for land only about 1 km away; 34 of them had firm ground within 5 km.
 - **Sshanderi (60), 2026-12-25:** inside after 13.9 s, frame p50 6.1 ms, p95 7.0, 67 draws; back outside after 8.3 s on the same spot.
 - **Buguall (313) and Duskhynnocrin (325), 2026-12-25:** the gate and its prompt appear; the script's own time limit ended both runs as `E` was pressed, so neither was
   entered. Both gates stand on steep ground beside water, and at Duskhynnocrin a sheet of water lies along the slope before the gate: look at that again.
@@ -2019,13 +2019,15 @@ were trimmed and levelled offline but not heard in game.
 
 ### 60. Placement rules · native walk and town streaming A/B — queued
 
+- **34 lost towns brought back 2026-12-25** (`SettlementLand`), checked without a browser only. Still to look at: Winchwark (4) and Lyalofeluma (1)
+  from the shore, Bizarbar (49, a hold, moved off a mountainside), Hertford (27, moved farthest, 4.9 km), and the gates of Xaalben (58) and Narirethlas (9).
 - **Seen from above 2026-12-24 (`laptop-rtx5050`):** Persfordbu, Todtlin, Shiz, Thenarienor and Jalfa: squares open, no house in
   the water. Persfordbu, Todtlin and Jalfa were not fully loaded after 45 s. Thenarienor called itself ready after 5 s while
   still showing plain stand-in houses. Not done: the walks, Vorkila, Uzar, the farm belts and the A/B.
 
 - Added 2026-12-16. Not approved to run. Same preconditions and snapshot server as item 56, at a SHA that contains
   `src/editor/world/settlements/SettlementRoads.js`. What changed and why:
-  [placement rules](../guides/settlements/placement-rules-2026-12-17.md).
+  [placement rules](../guides/settlements/placement-rules-2026-12-25.md).
 - Walk into Persfordbu, Todtlin and Shiz along the map's road: it has to run open through the gate to the square, with
   houses fronting it. Look at Thenarienor (was mostly in the sea), Jalfa (lake) and Vorkila (bog) from the water's edge.
 - At a farm belt, check that fields, fences and their margins are free of trees, bushes and rocks, and that the clear

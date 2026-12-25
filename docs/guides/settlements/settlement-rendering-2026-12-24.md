@@ -430,7 +430,7 @@ Adding a style or a pooled house regenerates the doors
 A town is built round the roads the map already lays. Its main streets are those roads, its gates stand where they
 cross the wall, and nothing else may stand on them. It is built on what the finished map calls land, and bog pools
 end at its edge. The rules, and the command that checks them over the whole map, are in
-[placement rules](placement-rules-2026-12-17.md).
+[placement rules](placement-rules-2026-12-25.md).
 
 ## Gate approaches
 

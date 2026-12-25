@@ -57,7 +57,7 @@ Built and switched on. The run decides whether each stays on.
 | Umbra'kor cities (walked 2026-12-24; `E` at a town's gate works since then, 13 to 47 s to get in), ruins and towers (three seen from outside, 2026-12-25) | 59, 62, 65 | [Carved city](plans/settlements/umbrakor-carved-city-2026-12-17.md), [region peoples](guides/world/region-peoples-2026-12-17.md) |
 | Stonehold skylit holds (walked 2026-12-24; 18 to 60 s to get in from a town; large towns can run the PC out of memory) | 66 | [Guide](guides/settlements/skylit-holds-2026-12-17.md) |
 | Grown buildings, in Sellean only | 61 | [Guide](guides/settlements/grown-buildings-2026-12-17.md) |
-| Placement rules | 60 | [Guide](guides/settlements/placement-rules-2026-12-17.md) |
+| Placement rules | 60 | [Guide](guides/settlements/placement-rules-2026-12-25.md) |
 | People, wildlife and bandit camps (one den and one camp seen from outside, 2026-12-25) | 67 | [People](guides/gameplay/mock-people-2026-12-18.md), [wildlife](guides/gameplay/wildlife-and-bandits-2026-12-18.md) |
 | Mountain road cuttings and far terrain colour | 54, 55 | [Queue](queue/long-run-queue-2026-12-25.md) |
 | Fix for the instanced morph crash | 74 | [Queue](queue/long-run-queue-2026-12-25.md) |
@@ -128,7 +128,7 @@ took over its job.
 
 | Defect | Where |
 |---|---|
-| 36 of Ilondar's 502 towns, Winchwark (38,543 people) the largest, are missing from the world: their map points lie in water and `SettlementField.onLand` looks for land only about 1 km away | Item 59 |
+| Two of Ilondar's 502 towns, Khuzd and Ellenemyuet, have no place in the world: no land lies within 5 km of their map points. The other 34 that were missing were brought back on 2026-12-25, not yet seen in the game | Item 60 |
 | After several camera cuts in a row, the grass blades never appear | Item 77 |
 | The impostors do not match the meadow trees' new bark scale, so `validate:assets:production` fails until the rebake | Item 77 |
 | `npm run qa:postprocessing:browser` needs a new run on the current Three.js revision | [Guide](guides/rendering/post-processing-2026-09-28.md) |

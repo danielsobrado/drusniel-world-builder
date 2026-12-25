@@ -3,7 +3,7 @@
  * Where does something stand where it should not? Builds a real Azgaar map without a browser and checks
  * every town against the map's roads and waters, then the game's own trees, rocks and bushes against towns,
  * roads and waters on a sample of chunks. Exits 1 when a town building is in water or on a road, stands before another's door or window, or a
- * trunk stands in a town's things. See docs/guides/settlements/placement-rules-2026-12-17.md.
+ * trunk stands in a town's things. See docs/guides/settlements/placement-rules-2026-12-25.md.
  *
  *   npm run audit:placement -- [--sites=12] [--list] [--towns-only]
  */
