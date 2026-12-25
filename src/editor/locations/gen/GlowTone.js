@@ -1,5 +1,10 @@
 import * as THREE from 'three/webgpu';
 
+/** Material keys that shine by themselves: a place colours them, and they shade nothing round them. */
+export const GLOWING = new Set(['glow', 'crystal', 'fungus']);
+/** Of those, the ones no other light falls on. */
+export const UNLIT = new Set(['glow', 'crystal']);
+
 const linear = (tint) => { const { r, g, b } = new THREE.Color(tint); return [r, g, b]; };
 
 /**

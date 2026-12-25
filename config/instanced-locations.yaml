@@ -1212,6 +1212,8 @@ instancedLocations:
         water: { kind: stone, profile: still_water, masked: false }
         loam: { kind: stone, profile: fungus_loam, masked: false }
         glow: { kind: glow }
+        crystal: { kind: crystal }
+        fungus: { kind: fungus }
       params:
         people: { realm: umbrakor, people: umbra-kori, count: 60, watch: depth-warden, posts: { stall: shadow-factor, bed: myciculturist, shrine: census-scribe },
           trades: { drow-kin: 6, drow-matron: 4, elder: 1, house-archon: 5, census-scribe: 3, shadow-factor: 3, shadowblade: 2, mule-hand: 3, myciculturist: 2, venemora-acolyte: 1 } }

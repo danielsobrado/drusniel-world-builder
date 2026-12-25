@@ -1,7 +1,7 @@
 import { BufferAttribute, BufferGeometry, Mesh } from 'three/webgpu';
 import { splitByCells } from './gen/SurfaceNets.js';
 
-const UNSAFE_PROPS = new Set(['glow', 'water', 'waterfall', 'cloth', 'pelt']);
+const UNSAFE_PROPS = new Set(['glow', 'crystal', 'fungus', 'water', 'waterfall', 'cloth', 'pelt']);
 
 export function structureMesh(geometry, material, kind) {
   geometry.computeBoundingSphere();

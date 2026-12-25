@@ -220,10 +220,10 @@ export function buildDrowAqueduct(b, beds, range) {
     }
     // Carved overflow spout + wild seepage fungus.
     b.prop('masonry', stoneBox(0.28, 0.16, 0.48, P(px, beds.y + 1.88, aqZ + 0.78), { bevel: 0.02 }), BASALT_TRIM);
-    b.prop('glow', shelfBrackets(P(px + b.range(-0.2, 0.2), beds.y + b.range(0.35, 0.7), beds.z - 8.02), 0, 2 + Math.floor(b.range(0, 3)), range), 0xffffff, 0.7);
+    b.prop('fungus', shelfBrackets(P(px + b.range(-0.2, 0.2), beds.y + b.range(0.35, 0.7), beds.z - 8.02), 0, 2 + Math.floor(b.range(0, 3)), range), 0xffffff, 0.7);
     const fx = px + b.range(-0.6, 0.6), fz = beds.z - b.range(7.6, 7.85);
     const ground = b.terrainAt(fx, beds.y + 1, fz) ?? beds.y;
-    b.prop('glow', bellCluster(P(fx, ground - 0.02, fz), 4 + Math.floor(b.range(0, 4)), range), 0xffffff, 0.8);
+    b.prop('fungus', bellCluster(P(fx, ground - 0.02, fz), 4 + Math.floor(b.range(0, 4)), range), 0xffffff, 0.8);
   }
 }
 

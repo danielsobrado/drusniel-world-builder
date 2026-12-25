@@ -1,6 +1,8 @@
 import * as THREE from 'three/webgpu';
 import { createGlowMaterial } from '../LocationEffects.js';
+import { createFungusMaterial } from './FungusMaterial.js';
 import { createGlacierIceMaterial } from './GlacierIceMaterial.js';
+import { createGlowCrystalMaterial } from './GlowCrystalMaterial.js';
 import { createIceCrystalMaterial } from './IceCrystalMaterial.js';
 import { createLocationClothMaterial } from './LocationClothMaterial.js';
 import { createStoneMaterial } from './StoneSurface.js';
@@ -69,6 +71,10 @@ export class LocationMaterials {
       let material;
       if (entry.kind === 'glow') {
         material = createGlowMaterial({ daylight: daylight && entry.daylight });
+      } else if (entry.kind === 'crystal') {
+        material = createGlowCrystalMaterial();
+      } else if (entry.kind === 'fungus') {
+        material = createFungusMaterial();
       } else if (entry.kind === 'waterfall') {
         const noiseMap = await this.#texture(entry.noise, THREE.NoColorSpace);
         material = createWaterfallMaterial(`location-${key}`, {

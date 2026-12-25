@@ -26,6 +26,7 @@ const BELL = linear('#b5f2ff');
 const BRACKET = linear('#b08cff');
 const DUSK = linear('#3a2d6b');
 const PALE = linear('#e6fff6');
+const STEM = linear('#d8cdbf');
 const LOAM = linear('#57453c');
 const MYCELIUM = linear('#9d98ad');
 const MOSS = linear('#5c6957');
@@ -84,19 +85,26 @@ export function loamMound(at, hx, hz, peak, seed) {
   return { geometry, groundAt };
 }
 
+/** How a cap is shaped by its age: a parasol, a bell not yet open, an old one dished in the middle. [radius share, height share] from the top. */
+const CAP_FORMS = [
+  { rise: [0.38, 0.62], apex: 1.06, rings: [[0.32, 0.93], [0.62, 0.74], [0.85, 0.44], [1, 0.08], [0.95, -0.07], [0.78, -0.02], [0.45, 0.06], [0.2, 0.1]] },
+  { rise: [0.95, 1.3], apex: 1.04, rings: [[0.36, 0.92], [0.66, 0.7], [0.86, 0.38], [0.98, 0.03], [0.92, -0.06], [0.74, 0.02], [0.42, 0.1], [0.2, 0.16]] },
+  { rise: [0.3, 0.42], apex: 0.72, rings: [[0.3, 0.86], [0.6, 1], [0.86, 0.82], [1, 0.34], [0.96, 0.12], [0.76, 0], [0.45, -0.04], [0.2, -0.04]] },
+];
+
 /**
  * A lantern cap standing on `base`, `height` to the gills, cap `radius` wide.
  * The stem bends as it grew, rings under the cap and swells into its foot;
  * the cap is a convex parasol, tilted, its margin waved and turned under over
  * ridged gills.
  */
-export function lanternCap(base, height, radius, range) {
-  const lean = range(0, TAU), bend = height * range(0.04, 0.16), girth = radius * range(0.09, 0.13);
+export function lanternCap(base, height, radius, range, { form = Math.floor(range(0, 3)), sides: capSides = 18, girth: stout = range(0.09, 0.13) } = {}) {
+  const lean = range(0, TAU), bend = height * range(0.04, 0.16), girth = radius * stout;
   const axis = (s) => P(base.x + Math.cos(lean) * bend * s * s, base.y + height * s, base.z + Math.sin(lean) * bend * s * s);
 
   // Stem, cap end first: the ring (annulus) a little under the gills, the swollen foot just above the soil.
   const stemRings = [[1.02, 0.95], [0.86, 1.0], [0.84, 1.75], [0.8, 1.05], [0.45, 1.12], [0.12, 1.55], [0.03, 1.4]];
-  const stemSides = 7;
+  const stemSides = 9;
   const top = axis(1);
   const stem = [{ ...top, y: top.y + radius * 0.1, r: 0 }];
   for (const [s, swell] of stemRings) stem.push({ ...axis(s), r: girth * swell });
@@ -104,18 +112,18 @@ export function lanternCap(base, height, radius, range) {
   const fibres = (u) => [Math.cos(u) * (1 + 0.07 * Math.cos(5 * u)), Math.sin(u) * (1 + 0.07 * Math.cos(5 * u))];
   const stemBody = painted(spindle(stem, stemSides, fibres), stem, stemSides, (s, k) => {
     const along = Math.min(1, s / (stem.length - 2));
-    const lit = 0.24 * (1 - along) ** 2.2 + 0.012;
-    const skirt = s === 3 ? 0.2 : 0;
-    return scale(mix(LANTERN, PALE, 0.5), (lit + skirt) * (k % 2 ? 0.82 : 1));
+    const lit = 0.34 * (1 - along) ** 1.8 + 0.08;
+    const skirt = s === 3 ? 0.22 : 0;
+    return scale(mix(LANTERN, STEM, 0.45 + 0.5 * along), (lit + skirt) * (k % 2 ? 0.78 : 1.05));
   });
 
   // Cap, apex first: dome, a rim turned under, gills rising back to the stem. [radius share, height share].
-  const dome = radius * range(0.38, 0.62);
-  const capRings = [[0.32, 0.93], [0.62, 0.74], [0.85, 0.44], [1, 0.08], [0.95, -0.07], [0.78, -0.02], [0.45, 0.06], [0.2, 0.1]];
-  const RIM = 4, UNDER = 5, capSides = 16;
+  const { rings: capRings, rise: [low, high], apex } = CAP_FORMS[form];
+  const dome = radius * range(low, high);
+  const RIM = 4, UNDER = 5;
   const tiltAt = range(0, TAU), tilt = range(0, 0.18);
   const waves = 3 + Math.floor(range(0, 4)), wavePhase = range(0, TAU), wave = radius * range(0.03, 0.08);
-  const cap = [{ ...top, y: top.y + dome * 1.06, r: 0 }];
+  const cap = [{ ...top, y: top.y + dome * apex, r: 0 }];
   for (const [share, rise] of capRings) cap.push({ ...top, y: top.y + dome * rise, r: radius * share });
   cap.push({ ...top, y: top.y + dome * 0.12, r: 0 });
   const last = cap.length - 1;
@@ -130,13 +138,13 @@ export function lanternCap(base, height, radius, range) {
   };
   const capBody = painted(spindle(cap, capSides, capShape), cap, capSides, (s, k, x, y, z) => {
     // Odd sides are the gill edges hanging lowest: the brightest thing on the fungus.
-    if (s > UNDER) return scale(mix(LANTERN, PALE, 0.18), k % 2 ? 1.2 : 0.55);
+    if (s > UNDER) return scale(mix(LANTERN, PALE, 0.18), k % 2 ? 1.25 : 0.4);
     if (s >= RIM) return scale(mix(LANTERN, PALE, 0.2), 1.05);
-    // The cap is the lantern: lit through, dimmer toward the umbo, freckled with dark scales.
+    // The cap is deep in colour toward the umbo and lit through toward its thin margin, freckled with pale scales.
     const share = capRings[s - 1]?.[0] ?? 0;
     const speckle = fbm3(x * 16, y * 16, z * 16, 11, 2) > 0.6 ? 1 : 0;
     const fibril = s >= 2 && k % 2 ? 0.88 : 1;
-    return scale(mix(mix(LANTERN, PALE, 0.1), DUSK, 0.12 + speckle * 0.7), (0.5 + 0.38 * share - speckle * 0.25) * fibril);
+    return scale(mix(mix(LANTERN, PALE, 0.1), DUSK, (0.5 - 0.4 * share) * (1 - speckle)), (0.05 + 0.5 * share ** 3 + speckle * 0.34) * fibril);
   });
   return [stemBody, capBody];
 }

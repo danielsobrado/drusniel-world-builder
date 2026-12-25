@@ -1,4 +1,5 @@
 import * as THREE from 'three/webgpu';
+import { GLOWING } from '../gen/GlowTone.js';
 import {
   bakeContactAndNeighbourAO,
   buildBasalSoilSkirtGeometry,
@@ -49,7 +50,7 @@ function appendBasalSkirt(captured, origin, { skirtMat = 'rock', skirtTint = 0x6
   let minX = origin.x - 0.45, maxX = origin.x + 0.45;
   let minZ = origin.z - 0.45, maxZ = origin.z + 0.45;
   for (const item of captured) {
-    if (item.materialKey === 'glow') continue;
+    if (GLOWING.has(item.materialKey)) continue;
     const pos = item.geometry.attributes?.position;
     if (!pos) continue;
     for (let i = 0; i < pos.count; i += 1) {
@@ -130,14 +131,14 @@ export function emitDetailedUndergroundProp(b, origin, options, buildFn) {
   for (const item of captured) {
     const t = countGeometryTriangles(item.geometry);
     totalTris += t;
-    if (item.materialKey !== 'glow') solidTris += t;
+    if (!GLOWING.has(item.materialKey)) solidTris += t;
   }
 
   if (totalTris < minTriangles && solidTris > 0) {
     const needed = minTriangles - totalTris;
     for (let i = 0; i < captured.length; i += 1) {
       const item = captured[i];
-      if (item.materialKey === 'glow') continue;
+      if (GLOWING.has(item.materialKey)) continue;
       const curTris = countGeometryTriangles(item.geometry);
       if (curTris <= 0) continue;
       const share = curTris / solidTris;
@@ -167,10 +168,10 @@ export function emitDetailedUndergroundProp(b, origin, options, buildFn) {
   }
 
   // Multi-part spatial AO grid so separate timber/masonry/iron/ore sub-meshes shade each other.
-  const solidGeos = captured.filter((c) => c.materialKey !== 'glow').map((c) => c.geometry);
+  const solidGeos = captured.filter((c) => !GLOWING.has(c.materialKey)).map((c) => c.geometry);
   const sampleGrid = buildSpatialSampleGrid(solidGeos, 0.14);
   for (const item of captured) {
-    if (item.materialKey === 'glow') continue;
+    if (GLOWING.has(item.materialKey)) continue;
     bakeContactAndNeighbourAO(item.geometry, {
       groundY: origin.y,
       origin,

@@ -3,6 +3,7 @@ import { arch, coursedWall, extrudedProfile, hewnBeam, rod, stoneBlock, stoneBox
 import { createTimberBeam, createTimberBoard } from '../gen/timberGeometry.js';
 import { buildStandaloneTimberSet } from '../gen/timberSupportBuilder.js';
 import { columnDrums } from '../gen/columnDrums.js';
+import { crystalDruse } from './glowCrystals.js';
 
 /**
  * Built assemblies shared by the generators. Each takes the builder first and
@@ -501,12 +502,10 @@ export function brazier(b, at, {
   b.nav.block(at, 0.82 * size, 2);
 }
 
-/** A cluster of pale crystal shards that light the way. */
+/** A druse of shining crystal on its own rock, which lights the way. */
 export function crystal(b, at, size, { tint = '#bfe6ff', intensity = 2.2, range = 11, gain = 2.2 } = {}) {
-  for (let index = 0; index < 4; index += 1) {
-    const lean = { x: at.x + b.range(-0.5, 0.5) * size, y: at.y + b.range(0.7, 1.5) * size, z: at.z + b.range(-0.5, 0.5) * size };
-    const foot = { x: at.x + b.range(-0.25, 0.25) * size, y: at.y - 0.1, z: at.z + b.range(-0.25, 0.25) * size };
-    b.prop('glow', rod(foot, lean, 0.16 * size, 0.02, 5), tint, gain);
-  }
+  const { prisms, rock } = crystalDruse(at, size);
+  b.prop('crystal', prisms, tint, gain);
+  b.prop('masonry', rock, 0xffffff, 1.3);
   b.light(up(at, size), tint, intensity, range, { radius: 1, halo: 1.6 * size });
 }

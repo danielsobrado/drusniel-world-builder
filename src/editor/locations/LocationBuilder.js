@@ -8,6 +8,7 @@ import { peoplePlace } from './residents/peoplePlace.js';
 import { roamWalks } from './residents/roamWalks.js';
 import { DAY_SIZE, DayBake, DayLights, setDayAttributes } from './gen/DayBake.js';
 import { bakeLightingSteps, SHADE_SIZE } from './gen/LightBake.js';
+import { GLOWING, UNLIT } from './gen/GlowTone.js';
 import { createRng, fbm3 } from './gen/noise.js';
 import { excavatedTunnel } from './gen/excavatedTunnel.js';
 import { PropOcclusionGrid } from './gen/PropOcclusionGrid.js';
@@ -311,7 +312,7 @@ export class LocationBuilder {
    */
   prop(material, geometry, tint = 0xffffff, gain = 1) {
     const parts = Array.isArray(geometry) ? geometry : [geometry];
-    const tone = material === 'glow' ? this.glowTone : null;
+    const tone = GLOWING.has(material) ? this.glowTone : null;
     const linear = new THREE.Color(tone?.tint(tint) ?? tint).multiplyScalar(gain);
     for (const part of parts) {
       const flat = part.index ? part.toNonIndexed() : part;
@@ -472,7 +473,7 @@ export class LocationBuilder {
         const geometry = mergeGeometries(parts);
         pending.add(geometry);
         for (const part of parts) part.dispose();
-        if (key !== 'glow' && key !== 'water' && key !== 'waterfall' && key !== 'cloth' && key !== 'pelt') {
+        if (!GLOWING.has(key) && key !== 'water' && key !== 'waterfall' && key !== 'cloth' && key !== 'pelt') {
           propGrid.addTriangles(geometry.attributes.position.array, {
             excludeLights: pointLights,
             excludeRadius: propShadows?.excludeRadius ?? 0.3,
@@ -647,9 +648,9 @@ export class LocationBuilder {
         const at = geometry.attributes.position.array, facing = geometry.attributes.normal.array;
         const vCount = at.length / 3;
         const iceFn = () => entry.ice ?? 0;
-        const bucketLights = key === 'glow' ? [] : this.lights;
+        const bucketLights = UNLIT.has(key) ? [] : this.lights;
         const pShadows = { ...(propShadows ?? {}), isProp: true };
-        const pGrid = key === 'glow' || key === 'waterfall' ? null : propGrid;
+        const pGrid = UNLIT.has(key) || key === 'waterfall' ? null : propGrid;
 
         const grid = this.grid;
         const runBake = function* (posArr, normArr) {
@@ -670,7 +671,7 @@ export class LocationBuilder {
             if (i % 4096 === 0) yield;
             res.light[i] *= bakeGain;
           }
-          if (bounceField && key !== 'glow') {
+          if (bounceField && !UNLIT.has(key)) {
             yield* gatherBounceLightSteps(bounceField, {
               positions: posArr,
               normals: normArr,
@@ -684,7 +685,7 @@ export class LocationBuilder {
             });
           }
           if (dayBake) {
-            res.day = key === 'glow' ? new Uint8Array(posArr.length / 3 * DAY_SIZE)
+            res.day = UNLIT.has(key) ? new Uint8Array(posArr.length / 3 * DAY_SIZE)
               : yield* dayBake.vertices(posArr, normArr, { array: res.shade, size: SHADE_SIZE });
           }
           return res;

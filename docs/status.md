@@ -55,7 +55,7 @@ Built and switched on. The run decides whether each stays on.
 | Baked ground detail and snow grain | 79 | [Guide](guides/rendering/terrain-surface-bake-2026-12-22.md) |
 | Visual realism: town materials (cost measured 2026-12-24: none; look not seen) | 75 | [Ledger](reports/world/visual-realism-2026-12-20.md) |
 | Regional HLOD and far vistas (vistas cost under 0.1 ms, 2026-12-24; stills not seen) | 63, 64 | [Report](reports/settlements/regional-hlod-2026-12-25.md), [plan](plans/rendering/hlod-architecture-and-phased-plan-2026-12-08.md) |
-| Umbra'kor cities (walked 2026-12-24; `E` at a town's gate works since then, 13 to 47 s to get in), ruins and towers (three seen from outside, 2026-12-25) | 59, 62, 65 | [Carved city](plans/settlements/umbrakor-carved-city-2026-12-17.md), [region peoples](guides/world/region-peoples-2026-12-17.md) |
+| Umbra'kor cities (walked 2026-12-24; `E` at a town's gate works since then, 9 to 16 s to get in on a free graphics card), ruins and towers (three seen from outside, 2026-12-25); crystals, fungi and fronds redrawn 2026-12-25 with materials of their own (`crystal`, `fungus`), seen in all four factions' cities, not timed | 59, 62, 65 | [Carved city](plans/settlements/umbrakor-carved-city-2026-12-17.md), [region peoples](guides/world/region-peoples-2026-12-17.md) |
 | Stonehold skylit holds (walked 2026-12-24; 18 to 60 s to get in from a town; the memory large towns take was cut on 2026-12-25) | 66 | [Guide](guides/settlements/skylit-holds-2026-12-17.md) |
 | Grown buildings, in Sellean only | 61 | [Guide](guides/settlements/grown-buildings-2026-12-17.md) |
 | Placement rules | 60 | [Guide](guides/settlements/placement-rules-2026-12-25.md) |

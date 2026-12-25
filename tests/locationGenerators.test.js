@@ -9,6 +9,8 @@ import { resolveLocationCatalog } from '../src/editor/locations/LocationCatalog.
 import { extrudedProfile } from '../src/editor/locations/gen/propKit.js';
 import { clipFieldToDressings } from '../src/editor/locations/gen/masonryDressingClip.js';
 import { bellCluster, lanternCap, loamMound, shelfBrackets } from '../src/editor/locations/generators/umbraFungus.js';
+import { crystalDruse } from '../src/editor/locations/generators/glowCrystals.js';
+import { curlFronds, sporeThreads } from '../src/editor/locations/generators/umbraUndergrowth.js';
 
 const source = yaml.load(fs.readFileSync(new URL('../config/instanced-locations.yaml', import.meta.url), 'utf8'));
 const catalog = resolveLocationCatalog(source, { generatorKeys: Object.keys(LOCATION_GENERATORS), quality: 'low' });
@@ -31,13 +33,15 @@ test('field stones stop where an arch dressing begins', () => {
   assert.ok(ring.every(([x, y]) => !(x > 0.25 + 1e-9 && Math.abs(y) < 0.25 - 1e-9)), 'nothing remains inside the voussoir');
 });
 
-test('every Umbra\'kor fungus body glows with a finite, positive per-vertex tint', () => {
+test('every Umbra\'kor fungus, frond and crystal glows with a finite, positive per-vertex tint', () => {
   let seed = 1;
   const range = (lo, hi) => lo + ((seed = (seed * 16807) % 2147483647) / 2147483647) * (hi - lo);
   const at = { x: 0, y: 0, z: 0 };
   const bodies = [
     ...lanternCap(at, 0.8, 0.25, range), ...bellCluster(at, 5, range), ...shelfBrackets(at, 0, 3, range),
     loamMound(at, 2.4, 0.86, 0.17, 7).geometry,
+    ...[0, 1, 2].flatMap((form) => lanternCap(at, 0.8, 0.25, range, { form })),
+    ...curlFronds(at, 4, range), ...sporeThreads(at, 1.2, 6, range), ...crystalDruse(at, 0.9).prisms,
   ];
   for (const body of bodies) {
     const tint = body.attributes.tint.array;

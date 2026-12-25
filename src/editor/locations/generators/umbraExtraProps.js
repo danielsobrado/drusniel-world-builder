@@ -8,7 +8,11 @@ import {
   stoneBox,
 } from '../gen/propKit.js';
 
+import { createRng } from '../gen/noise.js';
+import { litPrism } from './glowCrystals.js';
 import { atFrame, emitDetailedUndergroundProp } from './propFrame.js';
+import { lanternCap, shelfBrackets } from './umbraFungus.js';
+import { sporeThreads } from './umbraUndergrowth.js';
 
 const P = (x, y, z) => ({ x, y, z });
 const UMBRA_SKIRT = Object.freeze({ skirtMat: 'masonry', skirtTint: 0x383246 });
@@ -17,7 +21,7 @@ const IRON_DARK = 0x23262e;
 const IRON_TRIM = 0x343947;
 const BRONZE_ACCENT = 0x7a6850;
 
-/** 1. Giant sinuous veil-fungus parasol with root buttresses, gill lamellae, shelf brackets & curved spore tendrils. */
+/** 1. A giant veil fungus: root buttresses, one great gilled cap over its young, shelf brackets and hanging spore threads. */
 export function buildVeilFungusParasol(b, at, scale = 1.0) {
   emitDetailedUndergroundProp(b, at, UMBRA_LOAM_SKIRT, (p) => {
     const s = scale;
@@ -33,51 +37,19 @@ export function buildVeilFungusParasol(b, at, scale = 1.0) {
       ), 0x362e44);
     }
 
-    // Sinuous 4-segment fluted stalk with fibrous annular collar ring & mid-stem shelf brackets.
-    const segments = [
-      P(at.x, at.y - 0.12, at.z),
-      P(at.x + 0.16 * s, at.y + 0.85 * s, at.z + 0.09 * s),
-      P(at.x + 0.04 * s, at.y + 1.78 * s, at.z - 0.06 * s),
-      P(at.x - 0.09 * s, at.y + 2.52 * s, at.z - 0.08 * s),
-      P(at.x, at.y + 3.15 * s, at.z),
-    ];
-    const radii = [0.28 * s, 0.20 * s, 0.16 * s, 0.145 * s, 0.22 * s];
-    for (let i = 0; i < segments.length - 1; i += 1) {
-      p.prop('loam', rod(segments[i], segments[i + 1], radii[i], radii[i + 1], 10), 0x3b3348);
+    // One great fruit body, its young at the foot, brackets up the stalk and spore threads hung from the rim.
+    const rng = createRng(Math.abs(Math.round(at.x * 71 + at.z * 193)) + 5), range = (lo, hi) => lo + rng() * (hi - lo);
+    const capAt = P(at.x, at.y + 3.05 * s, at.z), reach = 1.5 * s;
+    p.prop('fungus', lanternCap(P(at.x, at.y - 0.1 * s, at.z), 3.15 * s, reach, range, { form: 0, sides: 40, girth: 0.125 }), 0xffffff, 0.8);
+    for (let young = 0; young < 5; young += 1) {
+      const angle = young / 5 * Math.PI * 2 + range(-0.4, 0.4), out = range(0.42, 0.7) * s, tall = range(0.3, 0.95) * s;
+      p.prop('fungus', lanternCap(P(at.x + Math.cos(angle) * out, at.y - 0.04, at.z + Math.sin(angle) * out), tall, tall * range(0.26, 0.4), range), 0xffffff, 0.8);
     }
-    // Volva ring + glowing mid-stalk shelf brackets + twin young sapling buds.
-    p.prop('loam', rod(P(segments[2].x, segments[2].y - 0.06 * s, segments[2].z), P(segments[2].x, segments[2].y + 0.12 * s, segments[2].z), 0.30 * s, 0.19 * s, 10), 0x4b405d);
-    for (const [bx, by, bz, br] of [[0.14, 1.15, 0.16, 0.26], [-0.12, 1.55, -0.15, 0.22]]) {
-      p.prop('glow', rod(P(at.x + bx * s, at.y + by * s, at.z + bz * s), P(at.x + bx * s, at.y + (by + 0.10) * s, at.z + bz * s), br * s, br * 0.35 * s, 8), '#79e3c4', 1.1);
+    for (const [facing, height] of [[0.6, 0.75], [3.4, 1.15], [5.1, 1.6]]) {
+      const off = 0.17 * s;
+      p.prop('fungus', shelfBrackets(P(at.x + Math.sin(facing) * off, at.y + height * s, at.z + Math.cos(facing) * off), facing, 2, range), 0xffffff, 0.8);
     }
-    for (const [sx, sz, sh] of [[0.38, 0.22, 0.62], [-0.34, 0.28, 0.48]]) {
-      p.prop('loam', rod(P(at.x + sx * s, at.y - 0.06 * s, at.z + sz * s), P(at.x + sx * 1.18 * s, at.y + sh * s, at.z + sz * 1.15 * s), 0.10 * s, 0.045 * s, 7), 0x443a54);
-      p.prop('glow', rod(P(at.x + sx * 1.18 * s, at.y + (sh - 0.04) * s, at.z + sz * 1.15 * s), P(at.x + sx * 1.18 * s, at.y + (sh + 0.16) * s, at.z + sz * 1.15 * s), 0.24 * s, 0.04 * s, 8), '#9b7ef0', 1.15);
-    }
-
-    // Layered ribbed parasol bell cap + underside radial gill lamellae + glowing dome crown.
-    const capAt = segments[4];
-    p.prop('masonry', rod(P(capAt.x, capAt.y - 0.14 * s, capAt.z), P(capAt.x, capAt.y + 0.32 * s, capAt.z), 1.52 * s, 0.84 * s, 14), 0x2c2440);
-    p.prop('masonry', rod(P(capAt.x, capAt.y + 0.30 * s, capAt.z), P(capAt.x, capAt.y + 0.56 * s, capAt.z), 0.84 * s, 0.32 * s, 12), 0x352b4d);
-    p.prop('glow', rod(P(capAt.x, capAt.y + 0.52 * s, capAt.z), P(capAt.x, capAt.y + 0.74 * s, capAt.z), 0.34 * s, 0.06 * s, 10), '#79e3c4', 1.45);
-    for (let k = 0; k < 12; k += 1) {
-      const a = (k / 12) * Math.PI * 2;
-      const dx = Math.cos(a), dz = Math.sin(a);
-      // Underside radial gill rib.
-      p.prop('glow', hewnBeam(
-        P(capAt.x + dx * 0.22 * s, capAt.y - 0.06 * s, capAt.z + dz * 0.22 * s),
-        P(capAt.x + dx * 1.38 * s, capAt.y - 0.16 * s, capAt.z + dz * 1.38 * s),
-        0.04 * s, 0.09 * s,
-      ), '#6fd0ff', 0.95);
-      // 2-segment curved hanging luminescent spore tendril + glowing tip droplet.
-      const len = (k % 2 === 0 ? 1.05 : 0.78) * s;
-      const topPt = P(capAt.x + dx * 1.28 * s, capAt.y - 0.12 * s, capAt.z + dz * 1.28 * s);
-      const midPt = P(capAt.x + dx * 1.18 * s, capAt.y - 0.12 * s - len * 0.52, capAt.z + dz * 1.18 * s);
-      const tipPt = P(capAt.x + dx * 1.08 * s, capAt.y - 0.12 * s - len, capAt.z + dz * 1.08 * s);
-      p.prop('glow', rod(topPt, midPt, 0.032 * s, 0.020 * s, 5), '#9b7ef0', 1.05);
-      p.prop('glow', rod(midPt, tipPt, 0.020 * s, 0.008 * s, 5), '#79e3c4', 1.25);
-      p.prop('glow', rod(P(tipPt.x, tipPt.y - 0.05 * s, tipPt.z), P(tipPt.x, tipPt.y + 0.04 * s, tipPt.z), 0.036 * s, 0.02 * s, 6), '#79e3c4', 1.6);
-    }
+    p.prop('fungus', sporeThreads(capAt, reach * 0.86, 18, range, s), 0xffffff, 0.8);
     p.light(P(capAt.x, capAt.y - 0.3 * s, capAt.z), '#79e3c4', 2.4, 14, { halo: 1.0 });
     p.nav.block(at, 0.45 * s, 3.2 * s);
   });
@@ -99,7 +71,7 @@ export function buildCrystalResonatorObelisk(b, at, yaw = 0) {
     }
 
     // Main faceted amethyst crystal spire + 5 asymmetrical canted satellite shards.
-    p.prop('glow', rod(L(0, 0.98, 0), L(0, 3.05, 0), 0.34, 0.04, 6), '#9b7ef0', 2.25);
+    p.prop('crystal', litPrism(L(0, 0.98, 0), L(0, 3.05, 0), 0.34, { seed: 3 }), '#9b7ef0', 1.3);
     const shards = [
       [0.36, 0.16, 0.54, 0.22, 1.55, 0.12],
       [-0.32, 0.24, -0.48, 0.34, 1.38, 0.11],
@@ -108,7 +80,7 @@ export function buildCrystalResonatorObelisk(b, at, yaw = 0) {
       [0.24, 0.32, 0.34, 0.44, 0.95, 0.08],
     ];
     for (const [bx, bz, tx, tz, h, rad] of shards) {
-      p.prop('glow', rod(L(bx, 0.85, bz), L(tx, 0.85 + h, tz), rad, 0.02, 6), '#79e3c4', 1.65);
+      p.prop('crystal', litPrism(L(bx, 0.85, bz), L(tx, 0.85 + h, tz), rad * 1.15, { seed: Math.round(h * 100) }), '#79e3c4', 1.1);
     }
 
     // 6 curved forged-iron spider-leg tuning prongs + 2 concentric segmented resonator rings.
