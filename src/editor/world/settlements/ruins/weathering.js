@@ -27,9 +27,9 @@ export function settled({ host, length }, random) {
   };
 }
 
-/** The corner a stone has lost, as `{ corner, cut }` (hewn), or undefined; `size` in metres. */
-export function chipOf(random, [wide, high]) {
-  if (random() > CHIPPED) return undefined;
+/** The corner a stone has lost, as `{ corner, cut }` (hewn), or undefined; `size` in metres, `share` of stones that lost one. */
+export function chipOf(random, [wide, high], share = CHIPPED) {
+  if (random() > share) return undefined;
   const reach = 0.05 + random() ** 2 * 0.16;
   return { corner: Math.floor(random() * 4), cut: [Math.min(0.45, reach / wide), Math.min(0.5, reach * (0.5 + random() * 0.7) / high)] };
 }

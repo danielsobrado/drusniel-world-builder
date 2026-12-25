@@ -71,7 +71,7 @@ export const IRREGULARITY_CATEGORY_SCALE = Object.freeze({
  * Independent of the Z term by construction: rolling about Z cannot move the Z
  * axis.
  */
-function offsetAlongLocalZ(rotation, distance) {
+export function offsetAlongLocalZ(rotation, distance) {
   const sinX = Math.sin(rotation[0]);
   const cosX = Math.cos(rotation[0]);
   const sinY = Math.sin(rotation[1]);

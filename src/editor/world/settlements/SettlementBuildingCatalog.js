@@ -186,7 +186,7 @@ export function buildingRecipe(style, kind, variantIndex, { detail = 2, finishIn
     walls: castleLike ? 'default' : (style.walls ?? 'default'),
     roofPitch: style.roofPitch ?? 40,
     weathering: 0.3,
-    irregularity: castleLike ? 0.14 : 0.38,
+    irregularity: castleLike ? 0.24 : 0.38,
     windows: true,
     ivy: false,
     remesh: true,

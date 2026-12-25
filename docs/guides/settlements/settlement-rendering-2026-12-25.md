@@ -525,9 +525,18 @@ Two collision facts this work turned up, both easy to get wrong again:
 After the glade wall work in `construction/`: quiet faces, and let bevels and
 joint shadow do the drawing.
 
-- **Coursed masonry.** Settlement recipes use `irregularity: 0.14`. At the
+- **Coursed masonry.** Town walls, gates, towers and keeps use `irregularity: 0.24`, houses 0.38. At the
   workshop default (0.45) every stone is turned, skewed and pushed out of its
   course, which across a street reads as blocks jostling.
+- **Castle stone (2026-12-25).** Walls, gatehouses, towers and keeps are all laid by `buildWallCourses`; a round tower is
+  the same wall bent round (`ring`), with stones of uneven length, split courses and broken joints. With `fitted`
+  (`ProceduralWorkshopCourseRuns`) bed joints move to sills and crowns and end stones are cut to the arch, so nothing
+  is taken out afterwards: whole blocks used to be deleted near a window, which left holes a metre deep. The core stands
+  0.1 m behind a tower's stones and is dark in the joints. `ProceduralWorkshopStoneAgeing` ages each stone by the ruins' rules
+  (`ruins/weathering.js`), scaled by the recipe's `weathering`: lost corners and faces, odd stones, dirt running down
+  from the parapet, splash at the foot. Moss stays with its coat; `characterRule.js` gives defences more moss and grime than houses.
+- **The core's set.** Where a town's rubble role is brick, its dressing also names a stone `core`: brick showed red in
+  a castle's joints, and far towers, which are drawn as their core, were brick. A wall's far tier keeps its battlements.
 - **Close-up sets.** Building surfaces and street setts are fetched at 1K
   without the painterly median (`CLOSE_UP` in `SettlementDressing`), so a
   wall a stride away shows pitting and grain instead of a smear; the stone

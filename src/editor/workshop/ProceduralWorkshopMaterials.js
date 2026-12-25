@@ -461,6 +461,18 @@ export function applyUnitShading(geometry, recipe, {
   return geometry;
 }
 
+/**
+ * What a masonry finish is walled in: the caller's rubble, which in some towns is brick. Brick fills a house's
+ * frame, but behind a castle's blocks it showed red in every joint, so there a castle's core has a set of its own.
+ */
+function masonryCoreSet(recipe) {
+  return (recipe.archetype === 'house' ? null : workshopSurfaceOverride('core')) ?? workshopSurfaceOverride('rubble');
+}
+
+/** Whether a building's `mortar` is the core of a stone castle, seen only in its joints and passages (shadedCore). */
+export const hasStoneCore = (recipe) => recipe.finish === 'masonry' && CASTLE_ARCHETYPES.has(recipe.archetype);
+const CASTLE_ARCHETYPES = new Set(['wall', 'gatehouse', 'tower', 'square-tower']);
+
 export function createWorkshopMaterials(recipe) {
   const importedAlbedo = createImportedAlbedoResolver(recipe);
   const wallAlbedo = importedAlbedo('walls');
@@ -475,8 +487,7 @@ export function createWorkshopMaterials(recipe) {
   // dressing). An imported albedo still wins: it is the author's explicit choice.
   const timberSet = woodAlbedo ? null : workshopSurfaceOverride('timber');
   // A masonry finish is walled in rubble rather than rendered, when a caller supplies one.
-  const plasterSet = wallAlbedo ? null
-    : workshopSurfaceOverride(recipe.finish === 'masonry' ? 'rubble' : 'plaster');
+  const plasterSet = wallAlbedo ? null : recipe.finish === 'masonry' ? masonryCoreSet(recipe) : workshopSurfaceOverride('plaster');
   const plasterTint = PLASTER_PALETTES[recipe.finish]?.base;
   // Stone and roof units already carry their palette as vertex colour, so their
   // sets are neutral — unlike the synthesised albedo, which repeats the palette
@@ -618,6 +629,7 @@ export function createWorkshopMaterials(recipe) {
       normalScale: new THREE.Vector2(0.85, 0.85),
       roughnessMap: plasterSet?.arm ?? mortarRoughness,
       aoMap: plasterSet?.arm ?? null,
+      vertexColors: hasStoneCore(recipe),
       roughness: 1,
       metalness: 0,
       envMapIntensity: 0.66,

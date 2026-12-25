@@ -119,8 +119,11 @@ export const SETTLEMENT_SURFACE_SETS = Object.freeze({
 /** The roles a dressing fills; the roof set follows the settlement style's roofing. */
 export const SETTLEMENT_SURFACE_ROLES = Object.freeze(['cobble', 'flagstone', 'earth', 'timber', 'plaster', 'stone', 'rubble', 'roof']);
 
-/** Roles only some towns fill, where buildings are grown: living bark and the daub of their walls. */
-export const SETTLEMENT_REALM_ROLES = Object.freeze(['bark', 'daub']);
+/**
+ * Roles only some towns fill: living bark and the daub of walls where buildings are grown, and, where the rubble
+ * role is brick, the stone `core` of walls and towers. Their far tier is drawn with it.
+ */
+export const SETTLEMENT_REALM_ROLES = Object.freeze(['bark', 'daub', 'core']);
 
 /**
  * The photographed set each role falls back to when a town's own cannot be made
@@ -137,6 +140,7 @@ export const SETTLEMENT_ROLE_FALLBACK = Object.freeze({
   roof: 'roof-slate',
   bark: 'timber-beam',
   daub: 'plaster-lime',
+  core: 'stone-rubble',
 });
 
 /** Timber tones a town may frame its houses in, over the one neutral beam set. */
@@ -192,6 +196,7 @@ export function dressingFor(settlement, style, preference = null, { grown = fals
     ...base,
     timber: 'timber-beam',
     roof: roofs[style.topStyle] ?? roofs.slate,
+    ...(SETTLEMENT_SURFACE_SETS[base.rubble].ownColour ? { core: 'stone-rubble' } : {}),
     ...(grown ? { bark: 'bark-living', daub: 'plaster-daub' } : {}),
   });
 }

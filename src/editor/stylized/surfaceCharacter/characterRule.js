@@ -34,6 +34,11 @@ const WEALTH_FACTORS = Object.freeze({
  */
 const HANDLED_FACTOR = Object.freeze([0.25, 0.7, 1]);
 const HANDLED_KINDS = new Set(['stall', 'barrels', 'cart', 'farmCart', 'bench']);
+/** Walls, towers and gates stand open to the weather and nobody scrubs or repaints them. */
+const DEFENCE_FACTOR = Object.freeze([2.6, 1.4, 1.2]);
+const DEFENCE_KINDS = new Set(['wall', 'gatehouse', 'tower', 'keep']);
+/** What a kind of thing gathers against a house, or null. */
+const kindFactor = (kind) => (HANDLED_KINDS.has(kind) ? HANDLED_FACTOR : DEFENCE_KINDS.has(kind) ? DEFENCE_FACTOR : null);
 
 /**
  * One draw in [-1, 1] about zero. Mostly mild, with about one in six (the outer
@@ -61,5 +66,5 @@ export function treeCharacter({ seed, ageClass = 'mature', biome = null }, setti
 /** `[moss, grime, wear]` of one building or piece of street furniture; `biome` is its town's `building` row. */
 export function buildingCharacter({ seed, kind = null, wealthTier = 'common', biome = null }, settings = surfaceCharacter()) {
   if (!settings.enabled || !settings.buildings.enabled) return NEUTRAL_CHARACTER;
-  return gather(seed, settings.buildings.spread, biome, WEALTH_FACTORS[wealthTier], HANDLED_KINDS.has(kind) ? HANDLED_FACTOR : null);
+  return gather(seed, settings.buildings.spread, biome, WEALTH_FACTORS[wealthTier], kindFactor(kind));
 }

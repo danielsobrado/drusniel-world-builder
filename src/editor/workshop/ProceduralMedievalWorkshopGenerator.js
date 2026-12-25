@@ -276,6 +276,8 @@ function structuralOpenings(recipe) {
 
 function obstructsPassage(part, openings) {
   if (materialSlot(part.material) !== 'stone' || openings.length === 0) return false;
+  // Courses already cut to their openings: a box round a slanted or sill stone reaches into the void, the stone does not.
+  if (part.geometry.userData.clearsOpenings) return false;
   const bounds = partBounds(part);
   const size = bounds.getSize(new THREE.Vector3());
   return openings.some((opening) => (

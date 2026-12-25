@@ -182,8 +182,8 @@ const ENVELOPE_TOLERANCE_FLOOR = 0.08;
  */
 const ENVELOPE_TOLERANCE_RATIO = 0.02;
 
-/** Archetypes whose silhouette is not their core's: they use the coarse tier for the shell band. */
-const SHELL_UNREPRESENTABLE = new Set(['gatehouse']);
+/** Archetypes whose silhouette is not their core's — a wall's battlements are half of it: they use the coarse tier for the shell band. */
+const SHELL_UNREPRESENTABLE = new Set(['gatehouse', 'wall']);
 
 function envelopeTolerance(bounds) {
   const size = bounds.getSize(new THREE.Vector3());

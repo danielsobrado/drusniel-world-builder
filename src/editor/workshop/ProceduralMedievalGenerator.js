@@ -2,6 +2,7 @@ import * as THREE from 'three/webgpu';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { normalizeProceduralRecipe } from './ProceduralAssetStore.js';
 import {
+  applyWorkshopProjectedUv,
   archedPanel,
   beveledBox,
   coneRoof,
@@ -20,13 +21,11 @@ import {
   shinglesEnabled,
 } from './ProceduralWorkshopShingles.js';
 import { resolveWorkshopOpeningLayout } from './ProceduralWorkshopOpeningLayout.js';
-import {
-  addStone,
-  buildWallCourses,
-  isInsideOpening,
-} from './ProceduralWorkshopMasonry.js';
+import { addStone, buildWallCourses } from './ProceduralWorkshopMasonry.js';
+import { archTrimThickness, ringLength, unrolledOpenings } from './ProceduralWorkshopCourseRuns.js';
+import { createStoneAgeing, shadedCore } from './ProceduralWorkshopStoneAgeing.js';
+import { hasStoneCore } from './ProceduralWorkshopMaterials.js';
 import { createRandom, mixSeed } from './ProceduralRandom.js';
-import { stackCourses } from './ProceduralWorkshopCoursePacker.js';
 import { wornMerlon } from './ProceduralWorkshopMerlonWear.js';
 import { tagOpeningGeometry, tagStructureGeometry } from './ProceduralWorkshopSemantics.js';
 import { buildArchetypeSets, hasArchetypeGenerator } from './ProceduralWorkshopArchetypes.js';
@@ -34,10 +33,6 @@ import { gatehouseTowerDimensions, roundTowerDimensions } from './ProceduralWork
 import { createGradedWorkshopMaterials } from './ProceduralWorkshopGradedMaterials.js';
 
 const TAU = Math.PI * 2;
-
-function shortAngle(value) {
-  return Math.atan2(Math.sin(value), Math.cos(value));
-}
 
 function buildArchTrim(recipe, opening, {
   frontZ,
@@ -48,7 +43,8 @@ function buildArchTrim(recipe, opening, {
   const blockHeight = 0.32;
   const jambCourses = Math.max(2, Math.ceil(opening.springHeight / blockHeight));
   const actualJambHeight = opening.springHeight / jambCourses;
-  const trimThickness = Math.max(0.2, opening.width * 0.11);
+  const trimThickness = archTrimThickness(opening.width);
+  const ageing = createStoneAgeing(recipe);
   let stableIndex = seedOffset * 10000;
 
   for (let course = 0; course < jambCourses; course += 1) {
@@ -63,7 +59,7 @@ function buildArchTrim(recipe, opening, {
           y,
           frontZ,
         ],
-      }, stableIndex, y / recipe.height, 'ashlar');
+      }, stableIndex, y / recipe.height, 'ashlar', ageing?.({ index: stableIndex, width: trimThickness, height: actualJambHeight, v: y }));
       stableIndex += 1;
     }
   }
@@ -82,6 +78,12 @@ function buildArchTrim(recipe, opening, {
       rotation: [0, 0, angle - Math.PI / 2],
     }, stableIndex, y / recipe.height, 'voussoir');
     stableIndex += 1;
+  }
+  if (!opening.door) {
+    // The sill the jambs stand on, proud of the wall so that rain drips clear of it.
+    const width = opening.width + trimThickness * 2.3, height = 0.17, y = opening.bottom - height * 0.46;
+    addStone(stones, recipe, { width, height, depth: depth * 1.25, position: [opening.centerX, y, frontZ] },
+      stableIndex, y / recipe.height, 'ashlar', ageing?.({ index: stableIndex, width, height, v: y }));
   }
   return stones;
 }
@@ -293,6 +295,7 @@ function buildBattlementLine(sets, recipe, {
   const merlons = Math.max(3, Math.ceil(width / 1.25));
   const spacing = width / merlons;
   const random = createRandom(mixSeed(recipe.seed, seedOffset + 930));
+  const ageing = createStoneAgeing(recipe);
   let stableIndex = seedOffset * 10000;
   for (let index = 0; index < merlons; index += 1) {
     const localX = -width / 2 + spacing * (index + 0.5);
@@ -307,7 +310,7 @@ function buildBattlementLine(sets, recipe, {
         centerZ - Math.sin(yaw) * localX,
       ],
       rotation: [0, yaw, lean],
-    }, stableIndex + index, 1);
+    }, stableIndex + index, 1, 'field', ageing?.({ index: stableIndex + index, width: Math.min(0.62, spacing * 0.58), height }));
   }
   const coping = Math.max(2, Math.ceil(width / 0.7));
   for (let index = 0; index < coping; index += 1) {
@@ -326,67 +329,28 @@ function buildBattlementLine(sets, recipe, {
       // Coping is a dressing, not field masonry. Omitting the category left it
       // shaped at the full 'field' irregularity, so a battlement's cap read as
       // rubble instead of a worked course (CLAUDE.md: dressings scale down).
-    }, stableIndex + merlons + index, 1, 'coping');
+    }, stableIndex + merlons + index, 1, 'coping', ageing?.({ index: stableIndex + merlons + index, width: stoneWidth, height: 0.18 }));
   }
 }
 
-function towerOpeningAt(opening, angle, radius, y, blockHalfWidth) {
-  const tangential = shortAngle(angle - opening.angle) * radius;
-  return isInsideOpening(
-    { ...opening, centerX: 0 },
-    tangential,
-    y,
-    blockHalfWidth,
-  );
+/** How deep a tower's facing stones go in: the core stands close behind them. */
+const TOWER_FACING = 0.5;
+/** How far a tower's core stands behind its stones: a deep joint, short of a stone that lost its face (LOST_FACE). */
+const CORE_RECESS = 0.1;
+
+/** A round tower's courses, packed right round it and cut to its openings. */
+function buildTowerBody(recipe, { radius, depth, height, centerX = 0, centerZ = 0, seedOffset, openings = [], relief = null }) {
+  const face = radius + depth / 2, unrolled = unrolledOpenings(openings, face);
+  return buildWallCourses(recipe, {
+    width: ringLength(face), depth: Math.min(depth, TOWER_FACING), height, centerX, centerZ, seedOffset, relief,
+    openings: unrolled, fitted: true, ring: face, ageing: createStoneAgeing(recipe, { height, openings: unrolled }),
+  });
 }
 
-function buildTowerBody(recipe, {
-  radius,
-  depth,
-  height,
-  centerX = 0,
-  centerZ = 0,
-  seedOffset,
-  openings = [],
-  relief = null,
-}) {
-  const random = createRandom(mixSeed(recipe.seed, seedOffset));
-  const stones = [];
-  const courses = stackCourses(height, 0.42 - recipe.detail * 0.034, random);
-  const circumference = TAU * radius;
-  const blocks = Math.max(12, Math.ceil(circumference / (0.68 - recipe.detail * 0.05)));
-  // Flat stones are spaced on the centre line, but it is their outer faces that
-  // show: sized for the centre, every vertical joint opens into a dark slot.
-  const outerFace = 1 + depth / 2 / radius;
-  let stableIndex = seedOffset * 10000;
-
-  for (const [course, { y, height: actualHeight }] of courses.entries()) {
-    const phase = (course % 2) * Math.PI / blocks;
-    for (let block = 0; block < blocks; block += 1) {
-      const angle = phase + block / blocks * TAU;
-      const blockWidth = circumference / blocks * outerFace * 0.96;
-      if (!openings.some((opening) => (
-        towerOpeningAt(opening, angle, radius, y, blockWidth / 2)
-      ))) {
-        const shaped = addStone(stones, recipe, {
-          width: blockWidth * 1.035,
-          height: actualHeight * 0.975,
-          depth,
-          position: [
-            centerX + Math.sin(angle) * radius,
-            y + (random() - 0.5) * 0.018,
-            centerZ + Math.cos(angle) * radius,
-          ],
-          rotation: [0, angle, 0],
-        }, stableIndex, y / height);
-        // Facade space on a round host is arc length, matching the convention in
-        // `ProceduralWorkshopIvy` and the radial attachment surfaces.
-        relief?.record(angle * radius, y, shaped.protrusion);
-      }
-      stableIndex += 1;
-    }
-  }
-  return stones;
+/** Radius of the core: close behind the stones, so a joint shows mortar and not a cavity, unless a passage goes through. */
+function towerCoreRadius(recipe, { radius, depth }, openings) {
+  const open = recipe.openDoorId && openings.some(({ componentId }) => componentId === recipe.openDoorId);
+  return Math.max(0.2, open ? radius - depth * 0.46 : radius + depth / 2 - CORE_RECESS);
 }
 
 function buildRoundBattlements(sets, recipe, {
@@ -399,6 +363,7 @@ function buildRoundBattlements(sets, recipe, {
 }) {
   const count = Math.max(10, Math.ceil(TAU * radius / 1.05));
   const random = createRandom(mixSeed(recipe.seed, seedOffset + 930));
+  const ageing = createStoneAgeing(recipe);
   let stableIndex = seedOffset * 10000;
   for (let index = 0; index < count; index += 1) {
     const angle = index / count * TAU;
@@ -413,7 +378,7 @@ function buildRoundBattlements(sets, recipe, {
         centerZ + Math.cos(angle) * (radius + depth * 0.08),
       ],
       rotation: [0, angle, lean],
-    }, stableIndex + index, 1);
+    }, stableIndex + index, 1, 'field', ageing?.({ index: stableIndex + index, width: TAU * radius / count * 0.58, height: merlonHeight }));
   }
   for (let index = 0; index < count * 2; index += 1) {
     const angle = index / (count * 2) * TAU;
@@ -427,7 +392,7 @@ function buildRoundBattlements(sets, recipe, {
         centerZ + Math.cos(angle) * (radius + depth * 0.1),
       ],
       rotation: [0, angle, 0],
-    }, stableIndex + count + index, 1);
+    }, stableIndex + count + index, 1, 'field', ageing?.({ index: stableIndex + count + index, width: TAU * radius / (count * 2), height: 0.18 }));
   }
 }
 
@@ -440,6 +405,7 @@ function buildMachicolations(sets, recipe, {
   seedOffset,
 }) {
   const count = Math.max(12, Math.ceil(TAU * radius / 0.78));
+  const ageing = createStoneAgeing(recipe);
   for (let index = 0; index < count; index += 1) {
     const angle = index / count * TAU;
     addStone(sets.stone, recipe, {
@@ -452,7 +418,7 @@ function buildMachicolations(sets, recipe, {
         centerZ + Math.cos(angle) * (radius + depth * 0.46),
       ],
       rotation: [0, angle, 0],
-    }, seedOffset * 10000 + index, 0.96);
+    }, seedOffset * 10000 + index, 0.96, 'field', ageing?.({ index: seedOffset * 10000 + index, width: 0.3, height: 0.42 }));
   }
 }
 
@@ -756,7 +722,7 @@ function buildWall(recipe) {
     : [];
   const openings = resolveWorkshopOpeningLayout(recipe, baseOpenings, [host]).get(host.id);
   const relief = createSurfaceRelief();
-  sets.stone.push(...buildWallCourses(recipe, { openings, seedOffset: 10, relief }));
+  sets.stone.push(...buildWallCourses(recipe, { openings, seedOffset: 10, relief, fitted: true, ageing: createStoneAgeing(recipe, { openings }) }));
   sets.mortar.push(tagStructureGeometry(beveledBox({
     width: recipe.width * 0.995,
     height: recipe.height * 0.995,
@@ -832,12 +798,12 @@ function buildTower(recipe) {
     openings,
     relief,
   }));
-  sets.mortar.push(tagStructureGeometry(cylinder({
-    radius: Math.max(0.2, radius - depth * 0.46),
+  sets.mortar.push(tagStructureGeometry(applyWorkshopProjectedUv(cylinder({
+    radius: towerCoreRadius(recipe, { radius, depth }, openings),
     height: recipe.height * 0.995,
     position: [0, recipe.height / 2, 0],
     sides: recipe.detail === 3 ? 64 : 48,
-  }), host));
+  })), host));
   addTowerOpeningDetails(sets, recipe, openings, {
     centerX: 0,
     centerZ: 0,
@@ -975,6 +941,7 @@ function buildSquareTower(recipe) {
     ]
     : [];
   const openings = resolveWorkshopOpeningLayout(recipe, baseOpenings, [host]).get(host.id);
+  const ageing = createStoneAgeing(recipe);
 
   sets.stone.push(
     ...buildWallCourses(recipe, {
@@ -984,6 +951,8 @@ function buildSquareTower(recipe) {
       centerZ: depth / 2,
       openings,
       seedOffset: 500,
+      fitted: true,
+      ageing: createStoneAgeing(recipe, { openings }),
     }),
     ...buildWallCourses(recipe, {
       width,
@@ -991,6 +960,8 @@ function buildSquareTower(recipe) {
       height: recipe.height,
       centerZ: -depth / 2,
       seedOffset: 510,
+      fitted: true,
+      ageing,
     }),
     ...buildWallCourses(recipe, {
       width: depth,
@@ -999,6 +970,8 @@ function buildSquareTower(recipe) {
       centerX: width / 2,
       yaw: Math.PI / 2,
       seedOffset: 520,
+      fitted: true,
+      ageing,
     }),
     ...buildWallCourses(recipe, {
       width: depth,
@@ -1007,6 +980,8 @@ function buildSquareTower(recipe) {
       centerX: -width / 2,
       yaw: Math.PI / 2,
       seedOffset: 530,
+      fitted: true,
+      ageing,
     }),
   );
   sets.mortar.push(tagStructureGeometry(beveledBox({
@@ -1083,6 +1058,8 @@ function buildGatehouse(recipe) {
   sets.stone.push(...buildWallCourses(recipe, {
     openings: mainOpenings,
     seedOffset: 200,
+    fitted: true,
+    ageing: createStoneAgeing(recipe, { openings: mainOpenings }),
   }));
   // The core stands either side of and over an open gate, or it would plug the passage.
   const passage = recipe.openDoorId ? mainOpenings.find(({ door }) => door) : null;
@@ -1130,12 +1107,12 @@ function buildGatehouse(recipe) {
       seedOffset: 260 + index * 80,
       openings,
     }));
-    sets.mortar.push(tagStructureGeometry(cylinder({
-      radius: Math.max(0.2, towerRadius - towerDepth * 0.46),
+    sets.mortar.push(tagStructureGeometry(applyWorkshopProjectedUv(cylinder({
+      radius: towerCoreRadius(recipe, { radius: towerRadius, depth: towerDepth }, openings),
       height: towerHeight * 0.995,
       position: [centerX, towerHeight / 2, 0],
       sides: recipe.detail === 3 ? 64 : 48,
-    }), host));
+    })), host));
     addTowerOpeningDetails(sets, recipe, openings, {
       centerX,
       centerZ: 0,
@@ -1552,6 +1529,12 @@ function createGeometrySets(recipe) {
   return buildGatehouse(recipe);
 }
 
+/** A castle's core, dark in its joints. The coarse tier's core is what a far castle's wall is drawn with: that stays as light as its stones. */
+function castleCore(recipe, geometries) {
+  if (hasStoneCore(recipe) && recipe.detail > 1) geometries.forEach(shadedCore);
+  return geometries;
+}
+
 function createPartsForSet(geometries, material, remesh) {
   if (geometries.length === 0) {
     for (const value of Object.values(material)) {
@@ -1589,7 +1572,7 @@ function buildParts(recipe, sets) {
   const materials = createGradedWorkshopMaterials(recipe);
   return [
     ...createPartsForSet(sets.stone, materials.stone, recipe.remesh),
-    ...createPartsForSet(sets.mortar, materials.mortar, recipe.remesh),
+    ...createPartsForSet(castleCore(recipe, sets.mortar), materials.mortar, recipe.remesh),
     ...createPartsForSet(sets.wood, materials.wood, recipe.remesh),
     ...createPartsForSet(sets.roof, materials.roof, recipe.remesh),
     ...createPartsForSet(sets.metal, materials.metal, recipe.remesh),

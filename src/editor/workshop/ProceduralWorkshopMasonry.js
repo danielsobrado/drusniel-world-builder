@@ -3,12 +3,15 @@ import { packCourse, stackCourses } from './ProceduralWorkshopCoursePacker.js';
 
 export { stackCourses };
 import {
+  offsetAlongLocalZ,
   pillowedBevelRatio,
   stoneJitter,
   stoneQuadCorners,
 } from './ProceduralWorkshopIrregularity.js';
 import { applyUnitShading } from './ProceduralWorkshopMaterials.js';
 import { createRandom, mixSeed } from './ProceduralRandom.js';
+import { chippedCorners, toneStone } from './ProceduralWorkshopStoneAgeing.js';
+import { bedAtOpenings, fittedRuns, jointsWithin, ringLength, runEdge } from './ProceduralWorkshopCourseRuns.js';
 
 /**
  * Shared coursed-masonry primitives.
@@ -18,6 +21,12 @@ import { createRandom, mixSeed } from './ProceduralRandom.js';
  * per-unit shaping stays inside the course band the packer assigned and
  * structural dressings keep their reduced jitter (04-…md §6, §8, §19).
  */
+
+/** Widest a tower's stones are aimed at, as a share of its radius. */
+const MAX_RING_STONE = 0.28;
+
+/** A place on a ring `length` round, as it lies either side of its front. */
+const wrapped = (x, length) => x - Math.round(x / length) * length;
 
 /** Smallest field stone a packed course may emit, before mortar inset. */
 export const MIN_COURSE_STONE_WIDTH = 0.28;
@@ -36,12 +45,20 @@ export function isInsideOpening(opening, x, y, stoneHalfWidth = 0) {
   return halfWidth > 0 && Math.abs(x - opening.centerX) < halfWidth + stoneHalfWidth * 0.35;
 }
 
-/** Returns the shaped parameters so callers can record surface relief. */
-export function addStone(target, recipe, params, stableIndex, heightRatio, category = 'field') {
+/**
+ * Returns the shaped parameters so callers can record surface relief.
+ * `aged` is what the years did to this stone (createStoneAgeing), or null.
+ */
+export function addStone(target, recipe, params, stableIndex, heightRatio, category = 'field', aged = null) {
   const shaped = stoneJitter(recipe, params, stableIndex, category);
-  const corners = stoneQuadCorners(recipe, params, shaped, stableIndex, category);
+  const corners = chippedCorners(stoneQuadCorners(recipe, params, shaped, stableIndex, category), aged?.chip, [params.width, params.height]);
+  if (aged?.recess) {
+    const back = offsetAlongLocalZ(shaped.rotation, -aged.recess);
+    shaped.position = shaped.position.map((value, axis) => value + back[axis]);
+    shaped.protrusion -= aged.recess;
+  }
   const bevelRatio = pillowedBevelRatio(recipe, params, shaped, stableIndex, category);
-  target.push(applyUnitShading(
+  const stone = applyUnitShading(
     beveledQuadPrism({
       ...params,
       ...shaped,
@@ -56,7 +73,8 @@ export function addStone(target, recipe, params, stableIndex, heightRatio, categ
       protrusion: shaped.protrusion,
       depth: shaped.depth,
     },
-  ));
+  );
+  target.push(aged ? toneStone(stone, aged.tone) : stone);
   return shaped;
 }
 
@@ -145,6 +163,11 @@ function createCourseWave(seed, courseCount, amplitude = 0.022) {
  * A wall with nothing behind it (a house's, unlike a tower's) passes `bedding`:
  * a mortar bed is laid there behind each run, recessed into the joints, so a
  * joint shows bedding rather than the dark inside of the building.
+ *
+ * `fitted` lays the course beds at sills and crowns and cuts the end stones to
+ * the arch, for walls whose openings have dressed surrounds. `ring`, a radius,
+ * bends the wall into a tower round (`centerX`, `centerZ`): its outer face, with
+ * openings given along it (unrolledOpenings). `ageing` is createStoneAgeing's.
  */
 export function buildWallCourses(recipe, {
   width = recipe.width,
@@ -158,6 +181,9 @@ export function buildWallCourses(recipe, {
   relief = null,
   rubble = recipe?.archetype === 'house',
   bedding = null,
+  fitted = false,
+  ring = 0,
+  ageing = null,
 } = {}) {
   const random = createRandom(mixSeed(recipe.seed, seedOffset));
   const geometries = [];
@@ -168,13 +194,21 @@ export function buildWallCourses(recipe, {
     ? 0.56 - recipe.detail * 0.045
     : 0.84 - recipe.detail * 0.07;
   const minStoneWidth = rubble ? 0.22 : MIN_COURSE_STONE_WIDTH;
-  const courses = stackRubbleCourses(height, baseCourseHeight, random, rubble ? 1.28 : 1.16);
+  const stacked = stackRubbleCourses(height, baseCourseHeight, random, rubble ? 1.28 : 1.16);
+  const courses = fitted ? bedAtOpenings(stacked, openings) : stacked;
+  const span = ring ? ringLength(ring) : width;
+  /** Where a stone centred `x` along the wall stands, and which way it faces. */
+  const stand = (x, stoneDepth) => {
+    if (!ring) return { x: centerX + Math.cos(yaw) * x, z: centerZ - Math.sin(yaw) * x, yaw };
+    const angle = x / ring, out = ring - stoneDepth / 2;
+    return { x: centerX + Math.sin(angle) * out, z: centerZ + Math.cos(angle) * out, yaw: angle };
+  };
   const { bedWave, headLean } = createCourseWave(
     mixSeed(recipe.seed, seedOffset ^ 0x7f4a),
     courses.length,
     rubble ? 0.024 : 0.016,
   );
-  const splitChance = rubble ? 0.32 : 0.18;
+  const splitChance = rubble ? 0.32 : fitted ? 0.26 : 0.18;
   let stableIndex = seedOffset * 10000;
 
   // Joints of the course below, so this course can break bond against them
@@ -185,22 +219,35 @@ export function buildWallCourses(recipe, {
   for (let courseIndex = 0; courseIndex < courses.length; courseIndex += 1) {
     const { y: courseCenterY, height: actualCourseHeight } = courses[courseIndex];
     const footing = courseIndex === 0;
-    const targetStoneWidth = baseStoneWidth * (footing ? 1.26 : (0.86 + random() * 0.28));
+    const courseBottom = courseCenterY - actualCourseHeight / 2;
+    const courseTop = courseCenterY + actualCourseHeight / 2;
+    const drawnWidth = baseStoneWidth * (footing ? 1.26 : (0.86 + random() * 0.28));
+    // Stones are flat: too long a one would stand off a tower's curve at its ends.
+    const targetStoneWidth = ring ? Math.min(drawnWidth, ring * MAX_RING_STONE) : drawnWidth;
     const stones = [];
     const joints = [];
-    for (const [start, end] of courseRuns(width, courseCenterY, openings)) {
+    const runs = fitted
+      ? fittedRuns({ width: span, low: courseBottom, high: courseTop, openings, ring: ring > 0, phase: ring ? random() * span : 0 })
+      : courseRuns(width, courseCenterY, openings).map(([start, end]) => ({ start, end }));
+    for (const { start, end, before, after } of runs) {
       const middle = (start + end) / 2;
       const run = packCourse({
         span: end - start,
         targetWidth: targetStoneWidth,
         minWidth: minStoneWidth,
         random,
-        forbiddenJoints: previousJoints
-          .filter((joint) => joint > start && joint < end)
-          .map((joint) => joint - middle),
+        forbiddenJoints: jointsWithin(previousJoints, { start, end }, ring ? span : 0).map((joint) => joint - middle),
       });
-      for (const stone of run.stones) stones.push({ center: stone.center + middle, width: stone.width });
+      for (const [index, stone] of run.stones.entries()) {
+        stones.push({
+          center: stone.center + middle,
+          width: stone.width,
+          before: index === 0 ? before : null,
+          after: index === run.stones.length - 1 ? after : null,
+        });
+      }
       for (const joint of run.joints) joints.push(joint + middle);
+      if (ring && !before) joints.push(start);
     }
     previousJoints = joints;
     if (bedding) runsByCourse.push(courseRuns(width, courseCenterY, openings));
@@ -209,7 +256,8 @@ export function buildWallCourses(recipe, {
       throw new Error('Workshop stone packing exceeded its safety budget.');
     }
 
-    const emitCell = (cellCenterX, cellWidth, cellBottom, cellTop, tiltL, tiltR, subCategory = rubble ? 'rubble' : 'field') => {
+    const emitCell = (cellCenterX, cellWidth, cellBottom, cellTop, tiltL, tiltR, { before, after } = {}) => {
+      const category = footing ? 'boulder' : rubble ? 'rubble' : 'field';
       const inset = 0.015 + random() * 0.018;
       const w = Math.max(0.11, cellWidth - inset);
       const h = Math.max(0.10, (cellTop - cellBottom) - inset * 0.78);
@@ -222,30 +270,29 @@ export function buildWallCourses(recipe, {
       const liftR = bedWave(courseIndex + 1, x1) * 0.55;
       const halfW = w / 2;
       const halfH = h / 2;
+      // An end stone is cut to the arch it meets instead of leaning like a joint.
+      const reach = (edge, opening, y, side) => runEdge(edge, opening, y, { side, low: courseBottom, high: courseTop }) - edge;
       const corners = [
-        [-halfW - tiltL * 0.45, -halfH + dropL],
-        [halfW - tiltR * 0.45, -halfH + dropR],
-        [halfW + tiltR * 0.45, halfH + liftR],
-        [-halfW + tiltL * 0.45, halfH + liftL],
+        [-halfW - (before ? -reach(x0, before, cellBottom, -1) : tiltL * 0.45), -halfH + dropL],
+        [halfW - (after ? -reach(x1, after, cellBottom, 1) : tiltR * 0.45), -halfH + dropR],
+        [halfW + (after ? reach(x1, after, cellTop, 1) : tiltR * 0.45), halfH + liftR],
+        [-halfW + (before ? reach(x0, before, cellTop, -1) : tiltL * 0.45), halfH + liftL],
       ];
+      const stoneDepth = depth * (footing ? 1.02 + random() * 0.04 : 0.94 + random() * 0.07);
+      const place = stand(cellCenterX, stoneDepth);
+      const aged = ageing?.({ index: stableIndex, width: w, height: h, u: ring ? wrapped(cellCenterX, span) : cellCenterX, v: cellY, face: !footing && !before && !after });
       const shaped = addStone(geometries, recipe, {
         width: w,
         height: h,
-        depth: depth * (footing ? 1.02 + random() * 0.04 : 0.94 + random() * 0.07),
+        depth: stoneDepth,
         corners,
-        position: [
-          centerX + Math.cos(yaw) * cellCenterX,
-          cellY + (random() - 0.5) * 0.016,
-          centerZ - Math.sin(yaw) * cellCenterX,
-        ],
-        rotation: [0, yaw + (random() - 0.5) * 0.016, 0],
-      }, stableIndex, cellY / height, footing ? 'boulder' : subCategory);
+        position: [place.x, cellY + (random() - 0.5) * 0.016, place.z],
+        rotation: [0, place.yaw + (random() - 0.5) * 0.016, 0],
+      }, stableIndex, cellY / height, category, aged);
+      if (fitted) geometries.at(-1).userData.clearsOpenings = true;
       relief?.record(cellCenterX, cellY, shaped.protrusion);
       stableIndex += 1;
     };
-
-    const courseBottom = courseCenterY - actualCourseHeight / 2;
-    const courseTop = courseCenterY + actualCourseHeight / 2;
 
     for (const stone of stones) {
       const x0 = stone.center - stone.width / 2;
@@ -262,19 +309,19 @@ export function buildWallCourses(recipe, {
       if (canSplitHoriz) {
         const splitFraction = 0.38 + random() * 0.24;
         const splitY = courseBottom + actualCourseHeight * splitFraction;
-        emitCell(stone.center, stone.width, courseBottom, splitY, tiltL * 0.6, tiltR * 0.6);
+        emitCell(stone.center, stone.width, courseBottom, splitY, tiltL * 0.6, tiltR * 0.6, stone);
         if (stone.width >= 0.56 && random() < 0.55) {
           const vSplit = 0.36 + random() * 0.28;
           const wLeft = stone.width * vSplit;
           const wRight = stone.width - wLeft;
           const midTilt = headLean(courseIndex + 7, x0 + wLeft);
-          emitCell(x0 + wLeft / 2, wLeft, splitY, courseTop, tiltL * 0.5, midTilt * 0.5);
-          emitCell(x1 - wRight / 2, wRight, splitY, courseTop, midTilt * 0.5, tiltR * 0.5);
+          emitCell(x0 + wLeft / 2, wLeft, splitY, courseTop, tiltL * 0.5, midTilt * 0.5, { before: stone.before });
+          emitCell(x1 - wRight / 2, wRight, splitY, courseTop, midTilt * 0.5, tiltR * 0.5, { after: stone.after });
         } else {
-          emitCell(stone.center, stone.width, splitY, courseTop, tiltL * 0.6, tiltR * 0.6);
+          emitCell(stone.center, stone.width, splitY, courseTop, tiltL * 0.6, tiltR * 0.6, stone);
         }
       } else {
-        emitCell(stone.center, stone.width, courseBottom, courseTop, tiltL, tiltR);
+        emitCell(stone.center, stone.width, courseBottom, courseTop, tiltL, tiltR, stone);
       }
     }
   }
