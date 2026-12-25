@@ -22,7 +22,8 @@ import {
 } from './ProceduralWorkshopShingles.js';
 import { resolveWorkshopOpeningLayout } from './ProceduralWorkshopOpeningLayout.js';
 import { addStone, buildWallCourses } from './ProceduralWorkshopMasonry.js';
-import { archTrimThickness, ringLength, unrolledOpenings } from './ProceduralWorkshopCourseRuns.js';
+import { layCorner, layDressings, openingStones } from './ProceduralWorkshopDressings.js';
+import { ringLength, unrolledOpenings } from './ProceduralWorkshopCourseRuns.js';
 import { createStoneAgeing, shadedCore } from './ProceduralWorkshopStoneAgeing.js';
 import { hasStoneCore } from './ProceduralWorkshopMaterials.js';
 import { createRandom, mixSeed } from './ProceduralRandom.js';
@@ -34,58 +35,28 @@ import { createGradedWorkshopMaterials } from './ProceduralWorkshopGradedMateria
 
 const TAU = Math.PI * 2;
 
-function buildArchTrim(recipe, opening, {
-  frontZ,
-  seedOffset,
-  depth = 0.3,
-}) {
+/** Uneven dressed stones round an opening: jambs, an arch or a lintel, and a sill under a window. */
+function buildOpeningTrim(recipe, opening, { frontZ, seedOffset, depth = 0.3 }) {
   const stones = [];
-  const blockHeight = 0.32;
-  const jambCourses = Math.max(2, Math.ceil(opening.springHeight / blockHeight));
-  const actualJambHeight = opening.springHeight / jambCourses;
-  const trimThickness = archTrimThickness(opening.width);
-  const ageing = createStoneAgeing(recipe);
-  let stableIndex = seedOffset * 10000;
-
-  for (let course = 0; course < jambCourses; course += 1) {
-    const y = opening.bottom + (course + 0.5) * actualJambHeight;
-    for (const side of [-1, 1]) {
-      addStone(stones, recipe, {
-        width: trimThickness,
-        height: actualJambHeight * 0.91,
-        depth,
-        position: [
-          opening.centerX + side * (opening.width / 2 + trimThickness * 0.48),
-          y,
-          frontZ,
-        ],
-      }, stableIndex, y / recipe.height, 'ashlar', ageing?.({ index: stableIndex, width: trimThickness, height: actualJambHeight, v: y }));
-      stableIndex += 1;
-    }
-  }
-
-  const archBlocks = Math.max(7, Math.ceil(Math.PI * opening.radius / 0.3));
-  for (let block = 0; block < archBlocks; block += 1) {
-    const angle = (block + 0.5) / archBlocks * Math.PI;
-    const ringRadius = opening.radius + trimThickness * 0.5;
-    const x = opening.centerX + Math.cos(angle) * ringRadius;
-    const y = opening.bottom + opening.springHeight + Math.sin(angle) * ringRadius;
-    addStone(stones, recipe, {
-      width: Math.PI * ringRadius / archBlocks * 0.92,
-      height: trimThickness,
-      depth,
-      position: [x, y, frontZ],
-      rotation: [0, 0, angle - Math.PI / 2],
-    }, stableIndex, y / recipe.height, 'voussoir');
-    stableIndex += 1;
-  }
-  if (!opening.door) {
-    // The sill the jambs stand on, proud of the wall so that rain drips clear of it.
-    const width = opening.width + trimThickness * 2.3, height = 0.17, y = opening.bottom - height * 0.46;
-    addStone(stones, recipe, { width, height, depth: depth * 1.25, position: [opening.centerX, y, frontZ] },
-      stableIndex, y / recipe.height, 'ashlar', ageing?.({ index: stableIndex, width, height, v: y }));
-  }
+  layDressings(stones, recipe, openingStones(opening, createRandom(mixSeed(recipe.seed ^ 0x6a3b, seedOffset))), {
+    depth, seedOffset, ageing: createStoneAgeing(recipe),
+    closed: opening.door === true && opening.componentId === recipe.openDoorId,
+    place: (x, y, roll, proud) => ({ position: [x, y, frontZ + proud / 2], rotation: [0, 0, roll] }),
+  });
   return stones;
+}
+
+/** Corner stones up all four corners of a rectangular building `width` by `depth` over its faces. */
+function addCorners(sets, recipe, { width, depth, height, seedOffset, host, ...stones }) {
+  const ageing = createStoneAgeing(recipe, { height });
+  [[1, 1], [-1, 1], [1, -1], [-1, -1]].forEach(([x, z], index) => {
+    const placed = [];
+    layCorner(placed, recipe, {
+      ...stones, corner: [x * width / 2, z * depth / 2], yaw: z > 0 ? 0 : Math.PI, side: x * z, height, ageing,
+      seedOffset: seedOffset + index, phase: x * z > 0 ? 0 : 1,
+    });
+    sets.stone.push(...placed.map((stone) => tagStructureGeometry(stone, host)));
+  });
 }
 
 /** An open gate has no leaf: only the portcullis's teeth, drawn up under the arch. */
@@ -187,44 +158,7 @@ function addPlanarOpeningAssemblyDetails(sets, recipe, opening, {
   door,
 }) {
   const height = opening.springHeight + opening.radius;
-  const trim = Math.max(0.16, Math.min(0.3, opening.width * 0.055));
-  const frameDepth = 0.3;
-  const frame = [
-    beveledBox({
-      width: opening.width + trim * 2,
-      height: trim,
-      depth: frameDepth,
-      position: [opening.centerX, opening.bottom + height + trim * 0.45, frontZ],
-      detail: recipe.detail,
-      bevelRatio: 0.09,
-    }),
-    beveledBox({
-      width: trim,
-      height,
-      depth: frameDepth,
-      position: [opening.centerX - opening.width / 2 - trim * 0.45, opening.bottom + height / 2, frontZ],
-      detail: recipe.detail,
-      bevelRatio: 0.09,
-    }),
-    beveledBox({
-      width: trim,
-      height,
-      depth: frameDepth,
-      position: [opening.centerX + opening.width / 2 + trim * 0.45, opening.bottom + height / 2, frontZ],
-      detail: recipe.detail,
-      bevelRatio: 0.09,
-    }),
-  ];
-  if (!door) {
-    frame.push(beveledBox({
-      width: opening.width + trim * 2,
-      height: trim,
-      depth: frameDepth,
-      position: [opening.centerX, opening.bottom - trim * 0.45, frontZ],
-      detail: recipe.detail,
-      bevelRatio: 0.09,
-    }));
-  }
+  const frame = buildOpeningTrim(recipe, { ...opening, springHeight: height, radius: 0, rectangular: true, door }, { frontZ, seedOffset });
   sets.stone.push(...frame.map((geometry) => tagOpeningGeometry(geometry, opening, door)));
 
   const members = opening.memberOpenings ?? [opening];
@@ -263,7 +197,6 @@ function addPlanarOpeningAssemblyDetails(sets, recipe, opening, {
       bevelRatio: 0.08,
     }), opening, door));
   }
-  void seedOffset;
 }
 
 function addOpeningDetails(sets, recipe, opening, {
@@ -279,7 +212,7 @@ function addOpeningDetails(sets, recipe, opening, {
     });
     return;
   }
-  sets.stone.push(...buildArchTrim(recipe, opening, { frontZ, seedOffset }));
+  sets.stone.push(...buildOpeningTrim(recipe, { ...opening, door }, { frontZ, seedOffset }));
   addOpeningInsert(sets, recipe, opening, { frontZ, door });
 }
 
@@ -999,6 +932,10 @@ function buildSquareTower(recipe) {
       door: opening.door,
     });
   });
+  addCorners(sets, recipe, {
+    width: width + wallThickness, depth: depth + wallThickness, height: recipe.height - 0.2, seedOffset: 580, host,
+    long: Math.max(1, wallThickness * 1.4), short: Math.max(0.62, wallThickness * 0.85), proud: 0.1,
+  });
   addSquareTowerTop(sets, recipe, {
     width,
     depth,
@@ -1088,6 +1025,12 @@ function buildGatehouse(recipe) {
       door: opening.door,
     });
   });
+  if (passage) {
+    // The way through is dressed on the town's side as well.
+    const starts = Object.fromEntries(Object.entries(sets).map(([slot, geometries]) => [slot, geometries.length]));
+    sets.stone.push(...buildOpeningTrim(recipe, { ...passage, centerX: -passage.centerX }, { frontZ: recipe.depth / 2 + 0.08, seedOffset: 230 }));
+    rotateGeneratedRange(sets, starts, 0, 0, Math.PI);
+  }
   buildBattlementLine(sets, recipe, {
     width: recipe.width,
     depth: recipe.depth,
@@ -1403,6 +1346,8 @@ function buildManor(recipe) {
     centerZ: depth / 2 + 0.06,
     seedOffset: 710,
   }));
+
+  addCorners(sets, recipe, { width, depth, height, seedOffset: 790, host: hosts[0] });
 
   const openings = openingsByHost.get('structure-main');
   openings.forEach((opening, index) => {

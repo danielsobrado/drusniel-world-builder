@@ -5,11 +5,14 @@ import * as THREE from 'three/webgpu';
 import { archedPanel, beveledBox, leaf, quarterTurnUv } from '../ProceduralWorkshopGeometry.js';
 import { FOLIAGE_BASE_COLOR } from '../ProceduralWorkshopMaterials.js';
 import { tagOpeningGeometry } from '../ProceduralWorkshopSemantics.js';
+import { layDressings, openingStones } from '../ProceduralWorkshopDressings.js';
+import { createRandom, mixSeed } from '../ProceduralRandom.js';
 import { facadeBeam, facadeMatrix, facadePeg, facadePoint } from './HouseFacade.js';
 
 const FRAME = 0.115;
 const FRAME_PROUD = 0.095;
-const STONE_DRESSING_DEPTH = 0.3;
+/** How far the least proud of the dressed stones round an opening stands out of a stone wall. */
+const DRESSING_PROUD = 0.065;
 
 /** Facade-space geometry of a resolved opening. */
 function frameOf(facade, opening) {
@@ -127,65 +130,17 @@ function facadeRoll(facade, roll) {
   return [euler.x, euler.y, euler.z];
 }
 
-/** Voussoirs round an arch, or an overhanging eared lintel over a square head, plus jamb blocks and sill. */
-function stoneDressings(kit, facade, frame, thickness, { sill, door = false }) {
-  const outerProud = 0.06;
-  const d = -thickness / 2 + outerProud / 2;
-  if (frame.arched) {
-    const ringRadius = frame.radius + STONE_DRESSING_DEPTH / 2;
-    const count = Math.max(5, 2 * Math.round(Math.PI * ringRadius / 0.48) + 1);
-    for (let index = 0; index < count; index += 1) {
-      const angle = Math.PI * (index + 0.5) / count;
-      kit.stone({
-        width: Math.PI * ringRadius / count * 0.92,
-        height: STONE_DRESSING_DEPTH,
-        depth: thickness + outerProud,
-        position: facadePoint(
-          facade,
-          frame.u + Math.cos(angle) * ringRadius,
-          frame.springY + Math.sin(angle) * ringRadius,
-          d,
-        ),
-        rotation: facadeRoll(facade, angle - Math.PI / 2),
-      }, { category: 'voussoir', heightRatio: 0.7 });
-    }
-  } else {
-    kit.stone({
-      width: frame.width + 0.56,
-      height: 0.28,
-      depth: thickness + outerProud + 0.03,
-      position: facadePoint(facade, frame.u, frame.springY + 0.14, d + 0.015),
-      rotation: [0, facade.yaw, 0],
-    }, { category: 'quoin', heightRatio: 0.7 });
-  }
-  // Alternating sculpted stone jamb blocks on windows (doorways have heavy timber jamb columns).
-  if (!door) {
-    const jambRows = Math.max(2, Math.round((frame.springY - frame.bottom) / 0.28));
-    const rowHeight = (frame.springY - frame.bottom) / jambRows;
-    for (const side of [-1, 1]) {
-      for (let row = 0; row < jambRows; row += 1) {
-        const long = (row + (side > 0 ? 1 : 0)) % 2 === 0;
-        const jambWidth = long ? 0.24 : 0.17;
-        const u = frame.u + side * (frame.width / 2 + jambWidth / 2);
-        kit.stone({
-          width: jambWidth,
-          height: rowHeight * 0.94,
-          depth: thickness + outerProud + (long ? 0.025 : 0.01),
-          position: facadePoint(facade, u, frame.bottom + rowHeight * (row + 0.5), d + 0.01),
-          rotation: [0, facade.yaw, 0],
-        }, { category: 'quoin', heightRatio: 0.5 });
-      }
-    }
-  }
-  if (sill) {
-    kit.stone({
-      width: frame.width + 0.36,
-      height: 0.15,
-      depth: thickness + 0.15,
-      position: facadePoint(facade, frame.u, frame.bottom - 0.075, d + 0.055),
-      rotation: [0, facade.yaw, 0],
-    }, { category: 'quoin', heightRatio: 0.3 });
-  }
+/** Uneven dressed stones round an opening in a stone wall: jambs, an arch or a lintel, and a sill under a window. */
+function stoneDressings(kit, facade, frame, thickness, { sill }) {
+  const seedOffset = kit.seedOffset(), stones = [];
+  const plan = openingStones({
+    centerX: frame.u, bottom: frame.bottom, width: frame.width, springHeight: frame.springY - frame.bottom, radius: frame.radius, rectangular: !frame.arched,
+  }, createRandom(mixSeed(kit.recipe.seed, seedOffset)), { sill, ceiling: facade.y1 - 0.06 });
+  layDressings(stones, kit.recipe, plan, {
+    depth: thickness + DRESSING_PROUD, seedOffset, height: facade.y1,
+    place: (u, y, roll, proud) => ({ position: facadePoint(facade, u, y, (DRESSING_PROUD + proud - thickness) / 2), rotation: facadeRoll(facade, roll) }),
+  });
+  kit.addAll('stone', stones);
 }
 
 function shutterPair(facade, frame, d, recipe) {
@@ -303,10 +258,7 @@ export function buildWindow(kit, facade, opening, {
     const d = -thickness * 0.6;
     pieces.push(['recess', panel(facade, frame, d, 0.04, { glass })]);
     for (const bar of glazingBars(facade, frame, opening, d + 0.03)) pieces.push(['wood', bar]);
-    if (!frame.arched) {
-      for (const beam of timberSurround(facade, frame, 0.015, FRAME * 0.85, { sill: true })) pieces.push(['wood', beam]);
-    }
-    stoneDressings(kit, facade, frame, thickness, { sill: true, door: false });
+    stoneDressings(kit, facade, frame, thickness, { sill: true });
   } else {
     pieces.push(['recess', panel(facade, frame, 0.015, 0.03, { glass })]);
     for (const beam of timberSurround(facade, frame, 0.03, FRAME, { sill: true })) pieces.push(['wood', beam]);
@@ -417,7 +369,7 @@ export function buildDoor(kit, facade, opening, { wall = 'plaster', thickness = 
     })]);
   }
   if (wall === 'stone') {
-    stoneDressings(kit, facade, frame, thickness, { sill: false, door: true });
+    stoneDressings(kit, facade, frame, thickness, { sill: false });
   } else {
     for (const beam of timberSurround(facade, frame, 0.03, 0.13)) pieces.push(['wood', beam]);
   }

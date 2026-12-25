@@ -542,6 +542,12 @@ joint shadow do the drawing.
   0.1 m behind a tower's stones and is dark in the joints. `ProceduralWorkshopStoneAgeing` ages each stone by the ruins' rules
   (`ruins/weathering.js`), scaled by the recipe's `weathering`: lost corners and faces, odd stones, dirt running down
   from the parapet, splash at the foot. Moss stays with its coat; `characterRule.js` gives defences more moss and grime than houses.
+- **Hewn dressings (2026-12-25).** Corners, jambs, arches, lintels and sills of castles and of stone houses are planned
+  by `ProceduralWorkshopDressings` and cut by `ProceduralWorkshopHewnStone`: big uneven blocks with worn corners, long
+  and short by turns, brighter than their wall and of mixed beds. A stone never leaves its quad, and the quads keep out of
+  the opening. A corner stone is one block for both walls, so the front and back walls lay them (`layQuoins`,
+  `addCorners`). At detail 1 a dressing is a plain block. Stone doorways have no timber posts any more; plaster
+  storeys keep their timber frame and have no corner stones.
 - **The core's set.** Where a town's rubble role is brick, its dressing also names a stone `core`: brick showed red in
   a castle's joints, and far towers, which are drawn as their core, were brick. A wall's far tier keeps its battlements.
 - **Close-up sets.** Building surfaces and street setts are fetched at 1K

@@ -177,9 +177,8 @@ export function timberFrame(kit, facade, {
 }
 
 /**
- * Structural hand-hewn timber columns, doorway jamb posts, top wall plate and
- * corner knee braces on a stone masonry storey, matching the reference cottage's
- * combination of rubble/cobble masonry and heavy vertical timber columns.
+ * Structural hand-hewn timber columns, top wall plate and corner knee braces on
+ * a stone masonry storey. Its doorways are dressed in stone (HouseOpenings).
  */
 export function stoneTimberFrame(kit, facade, {
   y0 = facade.y0,
@@ -219,28 +218,6 @@ export function stoneTimberFrame(kit, facade, {
       0.145,
       { proud: 0.105, bevelRatio: 0.17 },
     ));
-  }
-
-  // Heavy hand-hewn doorway jamb columns with flared foot collars and top tenon caps.
-  for (const opening of openings) {
-    if (!opening.door) continue;
-    const u = facade.length / 2 + opening.centerX;
-    const colSize = 0.24;
-    const colProud = 0.145;
-    const doorTop = Math.min(plateY - plateSize * 0.4, facade.y0 + opening.bottom + opening.springHeight + opening.radius + 0.24);
-    for (const side of [-1, 1]) {
-      const postU = u + side * (opening.width / 2 + colSize * 0.54);
-      if (postU < 0.35 || postU > facade.length - 0.35) continue;
-      addFacadeColumn(kit, facade, postU, y0, doorTop, {
-        size: colSize,
-        proud: colProud,
-        d: 0.045,
-        foot: true,
-        capital: true,
-        tenon: true,
-        pegs: true,
-      });
-    }
   }
 
   // Intermediate structural timber bay columns on longer stone walls, with knee braces to the wall plate.
