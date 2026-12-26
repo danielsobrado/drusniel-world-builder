@@ -143,6 +143,9 @@ export function loadEditorConfig() {
     overrides: parseVisualOverrides(runtimeSearch(), { mobile: typeof window !== 'undefined' && window.innerWidth < 768 }),
   });
   config.exploration = resolveExplorationConfig(structuredClone(explorationConfigSource));
+  // `?libraryPeople=1|0` tries the people of @drusniel/procedural-npc in the towns named in config/exploration.yaml.
+  const libraryPeople = new URLSearchParams(runtimeSearch()).get('libraryPeople');
+  if (libraryPeople === '1' || libraryPeople === '0') config.exploration.libraryPeople.enabled = libraryPeople === '1';
   config.weatherEffects = resolveWeatherEffects(structuredClone(weatherEffectsConfigSource));
   config.weatherEffects.snowField = resolveSnowFieldConfig(structuredClone(weatherEffectsConfigSource?.snowField), runtimeSearch());
   registerSnowFieldConfig(config.weatherEffects.snowField);

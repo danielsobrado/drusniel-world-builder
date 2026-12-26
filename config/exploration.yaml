@@ -44,6 +44,12 @@ residents:
   maxPerSettlement: 36
   wanderRadius: 18
   refreshSeconds: 0.5
+libraryPeople:             # trial: residents made by @drusniel/procedural-npc in place of the stand-ins; ?libraryPeople=1 turns it on
+  enabled: false
+  towns: [Hatleham]
+  bodies: 12               # different bodies in a town, two draw calls each; people of one race, sex and trade share them
+  simplerMeters: 13        # metres from the camera to where a body gets simpler
+  pictureMeters: 45        # and to where people are drawn as pictures, all in one draw call
 worldSim:
   enabled: true            # residents become the World Simulator's named people where its export covers a town
   path: world-sim          # under public/; written by the simulator's POST /api/scenarios/{id}/export/game

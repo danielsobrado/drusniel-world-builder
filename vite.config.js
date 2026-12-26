@@ -26,6 +26,8 @@ export default defineConfig(({ mode }) => ({
       { find: /^three$/, replacement: 'three/webgpu' },
     ],
   },
+  // Reached from a worker, where Vite's scan does not look; found late, it would reload the page.
+  optimizeDeps: { include: ['@drusniel/procedural-npc', '@drusniel/procedural-npc/three', '@drusniel/procedural-npc/worker'] },
   server: { proxy: simulatorProxy() },
   preview: { proxy: simulatorProxy() },
   build: {

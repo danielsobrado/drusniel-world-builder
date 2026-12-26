@@ -19,7 +19,7 @@ export class ExplorationRuntime {
     this.lastTimestamp = null; this.mobile = null; this.nextTargetCheckAt = 0;
     this.residents = new SettlementResidents({ scene: terrainView.scene, terrainView,
       roster: config.character.roster, settings: config.exploration.residents,
-      baseUrl: import.meta.env.BASE_URL, loader: sceneLoader, onInstalled, standIns, combat, simulator,
+      baseUrl: import.meta.env.BASE_URL, loader: sceneLoader, onInstalled, standIns, combat, simulator, libraryPeople: config.exploration.libraryPeople,
       worldSim: config.exploration.worldSim.enabled ? config.exploration.worldSim : null });
     // Named people get a nameplate in the walking HUD when the player stands beside them.
     this.nameplate = hud && config.exploration.worldSim.enabled

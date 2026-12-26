@@ -38,7 +38,7 @@ export class TownCrowd {
   add({ race, trade, seed }, { standIn }) {
     this.#crowd ??= this.#open(standIn);
     const figure = this.#crowd.add(standIn.wardrobe.look({ race, trade, seed }));
-    return { figure, phase: seed % 7, stride: 0, late: seed % 11 };
+    return { figure, height: figure.look.height, phase: seed % 7, stride: 0, late: seed % 11 };
   }
 
   remove({ figure }) {

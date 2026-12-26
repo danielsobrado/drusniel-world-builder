@@ -1,6 +1,6 @@
 # Project status
 
-What is built, what is switched on, what waits for a run and what is still to do. Updated 2026-12-25, from the code and
+What is built, what is switched on, what waits for a run and what is still to do. Updated 2026-12-26, from the code and
 configuration on `main`.
 
 This is the only place that tracks status. A plan or report describes the day in its file name; where one disagrees with
@@ -25,6 +25,7 @@ exceptions.
 | Switch | File | Why it is off | What would turn it on |
 |---|---|---|---|
 | `r187.depthOnlyOcclusion` | `config/render-enhancements.yaml` | Preparing Hi-Z costs more than it saves ([measured](qa/three-r187/p2-occlusion-and-requests-2026-11-26.md)) | A cheaper prepare pass |
+| `libraryPeople` | `config/exploration.yaml` | A [trial](guides/gameplay/library-people-2026-12-26.md) of the NPC library in one town, Hatleham; its cost is not measured | Item 86 |
 | `spatialPerformanceOverlay` | `config/render-enhancements.yaml` | A debug tool | Nothing: turn it on when needed |
 | `worldPartition.hlod.horizonOcclusion` | `editor.config.yaml` | Hid half the distant proxies at the one town where it hides any, and saved no time (item 53) | Nothing, unless distant proxies grow costly |
 | `vegetationResponse.features.V01` | `editor.config.yaml` | Failed its performance gate ([report](reports/vegetation/vegetation-response-2026-12-23.md)) | A cheaper version |
@@ -92,7 +93,7 @@ numbered 46.
 | [Medieval construction](plans/procedural-medieval-construction/README.md) | Workshop, free-form roofs, masonry LOD 0–2 | GPU construction renderer; damage and gameplay |
 | [Workshop geometry](plans/workshop/workshop-geometry-framework-plan-2026-08-19.md) | Phases 1–5, by the plan's own record | Later milestones |
 | [Procedural House Lab](https://github.com/danielsobrado/drusniel-procedural-houses) | The house workshop and the wall builder as a library with an app of its own, in its own repository; V0.2 has rooms to walk in, indoor sunbeams, ground contact and copies drawn together (2026-12-26). `.mcp.json` here offers its `house-lab` tools for pictures and timing, when that repository lies beside this one | Use the library here in place of `src/editor/workshop` and `src/editor/construction`. Until then both copies exist, and a faster generator and two wall fixes are only there: raising a wall moves no stones far away, and steep tops climb in whole blocks |
-| [Procedural NPC Lab](https://github.com/danielsobrado/drusniel-npcs) | People of six races and 63 trades and eleven animals and monsters made in code, with movement, seven expressions, crowds (drawn as pictures from 45 m on) and packed GLB export, as a library with an app of its own, in its own repository (2026-12-26). `.mcp.json` here offers its `npc-lab` tools for pictures, when that repository lies beside this one | Not used here yet. To try it for the stand-in people: `recipeOfResident` takes the World Simulator's residents. Its usability test is written but not yet run with people |
+| [Procedural NPC Lab](https://github.com/danielsobrado/drusniel-npcs) | People of six races and 63 trades and eleven animals and monsters made in code, with movement, seven expressions, crowds (drawn as pictures from 45 m on) and packed GLB export, as a library with an app of its own, in its own repository (2026-12-26). `.mcp.json` here offers its `npc-lab` tools for pictures, when that repository lies beside this one | A [trial](guides/gameplay/library-people-2026-12-26.md) in the streets of one town is built and off (2026-12-26). After item 86: more towns, then animals. Its usability test is written but not yet run with people |
 | [RPG HUD](plans/gameplay/drusniel-rpg-hud-design-system-2026-11-27.md) | Phases 1–8 under way, by the plan's own record | Phases 9–18 |
 | [Coherence polish](plans/world/coherence-polish-plan-2026-11-11.md) | Part of the stages | Several stages; check each against the code first |
 | [Shore quality](plans/water/water-shore-quality-review-2026-10-19.md) | Review | River-bank scallops, shore composition, highlights, crown values, motion |

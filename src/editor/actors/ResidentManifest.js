@@ -21,13 +21,13 @@ import { namedResidents } from './NamedResidents.js';
  * `wardens` is for a place nobody lives in (a gate, a kept tower): that many stand guard there, and nobody else.
  */
 export function residentManifest(settlement, {
-  tileSize, worldSeed, settings, population = settlement.population, spots = null, named = null, wardens = null, wardrobe = null,
+  tileSize, worldSeed, settings, population = settlement.population, spots = null, named = null, wardens = null, wardrobe = null, standInsOnly = false,
 }) {
   const guardsOnly = wardens !== null;
   if (!(population > 0 || wardens > 0)) return [];
   const identity = resolvePlaceIdentity(settlement);
   const recipe = resolveSceneRecipe(identity);
-  const cast = (records) => castTown(records, { identity, professions: recipe.residentProfessions ?? [], wardrobe, guardsOnly });
+  const cast = (records) => castTown(records, { identity, professions: recipe.residentProfessions ?? [], wardrobe, guardsOnly, standInsOnly });
   const count = Math.min(settings.maxPerSettlement, guardsOnly ? wardens : Math.max(1, Math.ceil(Math.log2(1 + population)) * 4 + 2));
   if (guardsOnly) named = named && { ...named, residents: named.residents.filter(({ workplace }) => workplace?.sector === 'security') };
   if (named?.residents?.length) {

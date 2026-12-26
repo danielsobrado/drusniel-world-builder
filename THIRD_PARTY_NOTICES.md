@@ -393,6 +393,12 @@ into `public/assets/ground/layers/`: `Grass004` and `Ground037` from ambientCG
 `@drusniel/procedural-stone` (https://github.com/danielsobrado/drusniel-procedural-stones),
 MIT License. Generates the loose stone settlements are dressed with.
 
+## Procedural NPCs
+
+`@drusniel/procedural-npc` (https://github.com/danielsobrado/drusniel-npcs),
+MIT License. Makes the residents of the towns on trial (`libraryPeople` in
+`config/exploration.yaml`).
+
 ## Procedural Texture Lab runtime
 
 `procedural-texture-lab` (https://github.com/danielsobrado/drusniel-procedural-textures),

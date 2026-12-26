@@ -9,6 +9,8 @@ const DEFAULTS = {
     fieldMaxDeferralMs: 100, preparationSliceMs: 1, initialPassMs: 0.25 },
   residents: { enabled: true, radiusMeters: 220, maxResidents: 24, maxPerSettlement: 8,
     wanderRadius: 18, refreshSeconds: 0.5 },
+  // Trial of @drusniel/procedural-npc in the towns named (MadePeople).
+  libraryPeople: { enabled: false, towns: [], bodies: 12, simplerMeters: 13, pictureMeters: 45 },
   // The World Simulator's game export: named people as residents (world-simulator/docs/09).
   worldSim: { enabled: true, path: 'world-sim', nameplateMeters: 4 },
   serpents: { enabled: true, maxResident: 2, regionSize: 256, loadRadius: 180,
@@ -47,13 +49,17 @@ export function resolveExplorationConfig(source = {}) {
   }
   for (const [section, key] of [['frameBudget', 'maxUploadBytes'], ['frameBudget', 'preparedHighWatermark'], ['frameBudget', 'preparedLowWatermark'],
     ['drawPreparation', 'meshesPerFrame'], ['drawPreparation', 'loadingMeshesPerFrame'], ['residents', 'maxResidents'],
-    ['residents', 'maxPerSettlement'], ['serpents', 'maxResident']]) {
+    ['residents', 'maxPerSettlement'], ['libraryPeople', 'bodies'], ['serpents', 'maxResident']]) {
     if (!Number.isSafeInteger(result[section][key])) throw new Error(`exploration.${section}.${key} must be an integer.`);
   }
   const warm = result.drawPreparation;
   if (!Array.isArray(warm.warmFamilies) || warm.warmFamilies.some(family => typeof family !== 'string' || !family)
     || !Number.isSafeInteger(warm.warmLeases)) {
     throw new Error('exploration.drawPreparation.warmFamilies must list family names and warmLeases must be an integer.');
+  }
+  const { towns, simplerMeters, pictureMeters } = result.libraryPeople;
+  if (!Array.isArray(towns) || towns.some(name => typeof name !== 'string' || !name) || pictureMeters < simplerMeters) {
+    throw new Error('exploration.libraryPeople.towns must list town names and pictureMeters must not be below simplerMeters.');
   }
   const snakes = result.serpents;
   if (result.speedBoost.speedMultiplier <= 1 || result.speedBoost.speedMultiplier > 5

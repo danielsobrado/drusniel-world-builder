@@ -3,7 +3,9 @@ import { NpcSystem } from './NpcSystem.js';
 import { ambush } from './ambush.js';
 import { banditBand } from './BanditBand.js';
 import { residentManifest, nearbySettlements } from './ResidentManifest.js';
+import { resolvePlaceIdentity } from '../../worldIdentity/PlaceIdentityResolver.js';
 import { WorldSimRoster } from './WorldSimRoster.js';
+import { MadePeople } from '../people/made/MadePeople.js';
 import { townOfLair } from '../world/settlements/SettlementLairs.js';
 import { rectContains } from '../world/settlements/SettlementGeometry.js';
 import { terraceFooting } from '../world/settlements/SettlementTerraces.js';
@@ -17,11 +19,12 @@ import { SettlementSamplingPreparation } from '../world/settlements/SettlementSa
  */
 export class SettlementResidents {
   constructor({ scene, terrainView, roster, settings, baseUrl, loader = null, onInstalled, populationProvider = null,
-    worldSim = null, people = null, standIns = null, combat = null, simulator = null }) {
+    worldSim = null, people = null, standIns = null, combat = null, simulator = null, libraryPeople = null }) {
     Object.assign(this, { terrainView, settings, populationProvider, standIns });
     this.people = people ?? (worldSim ? new WorldSimRoster({ baseUrl, settings: worldSim, live: simulator }) : null);
     const assets = new ResidentAssets({ renderer: terrainView.renderer, roster, baseUrl, loader });
-    this.npcs = new NpcSystem({ scene, terrainView, assets, people: standIns, onInstalled, combat,
+    this.made = libraryPeople?.enabled && standIns ? new MadePeople({ settings: libraryPeople, wardrobe: standIns.wardrobe, renderer: terrainView.renderer, onInstalled }) : null;
+    this.npcs = new NpcSystem({ scene, terrainView, assets, people: standIns, made: this.made, onInstalled, combat,
       canStand: (x, z) => this.canStand(x, z), footing: (x, z) => this.terraceFooting(x, z) || null });
     this.manifests = new Map(); this.generator = null; this.nextRefresh = 0;
     this.sampling = new SettlementSamplingPreparation(terrainView.worldStore);
@@ -60,6 +63,9 @@ export class SettlementResidents {
       // The outlaws of a camp are people of the town in whose country it lies.
       const camp = settlement.outpost === 'camp', home = camp ? townOfLair(settlement) : settlement.id;
       nearby.add(home);
+      const onTrial = this.made?.covers(settlement) ?? false;
+      // Its people come a moment later rather than as stand-ins first.
+      if (onTrial && !this.made.ready()) continue;
       const named = this.people?.settlement(home) ?? null;
       const population = (camp ? null : named?.population) ?? this.populationProvider?.(settlement.id) ?? settlement.population;
       const key = `${settlement.id}:${population}:${named?.stateChecksum ?? 'cosmetic'}`;
@@ -67,11 +73,12 @@ export class SettlementResidents {
         const entry = field.findById?.(settlement.id) ?? field.entries.find(candidate => candidate.settlement === settlement);
         const plan = entry ? field.ensurePlan(entry).plan : null;
         const spots = plan ? gatheringSpots(settlement, plan, field.tileSize) : null;
-        const manifest = camp
+        let manifest = camp
           ? banditBand(settlement, { tileSize: this.terrainView.worldStore.tileSize, worldSeed: this.generator.worldSeed ?? this.generator.seed ?? 1, spots, named, wardrobe: this.standIns?.wardrobe ?? null })
           : residentManifest(settlement, { tileSize: this.terrainView.worldStore.tileSize,
           worldSeed: this.generator.worldSeed ?? this.generator.seed ?? 1, settings: this.settings, population, spots, named,
-          wardens: plan?.profile.wardens ?? null, wardrobe: this.standIns?.wardrobe ?? null });
+          wardens: plan?.profile.wardens ?? null, wardrobe: this.standIns?.wardrobe ?? null, standInsOnly: onTrial });
+        if (onTrial) manifest = this.made.cast(manifest, { key, culture: resolvePlaceIdentity(settlement).loreRealm });
         if (!camp) {
           manifest.unshift(...ambush(settlement, { named, wardrobe: this.standIns?.wardrobe ?? null, reach: (entry?.reachCells ?? 0) * field.tileSize,
             centre: { x: settlement.cellX * field.tileSize, z: -settlement.cellZ * field.tileSize }, standsOn: (x, z) => this.npcs.standsOn(x, z) }));

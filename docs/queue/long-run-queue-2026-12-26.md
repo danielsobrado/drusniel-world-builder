@@ -2991,6 +2991,18 @@ were trimmed and levelled offline but not heard in game.
 - **Risk:** the saved pages are encoded on the main thread during play. Frame p95 and hitches on B may not exceed A. Watch the peak of `writeQueue.usedBytes` and
   `evictedCount`: more pages fill the 256 MiB store sooner.
 
+### 86. People from the NPC library in Hatleham · native look and town A/B — queued
+
+- Added 2026-12-26, [guide](../guides/gameplay/library-people-2026-12-26.md). Preconditions as item 82. Serve the commit that added this item. A is `?libraryPeople=0`, B is
+  `?libraryPeople=1`. Seen once in the browser pane that day, with the town still loading: they stand, walk, take the light and turn into pictures.
+- **Perf:** in Hatleham (burg 21, `ilondar`), standing in the square and then along the main street, same `--warmup`, order A B B A. Frame p50 and p95 on B may not exceed A by more than A
+  varies from itself. Read draw calls and triangles too: B may add at most 25 draws to a pass, and shadows draw bodies once more for each cascade.
+- **Arrival:** walk into the town from 300 m. No hitch when its people are installed, and no pipeline of `npc-crowd` or the pictures compiled in a visible frame
+  (`renderPipelinesSyncGameplay`).
+- **Look:** the same spot on both arms at noon and at dusk, from 3, 12 and 60 m. No jump in size or brightness at 13 and 45 m, nobody sliding over the ground.
+- **If it is too dear:** lower `bodies` first, then `pictureMeters`, and time again.
+- **If it passes:** add towns to `towns`, one with named people among them (Shuzanbund, 88), and only then switch it on.
+
 ## Findings waiting for the 0B report
 
 Recorded 2026-12-01, from reading the code at `1643ea82` (nothing run):
