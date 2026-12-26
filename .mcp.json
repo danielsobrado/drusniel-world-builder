@@ -1,5 +1,6 @@
 {
   "mcpServers": {
-    "house-lab": { "command": "node", "args": ["../drusniel-procedural-houses/tools/lab-mcp/server.mjs"] }
+    "house-lab": { "command": "node", "args": ["../drusniel-procedural-houses/tools/lab-mcp/server.mjs"] },
+    "npc-lab": { "command": "node", "args": ["../drusniel-npcs/mcp/server.mjs"] }
   }
 }
