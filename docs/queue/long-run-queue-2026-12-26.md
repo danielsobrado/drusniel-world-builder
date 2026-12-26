@@ -3005,7 +3005,7 @@ were trimmed and levelled offline but not heard in game.
   with and without people in one page, one page an arm: the library 14.9 against 14.7 ms, the stand-ins 13.6 against 12.8 (a noisier page); 15 draw calls each.
 - **Arrival:** no late pipeline of theirs, and no longer frame than without them. One run had a draw of 1.2 s on the pictures while still loading; every run has such a stall there, on whatever draws at the time.
 - **Look:** noon and dusk in the square, and one person at 8, 12.6, 13.6, 30, 44 and 46.5 m, magnified to one size. Colour and brightness hold at both switches. At 13 m a thin
-  shoulder strap goes and the shadows of the face get coarser. **Open:** feet sink into the paving, as those of the stand-ins do ([status](../status.md#known-defects)).
+  shoulder strap goes and the shadows of the face get coarser. Feet sank up to 9.5 cm into the paving; since fixed (`PavingLift.js`), 15 of 15 within 0.5 cm of it.
 - Not done: a walk by eye for sliding feet, and a town with named or with 36 people.
 
 - Added 2026-12-26, [guide](../guides/gameplay/library-people-2026-12-26.md). Preconditions as item 82. Serve the commit that added this item. A is `?libraryPeople=0`, B is

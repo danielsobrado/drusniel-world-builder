@@ -37,7 +37,6 @@ runs of one version. Towns with more people have not been measured.
 
 ## Limits
 
-- Paving is drawn 4 to 8 cm above the ground people stand on, so feet sink into it. It is so for the stand-ins too, whose robes hide it.
 
 - The crowd's mesh uses all eight vertex buffers WebGPU allows. Nothing can be added to it as an attribute.
 - People drawn as pictures throw no shadow.

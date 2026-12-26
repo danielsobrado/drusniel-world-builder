@@ -1,5 +1,6 @@
 import { terracePavingHeight } from '../SettlementTerraces.js';
 import { DOOR_GLOW_LAYER, addDoorGlow } from './DoorGlow.js';
+import { PavingLift, keepPavingLift } from './PavingLift.js';
 import { typedArrayJob } from '../SettlementArrayJobs.js';
 import { getSettlementVisualQualityConfig } from '../../../../config/SettlementVisualQualityConfig.js';
 /**
@@ -212,9 +213,12 @@ class SurfaceBuffer {
   }
 }
 
-function* addRibbon(buffer, path, width, { closed, fadeStart, fadeEnd, tone, rutted = false, junctions = [], squares = [] }, heightAt) {
+function* addRibbon(buffer, path, width, { closed, fadeStart, fadeEnd, tone, rutted = false, junctions = [], squares = [] }, heightAt, lift) {
   const crownConfig = getSettlementVisualQualityConfig().roads;
+  const crownAt = (absOff) => (absOff < 0.01 ? crownConfig.crownCenterLift : (absOff < 0.9 ? crownConfig.crownGutterDip : 0));
+  const stations = STATIONS.slice(2).map(([offset, edge]) => [offset, edge, crownAt(offset)]);
   let previous = null;
+  let section = null;
   const last = path.length - 1;
   for (let index = 0; index <= last; index += 1) {
     const half = (typeof width === 'function' ? width(index / last) : width) / 2 + BORDER;
@@ -237,8 +241,7 @@ function* addRibbon(buffer, path, width, { closed, fadeStart, fadeEnd, tone, rut
       : 0;
     const station = ([offset, edge]) => {
       const absOff = Math.abs(offset);
-      const rawLift = absOff < 0.01 ? crownConfig.crownCenterLift : (absOff < 0.9 ? crownConfig.crownGutterDip : 0);
-      const crownLift = crownFactor * rawLift;
+      const crownLift = crownFactor * crownAt(absOff);
       const stationTone = crownFactor > 0 && absOff > 0.01 && absOff < 0.9
         ? tone * (1 - (1 - crownConfig.crownGutterShade) * crownFactor)
         : tone;
@@ -262,6 +265,9 @@ function* addRibbon(buffer, path, width, { closed, fadeStart, fadeEnd, tone, rut
       }
     }
     previous = row;
+    const laid = { x, z, half: swell, cap, crown: crownFactor };
+    if (section) lift.ribbon(LIFT[buffer.kind], section, laid, stations);
+    section = laid;
     yield;
   }
 }
@@ -286,15 +292,17 @@ function dropWalled(buffer, from) {
   indices.length = kept;
 }
 
-function* addDisc(buffer, radius, heightAt, tone, cx = 0, cz = 0, step = STEP) {
+function* addDisc(buffer, radius, heightAt, tone, lift, { x: cx, z: cz, step = STEP, seat = 0 }) {
   const outer = radius + BORDER * 1.6;
+  const edgeAt = (r) => Math.max(0, Math.min(1, (r - (radius - 0.4)) / (outer - radius + 0.4)));
+  lift.patch(LIFT[buffer.kind] + seat, cx, cz, outer, (x, z) => edgeAt(Math.hypot(x - cx, z - cz)));
   const rings = Math.max(2, Math.ceil(outer / step));
   const centre = buffer.vertex(cx, cz, 0, heightAt, tone);
   let previous = null;
   for (let ring = 1; ring <= rings; ring += 1) {
     const r = outer * ring / rings;
     const segments = Math.max(12, Math.ceil(Math.PI * 2 * r / step));
-    const edge = Math.max(0, Math.min(1, (r - (radius - 0.4)) / (outer - radius + 0.4)));
+    const edge = edgeAt(r);
     const row = Array.from({ length: segments }, (_, index) => {
       const angle = Math.PI * 2 * index / segments;
       return buffer.vertex(cx + Math.sin(angle) * r, cz + Math.cos(angle) * r, edge, heightAt, tone);
@@ -374,24 +382,42 @@ function footprintRing(building, offset, perSide) {
   return ring;
 }
 
+/** Notes an apron's height: its rings are the footprint grown square, so how far out a point lies is its larger overhang. */
+function liftApron(lift, { x, z, width, depth, yaw }, spread, swellAt) {
+  const sin = Math.sin(yaw);
+  const cos = Math.cos(yaw);
+  const reach = APRON.reach * spread;
+  const edgeAt = (px, pz) => {
+    const localX = cos * (px - x) - sin * (pz - z);
+    const localZ = sin * (px - x) + cos * (pz - z);
+    const wallX = Math.max(-width / 2, Math.min(width / 2, localX));
+    const wallZ = Math.max(-depth / 2, Math.min(depth / 2, localZ));
+    const out = Math.max(Math.abs(localX - wallX), Math.abs(localZ - wallZ));
+    return 0.15 + 0.85 * out / (reach * swellAt(x + cos * wallX + sin * wallZ, z - sin * wallX + cos * wallZ));
+  };
+  lift.patch(LIFT.earth, x, z, Math.hypot(width / 2, depth / 2) + reach * (1 + APRON_WOBBLE.share / 2) * Math.SQRT2, edgeAt);
+}
+
 /**
  * The worn ground a building stands in: bare earth from under its walls out to
  * a ragged rim, darkest against the wall where damp and shadow gather. Without
  * it a house meets the meadow in a ruled line and reads as set down on the
  * grass rather than built into the town.
  */
-function addApron(buffer, building, heightAt) {
+function addApron(buffer, building, heightAt, lift) {
   const perSide = Math.max(2, Math.ceil(Math.max(building.width, building.depth) / STEP));
   const spread = DEFENCE_KINDS.has(building.kind) ? DEFENCE_APRON_SPREAD : 1;
   let previous = null;
+  // Every ring of one side swells with the same noise, read at the wall, so rings never cross.
+  const swellAt = (wx, wz) => 1 + (drift(wx, wz, APRON_WOBBLE.scale) - 0.5) * APRON_WOBBLE.share;
+  liftApron(lift, building, spread, swellAt);
   const wall = footprintRing(building, 0, perSide);
   for (const [offset, edge, tone] of APRON_RINGS) {
     const reach = offset > 0 ? offset * spread : offset;
     const row = footprintRing(building, reach, perSide).map(([x, z], index) => {
       if (offset <= 0) return buffer.vertex(x, z, edge, heightAt, tone);
-      // Every ring of one side swells with the same noise, read at the wall, so rings never cross.
       const [wx, wz] = wall[index];
-      const swell = 1 + (drift(wx, wz, APRON_WOBBLE.scale) - 0.5) * APRON_WOBBLE.share;
+      const swell = swellAt(wx, wz);
       return buffer.vertex(wx + (x - wx) * swell, wz + (z - wz) * swell, edge, heightAt, tone);
     });
     if (previous) {
@@ -441,7 +467,8 @@ function splitAtRadius(points, radius) {
 /**
  * Builds the paving of one settlement plan. A generator: it yields between
  * streets, because every vertex costs a terrain height sample. Returns one
- * buffer set per surface that has any geometry.
+ * buffer set per surface that has any geometry, and keeps how high it all lies
+ * for those who walk on it (`pavingLiftAt`).
  *
  * @param {object} plan a settlement plan
  * @param {(x: number, z: number) => number} heightAt ground height at plan (x, z)
@@ -452,6 +479,7 @@ export function* settlementPavingJob(plan, heightAt, tileMetres) {
   const junctions = findStreetJunctions(plan.streets);
   const squares = [...(plan.squares ?? []), ...(plan.courtyards ?? [])];
   const buffers = new Map(PAVING_LAYERS.map((kind) => [kind, new SurfaceBuffer(kind, tileMetres[kind])]));
+  const lift = new PavingLift();
   for (const street of plan.streets) {
     const closed = street.points.length > 3
       && street.points[0][0] === street.points.at(-1)[0] && street.points[0][1] === street.points.at(-1)[1];
@@ -471,14 +499,14 @@ export function* settlementPavingJob(plan, heightAt, tileMetres) {
         rutted: street.kind === 'main' && kind === 'earth' && rank > 0,
         junctions,
         squares,
-      }, heightAt);
+      }, heightAt, lift);
     }
     yield;
   }
   for (const street of plan.streets) {
     if (street.kind === 'walk' || street.points.length < 2 || surfaceFor(street.kind, rank, street.avenue) === 'earth') continue;
     const inTown = street.kind === 'main' ? splitAtRadius(street.points, radius * 1.06)[0] : street.points;
-    if (inTown?.length > 1) yield* addRibbon(buffers.get('earth'), smoothPath(inTown), street.width + VERGE * 2, { closed: false, fadeStart: true, fadeEnd: true, tone: 1 }, heightAt);
+    if (inTown?.length > 1) yield* addRibbon(buffers.get('earth'), smoothPath(inTown), street.width + VERGE * 2, { closed: false, fadeStart: true, fadeEnd: true, tone: 1 }, heightAt, lift);
     yield;
   }
   for (const { points, halfWidths } of plan.approaches ?? []) {
@@ -488,7 +516,7 @@ export function* settlementPavingJob(plan, heightAt, tileMetres) {
       const index = Math.min(halfWidths.length - 2, Math.floor(at));
       return (halfWidths[index] + (halfWidths[index + 1] - halfWidths[index]) * (at - index)) * APPROACH_RIBBON_WIDTH;
     };
-    yield* addRibbon(buffers.get('earth'), smoothPath(points), widthAt, { closed: false, fadeStart: false, fadeEnd: true, tone: 0.97, rutted: true }, heightAt);
+    yield* addRibbon(buffers.get('earth'), smoothPath(points), widthAt, { closed: false, fadeStart: false, fadeEnd: true, tone: 0.97, rutted: true }, heightAt, lift);
     yield;
   }
   for (const square of squares) {
@@ -496,8 +524,8 @@ export function* settlementPavingJob(plan, heightAt, tileMetres) {
     const ground = square.terrace ? terracePavingHeight(square.terrace, heightAt) : heightAt, step = square.terrace ? STEP / 2 : STEP;
     // Out to the house fronts that wall the square (see `squareFrontage`).
     const starts = square.terrace ? ['flagstone', 'earth'].map((kind) => [buffers.get(kind), buffers.get(kind).indices.length]) : [];
-    yield* addDisc(buffers.get(rank >= 1 ? 'flagstone' : 'earth'), square.radius + 2.2, (x, z) => ground(x, z) + SQUARE_SEAT, 1.03, square.x, square.z, step);
-    if (rank >= 1) yield* addDisc(buffers.get('earth'), square.radius + 2.2 + VERGE, ground, 1, square.x, square.z, step);
+    yield* addDisc(buffers.get(rank >= 1 ? 'flagstone' : 'earth'), square.radius + 2.2, (x, z) => ground(x, z) + SQUARE_SEAT, 1.03, lift, { x: square.x, z: square.z, step, seat: SQUARE_SEAT });
+    if (rank >= 1) yield* addDisc(buffers.get('earth'), square.radius + 2.2 + VERGE, ground, 1, lift, { x: square.x, z: square.z, step });
     for (const [buffer, from] of starts) dropWalled(buffer, from);
     yield;
   }
@@ -506,12 +534,13 @@ export function* settlementPavingJob(plan, heightAt, tileMetres) {
   const doorGlow = new SurfaceBuffer(DOOR_GLOW_LAYER, 1);
   buffers.set(DOOR_GLOW_LAYER, doorGlow);
   for (const [index, building] of plan.buildings.entries()) {
-    addApron(buffers.get('earth'), building, heightAt);
+    addApron(buffers.get('earth'), building, heightAt, lift);
     addShade(shade, building, heightAt);
     addDoorGlow(doorGlow, building, heightAt);
     if (index % 12 === 11) yield;
   }
   const arrays = [];
   for (const buffer of buffers.values()) if (buffer.indices.length > 0) arrays.push(yield* buffer.arraysJob());
+  keepPavingLift(plan, lift);
   return arrays;
 }

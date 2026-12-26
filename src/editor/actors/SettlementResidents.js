@@ -9,6 +9,7 @@ import { MadePeople } from '../people/made/MadePeople.js';
 import { townOfLair } from '../world/settlements/SettlementLairs.js';
 import { rectContains } from '../world/settlements/SettlementGeometry.js';
 import { terraceFooting } from '../world/settlements/SettlementTerraces.js';
+import { pavingLiftAt } from '../world/settlements/paving/PavingLift.js';
 import { gatheringSpots } from '../world/settlements/SettlementGathering.js';
 import { settlementPreparationFor } from '../world/settlements/SettlementPreparation.js';
 import { SettlementSamplingPreparation } from '../world/settlements/SettlementSamplingPreparation.js';
@@ -25,7 +26,7 @@ export class SettlementResidents {
     const assets = new ResidentAssets({ renderer: terrainView.renderer, roster, baseUrl, loader });
     this.made = libraryPeople?.enabled && standIns ? new MadePeople({ settings: libraryPeople, wardrobe: standIns.wardrobe, renderer: terrainView.renderer, onInstalled }) : null;
     this.npcs = new NpcSystem({ scene, terrainView, assets, people: standIns, made: this.made, onInstalled, combat,
-      canStand: (x, z) => this.canStand(x, z), footing: (x, z) => this.terraceFooting(x, z) || null });
+      canStand: (x, z) => this.canStand(x, z), footing: (x, z) => this.footing(x, z) });
     this.manifests = new Map(); this.generator = null; this.nextRefresh = 0;
     this.sampling = new SettlementSamplingPreparation(terrainView.worldStore);
   }
@@ -55,6 +56,20 @@ export class SettlementResidents {
       }
     }
     return null;
+  }
+  /** Height of what a town has laid here to stand on, masonry before paving; null on bare ground. */
+  footing(x, z) {
+    const stone = this.terraceFooting(x, z);
+    if (stone !== null) return stone || null;
+    const lift = this.pavingLift(x, z);
+    return lift > 0 ? this.terrainView.getCanonicalHeight(x, z) + lift : null;
+  }
+  pavingLift(x, z) {
+    const field = this.generator?.ensureSettlementField?.();
+    if (!field) return 0;
+    const cellX = x / field.tileSize, cellZ = -z / field.tileSize;
+    return field.candidates(cellX, cellZ).reduce((lift, entry) => (
+      entry.plan ? Math.max(lift, pavingLiftAt(entry.plan, ...field.local(entry, cellX, cellZ))) : lift), 0);
   }
   refresh(focus) {
     const field = this.generator?.ensureSettlementField?.();

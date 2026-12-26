@@ -15,6 +15,7 @@ tile and its flattened pads. `SettlementView` now draws it.
 | `collision/providers/SettlementCollisionProvider.js` | Buildings and heavy street furniture as oriented box colliders. |
 | `view/SettlementPlacements.js` | Plan space → canonical world poses. Pure. |
 | `paving/SettlementPavingGeometry.js` | Ribbons along streets and a disc for the square, draped on the terrain. Pure. |
+| `paving/PavingLift.js` | How far that paving lies above the ground, noted as it is laid; residents stand on it (`SettlementResidents.footing`). |
 | `paving/SettlementPavingMaterial.js` | The paving material, with a border that frays stone by stone. |
 | `SettlementStones.js` | Loose stone — guard stones, quarry blocks, field clearance — planned as props. Pure. |
 | `view/SettlementStoneMesh.js` | Turns a `@drusniel/procedural-stone` mesh into a pooled part in the town's stone. |
