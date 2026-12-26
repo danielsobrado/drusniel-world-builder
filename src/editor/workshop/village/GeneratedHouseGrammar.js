@@ -1,4 +1,5 @@
 import { createRandom, mixSeed } from '../ProceduralRandom.js';
+import { houseDressing, risesStraight } from './HouseDressing.js';
 
 const clamp = (value, minimum, maximum) => Math.min(maximum, Math.max(minimum, value));
 
@@ -90,8 +91,20 @@ function applySettlementArchitecture(grammar, architecture) {
 }
 
 
+/** Stone corners rise straight from the ground, and half the houses trimmed in stone are rendered down to a footing. */
+function applyDressing(grammar, recipe) {
+  if (!risesStraight(recipe)) return grammar;
+  const stoneTrim = houseDressing(recipe).trim === 'stone';
+  return {
+    ...grammar,
+    jetties: grammar.jetties.map(() => 0),
+    stoneTrim,
+    groundWall: grammar.groundWall === 'boards' || (stoneTrim && mixSeed(recipe.seed, 0x57a1) % 2) ? 'plaster' : grammar.groundWall,
+  };
+}
+
 export function resolveGeneratedHouseGrammar(recipe) {
-  const rolled = rollGrammar(recipe);
+  const rolled = applyDressing(rollGrammar(recipe), recipe);
   // The flue's place is kept even where a town builds without it, so one house has the same windows in every town.
   return { ...applySettlementArchitecture(rolled, recipe.houseArchitecture), flue: gableFlue(rolled) };
 }

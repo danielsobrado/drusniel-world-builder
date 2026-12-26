@@ -56,15 +56,20 @@ export const LAIR = Object.freeze({ den: Object.freeze({ radius: 9, reach: 24, w
 /** Farm belt, as a multiple of the town radius. */
 export const FARM_BELT = Object.freeze({ inner: 1.12, outer: 1.75 });
 
+/**
+ * `finishes`: the renders its houses wear. `dressings`: what stands at their corners and round their openings
+ * (HouseDressing), dealt out over the pooled variants (dressingFor): granite country frames in timber, limestone and
+ * sandstone country builds its corners in stone, and every town mixes the two.
+ */
 export const SETTLEMENT_STYLES = Object.freeze([
-  Object.freeze({ key: 'granite-slate', style: 'granite', topStyle: 'slate', finishes: ['limewash', 'ochre', 'masonry'] }),
-  Object.freeze({ key: 'limestone-terracotta', style: 'limestone', topStyle: 'terracotta', finishes: ['limewash', 'ochre', 'rose'] }),
-  Object.freeze({ key: 'sandstone-terracotta', style: 'sandstone', topStyle: 'terracotta', finishes: ['ochre', 'rose', 'limewash'] }),
-  Object.freeze({ key: 'limestone-slate', style: 'limestone', topStyle: 'slate', finishes: ['limewash', 'masonry', 'ochre'] }),
+  Object.freeze({ key: 'granite-slate', style: 'granite', topStyle: 'slate', finishes: ['limewash', 'ochre', 'masonry'], dressings: ['timber', 'quoined', 'timber', 'stone'] }),
+  Object.freeze({ key: 'limestone-terracotta', style: 'limestone', topStyle: 'terracotta', finishes: ['limewash', 'ochre', 'rose'], dressings: ['stone', 'quoined', 'stone', 'timber'] }),
+  Object.freeze({ key: 'sandstone-terracotta', style: 'sandstone', topStyle: 'terracotta', finishes: ['ochre', 'rose', 'limewash'], dressings: ['stone', 'stone', 'quoined'] }),
+  Object.freeze({ key: 'limestone-slate', style: 'limestone', topStyle: 'slate', finishes: ['limewash', 'masonry', 'ochre'], dressings: ['quoined', 'stone', 'timber'] }),
   // Realm roof lines (VisualIdentityCatalog roofPitch): a culture style with a steep or low roof.
   Object.freeze({ key: 'granite-slate-steep', style: 'granite', topStyle: 'slate', finishes: ['limewash', 'masonry', 'ochre'], roofPitch: 50, roofOverhang: 0.5, walls: 'logs' }),
-  Object.freeze({ key: 'granite-slate-low', style: 'granite', topStyle: 'slate', finishes: ['masonry', 'ochre', 'limewash'], roofPitch: 30, roofOverhang: 0.55 }),
-  Object.freeze({ key: 'limestone-terracotta-low', style: 'limestone', topStyle: 'terracotta', finishes: ['limewash', 'rose', 'ochre'], roofPitch: 28, roofOverhang: 0.6 }),
+  Object.freeze({ key: 'granite-slate-low', style: 'granite', topStyle: 'slate', finishes: ['masonry', 'ochre', 'limewash'], dressings: ['quoined', 'timber', 'stone'], roofPitch: 30, roofOverhang: 0.55 }),
+  Object.freeze({ key: 'limestone-terracotta-low', style: 'limestone', topStyle: 'terracotta', finishes: ['limewash', 'rose', 'ochre'], dressings: ['stone', 'quoined'], roofPitch: 28, roofOverhang: 0.6 }),
 ]);
 
 /** The styles a culture without a realm is hashed into; the rest are realm roof lines. */

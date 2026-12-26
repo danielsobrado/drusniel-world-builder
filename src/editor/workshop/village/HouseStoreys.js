@@ -1,11 +1,12 @@
 import { beveledBox, quarterTurnUv } from '../ProceduralWorkshopGeometry.js';
 import { buildWallCourses } from '../ProceduralWorkshopMasonry.js';
-import { layCorner } from '../ProceduralWorkshopDressings.js';
 import { addFacadeColumn, boxFacades, facadeBeam, facadePoint } from './HouseFacade.js';
 import { buildOpenings } from './HouseOpenings.js';
 import { stoneTimberFrame, timberFrame } from './HouseTimberFrame.js';
 import { layLogWall } from './HouseLogWall.js';
 import { wallShell } from './HouseWallShell.js';
+import { houseDressing } from './HouseDressing.js';
+import { layQuoins, layStoneCourse } from './HouseStoneTrim.js';
 
 /** Masonry is laid this far below the ground line so a gentle slope never shows a gap. */
 export const GROUND_SINK = 0.3;
@@ -16,6 +17,9 @@ export const GROUND_SINK = 0.3;
  * the wall top would break through the tiles just outside the facade.
  */
 export const ROOF_SEAT = 0.2;
+
+/** How high the stone footing of a rendered ground floor stands, and how far corner stones reach over render. */
+const FOOTING = 0.34, QUOIN_REACH = 0.66;
 
 export const SIDES = Object.freeze(['front', 'back', 'right', 'left']);
 
@@ -111,28 +115,6 @@ export function layStoneWall(kit, facade, { thickness, openings = [], ground = f
   for (const bed of bedding) kit.add('mortar', bed.translate(0, y0, 0));
 }
 
-/** Which side closes a wall at its left and at its right end, seen from outside. */
-const NEIGHBOURS = Object.freeze({ front: ['left', 'right'], back: ['right', 'left'], right: ['front', 'back'], left: ['back', 'front'] });
-const ACROSS = new Set(['front', 'back']);
-
-/**
- * Corner stones at the ends of a wall, each one block that turns the corner. The front and back walls carry them;
- * a side wall does only where the wall it should meet is not built.
- */
-export function layQuoins(kit, facade, { ground = false, sides = SIDES }) {
-  const y0 = facade.y0 - (ground ? GROUND_SINK : 0);
-  const long = Math.min(0.78, facade.length * 0.3);
-  for (const end of [0, 1]) {
-    if (!ACROSS.has(facade.side) && sides.includes(NEIGHBOURS[facade.side][end])) continue;
-    const [x, , z] = facadePoint(facade, end * facade.length, 0, 0), stones = [];
-    layCorner(stones, kit.recipe, {
-      corner: [x, z], yaw: facade.yaw, side: end ? 1 : -1, y0, height: facade.y1 - y0, long, short: long * 0.62,
-      proud: 0.085, seedOffset: kit.seedOffset(), phase: end,
-    });
-    kit.addAll('stone', stones);
-  }
-}
-
 /** One continuous plaster shell across a facade; openings are inserts standing proud of it. */
 export function layPlasterWall(kit, facade, { thickness, openings = [] }) {
   const span = wallSpan(facade, thickness);
@@ -189,6 +171,24 @@ export function layBoardWall(kit, facade, { thickness, openings = [] }) {
   }
 }
 
+/** What fills and frames one plastered side: timber from corner to corner, or stone corners on plain render. */
+function dressPlaster(kit, storey, side, framing, openings, dressing) {
+  if (dressing.corners === 'stone') {
+    layQuoins(kit, framing, { sink: storey.ground ? GROUND_SINK : 0, sides: sidesOf(storey), reach: QUOIN_REACH });
+    return;
+  }
+  const { braces = 'none', spacing = 1.5, rails = [] } = frameFor(storey, side);
+  timberFrame(kit, framing, { braces, spacing, rails, openings });
+}
+
+/** The doorways of one side, as stretches of its facade that a course at its foot leaves open. */
+function doorways(openings, facade) {
+  return openings.filter(({ door }) => door).map(({ centerX, width }) => {
+    const u = facade.length / 2 + centerX, half = width / 2 + 0.02;
+    return [u - half, u + half];
+  });
+}
+
 function frameFor(storey, side) {
   const frame = storey.frame ?? {};
   return { ...frame, ...(frame[side] ?? {}) };
@@ -199,8 +199,8 @@ function frameFor(storey, side) {
  *
  * A stone storey lays coursed walls with voids, quoins, structural timber
  * columns/wall plates and dressed openings; a plaster storey lays a shell per
- * face, half-timbering around its openings and casements proud of it. Each wall
- * is emitted as its own facade host.
+ * face, with half-timbering or stone corners on it (HouseDressing) and casements
+ * proud of it. Each wall is emitted as its own facade host.
  */
 export function buildStorey(kit, storey, resolved) {
   // A log-built town (recipe `walls: 'logs'`) raises every timber or plaster storey in logs.
@@ -211,6 +211,7 @@ export function buildStorey(kit, storey, resolved) {
   const seat = storey.roofed ? ROOF_SEAT : 0;
   const framing = boxFacades({ ...storey.box, y1: storey.box.y1 - seat, thickness });
   const style = storey.openings ?? {};
+  const dressing = houseDressing({ dressing: storey.dressing ?? kit.recipe.dressing });
   for (const side of sidesOf(storey)) {
     const host = hosts[side];
     const facade = facades[side];
@@ -219,23 +220,21 @@ export function buildStorey(kit, storey, resolved) {
       if (storey.wall === 'stone') {
         layStoneWall(kit, facade, { thickness, openings, ground: storey.ground });
         if (storey.quoins !== false) {
-          layQuoins(kit, facade, { ground: storey.ground, sides: sidesOf(storey) });
+          layQuoins(kit, facade, { sink: storey.ground ? GROUND_SINK : 0, sides: sidesOf(storey) });
         }
-        stoneTimberFrame(kit, framing[side], {
-          openings,
-          roofed: storey.roofed ?? false,
-        });
+        if (dressing.trim === 'timber') stoneTimberFrame(kit, framing[side], { openings, roofed: storey.roofed ?? false });
       } else if (storey.wall === 'boards') {
         layBoardWall(kit, facade, { thickness, openings });
       } else if (storey.wall === 'logs') {
         layLogWall(kit, facade, { thickness, openings, phase: side === 'front' || side === 'back' ? 0 : 1 });
       } else {
         layPlasterWall(kit, facade, { thickness, openings });
-        const { braces = 'none', spacing = 1.5, rails = [] } = frameFor(storey, side);
-        timberFrame(kit, framing[side], { braces, spacing, rails, openings });
+        dressPlaster(kit, storey, side, framing[side], openings, dressing);
       }
       buildOpenings(kit, facade, openings, {
         wall: storey.wall === 'stone' ? 'stone' : 'plaster',
+        trim: storey.wall === 'plaster' ? dressing.trim : 'timber',
+        ceiling: facade.y1 - (storey.roofed ? ROOF_SEAT : dressing.trim === 'stone' ? 0.13 : 0.06),
         thickness,
         shutters: style.shutters ?? false,
         flowers: style.flowers ?? false,
@@ -243,19 +242,28 @@ export function buildStorey(kit, storey, resolved) {
       });
     });
   }
+  const stoneTrim = dressing.trim === 'stone' && ['stone', 'plaster'].includes(storey.wall);
   if (storey.plate) {
     const { x0, x1, z0, z1, y0 } = storey.box;
-    const out = storey.plate.overhang ?? 0.08;
-    kit.within(storeyRoot(storey), () => floorPlate(kit, {
-      x0: x0 - out, x1: x1 + out, z0: z0 - out, z1: z1 + out,
-    }, y0 + (storey.plate.offset ?? 0)));
+    // A stone course is bedded on the render, which closes the wall behind its joints.
+    const out = stoneTrim ? -0.004 : storey.plate.overhang ?? 0.08, y = y0 + (storey.plate.offset ?? 0);
+    kit.within(storeyRoot(storey), () => {
+      floorPlate(kit, { x0: x0 - out, x1: x1 + out, z0: z0 - out, z1: z1 + out }, y, stoneTrim ? 'mortar' : 'wood');
+      if (stoneTrim) layStoneCourse(kit, storey.box, { y0: y - 0.12, y1: y + 0.12, sides: sidesOf(storey) });
+    });
+  }
+  if (stoneTrim && storey.ground && storey.wall === 'plaster') {
+    kit.within(storeyRoot(storey), () => layStoneCourse(kit, storey.box, {
+      y0: storey.box.y0 - GROUND_SINK, y1: storey.box.y0 + FOOTING, sides: sidesOf(storey),
+      gapsOf: (side, facade) => doorways(resolved.get(hosts[side].id) ?? [], facade),
+    }));
   }
   return facades;
 }
 
-/** Timber floor plate (bressumer) at a storey line, oversailing any jetty. */
-export function floorPlate(kit, { x0, x1, z0, z1 }, y, thickness = 0.22) {
-  kit.add('wood', beveledBox({
+/** Floor plate at a storey line: a timber bressumer oversailing any jetty, or the bed of a stone course. */
+export function floorPlate(kit, { x0, x1, z0, z1 }, y, slot = 'wood', thickness = 0.22) {
+  kit.add(slot, beveledBox({
     width: x1 - x0,
     height: thickness,
     depth: z1 - z0,

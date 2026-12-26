@@ -1,5 +1,6 @@
 import { buildChimney } from '../HouseDetails.js';
 import { buildDormer } from '../HouseDormer.js';
+import { risesStraight } from '../HouseDressing.js';
 import { buildRoof } from '../HouseRoof.js';
 import { joists, storeyRoot } from '../HouseStoreys.js';
 import { clamp, design, OpeningNumbering, roofRise } from '../HouseDesign.js';
@@ -15,10 +16,11 @@ export function townhouseDesign(recipe) {
   const eave = clamp(recipe.height, 6.5, 14);
   const first = clamp(eave * 0.38, 2.6, 4.6);
   const second = first + (eave - first) / 2;
-  const jetties = [0.35, 0.3];
+  const straight = risesStraight(recipe);
+  const jetties = straight ? [0, 0] : [0.35, 0.3], [wider2, wider3] = straight ? [0, 0] : [0.15, 0.12];
   const base = { x0: -width / 2, x1: width / 2, z0: -depth / 2, z1: depth / 2 };
-  const box2 = { x0: base.x0 - 0.15, x1: base.x1 + 0.15, z0: base.z0 - jetties[0], z1: base.z1 + jetties[0] };
-  const box3 = { x0: box2.x0 - 0.12, x1: box2.x1 + 0.12, z0: box2.z0 - jetties[1], z1: box2.z1 + jetties[1] };
+  const box2 = { x0: base.x0 - wider2, x1: base.x1 + wider2, z0: base.z0 - jetties[0], z1: base.z1 + jetties[0] };
+  const box3 = { x0: box2.x0 - wider3, x1: box2.x1 + wider3, z0: box2.z0 - jetties[1], z1: box2.z1 + jetties[1] };
   const bayHalf = clamp(width * 0.16, 1.1, 2);
   const bayBox = { x0: -bayHalf, x1: bayHalf, z0: box3.z1 - 0.3, z1: box3.z1 + 0.9 };
   const clearOfBay = [[-bayHalf - 0.45, bayHalf + 0.45]];
@@ -34,7 +36,8 @@ export function townhouseDesign(recipe) {
   const floor3 = timber('structure-top', 'Second floor', box3, second, eave, 'cross', { roofed: true });
   const bay = {
     id: 'structure-bay', label: 'Front bay', wall: 'plaster', roofed: true, skip: ['back'],
-    box: { ...bayBox, y0: first + 0.11, y1: eave },
+    // The bay hangs on brackets, so it is timber on every house.
+    dressing: 'timber', box: { ...bayBox, y0: first + 0.11, y1: eave },
     plate: { overhang: 0.06, offset: -0.11 },
     frame: { spacing: 1.2, braces: 'none', rails: [second] },
   };
@@ -59,11 +62,11 @@ export function townhouseDesign(recipe) {
     storeys: [undercroft, floor2, floor3, bay],
     openings: numbering.openings,
     build(kit, { facades }) {
-      kit.within(storeyRoot(undercroft), () => {
+      if (!straight) kit.within(storeyRoot(undercroft), () => {
         const facade = facades.get(undercroft.id);
         for (const side of ['front', 'back']) joists(kit, facade[side], first - 0.14, { out: jetties[0] + 0.1, spacing: 0.75 });
       });
-      kit.within(storeyRoot(floor2), () => {
+      if (!straight) kit.within(storeyRoot(floor2), () => {
         const facade = facades.get(floor2.id);
         for (const side of ['front', 'back']) joists(kit, facade[side], second - 0.14, { out: jetties[1] + 0.1, spacing: 0.75 });
       });

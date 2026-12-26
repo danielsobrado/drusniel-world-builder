@@ -546,8 +546,15 @@ joint shadow do the drawing.
   by `ProceduralWorkshopDressings` and cut by `ProceduralWorkshopHewnStone`: big uneven blocks with worn corners, long
   and short by turns, brighter than their wall and of mixed beds. A stone never leaves its quad, and the quads keep out of
   the opening. A corner stone is one block for both walls, so the front and back walls lay them (`layQuoins`,
-  `addCorners`). At detail 1 a dressing is a plain block. Stone doorways have no timber posts any more; plaster
-  storeys keep their timber frame and have no corner stones.
+  `addCorners`). At detail 1 a dressing is a plain block. Stone doorways have no timber posts any more.
+- **House dressings (2026-12-26).** A plastered house is `timber` (framed from corner to corner), `quoined` (stone corners,
+  timber windows, shutters and gable) or `stone` (stone corners and openings, a stone course at every floor and a
+  footing): the recipe's `dressing`, read through `village/HouseDressing.js`. Each settlement style lists its own in
+  `dressings` (`SettlementProfile`) and `dressingFor` deals them out over the pooled variants, so every town mixes them
+  and the pool does not grow: granite country leans to timber, limestone and sandstone country to stone, log-built towns
+  have none. Stone corners must stand on something, so such a house rises straight, without jetties; taverns, smithies,
+  warehouses and market halls hang over by design and stay timber. Changing `dressings` moves windows: run
+  `npm run generate:settlement-doors` afterwards.
 - **The core's set.** Where a town's rubble role is brick, its dressing also names a stone `core`: brick showed red in
   a castle's joints, and far towers, which are drawn as their core, were brick. A wall's far tier keeps its battlements.
 - **Close-up sets.** Building surfaces and street setts are fetched at 1K

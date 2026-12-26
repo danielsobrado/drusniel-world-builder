@@ -2,8 +2,8 @@ import { resolveGeneratedHouseGrammar } from '../GeneratedHouseGrammar.js';
 import { buildChimney } from '../HouseDetails.js';
 import { buildDormer } from '../HouseDormer.js';
 import { buildRoof } from '../HouseRoof.js';
-import { joists, storeyRoot } from '../HouseStoreys.js';
-import { design, OpeningNumbering, roofRise, sideLength } from '../HouseDesign.js';
+import { joists, storeyHostId, storeyRoot } from '../HouseStoreys.js';
+import { bays, design, OpeningNumbering, roofRise, sideLength } from '../HouseDesign.js';
 import { buildBalcony, buildOuterStair, sideCenterX, wantedFeatures, stairLayout } from '../HouseOuterFeatures.js';
 
 const SIDES = Object.freeze(['front', 'back', 'left', 'right']);
@@ -37,8 +37,8 @@ function storeyStack(grammar, footprint, idPrefix, labelPrefix) {
   return result;
 }
 
-/** The widest stretch of [-half + 1, half - 1] that no interval in `avoid` covers. */
-function widestClear(half, avoid) {
+/** The stretches of [-half + 1, half - 1] that no interval in `avoid` covers. */
+function clearStretches(half, avoid) {
   const clear = [[-half + 1.0, half - 1.0]];
   for (const [a, b] of avoid) {
     const next = [];
@@ -51,8 +51,11 @@ function widestClear(half, avoid) {
     }
     clear.splice(0, clear.length, ...next);
   }
-  return clear.sort((left, right) => (right[1] - right[0]) - (left[1] - left[0]))[0] ?? [0, 0];
+  return clear;
 }
+
+const widestClear = (half, avoid) => (
+  clearStretches(half, avoid).sort((left, right) => (right[1] - right[0]) - (left[1] - left[0]))[0] ?? [0, 0]);
 
 /** Door centre within the widest clear stretch of the front, nudged by the seed. */
 function doorPosition(grammar, half, avoid) {
@@ -71,6 +74,8 @@ function addOpenings(numbering, grammar, storeys, { avoid = [], skip = [], doorX
     const windowHeight = Math.min(1.1, height * 0.42);
     const bottom = index === 0 ? Math.min(0.95, height * 0.35) : height * 0.3;
     const more = extra[index] ?? {};
+    // Only stone turns an arch over a doorway.
+    const masonry = storey.wall === 'stone' || Boolean(grammar.stoneTrim && storey.wall === 'plaster');
     for (const door of more.doors ?? []) {
       numbering.door(storey, door.side, { centerX: door.centerX, bottom: 0.02, width: 0.9, height: Math.min(2.0, height - 0.25) });
     }
@@ -79,8 +84,17 @@ function addOpenings(numbering, grammar, storeys, { avoid = [], skip = [], doorX
       const bands = [...(side === 'front' ? avoid : []), ...(more.avoid?.[side] ?? [])];
       if (index === 0 && side === 'front') {
         const x = doorX ?? doorPosition(grammar, sideLength(storey, side) / 2, avoid);
-        numbering.door(storey, side, { centerX: x, width: 1.0, height: Math.min(2.1, height - 0.2), arch: grammar.archedGround && storey.wall === 'stone' });
-        numbering.row(storey, side, { spacing: grammar.windowSpacing, bottom, width: grammar.windowWidth, height: windowHeight, arch: grammar.archedGround, avoid: [...bands, [x - 0.9, x + 0.9]] });
+        numbering.door(storey, side, { centerX: x, width: 1.0, height: Math.min(2.1, height - 0.2), arch: grammar.archedGround && masonry });
+        const windows = { bottom, width: grammar.windowWidth, height: windowHeight, arch: grammar.archedGround };
+        if (grammar.stoneTrim) {
+          // The stones round the door and round a window both need room between them, so windows part the wall either side.
+          const reach = grammar.windowWidth / 2, blocked = [...bands, [x - 1.2, x + 1.2]].map(([a, b]) => [a - reach, b + reach]);
+          for (const [start, end] of clearStretches(sideLength(storey, side) / 2, blocked)) {
+            for (const centerX of bays(start, end, grammar.windowSpacing)) numbering.add(storeyHostId(storey, side), { ...windows, centerX });
+          }
+          continue;
+        }
+        numbering.row(storey, side, { ...windows, spacing: grammar.windowSpacing, avoid: [...bands, [x - 0.9, x + 0.9]] });
         continue;
       }
       numbering.row(storey, side, {
@@ -88,7 +102,7 @@ function addOpenings(numbering, grammar, storeys, { avoid = [], skip = [], doorX
         bottom,
         width: grammar.windowWidth,
         height: windowHeight,
-        arch: index === 0 && grammar.archedGround && storey.wall === 'stone',
+        arch: index === 0 && grammar.archedGround && masonry,
         avoid: bands,
       });
     }

@@ -1,3 +1,4 @@
+import { houseDressing } from './HouseDressing.js';
 import { detailedEnvelope, runoff, shadeVertices } from '../../craft/Weathering.js';
 import { craft } from '../../craft/settings.generated.js';
 import * as THREE from 'three/webgpu';
@@ -370,7 +371,7 @@ export function buildRoof(kit, spec, { gableEnds = { start: 'plaster', end: 'pla
       const material = gableEnds[key] === 'plaster' && kit.recipe.walls === 'logs' ? 'boards' : gableEnds[key];
       if (!material) continue;
       gablePanel(kit, surface, end, material);
-      if (gableFrame && material === 'plaster') gableTimbers(kit, surface, end);
+      if (gableFrame && material === 'plaster' && houseDressing(kit.recipe).trim === 'timber') gableTimbers(kit, surface, end);
     }
   }
   return surface;

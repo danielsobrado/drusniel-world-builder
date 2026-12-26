@@ -75,7 +75,7 @@ Order of work:
 4. **Umbra'kor gates.** Built, waiting for the same native run. `gate` in the region's row names the landmark, and
    the row has no `buildings`. The 55 towns placed then held 31,391 buildings. The 58 placed now are one gate each, on
    dry land with a clear way in. See
-   [towns below the ground](../settlements/settlement-rendering-2026-12-25.md#towns-below-the-ground).
+   [towns below the ground](../settlements/settlement-rendering-2026-12-26.md#towns-below-the-ground).
 5. **Elenoria.** Started: a canopy home and a root workshop stand in Sellean, waiting for a native look. See
    [grown buildings](../settlements/grown-buildings-2026-12-17.md). Next from the [asset bible](../../asset-bible/regions/elenoria.md):
    the grove council court, the market kiosk and branch bridges, then all of Elenoria's towns.

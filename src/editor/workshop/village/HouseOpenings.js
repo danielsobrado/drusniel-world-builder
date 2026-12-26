@@ -13,6 +13,8 @@ const FRAME = 0.115;
 const FRAME_PROUD = 0.095;
 /** How far the least proud of the dressed stones round an opening stands out of a stone wall. */
 const DRESSING_PROUD = 0.065;
+/** How deep dressed stones are let into render, and how far off the render what hangs before them stays, metres. */
+const RENDER_BED = 0.12, BEFORE_STONE = 0.12;
 
 /** Facade-space geometry of a resolved opening. */
 function frameOf(facade, opening) {
@@ -115,7 +117,9 @@ function glazingBars(facade, frame, opening, d) {
     boundaries.push(frame.u + edge - opening.centerX);
   }
   if (boundaries.length === 0 && frame.width > 0.5) boundaries.push(frame.u);
-  for (const u of boundaries) bar([u, frame.bottom, d], [u, frame.springY, d]);
+  // An upright runs on to the arch over it.
+  const headAt = (u) => frame.springY + Math.sqrt(Math.max(0, frame.radius ** 2 - (u - frame.u) ** 2));
+  for (const u of boundaries) bar([u, frame.bottom, d], [u, headAt(u), d]);
   const transom = frame.bottom + (frame.springY - frame.bottom) * 0.62;
   bar([frame.u - frame.width / 2, transom, d], [frame.u + frame.width / 2, transom, d]);
   return bars;
@@ -130,15 +134,18 @@ function facadeRoll(facade, roll) {
   return [euler.x, euler.y, euler.z];
 }
 
-/** Uneven dressed stones round an opening in a stone wall: jambs, an arch or a lintel, and a sill under a window. */
-function stoneDressings(kit, facade, frame, thickness, { sill }) {
+/**
+ * Uneven dressed stones round an opening: jambs, an arch or a lintel, and a sill under a window. They go through a
+ * stone wall and a hand's breadth into render: `bed` is that depth.
+ */
+function stoneDressings(kit, facade, frame, bed, { sill, ceiling = facade.y1 - 0.06 }) {
   const seedOffset = kit.seedOffset(), stones = [];
   const plan = openingStones({
     centerX: frame.u, bottom: frame.bottom, width: frame.width, springHeight: frame.springY - frame.bottom, radius: frame.radius, rectangular: !frame.arched,
-  }, createRandom(mixSeed(kit.recipe.seed, seedOffset)), { sill, ceiling: facade.y1 - 0.06 });
+  }, createRandom(mixSeed(kit.recipe.seed, seedOffset)), { sill, ceiling });
   layDressings(stones, kit.recipe, plan, {
-    depth: thickness + DRESSING_PROUD, seedOffset, height: facade.y1,
-    place: (u, y, roll, proud) => ({ position: facadePoint(facade, u, y, (DRESSING_PROUD + proud - thickness) / 2), rotation: facadeRoll(facade, roll) }),
+    depth: bed + DRESSING_PROUD, seedOffset, height: facade.y1,
+    place: (u, y, roll, proud) => ({ position: facadePoint(facade, u, y, (DRESSING_PROUD + proud - bed) / 2), rotation: facadeRoll(facade, roll) }),
   });
   kit.addAll('stone', stones);
 }
@@ -242,11 +249,14 @@ function emit(kit, pieces, opening) {
  *
  * In a plaster wall the casement stands proud of the continuous shell; in a
  * stone wall the glass sits back inside the void the courses left and the head
- * is dressed with voussoirs or a lintel. Editable windows keep their component
+ * is dressed with voussoirs or a lintel. Render can carry the same stones
+ * (`trim: 'stone'`), proud round the casement. Editable windows keep their component
  * tag on every insert piece so they select and regenerate as one opening.
  */
 export function buildWindow(kit, facade, opening, {
   wall = 'plaster',
+  trim = 'timber',
+  ceiling,
   thickness = 0.22,
   shutters = false,
   flowers = false,
@@ -258,11 +268,15 @@ export function buildWindow(kit, facade, opening, {
     const d = -thickness * 0.6;
     pieces.push(['recess', panel(facade, frame, d, 0.04, { glass })]);
     for (const bar of glazingBars(facade, frame, opening, d + 0.03)) pieces.push(['wood', bar]);
-    stoneDressings(kit, facade, frame, thickness, { sill: true });
+    stoneDressings(kit, facade, frame, thickness, { sill: true, ceiling });
   } else {
     pieces.push(['recess', panel(facade, frame, 0.015, 0.03, { glass })]);
-    for (const beam of timberSurround(facade, frame, 0.03, FRAME, { sill: true })) pieces.push(['wood', beam]);
     for (const bar of glazingBars(facade, frame, opening, 0.04)) pieces.push(['wood', bar]);
+  }
+  if (wall !== 'stone' && trim === 'stone') {
+    stoneDressings(kit, facade, frame, RENDER_BED, { sill: true, ceiling });
+  } else if (wall !== 'stone') {
+    for (const beam of timberSurround(facade, frame, 0.03, FRAME, { sill: true })) pieces.push(['wood', beam]);
     pieces.push(['wood', beveledBox({
       width: frame.width + 0.28,
       height: 0.08,
@@ -275,7 +289,7 @@ export function buildWindow(kit, facade, opening, {
       pieces.push(...shutterPair(facade, frame, 0.05, kit.recipe));
     }
   }
-  if (flowers && !opening.door) pieces.push(...flowerBox(kit, facade, frame, wall === 'stone' ? 0.02 : 0.05));
+  if (flowers && !opening.door) pieces.push(...flowerBox(kit, facade, frame, wall === 'stone' ? 0.02 : trim === 'stone' ? BEFORE_STONE : 0.05));
   emit(kit, pieces, { ...opening, door: false });
 }
 
@@ -284,7 +298,7 @@ export function buildWindow(kit, facade, opening, {
  * stone void. The recipe's `openDoorId` door is built open: frame, dressings,
  * step and void, but no leaf.
  */
-export function buildDoor(kit, facade, opening, { wall = 'plaster', thickness = 0.22, step = true } = {}) {
+export function buildDoor(kit, facade, opening, { wall = 'plaster', trim = 'timber', ceiling, thickness = 0.22, step = true } = {}) {
   const frame = frameOf(facade, opening);
   const d = wall === 'stone' ? -thickness * 0.55 : 0.03;
   const pieces = [];
@@ -368,8 +382,8 @@ export function buildDoor(kit, facade, opening, { wall = 'plaster', thickness = 
       bevelRatio: 0.2,
     })]);
   }
-  if (wall === 'stone') {
-    stoneDressings(kit, facade, frame, thickness, { sill: false });
+  if (wall === 'stone' || trim === 'stone') {
+    stoneDressings(kit, facade, frame, wall === 'stone' ? thickness : RENDER_BED, { sill: false, ceiling });
   } else {
     for (const beam of timberSurround(facade, frame, 0.03, 0.13)) pieces.push(['wood', beam]);
   }

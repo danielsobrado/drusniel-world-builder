@@ -1,4 +1,5 @@
 import { buildChimney } from '../HouseDetails.js';
+import { risesStraight } from '../HouseDressing.js';
 import { buildRoof } from '../HouseRoof.js';
 import { joists, storeyRoot } from '../HouseStoreys.js';
 import { clamp, design, OpeningNumbering, roofRise } from '../HouseDesign.js';
@@ -15,8 +16,9 @@ export function rowhouseDesign(recipe) {
   const ground = clamp(eave * 0.34, 2.4, 3.4);
   const second = ground + (eave - ground) / 2;
   const base = { x0: -width / 2, x1: width / 2, z0: -depth / 2, z1: depth / 2 };
-  const box2 = { ...base, z0: base.z0 - 0.3, z1: base.z1 + 0.35 };
-  const box3 = { ...box2, z0: box2.z0 - 0.25, z1: box2.z1 + 0.3 };
+  const straight = risesStraight(recipe);
+  const box2 = straight ? base : { ...base, z0: base.z0 - 0.3, z1: base.z1 + 0.35 };
+  const box3 = straight ? base : { ...box2, z0: box2.z0 - 0.25, z1: box2.z1 + 0.3 };
   const timber = (id, label, box, y0, y1, extra) => ({
     id, label, wall: 'plaster', box: { ...box, y0: y0 + 0.11, y1 },
     plate: { overhang: 0.06, offset: -0.11 },
@@ -41,7 +43,7 @@ export function rowhouseDesign(recipe) {
     storeys: [floor1, floor2, floor3],
     openings: numbering.openings,
     build(kit, { facades }) {
-      kit.within(storeyRoot(floor1), () => {
+      if (!straight) kit.within(storeyRoot(floor1), () => {
         const facade = facades.get(floor1.id);
         joists(kit, facade.front, ground - 0.14, { out: 0.45, spacing: 0.7 });
         joists(kit, facade.back, ground - 0.14, { out: 0.4, spacing: 0.7 });

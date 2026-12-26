@@ -105,6 +105,13 @@ export function sillStones({ centerX, bottom, width }, thickness, random) {
   });
 }
 
+/** One course of long stones along a wall from `from` to `to`, no two of a length. */
+export function courseStones({ from, to, y0, y1 }, random) {
+  const span = to - from;
+  return shares(Math.max(1, Math.round(span / 0.72)), 0.34, random).map((share) => (
+    block(from + share.from * span + JOINT / 2, from + share.to * span - JOINT / 2, y0, y1, random)));
+}
+
 /**
  * All the stones round one opening: `rectangular` ones get a lintel, the others an arch. Where something lies close
  * over it, `ceiling` keeps the keystone under it.

@@ -8,7 +8,7 @@ export const LOG_BEDDING_FINISH = 'bedding';
 
 /**
  * The recipe a town's house is dressed by. A settlement house's upper walls always
- * stand between timbers, and only brick is laid there: rubble needs a wall's depth and
+ * stand between timbers or stone corners, and only brick is laid there: rubble needs a wall's depth and
  * read as a stone wall with sticks on it. So a masonry finish keeps its set where the
  * town's rubble role is brick (`ownColour`), and is daubed anywhere else.
  */

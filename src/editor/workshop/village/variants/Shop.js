@@ -1,5 +1,6 @@
 import { buildChimney, buildHangingSign } from '../HouseDetails.js';
 import { buildDormer } from '../HouseDormer.js';
+import { risesStraight } from '../HouseDressing.js';
 import { buildRoof } from '../HouseRoof.js';
 import { joists, storeyRoot } from '../HouseStoreys.js';
 import { buildShopFront } from '../HouseTradeDetails.js';
@@ -16,7 +17,8 @@ export function shopDesign(recipe) {
   const eave = clamp(recipe.height, 5, 8);
   const ground = clamp(eave * 0.5, 2.6, 3.6);
   const base = { x0: -width / 2, x1: width / 2, z0: -depth / 2, z1: depth / 2 };
-  const upperBox = { ...base, z0: base.z0 - 0.25, z1: base.z1 + 0.35 };
+  const straight = risesStraight(recipe);
+  const upperBox = straight ? base : { ...base, z0: base.z0 - 0.25, z1: base.z1 + 0.35 };
 
   const shopFloor = { id: 'structure-main', label: 'Shop floor', wall: 'stone', ground: true, box: { ...base, y0: 0, y1: ground } };
   const dwelling = {
@@ -49,7 +51,7 @@ export function shopDesign(recipe) {
         for (const opening of resolved.get('structure-main') ?? []) {
           if (!opening.door) buildShopFront(kit, front, opening);
         }
-        joists(kit, front, ground - 0.14, { out: 0.45, spacing: 0.8 });
+        if (!straight) joists(kit, front, ground - 0.14, { out: 0.45, spacing: 0.8 });
         buildHangingSign(kit, front, 0.45, ground - 0.25, { out: 1.0, device: 'scales' });
       });
       kit.within(storeyRoot(dwelling), () => {

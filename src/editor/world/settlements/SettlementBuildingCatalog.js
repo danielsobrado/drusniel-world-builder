@@ -12,6 +12,7 @@
  * Pure data, safe in terrain workers.
  */
 
+import { STONE_CORNERED_VARIANTS } from '../../workshop/village/HouseDressing.js';
 import { FORMED_KINDS, formedEntries } from './formed/FormedKinds.js';
 import { AUTHORED_KINDS, authoredEntries } from './SettlementAuthoredKinds.js';
 import { openingZones } from '../../architecture/openingZones.js';
@@ -126,6 +127,17 @@ export function finishIndexFor(kind, variantIndex) {
   return (hash >>> 0) % 3;
 }
 
+/**
+ * How a pooled variant dresses its plastered walls (HouseDressing): its style's `dressings` dealt out in turn, so a
+ * street mixes them. Null for a design that has only one way, and for a town that builds in logs.
+ */
+export function dressingFor(style, kind, variantIndex) {
+  const { archetype, variant } = buildingEntry(kind, variantIndex);
+  if (archetype !== 'house' || style.walls === 'logs' || !style.dressings || !STONE_CORNERED_VARIANTS.has(variant)) return null;
+  const turn = variantIndex % SETTLEMENT_BUILDINGS[kind].length + Object.keys(SETTLEMENT_BUILDINGS).indexOf(kind);
+  return style.dressings[turn % style.dressings.length];
+}
+
 const AUTHORED_TRADE_KINDS = new Set(['smithy', 'bakery', 'shop', 'tavern', 'warehouse']);
 
 /** Only geometry-relevant choices participate in the pooled prototype identity. */
@@ -175,6 +187,7 @@ export function buildingRecipe(style, kind, variantIndex, { detail = 2, finishIn
   }
   const castleLike = !['house', 'prop'].includes(entry.archetype);
   const door = SETTLEMENT_DOORS[poolKey(style.key, kind, variantIndex)];
+  const dressing = dressingFor(style, kind, variantIndex);
   return {
     style: style.style,
     topStyle: castleLike ? (entry.topStyle ?? 'battlements') : style.topStyle,
@@ -187,6 +200,7 @@ export function buildingRecipe(style, kind, variantIndex, { detail = 2, finishIn
     roofPitch: style.roofPitch ?? 40,
     weathering: 0.3,
     irregularity: castleLike ? 0.24 : 0.38,
+    ...(dressing ? { dressing } : {}),
     windows: true,
     ivy: false,
     remesh: true,
