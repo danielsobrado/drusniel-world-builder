@@ -93,7 +93,7 @@ Wait for explicit PC availability and follow
 [environment acceptance](../../queue/shared-gpu-environment-acceptance-todo-2026-12-25.md),
 [environment run queue](../../queue/shared-gpu-environment-run-queue-2026-12-18.md),
 [ocean acceptance](../../queue/ocean-gpu-acceptance-todo-2026-12-25.md) and
-[long-run queue](../../queue/long-run-queue-2026-12-25.md).
+[long-run queue](../../queue/long-run-queue-2026-12-26.md).
 Use clean frozen SHA, native RTX 4080 reference adapter, identical viewport,
 map, seed, clock, config, warmup and settle. Preserve failed evidence.
 

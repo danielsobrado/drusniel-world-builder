@@ -10,6 +10,10 @@ instancedLocations:
     devMenuCode: F8
     # The World Simulator's export of what each underground town holds, under the public folder.
     townNeeds: world-sim/underground-towns.json
+    # After a reload inside a place, load the surface round its way out while the player is in there. Leaving then takes
+    # about 5 s instead of 40, but the place stutters for its first minute and a half: several pauses of half a second.
+    # `?surfaceLoad=1` or `=0` overrides it.
+    backgroundSurfaceLoad: false
     # Steps shown on the loading screen, in order. Ids are fixed by the runtime.
     phases:
       - { id: resolve-manifest, label: Reading the way in }

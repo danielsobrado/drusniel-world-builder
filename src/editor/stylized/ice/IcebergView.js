@@ -35,6 +35,7 @@ export class IcebergView {
     scene.add(this.root);
     this.anchor = new InstanceAnchor();
     this.meshes = [];
+    this.farGeometries = new Map();
     this.lodBatches = new GeologyLodBatches({ enabled: geologyLod, kinds: ICEBERG_KINDS, cellMeters: ICEBERG_CELL_METERS, admission: geologyAdmission });
     this.publicationPending = false;
     this.residency = new CellResidency({ cellMeters: ICEBERG_CELL_METERS, reachCells: REACH_CELLS, cellsPerFrame: CELLS_PER_FRAME, progressive: true });
@@ -73,11 +74,12 @@ export class IcebergView {
     return candidate;
   }
 
-  ensureMeshes() {
-    if (this.meshes.length) return;
-    const material = createIceMaterial({ sunDirection: this.sunDirection, seaLevel: this.seaLevel });
-    const farGeometries = new Map();
-    for (let batch = 0; batch < this.lodBatches.count; batch++) {
+  /** Sculpts the shapes one at a time: each takes about a tenth of a second, and all at once froze a frame for two. */
+  ensureMeshes(shouldYield = () => false) {
+    const material = this.meshes[0]?.material ?? createIceMaterial({ sunDirection: this.sunDirection, seaLevel: this.seaLevel });
+    const farGeometries = this.farGeometries;
+    while (this.meshes.length < this.lodBatches.count) {
+      const batch = this.meshes.length;
       const kind = this.lodBatches.kind(batch);
       const far = this.lodBatches.isFarBatch(batch);
       let geometry;
@@ -92,14 +94,16 @@ export class IcebergView {
       this.root.add(mesh);
       this.meshes.push(mesh);
       this.getDrawPreparation()?.register(mesh);
+      if (this.meshes.length < this.lodBatches.count && shouldYield()) return false;
     }
+    return true;
   }
 
-  write(publicationBudget = null) {
+  write(publicationBudget = null, shouldYield = undefined) {
     const bergs = this.residency.values();
+    if (bergs.length && !this.ensureMeshes(shouldYield)) return false;
     if (!admitInstancePublication(publicationBudget, this.lodBatches.count, CAPACITY, 16)) return false;
     this.anchor.follow(this.floatingOrigin.getState());
-    if (bergs.length) this.ensureMeshes();
     this.lodBatches.plan(bergs, this.meshes, CAPACITY);
     const dirty = this.meshes.map(mesh => ({ matrix: new InstanceDirtySpan(mesh.instanceMatrix) }));
     for (const mesh of this.meshes) mesh.count = 0;
@@ -128,7 +132,7 @@ export class IcebergView {
     if (this.lodBatches.updateFocus(cameraWorld) && this.meshes.length) this.publicationPending = true;
     this.residency.refocus(cameraWorld.x, cameraWorld.z);
     if (this.residency.step(this.resolve, shouldYield)) this.publicationPending = true;
-    if (this.publicationPending && !shouldYield() && this.write(publicationBudget)) this.publicationPending = false;
+    if (this.publicationPending && !shouldYield() && this.write(publicationBudget, shouldYield)) this.publicationPending = false;
     this.anchor.place(this.root, this.floatingOrigin.getState());
   }
 

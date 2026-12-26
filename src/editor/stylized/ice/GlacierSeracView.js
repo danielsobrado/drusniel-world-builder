@@ -42,6 +42,7 @@ export class GlacierSeracView {
     scene.add(this.root);
     this.anchor = new InstanceAnchor();
     this.meshes = [];
+    this.farGeometries = new Map();
     this.lodBatches = new GeologyLodBatches({ enabled: geologyLod, kinds: GLACIER_SERAC_KINDS, cellMeters: SERAC_CELL_METERS, admission: geologyAdmission });
     this.publicationPending = false;
     this.residency = new CellResidency({
@@ -114,11 +115,12 @@ export class GlacierSeracView {
     return items.length ? items : null;
   }
 
-  ensureMeshes() {
-    if (this.meshes.length) return;
-    const material = createGlacierSeracMaterial({ sunDirection: this.sunDirection });
-    const farGeometries = new Map();
-    for (let batch = 0; batch < this.lodBatches.count; batch++) {
+  /** Sculpts the shapes one at a time, so the first one near does not hold a frame for all of them. */
+  ensureMeshes(shouldYield = () => false) {
+    const material = this.meshes[0]?.material ?? createGlacierSeracMaterial({ sunDirection: this.sunDirection });
+    const farGeometries = this.farGeometries;
+    while (this.meshes.length < this.lodBatches.count) {
+      const batch = this.meshes.length;
       const kind = this.lodBatches.kind(batch);
       const far = this.lodBatches.isFarBatch(batch);
       let geometry;
@@ -137,14 +139,16 @@ export class GlacierSeracView {
       this.root.add(mesh);
       this.meshes.push(mesh);
       this.terrainView.drawPreparation?.register(mesh);
+      if (this.meshes.length < this.lodBatches.count && shouldYield()) return false;
     }
+    return true;
   }
 
-  write(publicationBudget = null) {
+  write(publicationBudget = null, shouldYield = undefined) {
     const seracs = this.residency.values().flat();
+    if (seracs.length && !this.ensureMeshes(shouldYield)) return false;
     if (!admitInstancePublication(publicationBudget, this.lodBatches.count, CAPACITY, 17)) return false;
     this.anchor.follow(this.floatingOrigin.getState());
-    if (seracs.length) this.ensureMeshes();
     this.lodBatches.plan(seracs, this.meshes, CAPACITY);
     const dirty = this.meshes.map(mesh => ({ matrix: new InstanceDirtySpan(mesh.instanceMatrix), seed: new InstanceDirtySpan(mesh.geometry.attributes.instanceSeed) }));
     for (const mesh of this.meshes) mesh.count = 0;
@@ -174,7 +178,7 @@ export class GlacierSeracView {
     if (this.lodBatches.updateFocus(cameraWorld) && this.meshes.length) this.publicationPending = true;
     this.residency.refocus(cameraWorld.x, cameraWorld.z);
     if (this.residency.step(this.resolve, shouldYield)) this.publicationPending = true;
-    if (this.publicationPending && !shouldYield() && this.write(publicationBudget)) this.publicationPending = false;
+    if (this.publicationPending && !shouldYield() && this.write(publicationBudget, shouldYield)) this.publicationPending = false;
     this.anchor.place(this.root, this.floatingOrigin.getState());
   }
 

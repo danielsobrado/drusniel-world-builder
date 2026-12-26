@@ -58,6 +58,7 @@ export class AlpineRockView {
     scene.add(this.root);
     this.anchor = new InstanceAnchor();
     this.meshes = [];
+    this.farGeometries = new Map();
     this.snowCapMaterial = null;
     this.snowCapMeshes = [];
     this.lodBatches = new GeologyLodBatches({ enabled: config?.enhancements?.geologyLod, kinds: ALPINE_ROCK_KINDS, cellMeters: ALPINE_CELL_METERS, admission: config?.enhancements?.regionalGeologyAdmission ? config.enhancements.geologyAdmissionBudget : null });
@@ -136,11 +137,12 @@ export class AlpineRockView {
     return kept.length ? kept : null;
   }
 
-  ensureMeshes() {
-    if (this.meshes.length) return;
-    const material = createAlpineRockMaterial();
-    const farGeometries = new Map();
-    for (let batch = 0; batch < this.lodBatches.count; batch++) {
+  /** Sculpts the shapes one at a time, so the first one near does not hold a frame for all of them. */
+  ensureMeshes(shouldYield = () => false) {
+    const material = this.meshes[0]?.material ?? createAlpineRockMaterial();
+    const farGeometries = this.farGeometries;
+    while (this.meshes.length < this.lodBatches.count) {
+      const batch = this.meshes.length;
       const kind = this.lodBatches.kind(batch);
       const far = this.lodBatches.isFarBatch(batch);
       let geometry;
@@ -159,7 +161,9 @@ export class AlpineRockView {
       this.meshes.push(mesh);
       this.terrainView.drawPreparation?.register(mesh);
       this.snowCapMeshes.push(null);
+      if (this.meshes.length < this.lodBatches.count && shouldYield()) return false;
     }
+    return true;
   }
 
   ensureSnowCapMesh(batch) {
@@ -183,11 +187,11 @@ export class AlpineRockView {
     return capMesh;
   }
 
-  write(publicationBudget = null) {
+  write(publicationBudget = null, shouldYield = undefined) {
     const rocks = this.residency.values().flat();
+    if (rocks.length && !this.ensureMeshes(shouldYield)) return false;
     if (!admitInstancePublication(publicationBudget, this.lodBatches.count, CAPACITY, 17)) return false;
     this.anchor.follow(this.floatingOrigin.getState());
-    if (rocks.length) this.ensureMeshes();
     this.lodBatches.plan(rocks, this.meshes, CAPACITY);
     const dirty = this.meshes.map(mesh => ({ matrix: new InstanceDirtySpan(mesh.instanceMatrix), snow: new InstanceDirtySpan(mesh.geometry.attributes.instanceSnow) }));
     for (const mesh of this.meshes) mesh.count = 0;
@@ -247,7 +251,7 @@ export class AlpineRockView {
     if (this.lodBatches.updateFocus(cameraWorld) && this.meshes.length) this.publicationPending = true;
     this.residency.refocus(cameraWorld.x, cameraWorld.z);
     if (this.residency.step(this.resolve, shouldYield)) this.publicationPending = true;
-    if (this.publicationPending && !shouldYield() && this.write(publicationBudget)) this.publicationPending = false;
+    if (this.publicationPending && !shouldYield() && this.write(publicationBudget, shouldYield)) this.publicationPending = false;
     this.anchor.place(this.root, this.floatingOrigin.getState());
   }
 

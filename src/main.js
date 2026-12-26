@@ -36,7 +36,9 @@ import { EditorWorkspace } from './editor/ui/workspace/EditorWorkspace.js';
 import { EnvironmentLookRenderer } from './editor/environment/EnvironmentLookNodes.js';
 import { InfiniteTerrainView } from './editor/InfiniteTerrainView.js';
 import { MacroFarTerrainView } from './editor/world/MacroFarTerrainView.js';
-import { createLocationRuntime } from './editor/locations/createLocationRuntime.js';
+import { createLocationRuntime, loadsSurfaceBehind } from './editor/locations/createLocationRuntime.js';
+import { savedSurfaceAnchor } from './editor/locations/LocationRuntime.js';
+import { SurfaceBackgroundLoad } from './editor/locations/SurfaceBackgroundLoad.js';
 import { CameraCutCoordinator } from './editor/world/CameraCutCoordinator.js';
 import { WorldMapController } from './editor/map/WorldMapController.js';
 import { WorldMapUi } from './editor/map/WorldMapUi.js';
@@ -439,7 +441,11 @@ async function initializeEditor(restoreState, resources, startup, launch = null)
     threshold: config.world.floatingOriginThreshold,
     snapSize: config.world.chunkSize * config.map.tileSize,
   });
+  // A session resumed inside a location starts at the way out of it, and loads on from there.
+  const surfaceBehind = !restoreState && !perfQaConfig && loadsSurfaceBehind(window.location.search);
+  const surfaceAnchor = !surfaceBehind ? null : savedSurfaceAnchor(window.localStorage, window.location.search);
   if (restoreState) { floatingOrigin.originX = restoreState.origin.x; floatingOrigin.originZ = restoreState.origin.z; }
+  else if (surfaceAnchor) floatingOrigin.update(surfaceAnchor);
 
   const voxelWorldLayout = createVoxelWorldLayout(config.voxelPrototype, config.map);
   const voxelStampStore = new VoxelStampStore({
@@ -492,7 +498,7 @@ async function initializeEditor(restoreState, resources, startup, launch = null)
       resolveAzgaarOptions: promptAzgaarImportOptions,
     })
     : null;
-  const deferInitialTerrain = Boolean(restoreState || bootSceneSettings?.pendingWorldKey
+  const deferInitialTerrain = Boolean(restoreState || surfaceAnchor || bootSceneSettings?.pendingWorldKey
     || isLoadableMap(bootSceneSettings?.document.map));
   try {
     await startup.wait(terrainView.initialize({
@@ -2311,6 +2317,46 @@ const settlementGroundBounce = new SettlementGroundBounce(
   terrainView.minimapPreparation = ui.minimap;
   terrainView.queryWorkBudget = deferredWork;
   const loadFrameGate = createLoadFrameGate(window.location.search);
+  // One slice of the world's loading without its frame, for a session that resumed inside a location.
+  const loadSurfaceSlice = ({ timestamp, camera, canonical }) => {
+    const stationary = { x: 0, z: 0 }, always = () => true;
+    // Start-up leaves the loading screen's allowance on; here the player is playing.
+    drawPreparation.endLoading();
+    deferredWork.setWarmup(false);
+    derivedCache.setLoading(false);
+    deferredWork.beginFrame();
+    try {
+      drawPreparation.beginFrame(deferredWork);
+      deferredWork.run(() => stylizedSurface.beginFrame(timestamp));
+      let partitionDesired = null;
+      if (worldPartition.config.enabled) {
+        Object.assign(wpPrimarySourceScratch, { type: STREAMING_SOURCE_TYPE.PLAYER, worldPosition: canonical, velocity: stationary });
+        worldPartition.upsertSource(wpPrimarySourceScratch, timestamp);
+        const budgetMs = deferredWork.available(config.worldPartition.scheduler.mainThreadBudgetMs);
+        deferredWork.run(() => worldPartition.update({ now: timestamp, budgetMs, isIdle: true }));
+        partitionDesired = worldPartition.lastDesired;
+      }
+      terrainView.updateStreamingFrame(canonical, timestamp, false, { velocity: stationary, partitionDesired });
+      stylizedSurface.workBudgetMs = deferredWork.peek(stylizedSurface.frameBudgetMs);
+      stylizedSurface.update(timestamp, camera, null);
+      settlementView.update(canonical, timestamp, always, camera, deferredWork, 1);
+      objectView.update(timestamp, camera, deferredWork);
+      drawPreparation.priority.update(canonical, floatingOrigin.getState(), timestamp, { x: 0, z: -1 });
+      Object.assign(publicationContext, { camera, canonicalFocus: canonical, frameTimestamp: timestamp });
+      publicationScheduler.runFrame({ budget: deferredWork, context: publicationContext });
+      drawPreparation.hidePending();
+    } finally {
+      deferredWork.endFrame();
+    }
+  };
+  if (surfaceBehind) locations.runtime.surfaceLoad = new SurfaceBackgroundLoad({
+    step: loadSurfaceSlice, renderer: terrainView.renderer, floatingOrigin,
+    groundHeight: (x, z) => terrainView.getWorldHeight(x, z),
+    isReady: () => {
+      const { blockers } = readWorldReadiness({ terrainView, surface: stylizedSurface, playerController, camera: viewModeController.camera });
+      return blockers.every((name) => name === 'collision' || name === 'reflections');
+    },
+  });
   const runWorldFrame = (timestamp, guard) => {
 
     const frameTimestamp = Number.isFinite(timestamp) ? timestamp : performance.now();

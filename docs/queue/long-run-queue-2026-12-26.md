@@ -2012,6 +2012,23 @@ were trimmed and levelled offline but not heard in game.
 - Resuming inside a city after a reload: **passed** (2026-12-25, Duskhynnocrin). Reloaded twice inside, at the QA address and at the
   plain one: back in the same city after 28 and 26 s, at its entrance, with the way out kept. Leaving then took 52 s, because the
   surface world had not been loaded yet, and ended by the same gate. No errors.
+- **Correction 2026-12-26:** those two reloads came back in the Demo World, where the gate's place is open sea, so the 52 s says nothing.
+  The automated browser cancels the question Ilondar's import asks at start-up (`Azgaar import cancelled`). A test must open
+  `?settings=/settings/ilondar-authored-natural-world.json`, accept that question, and check that the town exists.
+- Reload inside Duskhynnocrin again, in Ilondar (2026-12-26, `laptop-rtx5050`, headless, main after `9ae63eca`): **passed**, inside after 48 to 68 s and
+  back at the same gate. One reload of ten was still not inside after 150 s; the cause is not known. The way out:
+
+  | | Way out |
+  | --- | --- |
+  | Now, leaving at once | 36.1 and 44.4 s; 119.8 s with nothing cached |
+  | Start-up at the gate only, leaving at once | 60.2 s (one run, so no gain shown) |
+  | `backgroundSurfaceLoad`, leaving after 15 s | 30.5 s |
+  | `backgroundSurfaceLoad`, once it has finished (88 to 93 s; 169 s on a busy machine) | 4.4 s; 7.3 s on the busy machine |
+
+- **`backgroundSurfaceLoad` is off** (`config/instanced-locations.yaml`; `?surfaceLoad=1` for a look): while it loads, the city stutters. In
+  88 s 18 of 6,600 sampled frames took over 0.1 s, about eight of them half a second; without it none in 240 did. The loading's own code never
+  held a frame longer than 0.14 s. In the half-second pauses the page was idle, waiting for the graphics driver.
+- Icebergs sculpted all their shapes in one frame, 1.9 s, wherever the first one came near. They, the alpine rocks and the seracs now sculpt one a turn.
 
 - **Gates partly seen 2026-12-24 (`laptop-rtx5050`, main after `9217866c`), cities not entered.** Metasadhell, Buguall and
   Kerarithalk show a closed gate set in rock, with nothing of an old town round it. Kerarithalk's first shot, taken as soon

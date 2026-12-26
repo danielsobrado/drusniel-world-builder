@@ -56,7 +56,7 @@ npm run build
 
 ## TODO: native acceptance
 
-Follow the [long-run queue](../../queue/long-run-queue-2026-12-25.md), [performance QA](../../guides/qa/perf-qa-2026-12-22.md) and existing water/environment GPU gates. Do not start a browser or timed run without the user's explicit PC availability approval.
+Follow the [long-run queue](../../queue/long-run-queue-2026-12-26.md), [performance QA](../../guides/qa/perf-qa-2026-12-22.md) and existing water/environment GPU gates. Do not start a browser or timed run without the user's explicit PC availability approval.
 
 Serve the candidate pinned above using the existing snapshot server, or use a clean checkout at the candidate with Vite:
 

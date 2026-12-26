@@ -4,7 +4,7 @@ Visual evidence for the third-party GLBs registered on 2026-12-20 (see [asset re
 where each now stands in the game, and how it looks beside what was there before.
 
 **Status: wired, not yet captured.** The captures are headed, hardware-WebGPU runs, so they wait in the
-[long-run queue](../../queue/long-run-queue-2026-12-25.md), item 73, until the user says the PC is free. No screenshot
+[long-run queue](../../queue/long-run-queue-2026-12-26.md), item 73, until the user says the PC is free. No screenshot
 below has been taken yet, and no verdict has been given. Fill each one in from the images, not from the code.
 
 ## What is wired

@@ -7,6 +7,21 @@ const IDLE = 'idle', TRANSITION = 'transition', INSIDE = 'inside';
 const FAILURE_NOTICE_MS = 2600;
 const TURNED_AWAY = 'The guards know what you have done, and turn you away.';
 
+/**
+ * Where the player will come back to the surface, when the session resumes inside a
+ * location; null otherwise. Start-up loads the world round this place: round the
+ * map's centre its work was thrown away on the way out.
+ */
+export function savedSurfaceAnchor(storage, search = '') {
+  if (new URLSearchParams(search).has('location')) return null;
+  try {
+    const anchor = JSON.parse(storage?.getItem(STORAGE_KEY) ?? 'null')?.active?.anchor;
+    return Number.isFinite(anchor?.x) && Number.isFinite(anchor?.z) ? { x: anchor.x, z: anchor.z } : null;
+  } catch {
+    return null;
+  }
+}
+
 const nextPaint = () => new Promise((resolve) => {
   requestAnimationFrame(() => requestAnimationFrame(resolve));
 });
@@ -50,6 +65,8 @@ export class LocationRuntime {
     this.readSky = deps.readSky ?? (() => null);
     this.simulated = deps.simulated ?? (() => ({}));
     this.abandonWorldEntry = deps.abandonWorldEntry ?? (() => {});
+    /** Loads the surface behind a session that resumed inside (SurfaceBackgroundLoad); set once the world exists. */
+    this.surfaceLoad = null;
     this.state = IDLE;
     this.current = null;
     this.anchor = null;
@@ -221,6 +238,7 @@ export class LocationRuntime {
   async exit() {
     if (this.disposed || this.state !== INSIDE || !this.current || !this.anchor) return false;
     this.state = TRANSITION;
+    this.surfaceLoad?.stop();
     const player = this.playerController, anchor = this.anchor, leaving = this.current;
     player.cutBlocked = true;
     player.resetInput();
@@ -319,6 +337,7 @@ export class LocationRuntime {
   frame(timestamp) {
     if (this.surfaceReturnHold || !this.current) return;
     const view = this.viewModeController;
+    if (this.state === INSIDE) this.surfaceLoad?.update(timestamp, view.camera, this.worldRenderer);
     view.update(timestamp);
     const camera = view.camera;
     this.current.update(camera, this.readSky());
@@ -329,7 +348,8 @@ export class LocationRuntime {
     }
     if (this.state !== INSIDE) return;
     const feet = this.playerController.state;
-    this.surfaceResidency?.update(undefined, this.current, feet);
+    // Nothing is given back while the surface is still being loaded for the way out.
+    if (!this.surfaceLoad?.active) this.surfaceResidency?.update(undefined, this.current, feet);
     this.#followPeople(feet);
     const exit = this.current.exitNear(feet.x, feet.footY ?? feet.y, feet.z);
     this.nearExit = exit;
@@ -389,7 +409,8 @@ export class LocationRuntime {
       if (saved && this.catalog.sites.has(saved.siteId)) {
         this.anchor = saved.anchor;
         const entered = await this.enter(saved.siteId);
-        if (!entered) { this.anchor = null; this.record.active = null; this.#write(); }
+        if (entered) this.surfaceLoad?.begin(this.anchor);
+        else { this.anchor = null; this.record.active = null; this.#write(); }
         return entered;
       }
     } catch (error) {
@@ -402,6 +423,7 @@ export class LocationRuntime {
     this.disposed = true;
     this.preparation?.abort();
     this.surfaceReturnHold = false;
+    this.surfaceLoad?.stop();
     this.surfaceResidency?.dispose();
     this.current?.dispose();
     this.current = null;

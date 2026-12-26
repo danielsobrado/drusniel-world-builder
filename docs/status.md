@@ -14,7 +14,7 @@ commit. Details stay in the linked document.
 - [Built](#built)
 - [Known defects](#known-defects)
 
-"Item" means a numbered entry of the [long-run queue](queue/long-run-queue-2026-12-25.md). Those runs need the PC, so they
+"Item" means a numbered entry of the [long-run queue](queue/long-run-queue-2026-12-26.md). Those runs need the PC, so they
 start only when the user says it is free.
 
 ## Switched off, and why
@@ -65,8 +65,8 @@ Built and switched on. The run decides whether each stays on.
 | People, wildlife and bandit camps (one den and one camp seen from outside, 2026-12-25) | 67 | [People](guides/gameplay/mock-people-2026-12-18.md), [wildlife](guides/gameplay/wildlife-and-bandits-2026-12-18.md) |
 | Ground plants, debris, shore and water plants culled to the view, each plant on its own | 83 | [Guide](guides/vegetation/ground-detail-drawing-2026-12-25.md) |
 | Simpler versions of code-made ground plants and debris, chosen by pixel error | 84 | [Guide](guides/vegetation/ground-detail-drawing-2026-12-25.md) |
-| Mountain road cuttings and far terrain colour | 54, 55 | [Queue](queue/long-run-queue-2026-12-25.md) |
-| Fix for the instanced morph crash | 74 | [Queue](queue/long-run-queue-2026-12-25.md) |
+| Mountain road cuttings and far terrain colour | 54, 55 | [Queue](queue/long-run-queue-2026-12-26.md) |
+| Fix for the instanced morph crash | 74 | [Queue](queue/long-run-queue-2026-12-26.md) |
 | Ocean P3 and P4 (P0–P2 passed on the RTX 5050; all candidates on cost nothing at the coast, 2026-12-25) | Own queue | [Ocean TODO](queue/ocean-gpu-acceptance-todo-2026-12-25.md) |
 | Shared environment GPU work, P3 onwards | Own queue | All candidates on against off, 2026-12-25: a third faster in a town, equal at the coast. P0 and P1 passed on the CPU. P2, impostor compaction, was correct but 15–25% slower, so it was rejected. [TODO](queue/shared-gpu-environment-acceptance-todo-2026-12-25.md), [run order](queue/shared-gpu-environment-run-queue-2026-12-18.md), [plan](plans/rendering/shared-gpu-environment-optimization-2026-12-13.md) |
 | Particle orientation, settlement materials, shared air motion | Own report | [Tranche 12](reports/critical-path/critical-path-review-tranche-12-p0-2026-12-14.md) |
@@ -86,7 +86,7 @@ numbered 46.
 | [Foliage LOD and shadows](plans/vegetation/foliage-lod-and-shadow-roadmap-2026-12-01.md) | Lighting calibration | Proxy fidelity; leaf shadows apart from building shadows |
 | [Pass-specific rendering](plans/pass-specific-rendering/README.md) | Audit and first slice | Item 7 was inconclusive |
 | [Performance](plans/performance/performance-plan-2026-12-25.md) | Phase 0: cost counters by ground-detail layer, and QA switches for debris, shore, aquatic and town. Phase 1: plants culled to the view, simpler versions by pixel error. Phase 4a: the cache saves refused pages later instead of dropping them. Phase 2: the horizon culler and cluster heights left the main thread | Timed 2026-12-25: GPU p50 forest 18 → 13.6 ms, town 23.6 → 20.4, coast 8.2 → 6.1. Next: street occlusion (8–10 ms in a town test), simpler versions of authored plants, less processor work a frame at the coast, which moves at 73 FPS instead of 84 (item 83), the walking look (items 83 and 84); then phases 3, 4b, 5 and 4c |
-| [Movement memory](plans/memory-optimization/movement-memory-retention-plan-2026-12-02.md) | Root leak fixed; after a visit, large towns leave Windows 1.4 to 5.2 GB more memory (2026-12-25, [item 66](queue/long-run-queue-2026-12-25.md)) | Native A/B, stress matrix and WebGL soak; two disposal sites. [Wider plan](plans/memory-optimization/memory-optimization-plan-2026-12-01.md) |
+| [Movement memory](plans/memory-optimization/movement-memory-retention-plan-2026-12-02.md) | Root leak fixed; after a visit, large towns leave Windows 1.4 to 5.2 GB more memory (2026-12-25, [item 66](queue/long-run-queue-2026-12-26.md)) | Native A/B, stress matrix and WebGL soak; two disposal sites. [Wider plan](plans/memory-optimization/memory-optimization-plan-2026-12-01.md) |
 | [Three.js r187](plans/rendering/three-r187-improvement-roadmap-2026-11-26.md) | Running on r187; PRs 03, 04 and 06 measured, not promoted | The remaining candidates are fixtures only |
 | [Wall builder](plans/tiny-glade-wall-builder/README.md) | Phases 1–10 | [Phase 11](plans/tiny-glade-wall-builder/phase-11-look-feel-and-usability-2026-10-02.md) and the [fidelity ledger](plans/tiny-glade-wall-builder/full-fidelity-improvements-2026-10-02.md) |
 | [Medieval construction](plans/procedural-medieval-construction/README.md) | Workshop, free-form roofs, masonry LOD 0–2 | GPU construction renderer; damage and gameplay |
@@ -137,7 +137,8 @@ took over its job.
 | Defect | Where |
 |---|---|
 | Two of Ilondar's 502 towns, Khuzd and Ellenemyuet, have no place in the world: no land lies within 5 km of their map points. The other 34 that were missing were brought back on 2026-12-25; six of them have been seen in the game | Item 60 |
-| Leaving an underground city after a reload takes about 52 s, against 4.5 to 10 s without one: the surface world is loaded only on the way out | Item 59 |
+| Leaving an underground city after a reload takes 36 to 120 s, against 4.5 to 10 s without one: the surface is loaded only on the way out. Loading it while the player is inside (`backgroundSurfaceLoad`) brings that to about 5 s but makes the city stutter meanwhile, so it is off | Item 59 |
+| A save inside a city does not say which world it belongs to: open another world and the player is put back in that city, and comes out wherever its gate would be, in the Demo World at sea | Item 59 |
 | After several camera cuts in a row, the grass blades never appear | Item 77 |
 | The impostors do not match the meadow trees' new bark scale, so `validate:assets:production` fails until the rebake | Item 77 |
 | `npm run qa:postprocessing:browser` needs a new run on the current Three.js revision | [Guide](guides/rendering/post-processing-2026-09-28.md) |

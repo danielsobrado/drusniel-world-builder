@@ -1,7 +1,7 @@
 # Performance plan: culling, detail levels, precalculation, caching
 
 **Date:** 2026-12-25. **Baseline:** `main` at `e360ba17`. Status is in [status.md](../../status.md); native runs are items 82 onwards
-of the [long-run queue](../../queue/long-run-queue-2026-12-25.md).
+of the [long-run queue](../../queue/long-run-queue-2026-12-26.md).
 
 ## Context
 

@@ -18,6 +18,12 @@ import { LocationDevMenu } from './ui/LocationDevMenu.js';
  *
  * @returns {{ runtime: LocationRuntime, handleKey(event: KeyboardEvent): boolean, dispose(): void }}
  */
+/** Whether a session that resumes inside a location loads the surface behind it (transitionPolicy.backgroundSurfaceLoad). */
+export function loadsSurfaceBehind(search = '') {
+  const asked = new URLSearchParams(search).get('surfaceLoad');
+  return asked === null ? locationsSource.instancedLocations.transitionPolicy.backgroundSurfaceLoad === true : asked === '1';
+}
+
 export function createLocationRuntime({
   renderer, loading, playerController, viewModeController, cameraCutCoordinator, floatingOrigin, walkMode, baseUrl,
   decorationBudget = null, structureBudget = null,

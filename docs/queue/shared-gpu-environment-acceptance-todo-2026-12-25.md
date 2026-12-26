@@ -2,7 +2,7 @@
 
 Status: IN PROGRESS — P0/P1 CPU preflight PASSED (`ac4488ac`/`ab440d24`); P2 isolated impostor compaction PASSED correctness after fixing 2 GPU bugs (`ab440d24`) and REJECTED for promotion on RTX 5050 (~15–25% slower); P3+ OPEN. Updated 2026-12-25. See
 [roadmap](../plans/rendering/shared-gpu-environment-optimization-2026-12-13.md),
-[general long-run queue](long-run-queue-2026-12-25.md) and
+[general long-run queue](long-run-queue-2026-12-26.md) and
 [performance QA guide](../guides/qa/perf-qa-2026-12-22.md). This is separate from the
 [ocean GPU TODO](ocean-gpu-acceptance-todo-2026-12-25.md).
 
@@ -10,7 +10,7 @@ Status: IN PROGRESS — P0/P1 CPU preflight PASSED (`ac4488ac`/`ab440d24`); P2 i
 gate; the gates now decide whether each stays on. Still off: `detailVisibility`, `r187.depthOnlyOcclusion`
 and `spatialPerformanceOverlay` (reasons in `config/render-enhancements.yaml`). The all-off control arm is `refs/qa/candidates-off`.
 The whole set was timed on against off on 2026-12-25: a third faster in a town, equal at the coast
-([table](long-run-queue-2026-12-25.md)). The gates below stay open for correctness and for snow, sand and storm.
+([table](long-run-queue-2026-12-26.md)). The gates below stay open for correctness and for snow, sand and storm.
 
 
 Implementation reference: `1d16fd3f8b2c8fa033c33a71751434dc1db10906`; test the current clean main including
