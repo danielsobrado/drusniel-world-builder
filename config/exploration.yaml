@@ -44,8 +44,8 @@ residents:
   maxPerSettlement: 36
   wanderRadius: 18
   refreshSeconds: 0.5
-libraryPeople:             # trial: residents made by @drusniel/procedural-npc in place of the stand-ins; ?libraryPeople=1 turns it on
-  enabled: false
+libraryPeople:             # trial: residents made by @drusniel/procedural-npc in place of the stand-ins; ?libraryPeople=0 turns it off
+  enabled: true
   towns: [Hatleham]
   bodies: 12               # different bodies in a town, two draw calls each; people of one race, sex and trade share them
   simplerMeters: 13        # metres from the camera to where a body gets simpler
