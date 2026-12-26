@@ -2,14 +2,14 @@
 
 Built 26 December 2026. In the towns on trial the residents are made by
 [`@drusniel/procedural-npc`](https://github.com/danielsobrado/drusniel-npcs) in place of the
-[stand-ins](mock-people-2026-12-18.md). It is off; `?libraryPeople=1` turns it on for a visit. What it costs is not measured yet: item 86
+[stand-ins](mock-people-2026-12-18.md). It is on since the same day; `?libraryPeople=0` brings the stand-ins back for a visit. Timed and looked at in item 86
 of the [long-run queue](../../queue/long-run-queue-2026-12-26.md).
 
 ## Settings
 
 The `libraryPeople` section of [`config/exploration.yaml`](../../../config/exploration.yaml):
 
-- `enabled`, and `towns` by name (Hatleham, a port of Lumeshire where 36 people live in the streets);
+- `enabled`, and `towns` by name (Hatleham, a port of Lumeshire with 18 people in its streets);
 - `bodies`: how many different bodies a town has at most. Each costs up to two draw calls;
 - `simplerMeters` and `pictureMeters`: where a body gets simpler, and where people become pictures.
 
@@ -29,7 +29,15 @@ The `libraryPeople` section of [`config/exploration.yaml`](../../../config/explo
   matron of that country.
 - If the library cannot be loaded the stand-ins stay.
 
+## Cost
+
+Measured in Hatleham on the RTX 5050 laptop, 1280×720 (item 86): standing in the market square with 15 people about, they take 0.3 ms of a 15 ms frame and 15 draw
+calls, and moving them 0.1 ms of processor time. The stand-ins take 0.8 ms and 15 draw calls there. Running into the town shows no difference beyond that between two
+runs of one version. Towns with more people have not been measured.
+
 ## Limits
+
+- Paving is drawn 4 to 8 cm above the ground people stand on, so feet sink into it. It is so for the stand-ins too, whose robes hide it.
 
 - The crowd's mesh uses all eight vertex buffers WebGPU allows. Nothing can be added to it as an attribute.
 - People drawn as pictures throw no shadow.

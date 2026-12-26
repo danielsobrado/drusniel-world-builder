@@ -2991,7 +2991,22 @@ were trimmed and levelled offline but not heard in game.
 - **Risk:** the saved pages are encoded on the main thread during play. Frame p95 and hitches on B may not exceed A. Watch the peak of `writeQueue.usedBytes` and
   `evictedCount`: more pages fill the 256 MiB store sooner.
 
-### 86. People from the NPC library in Hatleham · native look and town A/B — queued
+### 86. People from the NPC library in Hatleham · native look and town A/B — passed 2026-12-26, on in `main`
+
+- **Result (`4b6e7ebf`, RTX 5050 laptop on mains, installed Chrome, 1280×720):** it stays on. `settlement-approach --burg 21`, `--headed --warmup 8 --duration 10 --settle --gpuTimings 1`,
+  order A B B A B A A B, 20 s between runs:
+
+  | Arm | Frame p50 ms | Frame p95 ms | Longest ms | GPU p50 ms |
+  |---|---|---|---|---|
+  | A, stand-ins | 18.7, 17.7, 17.5, 20.3 | 45, 49, 48, 42 | 76, 77, 70, 69 | 16.9, 16.9, 16.8, 18.6 |
+  | B, library | 19.6, 19.1, 20.0, 19.0 | 49, 37, 42, 43 | 86, 64, 60, 71 | 19.4, 16.6, 18.7, 19.1 |
+
+  B is 0.9 ms slower on average, within the 2.8 ms A varies from itself, but this route meets only three of them. **In the market square** (15 people about, 8 in view), blocks of 300 frames
+  with and without people in one page, one page an arm: the library 14.9 against 14.7 ms, the stand-ins 13.6 against 12.8 (a noisier page); 15 draw calls each.
+- **Arrival:** no late pipeline of theirs, and no longer frame than without them. One run had a draw of 1.2 s on the pictures while still loading; every run has such a stall there, on whatever draws at the time.
+- **Look:** noon and dusk in the square, and one person at 8, 12.6, 13.6, 30, 44 and 46.5 m, magnified to one size. Colour and brightness hold at both switches. At 13 m a thin
+  shoulder strap goes and the shadows of the face get coarser. **Open:** feet sink into the paving, as those of the stand-ins do ([status](../status.md#known-defects)).
+- Not done: a walk by eye for sliding feet, and a town with named or with 36 people.
 
 - Added 2026-12-26, [guide](../guides/gameplay/library-people-2026-12-26.md). Preconditions as item 82. Serve the commit that added this item. A is `?libraryPeople=0`, B is
   `?libraryPeople=1`. Seen once in the browser pane that day, with the town still loading: they stand, walk, take the light and turn into pictures.
