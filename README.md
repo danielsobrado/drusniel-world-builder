@@ -1,9 +1,50 @@
 # Drusniel World Builder
 
-A D&D-inspired city builder built with Three.js, with biome-driven regions, settlement simulation, adventuring parties, monsters, factions, and a streamed campaign-scale world (Loading Azgaar maps).
+A D&D-inspired RPG world builder, editor and simulation built with Three.js r187
+and WebGPU. Azgaar Full JSON maps supply the geography, biomes, routes, settlements
+and cultures for a deterministic, streamed campaign-scale world. Explore it in
+player or fly mode, build settlements and interiors, and simulate the lives and
+economies of their inhabitants.
 
-What is built, switched on, waiting for a run and still to do is on the [project status](docs/status.md) page. Guides, plans,
-reports and QA evidence are listed in the [documentation index](docs/README.md).
+## Project status and completion roadmap
+
+The game is playable and under active development. **Implemented does not mean
+enabled, and enabled does not mean accepted.** Many rendering and streaming
+candidates are enabled in `main` for native evaluation; some are deliberately
+disabled because their correctness, visual quality or performance gates failed.
+Do not enable those merely to finish a checklist.
+
+Start here:
+
+| Reference | Purpose |
+| --- | --- |
+| [Project status](docs/status.md) | Single authoritative ledger: built, enabled, disabled, awaiting native acceptance, incomplete and known defects. |
+| [Documentation index](docs/README.md) | Guides, plans, reports and QA evidence by subsystem. |
+| [Native QA queue](docs/queue/long-run-queue-2026-12-26.md) | Numbered runs, test commands, comparison arms, acceptance criteria and recorded results. |
+| [Performance QA guide](docs/guides/qa/perf-qa-2026-12-22.md) | How to produce reproducible native WebGPU evidence. |
+| [World Simulator documentation](world-simulator/README.md) | Population, economy, NPC simulation, validation and game export. |
+
+### Completing the remaining work
+
+Use the status ledger for the latest decisions and the linked plans for implementation
+details. The following is a recommended order of work, not a second status tracker.
+
+| Priority | Workstream and reference |
+| --- | --- |
+| P0 | Fix known world/save, player entry, placement, asset and streaming defects; [known defects](docs/status.md#known-defects), [placement rules](docs/guides/settlements/placement-rules-2026-12-26.md). |
+| P0 | Reduce cold loading, frame-time spikes, coast CPU cost and movement memory retention; [performance plan](docs/plans/performance/performance-plan-2026-12-25.md), [memory plan](docs/plans/memory-optimization/movement-memory-retention-plan-2026-12-02.md). |
+| P1 | Close foliage quality and terrain/material integration; [close-foliage plan](docs/plans/vegetation/close-foliage-geometry-and-lighting-2026-12-19.md), [visual realism programme](docs/plans/visual-realism/00-start-2026-12-20.md). |
+| P1 | Finish generic interior lighting, town craftsmanship and regional architecture; [interior tracker](docs/plans/interior-hybrid-gi/implementation-tracker-2026-12-19.md), [settlement visual-quality plan](docs/plans/settlements/aaa-settlement-visual-quality-plan-2026-12-03.md). |
+| P1 | Finish the remaining LOD phases, weather/vegetation GPU work and full-world water acceptance; [LOD programme](docs/plans/lod-transitions/00-baseline-2026-12-22.md), [shared GPU environment TODO](docs/queue/shared-gpu-environment-acceptance-todo-2026-12-25.md), [ocean GPU TODO](docs/queue/ocean-gpu-acceptance-todo-2026-12-25.md). |
+| P2 | Extend NPC and gameplay integration, finish construction and HUD plans, and replace duplicate building generators with the [Procedural House Lab](https://github.com/danielsobrado/drusniel-procedural-houses) library; see the [in-progress section](docs/status.md#in-progress). |
+
+For each feature, distinguish implementation, default activation, automated test
+execution, native visual/performance acceptance and the final keep/disable decision.
+Record the exact revision, adapter, settings, matched control/candidate results and
+remaining gaps. Update the appropriate row in `docs/status.md` in the same commit
+as the work. Long GPU runs and headed captures require explicit approval under the
+queue rules. CPU tests or software-rendered captures are not a substitute for
+native acceptance.
 
 ## World editor
 
@@ -108,6 +149,16 @@ Clean pages regenerate from the world seed and canonical global coordinates. Onl
 
 Neighboring chunks cannot split at their boundaries because both sides request the same global height samples. Shared edge edits update all resident pages that reference those samples.
 
+### World Partition and level of detail
+
+World Partition, predictive residency and HLOD are enabled in `editor.config.yaml`.
+The regional, settlement, construction, geology and canopy paths simplify far-away
+scenery. Continuous LOD transitions are enabled after the Phase 1 native A/B;
+ground-detail visibility and pixel-error-based mesh simplification are also enabled.
+Their remaining work and exceptions are tracked in [project status](docs/status.md).
+In particular, the published HLOD handoff and horizon occlusion are not default
+paths; consult the current configuration and reported evidence before revisiting them.
+
 ## Save format
 
 Native document version 6 stores:
@@ -204,11 +255,13 @@ Set `enabled: false` to restore the near-only view (and the original fog). The
 backdrop only appears once an Azgaar world is imported; procedural worlds keep
 the near-only streamed terrain.
 
-#### Vista preview
+#### Far vistas
 
-Use `?vista=1` on an Azgaar import to preview the candidate, or `?vista=0`
-for the control. The default is `world.farTerrain.vista.enabled: false`
-in `editor.config.yaml` pending native GPU and visual acceptance.
+Far vistas are enabled by default (`world.farTerrain.vista.enabled: true`
+in `editor.config.yaml`). Use `?vista=1` for the candidate or `?vista=0`
+for the control on an Azgaar import. Native visual and performance acceptance
+is tracked in the [QA queue](docs/queue/long-run-queue-2026-12-26.md)
+(items 63 and 64); being enabled does not mean the feature is fully accepted.
 
 - The regional mesh blends into a simpler Lambert surface across the last
   4 km before the 15 km split. The outer mesh shares the seam and the sky's
@@ -313,6 +366,31 @@ checks are documented in [Gods' End rendering and navigation migration](docs/rep
 
 The player walks as Drusniel, a rigged dark elf, by default. The **Hero** picker in the top bar swaps live between eight authored characters and the procedural drow. The choice is remembered per browser, `?hero=<id>` overrides it, and `character.hero` in `editor.config.yaml` sets the default. A soft contact shadow grounds the hero, footfalls play surface-aware steps, and tree canopy dithers open around the hero in third person. Movement stays owned by the player controller. The walk and run clips advance by distance travelled, so the feet stay planted at any speed. Each foot is planted on the ground under it on slopes, and the arms rise into a cast with every spell. In deep water he treads water when still, swims a front crawl along the surface when moving, and dives head-first when heading down; the swim is posed procedurally, since no rig ships a swim clip. The model streams in after the first frame and never delays startup.
 
+## World Simulator and persistent residents
+
+The [World Simulator](world-simulator/README.md) is a standalone local Python/FastAPI
+backend and TypeScript/React workbench. It models population, households, employment,
+production, markets, caravans, persistent named NPCs, relationships, histories,
+scenario snapshots and deterministic replay. It also provides a local-LLM
+biography and dialogue laboratory.
+
+The game reads resident exports and underground-town needs from `public/world-sim/`.
+The initial committed resident export covers the underground cities and dwarven
+holds, rather than every settlement. The game has its own simulation scenario,
+which advances when the player sleeps while the backend is available.
+
+For live development, run the backend alongside the game in a separate terminal:
+
+```bash
+npm run dev:simulator
+```
+
+See the [game export contract](world-simulator/docs/09-game-export-2026-12-18.md)
+and [sleep integration guide](docs/guides/gameplay/sleep-and-simulation-2026-12-18.md).
+The game still works offline from the committed export. In-game dialogue, matching
+simulated homes to actual buildings, daily routines and full-world resident coverage
+remain integration work. The old `src/sim` library is not the active simulation engine.
+
 ## GPU marching cubes
 
 The voxel terrain uses a fixed nine-slot WebGPU pool by default. Each resident chunk retains its density, smoothed-density, classification, vertex, normal, and indirect-draw buffers.
@@ -350,9 +428,15 @@ See `docs/guides/assets/object-pipeline-2026-10-04.md` for the authoring contrac
 - Voxel stamps are sparse and globally capped by configuration.
 - The vector world map covers the core Azgaar views and overlays, but not editor-only layers such as heraldry, military, economy, trade animation, or the 3D/globe modes.
 - Player collision does not query the GPU marching-cubes surface.
-- Full visual runtime verification still requires a physical WebGPU browser.
+- Native visual and performance acceptance is incomplete for several active
+  candidates. Some features remain prototypes, have failed gates or need matching
+  asset publication. Two Ilondar towns remain without a location.
+- The [known-defect list](docs/status.md#known-defects) records current regressions
+  and blockers; the [disabled-feature list](docs/status.md#switched-off-and-why)
+  explains why experimental paths are not active. The live YAML configuration
+  determines defaults.
 
-These are explicit later phases, not hidden fallbacks or readback paths.
+These are implementation and acceptance gaps, not completed release features.
 
 ## License 
 
