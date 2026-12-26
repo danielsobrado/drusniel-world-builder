@@ -62,6 +62,23 @@ test('a road stays open even for what may stand in a street or a square', () => 
   assert.equal(occupancy.conflict(rect(5, 1, 2, 2, 0.4), { ...options, ignoreRoads: true }), null);
 });
 
+test('a stream between two dry corners, or ground past the town’s own, refuses a footprint', () => {
+  const stream = new SettlementOccupancy({ streets: [], isBuildable: (x) => Math.abs(x - 4) > 1.1, sampleHeight: () => 0 });
+  assert.equal(stream.conflict(rect(0, 0, 20, 6, 0)), 'water');
+  assert.equal(stream.conflict(rect(-8, 0, 20, 6, 0)), null);
+  const bounded = new SettlementOccupancy({ streets: [], isBuildable: () => true, sampleHeight: () => 0, within: 50 });
+  assert.equal(bounded.conflict(rect(0, 45, 6, 6, 0)), null);
+  assert.equal(bounded.conflict(rect(0, 49, 6, 6, 0)), 'beyond');
+});
+
+test('fields and their fences lie in the ground a town drains and keeps clear', () => {
+  const things = [...plan.fields, ...plan.props.filter(({ kind }) => kind === 'fence').map((fence) => ({ ...fence, width: 4, depth: 0 }))];
+  assert.ok(plan.fields.length > 0 && things.length > plan.fields.length);
+  for (const { x, z, width, depth, yaw } of things) for (const [px, pz] of rectCorners(rect(x, z, width, depth, yaw))) {
+    assert.equal(field.settledShare(entry.settlement.cellX + px / 2, entry.settlement.cellZ + pz / 2), 1);
+  }
+});
+
 test('the paths near a point are the ones the ground is graded to', () => {
   const source = { physical: { widthMeters: 2000 }, bounds: { minCellX: 0, minCellZ: 0, widthCells: 1000, heightCells: 1000 }, atlas: { width: 100, height: 100 },
     routes: [{ group: 'roads', points: [[10, 50], [40, 52], [90, 48]] }, { group: 'trails', points: [[50, 5], [50, 95]] }] };

@@ -2075,7 +2075,7 @@ were trimmed and levelled offline but not heard in game.
 
 - Added 2026-12-16. Not approved to run. Same preconditions and snapshot server as item 56, at a SHA that contains
   `src/editor/world/settlements/SettlementRoads.js`. What changed and why:
-  [placement rules](../guides/settlements/placement-rules-2026-12-25.md).
+  [placement rules](../guides/settlements/placement-rules-2026-12-26.md).
 - Walk into Persfordbu, Todtlin and Shiz along the map's road: it has to run open through the gate to the square, with
   houses fronting it. Look at Thenarienor (was mostly in the sea), Jalfa (lake) and Vorkila (bog) from the water's edge.
 - At a farm belt, check that fields, fences and their margins are free of trees, bushes and rocks, and that the clear

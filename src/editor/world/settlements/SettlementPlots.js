@@ -356,7 +356,9 @@ export function planFarms({ profile, signature = null, occupancy, streets, rando
     const back = [-Math.sin(box.yaw), -Math.cos(box.yaw)];
     const offset = box.halfDepth + 3 + fieldDepth / 2;
     const field = rect(box.x + back[0] * offset, box.z + back[1] * offset, fieldWidth, fieldDepth, box.yaw);
-    if (occupancy.fits(field, { clearance: 2 })) {
+    // Asked for with the fence that will stand along its edge.
+    const fence = buildingEntry('fence', 0).footprint[1];
+    if (occupancy.fits(rect(field.x, field.z, fieldWidth + fence, fieldDepth + fence, field.yaw), { clearance: 2 })) {
       occupancy.claim(field, { soft: true });
       fields.push({ x: field.x, z: field.z, width: fieldWidth, depth: fieldDepth, yaw: field.yaw });
     }

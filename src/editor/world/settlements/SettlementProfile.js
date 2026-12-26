@@ -47,8 +47,11 @@ export function townSize(population, size = classFor(population)) {
 /** What shows above ground of a town that lives below it (SettlementGatePost), in metres. */
 export const GATE_POST = Object.freeze({ radius: 30, reach: 42, courtRadius: 9, distance: 15, wardens: 4 });
 
+/** Width of the edge, inside a town's reach, over which its drained ground gives way to the country round it: nothing of the town's stands there. */
+export const DRAINED_EDGE_METRES = 12;
+
 /** Ground a lone ruin or tower takes up (SettlementOutposts), in metres, and how many wardens keep a tower. */
-export const OUTPOST = Object.freeze({ radius: 27, reach: 36, wardens: 2 });
+export const OUTPOST = Object.freeze({ radius: 27, reach: 27 + DRAINED_EDGE_METRES, wardens: 2 });
 
 /** Ground a cave of beasts and a camp of outlaws take up (SettlementLairs), in metres. The reach leaves room to drain a bog (SettlementField.settledShare). */
 export const LAIR = Object.freeze({ den: Object.freeze({ radius: 9, reach: 24, wardens: 0 }), camp: Object.freeze({ radius: 19, reach: 33, wardens: 0 }) });
@@ -174,7 +177,7 @@ export function settlementProfile(settlement, options = {}) {
     farms,
     rank,
     radius,
-    reach: radius * FARM_BELT.outer + 12,
+    reach: radius * FARM_BELT.outer + DRAINED_EDGE_METRES,
     style,
     kitStyleKey: hasRegionalIdentity ? recipe.architecture.settlementStyleKey : style.key,
     hasRegionalIdentity,

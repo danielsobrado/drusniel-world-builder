@@ -61,7 +61,7 @@ Built and switched on. The run decides whether each stays on.
 | Umbra'kor cities (walked 2026-12-24; `E` at a town's gate works since then, 9 to 16 s to get in on a free graphics card), ruins and towers (three seen from outside, 2026-12-25); crystals, fungi and fronds redrawn 2026-12-25 with materials of their own (`crystal`, `fungus`), seen in all four factions' cities, not timed | 59, 62, 65 | [Carved city](plans/settlements/umbrakor-carved-city-2026-12-17.md), [region peoples](guides/world/region-peoples-2026-12-17.md) |
 | Stonehold skylit holds (walked 2026-12-24; 18 to 60 s to get in from a town; the memory large towns take was cut on 2026-12-25) | 66 | [Guide](guides/settlements/skylit-holds-2026-12-17.md) |
 | Grown buildings, in Sellean only | 61 | [Guide](guides/settlements/grown-buildings-2026-12-17.md) |
-| Placement rules | 60 | [Guide](guides/settlements/placement-rules-2026-12-25.md) |
+| Placement rules | 60 | [Guide](guides/settlements/placement-rules-2026-12-26.md) |
 | People, wildlife and bandit camps (one den and one camp seen from outside, 2026-12-25) | 67 | [People](guides/gameplay/mock-people-2026-12-18.md), [wildlife](guides/gameplay/wildlife-and-bandits-2026-12-18.md) |
 | Ground plants, debris, shore and water plants culled to the view, each plant on its own | 83 | [Guide](guides/vegetation/ground-detail-drawing-2026-12-25.md) |
 | Simpler versions of code-made ground plants and debris, chosen by pixel error | 84 | [Guide](guides/vegetation/ground-detail-drawing-2026-12-25.md) |

@@ -28,8 +28,21 @@ test('towns are planned on the ground that the rivers leave, not on the ridge th
   assert.ok(cut > 100, `the gorge is ${cut} m deep beside the water`);
 });
 
+test('a town is told where the rivers run as they are drawn', () => {
+  const generator = { source, seaLevel: 0, lakeBodies: null, sampleGroundHeight: ridge };
+  learnValleys(generator, config);
+  const model = new WaterTerrainModel({ source, seed: 1, seaLevel: 0, config, sampleBaseHeight: ridge, sampleBaseTile: () => 4 });
+  let wet = 0;
+  for (let x = 100; x <= 400; x += 25) for (let z = 40; z <= 60; z += 0.25) {
+    assert.equal(generator.runsRiver(x, z), model.sampleWaterSurface(x, z) !== null, `${x}, ${z}`);
+    wet += generator.runsRiver(x, z);
+  }
+  assert.ok(wet > 0);
+});
+
 test('a map without rivers or lakes keeps its ground', () => {
   const generator = { source: {}, seaLevel: 0, lakeBodies: null, sampleGroundHeight: ridge };
   learnValleys(generator, config);
   assert.equal(generator.shapeTownGround(250, 50, 320), 320);
+  assert.equal(generator.runsRiver(250, 50), false);
 });

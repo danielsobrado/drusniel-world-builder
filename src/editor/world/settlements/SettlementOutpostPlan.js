@@ -31,7 +31,7 @@ const pickOf = (rows, random) => {
  * @returns {{ squares, streets, buildings, props, rocks }} parts of a settlement plan
  */
 export function planOutpost({ profile, roads = [], random, sampleHeight, isBuildable }) {
-  const occupancy = new SettlementOccupancy({ streets: [], roads, isBuildable, sampleHeight, maxPadFall: PAD_FALL }), styleKey = profile.style.key;
+  const occupancy = new SettlementOccupancy({ streets: [], roads, isBuildable, sampleHeight, maxPadFall: PAD_FALL, within: profile.radius }), styleKey = profile.style.key;
   const buildings = [];
   const stand = (kind, variant, box) => {
     const zones = buildingOpeningZones(styleKey, kind, variant);

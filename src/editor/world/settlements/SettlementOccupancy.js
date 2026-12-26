@@ -2,6 +2,8 @@ import { PlanGrid, rect, rectContains, rectCorners, rectsOverlap, segmentDistanc
 
 /** Steepest ground a pad may sit on, as metres of fall across its corners. */
 const MAX_PAD_FALL = 3.2;
+/** Metres between the points at which the ground under a footprint is asked about: the width of a map cell. */
+const GROUND_STEP = 2;
 /** Bucket size of the street index (m); street points are indexed at least this densely. */
 const STREET_CELL = 16;
 
@@ -76,7 +78,7 @@ function sameFootprint(box, other) {
  * road or a street, and nothing is put in water or on a cliff.
  */
 export class SettlementOccupancy {
-  constructor({ streets, squares = [], roads = [], isBuildable, sampleHeight, maxPadFall = MAX_PAD_FALL }) {
+  constructor({ streets, squares = [], roads = [], isBuildable, sampleHeight, maxPadFall = MAX_PAD_FALL, within = Infinity }) {
     this.streets = streets;
     /** The map's roads, which stay open whatever else a placement may stand on. */
     this.roadGrid = roads.length ? indexStreets(roads) : null;
@@ -86,6 +88,8 @@ export class SettlementOccupancy {
     this.isBuildable = isBuildable;
     this.sampleHeight = sampleHeight;
     this.maxPadFall = maxPadFall;
+    /** Metres from the centre inside which everything has to lie: the ground a town drains and keeps clear of trees. */
+    this.within = within;
     this.grid = new PlanGrid(16);
     this.accessGrid = new PlanGrid(16);
     /** What lies straight before each door and window (openingZones), as boxes with their `kind`. */
@@ -120,11 +124,12 @@ export class SettlementOccupancy {
       if (rectHitsStreets(box, near, streetClearance)) return 'street';
     }
     if (!ground) return null;
-    const samples = [...rectCorners(box), [box.x, box.z]];
-    if (!this.isDry(box)) return 'water';
+    const corners = rectCorners(box), samples = [...corners, [box.x, box.z]];
+    if (corners.some(([x, z]) => Math.hypot(x, z) > this.within)) return 'beyond';
+    if (!samples.every(([x, z]) => this.isBuildable(x, z))) return 'water';
     const heights = samples.map(([x, z]) => this.sampleHeight(x, z));
     if (!heights.every(Number.isFinite) || Math.max(...heights) - Math.min(...heights) > this.maxPadFall) return 'slope';
-    return null;
+    return this.isDry(box) ? null : 'water';
   }
 
   /** Whether a box reaches into one of the map's roads. */
@@ -132,9 +137,17 @@ export class SettlementOccupancy {
     return this.roadGrid !== null && rectHitsStreets(box, this.roadGrid.near(box.x, box.z, box.radius + this.maxHalfRoad * Math.SQRT2), 0);
   }
 
-  /** Whether the ground under a box can be built on, corners and middle. */
+  /** Whether all the ground under a box can be built on: a stream may cross it between two dry corners. */
   isDry(box) {
-    return [...rectCorners(box), [box.x, box.z]].every(([x, z]) => this.isBuildable(x, z));
+    const across = Math.max(1, Math.ceil(box.halfWidth * 2 / GROUND_STEP)), along = Math.max(1, Math.ceil(box.halfDepth * 2 / GROUND_STEP));
+    for (let i = 0; i <= across; i += 1) {
+      const u = (i / across * 2 - 1) * box.halfWidth;
+      for (let j = 0; j <= along; j += 1) {
+        const v = (j / along * 2 - 1) * box.halfDepth;
+        if (!this.isBuildable(box.x + box.ax[0] * u + box.az[0] * v, box.z + box.ax[1] * u + box.az[1] * v)) return false;
+      }
+    }
+    return true;
   }
 
   fits(box, options) {

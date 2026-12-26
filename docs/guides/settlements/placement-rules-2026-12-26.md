@@ -4,8 +4,9 @@ What may stand where, and who is asked. Everything solid asks a rule for its pla
 no room, it takes the nearest free spot or is left out. Nothing is cleaned up afterwards.
 
 `npm run audit:placement` builds the Ilondar map without a browser and counts what breaks a rule, over every town and
-a sample of country. It takes about five minutes and fails if a house stands in water or on a road, or a tree in a
-building or a field. `-- --list` adds places to go and look at, and `-- --towns-only` skips the country.
+a sample of country. It takes about five minutes and fails if anything of a town but a wharf stands in water, on a road or
+past the town's own ground, or a tree in a building or a field. `-- --list` adds places to go and look at, `-- --towns-only`
+skips the country, and `-- --part=1/3` looks at a third of the towns, so that three runs can share the work.
 
 Doors and windows have [rules of their own](opening-rules-2026-12-17.md), and the same command checks them.
 
@@ -29,6 +30,12 @@ Doors and windows have [rules of their own](opening-rules-2026-12-17.md), and th
   lakes that are filled. A town whose point is in the water moves to the nearest land.
   One that has to go farther than about 1 km also needs dry, fairly level room for itself and keeps clear of every other town
   ([`SettlementLand`](../../../src/editor/world/settlements/SettlementLand.js)).
+- **A river is as wide as it is drawn.** `isDryLand` asks the channel that is cut and filled (`runsRiver`, from `learnValleys`),
+  not only the thinner line on the map.
+- **All the ground under a thing is asked about**, every 2 m, not just its corners: a stream can cross between two dry
+  corners. A length of town wall is asked about whole.
+- **What a town has lies in the ground it keeps.** Nothing is put in the last 12 m of its reach, where its drained ground gives
+  way to the country (`within`). A field is asked for together with its fence.
 - **A town is planned on the ground the rivers leave.** Rivers cut their valleys, and lakes their shores, into ground that
   already carries the towns. So a town asks `sampleTownGround`, which has both already
   ([`learnValleys`](../../../src/editor/water/GeneratorValleys.js)). Before 25 December 2026 it did not, and 2,357 houses
@@ -72,12 +79,15 @@ Ellenemyuet (none within 9 km) stay without a town.
 Keeping centres off steep ground moved 27 other towns the same day: 22 by less than 180 m, the others Himlari (256 m), Nealean
 (370 m), Rymamargor (781 m), Klear (896 m) and Ormelve (1,220 m). 2 towers, 21 dens and 12 camps near valleys moved with them.
 
+On 26 December 2026 the audit began to look under the whole of each footprint. It found 14 houses and 12 lengths of wall partly in water,
+11 fields in bog pools and 24 past their town's ground, with their fences. The rules above, added that day, leave none, and no town moved.
+
 ## Left as it is
 
 - Boulders in shallows and rivers are placed there on purpose, by their own rules.
 - About one bush in 200 has its stem inside a trunk. Its leaves hide it, and asking would make bushes wait for trees
   while streaming.
-- A few pieces of furniture touch the soft edge of a road, and a few corners touch a bank.
-  Four buildings stand partly over a river and one over a lake.
+- Wharves stand in water by design.
+- A town by a river may have a gap of a wall length more where the bank begins, and 1 farm field in 20 is no longer sown.
 
 None of this has been seen on a real GPU yet (queue item 60).

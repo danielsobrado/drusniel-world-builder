@@ -14,7 +14,7 @@ import { gradeSettlementIndex, indexPlan } from './SettlementPlanIndex.js';
 import { SettlementOccupancy } from './SettlementOccupancy.js';
 import { planBuildings, planFarms } from './SettlementPlots.js';
 import { SETTLEMENT_PLAN_VERSION } from './SettlementPlanVersion.js';
-import { hashInts, settlementProfile } from './SettlementProfile.js';
+import { DRAINED_EDGE_METRES, hashInts, settlementProfile } from './SettlementProfile.js';
 import { settlementSignature } from './SettlementSignature.js';
 import { roadsOut } from './SettlementRoads.js';
 import { planStones } from './SettlementStones.js';
@@ -119,7 +119,7 @@ export function planSettlement({
   const contouredStreets = contourRefineLanes(rawStreets, sampleHeight, isBuildable);
   const alleys = planPedestrianAlleys({ streets: contouredStreets, squares, profile, isBuildable, random: stream(RNG_TAGS.morphology) });
   const streets = [...contouredStreets, ...alleys];
-  const occupancy = new SettlementOccupancy({ streets, squares, roads, isBuildable, sampleHeight, maxPadFall });
+  const occupancy = new SettlementOccupancy({ streets, squares, roads, isBuildable, sampleHeight, maxPadFall, within: profile.reach - DRAINED_EDGE_METRES });
   // A market hall stands in its square, where nothing else may: claimed before any plot is.
   const halls = marketHalls(squares, occupancy);
   for (const hall of halls) {

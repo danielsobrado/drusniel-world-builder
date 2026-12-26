@@ -4,7 +4,7 @@ import { SettlementLand } from './SettlementLand.js';
 import { placeLairs } from './SettlementLairs.js';
 import { placeOutposts } from './SettlementOutposts.js';
 import { planSettlement } from './SettlementPlanner.js';
-import { settlementProfile } from './SettlementProfile.js';
+import { DRAINED_EDGE_METRES, settlementProfile } from './SettlementProfile.js';
 import { roadsInPlan } from './SettlementRoads.js';
 import { PerfCounters } from '../../performance/qa/PerfCounters.js';
 import { SettlementPlanCache } from './SettlementPlanCache.js';
@@ -14,8 +14,6 @@ const FOOTPRINT_CLEAR = 0.8;
 /** The square is kept clear this far past its rim, up to the house fronts round it. */
 const SQUARE_PAVED_MARGIN = 2.5;
 const INDEX_BUCKET_METRES = 512;
-/** Width of the edge over which a town's drained ground gives way to the country round it. */
-const DRAINED_EDGE_METRES = 12;
 /** Bearings, in plan space, at which the routes leave a circle round the burg. */
 export function routeBearings(routes, center, radiusCells) {
   const bearings = [];

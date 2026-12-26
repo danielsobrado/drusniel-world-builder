@@ -90,7 +90,8 @@ export function planDefences({ profile, occupancy, streets, roads = [], random }
     // Neighbouring lengths abut end to end; test a shorter box so a wall is
     // never refused for touching the length before it.
     const probe = rect(x, z, segment * 0.7, box.halfDepth * 2, yaw);
-    if (occupancy.conflict(probe, { clearance: 0, ignoreStreets: true }) !== null) continue;
+    // The ground is asked about under all of it.
+    if (occupancy.conflict(probe, { clearance: 0, ignoreStreets: true }) !== null || !occupancy.isDry(box)) continue;
     occupancy.claim(probe, { soft: true });
     // Every third length or so is the overgrown variant; which, is fixed by its place in the ring.
     pieces.push({ ...piece('wall', x, z, yaw), variant: index % 3 === 1 ? 1 : 0 });

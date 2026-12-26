@@ -619,7 +619,8 @@ export class AzgaarMacroWorldGenerator {
 
   /**
    * Inside the map, above the coast and off any river or lake. The coast is drawn texel by texel
-   * (sampleTile), so ground the heights between texels lift out of the sea is still sea.
+   * (sampleTile), so ground the heights between texels lift out of the sea is still sea. A river is as
+   * wide as its channel is cut (`learnValleys`), which is more than the line the map draws.
    */
   isDryLand(cellX, cellZ) {
     const x = Math.floor(cellX), z = Math.floor(cellZ);
@@ -628,6 +629,7 @@ export class AzgaarMacroWorldGenerator {
     if (this.heights[this.atlasIndex(Math.floor(position.x), Math.floor(position.y))] < LAND_HEIGHT) return false;
     return this.sampleRawHeight(cellX, cellZ) >= LAND_HEIGHT + 0.5
       && !this.isRiver(x, z)
+      && !this.runsRiver?.(cellX, cellZ)
       && (this.lakeBodies?.levelAt(cellX, cellZ) ?? null) === null;
   }
 
