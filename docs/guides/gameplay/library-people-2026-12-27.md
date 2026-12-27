@@ -43,4 +43,6 @@ runs of one version. Towns with more people have not been measured.
 - The canopy's coloured shade (V01) does not reach these people.
 - Holds, caverns and animals are not part of the trial.
 
-To take a newer library, change the commit in `package.json` and run `npm install`.
+To take a newer library, change the commit in `package.json` and run `npm install`. The game has `9ba4e35` since 27 December 2026: nobody is culled
+while still in view, and frames no longer go to the wrong target while the pictures are painted. It was looked at in Hatleham, near and far; the times
+above are from the version before it.
