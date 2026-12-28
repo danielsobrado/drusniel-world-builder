@@ -36,12 +36,12 @@ export class NpcSystem {
     this.failed = new Set(); this.disposed = false;
     this.root = new THREE.Group(); this.root.name = 'settlement-residents'; scene.add(this.root);
     this.crowd = people ? new TownCrowd({ root: this.root, library: people, onInstalled }) : null;
-    // Residents of a town on trial (MadePeople), who take the stand-ins' part.
+    // Procedural residents share one group across towns.
     if (made) this.root.add(made.group);
   }
   load(record) {
     const { kind } = record;
-    if (record.made) return this.made.load(record);
+    if (record.made) return this.made.load(record).then(template => template ?? this.crowd.load());
     return kind.startsWith(STAND_IN) ? this.crowd.load() : this.assets.load(kind);
   }
   setManifest(records) {
@@ -142,6 +142,19 @@ export class NpcSystem {
       if (this.clearPath(entry, target)) { entry.leg = leg; return target; }
     }
     const centre = record.route?.[entry.leg] ?? record;
+    const spacing = entry.walker?.meetingMeters;
+    if (spacing) {
+      const job = entry.leg ? 'buy' : entry.walker.still;
+      const partner = job === 'buy' ? 'sell' : job === 'guard' ? 'guard' : null;
+      if (partner) for (const other of this.entries.values()) {
+        if (other === entry || other.walker?.crowd !== entry.walker.crowd || other.walker.still !== partner || other.leg) continue;
+        const distance = Math.hypot(entry.x - other.x, entry.z - other.z);
+        if (distance <= spacing || distance / entry.speed >= other.wait || Math.hypot(other.x - other.target.x, other.z - other.target.z) > ARRIVE_DISTANCE) continue;
+        const x = other.x + (entry.x - other.x) * spacing / distance;
+        const z = other.z + (entry.z - other.z) * spacing / distance;
+        if (Math.hypot(x - centre.x, z - centre.z) <= record.wander && this.clearPath(entry, { x, z })) return { x, z, meeting: true };
+      }
+    }
     for (let i = 0; i < 16; i++) {
       const angle = random() * Math.PI * 2, radius = Math.sqrt(random()) * record.wander;
       const target = { x: centre.x + Math.cos(angle) * radius, z: centre.z + Math.sin(angle) * radius };
@@ -234,19 +247,20 @@ export class NpcSystem {
       const dx = entry.target.x - entry.x, dz = entry.target.z - entry.z, distance = Math.hypot(dx, dz);
       const from = { x: entry.x, z: entry.z }, roused = this.confront(entry, stranger, step);
       if (roused) this.fade(entry, entry.definition.clips.walk);
-      else if (distance <= ARRIVE_DISTANCE) {
+      else if (distance <= (entry.target.meeting ? 0 : ARRIVE_DISTANCE)) {
         entry.wait -= step; this.fade(entry, 'idle');
-        if (entry.wait <= 0) { entry.target = this.pickTarget(entry); entry.wait = 1 + entry.random() * 3; }
+        if (entry.wait <= 0) { entry.target = this.pickTarget(entry); entry.wait = (entry.walker?.stopSeconds ?? 1) + entry.random() * 3; }
       } else {
         this.fade(entry, entry.definition.clips.walk);
         const advance = Math.min(distance, entry.speed * step);
-        entry.x += dx / distance * advance; entry.z += dz / distance * advance;
+        if (advance === distance) { entry.x = entry.target.x; entry.z = entry.target.z; }
+        else { entry.x += dx / distance * advance; entry.z += dz / distance * advance; }
         const heading = Math.atan2(dx, dz), turn = Math.atan2(Math.sin(heading - entry.root.rotation.y), Math.cos(heading - entry.root.rotation.y));
         entry.root.rotation.y += turn * Math.min(1, TURN_RATE * step);
       }
       this.place(entry);
       if (entry.walker) {
-        entry.crowd.move(entry.walker, { position: entry.root.position, yaw: entry.root.rotation.y }, Math.hypot(entry.x - from.x, entry.z - from.z), step, { swing: entry.mood === MOOD.menace ? entry.swing : null });
+        entry.crowd.move(entry.walker, { position: entry.root.position, yaw: entry.root.rotation.y }, Math.hypot(entry.x - from.x, entry.z - from.z), step, { leg: entry.leg, swing: entry.mood === MOOD.menace ? entry.swing : null });
         continue;
       }
       const range = camera.position.distanceTo(entry.root.position);

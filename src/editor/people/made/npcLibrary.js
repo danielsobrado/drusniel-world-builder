@@ -2,8 +2,8 @@
  * `@drusniel/procedural-npc` as the game uses it. Import this file only on demand: neither the library nor its
  * workers belong to startup.
  */
-export { PROFESSIONS, RACE_IDS, normalizeNpcRecipe, resolveNpc } from '@drusniel/procedural-npc';
-export { createNpcCrowd } from '@drusniel/procedural-npc/three';
+export { CULTURE_IDS, PROFESSIONS, RACE_IDS, normalizeNpcRecipe, resolveNpc } from '@drusniel/procedural-npc';
+export { TownActivities, createNpcCrowd } from '@drusniel/procedural-npc/three';
 import { createNpcBuilder } from '@drusniel/procedural-npc/three';
 
 /** Bodies are built on threads of their own. */

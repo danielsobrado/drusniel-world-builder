@@ -44,9 +44,30 @@ residents:
   maxPerSettlement: 36
   wanderRadius: 18
   refreshSeconds: 0.5
-libraryPeople:             # trial: residents made by @drusniel/procedural-npc in place of the stand-ins; ?libraryPeople=0 turns it off
+libraryPeople:             # residents made by @drusniel/procedural-npc in place of the stand-ins; ?libraryPeople=0 turns it off
   enabled: true
-  towns: [Hatleham]
+  towns: ['*']             # or a list of settlement names
+  stopSeconds: 12
+  meetingMeters: 1.5
+  tools: { woodcutter: axe }
+  jobs:
+    farmer: farm
+    farmhand: farm
+    digger: farm
+    woodcutter: wood
+    smith: workshop
+    carpenter: workshop
+    artisan: workshop
+    trader: sell
+    merchant: sell
+    guard: guard
+    watchman: guard
+    soldier: guard
+    agriculture: farm
+    crafts: workshop
+    security: guard
+    defense: guard
+    trade: sell
   bodies: 12               # different bodies in a town, two draw calls each; people of one race, sex and trade share them
   simplerMeters: 13        # metres from the camera to where a body gets simpler
   pictureMeters: 45        # and to where people are drawn as pictures, all in one draw call

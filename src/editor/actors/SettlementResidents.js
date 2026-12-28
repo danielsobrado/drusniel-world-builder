@@ -78,9 +78,9 @@ export class SettlementResidents {
       // The outlaws of a camp are people of the town in whose country it lies.
       const camp = settlement.outpost === 'camp', home = camp ? townOfLair(settlement) : settlement.id;
       nearby.add(home);
-      const onTrial = this.made?.covers(settlement) ?? false;
+      const generated = this.made?.covers(settlement) ?? false;
       // Its people come a moment later rather than as stand-ins first.
-      if (onTrial && !this.made.ready()) continue;
+      if (generated && !this.made.ready()) continue;
       const named = this.people?.settlement(home) ?? null;
       const population = (camp ? null : named?.population) ?? this.populationProvider?.(settlement.id) ?? settlement.population;
       const key = `${settlement.id}:${population}:${named?.stateChecksum ?? 'cosmetic'}`;
@@ -92,8 +92,8 @@ export class SettlementResidents {
           ? banditBand(settlement, { tileSize: this.terrainView.worldStore.tileSize, worldSeed: this.generator.worldSeed ?? this.generator.seed ?? 1, spots, named, wardrobe: this.standIns?.wardrobe ?? null })
           : residentManifest(settlement, { tileSize: this.terrainView.worldStore.tileSize,
           worldSeed: this.generator.worldSeed ?? this.generator.seed ?? 1, settings: this.settings, population, spots, named,
-          wardens: plan?.profile.wardens ?? null, wardrobe: this.standIns?.wardrobe ?? null, standInsOnly: onTrial });
-        if (onTrial) manifest = this.made.cast(manifest, { key, culture: resolvePlaceIdentity(settlement).loreRealm });
+          wardens: plan?.profile.wardens ?? null, wardrobe: this.standIns?.wardrobe ?? null, standInsOnly: generated });
+        if (generated) manifest = this.made.cast(manifest, { key, culture: resolvePlaceIdentity(settlement).loreRealm });
         if (!camp) {
           manifest.unshift(...ambush(settlement, { named, wardrobe: this.standIns?.wardrobe ?? null, reach: (entry?.reachCells ?? 0) * field.tileSize,
             centre: { x: settlement.cellX * field.tileSize, z: -settlement.cellZ * field.tileSize }, standsOn: (x, z) => this.npcs.standsOn(x, z) }));

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three/webgpu';
 import * as library from '@drusniel/procedural-npc';
-import { createNpcCrowd } from '@drusniel/procedural-npc/three';
+import { TownActivities, createNpcCrowd } from '@drusniel/procedural-npc/three';
 import { NpcSystem } from '../src/editor/actors/NpcSystem.js';
 import { residentManifest } from '../src/editor/actors/ResidentManifest.js';
 import { resolveExplorationConfig } from '../src/editor/exploration/ExplorationConfig.js';
@@ -19,6 +19,7 @@ test('a town keeps within its bodies, and people keep race, sex and trade as far
     const records = town(realm), cast = plan(records, realm, most), made = cast.filter((record) => record.made);
     assert.deepEqual(cast.map(({ id, x, z }) => [id, x, z]), records.map(({ id, x, z }) => [id, x, z]));
     const { bodies, people } = made[0].made.plan;
+    assert.ok(people.every(recipe => recipe.revision === 2));
     assert.ok(bodies.length <= most, `${realm}: ${bodies.length} bodies`);
     assert.equal(new Set(made.map((record) => record.made.colours)).size, people.length);
     for (const { made: { body, colours }, race } of made) {
@@ -51,7 +52,7 @@ test('the settings are checked, and the trial is off', () => {
 
 /** The library with bodies built here, for there are no workers in Node. */
 const open = async () => ({
-  ...library, createNpcCrowd,
+  ...library, TownActivities, createNpcCrowd,
   createBuilder: () => ({
     look: async (recipe) => {
       const dna = library.resolveNpc(library.normalizeNpcRecipe(recipe));
@@ -101,4 +102,44 @@ test('without the library the stand-ins stay', () => quiet(async () => {
   assert.equal(made.ready(), true);
   assert.equal(made.cast(records, { key: '7:a', culture: 'lumeshire' }), records);
   assert.ok(made.covers({ name: 'Town' }) && !made.covers({ name: 'Town', outpost: 'camp' }) && !made.covers({ name: 'Other' }));
+}));
+
+test('all-town coverage coordinates guards, resumes walking and keeps outposts separate', () => quiet(async () => {
+  const made = new MadePeople({ settings: { ...settings, towns: ['*'], jobs: { guard: 'guard' } }, wardrobe, renderer: null, open });
+  assert.ok(made.covers({ name: 'Anywhere' }));
+  assert.ok(!made.covers({ name: 'Camp', outpost: 'camp' }));
+  made.ready();
+  await new Promise(resolve => setTimeout(resolve));
+  const records = made.cast([1, 2].map(seed => ({ seed, id: String(seed), trade: 'guard', race: 'human' })), { key: 'guards', culture: 'lumeshire' });
+  const template = await made.load(records[0]);
+  const walkers = records.map(record => made.add(record, template));
+  const camera = new THREE.PerspectiveCamera();
+  const move = (actor, x, walked = 0) => made.move(actor, { position: { x, y: 0, z: 0 }, yaw: 0 }, walked, 0.1);
+  for (let i = 0; i < 30; i++) {
+    move(walkers[0], 0);
+    move(walkers[1], 1.5);
+    made.update(0.1, camera);
+  }
+  assert.deepEqual(walkers.map(w => w.figure.doing), ['strike', 'block']);
+  move(walkers[0], -0.1, 0.1);
+  assert.deepEqual(walkers.map(w => w.figure.doing), ['walk', 'guard']);
+  walkers.forEach(w => made.remove(w));
+  made.dispose();
+}));
+
+test('a failed worker falls back for the visit and can retry when the town returns', () => quiet(async () => {
+  let tries = 0;
+  const made = new MadePeople({ settings, wardrobe, renderer: null, open: async () => ({
+    ...await open(), createBuilder: () => ({ look: async () => { tries++; throw new Error('worker'); }, dispose() {} }),
+  }) });
+  made.ready();
+  await new Promise(resolve => setTimeout(resolve));
+  const record = { kind: 'made:demo', made: { plan: { bodies: [{}] } } };
+  const host = { made, crowd: { load: async () => 'fallback' } };
+  for (let i = 0; i < 2; i++) assert.equal(await NpcSystem.prototype.load.call(host, record), 'fallback');
+  assert.equal(tries, 1);
+  made.retain([]);
+  assert.equal(await NpcSystem.prototype.load.call(host, record), 'fallback');
+  assert.equal(tries, 2);
+  made.dispose();
 }));
