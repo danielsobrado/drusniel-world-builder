@@ -1,11 +1,12 @@
 # Procedural town residents
 
-The game loads [the NPC library](https://github.com/danielsobrado/drusniel-npcs) on approach to eligible settlements. It requests generator revision 2 for both the shared bodies and their individual palettes. Use `?libraryPeople=0` for the previous [stand-ins](mock-people-2026-12-18.md).
+The game loads [the NPC library](https://github.com/danielsobrado/drusniel-npcs) on approach to eligible settlements. Shared bodies and individual palettes use revision 3 for orcs and goblins and revision 2 for other races. Use `?libraryPeople=0` for the previous [stand-ins](mock-people-2026-12-18.md).
 
 ## Settings
 
 The `libraryPeople` section of [`config/exploration.yaml`](../../../config/exploration.yaml):
 
+- `anatomy` lists the races that use revision 3. Set it to `[]` and reload to compare the same town in revision 2. Check both distance changes for ear, jaw, tusk and headwear continuity. Follow the [full review checklist](https://github.com/danielsobrado/drusniel-npcs/blob/main/docs/orc-goblin-art-direction.md#revision-3-review) before visual acceptance.
 - `enabled`, and `towns` by name or `['*']` for all towns. Outposts are excluded.
 - `jobs` maps profession, trade, sector or role to a stop activity in that order. `tools` assigns a right-hand tool by profession.
 - `stopSeconds` sets the minimum pause after a walk. `meetingMeters` sets the approach distance for shoppers and sparring partners.
@@ -44,7 +45,7 @@ runs of one version. Towns with more people have not been measured.
 
 ## Activity checks
 
-The game pins NPC library `13aed4e`, which gives dark elves blue-grey skin, white hair and short pointed ears. A resident can work, inspect goods, greet or pray while stopped. A shopper or guard can walk to a nearby available partner over a clear path within the current wander radius. The library coordinates their timing and facing until either moves. Sparring is cosmetic. Combat, world simulation and sleep retain ownership of their existing state.
+The game pins NPC library `7ecc534`, which retains the earlier colour pass that gives dark elves blue-grey skin, white hair and short pointed ears. A resident can work, inspect goods, greet or pray while stopped. A shopper or guard can walk to a nearby available partner over a clear path within the current wander radius. The library coordinates their timing and facing until either moves. Sparring is cosmetic. Combat, world simulation and sleep retain ownership of their existing state.
 
 1. Compare a small town, a large one and a town populated by a World Simulator export with and without `?libraryPeople=0`. Keep the camera, seed, save and time of day fixed. Record the browser, graphics backend, GPU, town and resident IDs.
 2. Follow a named resident to work and the square. Check equipment, reach, grounding and transitions. Look for an obstructed path, hovering tools or an exchange through a wall. Check that nearby guards spar without damage, stop when separated and never replace hostile actors.

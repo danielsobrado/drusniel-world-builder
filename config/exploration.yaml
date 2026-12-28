@@ -47,6 +47,7 @@ residents:
 libraryPeople:             # residents made by @drusniel/procedural-npc in place of the stand-ins; ?libraryPeople=0 turns it off
   enabled: true
   towns: ['*']             # or a list of settlement names
+  anatomy: [orc, goblin]   # revision 3 heads, [] restores revision 2
   stopSeconds: 12
   meetingMeters: 1.5
   tools: { woodcutter: axe }

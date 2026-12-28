@@ -14,6 +14,18 @@ const settings = { towns: ['Town'], bodies: 12, simplerMeters: 13, pictureMeters
 const town = (loreRealm, extra = {}) => residentManifest({ id: 7, name: 'Town', population: 14000, cellX: 1, cellZ: 1, loreRealm }, { tileSize: 4, worldSeed: 3, settings: { maxPerSettlement: 36, wanderRadius: 18 }, wardrobe, standInsOnly: true, ...extra });
 const plan = (records, culture, bodies = 12) => planTownBodies(records, { key: '7:a', culture, bodies, wardrobe, library });
 
+test('the town uses the configured head revision for both bodies and palettes', () => {
+  assert.throws(() => resolveExplorationConfig({ libraryPeople: { anatomy: 'orc' } }));
+  const { anatomy } = resolveExplorationConfig({ libraryPeople: { anatomy: ['orc', 'goblin'] } }).libraryPeople;
+  const records = ['orc', 'goblin', 'human'].map((race, id) => ({ id, race, trade: 'neighbour', seed: 1 }));
+  const cast = planTownBodies(records, { key: 'a', culture: library.CULTURE_IDS[0], bodies: 3, wardrobe, library, anatomy });
+  for (const { race, made: { body, colours, plan } } of cast) {
+    const expected = race === 'human' ? 2 : 3;
+    assert.equal(plan.bodies[body].revision, expected);
+    assert.equal(plan.people[colours].revision, expected);
+  }
+});
+
 test('a town keeps within its bodies, and people keep race, sex and trade as far as those go', () => {
   for (const realm of library.CULTURE_IDS) for (const most of [1, 5, 12]) {
     const records = town(realm), cast = plan(records, realm, most), made = cast.filter((record) => record.made);

@@ -19,7 +19,7 @@ export class MadePeople {
 
   /**
    * @param {object} options
-   * @param {{ towns: string[], jobs: object, tools: object, meetingMeters: number, stopSeconds: number, bodies: number, simplerMeters: number, pictureMeters: number }} options.settings
+   * @param {{ towns: string[], anatomy?: string[], jobs: object, tools: object, meetingMeters: number, stopSeconds: number, bodies: number, simplerMeters: number, pictureMeters: number }} options.settings
    * @param {import('../Wardrobe.js').Wardrobe} options.wardrobe
    * @param {THREE.WebGPURenderer} options.renderer
    * @param {(mesh: THREE.Object3D) => void} [options.onInstalled]
@@ -52,7 +52,7 @@ export class MadePeople {
   /** Records of a town, those the library can draw marked as its own. `key` changes with who lives there. */
   cast(records, { key, culture }) {
     if (!this.#library) return records;
-    return planTownBodies(records, { key, culture, tools: this.settings.tools, bodies: this.settings.bodies, wardrobe: this.wardrobe, library: this.#library });
+    return planTownBodies(records, { key, culture, anatomy: this.settings.anatomy, tools: this.settings.tools, bodies: this.settings.bodies, wardrobe: this.wardrobe, library: this.#library });
   }
 
   /** What is needed to draw somebody whom `cast` has marked: the people of their town. */
