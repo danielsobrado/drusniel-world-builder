@@ -45,7 +45,7 @@ runs of one version. Towns with more people have not been measured.
 
 ## Activity checks
 
-The game pins NPC library `7ecc534`, which retains the earlier colour pass that gives dark elves blue-grey skin, white hair and short pointed ears. A resident can work, inspect goods, greet or pray while stopped. A shopper or guard can walk to a nearby available partner over a clear path within the current wander radius. The library coordinates their timing and facing until either moves. Sparring is cosmetic. Combat, world simulation and sleep retain ownership of their existing state.
+The game pins NPC library `6312d95`. Moods move the mouth as well as brows and lids on the orc and goblin heads, and their hair no longer shows through nose or chin. Dark elves keep blue-grey skin, white hair and short pointed ears. A resident can work, inspect goods, greet or pray while stopped. A shopper or guard can walk to a nearby available partner over a clear path within the current wander radius. The library coordinates their timing and facing until either moves. Sparring is cosmetic. Combat, world simulation and sleep retain ownership of their existing state.
 
 1. Compare a small town, a large one and a town populated by a World Simulator export with and without `?libraryPeople=0`. Keep the camera, seed, save and time of day fixed. Record the browser, graphics backend, GPU, town and resident IDs.
 2. Follow a named resident to work and the square. Check equipment, reach, grounding and transitions. Look for an obstructed path, hovering tools or an exchange through a wall. Check that nearby guards spar without damage, stop when separated and never replace hostile actors.
