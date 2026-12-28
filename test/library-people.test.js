@@ -155,3 +155,10 @@ test('a failed worker falls back for the visit and can retry when the town retur
   assert.equal(tries, 2);
   made.dispose();
 }));
+
+test('town surface previews require an explicit supported mode', () => {
+  const config = materialMode => resolveExplorationConfig({ libraryPeople: { materialMode } });
+  assert.equal(resolveExplorationConfig({}).libraryPeople.materialMode, 'procedural');
+  assert.equal(config('hybrid').libraryPeople.materialMode, 'hybrid');
+  assert.throws(() => config('unknown'), /materialMode/);
+});

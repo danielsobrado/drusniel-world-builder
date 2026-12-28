@@ -19,7 +19,7 @@ export class MadePeople {
 
   /**
    * @param {object} options
-   * @param {{ towns: string[], anatomy?: string[], jobs: object, tools: object, meetingMeters: number, stopSeconds: number, bodies: number, simplerMeters: number, pictureMeters: number }} options.settings
+   * @param {{ towns: string[], anatomy?: string[], materialMode?: string, jobs: object, tools: object, meetingMeters: number, stopSeconds: number, bodies: number, simplerMeters: number, pictureMeters: number }} options.settings
    * @param {import('../Wardrobe.js').Wardrobe} options.wardrobe
    * @param {THREE.WebGPURenderer} options.renderer
    * @param {(mesh: THREE.Object3D) => void} [options.onInstalled]
@@ -74,7 +74,7 @@ export class MadePeople {
     const looks = await Promise.all(plan.bodies.map((recipe) => this.#builder.look(recipe)));
     if (this.disposed) throw new Error('The people library was closed.');
     const { simplerMeters: simpler, pictureMeters: flat } = this.settings;
-    const crowd = createNpcCrowd(looks, { copies: plan.people.length, palettes: plan.people.map((recipe) => resolveNpc(normalizeNpcRecipe(recipe))), simpler, flat, gone: GONE });
+    const crowd = createNpcCrowd(looks, { materialMode: this.settings.materialMode, materialOwner: this.renderer, copies: plan.people.length, palettes: plan.people.map((recipe) => resolveNpc(normalizeNpcRecipe(recipe))), simpler, flat, gone: GONE });
     this.#activities.set(crowd, new this.#library.TownActivities());
     this.group.add(crowd);
     this.onInstalled(crowd);
