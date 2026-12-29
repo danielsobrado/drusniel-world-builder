@@ -162,3 +162,14 @@ test('town surface previews require an explicit supported mode', () => {
   assert.equal(config('hybrid').libraryPeople.materialMode, 'hybrid');
   assert.throws(() => config('unknown'), /materialMode/);
 });
+
+test('opted in races keep their generator across shared bodies and palette rows', () => {
+  assert.throws(() => resolveExplorationConfig({ libraryPeople: { realismRaces: ['unknown'] } }));
+  const { realismRaces } = resolveExplorationConfig({ libraryPeople: { realismRaces: ['orc'], dialogueEnabled: true } }).libraryPeople;
+  const records = ['orc', 'orc', 'goblin'].map((race, id) => ({ id, race, trade: 'neighbour', seed: 1 }));
+  const cast = planTownBodies(records, { key: 'a', culture: library.CULTURE_IDS[0], bodies: 2, wardrobe, library, realismRaces });
+  for (const { race, made: { body, colours, plan } } of cast) {
+    assert.equal(plan.bodies[body].revision, race === 'orc' ? 4 : 2);
+    assert.equal(plan.people[colours].revision, plan.bodies[body].revision);
+  }
+});

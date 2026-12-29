@@ -14,7 +14,7 @@ function recipeOf(record, culture, clothes) {
   const profession = Object.hasOwn(clothes.professions, record.trade) ? record.trade : woman ? 'matron' : 'neighbour';
   const right = clothes.tools[record.profession];
   const overrides = right ? { wear: { right, left: 'none' } } : undefined;
-  return { revision: clothes.anatomy.includes(record.race) ? 3 : 2, overrides, npcId: String(record.id), race: record.race, sexPresentation: Number(woman), context: { profession, culture } };
+  return { revision: clothes.realismRaces.includes(record.race) ? 4 : clothes.anatomy.includes(record.race) ? 3 : 2, overrides, npcId: String(record.id), race: record.race, sexPresentation: Number(woman), context: { profession, culture } };
 }
 
 /** Bodies to each group of people alike: one, and then more where most people share one, up to `most` in all. */
@@ -35,13 +35,13 @@ function shareOut(groups, most) {
  * stay as they were.
  *
  * @param {object[]} records from `castTown`
- * @param {{ key: string, culture: string, anatomy?: string[], tools?: object, bodies: number, wardrobe: import('../Wardrobe.js').Wardrobe, library: { RACE_IDS: string[], PROFESSIONS: object } }} town
+ * @param {{ key: string, culture: string, anatomy?: string[], realismRaces?: string[], tools?: object, bodies: number, wardrobe: import('../Wardrobe.js').Wardrobe, library: { RACE_IDS: string[], PROFESSIONS: object } }} town
  * @returns {object[]} the records; `made` of those the library draws has the `plan` of their town, which is its `bodies` and
  *   `people` as recipes, and says which of them are their own
  */
-export function planTownBodies(records, { key, culture, anatomy = [], tools = {}, bodies: most, wardrobe, library }) {
+export function planTownBodies(records, { key, culture, anatomy = [], realismRaces = [], tools = {}, bodies: most, wardrobe, library }) {
   if (!library.CULTURE_IDS.includes(culture)) return records;
-  const clothes = { wardrobe, anatomy, tools, professions: library.PROFESSIONS }, groups = new Map();
+  const clothes = { wardrobe, anatomy, realismRaces, tools, professions: library.PROFESSIONS }, groups = new Map();
   for (const record of records) {
     if (record.hostile || !record.trade || !library.RACE_IDS.includes(record.race)) continue;
     const recipe = recipeOf(record, culture, clothes), kin = `${recipe.race}:${recipe.sexPresentation}`, alike = `${kin}:${recipe.context.profession}:${recipe.overrides?.wear.right ?? ''}`;

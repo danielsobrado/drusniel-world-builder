@@ -3,7 +3,7 @@
  * workers belong to startup.
  */
 export { CULTURE_IDS, PROFESSIONS, RACE_IDS, normalizeNpcRecipe, resolveNpc } from '@drusniel/procedural-npc';
-export { TownActivities, createNpcCrowd } from '@drusniel/procedural-npc/three';
+export { ResidentDetail, TownActivities, createNpcCrowd } from '@drusniel/procedural-npc/three';
 import { createNpcBuilder } from '@drusniel/procedural-npc/three';
 
 /** Bodies are built on threads of their own. */

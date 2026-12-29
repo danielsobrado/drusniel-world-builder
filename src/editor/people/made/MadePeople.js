@@ -16,16 +16,25 @@ export class MadePeople {
   #activities = new WeakMap();
   #library = undefined;
   #builder = null;
+  #detail = null;
 
   /**
    * @param {object} options
-   * @param {{ towns: string[], anatomy?: string[], materialMode?: string, jobs: object, tools: object, meetingMeters: number, stopSeconds: number, bodies: number, simplerMeters: number, pictureMeters: number }} options.settings
+   * @param {{ towns: string[], anatomy?: string[], realismRaces?: string[], dialogueEnabled?: boolean, materialMode?: string, jobs: object, tools: object, meetingMeters: number, stopSeconds: number, bodies: number, simplerMeters: number, pictureMeters: number }} options.settings
    * @param {import('../Wardrobe.js').Wardrobe} options.wardrobe
    * @param {THREE.WebGPURenderer} options.renderer
+   * @param {(x:number,z:number)=>number} [options.heightAt]
    * @param {(mesh: THREE.Object3D) => void} [options.onInstalled]
    * @param {() => Promise<object>} [options.open] gives what `npcLibrary.js` exports
    */
-  constructor({ settings, wardrobe, renderer, onInstalled = () => {}, open = () => import('./npcLibrary.js') }) {
+  constructor({ settings, wardrobe, renderer, heightAt, onInstalled = () => {}, open = () => import('./npcLibrary.js') }) {
+    if (heightAt && settings.dialogueEnabled) this.ground = (x, z) => {
+      const height = heightAt(x, z);
+      const dx = heightAt(x - 0.04, z) - heightAt(x + 0.04, z);
+      const dz = heightAt(x, z - 0.04) - heightAt(x, z + 0.04);
+      const size = Math.hypot(dx, 0.08, dz);
+      return { height, normal: [dx / size, 0.08 / size, dz / size] };
+    };
     Object.assign(this, { settings, wardrobe, renderer, onInstalled, open });
     this.group = new THREE.Group();
     this.group.name = 'made-people';
@@ -52,7 +61,7 @@ export class MadePeople {
   /** Records of a town, those the library can draw marked as its own. `key` changes with who lives there. */
   cast(records, { key, culture }) {
     if (!this.#library) return records;
-    return planTownBodies(records, { key, culture, anatomy: this.settings.anatomy, tools: this.settings.tools, bodies: this.settings.bodies, wardrobe: this.wardrobe, library: this.#library });
+    return planTownBodies(records, { key, culture, anatomy: this.settings.anatomy, realismRaces: this.settings.realismRaces, tools: this.settings.tools, bodies: this.settings.bodies, wardrobe: this.wardrobe, library: this.#library });
   }
 
   /** What is needed to draw somebody whom `cast` has marked: the people of their town. */
@@ -74,18 +83,23 @@ export class MadePeople {
     const looks = await Promise.all(plan.bodies.map((recipe) => this.#builder.look(recipe)));
     if (this.disposed) throw new Error('The people library was closed.');
     const { simplerMeters: simpler, pictureMeters: flat } = this.settings;
-    const crowd = createNpcCrowd(looks, { materialMode: this.settings.materialMode, materialOwner: this.renderer, copies: plan.people.length, palettes: plan.people.map((recipe) => resolveNpc(normalizeNpcRecipe(recipe))), simpler, flat, gone: GONE });
+    if (this.settings.dialogueEnabled) {
+      this.#detail ??= new this.#library.ResidentDetail(this.#builder, { materialOwner: this.renderer, materialMode: this.settings.materialMode });
+    }
+    const palettes = plan.people.map((recipe) => resolveNpc(normalizeNpcRecipe(recipe)));
+    const crowd = createNpcCrowd(looks, { materialMode: this.settings.materialMode, materialOwner: this.renderer, copies: plan.people.length, palettes, simpler, flat, gone: GONE });
     this.#activities.set(crowd, new this.#library.TownActivities());
     this.group.add(crowd);
     this.onInstalled(crowd);
     // Until they are painted, and if they cannot be, everybody keeps a body.
     crowd.paint(this.renderer).catch((error) => { if (crowd.parent) console.warn('The people cannot be drawn as pictures.', error); });
-    return { crowd, looks };
+    return { crowd, looks, bodies: plan.bodies, palettes };
   }
 
   /** Somebody of a town, for `move` and `remove`. */
-  add({ made: { body, colours, gesture }, seed, profession, trade, sector, role }, { standIn: { crowd, looks } }) {
+  add({ made: { body, colours, gesture }, seed, profession, trade, sector, role }, { standIn: { crowd, looks, bodies, palettes } }) {
     const figure = crowd.join(body, colours + 1, (seed >>> 0) % 997 / 997);
+    this.#detail?.watch({ member: figure, ground: this.ground, id: String(seed) + '-' + colours, parent: crowd, recipe: bodies[body], palette: palettes[colours] });
     const { wear, body: shape } = looks[body].dna;
     const { jobs = {}, stopSeconds, meetingMeters } = this.settings;
     const job = [profession, trade, sector, role].find(key => Object.hasOwn(jobs, key));
@@ -94,6 +108,7 @@ export class MadePeople {
   }
 
   remove({ figure, crowd }) {
+    this.#detail?.remove(figure);
     this.#activities.get(crowd).remove(figure);
     crowd.leave(figure);
   }
@@ -103,11 +118,14 @@ export class MadePeople {
     Object.assign(figure, { x, y, z });
     if (walking || figure.doing === 'walk') figure.yaw = yaw;
     figure.speed = walking ? walked / seconds : undefined;
-    this.#activities.get(crowd).set(figure, walking ? 'walk' : leg ? 'buy' : still, wear);
+    const run = walking && figure.motion?.locomotion && figure.speed > figure.motion.pace * (figure.doing === 'run' ? 1.38 : 1.62);
+    const travel = run ? 'run' : 'walk';
+    this.#activities.get(crowd).set(figure, walking ? travel : leg ? 'buy' : still, wear);
   }
 
   /** Once a frame, after everybody has moved. */
   update(seconds, camera) {
+    this.#detail?.update(seconds, camera);
     for (const crowd of this.group.children) {
       this.#activities.get(crowd).step(seconds);
       crowd.update(seconds, camera);
@@ -126,6 +144,7 @@ export class MadePeople {
 
   dispose() {
     this.disposed = true;
+    this.#detail?.dispose();
     this.retain([]);
     this.#builder?.dispose();
     this.group.removeFromParent();

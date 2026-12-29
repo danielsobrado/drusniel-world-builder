@@ -48,6 +48,8 @@ libraryPeople:             # residents made by @drusniel/procedural-npc in place
   enabled: true
   towns: ['*']             # or a list of settlement names
   materialMode: procedural
+  realismRaces: []
+  dialogueEnabled: false
   anatomy: [orc, goblin]   # revision 3 heads, [] restores revision 2
   stopSeconds: 12
   meetingMeters: 1.5
