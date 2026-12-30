@@ -14,6 +14,7 @@ Status of the work belongs in [status.md](../../status.md), not here.
 | [Houses](lab-integration-houses-2026-12-30.md) | PRs 9 to 13, 24, 27 |
 | [Population Simulator](lab-integration-population-simulator-2026-12-30.md) | PRs 14, 15, 16, 25 |
 | [Valleys](lab-integration-valleys-2026-12-30.md) | PRs 19, 20, 21 |
+| [House styles and faster towns](lab-integration-house-styles-and-towns-2026-12-30.md) | PRs 23, 24 and 28 in detail, and 29 to 31. Where it differs from the other files, it is the later one |
 
 **How to read it.** `houses:src/library/index.ts` is a path in the House Lab's repository; the prefixes are `stones:`,
 `textures:`, `npcs:`, `houses:`, `simulator:` and `valleys:`. A path without a prefix is in this repository. *(new)* marks
