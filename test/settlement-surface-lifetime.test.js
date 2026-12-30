@@ -3,6 +3,7 @@ import test from 'node:test';
 import { Texture } from 'three/webgpu';
 import { SettlementSurfaceLibrary } from '../src/editor/world/settlements/surfaces/SettlementSurfaceLibrary.js';
 import { SETTLEMENT_ROLE_FALLBACK } from '../src/editor/world/settlements/surfaces/SettlementDressing.js';
+import { PerfCounters } from '../src/editor/performance/qa/PerfCounters.js';
 import { SettlementSite } from '../src/editor/world/settlements/view/SettlementSite.js';
 
 const dressing = { ...SETTLEMENT_ROLE_FALLBACK, cobble: 'cobble-cut' };
@@ -126,4 +127,16 @@ test('a stale caller cannot revive a disposed surface library', async () => {
   await assert.rejects(library.generateProcedural('cobble-cut', {}, () => true),
     { cancelled: true, message: /disposed/ });
   assert.equal(library.baker, null);
+});
+
+test('bakes are counted apart from photographs, and waiting for another bake is not counted twice', async () => {
+  const library = new SettlementSurfaceLibrary();
+  let turn = Promise.resolve();
+  library.surfaceBaker = { bake: () => (turn = turn.then(() => new Promise((resolve) => { setTimeout(resolve, 40, { dispose() {} }); }))), dispose() {} };
+  const before = ['settlementSurfaceBakes', 'settlementSurfaceBakeMs'].map((name) => PerfCounters.get(name) ?? 0), started = performance.now();
+  await Promise.all([library.bakeSurface('one', {}), library.bakeSurface('two', {})]);
+  const [bakes, ms] = ['settlementSurfaceBakes', 'settlementSurfaceBakeMs'].map((name, index) => PerfCounters.get(name) - before[index]);
+  assert.equal(bakes, 2);
+  assert.ok(ms > 70 && ms <= performance.now() - started, `${ms} ms`);
+  library.dispose();
 });

@@ -3034,6 +3034,21 @@ were trimmed and levelled offline but not heard in game.
   turned over because a target's first row lies at v = 0. That follows from the code of three.js and has not been seen. If it is wrong, change `pictureRows` and raise `ENCODER_VERSION`.
 - **Then** commit the 24 pictures and `baked.json`. Nothing loads them before PR 28b.
 
+### 89. Town meshes and surface bakes · time on the way into a town — queued
+
+- Added 2026-12-30 with PR 29 of the [house styles and faster towns plan](../plans/libraries/lab-integration-house-styles-and-towns-2026-12-30.md); sizes are in
+  [its report](../reports/settlements/settlement-mesh-and-surface-cost-2026-12-30.md). Preconditions as item 82. Serve the commit that added this item. The first part needs no
+  graphics card, but nothing else may run beside it.
+- **Build times, about 2 minutes on a server:** `node scripts/count-settlement-meshes.mjs`, then
+  `node scripts/measure-settlement-meshes.mjs --places tmp/settlement-meshes/places.json --times --out tmp/settlement-meshes/pc-times.json`. Note the line of Hatleham and the median of a town.
+- **Arrival:** `npm run qa:perf -- --headed --qa settlement-approach --burg 21 --warmup 10 --settle --turn-on-revisit --out tmp/pr29/hatleham-<n>.json`, twice. Hatleham wears `old-market`:
+  setts and gravel are baked. Then twice with `--burg 17` (Goriedbad, `black-setts` with terracotta roofs): brick and plain tiles.
+- **Read in `counters`:** `settlementSurfaceBakes` (2 in each town), `settlementSurfaceBakeMs`, `settlementTextureLoadMs`, `settlementGeometryPrepMs`, and the settle wait. If `settlementSurfaceBakes` is lower,
+  a bake ended before the run began to count: start again farther away.
+- **Second town in one session:** `npm run dev`, go to Hatleham, wait until it stands, then to Goriedbad, and note the time the second pair of bakes takes. Its shaders may be compiled already.
+- **Look, with item 78:** `npm run qa:settlement:lab -- --golden --burg 21`.
+- **Decides:** PR 31 only if building meshes is a real part of arriving. PR 28b takes these bake times as its baseline.
+
 ## Findings waiting for the 0B report
 
 Recorded 2026-12-01, from reading the code at `1643ea82` (nothing run):

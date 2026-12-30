@@ -43,6 +43,7 @@ export class SettlementSurfaceLibrary {
     this.sets = new Map();
     this.baker = null;
     this.surfaceBaker = null;
+    this.bakedUntil = 0;
     this.disposed = false;
   }
 
@@ -94,6 +95,10 @@ export class SettlementSurfaceLibrary {
     this.surfaceBaker ??= new SettlementSurfaceBaker(this.renderer);
     const baked = await this.surfaceBaker.bake(name, config, assertCurrent);
     PerfCounters.inc('settlementTextureLoadMs', performance.now() - started);
+    // Bakes run one at a time, so this one began when it was asked for or when the last one ended.
+    PerfCounters.inc('settlementSurfaceBakeMs', performance.now() - Math.max(started, this.bakedUntil));
+    this.bakedUntil = performance.now();
+    PerfCounters.inc('settlementSurfaceBakes');
     PerfCounters.inc('settlementTexturesLoaded');
     return baked;
   }

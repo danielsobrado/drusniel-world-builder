@@ -295,6 +295,10 @@ Far meshes come on top. `compression: auto` may shrink the packed record further
 
 **3. The limit.** Raise `derivedCache.persistent.maxBytes` from 256 to 448 MiB, with at most 192 MiB for lab meshes, so terrain keeps what it has. PR 29's numbers replace both. The rule: the domain should hold every design of the largest style, 84 meshes for `limestone-slate`, with a quarter to spare.
 
+**Measured on 30 Dec 2026** ([report](../../reports/settlements/settlement-mesh-and-surface-cost-2026-12-30.md)): both numbers stand. The largest style takes 154 MiB packed and
+compressed, and a quarter more makes 192. This holds only with the packed record. Unpacked, a style asks for 290 MiB by the same rule, and 67 of the map's 462 meshes are over the
+16 MiB that a record may hold.
+
 **Eviction.** Least recently used, first inside the domain and then over all. A record over 16 MiB is not stored, and a warning names it. Nothing is kept in main-thread memory.
 
 **4. More at once on a hit.** The pool asks for two designs at a time, which suits builds and slows reads. Let the builder report a hit early, and allow up to `maxOutstandingBuilds` (4) reads. `maxPendingMeshMiB` still caps what waits.
