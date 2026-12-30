@@ -105,6 +105,9 @@ change generators in the library first.**
 
 ## PR 11: library houses in towns (world builder)
 
+The follow-up [visual phase](lab-integration-visual-cohesion-2026-12-30.md) covers the workmanship, relief, windows, planting and
+distance comparisons. Keep the PR 11 generator comparison separate from the finish comparison.
+
 **Done on 2026-12-30,** except the acceptance on the PC (item 95 of the [queue](../../queue/long-run-queue-2026-12-30.md)). It differs from the text below: the switch is `townHouses: library` in `config/labs.yaml`, on, with `?townHouses=workshop` for a comparison;
 near is the library's `street` and far its `middle`, since its `far` lost the shape of a house at 84 m; the houses are routed in `SettlementMeshWorkerClient.js`, not in `SettlementMeshData.js`. Against ours, over 154 houses:
 near triangles 1.03 at the median and 1.89 at most, footprint within 8 cm, roof top within 0.71 m.

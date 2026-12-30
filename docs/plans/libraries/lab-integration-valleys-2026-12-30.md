@@ -2,6 +2,10 @@
 
 Part of the [lab integration plan](lab-integration-plan-2026-12-30.md). PRs 19, 20 and 21. Library `d13698f`, pinned as a tool of the build: the game itself does not import it.
 
+[Visual cohesion](lab-integration-visual-cohesion-2026-12-30.md) extends this track. PR 20 tests the existing deciduous variants.
+PRs 35–37 separately compare planted edges, grass cost and House grove crowns across regions.
+Keep the game's renderer and bake pipeline. [Blind review and timing protocol](lab-integration-visual-gauntlet-2026-12-30.md).
+
 ## What it would replace
 
 | Here today | Size | Comes from |
@@ -59,7 +63,7 @@ then work without a change, nothing is grown on the player's PC, and there is no
 - **Cost:** 3,900 to 6,500 triangles near by, where a meadow tree has about 4,700. The three files add 1.2 MB.
 - **Where they stand:** variants marked `grown: true` in `editor.config.yaml` stand only in the biomes of `valleysBiomes` in `config/labs.yaml`. `?valleys=0` compares. The impostors cover both, so the switch needs no bake.
 - **Placement:** species ids and spacing are the old ones, so no tree moves.
-- **After changing a tree:** `npm run bake:valleys-trees`, `npm run optimize:runtime-assets -- --available-only`, `npm run generate:tree-atlas-colors`, `npm run bake:tree-impostors`, `npm run assets:registry`, `npm run assets:stage`.
+- **After changing a tree:** `npm run bake:valleys-trees`, `npm run optimize:runtime-assets -- --available-only`, `npm run generate:tree-atlas-colors`, `npm run bake:impostors`, `npm run assets:registry`, `npm run assets:stage`.
 
 The rest of this section is the plan as it was.
 
@@ -133,8 +137,8 @@ If 1 or 4 fails after one round of tuning, stop and write the report.
 
 **Size** L. **Risk** high. **Depends on** 20.
 
-## Why it goes last
+## Why broad tree replacement follows the pilot
 
 - Forest and coast are the scenes with the least room, and this changes their largest cost.
 - Every accepted vegetation row in [status.md](../../status.md) that shows a tree would have to be looked at again.
-- Nothing waits for it. Houses remove 71,600 duplicate lines and the Simulator brings a feature to players; Valleys brings variety.
+- The crown and grass experiments can begin before broad replacement. Keep authored assets until the corresponding pilot and per-biome checks pass.
