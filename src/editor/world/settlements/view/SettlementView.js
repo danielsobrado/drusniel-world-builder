@@ -94,6 +94,7 @@ export class SettlementView {
     hlodCoordinator = null,
     horizonCuller = null,
     labBuilder = null,
+    bakedSurfaces = undefined,
   }) {
     this.sunlightProvider = sunlightProvider;
     this.snowGroundByTile = snowGroundByTile;
@@ -135,7 +136,7 @@ export class SettlementView {
       maxRadiusMeters: settlementHlod?.skylineMaxRadiusMeters ?? undefined,
       maxTowns: settlementHlod?.maxResidentSkylines ?? undefined,
     });
-    this.library = new SettlementSurfaceLibrary({ renderer: terrainView.renderer, baseUrl });
+    this.library = new SettlementSurfaceLibrary({ renderer: terrainView.renderer, baseUrl, bakedSurfaces });
     this.sites = new Map();
     this.preparation = settlementPreparationFor(terrainView.worldStore);
     this.plans = this.preparation.plans;

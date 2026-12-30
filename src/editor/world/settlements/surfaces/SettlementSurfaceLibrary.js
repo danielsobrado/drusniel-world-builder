@@ -29,17 +29,19 @@ function configure(texture, colorSpace, repeat = 1) {
  * The surface sets on the GPU, made on demand and counted.
  *
  * A town asks for its dressing as it comes into range: its sets are made in
- * parallel — photographed ones loaded, procedural ones generated from their
- * recipe — a set two towns share is made once, and a set no town in view still
- * wears is released. Nothing here runs at startup; the procedural baker, and
- * the PTL runtime behind it, are not even fetched until a town wants them.
+ * parallel — photographed and prebaked ones loaded, layered ones generated from
+ * their recipe — a set two towns share is made once, and a set no town in view
+ * still wears is released. Nothing here runs at startup; the bakers, and the PTL
+ * runtime behind them, are fetched only for a set that has no files.
  */
 export class SettlementSurfaceLibrary {
-  constructor({ renderer, baseUrl = '/', loader = new THREE.TextureLoader() } = {}) {
+  /** @param {{ bakedSurfaces?: 'files' | 'runtime' }} options where preset surfaces come from (config/labs.yaml) */
+  constructor({ renderer, baseUrl = '/', loader = new THREE.TextureLoader(), bakedSurfaces = 'files' } = {}) {
     this.renderer = renderer;
     this.base = baseUrl.replace(/\/?$/, '/');
     this.root = `${this.base}assets/textures/settlement/`;
     this.loader = loader;
+    this.preferFiles = bakedSurfaces === 'files';
     this.sets = new Map();
     this.baker = null;
     this.surfaceBaker = null;
@@ -47,7 +49,7 @@ export class SettlementSurfaceLibrary {
     this.disposed = false;
   }
 
-  async loadPhotographed(name, config) {
+  async loadFiles(name, config) {
     const started = performance.now();
     const maps = {};
     const loaded = await Promise.allSettled(Object.entries(surfaceSetFiles(name)).map(async ([map, file]) => {
@@ -103,10 +105,23 @@ export class SettlementSurfaceLibrary {
     return baked;
   }
 
+  /** A preset's prebaked files, or the bake they came from where they cannot be had. */
+  async loadSurface(name, config, isCurrent) {
+    if (this.preferFiles) {
+      try {
+        return await this.loadFiles(name, config);
+      } catch (error) {
+        if (!isCurrent()) throw error;
+        console.warn(`The files of settlement surface ${name} could not be loaded; baking it.`, error);
+      }
+    }
+    return this.bakeSurface(name, config, isCurrent);
+  }
+
   loadSet(name, config, isCurrent) {
-    if (config.surface) return this.bakeSurface(name, config, isCurrent);
+    if (config.surface) return this.loadSurface(name, config, isCurrent);
     if (config.ptl) return this.generateProcedural(name, config, isCurrent);
-    return this.loadPhotographed(name, config);
+    return this.loadFiles(name, config);
   }
 
   acquireSet(name) {

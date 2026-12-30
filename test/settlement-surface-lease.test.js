@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { SettlementSurfaceLibrary } from '../src/editor/world/settlements/surfaces/SettlementSurfaceLibrary.js';
 
 test('same-name surface reacquisition does not revive an obsolete bake', async () => {
-  const library = new SettlementSurfaceLibrary({ loader: {} });
+  const library = new SettlementSurfaceLibrary({ loader: {}, bakedSurfaces: 'runtime' });
   const jobs = [];
   let retired = 0;
   library.bakeSurface = (_name, _config, isCurrent) => new Promise(resolve => jobs.push({ isCurrent, resolve }));

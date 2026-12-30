@@ -7,3 +7,6 @@ loadingLanes: 2            # threads while a load is on
 cacheMiB: 192
 # Of one design before gzip. The largest of the map is 10; one that is larger is built on every visit.
 maxRecordMiB: 16
+# Town surfaces made from Texture Lab presets: files (npm run bake:settlement-surfaces) or runtime, which
+# bakes them on the way into a town. ?surfaces=runtime for a comparison.
+bakedSurfaces: files

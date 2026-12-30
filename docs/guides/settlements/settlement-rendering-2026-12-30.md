@@ -254,7 +254,7 @@ fallback and for other uses. Paving needs joints darker than its stones.
 ### Baked surfaces
 
 A set with a `surface` is a [Procedural Texture Lab](https://github.com/danielsobrado/drusniel-procedural-textures)
-surface preset (its `docs/surfaces.md`), baked in GPU memory by `SettlementSurfaceBaker` when a town first wants it.
+surface preset (its `docs/surfaces.md`), loaded from prebaked files, or baked in GPU memory by `SettlementSurfaceBaker` where they are missing.
 The brick walls of `dark-quarter` and `black-setts`, the setts and gravel of `old-market` and `old-town`, the paving
 of Elenoria and Umbra'kor, and the plain-tile and shingle roofs are made this way.
 
@@ -270,10 +270,11 @@ of Elenoria and Umbra'kor, and the plain-tile and shingle roofs are made this wa
 
 A realm's own dressing (`elven-grove`, `umbral-depth`) is worn by all its towns and no others.
 
-**The same surfaces as files.** All their inputs are constants, so `npm run bake:settlement-surfaces` can bake the eight sets
+**The same surfaces as files.** All their inputs are constants, so `npm run bake:settlement-surfaces` bakes the eight sets
 to pictures beside the photographed ones: colour and normals at 1024 pixels, the packed map at 512. It uses software WebGPU, needs a
 full Chromium (Playwright's own, or `CHROME_BIN`) and no graphics card, and stops if the browser has no WebGPU.
-The game does not load them yet: it still bakes. `baked.json` holds a key for each set, made from its recipe, its size, the encoder and the Texture lab's commit, and the hash of each file.
+The game loads them (`bakedSurfaces: files` in `config/labs.yaml`), so no town bakes on arrival; `?surfaces=runtime` bakes as before,
+for a comparison. `baked.json` holds a key for each set, made from its recipe, its size, the encoder and the Texture lab's commit, and the hash of each file.
 `test/settlement-surface-files.test.js` works them out again, so a changed row, a new lab version or an edited picture fails until the
 sets are baked again. With `-- --check` the command bakes again, writes nothing and compares; with `-- --only <set>` it bakes one.
 

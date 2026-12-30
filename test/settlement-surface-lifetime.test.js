@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Texture } from 'three/webgpu';
 import { SettlementSurfaceLibrary } from '../src/editor/world/settlements/surfaces/SettlementSurfaceLibrary.js';
-import { SETTLEMENT_ROLE_FALLBACK } from '../src/editor/world/settlements/surfaces/SettlementDressing.js';
+import { SETTLEMENT_ROLE_FALLBACK, SETTLEMENT_SURFACE_SETS } from '../src/editor/world/settlements/surfaces/SettlementDressing.js';
 import { PerfCounters } from '../src/editor/performance/qa/PerfCounters.js';
 import { SettlementSite } from '../src/editor/world/settlements/view/SettlementSite.js';
 
@@ -34,10 +34,10 @@ test('sites pool buildings only when their building surfaces and timber tone mat
 });
 
 function fixture() {
-  const library = new SettlementSurfaceLibrary();
+  const library = new SettlementSurfaceLibrary({ bakedSurfaces: 'runtime' });
   let fail, disposed = 0, photographed = 0;
   library.bakeSurface = () => new Promise((_, reject) => { fail = reject; });
-  library.loadPhotographed = async name => { photographed++; return { name, dispose() { disposed++; } }; };
+  library.loadFiles = async name => { photographed++; return { name, dispose() { disposed++; } }; };
   return { library, fail: () => fail(new Error('injected load failure')),
     counts: () => ({ disposed, photographed }) };
 }
@@ -77,16 +77,16 @@ test('partially loaded photographed sets release every successful texture on fai
     if (file.includes('-normal')) throw new Error('missing normal');
     const texture = new Texture(); texture.addEventListener('dispose', () => disposed++); return texture;
   } } });
-  await assert.rejects(library.loadPhotographed('cobble-grey', {}), /missing normal/);
+  await assert.rejects(library.loadFiles('cobble-grey', {}), /missing normal/);
   assert.equal(disposed, 2);
   library.dispose();
 });
 
 test('successful completion after release disposes its set without reviving the lease', async () => {
-  const library = new SettlementSurfaceLibrary();
+  const library = new SettlementSurfaceLibrary({ bakedSurfaces: 'runtime' });
   let finish, disposed = 0;
   library.bakeSurface = () => new Promise(resolve => { finish = resolve; });
-  library.loadPhotographed = async name => ({ name, dispose() { disposed++; } });
+  library.loadFiles = async name => ({ name, dispose() { disposed++; } });
   const lease = library.acquire(dressing);
   lease.release();
   finish({ name: 'cobble-cut', dispose() { disposed++; } });
@@ -96,8 +96,8 @@ test('successful completion after release disposes its set without reviving the 
 });
 
 test('a failed fallback releases the other roles and both failed references', async t => {
-  const f = fixture(), load = f.library.loadPhotographed;
-  f.library.loadPhotographed = name => name === 'cobble-grey' ? Promise.reject(new Error('fallback failed')) : load(name);
+  const f = fixture(), load = f.library.loadFiles;
+  f.library.loadFiles = name => name === 'cobble-grey' ? Promise.reject(new Error('fallback failed')) : load(name);
   const warn = console.warn; console.warn = () => {};
   t.after(() => { console.warn = warn; f.library.dispose(); });
   const lease = f.library.acquire(dressing);
@@ -139,4 +139,49 @@ test('bakes are counted apart from photographs, and waiting for another bake is 
   assert.equal(bakes, 2);
   assert.ok(ms > 70 && ms <= performance.now() - started, `${ms} ms`);
   library.dispose();
+});
+
+/** A library whose loader answers as `answer` does, and which counts its bakes and freed maps. */
+function filesFixture(answer) {
+  const counts = { bakes: 0, disposed: 0, files: [] };
+  const library = new SettlementSurfaceLibrary({ loader: { loadAsync: async (file) => {
+    counts.files.push(file);
+    await answer(file);
+    const texture = new Texture();
+    texture.addEventListener('dispose', () => { counts.disposed += 1; });
+    return texture;
+  } } });
+  library.bakeSurface = async (name) => { counts.bakes += 1; return { name, dispose() {} }; };
+  return { library, counts };
+}
+
+test('a preset surface comes from its files, and the baker is left alone', async () => {
+  const { library, counts } = filesFixture(async () => {});
+  const set = await library.acquireSet('brick-english');
+  assert.equal(counts.bakes, 0);
+  assert.deepEqual(counts.files.map((file) => file.split('/').at(-1)).sort(),
+    ['brick-english-arm.webp', 'brick-english-color.webp', 'brick-english-normal.webp']);
+  assert.equal(set.color.repeat.x, SETTLEMENT_SURFACE_SETS['brick-english'].repeat);
+  assert.equal(set.tileMetres, SETTLEMENT_SURFACE_SETS['brick-english'].tileMetres);
+  library.releaseSet('brick-english'); await Promise.resolve();
+  assert.equal(counts.disposed, 3);
+});
+
+test('a missing file is baked instead, and what did load is freed', async (t) => {
+  t.mock.method(console, 'warn', () => {});
+  const { library, counts } = filesFixture(async (file) => { if (file.includes('-arm')) throw new Error('404'); });
+  assert.equal((await library.acquireSet('cobble-cut')).name, 'cobble-cut');
+  assert.deepEqual([counts.bakes, counts.disposed], [1, 2]);
+});
+
+test('a town left while its files load frees them, and starts no bake when they fail', async () => {
+  let open;
+  const gate = new Promise((resolve) => { open = resolve; });
+  const slow = filesFixture(() => gate), broken = filesFixture(async () => { await gate; throw new Error('404'); });
+  const loading = [slow, broken].map(({ library }) => library.acquireSet('cobble-cut'));
+  for (const { library } of [slow, broken]) library.releaseSet('cobble-cut');
+  open();
+  await loading[0];
+  await assert.rejects(loading[1], /404/);
+  assert.deepEqual([slow.counts.bakes, slow.counts.disposed, broken.counts.bakes], [0, 3, 0]);
 });

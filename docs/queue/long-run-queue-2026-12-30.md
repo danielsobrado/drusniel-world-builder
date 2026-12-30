@@ -3104,6 +3104,16 @@ were trimmed and levelled offline but not heard in game.
 - **Older than the mended crowd (item 87), both arms:** the runner marks these runs invalid for the vertex buffer error, and nobody nearer than 45 m has a body. That is the same on A and B, so they compare.
 - **Look:** the same view on the first and the second visit, compared picture by picture.
 
+### 93. Town surfaces from files · looks and arrival — queued
+
+- Added 2026-12-30 with PR 28b of [house styles and faster towns](../plans/libraries/lab-integration-house-styles-and-towns-2026-12-30.md#pr-28b-load-the-files-first-world-builder). Preconditions as item 82.
+  One build serves both arms: A with `--url "http://localhost:5173/?surfaces=runtime"`, B without.
+- **Looks:** the same views of a town in `dark-quarter`, `black-setts`, `old-market`, `elven-grove` and `umbral-depth` on both arms, compared picture by picture. Walls, paving and roofs keep their tone and relief,
+  near and far; no seam, no blur beyond what compression explains.
+- **Arrival:** `npm run qa:perf -- --headed --settle --qa settlement-approach --burg 21 --warmup 10 --out tmp/pr28b/<arm>-<n>.json`, order A B B A, a new `--user-data-dir` for each run. `settlementSurfaceBakes` is 0 on B,
+  where A bakes for about 4 s in a first town (item 89), and the settle wait on B is no longer.
+- **If a set looks wrong:** `bakedSurfaces: runtime` in `config/labs.yaml` bakes all of them again as before.
+
 ## Findings waiting for the 0B report
 
 Recorded 2026-12-01, from reading the code at `1643ea82` (nothing run):
