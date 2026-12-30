@@ -402,7 +402,7 @@ into `public/assets/ground/layers/`: `Grass004` and `Ground037` from ambientCG
 ## Procedural Texture Lab runtime
 
 `procedural-texture-lab` (https://github.com/danielsobrado/drusniel-procedural-textures),
-Apache License 2.0. Its runtime regenerates the material recipes under
+[CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/). Its runtime regenerates the material recipes under
 `public/assets/materials/settlement/`, which are exported from the Lab's presets.
 
 ## Poly Haven textures (CC0)

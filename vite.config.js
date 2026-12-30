@@ -21,7 +21,7 @@ function simulatorProxy() {
 export default defineConfig(({ mode }) => ({
   plugins: [compiledYamlPlugin(), contentLibraryPlugin(root), missingAssetPlugin(root)],
   resolve: {
-    // The PTL runtime ships its own three; it must share the app's single copy.
+    // The labs take three.js from here; a second copy would break their materials.
     dedupe: ['three'],
     alias: [
       { find: /^three$/, replacement: 'three/webgpu' },

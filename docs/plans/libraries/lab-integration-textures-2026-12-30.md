@@ -1,7 +1,7 @@
 # Lab integration: Textures
 
-Part of the [lab integration plan](lab-integration-plan-2026-12-30.md). PRs 3, 4, 18 and 28. Library head `d184a4c`, version 0.4.0; pinned here at
-`b3cea5e`, also 0.4.0, 73 commits behind.
+Part of the [lab integration plan](lab-integration-plan-2026-12-30.md). PRs 3, 4, 18 and 28. Version 0.4.0, pinned here at its head `44fbb2b`
+since PR 4.
 
 ## What we use, and what the check showed
 
@@ -21,6 +21,8 @@ Part of the [lab integration plan](lab-integration-plan-2026-12-30.md). PRs 3, 4
 
 ## PR 3: three.js as a peer (Textures)
 
+**Done** 30 December, `44fbb2b`. `yaml` is a build tool only: the built files do not hold it.
+
 **Goal.** A three.js update in the world builder cannot bring in a second copy.
 
 **Files.** `textures:package.json`. The staged package `@drusniel/ptl-runtime` already does it right (`>=0.187.0 <0.188.0`).
@@ -38,6 +40,8 @@ Check whether the built files need `yaml` at all; the staged package does not li
 **Accept when** `npm run ci` in the lab passes and the world builder's smoke test finds one three.js. **Size** S. **Risk** low. **Depends on** nothing.
 
 ## PR 4: bump and loose ends (world builder)
+
+**Done** 30 December. The town surfaces were baked again: seven sets of eight are the same to the byte, and gravel looks the same side by side.
 
 **Goal.** Current library, no path into its folders.
 

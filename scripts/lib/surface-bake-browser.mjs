@@ -10,7 +10,7 @@ const PAGE = `<!doctype html><link rel="icon" href="data:,"><script type="import
   three: '/node_modules/three/build/three.webgpu.js',
   'three/webgpu': '/node_modules/three/build/three.webgpu.js',
   'three/tsl': '/node_modules/three/build/three.tsl.js',
-  surface: '/node_modules/procedural-texture-lab/dist-runtime/surface.js',
+  surface: `/${path.relative(root, fileURLToPath(import.meta.resolve('procedural-texture-lab/surface'))).split(path.sep).join('/')}`,
 } })}</script>`;
 /** Software WebGPU, so an asset does not depend on the machine that baked it. */
 const BROWSER_ARGS = ['--enable-unsafe-webgpu', '--use-webgpu-adapter=swiftshader', '--ignore-gpu-blocklist'];

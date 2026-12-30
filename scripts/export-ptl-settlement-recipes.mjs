@@ -12,7 +12,7 @@
  * a town comes into view (SettlementProceduralBaker).
  *
  * Usage: npm run export:ptl-settlement-recipes -- [--ptl <checkout>]
- * The checkout defaults to $PTL_ROOT, then ../procedural-texture-lab.
+ * The checkout defaults to $PTL_ROOT, then ../drusniel-procedural-textures.
  */
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
@@ -74,7 +74,7 @@ async function exportInLab(presetIds) {
   });
 }
 
-const ptlRoot = path.resolve(option('--ptl') ?? process.env.PTL_ROOT ?? path.join(rootDir, '../procedural-texture-lab'));
+const ptlRoot = path.resolve(option('--ptl') ?? process.env.PTL_ROOT ?? path.join(rootDir, '../drusniel-procedural-textures'));
 const outDir = path.join(rootDir, 'public/assets/materials/settlement');
 const sets = Object.entries(SETTLEMENT_SURFACE_SETS).filter(([, set]) => set.ptl);
 fs.mkdirSync(outDir, { recursive: true });
