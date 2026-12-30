@@ -17,6 +17,8 @@ The recommended order is:
 
 Tracks 4 and 5 are independent and can run side by side. Valleys goes last because it touches the most performance-gated systems.
 
+The labs share a skeleton but not the details where the world builder plugs in (builders, detail levels, cancelling, mesh attribute names, ground input, seeds, errors, cache keys). A thin shared contract, held first in a `src/labs/` adapter folder in the world builder, fixes that without rewriting any lab; see API alignment across the labs.
+
 ## Which repositories this covers
 
 | Repository | Package | Status in the world builder |
@@ -149,30 +151,147 @@ Every lab installs the same way: a `github:owner/repo#sha` dependency whose `pre
 
 **Watch for.** This is the riskiest of the six: lighting, wind and seasons overlap; the IndexedDB cache needs a budget; every accepted vegetation row in the ledger would need re-acceptance.
 
+## API alignment across the labs
+
+The four mesh labs (Stones, Houses, Valleys, NPCs) share a skeleton, but they differ in about ten details at exactly the points where the world builder plugs in. They need a thin common contract, not a rewrite. Textures and the Population Simulator are different kinds of library and take only the parts of the contract that apply to them.
+
+### What already matches
+
+- **Recipes in, validated:** each has `normalize…Recipe(unknown)` and `parse…Recipe(text)` that fill defaults, so saved data can be passed in safely.
+- **Pure core plus adapters:** a renderer-neutral root entry that returns typed arrays, a `./three` adapter, a `./worker` entry and `./presets`. Stones and Houses also ship `./collision`.
+- **Determinism:** each output comes from a seed in the recipe.
+- **Packaging:** three is an external peer (except in Textures), and sizes are in metres.
+
+### Where they differ
+
+| Concern | Stones | Houses | Valleys | NPCs |
+| --- | --- | --- | --- | --- |
+| Builder | `new RockBuilder(startWorker?)` | `createHouseBuilder({ createWorker, workers, memory, store })` | `new VegetationBuilder(workers, { cacheBytes })` | `new NpcBuilder({ workers, createWorker, cacheBytes, queue })` |
+| No worker | Builds on the calling thread | Builds on the calling thread | Throws | Always starts workers |
+| Detail levels | Numbers (mesh density) | `near`, `middle`, `far` | Numbers | `near`, `middle`, `far` |
+| Cancel | None | `signal` | `signal` | `signal` and `priority` |
+| Cache size | None | `memory` in MB, plus an IndexedDB store | `cacheBytes` | `cacheBytes` |
+| Mesh attributes | `positions`, `normals`, plus tones, wears, mosses and more | `positions`, `normals` per part | `positions`, `normals`, `uvs`, `colors`, `motion`, `indices` | `position`, `normal`, `uv`, `index`, plus skinning |
+| Ground input | `(x, z) => height` | A heightfield grid object (walls) | GPU ground nodes | `(x, z) => { height, normal } \| null` |
+| Seed field | `seed` | `seed` | `seed` | `seedSalt` |
+| Errors | Two typed errors | Plain `Error` | Plain `Error` | Plain `Error` |
+| Cache key | Pack key exported | Internal | Internal | Internal |
+
+Each lab also brings its own idea of light and weather (`HOUSE_WEATHER`, the valleys’ `VegetationEnvironment`, the stones’ texture options), and none of them reads the world builder’s weather.
+
+### The shared contract
+
+One shape for every mesh lab, as world builder code sees it:
+
+```js
+const recipe = normalizeHouseRecipe(saved);           // unknown in, defaults filled, has seed and version
+const builder = createHouseBuilder({ createWorker, workers: 2, cacheBytes: 32e6 });
+const meshes = await builder.build(recipe, { levels: ['near', 'far'], ground, signal });
+meshes[0].level;                                      // 'near'
+meshes[0].attributes;                                 // { position, normal, uv?, color?, index } plus extras
+houseKey(recipe, ['near', 'far']);                    // includes the library version
+builder.dispose();
+```
+
+1. **Recipes:** `normalizeXRecipe(unknown)` and `parseXRecipe(text)`, as today. Every recipe carries an integer `seed` and a `version`.
+2. **Builders:** `createXBuilder({ createWorker?, workers?, cacheBytes? })` returns `{ build, state, dispose }`. With no worker it builds on the calling thread, as Stones and Houses already do.
+3. **Build:** `build(recipe, { levels, ground, signal, priority })` returns meshes in the order of `levels`.
+4. **Levels:** named `near`, `middle` and `far`. A lab may also accept numbers for fine control.
+5. **Mesh data:** three.js attribute names (`position`, `normal`, `uv`, `color`, `index`), with lab-specific attributes under their own names, and `level` and `bounds` on every mesh.
+6. **Ground:** one sampler, `(x, z) => { height, normal } | null`, in the caller’s metres. The NPC library already uses this shape. GPU ground stays an option of the Valleys `./three` adapter.
+7. **Space:** metres, y up, yaw in radians, origin at the object’s own base. The world builder adds its floating-origin offset in its adapter.
+8. **Cache key:** an exported `xKey(recipe, levels)` that includes the library version, so HLOD, IndexedDB and the derived-data cache can all use it.
+9. **Errors:** one error class with a stable `code` for bad input, modelled on the simulator’s `SimulatorError`. A failed worker rejects with a code too.
+10. **Look:** `./three` adapters take an `environment` object (sun, wind, wetness, snow, season) that the world builder fills from its own weather.
+
+### Where the contract lives
+
+The world builder should own it first, in a new `src/labs/` folder: one adapter per lab, and all world builder code imports labs only from there. That gives one pattern straight away, without waiting on six repositories, and stops a change in a lab from rippling through the world builder. Each lab then moves toward the contract in small changes that add and don’t rename (old names stay as aliases for a release), and the matching shim in `src/labs/` is deleted as each one lands. A shared types-only package can come later, once two or more labs implement the contract.
+
+### Before and after, by lab
+
+**Stones.** Before, a class, numeric densities, no cancel:
+
+```js
+const rocks = new RockBuilder(() => new Worker(url));
+const scenes = await rocks.build(recipe, [1, 0.5, 0.2]);
+```
+
+After:
+
+```js
+const rocks = createRockBuilder({ createWorker });
+const scenes = await rocks.build(recipe, { levels: ['near', 'middle', 'far'], ground, signal });
+```
+
+**Houses.** Before, cache size in MB, and walls take their own heightfield grid:
+
+```js
+createHouseBuilder({ createWorker, workers: 2, memory: 64 });
+generateWall(wall, { level: 'near', ground: wallGroundGrid });
+```
+
+After, the same sampler as everyone else, and an exported key:
+
+```js
+createHouseBuilder({ createWorker, workers: 2, cacheBytes: 64e6 });
+generateWall(wall, { level: 'near', ground });
+houseKey(recipe, ['near']);
+```
+
+**Valleys.** Before, workers passed in as objects, a throw with none, a job kind and numeric levels:
+
+```js
+const plants = new VegetationBuilder([w1, w2], { cacheBytes });
+const tree = await plants.build('tree', { recipe, levels: [1, 0.4] });
+```
+
+After, with a calling-thread fallback:
+
+```js
+const plants = createVegetationBuilder({ createWorker, workers: 2, cacheBytes });
+const tree = await plants.build(treeRecipe, { levels: ['near', 'far'], signal });
+```
+
+**NPCs.** Already the closest to the contract: its build options, levels and ground sampler match. Add `seed` beside `seedSalt`, export a key, and add the factory as an alias of the class.
+
+```js
+normalizeNpcRecipe({ ...recipe, seed: 42 });          // seedSalt still accepted
+const people = createNpcBuilder({ createWorker, workers: 2, cacheBytes });
+```
+
+**Textures.** Not a mesh lab. Make three a peer, and let world builder code reach it only through its package entries, never by a path into `dist-runtime`. Its `MaterialRecipe` already carries a format and a version. `ProceduralMaterial` and `SurfaceBaker` should take the same `environment` object where they shade, and throw coded errors.
+
+**Population Simulator.** A different kind of library: a stateful host, not a mesh builder. Its worker client already returns a promise per call and its errors already carry codes. The world builder should use only that worker client, through `WorldSimulatorClient`, once the missing calls are added (meetings, outlaws with slain and evidence, and an event feed).
+
 ## Order of PRs
 
 | # | PR | Repo | Depends on | Risk |
 | --- | --- | --- | --- | --- |
 | 1 | Shared plumbing: full hashes, HTTPS lock, Vite worker rule, labs smoke test, notices, status rows | World builder | None | Low |
-| 2 | Textures: three as a peer (or ptl-runtime package) | Textures | None | Low |
-| 3 | Textures bump; fix the hard bake path and the recipe export default | World builder | 1, 2 | Low |
-| 4 | Stones bump; fingerprint check; worker generation | World builder | 1 | Low |
-| 5 | NPCs: use the library’s resident mapping | World builder | 1 | Low |
-| 6 | Houses: bring the library’s fixes back into the world builder | World builder | None | Medium |
-| 7 | Houses: kernel subpath export | Houses | None | Low |
-| 8 | Houses: dependency, settlements on the library | World builder | 1, 6, 7 | Medium |
-| 9 | Houses: wall adapter behind the compiler client | World builder | 8 | Medium |
-| 10 | Houses: remove duplicate generator folders, move tests | Both | 9 | High |
-| 11 | Simulator: meetings, outlaws and event feed in the host | Population Simulator | None | Medium |
-| 12 | Simulator: local back end behind a switch; persistence; parity tests | World builder | 1, 11 | Medium |
-| 13 | Simulator: regenerate exports from the library; take the Python service off the game path | World builder | 12 | Medium |
-| 14 | Stones packs for settlement stones and HLOD | World builder | 4 | Medium |
-| 15 | Textures layers for surface coatings | World builder | 3 | Medium |
-| 16 | Valleys spike: generator in a worker, behind a flag | World builder | 1 | High |
-| 17 | Valleys: biome mapping, then retire EZ-Tree after QA | World builder | 16 | High |
-| 18 | NPC stand-ins and old character pipeline retired | World builder | 5, acceptance | Medium |
+| 2 | Lab adapters in `src/labs/` implementing the shared contract; world builder code imports labs only from there | World builder | 1 | Low |
+| 3 | Textures: three as a peer (or the ptl-runtime package) | Textures | None | Low |
+| 4 | Textures bump through its adapter; fix the hard bake path and the recipe export default | World builder | 2, 3 | Low |
+| 5 | Stones contract: builder factory, cancel, named levels, exported key | Stones | None | Low |
+| 6 | Stones bump; fingerprint check; worker generation | World builder | 2, 5 | Low |
+| 7 | NPC contract: `seed` beside `seedSalt`, builder factory alias, exported key | NPCs | None | Low |
+| 8 | NPCs: use the library’s resident mapping, through its adapter | World builder | 2 | Low |
+| 9 | Houses: bring the library’s fixes back into the world builder | World builder | None | Medium |
+| 10 | Houses: kernel subpath export, `cacheBytes`, shared ground sampler for walls, exported key | Houses | None | Low |
+| 11 | Houses: dependency, settlements on the library | World builder | 2, 9, 10 | Medium |
+| 12 | Houses: wall adapter behind the compiler client | World builder | 11 | Medium |
+| 13 | Houses: remove duplicate generator folders, move tests | Both | 12 | High |
+| 14 | Simulator: meetings, outlaws and event feed in the host and worker client | Population Simulator | None | Medium |
+| 15 | Simulator: local back end behind a switch; persistence; parity tests | World builder | 2, 14 | Medium |
+| 16 | Simulator: regenerate exports from the library; take the Python service off the game path | World builder | 15 | Medium |
+| 17 | Stones packs for settlement stones and HLOD | World builder | 6 | Medium |
+| 18 | Textures layers for surface coatings | World builder | 4 | Medium |
+| 19 | Valleys contract: calling-thread fallback, named levels, exported key | Valleys | None | Low |
+| 20 | Valleys spike: generator in a worker, behind a flag | World builder | 2, 19 | High |
+| 21 | Valleys: biome mapping, then retire EZ-Tree after QA | World builder | 20 | High |
+| 22 | NPC stand-ins and old character pipeline retired | World builder | 8, acceptance | Medium |
 
-PRs 6–10 and 11–13 can run in parallel. Each world builder PR updates its row in docs/status.md, as the repo’s rules require, and native GPU runs follow the queue rules.
+PRs 9–13 and 14–16 can run in parallel. The library-side contract PRs (3, 5, 7, 10, 14 and 19) are small and can land any time before the world builder PR that needs them; until then the adapter in `src/labs/` carries a shim. Each world builder PR updates its row in docs/status.md, as the repo’s rules require, and native GPU runs follow the queue rules.
 
 ## Risks across the plan
 
