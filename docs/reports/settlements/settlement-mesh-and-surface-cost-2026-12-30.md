@@ -81,12 +81,14 @@ because the lighter version was refused, so they are drawn in full at every dist
 | All meshes of a town, one worker | 5.7 to 23.3 s, median 16.0 |
 | Hatleham | 19.6 s |
 
-The plan reckoned with 0.1 s a mesh and so 6 s for Hatleham, from the guide. This server may well be slower than the game's PC, so the
-true figure lies in item 89. A house with a far tier is built twice, which the 0.1 s may not include.
+On the game's PC it is a third less: a house 127 to 437 ms, median 262; a town 3.8 to 15.7 s, median 10.8; Hatleham 13.3 s (item 89).
+
+The plan reckoned with 0.1 s a mesh and so 6 s for Hatleham, from the guide. A house with a far tier is built twice, which the 0.1 s
+may not include.
 
 ## What is still open
 
-1. Build times on the PC, and the share of arrival they take (item 89).
-2. The time of the bakes in a first and a second town (item 89). `settlementSurfaceBakes` and `settlementSurfaceBakeMs` now count them apart
-   from the photographs.
-3. The size of the eight baked surfaces as files (item 88).
+1. Whether building meshes holds arrival up. Item 89 has the times, not the answer; item 92 can give it.
+
+Answered since: the bakes of a first town take 3.7 to 4.4 s and those of a second 0.7 (item 89), and the eight baked surfaces are 2.76 MB as
+files (item 88).

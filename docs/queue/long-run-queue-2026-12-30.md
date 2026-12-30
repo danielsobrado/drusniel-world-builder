@@ -3039,8 +3039,26 @@ were trimmed and levelled offline but not heard in game.
   turned over because a target's first row lies at v = 0. That follows from the code of three.js and has not been seen. If it is wrong, change `pictureRows` and raise `ENCODER_VERSION`.
 - **Then** commit the 24 pictures and `baked.json`. Nothing loads them before PR 28b.
 
-### 89. Town meshes and surface bakes · time on the way into a town — queued
+### 89. Town meshes and surface bakes · time on the way into a town — timed 2026-12-30
 
+- **Build times (desktop, RTX 4080, 24 threads):** Hatleham 13.3 s of one worker for 60 meshes, Goriedbad 10.2 s for 51, a town 3.8 to 15.7 s, median 10.8. A house 127 to 437 ms, median 262.
+- **Arrival (`b532e5b4`, 1280×720, headed, one run thrown away first):**
+
+  | Run | Bakes | Bakes, ms | Textures, ms | Geometry on the main thread, ms | Settle wait after 10 s, s | Frame p50 / p95 / longest, ms |
+  |---|---|---|---|---|---|---|
+  | Hatleham 1, 2 | 2, 2 | 3693, 3676 | 8059, 7892 | 216, 212 | 34.2, 34.0 | 14.9 / 33.0 / 68, 15.0 / 32.9 / 59 |
+  | Goriedbad 1, 2 | 2, 2 | 4362, 4255 | 9893, 10045 | 125, 124 | 19.7, 18.1 | 13.4 / 30.6 / 67, 13.4 / 30.6 / 52 |
+  | `main` at `aacf20ac`, Hatleham; Goriedbad | 2; 2 | 3733; 4037 | 8056; 9415 | 106; 106 | 31.6; 18.5 | 14.7 / 32.1 / 66; 13.5 / 30.5 / 67 |
+
+- **Second town in one session, twice:** Goriedbad after Hatleham bakes its pair in 756 and 696 ms, against 3889 and 3746 for the first pair. Most of a first bake is therefore a cost paid once a session.
+  It was reached by `CameraCutCoordinator.cut`, by script. The cut itself took 70 and 68 s to give the player ground; why was not looked into.
+- **Every run is marked invalid by the runner, for browser errors:** `npc-crowd` and a `ShadowMaterial` ask for 9 vertex buffers where WebGPU allows 8, on `main` too. It touches people, not surfaces or houses, and
+  the pairs agree within 3% on bakes, so the times are kept. Frame times lack whatever those draws would cost. A Playwright browser of another session was open and used about a sixth of one core.
+- **`--turn-on-revisit` did nothing:** it needs `--revisit`, which the command below leaves out.
+- **Look (`main`, four views at 2560×1440):** setts and gravel sit well beside the photographed flagstones. The approach view stands in bushes and shows no town. The lab's own gates failed: the errors above, 40 unresolved
+  pedestrian routes, and 56.9 fps at the approach. Goriedbad's brick was not looked at.
+- **Decides:** PR 28b's baseline is 3.7 to 4.4 s of baking in a first town and 0.7 in the next. For PR 31, building is 13.3 s of work beside a wait of 34 s, but it overlaps other work and the last thing waited for was
+  vegetation, so it is not shown that meshes hold arrival up. Item 92, with meshes from disk, can show it.
 - Added 2026-12-30 with PR 29 of the [house styles and faster towns plan](../plans/libraries/lab-integration-house-styles-and-towns-2026-12-30.md); sizes are in
   [its report](../reports/settlements/settlement-mesh-and-surface-cost-2026-12-30.md). Preconditions as item 82. Serve the commit that added this item. The first part needs no
   graphics card, but nothing else may run beside it.
