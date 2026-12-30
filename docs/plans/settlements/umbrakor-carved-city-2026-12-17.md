@@ -46,7 +46,7 @@ style is the `params` of the faction's archetype: `carving`, `glow`, `windowTint
 - **Measured over all 62 cities.** Every district can be walked to from the gate. No opening has rock in it, and no
   walkable spot lies inside rock. Meshes run from 292,000 to 682,000 triangles (314,000 to 741,000 before the homes
   were carved). Generation takes about 1.5 s in Node, 4 to 11 % more than without the court, the room and the wear.
-- **Above ground.** See [region peoples](../../guides/world/region-peoples-2026-12-17.md#ruins-and-towers).
+- **Above ground.** See [region peoples](../../guides/world/region-peoples-2026-12-30.md#ruins-and-towers).
 
 ![Cut courts of a great house and of wardens, open homes from outside and within](../../images/umbrakor-court-and-home-2026-12-17.jpg)
 

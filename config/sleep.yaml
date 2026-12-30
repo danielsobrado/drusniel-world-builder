@@ -10,8 +10,14 @@ clear: 35
 # Seconds the screen stays dark at least.
 dark: 2.4
 simulator:
-  # Served by Vite, which hands it on to the simulator's own port (vite.config.js, world-simulator/config/simulator.yaml).
+  # Where it runs: `local`, in the page, or `http`, the service of world-simulator/ (npm run dev:simulator). Each has a history of its own.
+  backend: local
+  # http: served by Vite, which hands it on to the simulator's own port (vite.config.js, world-simulator/config/simulator.yaml).
   path: /world-sim-api
+  # local: the map by its id in maps/manifest.json, days lived through at a time, and rules that differ from the library's, by path.
+  map: ilondar-2026
+  sliceDays: 10
+  changes: { simulation.plots.hatchPerMonth: 0 }
   # The game's own scenario, made from the imported world the first time one sleeps. Others are never touched.
   # `scope`: which towns have named people; `delved` is every town with a city or a hold below.
   scenario: { id: world-below, name: World below, seed: 1212, scope: { type: delved } }

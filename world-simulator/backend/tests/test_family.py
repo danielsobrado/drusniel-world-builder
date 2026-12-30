@@ -2,8 +2,11 @@
 
 from collections import Counter
 
+import pytest
+
 from world_sim.simulation.engine import advance, baseline_state
 from world_sim.simulation.history.contracts import HistoryEvent
+from world_sim.simulation.migrations import without_future_weddings
 from world_sim.simulation.people.checks import check_ties
 from world_sim.simulation.people.generate import age_years, band_of
 from world_sim.simulation.people.outlook import apply_experience
@@ -62,6 +65,24 @@ def test_relationships_are_explicit_and_stay_consistent(ilondar):
         assert len(spouses) == 2 and e.householdId in {h.id for h in state.cast.households}
         assert any(r.kind == "spouse" and {r.a, r.b} == set(spouses) and r.origin == e.id for r in state.cast.relationships)
         assert len(homes) >= 1
+
+
+@pytest.mark.parametrize("seed", [1212, 7, 99])
+def test_nobody_starts_with_a_wedding_to_come(ilondar, seed):
+    ids = list(ilondar.settlements_by_id)
+    start = baseline_state(ilondar, scenario_id="t", settlement_ids=ids[:80], seed=seed, start_year=1212)
+    weddings = [r.since for r in start.cast.relationships if r.kind == "spouse"]
+    assert weddings and max(weddings) <= 0
+
+
+def test_a_saved_wedding_to_come_is_called_off(ilondar):
+    start = pilot(ilondar)
+    ties = start.cast.relationships
+    wedding = next(r for r in ties if r.kind == "spouse")
+    late = [r.model_copy(update={"since": 90}) if r is wedding else r for r in ties]
+    saved = start.model_copy(update={"cast": start.cast.model_copy(update={"relationships": late})})
+    assert without_future_weddings(saved).cast.relationships == [r for r in ties if r is not wedding]
+    assert without_future_weddings(start) is start
 
 
 def test_households_move_with_the_migration_flows(ilondar):

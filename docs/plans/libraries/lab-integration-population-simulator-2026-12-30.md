@@ -1,6 +1,7 @@
 # Lab integration: Population Simulator
 
-Part of the [lab integration plan](lab-integration-plan-2026-12-30.md). PRs 14, 15, 16 and 25. Library head `0db32f5`, version 0.1.0-beta.0. Not a dependency yet.
+Part of the [lab integration plan](lab-integration-plan-2026-12-30.md). PRs 14, 15, 16 and 25. Version 0.1.0-beta.0, pinned here at its
+head `bee5130`. All four are done (30 December); item 94 of the [queue](../../queue/long-run-queue-2026-12-30.md) checks a night on the desktop.
 
 ## What happens today
 
@@ -21,7 +22,7 @@ Run here with the game's own scenario: 79 towns, 631,345 people, 1,699 of them n
 | Save | 35.7 MB of JSON, 45 MB after four years; 1.84 MB with gzip in about 50 ms |
 | Load a save | 0.62 s |
 
-The [sleep guide](../../guides/gameplay/sleep-and-simulation-2026-12-18.md) gives about 5 s a night for Python and 9 s for the first. The screen is dark for at least 2.4 s anyway, so a night in the browser fits.
+The [sleep guide](../../guides/gameplay/sleep-and-simulation-2026-12-30.md) gives about 5 s a night for Python and 9 s for the first. The screen is dark for at least 2.4 s anyway, so a night in the browser fits.
 
 - **Parity holds:** the library's three fixtures of the first engine give the same digests.
 - **The export fits the game:** same 79 files and the same people as `public/world-sim/`. Underground towns are equal in all 79. It differs in the map's fingerprint, the length of checksums, camps, and some introductions; the game checks only schema and version.
@@ -39,6 +40,9 @@ check in `simulator:src/library/people/checks.ts` refuses the state.
 **The Python engine has the same lines** in `world-simulator/backend/src/world_sim/simulation/people/kinship.py` and the same check. Whether it stops on the same day is **unverified**: its packages were not installed here.
 
 ## PR 25: the marriage fault (both engines)
+
+**Done.** Ten seeds ran for 3,600 days without a fault, and both engines give the same state in the three parity cases. Python had the fault too. Its existing
+scenarios lose their future marriages on loading.
 
 **Goal.** A scenario can go on for years.
 
@@ -61,6 +65,8 @@ on loading, drop a generated tie that starts after today.
 
 ## PR 14: what the game asks for (Population Simulator)
 
+**Done.** The id was in the save already, so its version stays.
+
 **Goal.** The worker's host offers what `Simulation` can already do. The first plan thought meetings, outlaws and a feed were missing; only the way to them is.
 
 ```ts
@@ -82,6 +88,9 @@ meet(people: readonly string[]): …;
 **Size** S. **Risk** low. **Depends on** 25.
 
 ## PR 15: a local back end (world builder)
+
+**Done,** with these differences: the back end has `tell` and `keep` beside `prepare` and `live`, so that whom one has slain counts as told only once the night is kept;
+its thread has a worker of our own, because the save must be read and written there; and the people are kept beside the save, so that a reload shows them without starting the simulator.
 
 **Goal.** Sleeping works without Python, in development and in a built game.
 
@@ -159,6 +168,8 @@ to measure.
 
 ## PR 16: local by default (world builder)
 
+**Done.** Of 1,699 residents and 412 outlaws all stay; five introductions and eighteen tiers differ. Which engine leads is still to decide.
+
 **Goal.** Python is no longer on the game's path.
 
 | File | Change |
@@ -166,7 +177,7 @@ to measure.
 | `config/sleep.yaml` | `backend: local` |
 | `scripts/export-world-sim.mjs` *(new)* | Writes `public/world-sim/` with the library, in Node. With `--check` it fails when the files are out of date |
 | `vite.config.js` | The simulator proxy only when `backend: http` |
-| `docs/guides/gameplay/sleep-and-simulation-2026-12-18.md`, `docs/guides/gameplay/world-sim-residents-2026-12-18.md` | How it works now |
+| `docs/guides/gameplay/sleep-and-simulation-2026-12-30.md`, `docs/guides/gameplay/world-sim-residents-2026-12-18.md` | How it works now |
 
 **The export changes who has an introduction** and the look of checksums. The 1,699 ids stay. Compare before and after and look at a few residents by hand.
 

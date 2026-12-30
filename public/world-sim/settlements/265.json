@@ -2,12 +2,12 @@
  "schema": "drusniel-world-sim-game-export",
  "version": 1,
  "mapId": "ilondar-2026",
- "sourceFingerprint": "sha256:c8b1ee5a87a02722d9a122bd201088ee02a4e2d1e21dc18327fe17714320c3a1",
+ "sourceFingerprint": "sha256:f60b2837d8f577d7af6a29c2d853033c929a6e88eeed654330396b274ee746d0",
  "scenarioId": "world-below",
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "00215752bbea40ac",
+ "stateChecksum": "8682bc6a",
  "settlementId": "settlement:azgaar-burg:265",
  "sourceId": 265,
  "name": "Bugaust",
@@ -41,11 +41,11 @@
    "profession": "caravan master",
    "tier": "major",
    "identity": {
+    "ancestryId": "darkElf",
     "cultureId": "umbra-kori",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:3",
-    "faithId": "faith:azgaar:9",
-    "ancestryId": "darkElf"
+    "faithId": "faith:azgaar:9"
    },
    "upbringing": {
     "cultureId": "umbra-kori",
@@ -74,11 +74,11 @@
    "profession": "caravan master",
    "tier": "major",
    "identity": {
+    "ancestryId": "darkElf",
     "cultureId": "umbra-kori",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:3",
-    "faithId": "faith:azgaar:9",
-    "ancestryId": "darkElf"
+    "faithId": "faith:azgaar:9"
    },
    "upbringing": {
     "cultureId": "umbra-kori",
@@ -107,11 +107,11 @@
    "profession": "caravan master",
    "tier": "major",
    "identity": {
+    "ancestryId": "darkElf",
     "cultureId": "umbra-kori",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:3",
-    "faithId": "faith:azgaar:9",
-    "ancestryId": "darkElf"
+    "faithId": "faith:azgaar:9"
    },
    "upbringing": {
     "cultureId": "umbra-kori",
@@ -140,11 +140,11 @@
    "profession": "watchman",
    "tier": "standard",
    "identity": {
+    "ancestryId": "darkElf",
     "cultureId": "umbra-kori",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:3",
-    "faithId": "faith:azgaar:9",
-    "ancestryId": "darkElf"
+    "faithId": "faith:azgaar:9"
    },
    "upbringing": {
     "cultureId": "umbra-kori",
@@ -178,11 +178,11 @@
    "profession": "tailor",
    "tier": "standard",
    "identity": {
+    "ancestryId": "darkElf",
     "cultureId": "umbra-kori",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:3",
-    "faithId": "faith:azgaar:9",
-    "ancestryId": "darkElf"
+    "faithId": "faith:azgaar:9"
    },
    "upbringing": {
     "cultureId": "umbra-kori",
@@ -216,11 +216,11 @@
    "profession": "farmhand",
    "tier": "standard",
    "identity": {
+    "ancestryId": "darkElf",
     "cultureId": "umbra-kori",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:3",
-    "faithId": "faith:azgaar:9",
-    "ancestryId": "darkElf"
+    "faithId": "faith:azgaar:9"
    },
    "upbringing": {
     "cultureId": "umbra-kori",
@@ -254,11 +254,11 @@
    "profession": "farmhand",
    "tier": "standard",
    "identity": {
+    "ancestryId": "darkElf",
     "cultureId": "umbra-kori",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:3",
-    "faithId": "faith:azgaar:9",
-    "ancestryId": "darkElf"
+    "faithId": "faith:azgaar:9"
    },
    "upbringing": {
     "cultureId": "umbra-kori",
@@ -292,11 +292,11 @@
    "profession": "artisan",
    "tier": "standard",
    "identity": {
+    "ancestryId": "darkElf",
     "cultureId": "umbra-kori",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:3",
-    "faithId": "faith:azgaar:9",
-    "ancestryId": "darkElf"
+    "faithId": "faith:azgaar:9"
    },
    "upbringing": {
     "cultureId": "umbra-kori",
@@ -323,46 +323,6 @@
    "biography": null
   },
   {
-   "id": "npc:265:4",
-   "name": "Skritt",
-   "family": "Colvyl",
-   "sex": "male",
-   "age": 17,
-   "role": "worker",
-   "profession": "farmhand",
-   "tier": "standard",
-   "identity": {
-    "cultureId": "umbra-kori",
-    "cultureSeedId": null,
-    "polityId": "region:azgaar-state:3",
-    "faithId": "faith:azgaar:9",
-    "ancestryId": "rakhnid"
-   },
-   "upbringing": {
-    "cultureId": "umbra-kori",
-    "cultureSeedId": null,
-    "settlementId": "settlement:azgaar-burg:265",
-    "householdId": "household:265:2"
-   },
-   "householdId": "household:265:2",
-   "home": "building:265:townhouse:1",
-   "workplace": {
-    "id": "business:azgaar-burg:265:farm:59",
-    "name": "Bugaust Farm 59",
-    "kind": "farm",
-    "sector": "agriculture"
-   },
-   "mood": "settled",
-   "hooks": [
-    "Worried about Menheasha on the road to Duskhyn, where 6 bandits ride"
-   ],
-   "introduction": {
-    "text": "I am Skritt Colvyl, farmhand of Bugaust, born 1194 in Bugaust. Worried about Menheasha on the road to Duskhyn, where 6 bandits ride.",
-    "model": "draft writer"
-   },
-   "biography": null
-  },
-  {
    "id": "npc:265:6",
    "name": "Lirdzessa",
    "family": "Mizziir",
@@ -372,11 +332,11 @@
    "profession": "farmhand",
    "tier": "standard",
    "identity": {
+    "ancestryId": "darkElf",
     "cultureId": "umbra-kori",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:3",
-    "faithId": "faith:azgaar:9",
-    "ancestryId": "darkElf"
+    "faithId": "faith:azgaar:9"
    },
    "upbringing": {
     "cultureId": "umbra-kori",
@@ -412,11 +372,11 @@
    "profession": "farmhand",
    "tier": "standard",
    "identity": {
+    "ancestryId": "darkElf",
     "cultureId": "umbra-kori",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:3",
-    "faithId": "faith:azgaar:9",
-    "ancestryId": "darkElf"
+    "faithId": "faith:azgaar:9"
    },
    "upbringing": {
     "cultureId": "umbra-kori",
@@ -450,11 +410,11 @@
    "profession": "trader",
    "tier": "standard",
    "identity": {
+    "ancestryId": "darkElf",
     "cultureId": "umbra-kori",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:3",
-    "faithId": "faith:azgaar:9",
-    "ancestryId": "darkElf"
+    "faithId": "faith:azgaar:9"
    },
    "upbringing": {
     "cultureId": "umbra-kori",
@@ -488,11 +448,11 @@
    "profession": null,
    "tier": "standard",
    "identity": {
+    "ancestryId": "darkElf",
     "cultureId": "umbra-kori",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:3",
-    "faithId": "faith:azgaar:9",
-    "ancestryId": "darkElf"
+    "faithId": "faith:azgaar:9"
    },
    "upbringing": {
     "cultureId": "umbra-kori",
@@ -512,6 +472,44 @@
    "biography": null
   },
   {
+   "id": "npc:265:4",
+   "name": "Skritt",
+   "family": "Colvyl",
+   "sex": "male",
+   "age": 17,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "basic",
+   "identity": {
+    "ancestryId": "rakhnid",
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:265",
+    "householdId": "household:265:2"
+   },
+   "householdId": "household:265:2",
+   "home": "building:265:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:265:farm:59",
+    "name": "Bugaust Farm 59",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Skritt Colvyl, farmhand of Bugaust, born 1194 in Bugaust.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
    "id": "npc:265:14",
    "name": "Orvan",
    "family": "Colvae",
@@ -521,11 +519,11 @@
    "profession": null,
    "tier": "basic",
    "identity": {
+    "ancestryId": "darkElf",
     "cultureId": "umbra-kori",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:3",
-    "faithId": "faith:azgaar:9",
-    "ancestryId": "darkElf"
+    "faithId": "faith:azgaar:9"
    },
    "upbringing": {
     "cultureId": "umbra-kori",
@@ -556,11 +554,11 @@
    "profession": null,
    "tier": "basic",
    "identity": {
+    "ancestryId": "darkElf",
     "cultureId": "umbra-kori",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:3",
-    "faithId": "faith:azgaar:9",
-    "ancestryId": "darkElf"
+    "faithId": "faith:azgaar:9"
    },
    "upbringing": {
     "cultureId": "umbra-kori",
@@ -589,11 +587,11 @@
    "profession": null,
    "tier": "basic",
    "identity": {
+    "ancestryId": "darkElf",
     "cultureId": "umbra-kori",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:3",
-    "faithId": "faith:azgaar:9",
-    "ancestryId": "darkElf"
+    "faithId": "faith:azgaar:9"
    },
    "upbringing": {
     "cultureId": "umbra-kori",
@@ -622,11 +620,11 @@
    "profession": null,
    "tier": "basic",
    "identity": {
+    "ancestryId": "darkElf",
     "cultureId": "umbra-kori",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:3",
-    "faithId": "faith:azgaar:9",
-    "ancestryId": "darkElf"
+    "faithId": "faith:azgaar:9"
    },
    "upbringing": {
     "cultureId": "umbra-kori",
@@ -657,11 +655,11 @@
    "profession": null,
    "tier": "basic",
    "identity": {
+    "ancestryId": "darkElf",
     "cultureId": "umbra-kori",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:3",
-    "faithId": "faith:azgaar:9",
-    "ancestryId": "darkElf"
+    "faithId": "faith:azgaar:9"
    },
    "upbringing": {
     "cultureId": "umbra-kori",
@@ -692,11 +690,11 @@
    "profession": null,
    "tier": "basic",
    "identity": {
+    "ancestryId": "darkElf",
     "cultureId": "umbra-kori",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:3",
-    "faithId": "faith:azgaar:9",
-    "ancestryId": "darkElf"
+    "faithId": "faith:azgaar:9"
    },
    "upbringing": {
     "cultureId": "umbra-kori",
@@ -727,11 +725,11 @@
    "profession": null,
    "tier": "basic",
    "identity": {
+    "ancestryId": "darkElf",
     "cultureId": "umbra-kori",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:3",
-    "faithId": "faith:azgaar:9",
-    "ancestryId": "darkElf"
+    "faithId": "faith:azgaar:9"
    },
    "upbringing": {
     "cultureId": "umbra-kori",
@@ -762,11 +760,11 @@
    "profession": null,
    "tier": "basic",
    "identity": {
+    "ancestryId": "darkElf",
     "cultureId": "umbra-kori",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:3",
-    "faithId": "faith:azgaar:9",
-    "ancestryId": "darkElf"
+    "faithId": "faith:azgaar:9"
    },
    "upbringing": {
     "cultureId": "umbra-kori",
@@ -797,11 +795,11 @@
    "profession": null,
    "tier": "basic",
    "identity": {
+    "ancestryId": "darkElf",
     "cultureId": "umbra-kori",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:3",
-    "faithId": "faith:azgaar:9",
-    "ancestryId": "darkElf"
+    "faithId": "faith:azgaar:9"
    },
    "upbringing": {
     "cultureId": "umbra-kori",
@@ -832,11 +830,11 @@
    "profession": null,
    "tier": "basic",
    "identity": {
+    "ancestryId": "darkElf",
     "cultureId": "umbra-kori",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:3",
-    "faithId": "faith:azgaar:9",
-    "ancestryId": "darkElf"
+    "faithId": "faith:azgaar:9"
    },
    "upbringing": {
     "cultureId": "umbra-kori",

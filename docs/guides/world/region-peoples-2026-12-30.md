@@ -87,10 +87,10 @@ native review.
 
 The World Simulator decides what a city holds, and the town's seed decides how it is arranged.
 
-- **Contents.** `uv run python -m world_sim.cli.town_needs` in `world-simulator/backend` writes the population,
+- **Contents.** `npm run export:world-sim` writes the population,
   dwellings and businesses of all 62 underground towns, and of the 17 dwarven ones with a
-  [hold](../settlements/skylit-holds-2026-12-17.md), to `public/world-sim/underground-towns.json`. A simulator
-  test fails when that file is stale. The game loads it the first time someone goes below.
+  [hold](../settlements/skylit-holds-2026-12-17.md), to `public/world-sim/underground-towns.json`. With
+  `-- --check` it fails when a file is stale. The game loads it the first time someone goes below.
 - **What each number does.** One house stands for many dwellings: 10 to 48 of them, taller where more people live
   in tenements. Stalls follow the market stalls, fungus beds the farms, and boats the fishery. A walled compound
   needs a garrison or a merchant house, and an obelisk a temple. The rules are `settlementEntrances.umbrakor.params`

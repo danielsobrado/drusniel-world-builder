@@ -3,6 +3,7 @@
  * reloads the page, so vite.config.js prepares these beforehand; test/lab-packages.test.js checks that each one exists.
  */
 export const LAB_ENTRIES = Object.freeze([
+  '@drusniel/population-simulator',
   '@drusniel/procedural-npc',
   '@drusniel/procedural-npc/three',
   '@drusniel/procedural-npc/worker',

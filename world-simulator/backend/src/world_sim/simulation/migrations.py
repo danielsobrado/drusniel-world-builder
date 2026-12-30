@@ -179,6 +179,14 @@ def _v12_to_v13(raw: dict[str, Any], model: WorldModel) -> dict[str, Any]:
     return {**raw, "schemaVersion": 13}
 
 
+def without_future_weddings(state: ScenarioState) -> ScenarioState:
+    """Drops marriages of the generated past that lie in the future: one whose spouse died before it stopped the scenario for good."""
+    ties = [r for r in state.cast.relationships if not (r.kind == "spouse" and r.origin == "generated" and r.since > state.date.day)]
+    if len(ties) == len(state.cast.relationships):
+        return state
+    return state.model_copy(update={"cast": state.cast.model_copy(update={"relationships": ties})})
+
+
 STEPS = {1: _v1_to_v2, 2: _v2_to_v3, 3: _v3_to_v4, 4: _v4_to_v5, 5: _v5_to_v6, 6: _v6_to_v7, 12: _v12_to_v13}
 
 

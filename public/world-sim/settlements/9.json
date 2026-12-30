@@ -2,12 +2,12 @@
  "schema": "drusniel-world-sim-game-export",
  "version": 1,
  "mapId": "ilondar-2026",
- "sourceFingerprint": "sha256:c8b1ee5a87a02722d9a122bd201088ee02a4e2d1e21dc18327fe17714320c3a1",
+ "sourceFingerprint": "sha256:f60b2837d8f577d7af6a29c2d853033c929a6e88eeed654330396b274ee746d0",
  "scenarioId": "world-below",
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "00215752bbea40ac",
+ "stateChecksum": "8682bc6a",
  "settlementId": "settlement:azgaar-burg:9",
  "sourceId": 9,
  "name": "Narirethlas",
@@ -36,11 +36,11 @@
    "profession": "caravan master",
    "tier": "major",
    "identity": {
+    "ancestryId": "other",
     "cultureId": "elenori",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:3",
-    "faithId": "faith:azgaar:14",
-    "ancestryId": "other"
+    "faithId": "faith:azgaar:14"
    },
    "upbringing": {
     "cultureId": "elenori",
@@ -69,11 +69,11 @@
    "profession": "caravan master",
    "tier": "major",
    "identity": {
+    "ancestryId": "elf",
     "cultureId": "elenori",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:3",
-    "faithId": "faith:azgaar:14",
-    "ancestryId": "elf"
+    "faithId": "faith:azgaar:14"
    },
    "upbringing": {
     "cultureId": "elenori",
@@ -102,11 +102,11 @@
    "profession": "caravan master",
    "tier": "major",
    "identity": {
+    "ancestryId": "elf",
     "cultureId": "elenori",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:3",
-    "faithId": "faith:azgaar:14",
-    "ancestryId": "elf"
+    "faithId": "faith:azgaar:14"
    },
    "upbringing": {
     "cultureId": "elenori",
@@ -135,11 +135,11 @@
    "profession": "healer",
    "tier": "standard",
    "identity": {
+    "ancestryId": "elf",
     "cultureId": "elenori",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:3",
-    "faithId": "faith:azgaar:14",
-    "ancestryId": "elf"
+    "faithId": "faith:azgaar:14"
    },
    "upbringing": {
     "cultureId": "elenori",
@@ -173,11 +173,11 @@
    "profession": "farmhand",
    "tier": "standard",
    "identity": {
+    "ancestryId": "elf",
     "cultureId": "elenori",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:3",
-    "faithId": "faith:azgaar:14",
-    "ancestryId": "elf"
+    "faithId": "faith:azgaar:14"
    },
    "upbringing": {
     "cultureId": "elenori",
@@ -211,11 +211,11 @@
    "profession": "fisher",
    "tier": "standard",
    "identity": {
+    "ancestryId": "darkElf",
     "cultureId": "elenori",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:3",
-    "faithId": "faith:azgaar:14",
-    "ancestryId": "darkElf"
+    "faithId": "faith:azgaar:14"
    },
    "upbringing": {
     "cultureId": "elenori",
@@ -249,11 +249,11 @@
    "profession": "carpenter",
    "tier": "standard",
    "identity": {
+    "ancestryId": "darkElf",
     "cultureId": "elenori",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:3",
-    "faithId": "faith:azgaar:14",
-    "ancestryId": "darkElf"
+    "faithId": "faith:azgaar:14"
    },
    "upbringing": {
     "cultureId": "elenori",
@@ -287,11 +287,11 @@
    "profession": "farmhand",
    "tier": "standard",
    "identity": {
+    "ancestryId": "darkElf",
     "cultureId": "elenori",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:3",
-    "faithId": "faith:azgaar:14",
-    "ancestryId": "darkElf"
+    "faithId": "faith:azgaar:14"
    },
    "upbringing": {
     "cultureId": "elenori",
@@ -325,11 +325,11 @@
    "profession": "artisan",
    "tier": "standard",
    "identity": {
+    "ancestryId": "darkElf",
     "cultureId": "elenori",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:3",
-    "faithId": "faith:azgaar:14",
-    "ancestryId": "darkElf"
+    "faithId": "faith:azgaar:14"
    },
    "upbringing": {
     "cultureId": "elenori",
@@ -363,11 +363,11 @@
    "profession": "farmhand",
    "tier": "standard",
    "identity": {
+    "ancestryId": "darkElf",
     "cultureId": "elenori",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:3",
-    "faithId": "faith:azgaar:14",
-    "ancestryId": "darkElf"
+    "faithId": "faith:azgaar:14"
    },
    "upbringing": {
     "cultureId": "elenori",
@@ -401,11 +401,11 @@
    "profession": "farmhand",
    "tier": "standard",
    "identity": {
+    "ancestryId": "elf",
     "cultureId": "elenori",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:3",
-    "faithId": "faith:azgaar:14",
-    "ancestryId": "elf"
+    "faithId": "faith:azgaar:14"
    },
    "upbringing": {
     "cultureId": "elenori",
@@ -441,11 +441,11 @@
    "profession": "artisan",
    "tier": "standard",
    "identity": {
+    "ancestryId": "darkElf",
     "cultureId": "elenori",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:3",
-    "faithId": "faith:azgaar:14",
-    "ancestryId": "darkElf"
+    "faithId": "faith:azgaar:14"
    },
    "upbringing": {
     "cultureId": "elenori",
@@ -481,11 +481,11 @@
    "profession": "artisan",
    "tier": "standard",
    "identity": {
+    "ancestryId": "elf",
     "cultureId": "elenori",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:3",
-    "faithId": "faith:azgaar:14",
-    "ancestryId": "elf"
+    "faithId": "faith:azgaar:14"
    },
    "upbringing": {
     "cultureId": "elenori",
@@ -510,44 +510,6 @@
    "biography": null
   },
   {
-   "id": "npc:9:7",
-   "name": "Wisoldet",
-   "family": "Ilvende",
-   "sex": "female",
-   "age": 21,
-   "role": "worker",
-   "profession": "fisher",
-   "tier": "standard",
-   "identity": {
-    "cultureId": "elenori",
-    "cultureSeedId": null,
-    "polityId": "region:azgaar-state:3",
-    "faithId": "faith:azgaar:14",
-    "ancestryId": "other"
-   },
-   "upbringing": {
-    "cultureId": "elenori",
-    "cultureSeedId": null,
-    "settlementId": "settlement:azgaar-burg:9",
-    "householdId": "household:9:4"
-   },
-   "householdId": "household:9:4",
-   "home": "building:9:farmstead:1",
-   "workplace": {
-    "id": "business:azgaar-burg:9:fishery:74",
-    "name": "Narirethlas Fishery 74",
-    "kind": "fishery",
-    "sector": "agriculture"
-   },
-   "mood": "settled",
-   "hooks": [],
-   "introduction": {
-    "text": "I am Wisoldet Ilvende, fisher of Narirethlas, born 1190 in Narirethlas.",
-    "model": "draft writer"
-   },
-   "biography": null
-  },
-  {
    "id": "npc:9:9",
    "name": "Amarath",
    "family": "Melith",
@@ -557,11 +519,11 @@
    "profession": "trader",
    "tier": "standard",
    "identity": {
+    "ancestryId": "elf",
     "cultureId": "elenori",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:3",
-    "faithId": "faith:azgaar:14",
-    "ancestryId": "elf"
+    "faithId": "faith:azgaar:14"
    },
    "upbringing": {
     "cultureId": "elenori",
@@ -595,11 +557,11 @@
    "profession": null,
    "tier": "standard",
    "identity": {
+    "ancestryId": "elf",
     "cultureId": "elenori",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:3",
-    "faithId": "faith:azgaar:14",
-    "ancestryId": "elf"
+    "faithId": "faith:azgaar:14"
    },
    "upbringing": {
     "cultureId": "elenori",
@@ -628,11 +590,11 @@
    "profession": null,
    "tier": "standard",
    "identity": {
+    "ancestryId": "elf",
     "cultureId": "elenori",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:3",
-    "faithId": "faith:azgaar:14",
-    "ancestryId": "elf"
+    "faithId": "faith:azgaar:14"
    },
    "upbringing": {
     "cultureId": "elenori",
@@ -650,6 +612,44 @@
     "model": "draft writer"
    },
    "biography": null
+  },
+  {
+   "id": "npc:9:7",
+   "name": "Wisoldet",
+   "family": "Ilvende",
+   "sex": "female",
+   "age": 21,
+   "role": "worker",
+   "profession": "fisher",
+   "tier": "basic",
+   "identity": {
+    "ancestryId": "other",
+    "cultureId": "elenori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:14"
+   },
+   "upbringing": {
+    "cultureId": "elenori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:9",
+    "householdId": "household:9:4"
+   },
+   "householdId": "household:9:4",
+   "home": "building:9:farmstead:1",
+   "workplace": {
+    "id": "business:azgaar-burg:9:fishery:74",
+    "name": "Narirethlas Fishery 74",
+    "kind": "fishery",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Wisoldet Ilvende, fisher of Narirethlas, born 1190 in Narirethlas.",
+    "model": "draft writer"
+   },
+   "biography": null
   }
  ],
  "outlaws": [
@@ -663,11 +663,11 @@
    "profession": null,
    "tier": "basic",
    "identity": {
+    "ancestryId": "elf",
     "cultureId": "elenori",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:3",
-    "faithId": "faith:azgaar:14",
-    "ancestryId": "elf"
+    "faithId": "faith:azgaar:14"
    },
    "upbringing": {
     "cultureId": "elenori",
@@ -698,11 +698,11 @@
    "profession": null,
    "tier": "basic",
    "identity": {
+    "ancestryId": "darkElf",
     "cultureId": "elenori",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:3",
-    "faithId": "faith:azgaar:14",
-    "ancestryId": "darkElf"
+    "faithId": "faith:azgaar:14"
    },
    "upbringing": {
     "cultureId": "elenori",
@@ -733,11 +733,11 @@
    "profession": null,
    "tier": "basic",
    "identity": {
+    "ancestryId": "elf",
     "cultureId": "elenori",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:3",
-    "faithId": "faith:azgaar:14",
-    "ancestryId": "elf"
+    "faithId": "faith:azgaar:14"
    },
    "upbringing": {
     "cultureId": "elenori",
@@ -768,11 +768,11 @@
    "profession": null,
    "tier": "basic",
    "identity": {
+    "ancestryId": "elf",
     "cultureId": "elenori",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:3",
-    "faithId": "faith:azgaar:14",
-    "ancestryId": "elf"
+    "faithId": "faith:azgaar:14"
    },
    "upbringing": {
     "cultureId": "elenori",
@@ -803,11 +803,11 @@
    "profession": null,
    "tier": "basic",
    "identity": {
+    "ancestryId": "elf",
     "cultureId": "elenori",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:3",
-    "faithId": "faith:azgaar:14",
-    "ancestryId": "elf"
+    "faithId": "faith:azgaar:14"
    },
    "upbringing": {
     "cultureId": "elenori",

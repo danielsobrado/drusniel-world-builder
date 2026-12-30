@@ -7,6 +7,7 @@ import { ResidentMemory } from '../src/editor/actors/ResidentMemory.js';
 import { SlainPeople } from '../src/editor/combat/SlainPeople.js';
 import { PlayerVitals } from '../src/editor/player/PlayerVitals.js';
 import { Sleep, hoursAsleep } from '../src/editor/sleep/Sleep.js';
+import { HttpSimulatorBackend } from '../src/editor/sleep/HttpSimulatorBackend.js';
 import { WorldSimulatorClient } from '../src/editor/sleep/WorldSimulatorClient.js';
 import { DayNightCycle } from '../src/editor/stylized/sky/dayNightCycle.js';
 import { settle } from './helpers/async.js';
@@ -31,7 +32,7 @@ function simulator({ exists = false, down = false, camps = true, meetings = true
     if (path.includes('/events')) return reply(200, [{ day: state.day, message: 'Stepped', data: {} }, { day: state.day, kind: 'promoted', message: 'Vale: Came into focus', data: { eventId: 'event:2' } }, { day: state.day, message: 'Vale: Retired', data: { eventId: 'event:1' } }, { day: state.day - 50, message: 'Long ago', data: { eventId: 'event:0' } }]);
     return reply(200, { index: { ...header(state.day), settlements: [{ sourceId: 60, file: 'settlements/60.json' }] }, files: { 'settlements/60.json': { ...header(state.day), sourceId: 60, population: 10, residents: [] } } });
   };
-  return { client: new WorldSimulatorClient({ config: config.simulator, request, slain, met }), asked, state };
+  return { client: new WorldSimulatorClient({ config: config.simulator, backend: new HttpSimulatorBackend({ config: config.simulator, request }), slain, met }), asked, state };
 }
 
 function sleeper({ client, refusal = () => null, hour = 22, paused = false } = {}) {
@@ -52,7 +53,7 @@ test('one sleeps through the night, and by day takes a nap', () => {
 test('the first night makes the game a scenario of its own, and no other is touched', async () => {
   const { client, asked } = simulator(), { sleep, cycle, vitals, seen } = sleeper({ client });
   assert.equal(await sleep.begin(), true);
-  assert.deepEqual(asked.slice(0, 5), [`POST /scenarios/${id}/outlaws`, `GET /scenarios/${id}`, 'POST /scenarios', `POST /scenarios/${id}/outlaws`, `POST /scenarios/${id}/step`]);
+  assert.deepEqual(asked.slice(0, 4), [`GET /scenarios/${id}`, 'POST /scenarios', `POST /scenarios/${id}/outlaws`, `POST /scenarios/${id}/step`]);
   assert.ok(asked.every((line) => line === 'POST /scenarios' || `${line}/`.includes(`/${id}/`)));
   assert.equal(cycle.hour, 7);
   assert.ok(Math.abs(cycle.dayCount - 9 / 24) < 1e-9);

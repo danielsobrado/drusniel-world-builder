@@ -32,7 +32,7 @@ from .history.archive import HistoryArchive
 from .history.contracts import AVENGER, BLAMED, MET, HistoryEvent
 from .interventions import Intervention, InvalidIntervention, intervene
 from .meetings import player_events
-from .migrations import IncompatibleState, migrate_state
+from .migrations import IncompatibleState, migrate_state, without_future_weddings
 from .outlaw_kin import find_kin
 from .phase_timings import PhaseTimings
 from .reckoning import find_avengers, find_blame
@@ -168,6 +168,11 @@ class ScenarioManager:
                         fromSchema=stored_schema)
             self._persist(session)
         elif renamed or restore_id:
+            self._persist(session)
+        healed = state if foreign else without_future_weddings(state)
+        if healed is not state:
+            session.state = healed
+            session.meta = session.meta.model_copy(update={"journal": None})    # a replay would not know of it
             self._persist(session)
         self.archive(scenario_id).cut(state.historySeq)    # heals a crash between appending events and saving the bundle
         if not session.read_only and self._backstory(session):

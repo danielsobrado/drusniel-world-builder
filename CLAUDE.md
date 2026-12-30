@@ -278,7 +278,7 @@ are `config/opening-rules.yaml`. Put what a wall carries down first and let wind
 
 Who lives where is data: `config/region-peoples.yaml` gives each lore realm its setting
 (surface, canopy or underground) and the races of its towns in percent — see
-[region peoples](docs/guides/world/region-peoples-2026-12-17.md). The World Simulator reads it. Change the
+[region peoples](docs/guides/world/region-peoples-2026-12-30.md). The World Simulator reads it. Change the
 shares there, never in code, and do not treat Elenoria (elven) or Umbra'kor (underground) as
 surface towns of ordinary houses when adding art.
 
@@ -315,7 +315,7 @@ row there with the times of its effect, and a new animal its `life` (and `bite`,
 ## Sleep and the World Simulator
 
 The World Simulator moves on only while the player sleeps, in a scenario of the game's own — see
-[sleep and the World Simulator](docs/guides/gameplay/sleep-and-simulation-2026-12-18.md). The game must work without it. Never step or change any other
+[sleep and the World Simulator](docs/guides/gameplay/sleep-and-simulation-2026-12-30.md). The game must work without it. Never step or change any other
 scenario from the game, and go through `WorldSimulatorClient`. Before each night it tells whom the player has slain (`SlainPeople`) and met
 (`ResidentMemory`).
 

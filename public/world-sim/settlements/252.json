@@ -2,12 +2,12 @@
  "schema": "drusniel-world-sim-game-export",
  "version": 1,
  "mapId": "ilondar-2026",
- "sourceFingerprint": "sha256:c8b1ee5a87a02722d9a122bd201088ee02a4e2d1e21dc18327fe17714320c3a1",
+ "sourceFingerprint": "sha256:f60b2837d8f577d7af6a29c2d853033c929a6e88eeed654330396b274ee746d0",
  "scenarioId": "world-below",
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "00215752bbea40ac",
+ "stateChecksum": "8682bc6a",
  "settlementId": "settlement:azgaar-burg:252",
  "sourceId": 252,
  "name": "Abaram",
@@ -41,11 +41,11 @@
    "profession": "caravan master",
    "tier": "major",
    "identity": {
+    "ancestryId": "dwarf",
     "cultureId": "vondari",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:6",
-    "faithId": "faith:azgaar:11",
-    "ancestryId": "dwarf"
+    "faithId": "faith:azgaar:11"
    },
    "upbringing": {
     "cultureId": "vondari",
@@ -74,11 +74,11 @@
    "profession": "caravan master",
    "tier": "major",
    "identity": {
+    "ancestryId": "dwarf",
     "cultureId": "vondari",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:6",
-    "faithId": "faith:azgaar:11",
-    "ancestryId": "dwarf"
+    "faithId": "faith:azgaar:11"
    },
    "upbringing": {
     "cultureId": "vondari",
@@ -107,11 +107,11 @@
    "profession": "caravan master",
    "tier": "major",
    "identity": {
+    "ancestryId": "dwarf",
     "cultureId": "vondari",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:6",
-    "faithId": "faith:azgaar:11",
-    "ancestryId": "dwarf"
+    "faithId": "faith:azgaar:11"
    },
    "upbringing": {
     "cultureId": "vondari",
@@ -140,11 +140,11 @@
    "profession": "trader",
    "tier": "major",
    "identity": {
+    "ancestryId": "dwarf",
     "cultureId": "vondari",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:6",
-    "faithId": "faith:azgaar:11",
-    "ancestryId": "dwarf"
+    "faithId": "faith:azgaar:11"
    },
    "upbringing": {
     "cultureId": "vondari",
@@ -180,11 +180,11 @@
    "profession": "tailor",
    "tier": "standard",
    "identity": {
+    "ancestryId": "dwarf",
     "cultureId": "vondari",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:6",
-    "faithId": "faith:azgaar:11",
-    "ancestryId": "dwarf"
+    "faithId": "faith:azgaar:11"
    },
    "upbringing": {
     "cultureId": "vondari",
@@ -218,11 +218,11 @@
    "profession": "watchman",
    "tier": "standard",
    "identity": {
+    "ancestryId": "gnome",
     "cultureId": "vondari",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:6",
-    "faithId": "faith:azgaar:11",
-    "ancestryId": "gnome"
+    "faithId": "faith:azgaar:11"
    },
    "upbringing": {
     "cultureId": "vondari",
@@ -256,11 +256,11 @@
    "profession": "farmhand",
    "tier": "standard",
    "identity": {
+    "ancestryId": "gnome",
     "cultureId": "vondari",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:6",
-    "faithId": "faith:azgaar:11",
-    "ancestryId": "gnome"
+    "faithId": "faith:azgaar:11"
    },
    "upbringing": {
     "cultureId": "vondari",
@@ -294,11 +294,11 @@
    "profession": "farmhand",
    "tier": "standard",
    "identity": {
+    "ancestryId": "gnome",
     "cultureId": "vondari",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:6",
-    "faithId": "faith:azgaar:11",
-    "ancestryId": "gnome"
+    "faithId": "faith:azgaar:11"
    },
    "upbringing": {
     "cultureId": "vondari",
@@ -332,11 +332,11 @@
    "profession": "baker",
    "tier": "standard",
    "identity": {
+    "ancestryId": "dwarf",
     "cultureId": "vondari",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:6",
-    "faithId": "faith:azgaar:11",
-    "ancestryId": "dwarf"
+    "faithId": "faith:azgaar:11"
    },
    "upbringing": {
     "cultureId": "vondari",
@@ -370,11 +370,11 @@
    "profession": "farmhand",
    "tier": "standard",
    "identity": {
+    "ancestryId": "dwarf",
     "cultureId": "vondari",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:6",
-    "faithId": "faith:azgaar:11",
-    "ancestryId": "dwarf"
+    "faithId": "faith:azgaar:11"
    },
    "upbringing": {
     "cultureId": "vondari",
@@ -408,11 +408,11 @@
    "profession": "artisan",
    "tier": "standard",
    "identity": {
+    "ancestryId": "gnome",
     "cultureId": "vondari",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:6",
-    "faithId": "faith:azgaar:11",
-    "ancestryId": "gnome"
+    "faithId": "faith:azgaar:11"
    },
    "upbringing": {
     "cultureId": "vondari",
@@ -446,11 +446,11 @@
    "profession": "farmhand",
    "tier": "standard",
    "identity": {
+    "ancestryId": "dwarf",
     "cultureId": "vondari",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:6",
-    "faithId": "faith:azgaar:11",
-    "ancestryId": "dwarf"
+    "faithId": "faith:azgaar:11"
    },
    "upbringing": {
     "cultureId": "vondari",
@@ -484,11 +484,11 @@
    "profession": "trader",
    "tier": "standard",
    "identity": {
+    "ancestryId": "gnome",
     "cultureId": "vondari",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:6",
-    "faithId": "faith:azgaar:11",
-    "ancestryId": "gnome"
+    "faithId": "faith:azgaar:11"
    },
    "upbringing": {
     "cultureId": "vondari",
@@ -505,11 +505,9 @@
     "sector": "trade"
    },
    "mood": "settled",
-   "hooks": [
-    "Worried about Biram on the road to Shiz, where 6 bandits ride"
-   ],
+   "hooks": [],
    "introduction": {
-    "text": "I am Rock Silverhand, trader of Abaram, born 1195 in Abaram. Worried about Biram on the road to Shiz, where 6 bandits ride.",
+    "text": "I am Rock Silverhand, trader of Abaram, born 1195 in Abaram.",
     "model": "draft writer"
    },
    "biography": null
@@ -524,11 +522,11 @@
    "profession": "watchman",
    "tier": "standard",
    "identity": {
+    "ancestryId": "dwarf",
     "cultureId": "vondari",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:6",
-    "faithId": "faith:azgaar:11",
-    "ancestryId": "dwarf"
+    "faithId": "faith:azgaar:11"
    },
    "upbringing": {
     "cultureId": "vondari",
@@ -562,11 +560,11 @@
    "profession": "artisan",
    "tier": "standard",
    "identity": {
+    "ancestryId": "dwarf",
     "cultureId": "vondari",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:6",
-    "faithId": "faith:azgaar:11",
-    "ancestryId": "dwarf"
+    "faithId": "faith:azgaar:11"
    },
    "upbringing": {
     "cultureId": "vondari",
@@ -600,11 +598,11 @@
    "profession": "artisan",
    "tier": "standard",
    "identity": {
+    "ancestryId": "dwarf",
     "cultureId": "vondari",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:6",
-    "faithId": "faith:azgaar:11",
-    "ancestryId": "dwarf"
+    "faithId": "faith:azgaar:11"
    },
    "upbringing": {
     "cultureId": "vondari",
@@ -638,11 +636,11 @@
    "profession": "farmhand",
    "tier": "standard",
    "identity": {
+    "ancestryId": "dwarf",
     "cultureId": "vondari",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:6",
-    "faithId": "faith:azgaar:11",
-    "ancestryId": "dwarf"
+    "faithId": "faith:azgaar:11"
    },
    "upbringing": {
     "cultureId": "vondari",
@@ -676,11 +674,11 @@
    "profession": "healer",
    "tier": "standard",
    "identity": {
+    "ancestryId": "dwarf",
     "cultureId": "vondari",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:6",
-    "faithId": "faith:azgaar:11",
-    "ancestryId": "dwarf"
+    "faithId": "faith:azgaar:11"
    },
    "upbringing": {
     "cultureId": "vondari",
@@ -714,11 +712,11 @@
    "profession": null,
    "tier": "standard",
    "identity": {
+    "ancestryId": "dwarf",
     "cultureId": "vondari",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:6",
-    "faithId": "faith:azgaar:11",
-    "ancestryId": "dwarf"
+    "faithId": "faith:azgaar:11"
    },
    "upbringing": {
     "cultureId": "vondari",
@@ -747,11 +745,11 @@
    "profession": null,
    "tier": "standard",
    "identity": {
+    "ancestryId": "dwarf",
     "cultureId": "vondari",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:6",
-    "faithId": "faith:azgaar:11",
-    "ancestryId": "dwarf"
+    "faithId": "faith:azgaar:11"
    },
    "upbringing": {
     "cultureId": "vondari",
@@ -780,11 +778,11 @@
    "profession": null,
    "tier": "basic",
    "identity": {
+    "ancestryId": "dwarf",
     "cultureId": "vondari",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:6",
-    "faithId": "faith:azgaar:11",
-    "ancestryId": "dwarf"
+    "faithId": "faith:azgaar:11"
    },
    "upbringing": {
     "cultureId": "vondari",
@@ -813,11 +811,11 @@
    "profession": null,
    "tier": "basic",
    "identity": {
+    "ancestryId": "dwarf",
     "cultureId": "vondari",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:6",
-    "faithId": "faith:azgaar:11",
-    "ancestryId": "dwarf"
+    "faithId": "faith:azgaar:11"
    },
    "upbringing": {
     "cultureId": "vondari",
@@ -846,11 +844,11 @@
    "profession": null,
    "tier": "basic",
    "identity": {
+    "ancestryId": "gnome",
     "cultureId": "vondari",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:6",
-    "faithId": "faith:azgaar:11",
-    "ancestryId": "gnome"
+    "faithId": "faith:azgaar:11"
    },
    "upbringing": {
     "cultureId": "vondari",
@@ -879,11 +877,11 @@
    "profession": null,
    "tier": "basic",
    "identity": {
+    "ancestryId": "gnome",
     "cultureId": "vondari",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:6",
-    "faithId": "faith:azgaar:11",
-    "ancestryId": "gnome"
+    "faithId": "faith:azgaar:11"
    },
    "upbringing": {
     "cultureId": "vondari",
@@ -912,11 +910,11 @@
    "profession": null,
    "tier": "basic",
    "identity": {
+    "ancestryId": "dwarf",
     "cultureId": "vondari",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:6",
-    "faithId": "faith:azgaar:11",
-    "ancestryId": "dwarf"
+    "faithId": "faith:azgaar:11"
    },
    "upbringing": {
     "cultureId": "vondari",
@@ -945,11 +943,11 @@
    "profession": null,
    "tier": "basic",
    "identity": {
+    "ancestryId": "dwarf",
     "cultureId": "vondari",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:6",
-    "faithId": "faith:azgaar:11",
-    "ancestryId": "dwarf"
+    "faithId": "faith:azgaar:11"
    },
    "upbringing": {
     "cultureId": "vondari",
@@ -978,11 +976,11 @@
    "profession": null,
    "tier": "basic",
    "identity": {
+    "ancestryId": "dwarf",
     "cultureId": "vondari",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:6",
-    "faithId": "faith:azgaar:11",
-    "ancestryId": "dwarf"
+    "faithId": "faith:azgaar:11"
    },
    "upbringing": {
     "cultureId": "vondari",
@@ -1011,11 +1009,11 @@
    "profession": null,
    "tier": "basic",
    "identity": {
+    "ancestryId": "dwarf",
     "cultureId": "vondari",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:6",
-    "faithId": "faith:azgaar:11",
-    "ancestryId": "dwarf"
+    "faithId": "faith:azgaar:11"
    },
    "upbringing": {
     "cultureId": "vondari",
@@ -1046,11 +1044,11 @@
    "profession": null,
    "tier": "basic",
    "identity": {
+    "ancestryId": "dwarf",
     "cultureId": "vondari",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:6",
-    "faithId": "faith:azgaar:11",
-    "ancestryId": "dwarf"
+    "faithId": "faith:azgaar:11"
    },
    "upbringing": {
     "cultureId": "vondari",
@@ -1081,11 +1079,11 @@
    "profession": null,
    "tier": "basic",
    "identity": {
+    "ancestryId": "gnome",
     "cultureId": "vondari",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:6",
-    "faithId": "faith:azgaar:11",
-    "ancestryId": "gnome"
+    "faithId": "faith:azgaar:11"
    },
    "upbringing": {
     "cultureId": "vondari",
@@ -1116,11 +1114,11 @@
    "profession": null,
    "tier": "basic",
    "identity": {
+    "ancestryId": "dwarf",
     "cultureId": "vondari",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:6",
-    "faithId": "faith:azgaar:11",
-    "ancestryId": "dwarf"
+    "faithId": "faith:azgaar:11"
    },
    "upbringing": {
     "cultureId": "vondari",
@@ -1151,11 +1149,11 @@
    "profession": null,
    "tier": "basic",
    "identity": {
+    "ancestryId": "dwarf",
     "cultureId": "vondari",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:6",
-    "faithId": "faith:azgaar:11",
-    "ancestryId": "dwarf"
+    "faithId": "faith:azgaar:11"
    },
    "upbringing": {
     "cultureId": "vondari",
@@ -1186,11 +1184,11 @@
    "profession": null,
    "tier": "basic",
    "identity": {
+    "ancestryId": "dwarf",
     "cultureId": "vondari",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:6",
-    "faithId": "faith:azgaar:11",
-    "ancestryId": "dwarf"
+    "faithId": "faith:azgaar:11"
    },
    "upbringing": {
     "cultureId": "vondari",
@@ -1221,11 +1219,11 @@
    "profession": null,
    "tier": "basic",
    "identity": {
+    "ancestryId": "gnome",
     "cultureId": "vondari",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:6",
-    "faithId": "faith:azgaar:11",
-    "ancestryId": "gnome"
+    "faithId": "faith:azgaar:11"
    },
    "upbringing": {
     "cultureId": "vondari",

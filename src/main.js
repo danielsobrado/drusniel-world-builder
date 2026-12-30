@@ -110,6 +110,8 @@ import { PeopleLibrary } from './editor/people/PeopleLibrary.js';
 import { Sleep } from './editor/sleep/Sleep.js';
 import { SleepCurtain } from './editor/sleep/SleepCurtain.js';
 import { ResidentMemory } from './editor/actors/ResidentMemory.js';
+import { createSimulatorBackend } from './editor/sleep/createSimulatorBackend.js';
+import { contentLibraryUrl } from './editor/ui/panels/contentLibrary.js';
 import { WorldSimulatorClient } from './editor/sleep/WorldSimulatorClient.js';
 import { SkyClock } from './editor/stylized/sky/SkyClock.js';
 import { SnowCountryWeight } from './editor/stylized/sky/SnowCountryWeight.js';
@@ -1990,7 +1992,10 @@ const settlementGroundBounce = new SettlementGroundBounce(
   }
   // A scripted walk meets the people of the export on disk, whatever runs beside it.
   const metPeople = new ResidentMemory();
-  const simulator = perfQaConfig || !config.exploration.worldSim.enabled ? null : new WorldSimulatorClient({ config: sleepConfig.simulator, slain: slainPeople, met: metPeople });
+  const simulator = perfQaConfig || !config.exploration.worldSim.enabled ? null : new WorldSimulatorClient({
+    config: sleepConfig.simulator, slain: slainPeople, met: metPeople,
+    backend: createSimulatorBackend(sleepConfig.simulator, { maps: new URL(contentLibraryUrl('maps/manifest.json'), document.baseURI).href }),
+  });
   const exploration = new ExplorationRuntime({ config, terrainView, viewModeController, container: ui.viewport,
     sceneLoader: stylizedSurface.sceneAssets?.loader,
     grass: () => stylizedSurface.meadowGrass ?? null,

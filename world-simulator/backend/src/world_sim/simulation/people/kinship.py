@@ -32,11 +32,11 @@ def _household_ties(ties: Ties, members: list[Person], kind: str, cfg: dict[str,
         elder_parent, grown = grown[0], grown[1:]
     couple = grown[:2]
     fits = len(couple) == 2 and couple[0].sex != couple[1].sex and abs(couple[0].birthDay - couple[1].birthDay) <= 15 * year
-    if kind in COUPLE_KINDS and fits:
-        younger = max(couple, key=lambda p: p.birthDay)
+    # Working people may still be too young on day 0, and nobody starts with a wedding to come.
+    of_age = max(p.birthDay for p in couple) + cfg["marryFromAge"] * year if fits else None
+    if kind in COUPLE_KINDS and of_age is not None and of_age <= 0:
         first_child = min((c.birthDay for c in children), default=0)
-        married = min(first_child - year, younger.birthDay + cfg["marryFromAge"] * year + year)
-        ties.add("spouse", couple[0].id, couple[1].id, max(married, younger.birthDay + cfg["marryFromAge"] * year), "generated")
+        ties.add("spouse", couple[0].id, couple[1].id, max(min(first_child - year, of_age + year), of_age), "generated")
     if elder_parent is not None and grown and grown[0].birthDay - elder_parent.birthDay >= gap:
         ties.add("parent", elder_parent.id, grown[0].id, grown[0].birthDay, "generated")
     if kind in FAMILY_KINDS:

@@ -2,12 +2,12 @@
  "schema": "drusniel-world-sim-game-export",
  "version": 1,
  "mapId": "ilondar-2026",
- "sourceFingerprint": "sha256:c8b1ee5a87a02722d9a122bd201088ee02a4e2d1e21dc18327fe17714320c3a1",
+ "sourceFingerprint": "sha256:f60b2837d8f577d7af6a29c2d853033c929a6e88eeed654330396b274ee746d0",
  "scenarioId": "world-below",
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "00215752bbea40ac",
+ "stateChecksum": "8682bc6a",
  "settlementId": "settlement:azgaar-burg:481",
  "sourceId": 481,
  "name": "Yryburth",
@@ -41,11 +41,11 @@
    "profession": "caravan master",
    "tier": "major",
    "identity": {
+    "ancestryId": "darkElf",
     "cultureId": "umbra-kori",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:3",
-    "faithId": "faith:azgaar:9",
-    "ancestryId": "darkElf"
+    "faithId": "faith:azgaar:9"
    },
    "upbringing": {
     "cultureId": "umbra-kori",
@@ -74,11 +74,11 @@
    "profession": "caravan master",
    "tier": "major",
    "identity": {
+    "ancestryId": "darkElf",
     "cultureId": "umbra-kori",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:3",
-    "faithId": "faith:azgaar:9",
-    "ancestryId": "darkElf"
+    "faithId": "faith:azgaar:9"
    },
    "upbringing": {
     "cultureId": "umbra-kori",
@@ -107,11 +107,11 @@
    "profession": "caravan master",
    "tier": "major",
    "identity": {
+    "ancestryId": "darkElf",
     "cultureId": "umbra-kori",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:3",
-    "faithId": "faith:azgaar:9",
-    "ancestryId": "darkElf"
+    "faithId": "faith:azgaar:9"
    },
    "upbringing": {
     "cultureId": "umbra-kori",
@@ -140,11 +140,11 @@
    "profession": "farmhand",
    "tier": "standard",
    "identity": {
+    "ancestryId": "darkElf",
     "cultureId": "umbra-kori",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:3",
-    "faithId": "faith:azgaar:9",
-    "ancestryId": "darkElf"
+    "faithId": "faith:azgaar:9"
    },
    "upbringing": {
     "cultureId": "umbra-kori",
@@ -178,11 +178,11 @@
    "profession": "trader",
    "tier": "standard",
    "identity": {
+    "ancestryId": "darkElf",
     "cultureId": "umbra-kori",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:3",
-    "faithId": "faith:azgaar:9",
-    "ancestryId": "darkElf"
+    "faithId": "faith:azgaar:9"
    },
    "upbringing": {
     "cultureId": "umbra-kori",
@@ -216,11 +216,11 @@
    "profession": "farmhand",
    "tier": "standard",
    "identity": {
+    "ancestryId": "darkElf",
     "cultureId": "umbra-kori",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:3",
-    "faithId": "faith:azgaar:9",
-    "ancestryId": "darkElf"
+    "faithId": "faith:azgaar:9"
    },
    "upbringing": {
     "cultureId": "umbra-kori",
@@ -254,11 +254,11 @@
    "profession": "farmhand",
    "tier": "standard",
    "identity": {
+    "ancestryId": "darkElf",
     "cultureId": "umbra-kori",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:3",
-    "faithId": "faith:azgaar:9",
-    "ancestryId": "darkElf"
+    "faithId": "faith:azgaar:9"
    },
    "upbringing": {
     "cultureId": "umbra-kori",
@@ -292,11 +292,11 @@
    "profession": "artisan",
    "tier": "standard",
    "identity": {
+    "ancestryId": "darkElf",
     "cultureId": "umbra-kori",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:3",
-    "faithId": "faith:azgaar:9",
-    "ancestryId": "darkElf"
+    "faithId": "faith:azgaar:9"
    },
    "upbringing": {
     "cultureId": "umbra-kori",
@@ -330,11 +330,11 @@
    "profession": "trader",
    "tier": "standard",
    "identity": {
+    "ancestryId": "darkElf",
     "cultureId": "umbra-kori",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:3",
-    "faithId": "faith:azgaar:9",
-    "ancestryId": "darkElf"
+    "faithId": "faith:azgaar:9"
    },
    "upbringing": {
     "cultureId": "umbra-kori",
@@ -368,11 +368,11 @@
    "profession": "farmhand",
    "tier": "standard",
    "identity": {
+    "ancestryId": "darkElf",
     "cultureId": "umbra-kori",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:3",
-    "faithId": "faith:azgaar:9",
-    "ancestryId": "darkElf"
+    "faithId": "faith:azgaar:9"
    },
    "upbringing": {
     "cultureId": "umbra-kori",
@@ -406,11 +406,11 @@
    "profession": "farmhand",
    "tier": "standard",
    "identity": {
+    "ancestryId": "darkElf",
     "cultureId": "umbra-kori",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:3",
-    "faithId": "faith:azgaar:9",
-    "ancestryId": "darkElf"
+    "faithId": "faith:azgaar:9"
    },
    "upbringing": {
     "cultureId": "umbra-kori",
@@ -446,11 +446,11 @@
    "profession": "farmhand",
    "tier": "standard",
    "identity": {
+    "ancestryId": "darkElf",
     "cultureId": "umbra-kori",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:3",
-    "faithId": "faith:azgaar:9",
-    "ancestryId": "darkElf"
+    "faithId": "faith:azgaar:9"
    },
    "upbringing": {
     "cultureId": "umbra-kori",
@@ -486,11 +486,11 @@
    "profession": "healer",
    "tier": "standard",
    "identity": {
+    "ancestryId": "darkElf",
     "cultureId": "umbra-kori",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:3",
-    "faithId": "faith:azgaar:9",
-    "ancestryId": "darkElf"
+    "faithId": "faith:azgaar:9"
    },
    "upbringing": {
     "cultureId": "umbra-kori",
@@ -526,11 +526,11 @@
    "profession": "trader",
    "tier": "standard",
    "identity": {
+    "ancestryId": "darkElf",
     "cultureId": "umbra-kori",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:3",
-    "faithId": "faith:azgaar:9",
-    "ancestryId": "darkElf"
+    "faithId": "faith:azgaar:9"
    },
    "upbringing": {
     "cultureId": "umbra-kori",
@@ -555,6 +555,77 @@
    "biography": null
   },
   {
+   "id": "npc:481:18",
+   "name": "Alvarn",
+   "family": "Eilvanrath",
+   "sex": "male",
+   "age": 60,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "ancestryId": "darkElf",
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:481",
+    "householdId": "household:481:10"
+   },
+   "householdId": "household:481:10",
+   "home": "building:481:farmstead:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Alvarn Eilvanrath, of Yryburth, retired, born 1151 in Yryburth.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:481:13",
+   "name": "Jaezryn",
+   "family": "Xorvan",
+   "sex": "male",
+   "age": 43,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "basic",
+   "identity": {
+    "ancestryId": "darkElf",
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:481",
+    "householdId": "household:481:8"
+   },
+   "householdId": "household:481:8",
+   "home": "building:481:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:481:farm:104",
+    "name": "Yryburth Farm 104",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Jaezryn Xorvan, farmhand of Yryburth, born 1168 in Yryburth.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
    "id": "npc:481:8",
    "name": "Iymrae",
    "family": "Xorvan",
@@ -562,13 +633,13 @@
    "age": 19,
    "role": "worker",
    "profession": "farmhand",
-   "tier": "standard",
+   "tier": "basic",
    "identity": {
+    "ancestryId": "darkElf",
     "cultureId": "umbra-kori",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:3",
-    "faithId": "faith:azgaar:9",
-    "ancestryId": "darkElf"
+    "faithId": "faith:azgaar:9"
    },
    "upbringing": {
     "cultureId": "umbra-kori",
@@ -602,13 +673,13 @@
    "age": 15,
    "role": "worker",
    "profession": "farmhand",
-   "tier": "standard",
+   "tier": "basic",
    "identity": {
+    "ancestryId": "darkElf",
     "cultureId": "umbra-kori",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:3",
-    "faithId": "faith:azgaar:9",
-    "ancestryId": "darkElf"
+    "faithId": "faith:azgaar:9"
    },
    "upbringing": {
     "cultureId": "umbra-kori",
@@ -631,77 +702,6 @@
     "model": "draft writer"
    },
    "biography": null
-  },
-  {
-   "id": "npc:481:18",
-   "name": "Alvarn",
-   "family": "Eilvanrath",
-   "sex": "male",
-   "age": 60,
-   "role": "retired",
-   "profession": null,
-   "tier": "standard",
-   "identity": {
-    "cultureId": "umbra-kori",
-    "cultureSeedId": null,
-    "polityId": "region:azgaar-state:3",
-    "faithId": "faith:azgaar:9",
-    "ancestryId": "darkElf"
-   },
-   "upbringing": {
-    "cultureId": "umbra-kori",
-    "cultureSeedId": null,
-    "settlementId": "settlement:azgaar-burg:481",
-    "householdId": "household:481:10"
-   },
-   "householdId": "household:481:10",
-   "home": "building:481:farmstead:3",
-   "workplace": null,
-   "mood": "settled",
-   "hooks": [],
-   "introduction": {
-    "text": "I am Alvarn Eilvanrath, of Yryburth, retired, born 1151 in Yryburth.",
-    "model": "draft writer"
-   },
-   "biography": null
-  },
-  {
-   "id": "npc:481:13",
-   "name": "Jaezryn",
-   "family": "Xorvan",
-   "sex": "male",
-   "age": 43,
-   "role": "worker",
-   "profession": "farmhand",
-   "tier": "basic",
-   "identity": {
-    "cultureId": "umbra-kori",
-    "cultureSeedId": null,
-    "polityId": "region:azgaar-state:3",
-    "faithId": "faith:azgaar:9",
-    "ancestryId": "darkElf"
-   },
-   "upbringing": {
-    "cultureId": "umbra-kori",
-    "cultureSeedId": null,
-    "settlementId": "settlement:azgaar-burg:481",
-    "householdId": "household:481:8"
-   },
-   "householdId": "household:481:8",
-   "home": "building:481:townhouse:2",
-   "workplace": {
-    "id": "business:azgaar-burg:481:farm:104",
-    "name": "Yryburth Farm 104",
-    "kind": "farm",
-    "sector": "agriculture"
-   },
-   "mood": "settled",
-   "hooks": [],
-   "introduction": {
-    "text": "I am Jaezryn Xorvan, farmhand of Yryburth, born 1168 in Yryburth.",
-    "model": "draft writer"
-   },
-   "biography": null
   }
  ],
  "outlaws": [
@@ -715,11 +715,11 @@
    "profession": null,
    "tier": "basic",
    "identity": {
+    "ancestryId": "darkElf",
     "cultureId": "umbra-kori",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:3",
-    "faithId": "faith:azgaar:9",
-    "ancestryId": "darkElf"
+    "faithId": "faith:azgaar:9"
    },
    "upbringing": {
     "cultureId": "umbra-kori",
@@ -750,11 +750,11 @@
    "profession": null,
    "tier": "basic",
    "identity": {
+    "ancestryId": "darkElf",
     "cultureId": "umbra-kori",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:3",
-    "faithId": "faith:azgaar:9",
-    "ancestryId": "darkElf"
+    "faithId": "faith:azgaar:9"
    },
    "upbringing": {
     "cultureId": "umbra-kori",
@@ -785,11 +785,11 @@
    "profession": null,
    "tier": "basic",
    "identity": {
+    "ancestryId": "darkElf",
     "cultureId": "umbra-kori",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:3",
-    "faithId": "faith:azgaar:9",
-    "ancestryId": "darkElf"
+    "faithId": "faith:azgaar:9"
    },
    "upbringing": {
     "cultureId": "umbra-kori",
@@ -820,11 +820,11 @@
    "profession": null,
    "tier": "basic",
    "identity": {
+    "ancestryId": "darkElf",
     "cultureId": "umbra-kori",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:3",
-    "faithId": "faith:azgaar:9",
-    "ancestryId": "darkElf"
+    "faithId": "faith:azgaar:9"
    },
    "upbringing": {
     "cultureId": "umbra-kori",
@@ -855,11 +855,11 @@
    "profession": null,
    "tier": "basic",
    "identity": {
+    "ancestryId": "darkElf",
     "cultureId": "umbra-kori",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:3",
-    "faithId": "faith:azgaar:9",
-    "ancestryId": "darkElf"
+    "faithId": "faith:azgaar:9"
    },
    "upbringing": {
     "cultureId": "umbra-kori",
@@ -890,11 +890,11 @@
    "profession": null,
    "tier": "basic",
    "identity": {
+    "ancestryId": "rakhnid",
     "cultureId": "umbra-kori",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:3",
-    "faithId": "faith:azgaar:9",
-    "ancestryId": "rakhnid"
+    "faithId": "faith:azgaar:9"
    },
    "upbringing": {
     "cultureId": "umbra-kori",
@@ -925,11 +925,11 @@
    "profession": null,
    "tier": "basic",
    "identity": {
+    "ancestryId": "darkElf",
     "cultureId": "umbra-kori",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:3",
-    "faithId": "faith:azgaar:9",
-    "ancestryId": "darkElf"
+    "faithId": "faith:azgaar:9"
    },
    "upbringing": {
     "cultureId": "umbra-kori",
@@ -960,11 +960,11 @@
    "profession": null,
    "tier": "basic",
    "identity": {
+    "ancestryId": "darkElf",
     "cultureId": "umbra-kori",
     "cultureSeedId": null,
     "polityId": "region:azgaar-state:3",
-    "faithId": "faith:azgaar:9",
-    "ancestryId": "darkElf"
+    "faithId": "faith:azgaar:9"
    },
    "upbringing": {
     "cultureId": "umbra-kori",

@@ -2212,7 +2212,7 @@ were trimmed and levelled offline but not heard in game.
   the teleport, frame p50 was 53 to 59 ms and p95 96 to 149, so that is streaming, not the cost of the ruin. Not done: snow, fire, wardens, doors, sounds and the A/B.
 
 - Added 2026-12-17. Not approved to run. Same preconditions and snapshot server as item 56, at a SHA that contains
-  `src/editor/world/settlements/ruins/`. What they are: [ruins and towers](../guides/world/region-peoples-2026-12-17.md#ruins-and-towers).
+  `src/editor/world/settlements/ruins/`. What they are: [ruins and towers](../guides/world/region-peoples-2026-12-30.md#ruins-and-towers).
 - Teleport near one kept tower and three ruins (the settlements whose `outpost` is set). Look at basalt tone beside the
   region's rock, moss and snow on broken tops, the fire at dusk, the two wardens, and the changes to the far version at
   about 84 m and to the skyline beyond it. Walk through every open door.
@@ -2291,7 +2291,7 @@ were trimmed and levelled offline but not heard in game.
 - Fight at each [difficulty](../guides/gameplay/combat-2026-12-18.md): one den and one camp. Does a spell hurt when it is seen to land, does a blow
   land when it is seen to, is a pack of wolves fair on Normal, and does the aim find a small animal? Watch the fall of the
   slain on a slope.
-- With `npm run dev:simulator`, [sleep](../guides/gameplay/sleep-and-simulation-2026-12-18.md) at night and at noon: the sky must have moved on before
+- [Sleep](../guides/gameplay/sleep-and-simulation-2026-12-30.md) at night and at noon: the sky must have moved on before
   the screen opens, without a jump after, and no shader may compile as one wakes. Sleep once inside a hold.
 - Walk 500 m through temperate forest, taiga, tundra and savanna. Animals must not pop, slide or stand in water.
 - `npm run qa:perf` forest walk and settlement approach, A B A B with `enabled: false` in `config/wildlife.yaml` against
@@ -3113,6 +3113,15 @@ were trimmed and levelled offline but not heard in game.
 - **Arrival:** `npm run qa:perf -- --headed --settle --qa settlement-approach --burg 21 --warmup 10 --out tmp/pr28b/<arm>-<n>.json`, order A B B A, a new `--user-data-dir` for each run. `settlementSurfaceBakes` is 0 on B,
   where A bakes for about 4 s in a first town (item 89), and the settle wait on B is no longer.
 - **If a set looks wrong:** `bakedSurfaces: runtime` in `config/labs.yaml` bakes all of them again as before.
+
+### 94. The simulator in the page · a night's sleep — queued
+
+- Added 2026-12-30 with PRs 15 and 16 of the [Population Simulator's track](../plans/libraries/lab-integration-population-simulator-2026-12-30.md). By hand, in the built game
+  (`npm run build`, `npm run preview`), without `npm run dev:simulator`.
+- **Sleep** (T) in a town with a city below: the first night, the second, and one after two months on the clock. Each ends within 5 s of the dark, no frame over 50 ms comes after waking, and the banner gives a date and news.
+- **Reload** and sleep again: the date goes on from the last night, and the town's people are those of that night.
+- **Slay an outlaw, meet a resident**, sleep and reload: the outlaw stays dead, and the resident knows you.
+- **If a night fails:** the console says why, and one wakes to the people as they were. `backend: http` in `config/sleep.yaml` brings the service back.
 
 ## Findings waiting for the 0B report
 

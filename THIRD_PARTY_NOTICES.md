@@ -399,6 +399,12 @@ into `public/assets/ground/layers/`: `Grass004` and `Ground037` from ambientCG
 [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/). Makes the residents of the towns on trial (`libraryPeople` in
 `config/exploration.yaml`).
 
+## Population Simulator
+
+`@drusniel/population-simulator` (https://github.com/danielsobrado/drusniel-population-simulator),
+[CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/). Moves the people of the world on while the player sleeps, and
+writes the first of them (`public/world-sim/`).
+
 ## Procedural Texture Lab runtime
 
 `procedural-texture-lab` (https://github.com/danielsobrado/drusniel-procedural-textures),

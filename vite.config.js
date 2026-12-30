@@ -12,9 +12,11 @@ const root = path.dirname(fileURLToPath(import.meta.url));
 
 const readYaml = (file) => yaml.load(fs.readFileSync(path.resolve(root, file), 'utf8'));
 
-/** The World Simulator's scenarios as the game reaches them while the player sleeps; nothing else of its API. */
+/** The scenarios of a World Simulator that runs as a service, as the game reaches them; nothing else of its API. */
 function simulatorProxy() {
-  const { simulator: { path: prefix } } = readYaml('config/sleep.yaml'), { server } = readYaml('world-simulator/config/simulator.yaml');
+  const { simulator: { backend, path: prefix } } = readYaml('config/sleep.yaml');
+  if (backend !== 'http') return {};
+  const { server } = readYaml('world-simulator/config/simulator.yaml');
   return { [`${prefix}/scenarios`]: { target: `http://${server.host}:${process.env.WS_BACKEND_PORT ?? server.port}`, rewrite: (url) => url.replace(prefix, '/api') } };
 }
 

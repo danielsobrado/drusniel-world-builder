@@ -377,16 +377,17 @@ biography and dialogue laboratory.
 The game reads resident exports and underground-town needs from `public/world-sim/`.
 The initial committed resident export covers the underground cities and dwarven
 holds, rather than every settlement. The game has its own simulation scenario,
-which advances when the player sleeps while the backend is available.
+which advances when the player sleeps. It runs in the page, by the
+[Population Simulator](https://github.com/danielsobrado/drusniel-population-simulator).
 
-For live development, run the backend alongside the game in a separate terminal:
+To have the Python backend run it instead, set `backend: http` in `config/sleep.yaml` and start it in a separate terminal:
 
 ```bash
 npm run dev:simulator
 ```
 
 See the [game export contract](world-simulator/docs/09-game-export-2026-12-18.md)
-and [sleep integration guide](docs/guides/gameplay/sleep-and-simulation-2026-12-18.md).
+and [sleep integration guide](docs/guides/gameplay/sleep-and-simulation-2026-12-30.md).
 The game still works offline from the committed export. In-game dialogue, matching
 simulated homes to actual buildings, daily routines and full-world resident coverage
 remain integration work. The old `src/sim` library is not the active simulation engine.

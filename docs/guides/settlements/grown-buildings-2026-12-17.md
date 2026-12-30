@@ -48,7 +48,7 @@ shares, then run `npm run generate:region-peoples`.
 
 Grown buildings are one family of *formed* buildings
 ([`FormedKinds`](../../../src/editor/world/settlements/formed/FormedKinds.js)): whatever has one form for its mesh and its
-solids. The other is the [ruins and towers](../world/region-peoples-2026-12-17.md#ruins-and-towers) of Umbra'kor
+solids. The other is the [ruins and towers](../world/region-peoples-2026-12-30.md#ruins-and-towers) of Umbra'kor
 ([`RuinKinds`](../../../src/editor/world/settlements/ruins/RuinKinds.js)). Both share the mesh worker, collisions, the far tier
 and the foundations.
 
