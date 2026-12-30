@@ -1,3 +1,4 @@
+import { finish, finishUrl } from '../../config/VisualFinish.js';
 import './NaturalEditorUi.css';
 import './NaturalGladeChrome.css';
 import './NaturalGladeDrawer.css';
@@ -102,6 +103,9 @@ export class NaturalEditorUi {
         `).join('')}
         <button class="natural-menu-action" type="button" data-natural-professional>World Editor</button>
       </div>
+      <button class="natural-menu-action" type="button" data-finish-switch>
+        Switch to ${finish.enabled ? 'Realistic' : 'Drusniel'} (reload)
+      </button>
       <p>Save, restore or reset edits. Appearance, imports and creator tools live in Settings.</p>
     `;
 
@@ -196,6 +200,12 @@ export class NaturalEditorUi {
       this.sidebar.classList.add('is-dismissed');
     });
 
+    this.worldMenu.querySelector('[data-finish-switch]').addEventListener('click', () => {
+      const view = this.worldMenu.ownerDocument.defaultView;
+      if (view.confirm('Switch visual finish and reload? Save any unsaved edits first.')) {
+        view.location.assign(finishUrl(view.location.href, finish.enabled ? 'realistic' : 'drusniel'));
+      }
+    });
     this.worldMenu.querySelector('[data-natural-professional]').addEventListener('click', () => {
       this.setWorldMenuOpen(false);
       this.commands.execute('view.workspace.world');

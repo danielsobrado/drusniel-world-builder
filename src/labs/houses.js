@@ -1,3 +1,4 @@
+import { town } from '../config/VisualFinish.js';
 import { GENERATOR_VERSION, generateHouseLevels, normalizeHouseRecipe } from '@drusniel/procedural-house';
 import { LabError } from './LabError.js';
 import { createLabMesh } from './labMesh.js';
@@ -9,11 +10,14 @@ const OPEN_SKY = 255;
 const attribute = (array, itemSize) => ({ array, itemSize, normalized: false });
 
 /** Vertex data as the town's materials read it. What only the library's own materials use stays behind. */
-function partOf({ slot, positions, normals, uvs, colors, occlusion, indices }) {
+function partOf({ slot, positions, normals, uvs, colors, occlusion, indices, relief }, tagged) {
   return {
     slot,
     attributes: {
-      position: attribute(positions, 3), normal: attribute(normals, 3), uv: attribute(uvs, 2),
+      position: attribute(positions, 3), normal: attribute(normals, 3), uv: attribute(uvs ?? new Float32Array(positions.length / 3 * 2), 2),
+      ...(tagged.has(slot) ? {
+        houseRelief: attribute(new Float32Array(positions.length / 3).fill(Number(relief === (slot === 'roof' ? 'tiles' : 'logs'))), 1),
+      } : {}),
       ...(colors ? { color: attribute(colors, 3) } : {}),
       bakedAo: attribute(Float32Array.from(occlusion, (value) => value / OPEN_SKY), 1),
     },
@@ -44,7 +48,9 @@ function joinParts(parts) {
 
 function partsOf(mesh) {
   const drawn = new Map();
-  for (const part of mesh.parts.map(partOf)) {
+  const tagged = new Set(mesh.parts.filter(part => part.relief && (part.slot === 'roof' || part.slot === 'wood')).map(part => part.slot));
+  for (const source of mesh.parts) {
+    const part = partOf(source, tagged);
     const material = `${part.slot} ${Object.keys(part.attributes)}`;
     drawn.set(material, [...(drawn.get(material) ?? []), part]);
   }
@@ -59,7 +65,7 @@ function partsOf(mesh) {
  */
 export const houses = Object.freeze({
   id: 'houses',
-  generatorVersion: GENERATOR_VERSION,
+  generatorVersion: `${GENERATOR_VERSION}:relief1:${town.maxStreetTriangles}:${town.controlDetail}`,
   tiers: Object.freeze({ near: 'street', middle: 'middle', far: 'middle' }),
 
   /** @param {object} recipe a finished one (`buildingRecipe`) */
@@ -75,7 +81,11 @@ export const houses = Object.freeze({
   generate(recipe, { levels }) {
     const wanted = new Map();
     for (const level of levels) if (!wanted.has(this.tiers[level])) wanted.set(this.tiers[level], level);
-    const built = generateHouseLevels(recipe, [...wanted.keys()]);
+    let built = generateHouseLevels(recipe, [...wanted.keys()]);
+    const street = built.find(mesh => mesh.level === 'street');
+    if (recipe.detail > town.controlDetail && street?.stats.triangles > town.maxStreetTriangles) {
+      built = generateHouseLevels({ ...recipe, detail: town.controlDetail }, [...wanted.keys()]);
+    }
     const meshes = [...wanted.values()].map((level, index) => createLabMesh(level, partsOf(built[index])));
     const near = meshes.find(({ level }) => level === 'near'), far = meshes.find(({ level }) => level !== 'near');
     const houseLod = near && far ? { accepted: true, nearTriangles: near.triangles, farTriangles: far.triangles } : null;

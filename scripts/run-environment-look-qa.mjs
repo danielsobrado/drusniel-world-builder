@@ -139,7 +139,9 @@ const release = await waitForPerfRunLock(path.join(root, 'tmp', `perf-browser-${
 try {
   source = await captureVisualSource(args.url, root);
   report.source = source;
-  const pageUrl = withVegetationResponse(`${args.url}/?qaVisual=1`, vegetationResponse);
+  const navigation = new URL(args.url);
+  navigation.searchParams.set('qaVisual', '1');
+  const pageUrl = withVegetationResponse(navigation.href, vegetationResponse);
   browser = await openQaBrowser(chromium, { url: pageUrl, root, warm: !args.cold,
     page: { viewport: report.viewport, deviceScaleFactor: report.deviceScaleFactor },
     launch: { headless: false, ...qaBrowserLaunchOptions(), args: [

@@ -54,11 +54,11 @@ export function dwellingSeed(kind, seed) {
  * whether anyone is home — and lantern glass, a faint ember by day, burns at
  * night.
  */
-export function lightSettlementMaterials(materials) {
+export function lightSettlementMaterials(materials, mapped = false) {
   if (materials.recess) {
     // The dithered instance material packs a stable per-instance seed in `instanceDither.y`.
     const home = step(EMPTY_SHARE, fract(attribute('instanceDither', 'vec3').y.mul(HOME_SPIN)));
-    glazeWindowRecess(materials.recess, { dusk: settlementDusk, home });
+    glazeWindowRecess(materials.recess, { dusk: settlementDusk, home, mapped });
   }
   if (materials.glow) materials.glow.emissiveNode = LANTERN_GLOW.mul(settlementDusk.mul(LANTERN_NIGHT).add(0.35));
 }

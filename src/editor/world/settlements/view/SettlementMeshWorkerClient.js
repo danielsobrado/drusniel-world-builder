@@ -1,3 +1,4 @@
+import { finish, town } from '../../../../config/VisualFinish.js';
 import { createLabBuilder } from '../../../../labs/createLabBuilder.js';
 import { buildingEntry, buildingRecipe } from '../SettlementBuildingCatalog.js';
 import { isStoneKind, SETTLEMENT_STONES } from '../SettlementStones.js';
@@ -50,7 +51,7 @@ export class SettlementMeshWorkerClient {
   #offer(style, kind, variant, architecture) {
     if (isStoneKind(kind)) return this.#rockPacks && SETTLEMENT_STONES[kind].packs ? ['workshop', { style, kind, variant, architecture, rockPacks: true }] : null;
     const wanted = this.#houses === 'library' && buildingEntry(kind, variant).archetype === 'house';
-    return wanted ? ['houses', buildingRecipe(style, kind, variant, { architecture })] : null;
+    return wanted ? ['houses', buildingRecipe(style, kind, variant, { architecture, detail: finish.envelope ? town.detail : town.controlDetail })] : null;
   }
 
   async #meshes(style, kind, variant, architecture, request) {

@@ -1,3 +1,4 @@
+import { finish, grass } from '../../../config/VisualFinish.js';
 import * as THREE from 'three/webgpu';
 import { diffuseColor, float, mix, positionViewDirection, smoothstep, vec3 } from 'three/tsl';
 import { grassGustSheenUniforms } from '../ambient/GrassGustSheen.js';
@@ -50,10 +51,11 @@ export function applyMeadowSun(material, { uniforms, tuning, pigment, height, gu
   material.meadowTransmissionNode = exposure.mul(uniforms.appearance.backlight)
     .mul(tuning.translucencyStrength).mul(leafTransmissionShare);
   material.meadowPowerNode = tuning.translucencyPower;
-  material.meadowSheenNode = sheen;
+  material.meadowSheenNode = finish.blades && family === 'meadowBlade'
+    ? sheen.mul(mix(vec3(1), vec3(...grass.tint), height.mul(height))) : sheen;
   // V03: grass is mature broadleaf with the meadow's own dryness (off: no gain node).
   material.meadowTransmissionGainNode = leafTransmissionGainNode('broadleaf', { dryness, family });
-  return sheen.mul(uniforms.skyColor).mul(0.5);
+  return material.meadowSheenNode.mul(uniforms.skyColor).mul(0.5);
 }
 
 export function createMeadowFoliageMaterial(parameters) {

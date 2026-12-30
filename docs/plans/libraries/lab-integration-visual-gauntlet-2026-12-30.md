@@ -7,6 +7,88 @@ and [Gauntlet Loop guide](https://somethingbig.ai/gauntlet-loop). The independen
 come from that method. The additional control, thresholds, stopping rules and performance tests below are proposed
 for this project. Freeze them before the first comparison.
 
+## P0 local run sheet · 2026-12-30
+
+The main build starts in Drusniel. Use the World menu after saving, or set the URL before loading.
+The menu clears individual trial flags and reloads. Save the exact URL with every run. Keep the same
+seed, camera, Three revision, device, world cache state and asset set within a runtime pair.
+
+### Prepare the machine
+
+1. Use a clean local checkout with the full asset library and installed locked dependencies. Record the
+   source SHA, browser, adapter, driver, resolution, DPR and quality preset. Run the following quick checks.
+
+```sh
+node scripts/generate-visual-finish.mjs --check
+node --test test/visual-finish.test.js
+```
+
+2. Tree shading inputs changed. Rebuild stale impostors with `npm run bake:impostors -- --headed`
+   on native hardware, then run `npm run validate:impostors` and `npm run validate:assets:production`.
+   Stop on stale signatures, software fallback or missing assets. Record the atlas hash. Keep local
+   bake outputs separate from source changes. The snapshot server reads Git revisions. Use a local
+   commit containing the reviewed outputs and matching source for each frozen bake, without pushing it.
+   Verify that the served source and atlas match those revisions.
+3. Start the snapshot server from the frozen checkout. In another terminal capture arm A, then repeat
+   with `&crowns=1` appended inside the quotes and a fresh output directory for B.
+
+```sh
+node scripts/serve-world-visual-snapshot.mjs HEAD 5271
+```
+
+```sh
+npm run qa:look -- --url "http://127.0.0.1:5271/?finish=realistic" --only core-deciduous-off-12,core-rainforest-off-12,edge-deciduous-grassland-off-12,core-taiga-snow-12 --out tmp/cohesion/C3/A1
+```
+
+This isolates shading on the same baked assets. Preserve the pre-P0 revision `86477be1` and its original
+assets for the final regression check. Realistic on the new build shares the new adapter and whatever
+trees are installed. It cannot restore an old bake. Use the original revision for historical timings.
+
+### Change one variable per pair
+
+Use `?finish=realistic` as A and append one switch below for B. To remove one feature from the combined
+build, start with `?finish=drusniel` and set that switch to zero. Verify the final page URL, visible
+subject and loaded tier before counting the run. Reject identical images where a change was expected
+until the material path or fixture is confirmed.
+
+| Trial | B | What to inspect or measure |
+|---|---|---|
+| C1 | Separate grove bake below | Grouped bough silhouettes, sky gaps, conifer tiers unchanged, triangle cap |
+| C2 | `&crownFilter=1` | Oblique leaf filtering, alpha crawl and GPU time. This switch only changes anisotropy |
+| C3 | `&crowns=1` | Bough shading, harsh plane boundaries and interior creases. Keep V04 off |
+| C4 | `&woodland=1` | Impostor foliage loses a little saturation over 220–560 m. Check hue jumps, gaps and wind in both directions |
+| G1 | `&grassGroup=1` versus 4, 8 and 16 independently | Compare actual visible blades, coverage, overdraw and GPU milliseconds at equal density. Group size stays manual |
+| G2 | `&grassDetail=1` | Hold grouping fixed. Check the four-segment cap and triangle count against the original, especially on slopes |
+| G3 | `&blades=1` | Curvature, tip sheen in low sun, gusts, trampling and snow |
+| G4 | `&grassFade=1` | Cross every band slowly and at speed, inspect density pulses, double coverage and horizon shimmer |
+| 32 | `&palette=1`, then separately `&finishAir=1` | Nine realm keys plus Hearth fallback. Check neutral materials, regional distinction, weather and climate boundaries |
+| 33 | `&envelope=1`, then separately `&craft=1` | Use library houses. Inspect detail at street distance, fallback above 60k triangles, mortar, weathering, middle-tier tile and log relief, cache reuse and draw count |
+| 34 | `&panes=1`, then separately `&rooms=1` | Check window parallax, upper floors, day/night and 14–42 m fade. Confirm doors stay clear, real interiors take precedence and opening bounce and shafts do not leak |
+
+For C1 use two separate local worktrees with identical input assets. In A omit `-- --groves` on the
+first line. In B run the block as written. Inspect the output diff before staging generated files.
+Keep both runs on the same finish. Reject any tree above 6,500 triangles or changed placement IDs.
+Only the existing Valleys recipes participate. Do not infer regional coverage from the deciduous sample.
+
+```sh
+npm run bake:valleys-trees -- --groves
+npm run optimize:runtime-assets -- --available-only
+npm run generate:tree-atlas-colors
+npm run bake:impostors -- --headed
+npm run assets:registry
+npm run assets:stage
+npm run validate:impostors
+npm run validate:assets:production
+```
+
+Keep existing cutouts and mip generation for the filtering comparison. Dedicated coverage-preserving
+mips and multisample variants need separate evidence. Record unavailable variants as untested.
+Use four views per arm until the combined milestone. Give the critics only anonymised media and the
+brief below. Lock their votes before exposing the key or timings. Record each decision with its SHA,
+asset digest, URL pair, worst view, raw votes, p50/p95 and next change. Never promote a visual win on
+triangle counts alone. Edit `config/visual-finish.yaml` in JSON-compatible YAML and regenerate with
+`node scripts/generate-visual-finish.mjs` after tuning.
+
 ## Start with two questions
 
 1. **Did the game improve?** Compare the same World Builder scene with one change, blinded. This pair decides
@@ -48,7 +130,7 @@ headed or long jobs. If captures or independent critics are unavailable, leave t
 ## First comparison and order
 
 **Start with the canopy.** For an immediate comparison with no implementation change, follow item 97.
-A is `?valleys=0`, B is the pinned game. The question is whether the existing six grown variants belong in
+A is `?finish=realistic&valleys=0`, B is `?finish=realistic` on the same revision. The question is whether the existing six grown variants belong in
 the deciduous forest. It says nothing about the newer House grove. For C1 reset A to the current game and
 B to the same placement with only the grouped silhouette changed. Repeat for C2–C4. Use the House grove
 as the separate reference, never as the timed B build.

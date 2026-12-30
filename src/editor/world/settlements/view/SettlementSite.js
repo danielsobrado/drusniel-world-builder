@@ -1,3 +1,4 @@
+import { finish, paletteFor } from '../../../../config/VisualFinish.js';
 import * as THREE from 'three/webgpu';
 import { attribute, vec3 } from 'three/tsl';
 import { settlementPavingJob } from '../paving/SettlementPavingGeometry.js';
@@ -87,6 +88,8 @@ export class SettlementSite {
     this.dressing = dressingFor(entry.settlement, plan.profile.style, preference, { grown: plan.buildings.some(({ kind }) => isGrownKind(kind)) });
     const { timberTone, timber, plaster, stone, rubble, roof } = this.dressing;
     this.buildingDressingKey = [timberTone, timber, plaster, stone, rubble, roof].join('|');
+    const palette = finish.palette ? paletteFor(plan.profile.identity?.loreRealm) : null;
+    if (palette) this.buildingDressingKey += `|${palette}`;
     this.poolPrefix = `${this.buildingDressingKey}|${plan.profile.style.key}|`;
     this.surfaces = null;
     this.dressed = false;
@@ -94,7 +97,7 @@ export class SettlementSite {
     const { surfaces: loading, release } = library.acquire(this.dressing);
     this.releaseSurfaces = release;
     loading.then((surfaces) => {
-      if (!this.disposed) this.surfaces = Object.freeze({ ...surfaces, timberTint: TIMBER_TONES[this.dressing.timberTone] });
+      if (!this.disposed) this.surfaces = Object.freeze({ ...surfaces, palette, timberTint: TIMBER_TONES[this.dressing.timberTone] });
     }, (error) => {
       if (this.disposed) return;
       this.surfaceError = error;
@@ -131,7 +134,7 @@ export class SettlementSite {
       rotation.setFromAxisAngle(UP, placement.rotationY);
       const matrix = new THREE.Matrix4().compose(position, rotation, scale.setScalar(placement.scale));
       // No two houses weathered alike: a stable shade per placement, over the pooled mesh.
-      const colorVariation = placement.small ? 1 : 0.86 + placement.seed * 0.22;
+      const colorVariation = placement.small ? 1 : finish.palette ? 0.92 + placement.seed * 0.12 : 0.86 + placement.seed * 0.22;
       // rgb = its moss, grime and wear (surfaceCharacter/), w = the town's snow; one array for both
       // tiers, so a house keeps its character across its LODs.
       const biomeLook = Object.freeze([...buildingCharacter({

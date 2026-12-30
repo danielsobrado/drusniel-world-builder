@@ -1,3 +1,4 @@
+import { paneRoom } from './PaneRoom.js';
 import { abs, color, dot, float, floor, fract, max, min, mix, normalGeometry, normalWorld, positionGeometry, positionWorld, cameraPosition, normalize, reflect, sin, smoothstep, step, uniform, vec2, vec3 } from 'three/tsl';
 
 import { NOISE, planarNoise } from '../../editor/locations/materials/locationNoise.js';
@@ -75,7 +76,7 @@ function roomBehind() {
  * @param {object} recess the workshop's `recess` material
  * @param {{ dusk: import('three/tsl').Node, home: import('three/tsl').Node }} light
  */
-export function glazeWindowRecess(recess, { dusk, home }) {
+export function glazeWindowRecess(recess, { dusk, home, mapped = false }) {
   const { lead, piece } = quarries();
   const pane = mix(PANE, PANE_GREEN, piece.mul(piece)).mul(piece.mul(0.5).add(0.75));
   const water = step(0.95, normalGeometry.y);
@@ -84,5 +85,6 @@ export function glazeWindowRecess(recess, { dusk, home }) {
   recess.metalnessNode = mix(uniform(0.12), uniform(0.3), lead);
   const glass = lead.oneMinus().mul(piece.mul(0.6).add(0.7));
   const lit = dusk.mul(home);
-  recess.emissiveNode = mix(PANE_DAY_GLOW.add(skyInPanes(piece)), WINDOW_GLOW.mul(WINDOW_NIGHT).mul(roomBehind()), lit).mul(glass).mul(water.oneMinus());
+  const base = mix(PANE_DAY_GLOW.add(skyInPanes(piece)), WINDOW_GLOW.mul(WINDOW_NIGHT).mul(roomBehind()), lit);
+  recess.emissiveNode = (mapped ? paneRoom(base, lit, dusk) : base).mul(glass).mul(water.oneMinus());
 }

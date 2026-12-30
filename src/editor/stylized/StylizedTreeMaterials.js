@@ -1,3 +1,4 @@
+import { crown as crownSettings, finish } from '../../config/VisualFinish.js';
 import * as THREE from 'three/webgpu';
 import {
   attribute,
@@ -165,6 +166,10 @@ export function createStylizedLeafMaterial({
   const resolvedProfile = profiles[profileKey] ?? profiles.broadleaf;
   const material = createTreeSurfaceMaterial(preserveSourceColor ? source : null, { foliage: true });
   material.map = map;
+  if (map && finish.edges && map.anisotropy < crownSettings.filter) {
+    map.anisotropy = crownSettings.filter;
+    map.needsUpdate = true;
+  }
   const uvChannel = map?.channel ?? 0;
   if (authoredColor) material.foliageTransmissionNode = float(0.8);
   const surface = configureTreeFoliageSurface(material, {

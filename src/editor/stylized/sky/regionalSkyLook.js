@@ -1,3 +1,4 @@
+import { climateAccent, finish } from '../../../config/VisualFinish.js';
 import * as THREE from 'three/webgpu';
 
 import { SKY_CLIMATES } from './skyRegionClimate.js';
@@ -115,9 +116,13 @@ export function regionalSkyLook(look, region) {
   if (!region) return look;
   const { weights, personality } = region;
   const result = { ...look };
+  const accent = finish.air ? climateAccent(weights) : null;
   const warmth = personality.warmth ?? 0;
   for (const key of COLOUR_KEYS) {
     const { tint, pale } = weightedTint(weights, key);
+    if (accent && (key === 'lowColor' || key === 'fogColor' || key === 'groundLightColor')) {
+      for (let i = 0; i < 3; i++) tint[i] *= accent[i];
+    }
     const warm = key === 'highColor' ? 0.4 : 1;
     const mood = WARM.map((w) => 1 + (w - 1) * warmth * 1.2 * warm);
     const haze = ['lowColor', 'fogColor'].includes(key) ? Math.max(0, personality.haze ?? 0) * 0.25 : 0;

@@ -1,3 +1,5 @@
+import { finish } from '../../../../config/VisualFinish.js';
+import { paneFrames } from '../../../../render/materials/PaneRoom.js';
 import { DEFAULT_SETTLEMENT_VISUAL_QUALITY } from '../../../../config/SettlementVisualQualityConfig.js';
 import { canDispatchPrototype, packedMeshBytes, takeNearestBuilt } from './SettlementPrototypeBudget.js';
 import * as THREE from 'three/webgpu';
@@ -7,7 +9,7 @@ import { normalizeProceduralRecipe } from '../../../workshop/ProceduralAssetStor
 import { snowSettlementMaterial } from './SettlementSnow.js';
 import { createWorkshopMaterials, hasPlasterWalls } from '../../../workshop/ProceduralWorkshopMaterials.js';
 import { withWorkshopSurfaceOverrides } from '../../../workshop/ProceduralWorkshopSurfaceOverrides.js';
-import { buildingRecipe } from '../SettlementBuildingCatalog.js';
+import { buildingRecipe, outlooks } from '../SettlementBuildingCatalog.js';
 import { isGrownKind } from '../grown/GrownKinds.js';
 import { createGrownMaterials, familyOfSlot } from '../grown/GrownMaterials.js';
 import { isTrimKind } from '../SettlementTrim.js';
@@ -239,16 +241,42 @@ export class SettlementPrototypePool {
     const made = formed ? createGrownMaterials(recipe, entry.surfaces)
       : withWorkshopSurfaceOverrides(entry.surfaces, () => createWorkshopMaterials(recipe));
     // Equal materials across variants are one (SettlementMaterialCanon); only new ones are decorated.
+    const palette = entry.surfaces?.palette;
+    const windows = finish.panes && source.archetype === 'house' ? outlooks(entry.style.key, entry.kind, entry.variant) : [];
+    const mapped = windows.length > 0;
+    const relief = new Set();
+    if (finish.craft) {
+      for (const part of [...data.near, ...(data.far ?? [])]) {
+        if (part.attributes.houseRelief && (part.slot === 'roof' || part.slot === 'wood')) relief.add(part.slot);
+      }
+    }
+    entry.finishScopes = {
+      recess: mapped ? 'mapped' : null,
+      ...Object.fromEntries(['wood', 'stone', 'mortar', 'roof'].map(slot => [slot, `${palette ?? ''}:${relief.has(slot)}`])),
+    };
     const { materials, fresh, unshared } = this.canon.adopt(entry, made, plastered);
     entry.ownedMaterials = unshared;
-    lightSettlementMaterials(fresh);
+    lightSettlementMaterials(fresh, mapped);
     for (const [slot, material] of Object.entries(fresh)) {
-      gradeSettlementMaterial(material, familyOfSlot(slot), { plastered, bakedAo: true });
+      gradeSettlementMaterial(material, familyOfSlot(slot), { plastered, bakedAo: true, palette, relief: relief.has(slot) });
       snowSettlementMaterial(material, familyOfSlot(slot));
     }
     // A masonry far shell keeps its own slots: its UVs are laid out for the mortar
     // set, and the stone set on them stretched into flat grey swirls (2026-12-01 A/B).
-    const part = (packed) => ({ slot: packed.slot, geometry: geometryFrom(packed), material: materials[packed.slot] ?? materials.stone });
+    const part = packed => {
+      const geometry = geometryFrom(packed);
+      if (!relief.has(packed.slot)) {
+        geometry.deleteAttribute('houseRelief');
+      } else if (!geometry.hasAttribute('houseRelief')) {
+        geometry.setAttribute('houseRelief', new THREE.BufferAttribute(new Float32Array(geometry.attributes.position.count), 1));
+      }
+      if (mapped && packed.slot === 'recess') {
+        const { position, normal } = geometry.attributes;
+        const frames = paneFrames(position.array, normal.array, windows, entry.kind, source.seed);
+        geometry.setAttribute('paneFrame', new THREE.BufferAttribute(frames, 3));
+      }
+      return { slot: packed.slot, geometry, material: materials[packed.slot] ?? materials.stone };
+    };
     const near = data.near.map(part);
     const far = data.far ? data.far.map(part) : null;
     entry.houseLod = data.houseLod ?? null;

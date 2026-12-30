@@ -1,0 +1,318 @@
+{
+  "defaultFinish": "drusniel",
+  "regions": {
+    "village": "hearth",
+    "lumeshire": "sun",
+    "stonehold": "forge",
+    "frostgard": "torch",
+    "zuraldi": "cider",
+    "contia": "gilt",
+    "elenoria": "leaf",
+    "grukmar": "bog",
+    "umbrakor": "nightshade",
+    "wyrmreach": "cinder"
+  },
+  "palettes": {
+    "hearth": {
+      "paint": {
+        "plaster": "#cdb184",
+        "timber": "#4f3c2e",
+        "roof": "#6e4a38",
+        "stone": "#a39680"
+      },
+      "grass": [
+        "#4d5433",
+        "#968a50"
+      ],
+      "woods": [
+        "#35453a",
+        "#8f6d3f"
+      ],
+      "flowers": {
+        "share": 0.1,
+        "colors": [
+          "#d8cba6",
+          "#75657a"
+        ]
+      },
+      "air": "#e6c79a"
+    },
+    "sun": {
+      "paint": {
+        "plaster": "#dcc088",
+        "timber": "#6b482c",
+        "roof": "#566468",
+        "stone": "#b8a780"
+      },
+      "grass": [
+        "#5c6c38",
+        "#b0a052"
+      ],
+      "woods": [
+        "#44573a",
+        "#b98f3e"
+      ],
+      "flowers": {
+        "share": 0.16,
+        "colors": [
+          "#cf9c3c",
+          "#62789a"
+        ]
+      },
+      "air": "#ecd09a"
+    },
+    "forge": {
+      "paint": {
+        "plaster": "#a08f7c",
+        "timber": "#50392a",
+        "roof": "#4b5054",
+        "stone": "#85817b"
+      },
+      "grass": [
+        "#59603f",
+        "#8d8557"
+      ],
+      "woods": [
+        "#3f4a42",
+        "#8c6a42"
+      ],
+      "flowers": {
+        "share": 0.14,
+        "colors": [
+          "#c0a878",
+          "#75586e"
+        ]
+      },
+      "air": "#d9c3a6"
+    },
+    "torch": {
+      "paint": {
+        "plaster": "#bdb5a2",
+        "timber": "#41332a",
+        "roof": "#583529",
+        "stone": "#8c9092"
+      },
+      "grass": [
+        "#5d6650",
+        "#928c6c"
+      ],
+      "woods": [
+        "#37484a",
+        "#7e7a5e"
+      ],
+      "flowers": {
+        "share": 0.04,
+        "colors": [
+          "#d9d6c6",
+          "#7c8d9e"
+        ]
+      },
+      "air": "#d8cfbd"
+    },
+    "cider": {
+      "paint": {
+        "plaster": "#e2d3b2",
+        "timber": "#6f2d23",
+        "roof": "#8a5039",
+        "stone": "#b7a27b"
+      },
+      "grass": [
+        "#58693a",
+        "#aa9a50"
+      ],
+      "woods": [
+        "#3e5236",
+        "#b07a36"
+      ],
+      "flowers": {
+        "share": 0.12,
+        "colors": [
+          "#dccf9e",
+          "#9a4a3e"
+        ]
+      },
+      "air": "#edcfa0"
+    },
+    "gilt": {
+      "paint": {
+        "plaster": "#cfbf9a",
+        "timber": "#33303a",
+        "roof": "#434a60",
+        "stone": "#bcab88"
+      },
+      "grass": [
+        "#5a6540",
+        "#a39858"
+      ],
+      "woods": [
+        "#414f42",
+        "#9a8646"
+      ],
+      "flowers": {
+        "share": 0.1,
+        "colors": [
+          "#c39c44",
+          "#63587e"
+        ]
+      },
+      "air": "#e2cfa6"
+    },
+    "leaf": {
+      "paint": {
+        "plaster": "#bab189",
+        "timber": "#5b4d38",
+        "roof": "#566238",
+        "stone": "#8d927a"
+      },
+      "grass": [
+        "#43593a",
+        "#80894c"
+      ],
+      "woods": [
+        "#2f4a3c",
+        "#a88a3e"
+      ],
+      "flowers": {
+        "share": 0.18,
+        "colors": [
+          "#d6d0a8",
+          "#7d5a74"
+        ]
+      },
+      "air": "#d3d0a4"
+    },
+    "bog": {
+      "paint": {
+        "plaster": "#a07b52",
+        "timber": "#43352b",
+        "roof": "#654c34",
+        "stone": "#7c7263"
+      },
+      "grass": [
+        "#54532f",
+        "#877a46"
+      ],
+      "woods": [
+        "#3b4030",
+        "#7f6234"
+      ],
+      "flowers": {
+        "share": 0.05,
+        "colors": [
+          "#c2ae74",
+          "#7a4a34"
+        ]
+      },
+      "air": "#cfb184"
+    },
+    "nightshade": {
+      "paint": {
+        "plaster": "#857a8b",
+        "timber": "#322b39",
+        "roof": "#453749",
+        "stone": "#716a77"
+      },
+      "grass": [
+        "#4a4d44",
+        "#78705e"
+      ],
+      "woods": [
+        "#37334a",
+        "#77586a"
+      ],
+      "flowers": {
+        "share": 0.12,
+        "colors": [
+          "#7d5f9c",
+          "#b5665a"
+        ]
+      },
+      "air": "#c4a5a2"
+    },
+    "cinder": {
+      "paint": {
+        "plaster": "#ae9d85",
+        "timber": "#3d3a38",
+        "roof": "#523a35",
+        "stone": "#777a7c"
+      },
+      "grass": [
+        "#5c6048",
+        "#938862"
+      ],
+      "woods": [
+        "#424a48",
+        "#86694c"
+      ],
+      "flowers": {
+        "share": 0.08,
+        "colors": [
+          "#c9b88a",
+          "#5f7488"
+        ]
+      },
+      "air": "#d6c0a2"
+    }
+  },
+  "crown": {
+    "up": 0.085,
+    "blend": 0.16,
+    "filter": 4,
+    "distance": [220, 560],
+    "softness": 0.115,
+    "mass": 0.68,
+    "boughShare": 0.48
+  },
+  "grass": {
+    "groups": [
+      1,
+      4,
+      8,
+      16
+    ],
+    "detail": 4,
+    "curve": 1.14,
+    "tint": [
+      1.09,
+      1.035,
+      0.94
+    ],
+    "fade": 1.28
+  },
+  "town": {
+    "grade": 0.22,
+    "joint": [
+      0.89,
+      0.96,
+      1.06
+    ],
+    "relief": 0.14,
+    "timber": 0.095,
+    "wear": 0.09,
+    "fade": [
+      88,
+      155
+    ],
+    "windowFade": [
+      14,
+      42
+    ],
+    "roomDepth": 1.24,
+    "bounce": 0.16,
+    "shaft": 0.12,
+    "day": 0.105,
+    "night": 1.3,
+    "detail": 3,
+    "maxStreetTriangles": 60000,
+    "controlDetail": 2
+  },
+  "climate": {
+    "alpine": "forge",
+    "tropical": "leaf",
+    "wetland": "bog",
+    "coastal": "cinder",
+    "boreal": "torch",
+    "arid": "cider"
+  },
+  "airShare": 0.09
+}

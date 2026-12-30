@@ -1,3 +1,4 @@
+import { surfaceRelief, townPigment } from './TownFinish.js';
 import * as THREE from 'three/webgpu';
 import { clamp, dot, float, materialAO, materialColor, materialNormal, materialRoughness, mix, normalWorld, positionGeometry, smoothstep, vec3, vertexColor } from 'three/tsl';
 import { getSettlementVisualQualityConfig } from '../../config/SettlementVisualQualityConfig.js';
@@ -79,7 +80,7 @@ const SEED_SPREAD = 173;
  *   whether the `mortar` family is a rendered wall, the weathering offset seed, and the building's
  *   own moss, grime and wear against the average (weatherTownLayers)
  */
-export function gradeTownMaterial(material, slot, { plastered = true, seed = float(0), heightNode = positionGeometry.y, bakedAoNode = null, gathered = null } = {}) {
+export function gradeTownMaterial(material, slot, { plastered = true, seed = float(0), heightNode = positionGeometry.y, bakedAoNode = null, gathered = null, palette = null, hasRelief = false } = {}) {
   if (slot === 'metal') {
     // The workshop's fittings are brass; a town's hinges, studs, brackets and
     // shutter stays are warm forged iron, lifted by the shared sky/ground bounce.
@@ -123,6 +124,7 @@ export function gradeTownMaterial(material, slot, { plastered = true, seed = flo
   let albedo = painted.mul(vec3(...(rubble ? FAMILY_GRADE.stone : tone)));
   const hued = rubble ? KIT_HUE.rubble : slot === 'mortar' ? (plastered ? KIT_HUE.render : null) : KIT_HUE[slot];
   if (hued) albedo = kitHued(albedo, hued);
+  albedo = townPigment(albedo, familyKey, palette, joints, bakedAoNode);
   const place = positionGeometry.add(vec3(spread, 0, spread.mul(0.61)));
   const weathered = weatherTownLayers(albedo, {
     place,
@@ -134,8 +136,11 @@ export function gradeTownMaterial(material, slot, { plastered = true, seed = flo
   // Moss under the wet film: rain darkens and glosses it with the stone it grows on.
   const roughnessMul = familyRoughness[role] ?? 1;
   let baseRoughness = clamp((material.roughnessNode ?? materialRoughness).mul(roughnessMul), 0.22, 1);
-  const baseNormal = material.normalNode ?? materialNormal;
-  let footColor = weathered.color;
+  const originalNormal = material.normalNode ?? materialNormal;
+  const detail = hasRelief ? surfaceRelief(role === 'roof', originalNormal) : null;
+  const baseNormal = detail?.normal ?? originalNormal;
+  if (detail) baseRoughness = baseRoughness.add(detail.roughness).min(1);
+  let footColor = detail ? weathered.color.mul(detail.gain) : weathered.color;
   let footing = null;
   if (slot !== 'roof') {
     // The wall's foot in the soil of the terrain it stands on (WSC PR 7), under moss and rain.
@@ -179,5 +184,5 @@ export function gradeTownMaterial(material, slot, { plastered = true, seed = flo
     const scale = materialNormal.getCache('normalScale', 'vec2');
     material.roughnessNode = filterSpecularRoughness(wet.roughness, normal.mul(vec3(scale, 1)));
   }
-  if (mossed.normal !== baseNormal) material.normalNode = mossed.normal;
+  if (mossed.normal !== originalNormal) material.normalNode = mossed.normal;
 }

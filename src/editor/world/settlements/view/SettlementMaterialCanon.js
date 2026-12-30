@@ -64,7 +64,9 @@ export class SettlementMaterialCanon {
     const fresh = {};
     const unshared = [];
     for (const [slot, material] of Object.entries(materials)) {
-      const signature = workshopMaterialSignature(material, slot, plastered);
+      const base = workshopMaterialSignature(material, slot, plastered);
+      const scope = owner.finishScopes?.[slot];
+      const signature = base && scope ? JSON.stringify([scope, base]) : base;
       const known = signature === null ? null : this.entries.get(signature);
       if (known) {
         this.claim(owner, signature, known);

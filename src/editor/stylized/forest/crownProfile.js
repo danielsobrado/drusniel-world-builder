@@ -1,3 +1,4 @@
+import { crown, finish } from '../../../config/VisualFinish.js';
 import { cos, float, mix, positionGeometry, sin, vec3 } from 'three/tsl';
 
 /**
@@ -124,7 +125,7 @@ export function crownMacroNormalNode(
 ) {
   const resolvedProfile = profile ?? DEFAULT_CROWN_PROFILES.broadleaf;
   const resolvedPuff = Number.isFinite(puffStrength) ? puffStrength : (resolvedProfile.puffStrength ?? 0.16);
-  const resolvedUpBias = Number.isFinite(upBias) ? upBias : (resolvedProfile.upBias ?? 0.18);
+  const resolvedUpBias = (Number.isFinite(upBias) ? upBias : (resolvedProfile.upBias ?? 0.18)) + (finish.crowns ? crown.up : 0);
   const rel = normalizedRelBounds(bounds);
 
   let macroDir;
@@ -142,18 +143,24 @@ export function crownMacroNormalNode(
     let weightSum = float(0);
     for (const [ox, oy, oz, scale] of lobes) {
       const diff = rel.sub(vec3(ox * 2, oy * 2, oz * 2));
+      if (finish.crowns) {
+        // Squared inverse distance groups the sprays without normalising every lobe.
+        const weight = float(scale).div(diff.dot(diff).add(0.22));
+        lobeSum = lobeSum.add(diff.mul(weight.mul(weight)));
+        continue;
+      }
       const weight = float(scale).div(diff.dot(diff).add(0.22));
       const dir = diff.div(diff.length().max(0.001));
       lobeSum = lobeSum.add(dir.mul(weight));
       weightSum = weightSum.add(weight);
     }
-    const lobeRaw = lobeSum.div(weightSum.max(0.001));
+    const lobeRaw = finish.crowns ? lobeSum : lobeSum.div(weightSum.max(0.001));
     const lobeDir = lobeRaw.div(lobeRaw.length().max(0.00001));
-    const blended = mix(ellipsoidDir, lobeDir, 0.42);
+    const blended = mix(ellipsoidDir, lobeDir, finish.crowns ? crown.boughShare : 0.42);
     macroDir = blended.div(blended.length().max(0.00001));
   }
 
-  if (!(resolvedPuff > 0)) return macroDir;
+  if (finish.crowns || !(resolvedPuff > 0)) return macroDir;
 
   const phase = rel.mul(2.1);
   const puff = vec3(
@@ -191,7 +198,7 @@ export function applyCrownProfileNormals(
   if (!geometry.getAttribute('normal')) geometry.computeVertexNormals();
   const normal = geometry.getAttribute('normal');
   const resolvedProfile = profile ?? DEFAULT_CROWN_PROFILES.broadleaf;
-  const resolvedUpBias = resolvedProfile.upBias ?? 0.18;
+  const resolvedUpBias = (resolvedProfile.upBias ?? 0.18) + (finish.crowns ? crown.up : 0);
   const cx = (bounds.min[0] + bounds.max[0]) * 0.5;
   const cy = (bounds.min[1] + bounds.max[1]) * 0.5;
   const cz = (bounds.min[2] + bounds.max[2]) * 0.5;
@@ -222,7 +229,7 @@ export function applyCrownProfileNormals(
         const dy = ry - oy * 2;
         const dz = rz - oz * 2;
         const weight = scale / (dx * dx + dy * dy + dz * dz + 0.22);
-        const dir = normalize3(dx, dy, dz);
+        const dir = finish.crowns ? [dx * weight, dy * weight, dz * weight] : normalize3(dx, dy, dz);
         sx += dir[0] * weight;
         sy += dir[1] * weight;
         sz += dir[2] * weight;
@@ -230,10 +237,11 @@ export function applyCrownProfileNormals(
       }
       const invW = sw > 1e-4 ? 1 / sw : 1;
       const lobe = normalize3(sx * invW, sy * invW, sz * invW);
+      const share = finish.crowns ? crown.boughShare : 0.42;
       macro = normalize3(
-        ellip[0] * 0.58 + lobe[0] * 0.42,
-        ellip[1] * 0.58 + lobe[1] * 0.42,
-        ellip[2] * 0.58 + lobe[2] * 0.42,
+        ellip[0] * (1 - share) + lobe[0] * share,
+        ellip[1] * (1 - share) + lobe[1] * share,
+        ellip[2] * (1 - share) + lobe[2] * share,
       );
     }
 

@@ -1,3 +1,4 @@
+import { crown, finish } from '../../../config/VisualFinish.js';
 import { foliageVisualUniforms as visual } from './FoliageVisualUniforms.js';
 import { Color } from 'three/webgpu';
 import { attribute, cos, float, materialAO, materialRoughness, mix, normalWorld, positionGeometry, positionView, sin, smoothstep, uv, vec3 } from 'three/tsl';
@@ -121,8 +122,9 @@ export function configureTreeFoliageSurface(material, {
       upBias: resolvedProfile.upBias,
     });
     // Sheltered interior seams blend strongly toward the canopy-wide normal to erase cluster-on-cluster creases.
-    const interiorBlend = Math.min(0.90, settings.normalBlend + 0.08);
-    material.foliageNormalBlendNode = mix(float(interiorBlend), float(settings.normalBlend), sky).mul(visual.surfaceNormalBlend).clamp(0, 1);
+    const outer = finish.crowns ? settings.normalBlend + (1 - settings.normalBlend) * crown.blend : settings.normalBlend;
+    const interiorBlend = Math.min(0.90, outer + 0.08);
+    material.foliageNormalBlendNode = mix(float(interiorBlend), float(outer), sky).mul(visual.surfaceNormalBlend).clamp(0, 1);
     // V04: the same envelope without puff is the crown component (off: no-op).
     applyDistanceNormals(material, crownMacroNormalNode(bounds, resolvedProfile, { puffStrength: 0, upBias: resolvedProfile.upBias }), 'crown');
   }

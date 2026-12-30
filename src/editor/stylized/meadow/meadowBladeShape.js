@@ -1,3 +1,4 @@
+import { finish, grass } from '../../../config/VisualFinish.js';
 import {
   Fn,
   If,
@@ -172,7 +173,7 @@ function lodCoverage({ bands, bandCount, distance, rank, appearance, ratio }) {
   const targets = attribute('bladeProfile', 'vec4').yzw;
   for (let index = 0; index < bandCount; index += 1) {
     const band = bands.element(index);
-    const progress = smoothstep(band.x.sub(band.w), band.x, distance).toVar();
+    const progress = smoothstep(band.x.sub(finish.transitions ? band.w.mul(grass.fade) : band.w), band.x, distance).toVar();
     if (index < 3) ratio.assign(mix(ratio, targets.element(index), progress));
     const phase = progress.mul(1.2).toVar();
     standing.addAssign(band.y.sub(band.z).mul(float(1.1).sub(phase).clamp(0, 1)));
@@ -334,7 +335,7 @@ export function createMeadowBladePosition({
         r.mul(r).mul(height).mul(curveSeed.sub(0.5).mul(t.broadleafAsymmetry)),
         isFineLeafAccent.select(r.mul(r).mul(height).mul(curveSeed.sub(0.5).mul(0.14)), float(0)),
       );
-      const baseCurve = uniforms.curve.mul(profile.curve)
+      const baseCurve = (finish.blades ? uniforms.curve.mul(grass.curve) : uniforms.curve).mul(profile.curve)
         .mul(profile.speciesCurve).mul(mix(0.65, 1.45, curveSeed));
       const accentNod = isSeedAccent.select(
         pow(r, 2.4).mul(height).mul(mix(0.08, 0.22, curveSeed)),

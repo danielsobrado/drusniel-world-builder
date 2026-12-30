@@ -1,3 +1,4 @@
+import { finish as visualFinish, town } from '../../../../../config/VisualFinish.js';
 import { Color } from 'three/webgpu';
 import { abs, attribute, positionWorld, step, cos, dot, float, floor, max, normalLocal, sin, varying, vec2, vec3, vec4 } from 'three/tsl';
 import { frameUniform } from '../../../../../render/FrameUniforms.js';
@@ -56,8 +57,9 @@ export function openingLight(glow = null, surface = null, shade = light => light
   const side = dot(right, sun);
   const forward = dot(front, sun);
   const facing = max(vec3(forward, side.negate(), side), vec3(0));
-  const diffuse = varying(openingFill.mul(dot(weights, vec3(1)))
-    .add(openingKey.mul(dot(weights, facing))).add(nightBounce));
+  const direct = openingKey.mul(dot(weights, facing));
+  const bounced = visualFinish.rooms ? nightBounce.add(direct.mul(town.bounce).mul(vec3(1, 0.82, 0.61))) : nightBounce;
+  const diffuse = varying(openingFill.mul(dot(weights, vec3(1))).add(direct).add(bounced));
   const mask = detail.mod(4);
   const patch = windowProjection(settlementSunlight.direction, side, forward, mask, surface?.normal);
   const key = openingKey.mul(windowGain);
@@ -78,7 +80,7 @@ export function openingLight(glow = null, surface = null, shade = light => light
       openingFill, openingKey, diffuse, active)) : shade(light);
     if (!surface.shaft) return lit;
     const scatter = windowShaft(surface.shaft, local, frame, settlementSunlight.direction, active);
-    return lit.add(key.mul(scatter));
+    return lit.add(key.mul(visualFinish.rooms ? scatter.mul(1 + town.shaft) : scatter));
   };
   if (!glow) return finish(diffuse.add(key.mul(patch)));
   const bounce = patchGlow(glow, settlementSunlight.direction, local, side, forward, right, front, mask);

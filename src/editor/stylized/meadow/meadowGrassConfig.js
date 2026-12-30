@@ -1,3 +1,4 @@
+import { meadowTrial } from '../../../config/VisualFinish.js';
 import { resolveMeadowGrowth } from './meadowGrowthProfiles.js';
 import { MAX_GRASS_DETAIL, clumpLodBands, validateLodBands } from './meadowGrassLayout.js';
 import { resolveShapeTable } from './meadowGrassShapes.js';
@@ -187,15 +188,16 @@ export function resolveMeadowGrassConfig(source) {
   const authoredLod = source.lod ?? d.lod;
   validateLodBands(authoredLod, `${path}.lod`);
   const clumpSource = { ...d.clump, ...(source.clump ?? {}) };
-  const clump = {
+  const requestedClump = {
     blades: finite(clumpSource.blades, d.clump.blades, `${path}.clump.blades`, { min: 1, max: 16 }),
     radius: finite(clumpSource.radius, d.clump.radius, `${path}.clump.radius`, { min: 0, max: 0.5 }),
     maxDetail: finite(clumpSource.maxDetail, d.clump.maxDetail, `${path}.clump.maxDetail`, { min: 1, max: MAX_GRASS_DETAIL }),
   };
-  if (!Number.isInteger(clump.blades) || !Number.isInteger(clump.maxDetail)) {
+  if (!Number.isInteger(requestedClump.blades) || !Number.isInteger(requestedClump.maxDetail)) {
     throw new Error(`Invalid editor configuration: ${path}.clump.blades and maxDetail must be integers.`);
   }
-  const lod = clumpLodBands(authoredLod, clump);
+  const { clump, lod: bands } = meadowTrial(authoredLod, requestedClump);
+  const lod = clumpLodBands(bands, clump);
   const appearance = { ...d.appearance, ...(source.appearance ?? {}) };
   finite(appearance.groundOcclusion, d.appearance.groundOcclusion, `${path}.appearance.groundOcclusion`, { min: 0, max: 1 });
   for (const key of ['rootBrightness', 'gradientPower', 'groundTipMix', 'canopyDepth', 'valueJitter', 'backlight', 'fill', 'patchScale', 'lodThinning', 'lodCompensation', 'lodWidenMax', 'dryPatchScale']) {

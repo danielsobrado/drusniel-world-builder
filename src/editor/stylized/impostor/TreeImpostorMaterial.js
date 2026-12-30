@@ -1,3 +1,4 @@
+import { crown as crownSettings, finish } from '../../../config/VisualFinish.js';
 import { atlasNormalShare, distanceNormalsEnabled } from '../forest/distanceNormals.js';
 import { environmentSurface } from '../../environment/EnvironmentLookNodes.js';
 import { frameUniform } from '../../../render/FrameUniforms.js';
@@ -18,6 +19,8 @@ import {
   clamp,
   float,
   cross,
+  dot,
+  smoothstep,
   floor,
   fract,
   length,
@@ -308,7 +311,12 @@ function createMaterial({ atlas, readTransform, readParameters, readAppearance, 
   });
   material.positionNode = worldPosition;
   const barkWet = surfaceWetnessUniform.mul(barkSurface.enabled ? 0.7 : 0).mul(foliageMask.oneMinus());
-  const crown = albedo.rgb.mul(colorMultiplier).mul(barkWet.mul(barkSurface.wetStrength * 0.45).oneMinus());
+  const pigment = albedo.rgb.mul(colorMultiplier).mul(barkWet.mul(barkSurface.wetStrength * 0.45).oneMinus());
+  let crown = pigment;
+  if (finish.woodland) {
+    const softness = varying(smoothstep(...crownSettings.distance, length(viewDelta)).mul(crownSettings.softness), 'woodlandSoftness');
+    crown = mix(pigment, vec3(dot(pigment, vec3(0.2126, 0.7152, 0.0722))), foliageMask.mul(softness));
+  }
   const wscRaw = sampleWorldSurfaceContextAt(transform.xz, { includeBase: true, includeEco: false });
   const wscGround = varying(vec4(wscRaw.albedo, wscRaw.validity), 'impostorWscGround');
   const localGroundBounce = crownLocalGroundBounce(wscGround.xyz, wscGround.w);
