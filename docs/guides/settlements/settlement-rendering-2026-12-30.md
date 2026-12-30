@@ -11,7 +11,7 @@ tile and its flattened pads. `SettlementView` now draws it.
 | `view/SettlementView.js` | Adopts the settlements near the focus (at most three), spreads their preparation over frames, picks a tier per placement and writes the instance buffers. |
 | `view/SettlementSite.js` | One settlement: its dressing, its placements and its paving meshes. |
 | `view/SettlementPrototypePool.js` | One instanced renderer set per pooled variant and tier, installed one a frame. |
-| `view/SettlementMeshData.js`, `settlementMesh.worker.js`, `SettlementMeshWorkerClient.js` | A variant's workshop geometry as transferable arrays, generated in a worker. |
+| `view/SettlementMeshData.js`, `settlementGenerator.js`, `SettlementMeshWorkerClient.js` | A variant's workshop geometry as transferable arrays, made by the threads that all labs share (`src/labs/createLabBuilder.js`) and kept in the derived cache between visits. After a change to the generator run `npm run generate:workshop-version`, or a test fails: the version is part of every key. `config/labs.yaml` sets threads and space; `?labCache=0` builds everything anew. |
 | `collision/providers/SettlementCollisionProvider.js` | Buildings and heavy street furniture as oriented box colliders. |
 | `view/SettlementPlacements.js` | Plan space → canonical world poses. Pure. |
 | `paving/SettlementPavingGeometry.js` | Ribbons along streets and a disc for the square, draped on the terrain. Pure. |

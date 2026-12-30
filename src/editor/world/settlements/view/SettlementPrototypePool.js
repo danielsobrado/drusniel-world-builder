@@ -28,7 +28,7 @@ import { createDitheredMaterial } from '../../../stylized/lod/StylizedDitheredMa
 import { PerfCounters } from '../../../performance/qa/PerfCounters.js';
 
 const MIN_CAPACITY = 8;
-/** Variants the worker is asked for at once: enough to keep it busy, few enough to stay re-prioritisable. */
+/** Variants a worker is asked for at once when it does not say how many it takes. */
 const WORKER_REQUESTS = 2;
 /** Meshes whose shaders are being built in the background at once. */
 const PRECOMPILE_AT_ONCE = 3;
@@ -151,12 +151,12 @@ export class SettlementPrototypePool {
 
   /** Hands the worker the nearest variants it is not already generating. */
   dispatch() {
-    while (this.worker.available && this.worker.inFlight < WORKER_REQUESTS
+    while (this.worker.available && this.worker.inFlight < (this.worker.capacity ?? WORKER_REQUESTS)
       && canDispatchPrototype(this.worker.inFlight, this.built, this.budget)) {
       const entry = this.take((candidate) => !isTrimKind(candidate.kind) && !isAuthoredKind(candidate.kind));
       if (!entry) return;
       entry.state = 'building';
-      this.worker.build(entry.style, entry.kind, entry.variant, entry.architecture).then(
+      this.worker.build(entry.style, entry.kind, entry.variant, entry.architecture, { priority: entry.priority }).then(
         (data) => {
           if (!this.isLive(entry)) return;
           const bytes = packedMeshBytes(data);

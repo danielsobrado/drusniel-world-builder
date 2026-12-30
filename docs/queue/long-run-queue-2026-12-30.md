@@ -3070,6 +3070,18 @@ were trimmed and levelled offline but not heard in game.
 - **Passes when** the pictures are the same, frame times differ by no more than A varies from itself, people stand again at once on the second visit, and main-thread memory grows by 32 MiB at most over the
   towns visited. `cacheMiB: 0` under `libraryPeople` in `config/exploration.yaml` is the way back.
 
+### 92. Lab queue and mesh cache · first and second visit — queued
+
+- Added 2026-12-30 with PR 23 of the [lab integration](../plans/libraries/lab-integration-plumbing-2026-12-30.md#pr-23-lab-work-queue-and-mesh-cache). Preconditions as item 82. A is the commit before the one
+  that added this item, B that commit, each served from its own build.
+- **Storage in a browser first:** `npm run qa:ddc`. No graphics card needed, but a browser.
+- **First visit, B no slower than A:** `npm run qa:perf -- --headed --settle --qa settlement-approach --burg 21 --warmup 10 --out tmp/pr23/<arm>-<n>.json`, order A B B A, a new `--user-data-dir` for each run.
+  Compare the settle wait, the longest frame and how fast terrain chunks arrive. B packs what it made on a thread of its own, about an eighth of the building time in Node.
+- **Second visit:** the B command again with the `--user-data-dir` of its first run. `labCacheHits` is at least 95% of `labCacheHits` + `labBuilds` less the loose stones, and the settle wait is shorter than on
+  the first. Read `labCacheReadMs`, `labBuildMs` and `labQueueWaitMs` too.
+- **If the second visit gains nothing:** `cache: false` in `config/labs.yaml` turns it off, and nothing else changes.
+- **Look:** the same view on the first and the second visit, compared picture by picture.
+
 ## Findings waiting for the 0B report
 
 Recorded 2026-12-01, from reading the code at `1643ea82` (nothing run):

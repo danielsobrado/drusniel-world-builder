@@ -11,7 +11,7 @@ export const DEFAULT_DERIVED_CACHE_CONFIG = Object.freeze({
   persistent: Object.freeze({
     enabled: true,
     backend: 'indexeddb',
-    maxBytes: 256 * 1024 * 1024,
+    maxBytes: 448 * 1024 * 1024,
     highWatermark: 0.9,
     lowWatermark: 0.75,
   }),

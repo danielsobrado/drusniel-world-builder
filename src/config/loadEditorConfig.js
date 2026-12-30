@@ -11,6 +11,8 @@ import collisionConfigSource from '../../config/collision.yaml?compiled';
 import culturesConfigSource from '../../config/cultures.yaml?compiled';
 import configSource from '../../editor.config.yaml?compiled';
 import explorationConfigSource from '../../config/exploration.yaml?compiled';
+import labsConfigSource from '../../config/labs.yaml?compiled';
+import { resolveLabsConfig } from './LabsConfig.js';
 import mountainProfilesConfigSource from '../../config/mountain-profiles.yaml?compiled';
 import { applyMobileStartupProfile } from '../editor/exploration/MobileProfile.js';
 import { resolveExplorationConfig } from '../editor/exploration/ExplorationConfig.js';
@@ -146,6 +148,7 @@ export function loadEditorConfig() {
   // `?libraryPeople=1|0` toggles @drusniel/procedural-npc for towns selected in config/exploration.yaml.
   const libraryPeople = new URLSearchParams(runtimeSearch()).get('libraryPeople');
   if (libraryPeople === '1' || libraryPeople === '0') config.exploration.libraryPeople.enabled = libraryPeople === '1';
+  config.labs = resolveLabsConfig(structuredClone(labsConfigSource), { search: runtimeSearch(), cores: globalThis.navigator?.hardwareConcurrency, derivedCache: config.derivedCache });
   config.weatherEffects = resolveWeatherEffects(structuredClone(weatherEffectsConfigSource));
   config.weatherEffects.snowField = resolveSnowFieldConfig(structuredClone(weatherEffectsConfigSource?.snowField), runtimeSearch());
   registerSnowFieldConfig(config.weatherEffects.snowField);

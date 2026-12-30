@@ -224,6 +224,7 @@ import { createSurfaceMaskConfig } from './editor/world/ChunkRenderPixels.js';
 import { createVegetationScatterConfig } from './editor/stylized/vegetationScatter.js';
 import { WorkerBackedWorldStore } from './editor/world/WorkerBackedWorldStore.js';
 import { createDerivedCache } from './cache/createDerivedCache.js';
+import { createLabBuilder } from './labs/createLabBuilder.js';
 import { WorldChunkWorkerClient } from './editor/world/WorldChunkWorkerClient.js';
 import {
   IndexedDbWorldContentProvider,
@@ -951,7 +952,10 @@ const kitTowns = kitTownsEnabled();
     horizonCuller: hlodHorizonCuller,
   });
   resources.own(canopyStandHlodView);
-  const settlementView = new SettlementView({ terrainView, baseUrl: import.meta.env.BASE_URL,
+  // The threads that build the meshes of all labs (config/labs.yaml).
+  const labBuilder = createLabBuilder(config.labs);
+  resources.own(labBuilder);
+  const settlementView = new SettlementView({ terrainView, baseUrl: import.meta.env.BASE_URL, labBuilder,
     enabled: config.stylizedSurface.enhancements?.settlementBuildings !== false && !kitTowns,
     hlodConfig,
     hlodCoordinator,
@@ -2324,6 +2328,7 @@ const settlementGroundBounce = new SettlementGroundBounce(
     drawPreparation.endLoading();
     deferredWork.setWarmup(false);
     derivedCache.setLoading(false);
+    labBuilder.setLoading(false);
     deferredWork.beginFrame();
     try {
       drawPreparation.beginFrame(deferredWork);
@@ -2406,6 +2411,7 @@ const settlementGroundBounce = new SettlementGroundBounce(
     const boosted = perfQa ? perfQa.warmingUp : (drawPreparation.loading || entryPreparing);
     deferredWork.setWarmup(boosted);
     derivedCache.setLoading(boosted);
+    labBuilder.setLoading(boosted);
     stylizedSurface.reserveOverdueReflection(performance.now());
     drawPreparation.beginFrame(deferredWork);
     // Terrain pages unblock collision and scenery dependencies. Spend their

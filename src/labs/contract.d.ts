@@ -22,6 +22,8 @@ export interface LabMesh {
   readonly triangles: number;
   /** Of the buffers behind the parts, each counted once. */
   readonly bytes: number;
+  /** What else a generator says of its mesh: small plain data, kept with it. */
+  readonly meta?: object;
 }
 
 export type GroundSampler = (x: number, z: number) => { height: number; normal: readonly [number, number, number] } | null;
@@ -39,9 +41,42 @@ export interface LabGenerator<Input, Recipe> {
   readonly tiers: Readonly<Record<LabLevel, string | number>>;
   /** Throws LabError 'invalid_recipe' or 'unsupported_version'. */
   normalize(input: Input): Recipe;
-  /** One mesh for each of the lab's levels that was asked for: two of ours may share one. */
+  /** Whether a recipe is worth storing. All are, unless told: some meshes are made faster than they are read. */
+  keeps?(recipe: Recipe): boolean;
+  /** One mesh for each of the lab's levels that was asked for: two of ours may share one. A level with nothing simpler to show is left out. */
   generate(recipe: Recipe, request: LabGenerateRequest): LabMesh[];
 }
+
+export interface LabBuildRequest extends LabGenerateRequest {
+  /** Metres away, say: the lowest is built first. 0 unless told. */
+  readonly priority?: number;
+  /** Takes the request back. One that a thread has begun is finished and stored, and given to nobody. */
+  readonly signal?: AbortSignal;
+}
+export interface LabBuilderState { readonly queued: number; readonly running: number; /** A guess, from what was finished so far. */ readonly bytesPending: number; readonly degraded: boolean }
+
+/** Builds the meshes of all labs on a few threads that they share. Equal requests at one time are built once and share their arrays. */
+export interface LabBuilder {
+  readonly state: LabBuilderState;
+  /** Jobs that the threads take at once. More only wait. */
+  readonly capacity: number;
+  /** Rejects with a `LabError`, or with the reason of `signal`. The arrays are the caller's. */
+  build(lab: LabId, input: unknown, request: LabBuildRequest): Promise<LabMesh[]>;
+  reprioritize(score: (job: { readonly key: string; readonly priority: number }) => number | undefined): void;
+  setLoading(active: boolean): void;
+  dispose(): void;
+}
+/** Where the threads keep what they made (LabMeshStore.js). */
+export interface LabCacheSettings { readonly databaseName?: string; readonly maxBytes: number; readonly domainBytes: number; readonly highWatermark: number; readonly lowWatermark: number; readonly maxRecordBytes: number; readonly compression: 'auto' | 'none' }
+export interface LabBuilderOptions {
+  readonly workerFactory?: (() => Worker) | null;
+  readonly lanes?: number;
+  /** Threads while a load is boosted. */
+  readonly loadingLanes?: number;
+  /** Null keeps nothing. */
+  readonly cache?: LabCacheSettings | null;
+}
+export declare function createLabBuilder(options?: LabBuilderOptions): LabBuilder;
 
 export type LabErrorCode = 'invalid_recipe' | 'unsupported_version' | 'generation_failed' | 'worker_failed' | 'disposed' | 'unknown_lab';
 export declare class LabError extends Error {

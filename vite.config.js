@@ -29,6 +29,8 @@ export default defineConfig(({ mode }) => ({
   },
   // Reached from a worker, where Vite's scan does not look; found late, it would reload the page.
   optimizeDeps: { include: [...LAB_ENTRIES] },
+  // The lab worker loads each lab with the first job that needs it.
+  worker: { format: 'es' },
   server: { proxy: simulatorProxy() },
   preview: { proxy: simulatorProxy() },
   build: {

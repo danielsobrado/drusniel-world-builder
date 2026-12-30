@@ -1,74 +1,51 @@
+import { createLabBuilder } from '../../../../labs/createLabBuilder.js';
+
+const LEVELS = Object.freeze(['near', 'far']);
+
 /**
- * Generates settlement meshes off the main thread.
+ * Generates settlement meshes off the main thread, on the threads that all labs share.
  *
- * One worker, asked for one variant at a time by the pool. If workers are
- * unavailable, or this one dies, `available` goes false and the pool generates
- * synchronously instead: slower frames, same town.
+ * Where there are none, or once they have died twice, `available` goes false and the pool generates synchronously
+ * instead: slower frames, same town. What was asked for before is still answered.
  */
 export class SettlementMeshWorkerClient {
-  constructor({ workerFactory = null } = {}) {
-    this.pending = new Map();
-    this.nextId = 1;
-    this.worker = null;
-    if (!workerFactory && typeof Worker === 'undefined') return;
-    try {
-      this.worker = workerFactory
-        ? workerFactory()
-        : new Worker(new URL('./settlementMesh.worker.js', import.meta.url), { type: 'module' });
-      this.worker.addEventListener('message', ({ data }) => this.receive(data));
-      this.worker.addEventListener('error', (event) => this.fail(event.message ?? 'Settlement mesh worker failed.'));
-      this.worker.addEventListener('messageerror', () => this.fail('Settlement mesh worker response could not be read.'));
-    } catch (error) {
-      console.warn('Settlement mesh worker is unavailable; meshes will be generated on the main thread.', error);
-      this.worker = null;
-    }
+  #builder;
+  #own;
+  #inFlight = 0;
+
+  /** @param {{ builder?: ReturnType<typeof createLabBuilder>, workerFactory?: () => Worker }} options `builder` belongs to whoever gives it */
+  constructor({ builder = null, workerFactory } = {}) {
+    this.#own = !builder;
+    this.#builder = builder ?? createLabBuilder({ workerFactory });
   }
 
   get available() {
-    return this.worker !== null;
+    return !this.#builder.state.degraded;
   }
 
   get inFlight() {
-    return this.pending.size;
+    return this.#inFlight;
   }
 
-  /** Resolves to the mesh data of one pooled variant (see SettlementMeshData). */
-  build(style, kind, variant, architecture = null) {
-    if (!this.worker) return Promise.reject(new Error('Settlement mesh worker is unavailable.'));
-    const id = this.nextId++;
-    return new Promise((resolve, reject) => {
-      this.pending.set(id, { resolve, reject });
-      try {
-        // A style is frozen plain data; structured clone carries it as is.
-        this.worker.postMessage({ id, style, kind, variant, architecture });
-      } catch (error) {
-        this.pending.delete(id);
-        reject(error);
-      }
-    });
+  /** Variants the threads can be asked for at once: enough to keep them busy, few enough to stay re-prioritisable. */
+  get capacity() {
+    return this.#builder.capacity;
   }
 
-  receive({ id, data, error }) {
-    const request = this.pending.get(id);
-    if (!request) return;
-    this.pending.delete(id);
-    if (error) request.reject(new Error(error));
-    else request.resolve(data);
-  }
-
-  /** The worker is gone: fail what it owed and stop offering it. */
-  fail(message) {
-    console.warn(`${message} Settlement meshes will be generated on the main thread.`);
-    this.worker?.terminate?.();
-    this.worker = null;
-    for (const request of this.pending.values()) request.reject(new Error(message));
-    this.pending.clear();
+  /** Resolves to the mesh data of one pooled variant (see SettlementMeshData). The nearest, by `priority`, is built first. */
+  async build(style, kind, variant, architecture = null, { priority = 0 } = {}) {
+    if (!this.available) throw new Error('Settlement mesh workers are unavailable.');
+    this.#inFlight += 1;
+    try {
+      const meshes = await this.#builder.build('workshop', { style, kind, variant, architecture }, { levels: LEVELS, priority });
+      const near = meshes.find(({ level }) => level === 'near'), far = meshes.find(({ level }) => level === 'far');
+      return { ...near.meta, near: near.parts, far: far?.parts ?? null };
+    } finally {
+      this.#inFlight -= 1;
+    }
   }
 
   dispose() {
-    this.worker?.terminate?.();
-    this.worker = null;
-    for (const request of this.pending.values()) request.reject(new Error('Settlement mesh worker was disposed.'));
-    this.pending.clear();
+    if (this.#own) this.#builder.dispose();
   }
 }

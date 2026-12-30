@@ -233,7 +233,8 @@ derivedCache:
   persistent:
     enabled: true
     backend: indexeddb
-    maxBytes: 268435456
+    # Of all; finished meshes of towns take up to 192 MiB of it (config/labs.yaml).
+    maxBytes: 469762048
     highWatermark: 0.90
     lowWatermark: 0.75
   admission:

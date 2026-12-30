@@ -13,7 +13,7 @@ import { buildingRecipe } from '../SettlementBuildingCatalog.js';
  * Generating a house takes ~0.1 s, which is a visibly dropped frame every time
  * a new variant comes into range. This is the part of that work with no GPU in
  * it — the workshop's geometry — reduced to transferable buffers, so it can run
- * in a worker (settlementMesh.worker.js) and the main thread only uploads the
+ * in a worker (settlementGenerator.js) and the main thread only uploads the
  * result. The same function serves the synchronous fallback, so there is one
  * mesh format and one install path whether or not a worker exists.
  */
@@ -80,14 +80,11 @@ function formMeshData(recipe) {
 }
 
 /**
- * @param {object} style a settlement style (SettlementProfile)
- * @param {string} kind
- * @param {number} variant
+ * @param {object} recipe a finished one (`buildingRecipe`)
  * @returns {{ data: { archetype: string, near: object[], far: ?object[] }, transfer: ArrayBuffer[] }}
  *   `far` is a validated reduced-detail tier, or null when reduction is unsafe.
  */
-export function buildSettlementMeshData(style, kind, variant, architecture = null) {
-  const recipe = buildingRecipe(style, kind, variant, { architecture });
+export function buildRecipeMeshData(recipe) {
   if (recipe.archetype === 'formed') return formMeshData(recipe);
   const nearParts = createProceduralWorkshopComponentParts(recipe);
   const transfer = new Set();
@@ -111,7 +108,7 @@ export function buildSettlementMeshData(style, kind, variant, architecture = nul
         }
       } catch (error) {
         houseLod = { accepted: false, reason: 'generation-failed', nearTriangles: packedTriangleCount(near), farTriangles: 0 };
-        console.warn(`Settlement house LOD generation failed for ${kind}:${variant}; retaining full geometry.`, error);
+        console.warn(`Settlement house LOD generation failed for ${recipe.variant ?? recipe.archetype} (seed ${recipe.seed}); retaining full geometry.`, error);
       }
     } else if (recipe.archetype !== 'house' && recipe.archetype !== 'prop') {
       lod = createProceduralObjectLodParts({ recipe }, nearParts, {});
@@ -125,3 +122,6 @@ export function buildSettlementMeshData(style, kind, variant, architecture = nul
     disposeModelParts([...nearParts, ...houseCoarse, ...(lod?.coarse ?? []), ...(lod?.shell ?? [])]);
   }
 }
+
+/** The same for a pooled variant, by the names a town knows it by: `style` from SettlementProfile, a kind and its variant. */
+export const buildSettlementMeshData = (style, kind, variant, architecture = null) => buildRecipeMeshData(buildingRecipe(style, kind, variant, { architecture }));

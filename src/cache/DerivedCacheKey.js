@@ -5,6 +5,7 @@ export const CACHE_DOMAINS = Object.freeze({
   VEGETATION: 'drusniel.vegetation',
   SETTLEMENT: 'drusniel.settlement',
   HLOD_CLUSTER: 'drusniel.hlod-cluster',
+  LAB_MESH: 'drusniel.lab-mesh',
 });
 
 export const CACHE_SCHEMA = Object.freeze({
@@ -12,6 +13,7 @@ export const CACHE_SCHEMA = Object.freeze({
   VEGETATION: 1,
   SETTLEMENT: 1,
   HLOD_CLUSTER: 1,
+  LAB_MESH: 1,
 });
 
 export const ARTIFACT_TYPE = Object.freeze({
@@ -19,6 +21,7 @@ export const ARTIFACT_TYPE = Object.freeze({
   VEGETATION: 2,
   SETTLEMENT: 3,
   HLOD_CLUSTER: 4,
+  LAB_MESH: 5,
 });
 
 const textEncoder = new TextEncoder();

@@ -5,6 +5,7 @@ import { Frustum, Group, Matrix4, Sphere } from 'three/webgpu';
 import { ITERATOR_PENDING } from '../../../stylized/ResumableIterator.js';
 import { PerfCounters } from '../../../performance/qa/PerfCounters.js';
 import { SettlementSurfaceLibrary } from '../surfaces/SettlementSurfaceLibrary.js';
+import { SettlementMeshWorkerClient } from './SettlementMeshWorkerClient.js';
 import { SettlementPrototypePool } from './SettlementPrototypePool.js';
 import { settlementDusk } from './SettlementDusk.js';
 import { clearSkyShare } from '../../../stylized/sky/skyBounce.js';
@@ -92,6 +93,7 @@ export class SettlementView {
     hlodConfig = null,
     hlodCoordinator = null,
     horizonCuller = null,
+    labBuilder = null,
   }) {
     this.sunlightProvider = sunlightProvider;
     this.snowGroundByTile = snowGroundByTile;
@@ -109,6 +111,7 @@ export class SettlementView {
     terrainView.scene.add(this.root, this.pavingRoot);
     this.prototypeBudget = getSettlementVisualQualityConfig().prototypes;
     this.pool = new SettlementPrototypePool({ budget: this.prototypeBudget, root: this.root, renderer: terrainView.renderer, baseUrl,
+      worker: new SettlementMeshWorkerClient({ builder: labBuilder }),
       getDrawPreparation: () => terrainView.drawPreparation });
     const rawDistrictLod = getSettlementVisualQualityConfig().districtLod;
     const settlementHlod = hlodConfig?.enabled !== false && hlodConfig?.settlements?.enabled !== false

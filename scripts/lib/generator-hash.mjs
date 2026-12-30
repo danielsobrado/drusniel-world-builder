@@ -13,6 +13,7 @@ export const GENERATOR_ENTRIES = Object.freeze([
   'src/editor/construction/render/ConstructionCompoundHlodView.js',
   'src/editor/import/PrepareAzgaarImport.js',
   'src/cache/createDerivedCache.js',
+  'src/labs/lab.worker.js',
 ]);
 /** Data the generators read: every setting, and the models the distant proxies are built from. */
 const isGeneratorData = name => name === 'editor.config.yaml' || name.startsWith('config/')
@@ -25,8 +26,10 @@ const IMPORT = /(?:\bfrom|\bimport)\s*\(?\s*['"](\.[^'"?]+)|new URL\(\s*['"](\.[
  * hand-bumped schema versions; this catches the change that forgot to bump one.
  * @param {string[]} names repo-relative files of the snapshot
  * @param {(name: string) => Buffer | string | undefined} read
+ * @param {readonly string[]} [entries] whose results they are
+ * @param {(name: string) => boolean} [isData] which files count although nothing imports them
  */
-export function hashGenerators(names, read, entries = GENERATOR_ENTRIES) {
+export function hashGenerators(names, read, entries = GENERATOR_ENTRIES, isData = isGeneratorData) {
   const known = new Set(names), reached = new Set(), queue = entries.filter(name => known.has(name));
   if (queue.length === 0) return null;
   while (queue.length) {
@@ -39,7 +42,7 @@ export function hashGenerators(names, read, entries = GENERATOR_ENTRIES) {
       if (known.has(target)) queue.push(target);
     }
   }
-  for (const name of names) if (isGeneratorData(name)) reached.add(name);
+  for (const name of names) if (isData(name)) reached.add(name);
   const digest = createHash('sha256');
   for (const name of [...reached].sort()) digest.update(name).update('\0').update(read(name)).update('\0');
   return digest.digest('hex');
