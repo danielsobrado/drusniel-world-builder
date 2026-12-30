@@ -15,6 +15,7 @@ import {
 } from 'three/tsl';
 import { isAzgaarMacroWorldSource } from '../import/AzgaarMacroWorldSource.js';
 import { createFarAlpineSurface } from './FarAlpineSurface.js';
+import { ParallaxHorizon } from './vista/ParallaxHorizon.js';
 import { VistaRelief } from './vista/VistaRelief.js';
 import { VistaSectors } from './vista/VistaSectors.js';
 import { cavityLight, refineVistaRing } from './vista/VistaRefinement.js';
@@ -65,6 +66,7 @@ export class MacroFarTerrainView {
     floatingOrigin,
     config,
     forestFieldProvider = null,
+    sunDirection = null,
   }) {
     this.scene = scene;
     this.worldStore = worldStore;
@@ -169,6 +171,10 @@ export class MacroFarTerrainView {
     if (this.vistaConfig) {
       this.mesh.raycast = () => {};
       this.vista = new VistaSectors(this, split, this.createMaterial(config, true));
+      if (this.vistaConfig.horizon?.enabled && sunDirection) {
+        this.horizonColor ??= uniform(new THREE.Color(config.stylizedSurface?.sky?.fogColor ?? '#91bfd9'));
+        this.horizon = new ParallaxHorizon(this, sunDirection);
+      }
     }
     if (this.enabled) {
       this.scene.add(this.mesh);
@@ -524,10 +530,12 @@ export class MacroFarTerrainView {
       if (job.refineRing < rings) return false;
     }
     if (shouldYield?.()) return false;
+    if (this.horizon && (!this.horizon.advance(job, this, shouldYield) || shouldYield?.())) return false;
     const count = this.pendingHeights.length + (this.vista?.added ?? 0);
     if (this.vista) {
       this.publishAttribute('vistaLift', this.pendingLift, count);
       this.vista.publish();
+      this.horizon?.publish(job);
     }
     this.publishAttribute('position', this.pendingPositions, count);
     this.publishAttribute('color', this.pendingColors, count);
@@ -584,6 +592,10 @@ export class MacroFarTerrainView {
         && this.builtForestSignature === signature,
       samplingRing: this.job?.sampleRing ?? null, shadingRing: this.job?.shadeRing ?? null,
       ...(this.vista && { refiningRing: this.job?.refineRing ?? null, vista: this.vista.stats ?? null }),
+      ...(this.horizon && { horizon: {
+        visible: this.horizon.mesh.visible, bytes: this.horizon.profile.pixels.byteLength,
+        cursor: this.job?.horizonCursor ?? null,
+      } }),
       sampleCache: this.sampleCache ? { hits: this.sampleCache.hits, misses: this.sampleCache.misses,
         bytes: this.sampleCache.byteLength } : null };
   }
@@ -626,6 +638,7 @@ export class MacroFarTerrainView {
     this.scene.remove(this.mesh);
     this.sampleCache = null;
     this.job = null;
+    this.horizon?.dispose();
     this.vista?.dispose();
     this.geometry.dispose();
     this.material.dispose();

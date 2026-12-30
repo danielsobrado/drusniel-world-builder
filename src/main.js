@@ -695,6 +695,7 @@ async function initializeEditor(restoreState, resources, startup, launch = null)
     }
   })();
   const macroFarTerrain = new MacroFarTerrainView({
+    sunDirection: stylizedSurface.skyView?.sunDirection,
     scene: terrainView.scene,
     worldStore,
     floatingOrigin,

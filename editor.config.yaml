@@ -88,6 +88,15 @@ world:
     # Distances are rendered metres after import.
     vista:
       enabled: true
+      # Virtual distances as multiples of the outer terrain radius, nearest first.
+      horizon:
+        enabled: true
+        radii: [1.08, 1.24, 1.51, 1.88]
+        haze: [0.12, 0.24, 0.38, 0.53]
+        columns: 1024
+        ceilingMeters: 6000
+        valleyMeters: 850
+        bandSlope: 0.145
       splitMeters: 15000
       materialBlendMeters: 4000
       sectors: 12

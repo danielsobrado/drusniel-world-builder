@@ -90,6 +90,7 @@ function validateVista(far, rings, spokes) {
   const fail = field => { throw new Error(`Invalid editor configuration: world.farTerrain.vista.${field}`); };
   if (typeof v?.enabled !== 'boolean') fail('enabled must be boolean');
   if (!v.enabled) return;
+  if (v.horizon !== undefined) validateHorizon(v.horizon, fail);
   for (const key of ['splitMeters', 'materialBlendMeters', 'refineMilliradians', 'fadeStartMeters',
     'fadeEndMeters', 'borderDepthMeters', 'borderBlendMeters', 'rangeSpacingMeters', 'duneSpacingMeters', 'alpineStartMeters']) {
     if (!Number.isFinite(v[key]) || v[key] <= 0) fail(key);
@@ -111,4 +112,20 @@ function validateVista(far, rings, spokes) {
   for (const [id, profile] of Object.entries(v.profiles)) {
     if (!/^[1-9]\d*$/.test(id) || (+id > 12 && +id < 32) || +id > 254 || !VISTA_PROFILES.has(profile)) fail('profiles');
   }
+}
+
+function validateHorizon(h, fail) {
+  if (typeof h?.enabled !== 'boolean') fail('horizon.enabled');
+  if (!h.enabled) return;
+  if (!Array.isArray(h.radii) || h.radii.length < 1 || h.radii.length > 8) fail('horizon.radii');
+  if (!Array.isArray(h.haze) || h.haze.length !== h.radii.length) fail('horizon.haze');
+  for (let i = 0; i < h.radii.length; i++) {
+    if (!Number.isFinite(h.radii[i]) || h.radii[i] <= (h.radii[i - 1] ?? 1)) fail('horizon.radii');
+    if (!Number.isFinite(h.haze[i]) || h.haze[i] < (h.haze[i - 1] ?? 0) || h.haze[i] > 1) fail('horizon.haze');
+  }
+  if (!Number.isInteger(h.columns) || h.columns < 64 || h.columns > 4096) fail('horizon.columns');
+  for (const key of ['ceilingMeters', 'valleyMeters', 'bandSlope']) {
+    if (!Number.isFinite(h[key]) || h[key] <= 0) fail('horizon.' + key);
+  }
+  if (h.bandSlope > 0.3) fail('horizon.bandSlope');
 }
