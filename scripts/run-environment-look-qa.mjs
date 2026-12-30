@@ -1,3 +1,4 @@
+import { fileHash } from './lib/world-visual-report.mjs';
 import { chromium } from 'playwright';
 import sharp from 'sharp';
 import yaml from 'js-yaml';
@@ -139,6 +140,7 @@ const release = await waitForPerfRunLock(path.join(root, 'tmp', `perf-browser-${
 try {
   source = await captureVisualSource(args.url, root);
   report.source = source;
+  report.requestedShots = requested ?? shots.map(nameOf);
   const navigation = new URL(args.url);
   navigation.searchParams.set('qaVisual', '1');
   const pageUrl = withVegetationResponse(navigation.href, vegetationResponse);
@@ -172,6 +174,7 @@ try {
           guarded(opened.waitForFunction(() => !!window.__worldVisualQa, null, { timeout: 600000, polling: 1000 })),
           guarded(aborted.then(() => opened.waitForFunction(() => !!window.__worldVisualQa, null, { timeout: 30000, polling: 1000 }))),
         ]);
+        report.captureQuery = new URL(opened.url()).search;
         return opened;
       } catch (error) {
         if (attempt >= 3) throw error;
@@ -376,7 +379,10 @@ try {
       if (vegetationResponse) result.vegetationResponse = await readVegetationResponse(page);
       if (before) result.comparison = result.variants.at(-1).comparison;
       // Paired PNGs keep their original pixels for native-resolution comparison.
-      if (!compareEdgeAir) await stampShot(png, result.stamp, path.join(out, `${name}.jpg`));
+      if (!compareEdgeAir) {
+        result.pngHash = await fileHash(png);
+        await stampShot(png, result.stamp, path.join(out, `${name}.jpg`));
+      }
       result.phases = phases.finish();
       result.elapsedMs = Date.now() - phaseStarted;
       if (attempt > 1) result.retriedAfter = report.retriedFailures?.[name];

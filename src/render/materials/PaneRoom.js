@@ -1,4 +1,4 @@
-import { Fn, If, attribute, cameraPosition, dot, float, max, min, mix, normalWorldGeometry, positionWorld, smoothstep, step, texture, vec2, vec3 } from 'three/tsl';
+import { Fn, If, attribute, cameraPosition, dot, float, frontFacing, max, min, mix, normalWorldGeometry, positionWorld, smoothstep, step, texture, vec2, vec3 } from 'three/tsl';
 import { town } from '../../config/VisualFinish.js';
 import { roomAtlas } from './RoomAtlas.js';
 
@@ -9,8 +9,9 @@ const UPPER_RATIO = 1.3;
 
 /** Window coordinates stay in the house frame across instancing and world rebases. */
 export function paneFrames(positions, normals, windows, kind, seed) {
-  const frames = new Float32Array(positions.length);
-  for (let i = 0; i < positions.length; i += 3) {
+  const frames = new Float32Array(positions.length / 3 * 4);
+  const theme = 1 + (THEMES.get(kind) ?? ((seed >>> 0) % 2 ? 3 : 0));
+  for (let i = 0, j = 0; i < positions.length; i += 3, j += 4) {
     let closest = REVEAL;
     for (const { x, z, nx, nz, width, sill, head } of windows) {
       if (normals[i] * nx + normals[i + 2] * nz < 0.85) continue;
@@ -21,24 +22,25 @@ export function paneFrames(positions, normals, windows, kind, seed) {
       const height = head == null ? width * UPPER_RATIO : head - sill;
       if (!(width > 0 && height > 0) || Math.abs(u) > width / 2 + MARGIN || v < -MARGIN || v > height + MARGIN) continue;
       closest = depth;
-      frames[i] = Math.max(-0.49, Math.min(0.49, u / width));
-      frames[i + 1] = Math.max(-0.49, Math.min(0.49, v / height - 0.5));
-      frames[i + 2] = 1 + (THEMES.get(kind) ?? ((seed >>> 0) % 2 ? 3 : 0));
+      frames[j] = Math.max(-0.49, Math.min(0.49, u / width));
+      frames[j + 1] = Math.max(-0.49, Math.min(0.49, v / height - 0.5));
+      frames[j + 2] = theme;
+      frames[j + 3] = width / height;
     }
   }
   return frames;
 }
 
 export function paneRoom(base, lit, dusk) {
-  const frame = attribute('paneFrame', 'vec3');
+  const frame = attribute('paneFrame', 'vec4');
   return Fn(() => {
     const result = base.toVar();
     const ray = positionWorld.sub(cameraPosition);
     const weight = smoothstep(...town.windowFade, ray.length()).oneMinus();
-    If(frame.z.greaterThan(0.99).and(weight.greaterThan(0)), () => {
+    If(frontFacing.and(frame.z.greaterThan(0.99)).and(weight.greaterThan(0)), () => {
       const n = normalWorldGeometry;
-      const d = ray.normalize();
-      const xy = vec2(dot(d, vec3(n.z, 0, n.x.negate())), d.y);
+      const d = ray.div(ray.length().max(0.00001));
+      const xy = vec2(dot(d, vec3(n.z, 0, n.x.negate())), d.y.mul(frame.w));
       const z = max(dot(d, n).negate(), 0.06);
       const edge = step(vec2(0), xy).sub(0.5).sub(frame.xy).abs().div(xy.abs().max(0.00001));
       const back = float(town.roomDepth).div(z);

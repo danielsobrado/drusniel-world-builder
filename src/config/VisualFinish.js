@@ -1,11 +1,13 @@
 import config from './VisualFinish.generated.js';
+import { crown, defaultFinish } from './CrownFinish.generated.js';
 
-export const { crown, grass, town } = config;
+export { crown };
+export const { grass, town } = config;
 
 export function resolveFinish(search) {
   const params = new URLSearchParams(search);
   const choice = params.get('finish');
-  const enabled = (['realistic', 'drusniel'].includes(choice) ? choice : config.defaultFinish) === 'drusniel';
+  const enabled = (['realistic', 'drusniel'].includes(choice) ? choice : defaultFinish) === 'drusniel';
   const flag = key => ['0', '1'].includes(params.get(key)) ? params.get(key) === '1' : enabled;
   const group = Number(params.get('grassGroup'));
   return Object.freeze({
@@ -44,16 +46,22 @@ export function finishUrl(href, name) {
   return url.href;
 }
 
+const climateTints = Object.entries(config.climate).map(([climate, id]) => {
+  const hex = config.palettes[id].air;
+  const rgb = [1, 3, 5].map(i => Number.parseInt(hex.slice(i, i + 2), 16) / 255);
+  const mean = rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722;
+  return [climate, ...rgb.map(value => mean ? (value / mean - 1) * config.airShare : 0)];
+});
+
 /** Preserve luminance as the sky's own climate weights move across a boundary. */
 export function climateAccent(weights) {
   const tint = [1, 1, 1];
-  for (const [climate, id] of Object.entries(config.climate)) {
+  for (const [climate, red, green, blue] of climateTints) {
     const weight = weights[climate];
     if (!(weight > 0)) continue;
-    const hex = config.palettes[id].air;
-    const rgb = [1, 3, 5].map(i => Number.parseInt(hex.slice(i, i + 2), 16) / 255);
-    const mean = rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722;
-    if (mean > 0) rgb.forEach((channel, i) => { tint[i] += (channel / mean - 1) * weight * config.airShare; });
+    tint[0] += red * weight;
+    tint[1] += green * weight;
+    tint[2] += blue * weight;
   }
   return tint;
 }

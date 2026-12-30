@@ -1,4 +1,3 @@
-import { crown } from '../../src/config/VisualFinish.js';
 import { Document } from '@gltf-transform/core';
 import { createLeafPixels, createProceduralBarkPixels, generateTree, LEAF_ALPHA_TEST } from '@drusniel/procedural-valleys';
 import sharp from 'sharp';
@@ -56,9 +55,9 @@ function addPart(document, buffer, node, name, mesh, material) {
 }
 
 /** One species as a glTF document: a root to each tree, all sharing one bark and one leaf picture. */
-export async function valleysTreeDocument(speciesId, { turned, shape, trees }, { level, maxTriangles, leafPixels, barkPixels, materials }) {
+export async function valleysTreeDocument(speciesId, { turned, shape, trees }, { level, maxTriangles, leafPixels, barkPixels, materials, massing }) {
   const document = new Document(), buffer = document.createBuffer(), scene = document.createScene('Scene');
-  const profile = process.argv.includes('--groves') ? { ...shape, massing: crown.mass } : shape;
+  const profile = massing === undefined ? shape : { ...shape, massing };
   const grown = trees.map(({ name, ...recipe }) => ({ name, tree: generateTree({ species: speciesId, shape: profile, ...recipe }, [level]) }));
   const { species } = grown[0].tree;
   const texture = async (name, picture) => document.createTexture(name).setMimeType('image/png').setImage(await png(picture));

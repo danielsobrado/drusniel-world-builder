@@ -173,7 +173,7 @@ function lodCoverage({ bands, bandCount, distance, rank, appearance, ratio }) {
   const targets = attribute('bladeProfile', 'vec4').yzw;
   for (let index = 0; index < bandCount; index += 1) {
     const band = bands.element(index);
-    const progress = smoothstep(band.x.sub(finish.transitions ? band.w.mul(grass.fade) : band.w), band.x, distance).toVar();
+    const progress = smoothstep(band.x.sub(band.w), band.x, distance).toVar();
     if (index < 3) ratio.assign(mix(ratio, targets.element(index), progress));
     const phase = progress.mul(1.2).toVar();
     standing.addAssign(band.y.sub(band.z).mul(float(1.1).sub(phase).clamp(0, 1)));

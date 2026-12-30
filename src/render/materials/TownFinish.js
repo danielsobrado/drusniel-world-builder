@@ -63,7 +63,7 @@ export function surfaceRelief(roof, base) {
   const slope = normalMap(sample, vec2(1));
   const amount = active.mul(roof ? town.relief : town.timber);
   return {
-    normal: mix(base, slope, active).normalize(),
+    normal: mix(base, slope, amount).normalize(),
     gain: mix(float(1), sample.a, amount),
     roughness: sample.a.oneMinus().mul(amount),
   };

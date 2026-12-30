@@ -20,7 +20,7 @@ seed, camera, Three revision, device, world cache state and asset set within a r
 
 ```sh
 node scripts/generate-visual-finish.mjs --check
-node --test test/visual-finish.test.js
+node --test test/visual-finish.test.js test/house-parts.test.js test/visual-gauntlet.test.js
 ```
 
 2. Tree shading inputs changed. Rebuild stale impostors with `npm run bake:impostors -- --headed`
@@ -195,6 +195,31 @@ npm run qa:perf -- --headed --url "<url>" --qa post-processing-route --settle --
 Use `settlement-approach` for imported towns. Resolve the current burg and route from the map. Do not place
 an imported town on a procedural chunk-cross route. Record new regional camera paths in a dated QA manifest
 before comparison. New trial names such as C1 and D2 are experiment labels, not existing URL switches.
+
+## Prepare three blind ballots
+
+For an isolated four-view trial use the current QA runner for both captures. The server may serve a
+different frozen revision. Keep coverage, output scale, fixture and device identical. The runner now
+records the requested shots, navigation query and raw PNG hashes. The example below completes the
+C3 pair started above. Use a fresh output directory per round.
+
+```sh
+npm run qa:look -- --url "http://127.0.0.1:5271/?finish=realistic&crowns=1" --only core-deciduous-off-12,core-rainforest-off-12,edge-deciduous-grassland-off-12,core-taiga-snow-12 --out tmp/cohesion/C3/B1
+node scripts/prepare-visual-gauntlet.mjs tmp/cohesion/C3/A1 tmp/cohesion/C3/B1 tmp/cohesion/C3/round-1
+```
+
+For grass substitute `grassland-off-7,edge-deciduous-grassland-off-12,wetland-rain-12,core-taiga-snow-12`
+on both commands above and use the relevant G switch. Verify each capture query against the trial before
+sharing. Compare the two reports for the intended single change. Review movement separately.
+
+The packer checks frozen sources, passing gates, camera poses, canvas sizes, adapter identity, asset
+readiness and file hashes. It ignores extra dependency shots. It refuses to overwrite a prior round.
+Keep `PRIVATE.json` and both raw reports with the coordinator. Inspect PNGs for visible debug overlays
+before distribution. Send each reviewer only their own `critic-1`, `critic-2` or `critic-3` directory,
+six pairs numbered 1–6, plus the prompt. File metadata is removed. Use separate contexts with no access
+to the parent folder. The order of the six entries in each private ballot matches those numbers.
+For example, sides BA means X is B and Y is A. Only the four main entries count after the two controls
+pass. A failed capture stays in the log. Never use a bypassed gate as acceptance evidence.
 
 ## Blind review protocol
 

@@ -1,4 +1,4 @@
-import { meadowTrial } from '../../../config/VisualFinish.js';
+import { finish, grass, meadowTrial } from '../../../config/VisualFinish.js';
 import { resolveMeadowGrowth } from './meadowGrowthProfiles.js';
 import { MAX_GRASS_DETAIL, clumpLodBands, validateLodBands } from './meadowGrassLayout.js';
 import { resolveShapeTable } from './meadowGrassShapes.js';
@@ -289,6 +289,7 @@ export function resolveMeadowGrassConfig(source) {
     baseBend: finite(source.baseBend, d.baseBend, `${path}.baseBend`, { min: 0, max: 1 }),
     stiffness: finite(source.stiffness, d.stiffness, `${path}.stiffness`, { min: 0.1, max: 8 }),
     lod,
+    fadeScale: finish.transitions ? grass.fade : 1,
     clump,
     appearance,
     tufts: resolveTufts(source.tufts, path),

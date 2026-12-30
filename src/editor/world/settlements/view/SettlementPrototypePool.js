@@ -273,7 +273,7 @@ export class SettlementPrototypePool {
       if (mapped && packed.slot === 'recess') {
         const { position, normal } = geometry.attributes;
         const frames = paneFrames(position.array, normal.array, windows, entry.kind, source.seed);
-        geometry.setAttribute('paneFrame', new THREE.BufferAttribute(frames, 3));
+        geometry.setAttribute('paneFrame', new THREE.BufferAttribute(frames, 4));
       }
       return { slot: packed.slot, geometry, material: materials[packed.slot] ?? materials.stone };
     };

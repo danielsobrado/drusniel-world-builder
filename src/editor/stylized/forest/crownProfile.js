@@ -229,11 +229,18 @@ export function applyCrownProfileNormals(
         const dy = ry - oy * 2;
         const dz = rz - oz * 2;
         const weight = scale / (dx * dx + dy * dy + dz * dz + 0.22);
-        const dir = finish.crowns ? [dx * weight, dy * weight, dz * weight] : normalize3(dx, dy, dz);
-        sx += dir[0] * weight;
-        sy += dir[1] * weight;
-        sz += dir[2] * weight;
-        sw += weight;
+        if (finish.crowns) {
+          const gain = weight * weight;
+          sx += dx * gain;
+          sy += dy * gain;
+          sz += dz * gain;
+        } else {
+          const dir = normalize3(dx, dy, dz);
+          sx += dir[0] * weight;
+          sy += dir[1] * weight;
+          sz += dir[2] * weight;
+          sw += weight;
+        }
       }
       const invW = sw > 1e-4 ? 1 / sw : 1;
       const lobe = normalize3(sx * invW, sy * invW, sz * invW);

@@ -2,9 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three/webgpu';
 import { float, normalViewGeometry, vec3 } from 'three/tsl';
-import { climateAccent, finishUrl, meadowTrial, paletteFor, pigmentFor, resolveFinish } from '../src/config/VisualFinish.js';
+import { climateAccent, finishUrl, grass, meadowTrial, paletteFor, pigmentFor, resolveFinish } from '../src/config/VisualFinish.js';
 import { applyCrownProfileNormals, crownMacroNormalNode, DEFAULT_CROWN_PROFILES } from '../src/editor/stylized/forest/crownProfile.js';
-import { bandStemCount, grassTrianglesPerBlade } from '../src/editor/stylized/meadow/meadowGrassLayout.js';
+import { bandStemCount, grassTrianglesPerBlade, lodBandVectors, meadowCardFadeRange } from '../src/editor/stylized/meadow/meadowGrassLayout.js';
 import { SettlementMaterialCanon } from '../src/editor/world/settlements/view/SettlementMaterialCanon.js';
 import { paneFrames, paneRoom } from '../src/render/materials/PaneRoom.js';
 import { roomAtlas } from '../src/render/materials/RoomAtlas.js';
@@ -57,7 +57,7 @@ test('pane projection is local, excludes water and unmatched doors and mirrors w
   for (const nz of [-1, 1]) {
     const win = { x: 3, z: 0, sill: 1, head: 2, width: 1, nx: 0, nz };
     const result = paneFrames([3.25, 1.5, 0, 3, 1.5, 0, 12, 1, 0], [0, 0, nz, 0, 1, 0, 0, 0, nz], [win], 'smithy', 0);
-    assert.deepEqual([...result], [0.25 * nz, 0, 3, 0, 0, 0, 0, 0, 0]);
+    assert.deepEqual([...result], [0.25 * nz, 0, 3, 1, 0, 0, 0, 0, 0, 0, 0, 0]);
   }
   assert.equal(roomAtlas(), roomAtlas());
   assert.notEqual(reliefMap(true), reliefMap(false));
@@ -79,7 +79,7 @@ for (const Builder of [THREE.WGSLNodeBuilder, THREE.GLSLNodeBuilder]) {
     renderer._bindings = { getSharedBindGroup: group => group };
     const material = new THREE.MeshStandardNodeMaterial();
     const geometry = new THREE.BoxGeometry();
-    geometry.setAttribute('paneFrame', new THREE.Float32BufferAttribute(new Float32Array(72), 3));
+    geometry.setAttribute('paneFrame', new THREE.Float32BufferAttribute(new Float32Array(96), 4));
     geometry.setAttribute('houseRelief', new THREE.Float32BufferAttribute(new Float32Array(24), 1));
     material.emissiveNode = paneRoom(vec3(0.5), float(0.5), float(0.5));
     const detail = surfaceRelief(true, normalViewGeometry);
@@ -95,3 +95,31 @@ for (const Builder of [THREE.WGSLNodeBuilder, THREE.GLSLNodeBuilder]) {
     assert.doesNotMatch(builder.vertexShader + builder.fragmentShader, /NaN|undefined/);
   });
 }
+
+test('cards arrive when the first retiring blade band begins to thin', () => {
+  const lod = Object.fromEntries(['high', 'medium', 'low', 'veryLow'].map((key, i) =>
+    [key, { density: [12, 12, 6, 3][i], distance: [0.12, 0.28, 0.6, 1][i] }]));
+  const settings = { lod, tileSize: 8, maxDistance: 50 };
+  const control = lodBandVectors(settings);
+  for (const fadeScale of [1, grass.fade, 3]) {
+    const trial = { ...settings, fadeScale };
+    const bands = lodBandVectors(trial);
+    const [start, end] = meadowCardFadeRange(trial);
+    assert.equal(start, bands[1][0] - bands[1][3]);
+    assert.equal(end, 40);
+    if (fadeScale === grass.fade) assert.ok(start > settings.tileSize);
+    assert.ok(bands[1][3] >= control[1][3]);
+    bands.forEach(([distance, count, next, width], i) => {
+      assert.deepEqual([distance, count, next], control[i].slice(0, 3));
+      assert.ok(width <= distance - (bands[i - 1]?.[0] ?? 0));
+    });
+  }
+});
+
+test('projection preserves window aspect, including upper floors and rotated walls', () => {
+  const window = { x: 2, z: -3, nx: 1, nz: 0, width: 1, sill: 3 };
+  const project = win => paneFrames([2, 3.5, -3.25], [1, 0, 0], [win], 'bakery', 42);
+  assert.deepEqual([...project({ ...window, head: 5 })], [0.25, -0.25, 2, 0.5]);
+  assert.ok(Math.abs(project(window)[3] - 1 / 1.3) < 1e-6);
+  assert.deepEqual([...project({ ...window, width: 0 })], [0, 0, 0, 0]);
+});

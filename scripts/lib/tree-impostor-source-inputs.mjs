@@ -6,7 +6,7 @@ import { treeImpostorBakeConfiguration } from '../../src/editor/stylized/imposto
 
 const SOURCES = [
   'src/config/VisualFinish.js',
-  'src/config/VisualFinish.generated.js',
+  'src/config/CrownFinish.generated.js',
   'src/editor/stylized/StylizedTreeMaterials.js',
   'src/editor/stylized/StylizedTreeView.js',
   'src/editor/stylized/StylizedTreePrototypes.js',

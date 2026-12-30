@@ -41,7 +41,7 @@ function quarries() {
   const [a, b] = [fract(u), fract(v)];
   const edge = min(min(a, a.oneMinus()), min(b, b.oneMinus()));
   // Faces that look up or down (sills, soffits inside the reveal) stay plain.
-  const lead = smoothstep(0.045, 0.02, edge).mul(smoothstep(0.6, 0.4, abs(normalGeometry.y)));
+  const lead = smoothstep(0.02, 0.045, edge).oneMinus().mul(smoothstep(0.4, 0.6, abs(normalGeometry.y)).oneMinus());
   // One value per quarry, from its integer cell: which piece of glass this is.
   const piece = fract(sin(floor(u).mul(12.9898).add(floor(v).mul(78.233))).mul(43758.5453));
   return { lead, piece };

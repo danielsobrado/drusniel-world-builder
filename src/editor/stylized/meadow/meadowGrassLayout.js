@@ -66,14 +66,15 @@ export function selectLod(distanceSquared, thresholds) {
  * first `count` stems of the shared stable sequence, so stems ranked between the
  * next band's count and this one's are the ones that retire across the band.
  */
-export function lodBandVectors({ tileSize, maxDistance, lod, clump = null }) {
+export function lodBandVectors({ tileSize, maxDistance, lod, clump = null, fadeScale = 1 }) {
   const counts = LOD_ORDER.map((name) => bandStemCount(tileSize, lod[name].density, clump?.blades ?? 1));
   return LOD_ORDER.map((name, index) => {
     const end = lod[name].distance * maxDistance;
     const previous = index === 0 ? 0 : lod[LOD_ORDER[index - 1]].distance * maxDistance;
-    // A wide window lets a band's extra stems sink over up to 20 m, so the density
-    // step reads as a gradient rather than a ring that follows the camera.
-    return [end, counts[index], counts[index + 1] ?? 0, Math.min(20, (end - previous) * 0.6)];
+    // Both blades and cards use this interval. Never retire stems in the previous band.
+    const span = end - previous;
+    const width = Math.min(span, Math.min(20, span * 0.6) * fadeScale);
+    return [end, counts[index], counts[index + 1] ?? 0, width];
   });
 }
 
