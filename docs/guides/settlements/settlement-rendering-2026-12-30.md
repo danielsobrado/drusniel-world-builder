@@ -272,8 +272,8 @@ A realm's own dressing (`elven-grove`, `umbral-depth`) is worn by all its towns 
 
 **The same surfaces as files.** All their inputs are constants, so `npm run bake:settlement-surfaces` can bake the eight sets
 to pictures beside the photographed ones: colour and normals at 1024 pixels, the packed map at 512. It uses software WebGPU, needs a
-Chromium (`CHROME_BIN`, or Playwright's own) and no graphics card. The game does not load them yet: it still bakes. `baked.json` holds a
-key for each set, made from its recipe, its size, the encoder and the Texture lab's commit, and the hash of each file.
+full Chromium (Playwright's own, or `CHROME_BIN`) and no graphics card, and stops if the browser has no WebGPU.
+The game does not load them yet: it still bakes. `baked.json` holds a key for each set, made from its recipe, its size, the encoder and the Texture lab's commit, and the hash of each file.
 `test/settlement-surface-files.test.js` works them out again, so a changed row, a new lab version or an edited picture fails until the
 sets are baked again. With `-- --check` the command bakes again, writes nothing and compares; with `-- --only <set>` it bakes one.
 

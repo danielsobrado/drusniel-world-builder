@@ -20,6 +20,8 @@ async function openLab() {
   const [{ WebGPURenderer }, { SurfaceBaker, surfacePreset }] = await Promise.all([import('three/webgpu'), import('surface')]);
   const renderer = new WebGPURenderer();
   await renderer.init();
+  // three.js falls back to WebGL by itself, whose targets are read back the other way up.
+  if (!renderer.backend.isWebGPUBackend) throw new Error('This browser has no software WebGPU: set CHROME_BIN to a full Chromium.');
   const baker = new SurfaceBaker(renderer);
   const encode = (bytes) => {
     let text = '';
@@ -45,7 +47,8 @@ async function openLab() {
  * `work` is given `bake(recipe, size)`, which returns RGBA bytes by map: color (sRGB), normal and arm.
  */
 export async function withSurfaceBaker(work) {
-  const browser = await chromium.launch({ executablePath: process.env.CHROME_BIN, args: BROWSER_ARGS });
+  // The full Chromium: Playwright's default headless shell may have no WebGPU adapter.
+  const browser = await chromium.launch({ channel: 'chromium', executablePath: process.env.CHROME_BIN, args: BROWSER_ARGS });
   try {
     const page = await browser.newPage();
     await page.route('**/*', async (route) => {

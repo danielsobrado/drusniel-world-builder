@@ -3028,9 +3028,9 @@ were trimmed and levelled offline but not heard in game.
 
 - **Result (code of `b532e5b4`, Windows desktop, Playwright's Chromium 151, SwiftShader WebGPU):** 24 pictures, 2,755,866 bytes (2.76 MB, limit 6). The bake took 27.9 s, 1.5 to 2.6 s a set.
   `--check` found every byte equal, and the test passed 5 of 5 with nothing skipped. Bricks are bluish-green along their top edges, like `brick-castle-normal.webp`, so `pictureRows` is right.
-- **Set `CHROME_BIN` to the full Chromium on this PC:** `node -p "require('playwright').chromium.executablePath()"` prints it. Without it Playwright starts its headless shell, which found no WebGPU
+- **It was run with `CHROME_BIN` set to the full Chromium.** Without it Playwright started its headless shell, which found no WebGPU
   adapter. three.js then fell back to WebGL 2 without failing, whose rows are read back the other way up: the first bake came out upside down, and `--check` and the test still passed. Those files were not kept.
-- **Open:** the script should start the full Chromium itself and stop when the backend is not WebGPU.
+- **Fixed the same day:** `scripts/lib/surface-bake-browser.mjs`, which the terrain bake shares, now starts the full Chromium itself and stops when the backend is not WebGPU.
 - Added 2026-12-30 with PR 28a of the [house styles and faster towns plan](../plans/libraries/lab-integration-house-styles-and-towns-2026-12-30.md). It needs no graphics card
   and opens no window: software WebGPU in a headless Chromium. Not timed. It could not run where it was written, because no browser was there.
 - **Run:** `npm run bake:settlement-surfaces`, then `npm run bake:settlement-surfaces -- --check`. Set `CHROME_BIN` if Playwright has no Chromium of its own.
