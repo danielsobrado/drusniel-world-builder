@@ -396,7 +396,7 @@ into `public/assets/ground/layers/`: `Grass004` and `Ground037` from ambientCG
 ## Procedural NPCs
 
 `@drusniel/procedural-npc` (https://github.com/danielsobrado/drusniel-npcs),
-MIT License. Makes the residents of the towns on trial (`libraryPeople` in
+[CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/). Makes the residents of the towns on trial (`libraryPeople` in
 `config/exploration.yaml`).
 
 ## Procedural Texture Lab runtime

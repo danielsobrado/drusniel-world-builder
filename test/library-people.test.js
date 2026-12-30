@@ -1,13 +1,17 @@
 import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
 import test from 'node:test';
 import * as THREE from 'three/webgpu';
 import * as library from '@drusniel/procedural-npc';
 import { TownActivities, createNpcCrowd } from '@drusniel/procedural-npc/three';
+import { castTown } from '../src/editor/actors/townCast.js';
 import { NpcSystem } from '../src/editor/actors/NpcSystem.js';
 import { residentManifest } from '../src/editor/actors/ResidentManifest.js';
 import { resolveExplorationConfig } from '../src/editor/exploration/ExplorationConfig.js';
 import { MadePeople } from '../src/editor/people/made/MadePeople.js';
 import { MADE, planTownBodies } from '../src/editor/people/made/planTownBodies.js';
+import { createBuilder } from '../src/labs/npcs.js';
+import { settle } from './helpers/async.js';
 import { parts, wardrobe } from './helpers/people.js';
 
 const settings = { towns: ['Town'], bodies: 12, simplerMeters: 13, pictureMeters: 45 };
@@ -173,3 +177,83 @@ test('opted in races keep their generator across shared bodies and palette rows'
     assert.equal(plan.people[colours].revision, plan.bodies[body].revision);
   }
 });
+
+/** The mapping of this game before the library had one that a game can steer (until 2026-12-30). */
+function formerRecipe(record, culture, { tools, anatomy, realismRaces }) {
+  const { outfits } = wardrobe, professions = library.PROFESSIONS, known = record.person?.sex ?? outfits[record.trade]?.sex;
+  const woman = known ? known === 'female' : Boolean(professions[record.trade]?.sex ?? (record.seed >>> 7) & 1);
+  const profession = Object.hasOwn(professions, record.trade) ? record.trade : woman ? 'matron' : 'neighbour', right = tools[record.profession];
+  return { revision: realismRaces.includes(record.race) ? 4 : anatomy.includes(record.race) ? 3 : 2, overrides: right ? { wear: { right, left: 'none' } } : undefined,
+    npcId: String(record.id), race: record.race, sexPresentation: Number(woman), context: { profession, culture } };
+}
+
+test('everybody of the World Simulator looks as they did before the library made their recipes', () => {
+  const folder = new URL('../public/world-sim/settlements/', import.meta.url), cultures = library.CULTURE_IDS;
+  const options = { tools: { smith: 'hammer', farmhand: 'fork' }, anatomy: ['orc', 'goblin'], realismRaces: ['dwarf'] };
+  let residents = 0;
+  const seen = new Set();
+  for (const [at, file] of readdirSync(folder).entries()) {
+    const { residents: people } = JSON.parse(readFileSync(new URL(file, folder), 'utf8')), culture = cultures[at % cultures.length];
+    residents += people.length;
+    const records = castTown(people.map(({ id, sex, role, profession, workplace, identity }, index) => ({ id, role, profession, sector: workplace?.sector, seed: (index + 1) * 2654435761 >>> 0, person: { sex, ancestry: identity.ancestryId } })),
+      { identity: { loreRealm: culture, cultureKey: null }, professions: [], wardrobe, guardsOnly: false, standInsOnly: true });
+    for (const record of planTownBodies(records, { key: file, culture, bodies: people.length, wardrobe, library, ...options })) {
+      if (!record.made) { assert.ok(!library.RACE_IDS.includes(record.race), `${record.id} was left out`); continue; }
+      const former = formerRecipe(record, culture, options), recipe = record.made.plan.people[record.made.colours];
+      assert.deepEqual(library.normalizeNpcRecipe(recipe), library.normalizeNpcRecipe(former), record.id);
+      seen.add(`${recipe.revision}`).add(recipe.context.profession).add(recipe.overrides?.wear.right);
+    }
+  }
+  assert.equal(residents, 1699);
+  for (const case_ of ['2', '3', '4', 'matron', 'neighbour', 'hammer', 'fork']) assert.ok(seen.has(case_), `nobody covers ${case_}`);
+});
+
+/** The library's own worker, run in this thread. */
+async function workerHere(asked) {
+  const { self: before } = globalThis, scope = globalThis.self = { postMessage: () => {} };
+  await import('@drusniel/procedural-npc/worker');
+  globalThis.self = before;
+  return () => {
+    const worker = { onmessage: null, terminate() {}, postMessage(message) {
+      asked.push(message);
+      setImmediate(() => {
+        scope.postMessage = (data, transfer) => worker.onmessage({ data: structuredClone(data, { transfer }) });
+        scope.onmessage({ data: structuredClone(message) });
+      });
+    } };
+    return worker;
+  };
+}
+
+test('a second visit builds nobody, and leaving a town takes nothing from the next', () => quiet(async () => {
+  assert.equal(resolveExplorationConfig().libraryPeople.cacheMiB, 0);
+  assert.throws(() => resolveExplorationConfig({ libraryPeople: { cacheMiB: -1 } }));
+  const asked = [], createWorker = await workerHere(asked), builders = [];
+  const visits = async (cacheMiB) => {
+    const made = new MadePeople({ settings: { ...settings, bodies: 3, cacheMiB }, wardrobe, renderer: null, open: async () => ({
+      ...library, TownActivities, createNpcCrowd, createBuilder: (options) => builders[builders.push(createBuilder({ ...options, createWorker })) - 1],
+    }) });
+    made.ready();
+    await settle();
+    const [record] = made.cast(town('lumeshire'), { key: 'a', culture: 'lumeshire' }).filter((one) => one.made), looks = [], first = asked.length;
+    for (let visit = 0; visit < 2; visit += 1) {
+      const { standIn } = await made.load(record);
+      looks.push(standIn.looks);
+      made.update(0.1, new THREE.PerspectiveCamera());
+      made.retain([]);
+      await settle();
+    }
+    const state = builders.at(-1).state;
+    made.dispose();
+    return { built: asked.length - first, looks, state };
+  };
+  const kept = await visits(32);
+  assert.equal(kept.built, 3);
+  assert.deepEqual([kept.state.building, kept.state.waiting], [0, 0]);
+  assert.ok(kept.state.bytes > 0 && kept.state.bytes <= 32 * 2 ** 20);
+  assert.equal(kept.looks[1][0].middle.positions, kept.looks[0][0].middle.positions, 'the same numbers, not a copy');
+  const fresh = await visits(0);
+  assert.equal(fresh.built, 6, 'without a cache everybody is built anew');
+  // Nothing that a crowd does has written to what is kept.
+  assert.deepEqual(kept.looks[0].map(({ middle, far, motion }) => [middle, far, motion]), fresh.looks[0].map(({ middle, far, motion }) => [middle, far, motion]));
+}));

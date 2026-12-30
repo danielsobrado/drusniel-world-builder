@@ -3062,6 +3062,14 @@ were trimmed and levelled offline but not heard in game.
 - **Passes when** `settlementGeometryPrepMs` is lower on B, `settlementStonePrepMs` (new, B only) is under 1 ms a stone, and the longest frame on B is no longer than A varies from itself.
 - **Look:** boulders, field stones and guard stones at Hatleham are where they were and as they were. Their numbers are equal bit for bit in Node, in every palette.
 
+### 91. People kept between visits · item 86 again — queued
+
+- Added 2026-12-30 with PR 8 of the [lab integration](../plans/libraries/lab-integration-npcs-2026-12-30.md#pr-8-one-mapping-and-bodies-kept-between-visits-world-builder). Preconditions as item 82. A is
+  the commit before the one that added this item, B that commit.
+- **Run:** the scenes of item 86 in Hatleham (burg 21), order A B B A, then on B leave the town by 500 m and come back, twice.
+- **Passes when** the pictures are the same, frame times differ by no more than A varies from itself, people stand again at once on the second visit, and main-thread memory grows by 32 MiB at most over the
+  towns visited. `cacheMiB: 0` under `libraryPeople` in `config/exploration.yaml` is the way back.
+
 ## Findings waiting for the 0B report
 
 Recorded 2026-12-01, from reading the code at `1643ea82` (nothing run):

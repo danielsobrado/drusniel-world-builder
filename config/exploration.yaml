@@ -74,6 +74,7 @@ libraryPeople:             # residents made by @drusniel/procedural-npc in place
     trade: sell
   bodies: 12               # different bodies in a town, two draw calls each; people of one race, sex and trade share them
   simplerMeters: 13        # metres from the camera to where a body gets simpler
+  cacheMiB: 32             # finished bodies kept for the next visit, about 20 of them; 0 builds everybody anew
   pictureMeters: 45        # and to where people are drawn as pictures, all in one draw call
 worldSim:
   enabled: true            # residents become the World Simulator's named people where its export covers a town

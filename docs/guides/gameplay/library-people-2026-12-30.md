@@ -12,6 +12,7 @@ The `libraryPeople` section of [`config/exploration.yaml`](../../../config/explo
 - `jobs` maps profession, trade, sector or role to a stop activity in that order. `tools` assigns a right-hand tool by profession.
 - `stopSeconds` sets the minimum pause after a walk. `meetingMeters` sets the approach distance for shoppers and sparring partners.
 - `bodies`: how many different bodies a town has at most. Each costs up to two draw calls;
+- `cacheMiB`: main-thread memory for finished bodies, so that a town entered again builds nobody. 32 holds about 20, more than one town. 0 builds everybody anew on every visit;
 - `simplerMeters` and `pictureMeters`: where a body gets simpler, and where people become pictures.
 
 ## How it works
@@ -19,7 +20,7 @@ The `libraryPeople` section of [`config/exploration.yaml`](../../../config/explo
 | Piece | Role |
 |---|---|
 | [`castTown`](../../../src/editor/actors/townCast.js) | Gives everybody a race and a trade, as in any town. Here our own villager models are left out, so that all are comparable |
-| [`planTownBodies`](../../../src/editor/people/made/planTownBodies.js) | Decides who shares a body: people of one race, sex and trade. Everybody keeps colours of their own |
+| [`planTownBodies`](../../../src/editor/people/made/planTownBodies.js) | Decides who shares a body: people of one race, sex and trade. Everybody keeps colours of their own. The library makes the recipes (`recipeOfResident`); the game says trade, revision and tool |
 | [`MadePeople`](../../../src/editor/people/made/MadePeople.js) | One crowd to a town, made in workers on approach and let go with its people. `NpcSystem` moves them as it moves the stand-ins |
 | [`npcLibrary.js`](../../../src/editor/people/made/npcLibrary.js) | The library with the game's workers, through its adapter [`src/labs/npcs.js`](../../../src/labs/npcs.js). It is loaded when the first eligible town is near, never at startup |
 
@@ -46,7 +47,7 @@ runs of one version. Towns with more people have not been measured.
 
 ## Activity checks
 
-The game pins NPC library `35ae819`. Moods move the mouth as well as brows and lids on the orc and goblin heads. Hair no longer shows through nose or chin on any head, and the folds of old orcs and goblins are smooth. Dark elves keep blue-grey skin, white hair and short pointed ears. A resident can work, inspect goods, greet or pray while stopped. A shopper or guard can walk to a nearby available partner over a clear path within the current wander radius. The library coordinates their timing and facing until either moves. Sparring is cosmetic. Combat, world simulation and sleep retain ownership of their existing state.
+The game pins NPC library `b943f46`. Moods move the mouth as well as brows and lids on the orc and goblin heads. Hair no longer shows through nose or chin on any head, and the folds of old orcs and goblins are smooth. Dark elves keep blue-grey skin, white hair and short pointed ears. A resident can work, inspect goods, greet or pray while stopped. A shopper or guard can walk to a nearby available partner over a clear path within the current wander radius. The library coordinates their timing and facing until either moves. Sparring is cosmetic. Combat, world simulation and sleep retain ownership of their existing state.
 
 To preview [revision 4](https://github.com/danielsobrado/drusniel-npcs/blob/main/docs/procedural-character-realism-and-locomotion.md#progress-ledger), set `realismRaces: [orc, goblin]` and `dialogueEnabled: true` under `libraryPeople` in `config/exploration.yaml` for enabled towns. Restart the host and approach a moving resident. Check foot contact and watch for a duplicated body or pose reset as detail changes. Restore `[]` and `false` with the same steps after testing. Native visual and performance review remains open.
 

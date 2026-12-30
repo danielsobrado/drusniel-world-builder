@@ -20,7 +20,7 @@ export class MadePeople {
 
   /**
    * @param {object} options
-   * @param {{ towns: string[], anatomy?: string[], realismRaces?: string[], dialogueEnabled?: boolean, materialMode?: string, jobs: object, tools: object, meetingMeters: number, stopSeconds: number, bodies: number, simplerMeters: number, pictureMeters: number }} options.settings
+   * @param {{ towns: string[], anatomy?: string[], realismRaces?: string[], dialogueEnabled?: boolean, materialMode?: string, jobs: object, tools: object, meetingMeters: number, stopSeconds: number, bodies: number, simplerMeters: number, pictureMeters: number, cacheMiB?: number }} options.settings
    * @param {import('../Wardrobe.js').Wardrobe} options.wardrobe
    * @param {THREE.WebGPURenderer} options.renderer
    * @param {(x:number,z:number)=>number} [options.heightAt]
@@ -79,7 +79,8 @@ export class MadePeople {
 
   async #build(plan) {
     const { createBuilder, createNpcCrowd, normalizeNpcRecipe, resolveNpc } = this.#library;
-    this.#builder ??= createBuilder();
+    // Bodies it keeps are shared between towns. A crowd only uploads them, and frees no more than its own copy on the graphics card.
+    this.#builder ??= createBuilder({ cacheBytes: (this.settings.cacheMiB ?? 0) * 2 ** 20 });
     const looks = await Promise.all(plan.bodies.map((recipe) => this.#builder.look(recipe)));
     if (this.disposed) throw new Error('The people library was closed.');
     const { simplerMeters: simpler, pictureMeters: flat } = this.settings;

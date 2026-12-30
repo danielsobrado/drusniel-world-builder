@@ -8,13 +8,19 @@ function isWoman({ person, trade, seed }, { wardrobe, professions }) {
   return Boolean(professions[trade]?.sex ?? (seed >>> 7) & 1);
 }
 
-/** What the library needs to know of somebody. A country's everyday wear is not known there, and theirs is that of anybody. */
+/**
+ * Somebody as a recipe of the library, by its own rules for residents. The town has cast them already, so it says what
+ * they are dressed as; `shared` leaves out age and wealth, which would give each of them a body of their own.
+ */
 function recipeOf(record, culture, clothes) {
-  const woman = isWoman(record, clothes);
-  const profession = Object.hasOwn(clothes.professions, record.trade) ? record.trade : woman ? 'matron' : 'neighbour';
-  const right = clothes.tools[record.profession];
-  const overrides = right ? { wear: { right, left: 'none' } } : undefined;
-  return { revision: clothes.realismRaces.includes(record.race) ? 4 : clothes.anatomy.includes(record.race) ? 3 : 2, overrides, npcId: String(record.id), race: record.race, sexPresentation: Number(woman), context: { profession, culture } };
+  const { professions, recipeOfResident, realismRaces, anatomy, tools } = clothes, woman = isWoman(record, clothes);
+  return recipeOfResident({ id: record.id, sex: woman ? 'female' : 'male', identity: { ancestryId: record.race } }, culture, {
+    // A country's everyday wear is not known there, and theirs is that of anybody.
+    profession: Object.hasOwn(professions, record.trade) ? record.trade : woman ? 'matron' : 'neighbour',
+    revision: realismRaces.includes(record.race) ? 4 : anatomy.includes(record.race) ? 3 : 2,
+    tool: tools[record.profession],
+    shared: true,
+  });
 }
 
 /** Bodies to each group of people alike: one, and then more where most people share one, up to `most` in all. */
@@ -35,13 +41,13 @@ function shareOut(groups, most) {
  * stay as they were.
  *
  * @param {object[]} records from `castTown`
- * @param {{ key: string, culture: string, anatomy?: string[], realismRaces?: string[], tools?: object, bodies: number, wardrobe: import('../Wardrobe.js').Wardrobe, library: { RACE_IDS: string[], PROFESSIONS: object } }} town
+ * @param {{ key: string, culture: string, anatomy?: string[], realismRaces?: string[], tools?: object, bodies: number, wardrobe: import('../Wardrobe.js').Wardrobe, library: { RACE_IDS: string[], CULTURE_IDS: string[], PROFESSIONS: object, recipeOfResident: Function } }} town
  * @returns {object[]} the records; `made` of those the library draws has the `plan` of their town, which is its `bodies` and
  *   `people` as recipes, and says which of them are their own
  */
 export function planTownBodies(records, { key, culture, anatomy = [], realismRaces = [], tools = {}, bodies: most, wardrobe, library }) {
   if (!library.CULTURE_IDS.includes(culture)) return records;
-  const clothes = { wardrobe, anatomy, realismRaces, tools, professions: library.PROFESSIONS }, groups = new Map();
+  const clothes = { wardrobe, anatomy, realismRaces, tools, professions: library.PROFESSIONS, recipeOfResident: library.recipeOfResident }, groups = new Map();
   for (const record of records) {
     if (record.hostile || !record.trade || !library.RACE_IDS.includes(record.race)) continue;
     const recipe = recipeOf(record, culture, clothes), kin = `${recipe.race}:${recipe.sexPresentation}`, alike = `${kin}:${recipe.context.profession}:${recipe.overrides?.wear.right ?? ''}`;
