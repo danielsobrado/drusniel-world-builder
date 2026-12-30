@@ -26,6 +26,12 @@ tile and its flattened pads. `SettlementView` now draws it.
 Nothing is stored with the world: plans are derived (`SettlementPlanner`), and so
 is everything drawn from them.
 
+**Who builds a house.** `townHouses: library` in `config/labs.yaml` has the House Lab build the houses (`src/labs/houses.js`);
+`workshop`, or `?townHouses=workshop` for a comparison, has our own generator build them. Castles, towers, props and grown
+buildings are always ours. A recipe the library refuses is built by ours, with one warning. Only the picture is the
+library's: doors, windows, collision and rooms still come from the recipe, and `test/town-houses.test.js` holds the library
+to the same footprint, clear doorways and rooms, at most twice our triangles near by, and no more than a quarter over ours far away.
+
 ## Levels of detail
 
 A pooled house is 15–48 k triangles, so each variant has two tiers. Inside

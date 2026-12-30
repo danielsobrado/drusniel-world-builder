@@ -405,6 +405,12 @@ into `public/assets/ground/layers/`: `Grass004` and `Ground037` from ambientCG
 [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/). Moves the people of the world on while the player sleeps, and
 writes the first of them (`public/world-sim/`).
 
+## Procedural House Lab
+
+`@drusniel/procedural-house` (https://github.com/danielsobrado/drusniel-procedural-houses),
+[CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/). Builds the houses of the towns. Only its generator is
+used: none of its textures or sounds are in the game.
+
 ## Procedural Texture Lab runtime
 
 `procedural-texture-lab` (https://github.com/danielsobrado/drusniel-procedural-textures),

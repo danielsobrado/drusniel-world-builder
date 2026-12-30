@@ -151,6 +151,8 @@ export function normalizeHouseRecipe(input: HouseRecipeInput, { strict = false }
 
 ### PR 24b: stone corners, openings and courses (Houses)
 
+**Done on 2026-12-30.**
+
 **Goal.** The three dressings look like the game's.
 
 | File in `houses:src/kernel/workshop/` | Change |
@@ -186,6 +188,8 @@ The game's adapter must therefore always name a dressing. Our catalogue leaves i
 
 ### PR 24c: hewn stone on castles (Houses)
 
+**Done on 2026-12-30.**
+
 **Goal.** Gates, towers, keeps and halls keep their hewn corners and arches.
 
 **Files.** `houses:src/kernel/workshop/ProceduralMedievalGenerator.js`: `buildOpeningTrim` and `addCorners` in place of `buildArchTrim` and the plain frames. Add a castle switch to the recipe, `stonework?: 'hewn'`, so the Lab's own castles do not change. Keep the library's hollow towers and `isHouseOpen` paths.
@@ -195,6 +199,8 @@ The game's adapter must therefore always name a dressing. Our catalogue leaves i
 **Accept when** gate passages match `SettlementGateProfiles.generated.js` within 1 cm. **Size** M. **Risk** medium. **Depends on** 24b. Only PR 27 waits for it, so it can come last.
 
 ### PR 24d: a level for the street (Houses)
+
+**Done on 2026-12-30.** The limit is twice the game's triangles, not 1.2 times: raised by the owner.
 
 **Goal.** Hewn stones up close, without a quarter of a million triangles.
 

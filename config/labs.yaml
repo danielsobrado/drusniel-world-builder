@@ -10,3 +10,6 @@ maxRecordMiB: 16
 # Town surfaces made from Texture Lab presets: files (npm run bake:settlement-surfaces) or runtime, which
 # bakes them on the way into a town. ?surfaces=runtime for a comparison.
 bakedSurfaces: files
+# Houses of the towns: library (House Lab) or workshop, our own generator, which still makes the castles and props.
+# ?townHouses=workshop for a comparison.
+townHouses: library

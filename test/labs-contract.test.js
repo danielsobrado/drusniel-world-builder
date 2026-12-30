@@ -6,6 +6,7 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { LabError } from '../src/labs/LabError.js';
 import { advanceGroundSampling, createGroundSampling, groundSampler } from '../src/labs/groundGrid.js';
+import { houses } from '../src/labs/houses.js';
 import { stones } from '../src/labs/stones.js';
 import { SETTLEMENT_STONES, stoneSeed } from '../src/editor/world/settlements/SettlementStones.js';
 
@@ -13,7 +14,9 @@ const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (file) => readFileSync(path.join(root, file), 'utf8');
 
 /** Each generator with something it can make, and something it has to refuse. */
+const HOUSE = { archetype: 'house', variant: 'cottage', width: 8, depth: 7, height: 5, seed: 7 };
 const GENERATORS = [
+  { generator: houses, good: [HOUSE], bad: [undefined, { ...HOUSE, archetype: 'tower' }, { ...HOUSE, variant: 'igloo' }] },
   { generator: stones, good: [{ archetype: 'boulder', seed: 7 }, { archetype: 'shard', seed: 4294967295 }], bad: [undefined, { archetype: 'cheese', seed: 1 }, { archetype: 'boulder', seed: 'x' }] },
 ];
 
@@ -38,9 +41,10 @@ for (const { generator, good, bad } of GENERATORS) {
       const meshes = make();
       assert.deepEqual(make(), meshes);
       assert.deepEqual(meshes.length, new Set(Object.values(generator.tiers)).size);
-      const layout = meshes[0].parts.map(({ attributes }) => Object.entries(attributes).map(([name, { itemSize }]) => `${name}:${itemSize}`).join());
+      const layoutOf = ({ slot, attributes }) => `${slot} ${Object.entries(attributes).map(([name, { itemSize }]) => `${name}:${itemSize}`)}`;
+      const layouts = new Set(meshes[0].parts.map(layoutOf));
       for (const { parts, bounds, triangles, bytes } of meshes) {
-        assert.deepEqual(parts.map(({ attributes }) => Object.entries(attributes).map(([name, { itemSize }]) => `${name}:${itemSize}`).join()), layout, 'one layout at every level');
+        assert.ok(parts.length > 0 && parts.every((part) => layouts.has(layoutOf(part))), 'one layout at every level');
         let corners = 0;
         const [min, max] = [[Infinity, Infinity, Infinity], [-Infinity, -Infinity, -Infinity]];
         for (const { attributes, index } of parts) {

@@ -41,6 +41,8 @@ with z negated. Three are real fixes: `masonry/CourseLattice.js`, `masonry/Curve
 
 ## PR 9: three wall fixes back (world builder)
 
+**Done on 2026-12-30.**
+
 **Goal.** Raising a wall moves no stone far away, and steep tops climb in whole blocks. [status.md](../../status.md) lists both as only in the library.
 
 **Files.** `src/editor/construction/masonry/CourseLattice.js`, `CurvedCoursePacker.js`, `WallTopEdit.js`. Copy them from `houses:src/kernel/construction/masonry/` and keep our import paths.
@@ -103,6 +105,10 @@ change generators in the library first.**
 
 ## PR 11: library houses in towns (world builder)
 
+**Done on 2026-12-30,** except the acceptance on the PC (item 95 of the [queue](../../queue/long-run-queue-2026-12-30.md)). It differs from the text below: the switch is `townHouses: library` in `config/labs.yaml`, on, with `?townHouses=workshop` for a comparison;
+near is the library's `street` and far its `middle`, since its `far` lost the shape of a house at 84 m; the houses are routed in `SettlementMeshWorkerClient.js`, not in `SettlementMeshData.js`. Against ours, over 154 houses:
+near triangles 1.03 at the median and 1.89 at most, footprint within 8 cm, roof top within 0.71 m.
+
 **Goal.** Houses in towns come from the library, behind a switch, looking at least as good and costing no more.
 
 **Files.**
@@ -163,6 +169,8 @@ Baselines: town GPU p50 20.4 ms on that laptop since 25 Dec 2026 ([performance p
 **Out of scope.** Towers, gates, castles and props (27), walls (12), interiors. **Size** L. **Risk** high. **Depends on** 2, 10, 23, 24, and on street occlusion being finished.
 
 ## PR 27: the other buildings, and on by default (world builder)
+
+**Measured on 2026-12-30: nothing to gain yet.** The library's castles and walls are the same near by as ours, and far away its towers and keeps have 32 to 97 times the triangles of our far shells. They stay ours until the library has shells like them.
 
 **Goal.** Everything `SettlementBuildingCatalog.js` names comes from the library, except the grown and formed buildings, which are ours alone (`src/editor/world/settlements/formed/`).
 

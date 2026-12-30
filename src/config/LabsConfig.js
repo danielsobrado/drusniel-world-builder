@@ -1,5 +1,6 @@
-const KEYS = ['cache', 'lanes', 'loadingLanes', 'cacheMiB', 'maxRecordMiB', 'bakedSurfaces'];
+const KEYS = ['cache', 'lanes', 'loadingLanes', 'cacheMiB', 'maxRecordMiB', 'bakedSurfaces', 'townHouses'];
 const SURFACE_SOURCES = Object.freeze(['files', 'runtime']);
+const HOUSE_SOURCES = Object.freeze(['library', 'workshop']);
 const MIB = 2 ** 20;
 /** Terrain takes most of the cores already, so more threads here would slow the ground a player walks onto. */
 const MOST_LANES = 2;
@@ -8,6 +9,12 @@ const lanesFor = (cores) => Math.min(MOST_LANES, Math.max(1, Math.floor((cores -
 function oneOf(value, name, choices) {
   if (!choices.includes(value)) throw new Error(`labs.${name} must be one of ${choices.join(', ')}.`);
   return value;
+}
+
+/** What the address asks for, where that is a choice, and otherwise what the file says. */
+function asked(wanted, parameter, value, name, choices) {
+  const configured = oneOf(value, name, choices), asking = wanted.get(parameter);
+  return choices.includes(asking) ? asking : configured;
 }
 
 function positive(value, name, { whole = false } = {}) {
@@ -30,11 +37,11 @@ export function resolveLabsConfig(source, { search = '', cores = 4, derivedCache
   const loadingLanes = positive(source.loadingLanes, 'loadingLanes', { whole: true });
   const domainBytes = positive(source.cacheMiB, 'cacheMiB') * MIB, maxRecordBytes = positive(source.maxRecordMiB, 'maxRecordMiB') * MIB;
   const wanted = new URLSearchParams(search), { persistent } = derivedCache ?? {};
-  const asked = wanted.get('labCache'), cached = (asked === null ? source.cache : asked !== '0') && wanted.get('ddc') !== '0';
+  const caching = wanted.get('labCache'), cached = (caching === null ? source.cache : caching !== '0') && wanted.get('ddc') !== '0';
   const kept = cached && derivedCache?.enabled !== false && persistent?.enabled;
-  const configured = oneOf(source.bakedSurfaces, 'bakedSurfaces', SURFACE_SOURCES), asking = wanted.get('surfaces');
-  const bakedSurfaces = SURFACE_SOURCES.includes(asking) ? asking : configured;
-  return Object.freeze({ lanes, loadingLanes, bakedSurfaces, cache: kept ? Object.freeze({
+  const bakedSurfaces = asked(wanted, 'surfaces', source.bakedSurfaces, 'bakedSurfaces', SURFACE_SOURCES);
+  const townHouses = asked(wanted, 'townHouses', source.townHouses, 'townHouses', HOUSE_SOURCES);
+  return Object.freeze({ lanes, loadingLanes, bakedSurfaces, townHouses, cache: kept ? Object.freeze({
     maxBytes: persistent.maxBytes, highWatermark: persistent.highWatermark, lowWatermark: persistent.lowWatermark,
     compression: derivedCache.records?.compression ?? 'auto', domainBytes, maxRecordBytes,
   }) : null });

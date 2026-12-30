@@ -146,7 +146,7 @@ test('meshes are stored by a thread of their own, which holds a lane up only whe
 });
 
 test('the settings are checked, and follow the processor and the address', () => {
-  const source = { cache: true, lanes: 'auto', loadingLanes: 2, cacheMiB: 192, maxRecordMiB: 32, bakedSurfaces: 'files' };
+  const source = { cache: true, lanes: 'auto', loadingLanes: 2, cacheMiB: 192, maxRecordMiB: 32, bakedSurfaces: 'files', townHouses: 'library' };
   const derivedCache = { enabled: true, persistent: { enabled: true, maxBytes: 5, highWatermark: 0.9, lowWatermark: 0.75 } };
   const resolve = (extra, around) => resolveLabsConfig({ ...source, ...extra }, { derivedCache, ...around });
   assert.deepEqual([2, 8, 9, 12, 64].map((cores) => resolve({}, { cores }).lanes), [1, 1, 2, 2, 2]);
@@ -158,5 +158,6 @@ test('the settings are checked, and follow the processor and the address', () =>
   assert.ok(resolve({ cache: false }, { search: '?labCache=1' }).cache);
   assert.equal(resolve({}, { derivedCache: { ...derivedCache, enabled: false } }).cache, null);
   assert.deepEqual(['', '?surfaces=runtime', '?surfaces=paint'].map((search) => resolve({}, { search }).bakedSurfaces), ['files', 'runtime', 'files']);
-  for (const wrong of [{ cache: 'yes' }, { lanes: 0 }, { lanes: 'many' }, { cacheMiB: -1 }, { loadingLanes: 1.5 }, { bakedSurfaces: 'both' }, { other: 1 }]) assert.throws(() => resolve(wrong), /labs\./);
+  assert.deepEqual(['', '?townHouses=workshop'].map((search) => resolve({}, { search }).townHouses), ['library', 'workshop']);
+  for (const wrong of [{ cache: 'yes' }, { lanes: 0 }, { lanes: 'many' }, { cacheMiB: -1 }, { loadingLanes: 1.5 }, { bakedSurfaces: 'both' }, { townHouses: 'none' }, { other: 1 }]) assert.throws(() => resolve(wrong), /labs\./);
 });

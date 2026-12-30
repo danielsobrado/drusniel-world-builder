@@ -3123,6 +3123,17 @@ were trimmed and levelled offline but not heard in game.
 - **Slay an outlaw, meet a resident**, sleep and reload: the outlaw stays dead, and the resident knows you.
 - **If a night fails:** the console says why, and one wakes to the people as they were. `backend: http` in `config/sleep.yaml` brings the service back.
 
+### 95. Houses of the House Lab in towns · looks and cost — queued
+
+- Added 2026-12-30 with PR 11 of the [houses track](../plans/libraries/lab-integration-houses-2026-12-30.md). Preconditions as item 82. One build serves both arms:
+  A with `--url "http://localhost:5173/?townHouses=workshop"`, B without.
+- **Cost:** Hatleham (burg 21) and Hatham, square and main street, order A B B A, a new `--user-data-dir` for each run:
+  `npm run qa:perf -- --headed --settle --qa settlement-approach --burg <id> --warmup 10 --out tmp/pr11/<arm>-<burg>-<n>.json`. GPU and frame time at the median within the noise of the two A runs, draws no higher,
+  `settlementShaderCompileMs` level, no pipeline compiled while walking, and memory after leaving no higher.
+- **Expect** about the same triangles near by (median 1.03 of ours, one house in the worst case 1.89) and fewer far away.
+- **Looks:** the same street at noon, in rain and at dusk on both arms, then ten doors walked through. Watch the change to the far level at 84 m: walls and roofs there are plain with a texture where near ones have stones and courses.
+- **If it is worse:** `townHouses: workshop` in `config/labs.yaml`.
+
 ## Findings waiting for the 0B report
 
 Recorded 2026-12-01, from reading the code at `1643ea82` (nothing run):

@@ -164,6 +164,7 @@
   },
   "dependencies": {
     "@drusniel/population-simulator": "github:danielsobrado/drusniel-population-simulator#bee513006dabcc23bf2f4abda6dc298f5866426d",
+    "@drusniel/procedural-house": "github:danielsobrado/drusniel-procedural-houses#3deb146343a77b5059ac8649126d09a80990070e",
     "@drusniel/procedural-npc": "github:danielsobrado/drusniel-npcs#e2d7e8776d5243562040c2079d4f6dff1947c958",
     "@drusniel/procedural-stone": "github:danielsobrado/drusniel-procedural-stones#459848e6eba1e1926b028c14a5380008c6970546",
     "@elevenlabs/elevenlabs-js": "^2.86.0",
