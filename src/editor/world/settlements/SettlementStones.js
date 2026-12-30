@@ -17,7 +17,9 @@ export const SETTLEMENT_STONES = Object.freeze({
   boulder: Object.freeze({ archetype: 'boulder', variants: 4, size: 1.35, rise: 0.65 }),
   fieldstone: Object.freeze({ archetype: 'pebble', variants: 3, size: 0.6 }),
   // Bare rock breaking the slopes round a hill town of the frontier and mountain peoples.
-  outcrop: Object.freeze({ archetype: 'boulder', variants: 4, size: 3.4, rise: 0.65 }),
+  // `packs` names a rock of the Stone Lab for each stone a town builds in, drawn in its place where rock packs are on.
+  outcrop: Object.freeze({ archetype: 'boulder', variants: 4, size: 3.4, rise: 0.65,
+    packs: Object.freeze({ granite: 'alpine-granite-block', limestone: 'limestone-kopje', sandstone: 'sandstone-ledge' }) }),
   // Rock tall enough to stand a gate in (SettlementGatePost): a long back and a standing side.
   // `rise` is its height as a share of its size.
   // `uvDensity` keeps the stone's grain the size it has on the smaller kinds.

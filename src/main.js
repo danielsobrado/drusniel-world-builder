@@ -959,7 +959,7 @@ const kitTowns = kitTownsEnabled();
   // The threads that build the meshes of all labs (config/labs.yaml).
   const labBuilder = createLabBuilder(config.labs);
   resources.own(labBuilder);
-  const settlementView = new SettlementView({ terrainView, baseUrl: import.meta.env.BASE_URL, labBuilder, bakedSurfaces: config.labs.bakedSurfaces, townHouses: config.labs.townHouses,
+  const settlementView = new SettlementView({ terrainView, baseUrl: import.meta.env.BASE_URL, labBuilder, bakedSurfaces: config.labs.bakedSurfaces, townHouses: config.labs.townHouses, rockPacks: config.labs.rockPacks,
     enabled: config.stylizedSurface.enhancements?.settlementBuildings !== false && !kitTowns,
     hlodConfig,
     hlodCoordinator,

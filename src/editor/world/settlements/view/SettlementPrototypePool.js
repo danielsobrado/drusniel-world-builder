@@ -227,7 +227,8 @@ export class SettlementPrototypePool {
   install(entry, data) {
     if (isStoneKind(entry.kind)) {
       const material = createSettlementStoneMaterial(entry.surfaces);
-      this.installParts(entry, data.near.map((part) => ({ geometry: geometryFrom(part), material })));
+      const [near, far] = [data.near, data.far].map((parts) => parts?.map((part) => ({ geometry: geometryFrom(part), material })));
+      this.installParts(entry, near, far);
       return;
     }
     const source = buildingRecipe(entry.style, entry.kind, entry.variant, { architecture: entry.architecture });
@@ -273,16 +274,19 @@ export class SettlementPrototypePool {
     }
   }
 
-  /** Stone and trim are a few hundred triangles at most: one tier serves every distance. */
-  installParts(entry, parts) {
+  /** Stone and trim are a few hundred triangles at most: one tier serves every distance. A large rock brings a second. */
+  installParts(entry, parts, far = null) {
     entry.ownedMaterials = [...new Set(parts.map(({ material }) => material))];
     try {
       entry.near = this.createTier(entry, 'near', parts, true);
+      if (far) entry.far = this.createTier(entry, 'far', far, false);
     } catch (error) {
+      if (entry.near) this.publications.release(entry.near);
+      entry.near = null;
       this.releaseMaterials(entry);
       throw error;
     } finally {
-      for (const { geometry } of parts) geometry.dispose();
+      for (const { geometry } of [...parts, ...(far ?? [])]) geometry.dispose();
     }
   }
 

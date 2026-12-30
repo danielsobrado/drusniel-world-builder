@@ -3134,6 +3134,13 @@ were trimmed and levelled offline but not heard in game.
 - **Looks:** the same street at noon, in rain and at dusk on both arms, then ten doors walked through. Watch the change to the far level at 84 m: walls and roofs there are plain with a texture where near ones have stones and courses.
 - **If it is worse:** `townHouses: workshop` in `config/labs.yaml`.
 
+### 96. Rock packs as town outcrops · looks and cost — queued
+
+- Added 2026-12-30 with PR 17 of the [stones track](../plans/libraries/lab-integration-stones-2026-12-30.md). Preconditions as item 82. One build serves both arms: A with `?rockPacks=0`, B without.
+- **Looks:** a frontier or mountain town (Orc, Frostgard or Stonehold) in granite and, where there is one, sandstone. The rocks sit in the slope, wear the town's stone with grain of the right size, keep their shape between 70 and 84 m, and stop the player where they are drawn.
+- **Cost:** `npm run qa:perf -- --headed --settle --qa settlement-approach --burg <id> --warmup 10 --out tmp/pr17/<arm>-<n>.json`, order A B B A. GPU and frame time within the noise. Draws rise by at most one for each rock shape drawn far away.
+- **If they look or cost worse:** `rockPacks: false` in `config/labs.yaml`.
+
 ## Findings waiting for the 0B report
 
 Recorded 2026-12-01, from reading the code at `1643ea82` (nothing run):

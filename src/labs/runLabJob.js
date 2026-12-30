@@ -24,7 +24,7 @@ export async function runLabJob({ lab, input, levels, options, ground }, { store
     const key = lasting ? await labCacheKey(generator, recipe, { levels, options, ground }) : null;
     const found = key && await store.read(key), read = now();
     if (found) return { meshes: found, hit: true, readMs: read - started, buildMs: 0, keep: async () => {} };
-    const meshes = generator.generate(recipe, { levels, options, ground }), buildMs = now() - read;
+    const meshes = await generator.generate(recipe, { levels, options, ground }), buildMs = now() - read;
     return { meshes, hit: false, readMs: key ? read - started : 0, buildMs, keep: async () => { if (key) await store.write(key, meshes, buildMs).catch(() => {}); } };
   } catch (error) {
     throw asLabError(lab, error);

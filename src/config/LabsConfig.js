@@ -1,4 +1,4 @@
-const KEYS = ['cache', 'lanes', 'loadingLanes', 'cacheMiB', 'maxRecordMiB', 'bakedSurfaces', 'townHouses'];
+const KEYS = ['cache', 'lanes', 'loadingLanes', 'cacheMiB', 'maxRecordMiB', 'bakedSurfaces', 'townHouses', 'rockPacks'];
 const SURFACE_SOURCES = Object.freeze(['files', 'runtime']);
 const HOUSE_SOURCES = Object.freeze(['library', 'workshop']);
 const MIB = 2 ** 20;
@@ -33,6 +33,7 @@ export function resolveLabsConfig(source, { search = '', cores = 4, derivedCache
   if (!source || typeof source !== 'object' || Array.isArray(source)) throw new Error('labs must be an object.');
   for (const key of Object.keys(source)) if (!KEYS.includes(key)) throw new Error(`labs.${key} is not a setting.`);
   if (typeof source.cache !== 'boolean') throw new Error('labs.cache must be boolean.');
+  if (typeof source.rockPacks !== 'boolean') throw new Error('labs.rockPacks must be boolean.');
   const lanes = source.lanes === 'auto' ? lanesFor(cores) : positive(source.lanes, 'lanes', { whole: true });
   const loadingLanes = positive(source.loadingLanes, 'loadingLanes', { whole: true });
   const domainBytes = positive(source.cacheMiB, 'cacheMiB') * MIB, maxRecordBytes = positive(source.maxRecordMiB, 'maxRecordMiB') * MIB;
@@ -41,7 +42,8 @@ export function resolveLabsConfig(source, { search = '', cores = 4, derivedCache
   const kept = cached && derivedCache?.enabled !== false && persistent?.enabled;
   const bakedSurfaces = asked(wanted, 'surfaces', source.bakedSurfaces, 'bakedSurfaces', SURFACE_SOURCES);
   const townHouses = asked(wanted, 'townHouses', source.townHouses, 'townHouses', HOUSE_SOURCES);
-  return Object.freeze({ lanes, loadingLanes, bakedSurfaces, townHouses, cache: kept ? Object.freeze({
+  const packs = wanted.get('rockPacks'), rockPacks = packs === null ? source.rockPacks : packs !== '0';
+  return Object.freeze({ lanes, loadingLanes, bakedSurfaces, townHouses, rockPacks, cache: kept ? Object.freeze({
     maxBytes: persistent.maxBytes, highWatermark: persistent.highWatermark, lowWatermark: persistent.lowWatermark,
     compression: derivedCache.records?.compression ?? 'auto', domainBytes, maxRecordBytes,
   }) : null });

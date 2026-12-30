@@ -32,6 +32,9 @@ buildings are always ours. A recipe the library refuses is built by ours, with o
 library's: doors, windows, collision and rooms still come from the recipe, and `test/town-houses.test.js` holds the library
 to the same footprint, clear doorways and rooms, at most twice our triangles near by, and no more than a quarter over ours far away.
 
+**Large rocks.** A kind of `SETTLEMENT_STONES` with `packs` is drawn from a rock pack of the Stone Lab (`src/labs/rockPacks.js`), chosen by the stone the
+town builds in, with a near and a far mesh. `rockPacks: false` in `config/labs.yaml`, or `?rockPacks=0`, has the enlarged small stone back, which also stands in where a bake fails or there are no threads.
+
 ## Levels of detail
 
 A pooled house is 15–48 k triangles, so each variant has two tiers. Inside

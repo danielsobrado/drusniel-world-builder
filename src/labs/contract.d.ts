@@ -44,7 +44,7 @@ export interface LabGenerator<Input, Recipe> {
   /** Whether a recipe is worth storing. All are, unless told: some meshes are made faster than they are read. */
   keeps?(recipe: Recipe): boolean;
   /** One mesh for each of the lab's levels that was asked for: two of ours may share one. A level with nothing simpler to show is left out. */
-  generate(recipe: Recipe, request: LabGenerateRequest): LabMesh[];
+  generate(recipe: Recipe, request: LabGenerateRequest): LabMesh[] | Promise<LabMesh[]>;
 }
 
 export interface LabBuildRequest extends LabGenerateRequest {

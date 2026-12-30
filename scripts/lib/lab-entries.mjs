@@ -9,4 +9,6 @@ export const LAB_ENTRIES = Object.freeze([
   '@drusniel/procedural-npc/three',
   '@drusniel/procedural-npc/worker',
   '@drusniel/procedural-stone',
+  '@drusniel/procedural-stone/pack',
+  '@drusniel/procedural-stone/presets',
 ]);

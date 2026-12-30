@@ -13,3 +13,5 @@ bakedSurfaces: files
 # Houses of the towns: library (House Lab) or workshop, our own generator, which still makes the castles and props.
 # ?townHouses=workshop for a comparison.
 townHouses: library
+# Large rocks in the towns as rock packs of the Stone Lab, in place of enlarged boulders. ?rockPacks=0 for a comparison.
+rockPacks: true

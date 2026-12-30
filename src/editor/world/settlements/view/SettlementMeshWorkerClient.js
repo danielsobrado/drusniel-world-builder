@@ -1,6 +1,6 @@
 import { createLabBuilder } from '../../../../labs/createLabBuilder.js';
 import { buildingEntry, buildingRecipe } from '../SettlementBuildingCatalog.js';
-import { isStoneKind } from '../SettlementStones.js';
+import { isStoneKind, SETTLEMENT_STONES } from '../SettlementStones.js';
 
 const LEVELS = Object.freeze(['near', 'far']);
 /** Faults of one design, which our own generator can still make. */
@@ -17,15 +17,18 @@ export class SettlementMeshWorkerClient {
   #own;
   #inFlight = 0;
   #houses;
-  #refused = false;
+  #rockPacks;
+  #refused = new Set();
 
   /**
    * @param {object} options
    * @param {ReturnType<typeof createLabBuilder>} [options.builder] belongs to whoever gives it
    * @param {'library' | 'workshop'} [options.townHouses] who makes the houses (config/labs.yaml)
+   * @param {boolean} [options.rockPacks] whether large rocks are rock packs (config/labs.yaml)
    */
-  constructor({ builder = null, workerFactory, townHouses = 'workshop' } = {}) {
+  constructor({ builder = null, workerFactory, townHouses = 'workshop', rockPacks = false } = {}) {
     this.#houses = townHouses;
+    this.#rockPacks = rockPacks;
     this.#own = !builder;
     this.#builder = builder ?? createLabBuilder({ workerFactory });
   }
@@ -43,14 +46,22 @@ export class SettlementMeshWorkerClient {
     return this.#builder.capacity;
   }
 
+  /** What the labs make of a variant, or null where our own generator's is wanted. */
+  #offer(style, kind, variant, architecture) {
+    if (isStoneKind(kind)) return this.#rockPacks && SETTLEMENT_STONES[kind].packs ? ['workshop', { style, kind, variant, architecture, rockPacks: true }] : null;
+    const wanted = this.#houses === 'library' && buildingEntry(kind, variant).archetype === 'house';
+    return wanted ? ['houses', buildingRecipe(style, kind, variant, { architecture })] : null;
+  }
+
   async #meshes(style, kind, variant, architecture, request) {
-    if (this.#houses === 'library' && !isStoneKind(kind) && buildingEntry(kind, variant).archetype === 'house') {
+    const offer = this.#offer(style, kind, variant, architecture);
+    if (offer) {
       try {
-        return await this.#builder.build('houses', buildingRecipe(style, kind, variant, { architecture }), request);
+        return await this.#builder.build(...offer, request);
       } catch (error) {
         if (!REFUSALS.has(error.code)) throw error;
-        if (!this.#refused) console.warn(`The House Lab could not make ${kind} ${variant}; our own generator does.`, error);
-        this.#refused = true;
+        if (!this.#refused.has(offer[0])) console.warn(`The lab could not make ${kind} ${variant}; our own generator does.`, error);
+        this.#refused.add(offer[0]);
       }
     }
     return this.#builder.build('workshop', { style, kind, variant, architecture }, request);
