@@ -127,5 +127,21 @@ function validateHorizon(h, fail) {
   for (const key of ['ceilingMeters', 'valleyMeters', 'bandSlope']) {
     if (!Number.isFinite(h[key]) || h[key] <= 0) fail('horizon.' + key);
   }
+  if (h.quality !== undefined && !['original', 'balanced', 'high'].includes(h.quality)) fail('horizon.quality');
+  if (h.quality && h.quality !== 'original') {
+    for (const [key, limit] of [['valleyDepth', 2], ['clearDensityScale', 1], ['alpenglow', 0.5]]) {
+      if (!Number.isFinite(h[key]) || h[key] < 0 || h[key] > limit) fail('horizon.' + key);
+    }
+    if (h.quality === 'high') {
+      if (!Number.isFinite(h.sliceMs) || h.sliceMs <= 0 || h.sliceMs > 5) fail('horizon.sliceMs');
+      if (!Number.isInteger(h.highColumns) || h.highColumns < 64 || h.highColumns > 4096) fail('horizon.highColumns');
+      for (const key of ['relief', 'cloudShade', 'mist']) {
+        if (typeof h[key] !== 'boolean') fail('horizon.' + key);
+      }
+      for (const [key, limit] of [['transitionMs', 2000], ['radialSearchMeters', 5000]]) {
+        if (!Number.isFinite(h[key]) || h[key] < 0 || h[key] > limit) fail('horizon.' + key);
+      }
+    }
+  }
   if (h.bandSlope > 0.3) fail('horizon.bandSlope');
 }

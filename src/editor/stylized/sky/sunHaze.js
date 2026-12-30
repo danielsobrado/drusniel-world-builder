@@ -97,7 +97,7 @@ export function sunHazeColor({ baseColor, glowColor, direction, sunDirection, se
  * distance · (1 − e^−x)/x with x = rise/H; x is clamped so a ray diving far
  * into a valley cannot blow up.
  */
-function aerialFactorNode({ distance, rise, settings, densityScale }) {
+export function aerialFactorNode({ distance, rise, settings, densityScale }) {
   const x = clamp(rise.div(settings.aerialHeightScale), -3, 20);
   const safeX = select(abs(x).lessThan(1e-3), 1e-3, x);
   const airColumn = oneMinus(exp(safeX.negate())).div(safeX);
@@ -116,6 +116,8 @@ export class SunHazeFog {
   constructor({ scene, skyFog, sunDirection, glowColor, settings }) {
     this.scene = scene;
     this.skyFog = skyFog;
+    this.glowColor = glowColor;
+    this.exterior = uniform(1);
     this.settings = settings;
     this.color = uniform(new THREE.Color().copy(skyFog.color));
     this.density = uniform(skyFog.density);
@@ -143,9 +145,15 @@ export class SunHazeFog {
     scene.fogNode = this.node;
   }
 
+  horizonInputs(sky) {
+    const { color, density, glowColor, settings, presence, aerialScale, exterior } = this;
+    return Object.freeze({ sky, baseColor: color, density, glowColor, settings, presence, aerialScale, exterior });
+  }
+
   /** Follow `scene.fog` (colour, density, and which fog is active). */
   sync({ sunPresence = 1, densityScale = 1 } = {}) {
     const active = this.scene.fog;
+    this.exterior.value = active === this.skyFog ? 1 : 0;
     if (!active) {
       this.density.value = 0;
       this.aerialScale.value = 0;

@@ -17,7 +17,7 @@ function hash(position) {
   return fract(mixed.x.add(mixed.y).mul(mixed.z));
 }
 
-function noise(position) {
+export function noise(position) {
   const integer = floor(position);
   const fraction = fract(position);
   const curve = fraction.mul(fraction).mul(vec2(3).sub(fraction.mul(2)));

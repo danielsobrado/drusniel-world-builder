@@ -94,6 +94,18 @@ world:
         radii: [1.08, 1.24, 1.51, 1.88]
         haze: [0.12, 0.24, 0.38, 0.53]
         columns: 1024
+        # original | balanced | high. High is the local visual QA candidate.
+        quality: high
+        highColumns: 2048
+        radialSearchMeters: 1200
+        sliceMs: 0.25
+        transitionMs: 300
+        clearDensityScale: 0.44
+        valleyDepth: 0.35
+        alpenglow: 0.15
+        relief: true
+        cloudShade: true
+        mist: true
         ceilingMeters: 6000
         valleyMeters: 850
         bandSlope: 0.145

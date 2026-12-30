@@ -99,11 +99,12 @@ export function cloudSunGeometry(sun, sky) {
  * octaves of the dome's four: the fine ones only fray edges a shadow softens
  * anyway.
  */
-function cloudSunlightNode(sky, cachedNoise = false, skipZero = false, sharedMotion = false) {
+export function cloudSunlightNode(sky, cachedNoise = false, skipZero = false, sharedMotion = false,
+  renderXZ = positionWorld.xz, noise = cloudFbm2) {
   const u = cloudShadowUniforms;
   const uv = cloudMotionCoordinatesNode({
     projected: u.sunProjected,
-    cameraWorldPosition: positionWorld.xz.add(cloudShadowUniforms.origin),
+    cameraWorldPosition: renderXZ.add(cloudShadowUniforms.origin),
     timeNode: cloudShadowUniforms.time,
     scale: sky.cloudScale,
     speed: sky.cloudSpeed,
@@ -116,7 +117,7 @@ function cloudSunlightNode(sky, cachedNoise = false, skipZero = false, sharedMot
     const cover = smoothstep(
       u.cloudDensity.sub(u.cloudSharpness.mul(CLOUD_SHADOW_PENUMBRA)),
       u.cloudDensity.add(u.cloudSharpness.mul(1 + CLOUD_SHADOW_PENUMBRA)),
-      cachedNoise ? cachedCloudFbm2(uv) : cloudFbm2(uv),
+      cachedNoise ? cachedCloudFbm2(uv) : noise(uv),
     );
     return float(1).sub(cover.mul(u.sunBand).mul(u.strength));
   };

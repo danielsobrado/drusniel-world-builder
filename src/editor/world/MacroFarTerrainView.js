@@ -67,6 +67,7 @@ export class MacroFarTerrainView {
     config,
     forestFieldProvider = null,
     sunDirection = null,
+    horizonSky = null,
   }) {
     this.scene = scene;
     this.worldStore = worldStore;
@@ -173,7 +174,7 @@ export class MacroFarTerrainView {
       this.vista = new VistaSectors(this, split, this.createMaterial(config, true));
       if (this.vistaConfig.horizon?.enabled && sunDirection) {
         this.horizonColor ??= uniform(new THREE.Color(config.stylizedSurface?.sky?.fogColor ?? '#91bfd9'));
-        this.horizon = new ParallaxHorizon(this, sunDirection);
+        this.horizon = new ParallaxHorizon(this, sunDirection, horizonSky, config.stylizedSurface?.sky?.aerial?.farDensityScale ?? 1.5);
       }
     }
     if (this.enabled) {
@@ -310,6 +311,7 @@ export class MacroFarTerrainView {
     if (baseTerrain === this.baseTerrainRef && this.generator === generator) return generator;
     this.baseTerrainRef = baseTerrain;
     if (this.mesh) this.mesh.visible = false;
+    this.horizon?.reset();
     this.sampleCache?.clear();
     this.sampleStepKey = null;
     this.preparation.plans.release(this);
@@ -530,12 +532,11 @@ export class MacroFarTerrainView {
       if (job.refineRing < rings) return false;
     }
     if (shouldYield?.()) return false;
-    if (this.horizon && (!this.horizon.advance(job, this, shouldYield) || shouldYield?.())) return false;
     const count = this.pendingHeights.length + (this.vista?.added ?? 0);
     if (this.vista) {
       this.publishAttribute('vistaLift', this.pendingLift, count);
       this.vista.publish();
-      this.horizon?.publish(job);
+      this.horizon?.schedule(job, this);
     }
     this.publishAttribute('position', this.pendingPositions, count);
     this.publishAttribute('color', this.pendingColors, count);
@@ -588,13 +589,13 @@ export class MacroFarTerrainView {
     if (this.baseTerrainRef !== this.worldStore.baseTerrain || this.generator !== this.worldStore.generator) {
       return { ready: false, samplingRing: null, shadingRing: null };
     }
-    return { ready: !this.job && this.builtOriginX === origin.x && this.builtOriginZ === origin.z
+    return { ready: !this.job && !this.horizon?.pending && this.builtOriginX === origin.x && this.builtOriginZ === origin.z
         && this.builtForestSignature === signature,
       samplingRing: this.job?.sampleRing ?? null, shadingRing: this.job?.shadeRing ?? null,
       ...(this.vista && { refiningRing: this.job?.refineRing ?? null, vista: this.vista.stats ?? null }),
       ...(this.horizon && { horizon: {
-        visible: this.horizon.mesh.visible, bytes: this.horizon.profile.pixels.byteLength,
-        cursor: this.job?.horizonCursor ?? null,
+        ...this.horizon.stats, visible: this.horizon.mesh.visible,
+        cursor: this.horizon.pending?.horizonCursor ?? null,
       } }),
       sampleCache: this.sampleCache ? { hits: this.sampleCache.hits, misses: this.sampleCache.misses,
         bytes: this.sampleCache.byteLength } : null };
@@ -625,7 +626,10 @@ export class MacroFarTerrainView {
     }
 
     if (this.builtOriginX === origin.x && this.builtOriginZ === origin.z) {
-      if (this.builtForestSignature === forestSignature) return;
+      if (this.builtForestSignature === forestSignature) {
+        this.horizon?.advance(this, shouldYield);
+        return;
+      }
     }
     this.startJob(origin.x, origin.z, field);
     this.advanceJob(shouldYield);
