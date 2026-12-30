@@ -3054,6 +3054,14 @@ were trimmed and levelled offline but not heard in game.
 - **Look, with item 78:** `npm run qa:settlement:lab -- --golden --burg 21`.
 - **Decides:** PR 31 only if building meshes is a real part of arriving. PR 28b takes these bake times as its baseline.
 
+### 90. Loose stones from the worker · arrival — queued
+
+- Added 2026-12-30 with PR 6 of the [lab integration](../plans/libraries/lab-integration-stones-2026-12-30.md#pr-6-bump-and-stones-off-the-main-thread-world-builder). Preconditions as item 82. A is
+  `b532e5b4`, B the commit that added this item, each served from its own build.
+- **Run:** `npm run qa:perf -- --headed --qa settlement-approach --burg 21 --warmup 10 --settle --out tmp/pr6/<arm>-<n>.json`, order A B B A.
+- **Passes when** `settlementGeometryPrepMs` is lower on B, `settlementStonePrepMs` (new, B only) is under 1 ms a stone, and the longest frame on B is no longer than A varies from itself.
+- **Look:** boulders, field stones and guard stones at Hatleham are where they were and as they were. Their numbers are equal bit for bit in Node, in every palette.
+
 ## Findings waiting for the 0B report
 
 Recorded 2026-12-01, from reading the code at `1643ea82` (nothing run):

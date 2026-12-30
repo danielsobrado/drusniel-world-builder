@@ -10,26 +10,35 @@ const MOSS = Object.freeze([0.2, 0.3, 0.12]);
 const UV_DENSITY = 0.9;
 
 /**
- * One pooled loose stone as a part the instanced renderers can draw.
- *
- * The stone library returns renderer-neutral arrays — shape plus per-vertex
- * tone, cavity and moss. Here they become vertex colour in the town's own stone
- * palette, exactly as the workshop's masonry carries it, over the same neutral
- * stone surface set: a boulder by the wall is the wall's stone.
- *
- * @param {{ kind: string, variant: number, style: { style: string }, surfaces?: { stone?: object } }} entry
- * @returns {Array<{ geometry: THREE.BufferGeometry, material: THREE.Material, matrix: THREE.Matrix4 }>}
+ * Shapes by kind and variant. They are the same in every town and small (23, about 0.3 MB together), so each is made
+ * once and kept for as long as the thread lives.
  */
-export function createSettlementStoneParts(entry) {
-  const { archetype, uvDensity = UV_DENSITY } = SETTLEMENT_STONES[entry.kind];
-  const [{ parts: [{ attributes, index }] }] = stones.generate(stones.normalize({ archetype, seed: stoneSeed(entry.kind, entry.variant) }));
-  const [positions, normals, tones, cavities, mosses] = ['position', 'normal', 'tone', 'cavity', 'moss'].map((name) => attributes[name].array);
-  const palette = STONE_PALETTES[entry.style.style] ?? STONE_PALETTES.granite;
+const shapes = new Map();
+
+function shapeOf(kind, variant) {
+  const id = `${kind}:${variant}`;
+  let shape = shapes.get(id);
+  if (!shape) {
+    const { archetype, uvDensity = UV_DENSITY } = SETTLEMENT_STONES[kind];
+    const [{ parts: [{ attributes, index }] }] = stones.generate(stones.normalize({ archetype, seed: stoneSeed(kind, variant) }));
+    const [positions, normals, tones, cavities, mosses] = ['position', 'normal', 'tone', 'cavity', 'moss'].map((name) => attributes[name].array);
+    const uvs = new Float32Array(tones.length * 2);
+    for (let vertex = 0; vertex < tones.length; vertex += 1) {
+      const offset = vertex * 3;
+      projectedUvAt(uvs, vertex * 2, positions[offset], positions[offset + 1], positions[offset + 2],
+        normals[offset], normals[offset + 1], normals[offset + 2], uvDensity);
+    }
+    shape = { positions, normals, tones, cavities, mosses, uvs, index };
+    shapes.set(id, shape);
+  }
+  return shape;
+}
+
+/** The stone's tone, cavity and moss as vertex colour in one palette, as the workshop's masonry carries it. */
+function stoneColors({ tones, cavities, mosses }, palette) {
   const linearBase = new THREE.Color().setRGB(...palette.base.map(v => v / 255), THREE.SRGBColorSpace).toArray();
-  const count = positions.length / 3;
-  const colors = new Float32Array(count * 3);
-  const uvs = new Float32Array(count * 2);
-  for (let vertex = 0; vertex < count; vertex += 1) {
+  const colors = new Float32Array(tones.length * 3);
+  for (let vertex = 0; vertex < tones.length; vertex += 1) {
     const offset = vertex * 3;
     // Tone runs light on worn faces; cavities sit in their own shadow.
     // Kept a shade under the dressed masonry: field stone is weathered, not cut.
@@ -42,26 +51,33 @@ export function createSettlementStoneParts(entry) {
       const stone = linearBase[channel] * shade;
       colors[offset + channel] = Math.max(0, stone + (MOSS[channel] - stone) * moss);
     }
-    projectedUvAt(uvs, vertex * 2, positions[offset], positions[offset + 1], positions[offset + 2],
-      normals[offset], normals[offset + 1], normals[offset + 2], uvDensity);
   }
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(positions), 3));
-  geometry.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(normals), 3));
-  geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-  geometry.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
-  geometry.setIndex(new THREE.BufferAttribute(new Uint32Array(index), 1));
-  const set = entry.surfaces?.stone ?? null;
-  const material = new THREE.MeshStandardNodeMaterial({
-    color: '#ffffff',
-    map: set?.color ?? null,
-    normalMap: set?.normal ?? null,
-    roughnessMap: set?.arm ?? null,
-    vertexColors: true,
-    roughness: set ? 1 : 0.92,
-    metalness: 0,
-    envMapIntensity: 0.6,
-  });
-  material.userData.workshopSlot = 'stone';
-  return [{ geometry, material, matrix: new THREE.Matrix4() }];
+  return colors;
+}
+
+/**
+ * One pooled loose stone as mesh data, in the form of SettlementMeshData. Runs in the settlement worker; where there is
+ * none, the pool fetches this module and runs it on the main thread. It is kept out of what the main thread imports at
+ * startup, because the stone library comes with it.
+ *
+ * @param {{ style: string }} style the town's style, for its stone palette
+ * @param {string} kind
+ * @param {number} variant
+ */
+export function buildStoneMeshData({ style }, kind, variant) {
+  const shape = shapeOf(kind, variant);
+  const attribute = (array, itemSize) => ({ array, itemSize, normalized: false });
+  // Copies: a transferred buffer would be gone for the next town's palette.
+  const attributes = {
+    position: attribute(shape.positions.slice(), 3),
+    normal: attribute(shape.normals.slice(), 3),
+    color: attribute(stoneColors(shape, STONE_PALETTES[style] ?? STONE_PALETTES.granite), 3),
+    uv: attribute(shape.uvs.slice(), 2),
+  };
+  const index = shape.index.slice();
+  return {
+    // A few hundred triangles at most: one tier serves every distance.
+    data: { archetype: 'loose-stone', near: [{ slot: 'stone', attributes, index }], far: null, houseLod: null },
+    transfer: [...Object.values(attributes).map(({ array }) => array.buffer), index.buffer],
+  };
 }

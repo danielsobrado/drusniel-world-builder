@@ -4,6 +4,8 @@ import { BoxGeometry, Group, InstancedMesh, MeshBasicNodeMaterial } from 'three/
 import { packedMeshBytes, settlementResidencyFilter } from '../src/editor/world/settlements/view/SettlementPrototypeBudget.js';
 import { advanceSettlementPrewarm } from '../src/editor/world/settlements/view/SettlementPrewarm.js';
 import { SettlementPrototypePool } from '../src/editor/world/settlements/view/SettlementPrototypePool.js';
+import { buildStoneMeshData } from '../src/editor/world/settlements/view/SettlementStoneMesh.js';
+import { PerfCounters } from '../src/editor/performance/qa/PerfCounters.js';
 
 const source = { style: 'test', kind: 'house', variant: 0, surfaces: null };
 
@@ -162,17 +164,38 @@ test('prewarm scans bounded slices and retains only nearby distinct variants', (
   assert.equal(advance(), false);
 });
 
-test('stones wait for their library, which the first of them fetches', async () => {
-  const pool = new SettlementPrototypePool({ root: new Group(), worker: { available: true, inFlight: 0, dispose() {} } });
-  const installed = [];
-  pool.complete = (entry, build) => { installed.push(build); entry.state = 'ready'; return true; };
+const pebble = { style: { style: 'granite' }, kind: 'boulder', variant: 0, surfaces: null };
+
+test('a worker makes the stones, and only trim is made on the main thread', async () => {
+  const asked = [];
+  const worker = { available: true, inFlight: 0, dispose() {}, build(style, kind, variant) { asked.push(kind); return Promise.resolve(buildStoneMeshData(style, kind, variant).data); } };
+  const root = new Group(), pool = new SettlementPrototypePool({ root, worker });
   try {
-    pool.request('stone', { style: { style: 'granite' }, kind: 'boulder', variant: 0, surfaces: null }, 1);
+    const entry = pool.request('stone', pebble, 1), before = PerfCounters.snapshot().settlementStonePrepMs ?? 0;
+    assert.equal(pool.advance(), false, 'nothing blocks the frame');
+    assert.deepEqual(asked, ['boulder']);
+    await Promise.resolve();
+    assert.equal(pool.advance(), true);
+    assert.equal(entry.state, 'ready');
+    assert.equal(entry.far, null);
+    const [mesh] = entry.near.meshes;
+    assert.equal(mesh.castShadow, true);
+    assert.ok(mesh.geometry.index.array instanceof Uint16Array);
+    assert.deepEqual(['position', 'normal', 'color', 'uv'].filter((name) => !mesh.geometry.getAttribute(name)), []);
+    assert.equal(pool.stonesLoading, undefined, 'the library stays off the main thread');
+    assert.ok(PerfCounters.snapshot().settlementStonePrepMs > before);
+  } finally { pool.dispose(); }
+});
+
+test('without a worker stones wait for their library, which the first of them fetches', async () => {
+  const pool = new SettlementPrototypePool({ root: new Group(), worker: { available: false, inFlight: 0, dispose() {} } });
+  try {
+    const entry = pool.request('stone', pebble, 1);
     assert.equal(pool.advance(), false, 'nothing blocks the frame');
     assert.equal(pool.pending, 1);
     await pool.stonesLoading;
     assert.equal(pool.advance(), true);
-    assert.equal(installed.length, 1);
+    assert.equal(entry.state, 'ready');
     assert.equal(pool.pending, 0);
   } finally { pool.dispose(); }
 });

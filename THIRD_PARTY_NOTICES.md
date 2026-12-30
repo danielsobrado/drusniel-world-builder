@@ -391,7 +391,7 @@ into `public/assets/ground/layers/`: `Grass004` and `Ground037` from ambientCG
 ## Procedural stone
 
 `@drusniel/procedural-stone` (https://github.com/danielsobrado/drusniel-procedural-stones),
-MIT License. Generates the loose stone settlements are dressed with.
+[CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/). Generates the loose stone settlements are dressed with.
 
 ## Procedural NPCs
 

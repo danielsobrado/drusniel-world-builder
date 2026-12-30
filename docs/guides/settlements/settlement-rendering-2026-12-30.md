@@ -18,7 +18,7 @@ tile and its flattened pads. `SettlementView` now draws it.
 | `paving/PavingLift.js` | How far that paving lies above the ground, noted as it is laid; residents stand on it (`SettlementResidents.footing`). |
 | `paving/SettlementPavingMaterial.js` | The paving material, with a border that frays stone by stone. |
 | `SettlementStones.js` | Loose stone — guard stones, quarry blocks, field clearance — planned as props. Pure. |
-| `view/SettlementStoneMesh.js` | Turns a `@drusniel/procedural-stone` mesh into a pooled part in the town's stone. |
+| `view/SettlementStoneMesh.js`, `SettlementStoneMaterial.js` | A `@drusniel/procedural-stone` shape in the colours of the town's stone, made in the settlement worker, and what it is drawn with. |
 | `surfaces/SettlementDressing.js` | Which CC0 texture sets each settlement wears. Pure. |
 | `surfaces/SettlementSurfaceLibrary.js` | Makes those sets on demand, in parallel, reference counted. |
 | `surfaces/SettlementProceduralBaker.js` | Generates a set in GPU memory from a Procedural Texture Lab recipe. |
@@ -329,7 +329,7 @@ Guard stones at house corners, dressed blocks by smithies and warehouses, and
 boulders with their scatter at field corners come from
 [`@drusniel/procedural-stone`](https://github.com/danielsobrado/drusniel-procedural-stones),
 not the workshop. The library returns renderer-neutral arrays in ~20 ms and
-~200 triangles a stone; `SettlementStoneMesh` colours them from the town's stone
+~200 triangles a stone. The settlement worker makes each shape once and keeps it; `SettlementStoneMesh` colours them from the town's stone
 palette by the library's tone, cavity and moss channels and maps the town's stone
 surface set over them, so a boulder by the wall is the wall's stone. They are
 planned last, from the same seeded stream, so retuning them never reshuffles a

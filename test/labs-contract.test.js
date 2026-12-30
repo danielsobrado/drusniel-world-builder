@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { globSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
@@ -63,12 +64,26 @@ for (const { generator, good, bad } of GENERATORS) {
   });
 }
 
-test('the stones version is the pin it was read from', () => {
-  assert.ok(JSON.parse(read('package.json')).dependencies['@drusniel/procedural-stone'].endsWith(`#${stones.generatorVersion}`));
-});
+/** The 23 stones of the towns as they are drawn today, to a tenth of a millimetre of their unit size. */
+const TOWN_STONES = {
+  guardStone: ['bccd81bb121e', '241659ec6537', '0a35014edef8'],
+  quarryBlock: ['8d55ea7e6c20', '6663fd4d231a', '06456a65224c'],
+  boulder: ['4e91b000398c', 'eaea5dcc02ab', 'acb810a8e24b', 'ab912a9a6db6'],
+  fieldstone: ['4e9bb208ad1b', '3cf3d2768066', '9a80dc09ba48'],
+  outcrop: ['80db7386c42d', '46b7e04095a9', 'a07ee6c9b283', 'c714a084f409'],
+  crag: ['ec80c79ee109', '4cc5b3024c0d', '3790d31fe616'],
+  spur: ['96f469f5299f', '3aaa3973bc8c', 'f14efa88d1c1'],
+};
 
-test('every stone of the towns can be made', () => {
-  for (const [kind, { archetype }] of Object.entries(SETTLEMENT_STONES)) assert.equal(stones.normalize({ archetype, seed: stoneSeed(kind, 0) }).archetype, archetype);
+test('a new version of the stone library changes no stone of the towns unnoticed', () => {
+  const fingerprint = (archetype, seed) => {
+    const [{ parts: [{ attributes, index }] }] = stones.generate(stones.normalize({ archetype, seed }));
+    const hash = createHash('sha256');
+    for (const { array } of Object.values(attributes)) hash.update(Int32Array.from(array, (value) => Math.round(value * 1e4)));
+    return hash.update(Uint32Array.from(index)).digest('hex').slice(0, 12);
+  };
+  assert.deepEqual(Object.fromEntries(Object.entries(SETTLEMENT_STONES).map(([kind, { archetype, variants }]) =>
+    [kind, Array.from({ length: variants }, (_, variant) => fingerprint(archetype, stoneSeed(kind, variant)))])), TOWN_STONES);
 });
 
 test('ground is sampled a little at a time and read back between its samples', () => {

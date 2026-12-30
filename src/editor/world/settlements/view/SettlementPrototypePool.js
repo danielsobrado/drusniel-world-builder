@@ -10,7 +10,7 @@ import { withWorkshopSurfaceOverrides } from '../../../workshop/ProceduralWorksh
 import { buildingRecipe } from '../SettlementBuildingCatalog.js';
 import { isGrownKind } from '../grown/GrownKinds.js';
 import { createGrownMaterials, familyOfSlot } from '../grown/GrownMaterials.js';
-import { isCraftedKind } from '../SettlementCraftedKinds.js';
+import { isTrimKind } from '../SettlementTrim.js';
 import { isAuthoredKind } from '../SettlementAuthoredKinds.js';
 import { SettlementAuthoredLoads } from './SettlementAuthoredLoads.js';
 import { isStoneKind } from '../SettlementStones.js';
@@ -19,6 +19,7 @@ import { gradeSettlementMaterial } from './SettlementGrade.js';
 import { dressedHouseRecipe } from './SettlementWallFinish.js';
 import { buildSettlementMeshData } from './SettlementMeshData.js';
 import { SettlementMeshWorkerClient } from './SettlementMeshWorkerClient.js';
+import { createSettlementStoneMaterial } from './SettlementStoneMaterial.js';
 import { createSettlementTrimParts } from './SettlementTrimMesh.js';
 import { SettlementTierPublication } from './SettlementTierPublication.js';
 import { SettlementMaterialCanon } from './SettlementMaterialCanon.js';
@@ -48,7 +49,7 @@ function geometryFrom(packed) {
  * A variant's geometry is generated in a worker (SettlementMeshData); `advance`
  * then installs one finished variant a call — materials, instanced renderers,
  * the upload — and the view draws what exists so far. Without a worker the
- * generation happens here instead, one variant a call.
+ * generation happens here instead, one variant a call. Trim is always made here.
  *
  * The worker supplies validated reduced-detail tiers. When no safe reduction
  * exists, the complete near mesh remains visible at all distances.
@@ -75,7 +76,7 @@ export class SettlementPrototypePool {
     this.queueSortDirty = false;
     /** Generated, not yet installed: `{ entry, data }`. */
     this.built = [];
-    /** `createSettlementStoneParts`, or why it could not be had. Fetched with the first stone: the library behind it is no part of startup. */
+    /** `buildStoneMeshData` for when there is no worker, or why it could not be had. Fetched then: the library behind it is no part of startup. */
     this.stones = null;
     /** Downloaded props (SettlementAuthoredKinds): their scenes load off the frame, then install like stone. */
     this.authored = authored ?? new SettlementAuthoredLoads({ renderer, baseUrl });
@@ -94,7 +95,6 @@ export class SettlementPrototypePool {
       this.entries.set(key, entry);
       this.queue.push(entry);
       this.queueSortDirty = true;
-      if (isStoneKind(kind)) this.loadStones();
     } else if (priority < entry.priority) {
       entry.priority = priority;
       if (entry.state === 'queued') this.queueSortDirty = true;
@@ -105,7 +105,7 @@ export class SettlementPrototypePool {
 
   loadStones() {
     this.stonesLoading ??= import('./SettlementStoneMesh.js')
-      .then(({ createSettlementStoneParts }) => { this.stones = createSettlementStoneParts; }, (error) => { this.stones = () => { throw error; }; });
+      .then(({ buildStoneMeshData }) => { this.stones = buildStoneMeshData; }, (error) => { this.stones = () => { throw error; }; });
   }
 
   get(key) {
@@ -153,7 +153,7 @@ export class SettlementPrototypePool {
   dispatch() {
     while (this.worker.available && this.worker.inFlight < WORKER_REQUESTS
       && canDispatchPrototype(this.worker.inFlight, this.built, this.budget)) {
-      const entry = this.take((candidate) => !isCraftedKind(candidate.kind) && !isAuthoredKind(candidate.kind));
+      const entry = this.take((candidate) => !isTrimKind(candidate.kind) && !isAuthoredKind(candidate.kind));
       if (!entry) return;
       entry.state = 'building';
       this.worker.build(entry.style, entry.kind, entry.variant, entry.architecture).then(
@@ -179,7 +179,7 @@ export class SettlementPrototypePool {
 
   /**
    * One unit of main-thread work: install a variant the worker finished, or
-   * generate one here (loose stone always; everything, if there is no worker).
+   * generate one here (trim always; everything, if there is no worker).
    * Returns whether a variant became drawable.
    */
   advance() {
@@ -190,12 +190,20 @@ export class SettlementPrototypePool {
     if (loaded) return this.complete(loaded.entry, () => this.installAuthored(loaded.entry, loaded));
     const finished = takeNearestBuilt(this.built);
     if (finished) return this.complete(finished.entry, () => this.install(finished.entry, finished.data));
-    const entry = this.take((candidate) => !isAuthoredKind(candidate.kind) && (isCraftedKind(candidate.kind) || !this.worker.available)
-      && (this.stones || !isStoneKind(candidate.kind)));
+    const entry = this.take(({ kind }) => {
+      if (isTrimKind(kind)) return true;
+      if (this.worker.available || isAuthoredKind(kind)) return false;
+      if (!isStoneKind(kind) || this.stones) return true;
+      this.loadStones();
+      return false;
+    });
     if (!entry) return false;
-    return this.complete(entry, () => (isCraftedKind(entry.kind)
-      ? this.installCrafted(entry)
-      : this.install(entry, buildSettlementMeshData(entry.style, entry.kind, entry.variant, entry.architecture).data)));
+    return this.complete(entry, () => (isTrimKind(entry.kind) ? this.installParts(entry, createSettlementTrimParts(entry)) : this.install(entry, this.generate(entry))));
+  }
+
+  /** The worker's work, done here because there is no worker. */
+  generate({ style, kind, variant, architecture }) {
+    return (isStoneKind(kind) ? this.stones(style, kind, variant) : buildSettlementMeshData(style, kind, variant, architecture)).data;
   }
 
   complete(entry, build) {
@@ -209,12 +217,19 @@ export class SettlementPrototypePool {
       this.fail(entry, error);
       return false;
     } finally {
-      PerfCounters.inc('settlementGeometryPrepMs', performance.now() - started);
+      const elapsed = performance.now() - started;
+      PerfCounters.inc('settlementGeometryPrepMs', elapsed);
+      if (isStoneKind(entry.kind)) PerfCounters.inc('settlementStonePrepMs', elapsed);
     }
   }
 
   /** Materials and instanced renderers for generated mesh data. */
   install(entry, data) {
+    if (isStoneKind(entry.kind)) {
+      const material = createSettlementStoneMaterial(entry.surfaces);
+      this.installParts(entry, data.near.map((part) => ({ geometry: geometryFrom(part), material })));
+      return;
+    }
     const source = buildingRecipe(entry.style, entry.kind, entry.variant, { architecture: entry.architecture });
     const formed = source.archetype === 'formed', recipe = formed ? source : dressedHouseRecipe(normalizeProceduralRecipe(source), entry.surfaces);
     const plastered = isGrownKind(source.variant) || hasPlasterWalls(recipe);
@@ -259,8 +274,7 @@ export class SettlementPrototypePool {
   }
 
   /** Stone and trim are a few hundred triangles at most: one tier serves every distance. */
-  installCrafted(entry) {
-    const parts = isStoneKind(entry.kind) ? this.stones(entry) : createSettlementTrimParts(entry);
+  installParts(entry, parts) {
     entry.ownedMaterials = [...new Set(parts.map(({ material }) => material))];
     try {
       entry.near = this.createTier(entry, 'near', parts, true);

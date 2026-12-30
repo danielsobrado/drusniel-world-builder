@@ -1,4 +1,4 @@
-import { STONE_ARCHETYPE_IDS, generateStone } from '@drusniel/procedural-stone';
+import { GENERATOR_VERSION, STONE_ARCHETYPE_IDS, generateStone } from '@drusniel/procedural-stone';
 import { LabError } from './LabError.js';
 import { createLabMesh } from './labMesh.js';
 
@@ -12,8 +12,7 @@ const attribute = (array, itemSize) => ({ array, itemSize, normalized: false });
  */
 export const stones = Object.freeze({
   id: 'stones',
-  /** The pinned commit, until the library names its generators itself. */
-  generatorVersion: '94a51a327c38e497caedf086b9547c4db57f7805',
+  generatorVersion: GENERATOR_VERSION,
   // 136 to 250 triangles: one level serves every distance.
   tiers: Object.freeze({ near: 0, middle: 0, far: 0 }),
   normalize({ archetype, seed } = {}) {
