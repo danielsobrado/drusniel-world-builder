@@ -43,7 +43,7 @@ The review changes five things about how to get there.
    Only three of the library's wall changes are real fixes to bring back.
 4. **The Simulator cannot be switched on yet.** The game's own scenario stops for good on day 780, with a fault that both
    engines' code shares.
-5. **EZ-Tree is not in the game.** It is an offline candidate tool. What Valleys would replace is 23 authored tree models.
+5. **EZ-Tree is not in the game.** It was an offline candidate tool, removed on 2026-12-30. What Valleys would replace is 23 authored tree models.
 
 ## Most important corrections
 
@@ -63,7 +63,7 @@ The review changes five things about how to get there.
 | All four mesh labs ship `./presets` | Valleys exports only `.`, `./three` and `./worker` | Contract |
 | Add NPCs to the notices | `THIRD_PARTY_NOTICES.md` lists them already | PR 1 |
 | One ground sampler function for every build | A function cannot be posted to a worker | Contract: sampled to a grid first |
-| Retire EZ-Tree after QA | "Upstream is not imported by the production renderer" ([its plan](../vegetation/ez-tree-integration-2026-12-04.md)) | PR 21 is redefined |
+| Retire EZ-Tree after QA | "Upstream is not imported by the production renderer" (its plan) | PR 21 is redefined |
 | Six labs are MIT or Apache-2.0 | All six are CC BY-NC-ND 4.0 since 30 Dec 2026. The commits pinned today are older and keep MIT (Stones, NPCs) and Apache-2.0 (Textures) | Change a notice when its pin moves |
 
 ## Which repositories this covers
@@ -159,7 +159,7 @@ more, for one person (estimates, not measurements).
 | 18 | Dirt, streaks, soot and rust from the layers, driven by our masks (optional) | World builder | 4 | M | Medium |
 | 19 | Generator version export, triangle budgets by level | Valleys | None | S | Low |
 | 20 | Valleys trees in one biome through our own renderer, behind a switch | World builder | 2, 19, 23 | L | High |
-| 21 | Biome mapping; replace authored trees where accepted; remove the EZ-Tree tools | World builder | 20 | L | High |
+| 21 | Biome mapping; replace authored trees where accepted | World builder | 20 | L | High |
 | 22 | Stand-ins and the old character pipeline retired | World builder | 8 | L | Medium |
 | 23 | Lab work queue and mesh domain in the derived data cache | World builder | 2 | M | Medium |
 | 24 | World builder region dressings ported into the library | Houses | None | M | Medium |

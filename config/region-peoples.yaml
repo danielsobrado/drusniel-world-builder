@@ -20,7 +20,7 @@
 #
 # Regions are the lore realms of config/visual-identity.yaml, which names their states on the map.
 # Peoples are the cultures and seeds of config/cultures.yaml. Races are the ancestries of
-# world-simulator/config/ancestries.yaml. A people without a row here keeps the mix of its culture.
+# the Population Simulator's config/ancestries.yaml. A people without a row here keeps the mix of its culture.
 # `cd world-simulator/backend && uv run python -m world_sim.cli.peoples` prints what a region adds up to.
 schemaVersion: 1
 

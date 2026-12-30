@@ -168,7 +168,7 @@ to measure.
 
 ## PR 16: local by default (world builder)
 
-**Done.** Of 1,699 residents and 412 outlaws all stay; five introductions and eighteen tiers differ. Which engine leads is still to decide.
+**Done.** Of 1,699 residents and 412 outlaws all stay; five introductions and eighteen tiers differ. The library leads: Python's rules are frozen (decided 2026-12-30).
 
 **Goal.** Python is no longer on the game's path.
 
@@ -181,7 +181,7 @@ to measure.
 
 **The export changes who has an introduction** and the look of checksums. The 1,699 ids stay. Compare before and after and look at a few residents by hand.
 
-**Keep `world-simulator/`** for narration, its run loop and its command line. After this PR it is an authoring tool. **Decide there and then which engine leads:** with two, each rule change is made twice. Recommendation: the library leads, Python is frozen.
+**Keep `world-simulator/`** for narration, its run loop and its command line. After this PR it is an authoring tool. Its rules are frozen since 2026-12-30, because with two leading engines each change is made twice.
 
 **`src/sim`** is not dead yet: thirteen test files in `tests/sim/` and four scripts use it, more than [status.md](../../status.md) says. Removing it is separate work.
 

@@ -2269,7 +2269,7 @@ were trimmed and levelled offline but not heard in game.
 
 - Added 2026-12-17. Not approved to run. Same preconditions and snapshot server as item 56, at a SHA that contains
   `src/editor/creatures/`. What they are: [stand-in people](../guides/gameplay/mock-people-2026-12-18.md),
-  [wildlife and bandits](../guides/gameplay/wildlife-and-bandits-2026-12-18.md), [skylit holds](../guides/settlements/skylit-holds-2026-12-17.md).
+  [wildlife and bandits](../guides/gameplay/wildlife-and-bandits-2026-12-30.md), [skylit holds](../guides/settlements/skylit-holds-2026-12-17.md).
 - Holds: `?location=showcase-stonehold-crown` at 7, 12, 17 and 23 h. The sun's edge must move without steps or seams; noon
   must look as in item 66. Watch the people on stairs, at the forge and going in at doors.
 - Towns: one of each region. Look at scale beside doors, at skin and cloth in sun and shade, and at feet on slopes.
@@ -2288,7 +2288,7 @@ were trimmed and levelled offline but not heard in game.
 - Teleport near two dens and two camps (settlements whose `outpost` is `den` or `camp`). Enter a den, climb nothing, look at
   rock tone beside the region's rocks, tents, fire and smoke at dusk, and the change to the far version. Let wolves and
   bandits come, then walk off until they go home.
-- Fight at each [difficulty](../guides/gameplay/combat-2026-12-18.md): one den and one camp. Does a spell hurt when it is seen to land, does a blow
+- Fight at each [difficulty](../guides/gameplay/combat-2026-12-30.md): one den and one camp. Does a spell hurt when it is seen to land, does a blow
   land when it is seen to, is a pack of wolves fair on Normal, and does the aim find a small animal? Watch the fall of the
   slain on a slope.
 - [Sleep](../guides/gameplay/sleep-and-simulation-2026-12-30.md) at night and at noon: the sky must have moved on before
@@ -2316,7 +2316,7 @@ were trimmed and levelled offline but not heard in game.
   V04 waits for its impostor rebake. The `off` arm (`?vegetationResponse=off`) is still the
   BASE control, so the runner commands below are unchanged.
 
-- Added 2026-12-18. **User policy update (2026-12-18):** laptop is free for native runs and a pass on `laptop-rtx5050` alone is sufficient to switch features on while the RTX 4080 desktop is unavailable (~10 days); re-verify on `desktop-rtx4080` when back. Plan: [vegetation lighting and motion](../plans/vegetation/vegetation-lighting-and-motion-2026-12-18.md);
+- Added 2026-12-18. **User policy update (2026-12-18):** laptop is free for native runs and a pass on `laptop-rtx5050` alone is sufficient to switch features on while the RTX 4080 desktop is unavailable (~10 days); re-verify on `desktop-rtx4080` when back. Plan: [vegetation lighting and motion](../plans/vegetation/vegetation-lighting-and-motion-2026-12-30.md);
   evidence and per-row status: [vegetation response](../reports/vegetation/vegetation-response-2026-12-23.md). `BASE` is
   `6dccbdc0b13c36b71c1f3c8649e769af128399f5`; `CAND` is the latest `main` commit that the report names for the rows to
   test. Pass `--machine desktop-rtx4080` or `--machine laptop-rtx5050` to every

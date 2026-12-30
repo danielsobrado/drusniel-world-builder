@@ -17441,7 +17441,6 @@
     "public/assets/bushes/bush2.glb"
    ],
    "usedBy": [
-    "config/ez-tree-world-preview.yaml: bushes[2]",
     "editor.config.yaml: stylizedSurface.assets.bushVariants[2]",
     "src/editor/stylized/lod/treeAtlasColors.js"
    ],
@@ -17498,7 +17497,6 @@
     "public/assets/bushes/small_bush.glb"
    ],
    "usedBy": [
-    "config/ez-tree-world-preview.yaml: bushes[1]",
     "editor.config.yaml: stylizedSurface.assets.bushVariants[1]",
     "src/editor/stylized/lod/treeAtlasColors.js"
    ],
@@ -17555,7 +17553,6 @@
     "public/assets/bushes/stylized_bush.glb"
    ],
    "usedBy": [
-    "config/ez-tree-world-preview.yaml: bushes[0]",
     "editor.config.yaml: stylizedSurface.assets.bushVariants[0]",
     "src/editor/stylized/lod/treeAtlasColors.js"
    ],
@@ -27222,7 +27219,6 @@
     "public/assets/trees/meadow/tree1.glb"
    ],
    "usedBy": [
-    "config/ez-tree-world-preview.yaml: trees[3]",
     "editor.config.yaml: stylizedSurface.assets.treeVariants[8]",
     "src/editor/stylized/lod/treeAtlasColors.js"
    ],
@@ -27278,7 +27274,6 @@
     "public/assets/trees/meadow/tree2.glb"
    ],
    "usedBy": [
-    "config/ez-tree-world-preview.yaml: trees[4]",
     "editor.config.yaml: stylizedSurface.assets.treeVariants[9]",
     "src/editor/stylized/lod/treeAtlasColors.js"
    ],
@@ -27334,7 +27329,6 @@
     "public/assets/trees/meadow/tree3.glb"
    ],
    "usedBy": [
-    "config/ez-tree-world-preview.yaml: trees[5]",
     "editor.config.yaml: stylizedSurface.assets.treeVariants[10]",
     "src/editor/stylized/lod/treeAtlasColors.js"
    ],
@@ -27558,7 +27552,6 @@
     "public/assets/trees/meadow/tree7.glb"
    ],
    "usedBy": [
-    "config/ez-tree-world-preview.yaml: trees[0]",
     "editor.config.yaml: stylizedSurface.assets.treeVariants[5]",
     "src/editor/stylized/lod/treeAtlasColors.js"
    ],
@@ -27614,7 +27607,6 @@
     "public/assets/trees/meadow/tree8.glb"
    ],
    "usedBy": [
-    "config/ez-tree-world-preview.yaml: trees[1]",
     "editor.config.yaml: stylizedSurface.assets.treeVariants[6]",
     "src/editor/stylized/lod/treeAtlasColors.js"
    ],
@@ -27670,7 +27662,6 @@
     "public/assets/trees/meadow/tree9.glb"
    ],
    "usedBy": [
-    "config/ez-tree-world-preview.yaml: trees[2]",
     "editor.config.yaml: stylizedSurface.assets.treeVariants[7]",
     "src/editor/stylized/lod/treeAtlasColors.js"
    ],
@@ -29888,7 +29879,6 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "config/ez-tree-world-preview.yaml: bushes[2]",
     "editor.config.yaml: stylizedSurface.assets.bushVariants[2]",
     "src/editor/stylized/lod/treeAtlasColors.js"
    ],
@@ -29948,7 +29938,6 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "config/ez-tree-world-preview.yaml: bushes[1]",
     "editor.config.yaml: stylizedSurface.assets.bushVariants[1]",
     "src/editor/stylized/lod/treeAtlasColors.js"
    ],
@@ -30008,7 +29997,6 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "config/ez-tree-world-preview.yaml: bushes[0]",
     "editor.config.yaml: stylizedSurface.assets.bushVariants[0]",
     "src/editor/stylized/lod/treeAtlasColors.js"
    ],
@@ -42044,7 +42032,6 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "config/ez-tree-world-preview.yaml: trees[3]",
     "editor.config.yaml: stylizedSurface.assets.treeVariants[8]",
     "src/editor/stylized/lod/treeAtlasColors.js"
    ],
@@ -42103,7 +42090,6 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "config/ez-tree-world-preview.yaml: trees[4]",
     "editor.config.yaml: stylizedSurface.assets.treeVariants[9]",
     "src/editor/stylized/lod/treeAtlasColors.js"
    ],
@@ -42162,7 +42148,6 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "config/ez-tree-world-preview.yaml: trees[5]",
     "editor.config.yaml: stylizedSurface.assets.treeVariants[10]",
     "src/editor/stylized/lod/treeAtlasColors.js"
    ],
@@ -42398,7 +42383,6 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "config/ez-tree-world-preview.yaml: trees[0]",
     "editor.config.yaml: stylizedSurface.assets.treeVariants[5]",
     "src/editor/stylized/lod/treeAtlasColors.js"
    ],
@@ -42457,7 +42441,6 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "config/ez-tree-world-preview.yaml: trees[1]",
     "editor.config.yaml: stylizedSurface.assets.treeVariants[6]",
     "src/editor/stylized/lod/treeAtlasColors.js"
    ],
@@ -42516,7 +42499,6 @@
    "madeBy": "scripts/optimize-runtime-assets.mjs",
    "outputs": [],
    "usedBy": [
-    "config/ez-tree-world-preview.yaml: trees[2]",
     "editor.config.yaml: stylizedSurface.assets.treeVariants[7]",
     "src/editor/stylized/lod/treeAtlasColors.js"
    ],

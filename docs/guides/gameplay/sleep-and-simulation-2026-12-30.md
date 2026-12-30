@@ -10,7 +10,7 @@ life, mana and stamina full. One cannot sleep in water, in the air, or with a fi
 ## What the simulator does meanwhile
 
 1. The screen goes dark and the game's clock goes on.
-2. The simulator hears whom the player has slain since, and who saw it ([bandits with a name](wildlife-and-bandits-2026-12-18.md#bandits-with-a-name))
+2. The simulator hears whom the player has slain since, and who saw it ([bandits with a name](wildlife-and-bandits-2026-12-30.md#bandits-with-a-name))
    and whom they have met for the first time ([world-sim residents](world-sim-residents-2026-12-18.md)).
 3. It lives through the whole days that have passed since one last slept: one at least, 60 at most.
 4. The game takes over its people as they are now. Who died or moved away is gone, who changed trade stands elsewhere.
@@ -35,6 +35,8 @@ When the game is loaded again, towns show the people of the last night, and befo
 `config/sleep.yaml` keeps them out.
 
 ### The simulator as a service
+
+The Python simulator's rules are frozen since 30 December 2026: a rule changes in the library only, so the two tell different histories.
 
 `backend: http` in `config/sleep.yaml` asks the Python simulator instead: `npm run dev:simulator` beside `npm run dev`, where its
 workbench can open the scenario too. It has a history of its own, which does not come over. Without it one sleeps just the same,

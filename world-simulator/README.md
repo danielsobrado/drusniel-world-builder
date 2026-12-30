@@ -5,6 +5,10 @@ map straight from the parent repository, audits it (settlements, population, roa
 a persistent-NPC budget, a three-settlement pilot) and runs deterministic, snapshotable
 simulation scenarios over it. It runs without the game or its renderer.
 
+> **The rules here are frozen since 2026-12-30.** The game runs the [Population Simulator](https://github.com/danielsobrado/drusniel-population-simulator), and
+> rules and their numbers change only there. This one stays for biographies and dialogue, its workbench and the scenarios it holds.
+> Mend what stops it from running; do not carry new rules over, so the two histories drift apart from here on.
+
 Findings, method and pilot ids: [docs/01-azgaar-audit-and-npc-budget-2026-11-23.md](docs/01-azgaar-audit-and-npc-budget-2026-11-23.md).
 Scenarios, clock, snapshots and the state contract: [docs/02-scenarios-and-baseline-state-2026-11-23.md](docs/02-scenarios-and-baseline-state-2026-11-23.md).
 Households, housing, businesses, employment and hardening: [docs/03-households-businesses-employment-2026-11-23.md](docs/03-households-businesses-employment-2026-11-23.md).

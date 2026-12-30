@@ -24,7 +24,6 @@ import { InstancePoolGrowth } from './lod/InstancePoolGrowth.js';
 import { drawnRepresentations, ScatterInstanceRows, SCATTER_START_CAPACITY } from './lod/ScatterInstanceRows.js';
 import { InstanceAnchor } from './lod/InstanceAnchor.js';
 import { ScatterClusterField } from './forest/ScatterClusterField.js';
-import { iterateAuthoredBushLods } from './forest/AuthoredBushLods.js';
 import { forestFloorDensity, understoryClusterDensity } from './forest/ForestFloor.js';
 import { resolveForestSeed } from './forest/ForestRuntimeConfig.js';
 import { createPathClearanceField } from './TreeManifestStore.js';
@@ -202,9 +201,7 @@ export class StylizedBushView {
     const extracted = [];
     for (const { scene, definition } of authoredVariants) {
       const firstIndex = firstNewPrototype + extracted.length;
-      const variants = definition.authoredBushLods === true
-        ? yield* iterateAuthoredBushLods(scene, definition.scale)
-        : yield* iterateAuthoredMeshPrototypes(scene, { scale: definition.scale });
+      const variants = yield* iterateAuthoredMeshPrototypes(scene, { scale: definition.scale });
       if (variants.length === 0) {
         throw new Error(`Bush variant ${definition.scene} produced no prototypes.`);
       }
@@ -313,20 +310,7 @@ export class StylizedBushView {
     const newProxyPrototypes = [];
     for (const [index, prototype] of newPrototypes.entries()) {
       const rule = this.prototypeBiomeRules[firstNewPrototype + index];
-      const authored = extracted[index]?.authoredProxy;
-      const proxy = authored ? {
-        ...prototype,
-        geometry: authored.geometry,
-        material: cloneBushMaterial(materialList(authored.source)[0], {
-          config: this.config,
-          motion: extracted[index].motion,
-          profile: prototype.proxyProfile,
-          height: prototype.height,
-          bounds: {min: prototype.geometry.boundingBox.min.toArray(), max: prototype.geometry.boundingBox.max.toArray()},
-          tileId: rule?.paletteTileId ?? rule?.tileIds?.[0],
-          biomeLook: true,
-        }),
-      } : createBushProxyPrototype(
+      const proxy = createBushProxyPrototype(
         prototype,
         { color: proxyColor, config: this.config, tileId: rule?.paletteTileId ?? rule?.tileIds?.[0], biomeLook: true },
       );

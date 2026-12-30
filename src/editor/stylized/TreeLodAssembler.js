@@ -202,7 +202,7 @@ export function selectTreePhysicalRepresentation({
 export function* iterateTreeLod(options) {
   const fallbackGrowth = new InstancePoolGrowth(options.fallbackImpostorRenderers, options.fallbackGrowthOptions);
   try {
-    return yield* assembleTreeLod({ ...options, fallbackGrowth, authoredLodIndices: options.fallbackGrowthOptions?.authoredLodIndices });
+    return yield* assembleTreeLod({ ...options, fallbackGrowth });
   } finally {
     // A cancelled or failed rebuild must not leave its larger meshes behind.
     fallbackGrowth.cancel();
@@ -222,7 +222,6 @@ function* assembleTreeLod({
   proxyRenderers,
   fallbackImpostorRenderers,
   fallbackGrowth,
-  authoredLodIndices = null,
   clusterRenderers,
   understoryRenderers = [],
   resolveLeafTint = null,
@@ -347,7 +346,7 @@ function* assembleTreeLod({
               representation.fade,
               ditherDirection,
               leaf,
-              !authoredLodIndices?.has(prototypeIndex),
+              true,
             ));
           }
         }
@@ -395,7 +394,7 @@ function* assembleTreeLod({
               representation.fade,
               ditherDirection,
               leaf,
-              !authoredLodIndices?.has(prototypeIndex),
+              true,
             ));
           }
           continue;
@@ -406,7 +405,7 @@ function* assembleTreeLod({
           representation.fade,
           ditherDirection,
           leaf,
-          representation.band !== 'near' && !authoredLodIndices?.has(prototypeIndex),
+          representation.band !== 'near',
         );
         if (atlasOverlap && impostorAtlases[prototypeIndex]
           && isImpostorBatchReady(impostorBatches[prototypeIndex], preparation)

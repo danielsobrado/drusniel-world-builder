@@ -51,7 +51,7 @@ player even where the browser has forgotten.
 **Word goes round the family.** A day after a meeting, parents, children, brothers, sisters and spouses in the same town
 have heard: "You must be the traveller my sister Ana Vale spoke of." The family of an outlaw the player has slain holds it
 against them for good, met or not, and the plate says so, but only if they know: see
-[what a killing leads to](combat-2026-12-18.md#what-a-killing-leads-to).
+[what a killing leads to](combat-2026-12-30.md#what-a-killing-leads-to).
 
 **After sleep.** While the player sleeps the simulator runs, and the town takes its people as they are in the morning: see
 [sleep and the World Simulator](sleep-and-simulation-2026-12-30.md).
@@ -79,6 +79,6 @@ pilot).
 - There is no conversation in the game.
 - Simulated homes are not matched to the game's houses.
 - Residents above ground do not follow a time of day. Those in cities and holds below do.
-- Outlaws are in the bandit camps, not in town: see [bandits with a name](wildlife-and-bandits-2026-12-18.md#bandits-with-a-name).
+- Outlaws are in the bandit camps, not in town: see [bandits with a name](wildlife-and-bandits-2026-12-30.md#bandits-with-a-name).
 - People are named in the 79 towns with a city or a hold below: all 62 of Umbra'kor and the 17 dwarven ones of Stonehold.
   The other 423 keep cosmetic residents. `scope` of the scenario in `config/sleep.yaml` says which towns are covered.

@@ -3,7 +3,7 @@
 #
 #   races     How a people is built. `height` in metres; `head`, `leg`, `torso`, `arm` and `width` against the CC0 body, which
 #             is all head; `skin` and `hair` to pick from; `heads` whose faces they have; `wear` what each of them has;
-#             `form` another body altogether. Races are the ancestries of world-simulator/config/ancestries.yaml.
+#             `form` another body altogether. Races are the ancestries of the Population Simulator's config/ancestries.yaml.
 #   outfits   What a trade wears. `body` is the kit, `cover` a helmet, hood or hat in place of hair, `wear` pieces over it,
 #             `race` the only people who have the trade, `heads` whose faces only those have, `right` and `left` what they hold, `cloth` and `trim` dyes to pick from, and `gesture` what they do at work.
 #             The trades of towns are the `residentProfessions` of config/visual-identity.yaml, by their ids.

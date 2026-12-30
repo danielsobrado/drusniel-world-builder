@@ -20,11 +20,11 @@ strike at them, and go home when they are led too far away. Beasts with a den go
 With the free camera nobody takes notice.
 
 They bite and strike, spells hurt them, and the difficulty in the settings decides how hard that is: see
-[combat and difficulty](combat-2026-12-18.md).
+[combat and difficulty](combat-2026-12-30.md).
 
 ## Bandits with a name
 
-Some have family in town, who worry about them and may [avenge them](combat-2026-12-18.md#what-a-killing-leads-to).
+Some have family in town, who worry about them and may [avenge them](combat-2026-12-30.md#what-a-killing-leads-to).
 
 Thirty of the 191 camps lie in the country of a town the World Simulator covers (Umbra'kor and the dwarven towns). Those are
 kept by its outlaws: people of that town, each with a name, a race and a past. The plate tells who stands before one, and the
@@ -38,7 +38,7 @@ bar in a fight bears their name. The other 161 camps keep their nameless bands.
 - **They come and go.** Each month patrols catch some and some give up, and the jobless of the town join.
 
 In the simulator a camp is a road's band of outlaws whose people all have names
-([`outlaws.py`](../../../world-simulator/backend/src/world_sim/simulation/outlaws.py), `camps` in its `config/economy.yaml`). It gives
+([`outlaws.ts`](https://github.com/danielsobrado/drusniel-population-simulator/blob/main/src/library/simulation/outlaws.ts), `camps` in its `config/economy.yaml`). It gives
 every road on land one, 70 in all, whether or not the map has room for a camp there, and only in the scenario of the game.
 
 ## Where it is decided

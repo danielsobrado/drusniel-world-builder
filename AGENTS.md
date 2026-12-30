@@ -147,13 +147,13 @@ Code files are not too big unless really necessary and are always SOLID; refacto
 People without a model are stand-ins built from `config/mock-people.yaml` — see [stand-in people](docs/guides/gameplay/mock-people-2026-12-18.md).
 Towns named in `libraryPeople` (`config/exploration.yaml`) try the NPC library in their place — see [library people](docs/guides/gameplay/library-people-2026-12-30.md).
 Animals, dens and bandit camps are data too: `config/wildlife.yaml` and `lairs` in `config/region-peoples.yaml` — see
-[wildlife, dens and bandit camps](docs/guides/gameplay/wildlife-and-bandits-2026-12-18.md). Both are drawn by `Crowd`, one draw call to a look: add a race,
+[wildlife, dens and bandit camps](docs/guides/gameplay/wildlife-and-bandits-2026-12-30.md). Both are drawn by `Crowd`, one draw call to a look: add a race,
 trade or animal as a row, never as a mesh or mixer of its own. Where the simulator names a town's
 outlaws they keep its camp (`banditBand`), and the slain stay dead through `SlainPeople`.
 
 ## Combat
 
-Who hurts whom, and how hard, is `config/combat.yaml` — see [combat and difficulty](docs/guides/gameplay/combat-2026-12-18.md). All harm goes through
+Who hurts whom, and how hard, is `config/combat.yaml` — see [combat and difficulty](docs/guides/gameplay/combat-2026-12-30.md). All harm goes through
 `Combat`, which applies the player's difficulty: never take life from the player or a creature elsewhere.
 What follows a killing depends on who saw it and what the spell left (`evidence`, `trace`); the simulator decides it, never the game. A new spell needs a
 row there with the times of its effect, and a new animal its `life` (and `bite`, if fierce) in `config/wildlife.yaml`.
@@ -164,6 +164,8 @@ The World Simulator moves on only while the player sleeps, in a scenario of the 
 [sleep and the World Simulator](docs/guides/gameplay/sleep-and-simulation-2026-12-30.md). The game must work without it. Never step or change any other
 scenario from the game, and go through `WorldSimulatorClient`. Before each night it tells whom the player has slain (`SlainPeople`) and met
 (`ResidentMemory`).
+Its rules are the Population Simulator's, in that library's repository: change them there, move the pin and run `npm run export:world-sim`.
+The rules of the Python one in `world-simulator/` are frozen since 2026-12-30; it stays for narration, its workbench and old scenarios.
 
 ## Noise textures
 

@@ -84,7 +84,6 @@ import { configureFoliageCutoutEdgeAir } from './forest/foliageLight.js';
 import { StylizedSceneAssetCache } from './StylizedSceneAssetCache.js';
 import { StylizedSkyView } from './StylizedSkyView.js';
 import { StylizedTreeView } from './StylizedTreeView.js';
-import { AuthoredTreeLodView } from './forest/AuthoredTreeLodView.js';
 import { acquireTreeVariant } from './loadOptionalTreeVariants.js';
 import { StylizedWaterSlot } from './StylizedWaterSlot.js';
 import { StylizedVariantResidency } from './StylizedVariantResidency.js';
@@ -235,10 +234,8 @@ export class StylizedSurfaceView {
       ? new CoastalRockImpact({ terrainView, rockView: this.rockView, config })
       : null;
     this.offshoreSpray = this.enabled && !this.impostorBakeMode ? OffshoreSpray.create(terrainView, config) : null;
-    const TreeView = config.assets?.treeVariants?.some(definition => definition.authoredLods)
-      ? AuthoredTreeLodView : StylizedTreeView;
     this.treeView = this.enabled
-      ? new TreeView({
+      ? new StylizedTreeView({
         terrainView,
         objectMap,
         config,

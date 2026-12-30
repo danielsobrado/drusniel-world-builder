@@ -27,7 +27,7 @@
 - **V04/all WebGPU fix (`c21109b2`, merged `a7899ec1`):** fixed `instancePivotWorld` (`distanceNormals.js`) binding `StorageInstancedBufferAttribute` as a vertex attribute (which caused 1,855 WebGPU validation errors and a black `town-off-12` frame under `all`). Also stripped rock `tangent` attributes in `StylizedRockView.js` (`3ff53fc3`) for WebGPU's 8-vertex-buffer limit.
 - **Visual clearances (`3ff53fc3` / `a7899ec1`, RTX 5050):** `off-url` & `off-repeat` **24/24 PASS, 0 errors**; `V05` (4/4), `V08` (4/4), `V09` (4/4) PASS with 0 errors and all within noise; `V06` (2/4) & `V07` (3/4) PASS with 0 errors on completed poses; `all` (7 key poses incl. `town-off-12`) **0 errors** and `town-off-12` restored (`3.22` vs noise `2.05`). Unattended `--headed` Perf ABBA blocks, motion clips, and occlusion/visibility fixtures remain open. See [CF ledger](close-foliage-2026-12-20.md) and [queue item 68](../../queue/long-run-queue-2026-12-30.md).
 
-**Updated** 2026-12-23 · **Plan** [vegetation lighting and motion](../../plans/vegetation/vegetation-lighting-and-motion-2026-12-18.md) ·
+**Updated** 2026-12-23 · **Plan** [vegetation lighting and motion](../../plans/vegetation/vegetation-lighting-and-motion-2026-12-30.md) ·
 **Machine-readable status** [vegetation-response-status.json](vegetation-response-status.json) · **Native runs** queued as
 [long-run item 68](../../queue/long-run-queue-2026-12-30.md#68-vegetation-response--native-acceptance-of-v00-onwards--done-accepted-2026-12-23-v02-v03-v05-and-v07v09-on-in-main-v01-v04-and-v06-off-perf)
 
@@ -244,7 +244,7 @@ Each row builds no new node while it is off, so `off` stays the BASE graph; each
 
 ## Acceptance machines (2026-12-18)
 
-At the user's request, native acceptance tracks every machine in `config/qa/vegetation-response.yaml` `acceptance.machines` (RTX 4080 desktop and RTX 5050 laptop). **Interim rule (user decision, 2026-12-18):** while the desktop is unavailable (~10 days), a pass on `laptop-rtx5050` alone (against its own BASE run on the laptop, with unchanged thresholds) is sufficient to switch features on; re-verify on `desktop-rtx4080` when available. Plan: [acceptance machines](../../plans/vegetation/vegetation-lighting-and-motion-2026-12-18.md#acceptance-machines); queue item 68 updated.
+At the user's request, native acceptance tracks every machine in `config/qa/vegetation-response.yaml` `acceptance.machines` (RTX 4080 desktop and RTX 5050 laptop). **Interim rule (user decision, 2026-12-18):** while the desktop is unavailable (~10 days), a pass on `laptop-rtx5050` alone (against its own BASE run on the laptop, with unchanged thresholds) is sufficient to switch features on; re-verify on `desktop-rtx4080` when available. Plan: [acceptance machines](../../plans/vegetation/vegetation-lighting-and-motion-2026-12-30.md#acceptance-machines); queue item 68 updated.
 
 - `run-vegetation-response-qa.mjs` requires `--machine`, records it in `summary.json`, and rejects any look or perf capture whose recorded WebGPU adapter is not that machine's (vendor and architecture), is a fallback, or is missing.
 - **Hybrid laptop GPU.** Without a flag, Chrome on this laptop gives WebGPU the Intel gen-12lp; with `--force_high_performance_gpu` it gives `nvidia blackwell` (the RTX 5050). Measured with installed Chrome 2026-12-18. The flag is now in `PERF_CHROMIUM_GPU_ARGS` and the look runner. It has no effect on a single-GPU desktop.

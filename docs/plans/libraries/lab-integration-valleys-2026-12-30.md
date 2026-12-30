@@ -15,7 +15,7 @@ Part of the [lab integration plan](lab-integration-plan-2026-12-30.md). PRs 19, 
 
 All of `src/editor/stylized/` is 561 JavaScript files with 83,328 lines, but that includes water, snow, sky and terrain, which Valleys does not touch.
 
-**EZ-Tree is not on this list.** Its plan says "Upstream is not imported by the production renderer", its output goes to `tmp/`, and none of its candidates is in the game.
+**EZ-Tree is not on this list.** It never reached the game, and was removed on 2026-12-30.
 
 ## What the check showed
 
@@ -126,8 +126,7 @@ If 1 or 4 fails after one round of tuning, stop and write the report.
 1. **Map the biomes.** Six species ids serve all palettes in `ForestSpeciesRegistry.js`: two broadleaf, two conifer, one tropical, one wetland. The library's 40 species allow more, but a new id moves placements, so add species as looks under an existing id first.
 2. **One biome a commit,** each with its impostors, pictures and timing.
 3. **Keep** the swamp giants, the snags and any tree that a place's look depends on until a grown one is accepted in its place.
-4. **Remove the EZ-Tree tools** in a commit of their own. It needs no QA, because nothing in the game uses them: `config/ez-tree-candidates.yaml`, `config/ez-tree-world-preview.yaml`, `config/qa/ez-tree-ab.yaml`, `scripts/generate-ez-tree-candidates.mjs`,
-   `scripts/validate-ez-tree-candidates.mjs`, `scripts/run-ez-tree-ab.mjs`, `scripts/run-ez-tree-asset-qa.mjs`, `scripts/lib/ez-tree/`, `tools/ez-tree-preview/`, eight tests named `test/ez-tree-*.test.js` and their `npm` scripts. This could happen today if you no longer want the experiment.
+4. **Remove the EZ-Tree tools.** Done on 2026-12-30, with the loading code in `src/` that only its candidates used.
 5. **Understory** (`src/editor/stylized/flora/`) only after its simpler versions by pixel error are done, the current work of the [performance plan](../performance/performance-plan-2026-12-25.md). Swapping it now would undo that.
 
 **Accept when** each biome passes PR 20's list, and `npm run validate:assets:production` passes. The impostors were baked anew with PR 20.

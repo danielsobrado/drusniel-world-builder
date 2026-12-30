@@ -1,11 +1,5 @@
 export async function acquireTreeVariant(definition, acquire) {
-  const scene = await acquire(definition.scene);
-  if (!definition.authoredLods) return { definition, scene };
-  const { proxy, fallback } = definition.authoredLods;
-  if (![proxy, fallback].every(path => typeof path === 'string' && path.length) ||
-      new Set([definition.scene, proxy, fallback]).size !== 3) throw new Error('Invalid authored tree LOD sources.');
-  const [proxyScene, fallbackScene] = await Promise.all([acquire(proxy), acquire(fallback)]);
-  return { definition, scene, authoredLods: { proxy: proxyScene, fallback: fallbackScene } };
+  return { definition, scene: await acquire(definition.scene) };
 }
 
 export async function loadOptionalTreeVariants({
@@ -24,14 +18,9 @@ export async function loadOptionalTreeVariants({
     const definition = definitions[index];
     if (result.status === 'fulfilled') {
       onLoaded(definition.scene);
-      if (definition.authoredLods) {
-        onLoaded(definition.authoredLods.proxy);
-        onLoaded(definition.authoredLods.fallback);
-      }
       variants.push(result.value);
       continue;
     }
-    if (definition.authoredLods) throw new Error(`Authored tree LOD source failed: ${definition.scene}`, { cause: result.reason });
     warn(`Optional tree variant ${definition.scene} failed to load.`, result.reason);
   }
   return variants;

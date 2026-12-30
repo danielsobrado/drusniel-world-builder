@@ -39,7 +39,7 @@ reference describes mixed towns.
 ## Outlaws and beasts
 
 `lairs`, above the regions, says how many caves of beasts and camps of bandits stand round the towns of every region, and how
-far from everything: see [wildlife, dens and bandit camps](../gameplay/wildlife-and-bandits-2026-12-18.md). Bandits are of the races of the
+far from everything: see [wildlife, dens and bandit camps](../gameplay/wildlife-and-bandits-2026-12-30.md). Bandits are of the races of the
 region they camp in.
 
 ## What reads it
@@ -145,4 +145,4 @@ Ilondar. `outposts` in the region's row sets how many, how far from towns, roads
 - Residents walking the game's streets carry a culture but no race.
 - The three pilot towns in `public/world-sim/` were exported before this file existed.
 - Races differ in name only in the simulator: lifespans, births and food are the same until
-  `world-simulator/config/ancestries.yaml` gives them values.
+  the Population Simulator's `config/ancestries.yaml` gives them values.

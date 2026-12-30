@@ -19,6 +19,6 @@ Keep deterministic placement, three plant layers, shared biome ramps, canopy vis
 
 ## Acceptance
 
-Use qa:vegetation:lod, qa:vegetation:lab, qa:vegetation:matrix and qa:ez-tree:assets; judge close/mid/far, shaded and border scenes and measure GPU/frame cost.
+Use qa:vegetation:lod, qa:vegetation:lab and qa:vegetation:matrix; judge close/mid/far, shaded and border scenes and measure GPU/frame cost.
 
 List changes, actual results, evidence and queued/blocked checks. Never claim unrun verification.

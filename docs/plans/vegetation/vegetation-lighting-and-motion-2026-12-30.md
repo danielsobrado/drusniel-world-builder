@@ -234,7 +234,6 @@ Invoke-RestMethod "$b/__worldVisualSource"
 node scripts/run-vegetation-response-qa.mjs --base $a --url $b --suite visual --arms V01,V02,V03,p0 --out "$out/p0"
 node scripts/run-vegetation-response-qa.mjs --base $a --url $b --suite visual --arms V04,V05,V06,V07,V08,V09,all --out "$out/visual"
 node scripts/run-vegetation-response-qa.mjs --base $a --url $b --suite motion --arms V02,V04,V06,V08,V09,all --out "$out/motion"
-npm run qa:ez-tree:assets
 npm run qa:vegetation:lod -- --url $b --vegetationResponse all --out "$out/lod"
 npm run qa:vegetation:lab -- --url $b --site B04/C01 --hour 12 --vegetationResponse all --out "$out/lab"
 npm run qa:vegetation:matrix -- --url $b --vegetationResponse all --out "$out/matrix"
