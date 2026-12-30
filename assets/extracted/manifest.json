@@ -1411,10 +1411,10 @@
     {
       "key": "donor-rock-pebbles",
       "input": "assets/runtime-sources/rocks/donor/rocks.glb",
-      "sha256": "fa0c0e21399a0af37678c34faa04ac31caf65d0b22674cfc5051bce30b40e567",
-      "bytes": 1047252,
+      "sha256": "eed61787fff8a3c3126112c15a78dfa4dab2ddd9b24c02cefb2cefcd91b95f01",
+      "bytes": 1047280,
       "sourceAsset": {
-        "preparedFrom": "F:/Development/grass-test/public/Assets/terrain/fantasy/rocks.glb",
+        "preparedFrom": "C:/Development/drusniel-world-builder/public/assets/gods-end/Assets/terrain/fantasy/rocks.glb",
         "preparer": "scripts/prepare-donor-rock-assets.mjs"
       },
       "outputs": [
@@ -1429,8 +1429,8 @@
           "scale": 1,
           "output": "assets/extracted/rocks/donor-pebbles/pebbles.glb",
           "published": "public/assets/rocks/donor/pebbles.glb",
-          "sha256": "6dff217fb821d7c814ce81fc3bbb8f2757b91ebdda170d971bf7ee314a50d488",
-          "bytes": 29468,
+          "sha256": "b355bd7d7b0d5128918add855bb3dd0b1e25046326ef2d44dbf8903bd3caf3c1",
+          "bytes": 29496,
           "nodes": 9,
           "meshes": 4,
           "materials": 1,

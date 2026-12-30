@@ -10423,7 +10423,7 @@
       "scene": "/assets/ground/stylized-grass/clump-01.glb",
       "source": "assets/extracted/ground/stylized-grass/clump-01.glb",
       "output": "public/assets/ground/stylized-grass/clump-01.glb",
-      "profile": "standardScatter",
+      "profile": "alphaCriticalScatter",
       "optimizerArgs": [
         "-cc",
         "-kn",
@@ -10441,94 +10441,132 @@
         "-tj",
         "1",
         "-tc",
-        "color,attrib",
+        "attrib",
         "-tu",
-        "normal"
+        "color,normal"
       ],
-      "cacheKey": "da202ea9b289106a83db1eb70b451c704a7dc6d176b519f06309bf287bc8c243",
-      "sourceSha256": "cacc70c679768bc77068326d52d412676a6124ea65574d3d3550fef9ff4c8c62",
-      "outputSha256": "3f6f63d13d03847acf5dc5ddb149cda87f96ce8a75fbd6fb9ad022a6a1ad8073",
-      "sourceBytes": 12672,
-      "outputBytes": 4588,
-      "gzipBytes": 2620,
-      "brotliBytes": 2427,
+      "cacheKey": "f0c38370a07266dcb4911cfc7d3df9a512532353ded633fbcdea78ae96c43d29",
+      "sourceSha256": "8df0831b5e5861d884d9ffb9c53238bb8074bbbd1723b9ecfc16d85daae3d54e",
+      "outputSha256": "4d93edb58a437b562150e7922302b55504d92e58be18934557d3aac3f88cc2a3",
+      "sourceBytes": 49420,
+      "outputBytes": 52548,
+      "gzipBytes": 44689,
+      "brotliBytes": 43893,
       "sourceStats": {
         "scenes": 1,
-        "nodes": 1,
-        "meshes": 1,
+        "nodes": 18,
+        "meshes": 8,
         "materials": 1,
-        "textures": 0,
-        "images": 0,
+        "textures": 2,
+        "images": 2,
         "skins": 0,
         "animations": 0,
-        "triangles": 168,
-        "renderedTriangles": 168,
-        "drawParts": 1,
+        "triangles": 244,
+        "renderedTriangles": 244,
+        "drawParts": 8,
         "materialTriangleCounts": {
-          "GrassGrass_MAT": 168
+          "GrassGrass_MAT": 244
         },
         "sceneBounds": {
           "min": [
-            -0.30037185549736023,
+            -0.2454843206848728,
             0,
-            -0.3654715418815613
+            -0.24758172054033595
           ],
           "max": [
-            0.3711729049682617,
-            0.4965333342552185,
-            0.40725475549697876
+            0.24548432068487258,
+            0.5391259370462758,
+            0.24758172054033595
           ]
         },
-        "bufferBytes": 11376,
-        "logicalAccessorBytes": 11376,
-        "logicalVertexBytes": 10368,
-        "logicalIndexBytes": 1008,
-        "geometryBufferBytes": 11376,
-        "imageBufferBytes": 0,
+        "bufferBytes": 40776,
+        "logicalAccessorBytes": 12864,
+        "logicalVertexBytes": 9936,
+        "logicalIndexBytes": 2928,
+        "geometryBufferBytes": 12864,
+        "imageBufferBytes": 27904,
         "nodeNames": [
+          "Grass:Clump01GRP",
+          "Grass:Grass_Master4",
+          "Grass:Grass_Master4_Grass:Grass_MAT_0",
+          "Grass:Grass_Master5",
+          "Grass:Grass_Master5_Grass:Grass_MAT_0",
+          "Grass:Grass_low1",
+          "Grass:Grass_low14",
+          "Grass:Grass_low14_Grass:Grass_MAT_0",
+          "Grass:Grass_low1_Grass:Grass_MAT_0",
+          "Grass:Grass_low2",
+          "Grass:Grass_low2_Grass:Grass_MAT_0",
+          "Grass:Grass_low3",
+          "Grass:Grass_low3_Grass:Grass_MAT_0",
+          "Grass:Grass_low4",
+          "Grass:Grass_low4_Grass:Grass_MAT_0",
+          "Grass:Grass_low5",
+          "Grass:Grass_low5_Grass:Grass_MAT_0",
           "clump-01"
         ],
         "materialNames": [
           "GrassGrass_MAT"
         ],
         "animationNames": [],
-        "extensionsUsed": [],
-        "extensionsRequired": []
+        "extensionsUsed": [
+          "EXT_texture_webp"
+        ],
+        "extensionsRequired": [
+          "EXT_texture_webp"
+        ]
       },
       "outputStats": {
         "scenes": 1,
-        "nodes": 1,
-        "meshes": 1,
+        "nodes": 18,
+        "meshes": 8,
         "materials": 1,
-        "textures": 0,
-        "images": 0,
+        "textures": 2,
+        "images": 2,
         "skins": 0,
         "animations": 0,
-        "triangles": 168,
-        "renderedTriangles": 168,
-        "drawParts": 1,
+        "triangles": 244,
+        "renderedTriangles": 244,
+        "drawParts": 8,
         "materialTriangleCounts": {
-          "GrassGrass_MAT": 168
+          "GrassGrass_MAT": 244
         },
         "sceneBounds": {
           "min": [
-            -0.300369263,
-            0,
-            -0.365478516
+            -0.24547768231512168,
+            7.069186405521399e-8,
+            -0.24758408317074387
           ],
           "max": [
-            0.371170044,
-            0.496536255,
-            0.40725708
+            0.24549729583649105,
+            0.5391281717006629,
+            0.24757839479452515
           ]
         },
-        "bufferBytes": 7780,
-        "logicalAccessorBytes": 5112,
-        "logicalVertexBytes": 4104,
-        "logicalIndexBytes": 1008,
-        "geometryBufferBytes": 5328,
-        "imageBufferBytes": 0,
+        "bufferBytes": 49900,
+        "logicalAccessorBytes": 6225,
+        "logicalVertexBytes": 4761,
+        "logicalIndexBytes": 1464,
+        "geometryBufferBytes": 6432,
+        "imageBufferBytes": 41204,
         "nodeNames": [
+          "Grass:Clump01GRP",
+          "Grass:Grass_Master4",
+          "Grass:Grass_Master4_Grass:Grass_MAT_0",
+          "Grass:Grass_Master5",
+          "Grass:Grass_Master5_Grass:Grass_MAT_0",
+          "Grass:Grass_low1",
+          "Grass:Grass_low14",
+          "Grass:Grass_low14_Grass:Grass_MAT_0",
+          "Grass:Grass_low1_Grass:Grass_MAT_0",
+          "Grass:Grass_low2",
+          "Grass:Grass_low2_Grass:Grass_MAT_0",
+          "Grass:Grass_low3",
+          "Grass:Grass_low3_Grass:Grass_MAT_0",
+          "Grass:Grass_low4",
+          "Grass:Grass_low4_Grass:Grass_MAT_0",
+          "Grass:Grass_low5",
+          "Grass:Grass_low5_Grass:Grass_MAT_0",
           "clump-01"
         ],
         "materialNames": [
@@ -10537,49 +10575,52 @@
         "animationNames": [],
         "extensionsUsed": [
           "EXT_meshopt_compression",
-          "KHR_mesh_quantization"
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu",
+          "KHR_texture_transform"
         ],
         "extensionsRequired": [
           "EXT_meshopt_compression",
-          "KHR_mesh_quantization"
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
         ]
       },
       "officialValidation": {
         "validatorVersion": "2.0.0-dev.3.10",
         "errors": 0,
         "warnings": 0,
-        "knownKtx2Limitations": 0,
+        "knownKtx2Limitations": 4,
         "inheritedWarnings": 0,
         "inheritedWarningCodes": [],
-        "infos": 2,
+        "infos": 4,
         "hints": 0,
-        "drawCalls": 1,
-        "vertices": 216,
-        "triangles": 168
+        "drawCalls": 8,
+        "vertices": 207,
+        "triangles": 244
       },
       "report": {
         "generator": "gltfpack 1.2",
         "scene": {
-          "nodeCount": 1,
-          "meshCount": 1,
+          "nodeCount": 18,
+          "meshCount": 8,
           "materialCount": 1,
-          "textureCount": 0,
+          "textureCount": 2,
           "animationCount": 0
         },
         "render": {
-          "drawCount": 1,
-          "instanceCount": 1,
-          "triangleCount": 168
+          "drawCount": 8,
+          "instanceCount": 8,
+          "triangleCount": 244
         },
         "data": {
-          "json": 1995,
-          "binary": 2452,
+          "json": 8939,
+          "binary": 43468,
           "buffers": {
-            "vertex": 2259,
-            "index": 185,
+            "vertex": 1987,
+            "index": 268,
             "animation": 0,
             "transform": 0,
-            "image": 0
+            "image": 41204
           }
         }
       }
@@ -10588,7 +10629,7 @@
       "scene": "/assets/ground/stylized-grass/clump-02.glb",
       "source": "assets/extracted/ground/stylized-grass/clump-02.glb",
       "output": "public/assets/ground/stylized-grass/clump-02.glb",
-      "profile": "standardScatter",
+      "profile": "alphaCriticalScatter",
       "optimizerArgs": [
         "-cc",
         "-kn",
@@ -10606,94 +10647,144 @@
         "-tj",
         "1",
         "-tc",
-        "color,attrib",
+        "attrib",
         "-tu",
-        "normal"
+        "color,normal"
       ],
-      "cacheKey": "a6a1dc49ef0ef70c92fd5194c73f82b3b1bf93ecba2aee1b98321cc1fe214162",
-      "sourceSha256": "2a819310fb303d4faa84e6ba8128999e896f91f309ca2c0c84e1a0febe60edc8",
-      "outputSha256": "d6903046575bf80ace0725c158a23de7df1216d07a0c3382092e10b06337c519",
-      "sourceBytes": 15516,
-      "outputBytes": 5108,
-      "gzipBytes": 2954,
-      "brotliBytes": 2772,
+      "cacheKey": "70cb0e77dae5adac7f0e1ca4bad72ff64f2abea2ddd81490365f30115a0b6c1b",
+      "sourceSha256": "6e662467ac8ae7b0f1ab35716d7278eea9b0d985aeff69f5fa4489196449d8fc",
+      "outputSha256": "2e14350dc9fa2d67e1c1bb447e7f7885994cc08531a3202376d420f39b9d3d85",
+      "sourceBytes": 57100,
+      "outputBytes": 55548,
+      "gzipBytes": 45516,
+      "brotliBytes": 44585,
       "sourceStats": {
         "scenes": 1,
-        "nodes": 1,
-        "meshes": 1,
+        "nodes": 24,
+        "meshes": 11,
         "materials": 1,
-        "textures": 0,
-        "images": 0,
+        "textures": 2,
+        "images": 2,
         "skins": 0,
         "animations": 0,
-        "triangles": 210,
-        "renderedTriangles": 210,
-        "drawParts": 1,
+        "triangles": 340,
+        "renderedTriangles": 340,
+        "drawParts": 11,
         "materialTriangleCounts": {
-          "GrassGrass_MAT": 210
+          "GrassGrass_MAT": 340
         },
         "sceneBounds": {
           "min": [
-            -0.4129166901111603,
+            -0.2963164484549361,
             0,
-            -0.40921199321746826
+            -0.30074125304353405
           ],
           "max": [
-            0.45183345675468445,
-            0.5112004280090332,
-            0.4173741042613983
+            0.2963164484549361,
+            0.5482056487573909,
+            0.30074125304353405
           ]
         },
-        "bufferBytes": 14220,
-        "logicalAccessorBytes": 14220,
-        "logicalVertexBytes": 12960,
-        "logicalIndexBytes": 1260,
-        "geometryBufferBytes": 14220,
-        "imageBufferBytes": 0,
+        "bufferBytes": 45816,
+        "logicalAccessorBytes": 17904,
+        "logicalVertexBytes": 13824,
+        "logicalIndexBytes": 4080,
+        "geometryBufferBytes": 17904,
+        "imageBufferBytes": 27904,
         "nodeNames": [
+          "Grass:Ckump02GRP",
+          "Grass:Grass_Master1",
+          "Grass:Grass_Master1_Grass:Grass_MAT_0",
+          "Grass:Grass_Master2",
+          "Grass:Grass_Master2_Grass:Grass_MAT_0",
+          "Grass:Grass_Master3",
+          "Grass:Grass_Master3_Grass:Grass_MAT_0",
+          "Grass:Grass_low10",
+          "Grass:Grass_low10_Grass:Grass_MAT_0",
+          "Grass:Grass_low11",
+          "Grass:Grass_low11_Grass:Grass_MAT_0",
+          "Grass:Grass_low12",
+          "Grass:Grass_low12_Grass:Grass_MAT_0",
+          "Grass:Grass_low13",
+          "Grass:Grass_low13_Grass:Grass_MAT_0",
+          "Grass:Grass_low6",
+          "Grass:Grass_low6_Grass:Grass_MAT_0",
+          "Grass:Grass_low7",
+          "Grass:Grass_low7_Grass:Grass_MAT_0",
+          "Grass:Grass_low8",
+          "Grass:Grass_low8_Grass:Grass_MAT_0",
+          "Grass:Grass_low9",
+          "Grass:Grass_low9_Grass:Grass_MAT_0",
           "clump-02"
         ],
         "materialNames": [
           "GrassGrass_MAT"
         ],
         "animationNames": [],
-        "extensionsUsed": [],
-        "extensionsRequired": []
+        "extensionsUsed": [
+          "EXT_texture_webp"
+        ],
+        "extensionsRequired": [
+          "EXT_texture_webp"
+        ]
       },
       "outputStats": {
         "scenes": 1,
-        "nodes": 1,
-        "meshes": 1,
+        "nodes": 24,
+        "meshes": 11,
         "materials": 1,
-        "textures": 0,
-        "images": 0,
+        "textures": 2,
+        "images": 2,
         "skins": 0,
         "animations": 0,
-        "triangles": 210,
-        "renderedTriangles": 210,
-        "drawParts": 1,
+        "triangles": 340,
+        "renderedTriangles": 340,
+        "drawParts": 11,
         "materialTriangleCounts": {
-          "GrassGrass_MAT": 210
+          "GrassGrass_MAT": 340
         },
         "sceneBounds": {
           "min": [
-            -0.412918091,
-            0,
-            -0.409210205
+            -0.2962994382625086,
+            1.9287299412792946e-7,
+            -0.3007366049331377
           ],
           "max": [
-            0.451828003,
-            0.511199951,
-            0.417373657
+            0.29635053536456657,
+            0.5481946997183378,
+            0.30073836830122513
           ]
         },
-        "bufferBytes": 9628,
-        "logicalAccessorBytes": 6390,
-        "logicalVertexBytes": 5130,
-        "logicalIndexBytes": 1260,
-        "geometryBufferBytes": 6660,
-        "imageBufferBytes": 0,
+        "bufferBytes": 53168,
+        "logicalAccessorBytes": 8664,
+        "logicalVertexBytes": 6624,
+        "logicalIndexBytes": 2040,
+        "geometryBufferBytes": 8952,
+        "imageBufferBytes": 41204,
         "nodeNames": [
+          "Grass:Ckump02GRP",
+          "Grass:Grass_Master1",
+          "Grass:Grass_Master1_Grass:Grass_MAT_0",
+          "Grass:Grass_Master2",
+          "Grass:Grass_Master2_Grass:Grass_MAT_0",
+          "Grass:Grass_Master3",
+          "Grass:Grass_Master3_Grass:Grass_MAT_0",
+          "Grass:Grass_low10",
+          "Grass:Grass_low10_Grass:Grass_MAT_0",
+          "Grass:Grass_low11",
+          "Grass:Grass_low11_Grass:Grass_MAT_0",
+          "Grass:Grass_low12",
+          "Grass:Grass_low12_Grass:Grass_MAT_0",
+          "Grass:Grass_low13",
+          "Grass:Grass_low13_Grass:Grass_MAT_0",
+          "Grass:Grass_low6",
+          "Grass:Grass_low6_Grass:Grass_MAT_0",
+          "Grass:Grass_low7",
+          "Grass:Grass_low7_Grass:Grass_MAT_0",
+          "Grass:Grass_low8",
+          "Grass:Grass_low8_Grass:Grass_MAT_0",
+          "Grass:Grass_low9",
+          "Grass:Grass_low9_Grass:Grass_MAT_0",
           "clump-02"
         ],
         "materialNames": [
@@ -10702,49 +10793,52 @@
         "animationNames": [],
         "extensionsUsed": [
           "EXT_meshopt_compression",
-          "KHR_mesh_quantization"
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu",
+          "KHR_texture_transform"
         ],
         "extensionsRequired": [
           "EXT_meshopt_compression",
-          "KHR_mesh_quantization"
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
         ]
       },
       "officialValidation": {
         "validatorVersion": "2.0.0-dev.3.10",
         "errors": 0,
         "warnings": 0,
-        "knownKtx2Limitations": 0,
+        "knownKtx2Limitations": 4,
         "inheritedWarnings": 0,
         "inheritedWarningCodes": [],
-        "infos": 2,
+        "infos": 4,
         "hints": 0,
-        "drawCalls": 1,
-        "vertices": 270,
-        "triangles": 210
+        "drawCalls": 11,
+        "vertices": 288,
+        "triangles": 340
       },
       "report": {
         "generator": "gltfpack 1.2",
         "scene": {
-          "nodeCount": 1,
-          "meshCount": 1,
+          "nodeCount": 24,
+          "meshCount": 11,
           "materialCount": 1,
-          "textureCount": 0,
+          "textureCount": 2,
           "animationCount": 0
         },
         "render": {
-          "drawCount": 1,
-          "instanceCount": 1,
-          "triangleCount": 210
+          "drawCount": 11,
+          "instanceCount": 11,
+          "triangleCount": 340
         },
         "data": {
-          "json": 1998,
-          "binary": 2968,
+          "json": 11191,
+          "binary": 44216,
           "buffers": {
-            "vertex": 2737,
-            "index": 227,
+            "vertex": 2640,
+            "index": 367,
             "animation": 0,
             "transform": 0,
-            "image": 0
+            "image": 41204
           }
         }
       }
@@ -10753,7 +10847,7 @@
       "scene": "/assets/ground/stylized-grass/clump-03.glb",
       "source": "assets/extracted/ground/stylized-grass/clump-03.glb",
       "output": "public/assets/ground/stylized-grass/clump-03.glb",
-      "profile": "standardScatter",
+      "profile": "alphaCriticalScatter",
       "optimizerArgs": [
         "-cc",
         "-kn",
@@ -10771,94 +10865,144 @@
         "-tj",
         "1",
         "-tc",
-        "color,attrib",
+        "attrib",
         "-tu",
-        "normal"
+        "color,normal"
       ],
-      "cacheKey": "f451130f895ab22d5694311a9047b616d9e04cec79bfa8606a26af1c7fdf5b2c",
-      "sourceSha256": "576ab44a875462aeb9d00b9e791baeedd428af52e6dc4733329ca82299cbf5fc",
-      "outputSha256": "bc2698ff5bdd410fd9aa5d254ebbec62a1c3dc51f802bf94ed353fcf97f72ad4",
-      "sourceBytes": 15512,
-      "outputBytes": 5104,
-      "gzipBytes": 2945,
-      "brotliBytes": 2754,
+      "cacheKey": "59b727be947d9713ddb52721497ae7bc96149cc7312775a504f5b8a16a045395",
+      "sourceSha256": "e2f4cf3ff186218134cbf5d7c09ba39b9dc4e13108e14c5b393153922b87edfc",
+      "outputSha256": "1f63e99c0df4fadca1c210cbaaa07fdfaba40ee860087fa4ff24d8b5f600e57b",
+      "sourceBytes": 57120,
+      "outputBytes": 55576,
+      "gzipBytes": 45533,
+      "brotliBytes": 44614,
       "sourceStats": {
         "scenes": 1,
-        "nodes": 1,
-        "meshes": 1,
+        "nodes": 24,
+        "meshes": 11,
         "materials": 1,
-        "textures": 0,
-        "images": 0,
+        "textures": 2,
+        "images": 2,
         "skins": 0,
         "animations": 0,
-        "triangles": 210,
-        "renderedTriangles": 210,
-        "drawParts": 1,
+        "triangles": 340,
+        "renderedTriangles": 340,
+        "drawParts": 11,
         "materialTriangleCounts": {
-          "GrassGrass_MAT": 210
+          "GrassGrass_MAT": 340
         },
         "sceneBounds": {
           "min": [
-            -0.3637325167655945,
+            -0.27718129263264024,
             0,
-            -0.34374144673347473
+            -0.2614657290190667
           ],
           "max": [
-            0.4166167974472046,
-            0.5037078857421875,
-            0.4017154574394226
+            0.27718129263264024,
+            0.540827497982364,
+            0.2614657290190667
           ]
         },
-        "bufferBytes": 14220,
-        "logicalAccessorBytes": 14220,
-        "logicalVertexBytes": 12960,
-        "logicalIndexBytes": 1260,
-        "geometryBufferBytes": 14220,
-        "imageBufferBytes": 0,
+        "bufferBytes": 45816,
+        "logicalAccessorBytes": 17904,
+        "logicalVertexBytes": 13824,
+        "logicalIndexBytes": 4080,
+        "geometryBufferBytes": 17904,
+        "imageBufferBytes": 27904,
         "nodeNames": [
+          "Grass:Ckump03GRP",
+          "Grass:Grass_Master1",
+          "Grass:Grass_Master1_Grass:Grass_MAT_0",
+          "Grass:Grass_Master2",
+          "Grass:Grass_Master2_Grass:Grass_MAT_0",
+          "Grass:Grass_Master3",
+          "Grass:Grass_Master3_Grass:Grass_MAT_0",
+          "Grass:Grass_low10",
+          "Grass:Grass_low10_Grass:Grass_MAT_0",
+          "Grass:Grass_low11",
+          "Grass:Grass_low11_Grass:Grass_MAT_0",
+          "Grass:Grass_low12",
+          "Grass:Grass_low12_Grass:Grass_MAT_0",
+          "Grass:Grass_low13",
+          "Grass:Grass_low13_Grass:Grass_MAT_0",
+          "Grass:Grass_low6",
+          "Grass:Grass_low6_Grass:Grass_MAT_0",
+          "Grass:Grass_low7",
+          "Grass:Grass_low7_Grass:Grass_MAT_0",
+          "Grass:Grass_low8",
+          "Grass:Grass_low8_Grass:Grass_MAT_0",
+          "Grass:Grass_low9",
+          "Grass:Grass_low9_Grass:Grass_MAT_0",
           "clump-03"
         ],
         "materialNames": [
           "GrassGrass_MAT"
         ],
         "animationNames": [],
-        "extensionsUsed": [],
-        "extensionsRequired": []
+        "extensionsUsed": [
+          "EXT_texture_webp"
+        ],
+        "extensionsRequired": [
+          "EXT_texture_webp"
+        ]
       },
       "outputStats": {
         "scenes": 1,
-        "nodes": 1,
-        "meshes": 1,
+        "nodes": 24,
+        "meshes": 11,
         "materials": 1,
-        "textures": 0,
-        "images": 0,
+        "textures": 2,
+        "images": 2,
         "skins": 0,
         "animations": 0,
-        "triangles": 210,
-        "renderedTriangles": 210,
-        "drawParts": 1,
+        "triangles": 340,
+        "renderedTriangles": 340,
+        "drawParts": 11,
         "materialTriangleCounts": {
-          "GrassGrass_MAT": 210
+          "GrassGrass_MAT": 340
         },
         "sceneBounds": {
           "min": [
-            -0.363739014,
-            0,
-            -0.343734741
+            -0.27717025034556975,
+            1.6684466757135863e-7,
+            -0.26146576886708145
           ],
           "max": [
-            0.416610718,
-            0.503723145,
-            0.40171814
+            0.2772297249836304,
+            0.5408165490183378,
+            0.2614654578624782
           ]
         },
-        "bufferBytes": 9624,
-        "logicalAccessorBytes": 6390,
-        "logicalVertexBytes": 5130,
-        "logicalIndexBytes": 1260,
-        "geometryBufferBytes": 6660,
-        "imageBufferBytes": 0,
+        "bufferBytes": 53184,
+        "logicalAccessorBytes": 8664,
+        "logicalVertexBytes": 6624,
+        "logicalIndexBytes": 2040,
+        "geometryBufferBytes": 8952,
+        "imageBufferBytes": 41204,
         "nodeNames": [
+          "Grass:Ckump03GRP",
+          "Grass:Grass_Master1",
+          "Grass:Grass_Master1_Grass:Grass_MAT_0",
+          "Grass:Grass_Master2",
+          "Grass:Grass_Master2_Grass:Grass_MAT_0",
+          "Grass:Grass_Master3",
+          "Grass:Grass_Master3_Grass:Grass_MAT_0",
+          "Grass:Grass_low10",
+          "Grass:Grass_low10_Grass:Grass_MAT_0",
+          "Grass:Grass_low11",
+          "Grass:Grass_low11_Grass:Grass_MAT_0",
+          "Grass:Grass_low12",
+          "Grass:Grass_low12_Grass:Grass_MAT_0",
+          "Grass:Grass_low13",
+          "Grass:Grass_low13_Grass:Grass_MAT_0",
+          "Grass:Grass_low6",
+          "Grass:Grass_low6_Grass:Grass_MAT_0",
+          "Grass:Grass_low7",
+          "Grass:Grass_low7_Grass:Grass_MAT_0",
+          "Grass:Grass_low8",
+          "Grass:Grass_low8_Grass:Grass_MAT_0",
+          "Grass:Grass_low9",
+          "Grass:Grass_low9_Grass:Grass_MAT_0",
           "clump-03"
         ],
         "materialNames": [
@@ -10867,49 +11011,52 @@
         "animationNames": [],
         "extensionsUsed": [
           "EXT_meshopt_compression",
-          "KHR_mesh_quantization"
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu",
+          "KHR_texture_transform"
         ],
         "extensionsRequired": [
           "EXT_meshopt_compression",
-          "KHR_mesh_quantization"
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
         ]
       },
       "officialValidation": {
         "validatorVersion": "2.0.0-dev.3.10",
         "errors": 0,
         "warnings": 0,
-        "knownKtx2Limitations": 0,
+        "knownKtx2Limitations": 4,
         "inheritedWarnings": 0,
         "inheritedWarningCodes": [],
-        "infos": 2,
+        "infos": 4,
         "hints": 0,
-        "drawCalls": 1,
-        "vertices": 270,
-        "triangles": 210
+        "drawCalls": 11,
+        "vertices": 288,
+        "triangles": 340
       },
       "report": {
         "generator": "gltfpack 1.2",
         "scene": {
-          "nodeCount": 1,
-          "meshCount": 1,
+          "nodeCount": 24,
+          "meshCount": 11,
           "materialCount": 1,
-          "textureCount": 0,
+          "textureCount": 2,
           "animationCount": 0
         },
         "render": {
-          "drawCount": 1,
-          "instanceCount": 1,
-          "triangleCount": 210
+          "drawCount": 11,
+          "instanceCount": 11,
+          "triangleCount": 340
         },
         "data": {
-          "json": 1997,
-          "binary": 2964,
+          "json": 11203,
+          "binary": 44232,
           "buffers": {
-            "vertex": 2732,
-            "index": 227,
+            "vertex": 2648,
+            "index": 367,
             "animation": 0,
             "transform": 0,
-            "image": 0
+            "image": 41204
           }
         }
       }
@@ -10918,7 +11065,7 @@
       "scene": "/assets/ground/stylized-grass/source-01.glb",
       "source": "assets/extracted/ground/stylized-grass/source-01.glb",
       "output": "public/assets/ground/stylized-grass/source-01.glb",
-      "profile": "standardScatter",
+      "profile": "alphaCriticalScatter",
       "optimizerArgs": [
         "-cc",
         "-kn",
@@ -10936,94 +11083,102 @@
         "-tj",
         "1",
         "-tc",
-        "color,attrib",
+        "attrib",
         "-tu",
-        "normal"
+        "color,normal"
       ],
-      "cacheKey": "24ae5f9528ccf860ef6b8c55840bebf9a5221e505f22c0d1bb3822fbc0c0bec2",
-      "sourceSha256": "8a8b0ed0a650172cff901fbb55c2a2a4e4a1822232b60f8528f1cb985dcdc8a2",
-      "outputSha256": "ca9cd1f7e894e1eb4062d6c1fb66138298e92b29f3f2e72f15bf09bac8273878",
-      "sourceBytes": 3124,
-      "outputBytes": 2676,
-      "gzipBytes": 1245,
-      "brotliBytes": 1153,
+      "cacheKey": "e7265529e8e1821028447caa5b64579ac091b4afcafca3fbe49fc11c77a4dc5a",
+      "sourceSha256": "635d3c8b2c096ee793be3b3f351c20c9e072880d1dbb7ad6daffaf6c270ad269",
+      "outputSha256": "5dba7f141ad6f5c5fb288a16c90068de525460ff8af8ed4384059a358f5ccc28",
+      "sourceBytes": 31984,
+      "outputBytes": 45280,
+      "gzipBytes": 42319,
+      "brotliBytes": 41839,
       "sourceStats": {
         "scenes": 1,
-        "nodes": 1,
+        "nodes": 3,
         "meshes": 1,
         "materials": 1,
-        "textures": 0,
-        "images": 0,
+        "textures": 2,
+        "images": 2,
         "skins": 0,
         "animations": 0,
-        "triangles": 25,
-        "renderedTriangles": 25,
+        "triangles": 32,
+        "renderedTriangles": 32,
         "drawParts": 1,
         "materialTriangleCounts": {
-          "GrassGrass_MAT": 25
+          "GrassGrass_MAT": 32
         },
         "sceneBounds": {
           "min": [
-            -0.21792571246623993,
+            -0.02801505674686155,
             0,
-            -0.17223522067070007
+            0
           ],
           "max": [
-            0.19672685861587524,
-            0.4652305841445923,
-            0.14869314432144165
+            0.02801505674686155,
+            0.5383878614249555,
+            0
           ]
         },
-        "bufferBytes": 1832,
-        "logicalAccessorBytes": 1830,
-        "logicalVertexBytes": 1680,
-        "logicalIndexBytes": 150,
-        "geometryBufferBytes": 1832,
-        "imageBufferBytes": 0,
+        "bufferBytes": 29592,
+        "logicalAccessorBytes": 1680,
+        "logicalVertexBytes": 1296,
+        "logicalIndexBytes": 384,
+        "geometryBufferBytes": 1680,
+        "imageBufferBytes": 27904,
         "nodeNames": [
+          "Grass:Grass_Master",
+          "Grass:Grass_Master_Grass:Grass_MAT_0",
           "source-01"
         ],
         "materialNames": [
           "GrassGrass_MAT"
         ],
         "animationNames": [],
-        "extensionsUsed": [],
-        "extensionsRequired": []
+        "extensionsUsed": [
+          "EXT_texture_webp"
+        ],
+        "extensionsRequired": [
+          "EXT_texture_webp"
+        ]
       },
       "outputStats": {
         "scenes": 1,
-        "nodes": 1,
+        "nodes": 3,
         "meshes": 1,
         "materials": 1,
-        "textures": 0,
-        "images": 0,
+        "textures": 2,
+        "images": 2,
         "skins": 0,
         "animations": 0,
-        "triangles": 25,
-        "renderedTriangles": 25,
+        "triangles": 32,
+        "renderedTriangles": 32,
         "drawParts": 1,
         "materialTriangleCounts": {
-          "GrassGrass_MAT": 25
+          "GrassGrass_MAT": 32
         },
         "sceneBounds": {
           "min": [
-            -0.217926025,
-            0,
-            -0.172233582
+            -0.028015623753304703,
+            8.058403671695052e-8,
+            0
           ],
           "max": [
-            0.196723938,
-            0.46522522,
-            0.148696899
+            0.028015623753304703,
+            0.5383859941258629,
+            0
           ]
         },
-        "bufferBytes": 1408,
-        "logicalAccessorBytes": 815,
-        "logicalVertexBytes": 665,
-        "logicalIndexBytes": 150,
-        "geometryBufferBytes": 850,
-        "imageBufferBytes": 0,
+        "bufferBytes": 42404,
+        "logicalAccessorBytes": 813,
+        "logicalVertexBytes": 621,
+        "logicalIndexBytes": 192,
+        "geometryBufferBytes": 840,
+        "imageBufferBytes": 41204,
         "nodeNames": [
+          "Grass:Grass_Master",
+          "Grass:Grass_Master_Grass:Grass_MAT_0",
           "source-01"
         ],
         "materialNames": [
@@ -11032,49 +11187,52 @@
         "animationNames": [],
         "extensionsUsed": [
           "EXT_meshopt_compression",
-          "KHR_mesh_quantization"
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu",
+          "KHR_texture_transform"
         ],
         "extensionsRequired": [
           "EXT_meshopt_compression",
-          "KHR_mesh_quantization"
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
         ]
       },
       "officialValidation": {
         "validatorVersion": "2.0.0-dev.3.10",
         "errors": 0,
         "warnings": 0,
-        "knownKtx2Limitations": 0,
+        "knownKtx2Limitations": 4,
         "inheritedWarnings": 0,
         "inheritedWarningCodes": [],
-        "infos": 2,
+        "infos": 4,
         "hints": 0,
         "drawCalls": 1,
-        "vertices": 35,
-        "triangles": 25
+        "vertices": 27,
+        "triangles": 32
       },
       "report": {
         "generator": "gltfpack 1.2",
         "scene": {
-          "nodeCount": 1,
+          "nodeCount": 3,
           "meshCount": 1,
           "materialCount": 1,
-          "textureCount": 0,
+          "textureCount": 2,
           "animationCount": 0
         },
         "render": {
           "drawCount": 1,
           "instanceCount": 1,
-          "triangleCount": 25
+          "triangleCount": 32
         },
         "data": {
-          "json": 1979,
-          "binary": 556,
+          "json": 3574,
+          "binary": 41564,
           "buffers": {
-            "vertex": 508,
-            "index": 42,
+            "vertex": 299,
+            "index": 49,
             "animation": 0,
             "transform": 0,
-            "image": 0
+            "image": 41204
           }
         }
       }
@@ -11083,7 +11241,7 @@
       "scene": "/assets/ground/stylized-grass/source-02.glb",
       "source": "assets/extracted/ground/stylized-grass/source-02.glb",
       "output": "public/assets/ground/stylized-grass/source-02.glb",
-      "profile": "standardScatter",
+      "profile": "alphaCriticalScatter",
       "optimizerArgs": [
         "-cc",
         "-kn",
@@ -11101,94 +11259,112 @@
         "-tj",
         "1",
         "-tc",
-        "color,attrib",
+        "attrib",
         "-tu",
-        "normal"
+        "color,normal"
       ],
-      "cacheKey": "14e39e61756af5805ee5a18bcd30ffe7dc27e1773567cd838f9d6b58ece5c827",
-      "sourceSha256": "1fc232cedd8ef813d06626fe0ffa1dbf4ba48da5a985f6b89c13a478003d81ff",
-      "outputSha256": "7c5e2519f28329418d9381e6305753388208b489718a202fb693e97ece034e63",
-      "sourceBytes": 6504,
-      "outputBytes": 3348,
-      "gzipBytes": 1771,
-      "brotliBytes": 1628,
+      "cacheKey": "02d90beb76e75dd0faeb8c1b1e1c81fe13cf4425bc3d32a9f6f75b086cc4409a",
+      "sourceSha256": "4bb62a75a8cbb5f2df69cb2f7e89147687068baf849b0f3c60a1eb4e53a3088e",
+      "outputSha256": "4974b1fe3cb406d372e22d5b49080c8ceadd07235d3967c1d89c9f2f98bf64cc",
+      "sourceBytes": 37188,
+      "outputBytes": 47384,
+      "gzipBytes": 43047,
+      "brotliBytes": 42432,
       "sourceStats": {
         "scenes": 1,
-        "nodes": 1,
-        "meshes": 1,
+        "nodes": 8,
+        "meshes": 3,
         "materials": 1,
-        "textures": 0,
-        "images": 0,
+        "textures": 2,
+        "images": 2,
         "skins": 0,
         "animations": 0,
-        "triangles": 77,
-        "renderedTriangles": 77,
-        "drawParts": 1,
+        "triangles": 96,
+        "renderedTriangles": 96,
+        "drawParts": 3,
         "materialTriangleCounts": {
-          "GrassGrass_MAT": 77
+          "GrassGrass_MAT": 96
         },
         "sceneBounds": {
           "min": [
-            -0.2597769796848297,
+            -0.11080905514041206,
             0,
-            -0.29014742374420166
+            -0.07517944091604406
           ],
           "max": [
-            0.2682619094848633,
-            0.4955633282661438,
-            0.22661416232585907
+            0.11080905514041206,
+            0.5366006410822127,
+            0.07517944091604406
           ]
         },
-        "bufferBytes": 5216,
-        "logicalAccessorBytes": 5214,
-        "logicalVertexBytes": 4752,
-        "logicalIndexBytes": 462,
-        "geometryBufferBytes": 5216,
-        "imageBufferBytes": 0,
+        "bufferBytes": 32952,
+        "logicalAccessorBytes": 5040,
+        "logicalVertexBytes": 3888,
+        "logicalIndexBytes": 1152,
+        "geometryBufferBytes": 5040,
+        "imageBufferBytes": 27904,
         "nodeNames": [
+          "Grass:Grass_low1",
+          "Grass:Grass_low1_Grass:Grass_MAT_0",
+          "Grass:Grass_low2",
+          "Grass:Grass_low2_Grass:Grass_MAT_0",
+          "Grass:Grass_low3",
+          "Grass:Grass_low3_Grass:Grass_MAT_0",
+          "Grass:ShapeVariantGRP",
           "source-02"
         ],
         "materialNames": [
           "GrassGrass_MAT"
         ],
         "animationNames": [],
-        "extensionsUsed": [],
-        "extensionsRequired": []
+        "extensionsUsed": [
+          "EXT_texture_webp"
+        ],
+        "extensionsRequired": [
+          "EXT_texture_webp"
+        ]
       },
       "outputStats": {
         "scenes": 1,
-        "nodes": 1,
-        "meshes": 1,
+        "nodes": 8,
+        "meshes": 3,
         "materials": 1,
-        "textures": 0,
-        "images": 0,
+        "textures": 2,
+        "images": 2,
         "skins": 0,
         "animations": 0,
-        "triangles": 77,
-        "renderedTriangles": 77,
-        "drawParts": 1,
+        "triangles": 96,
+        "renderedTriangles": 96,
+        "drawParts": 3,
         "materialTriangleCounts": {
-          "GrassGrass_MAT": 77
+          "GrassGrass_MAT": 96
         },
         "sceneBounds": {
           "min": [
-            -0.259780884,
-            0,
-            -0.290145874
+            -0.11081486042996236,
+            6.707403671715739e-8,
+            -0.07517947711033937
           ],
           "max": [
-            0.268264771,
-            0.495559692,
-            0.226615906
+            0.1108101297077253,
+            0.5366109806948504,
+            0.07518086775862508
           ]
         },
-        "bufferBytes": 3664,
-        "logicalAccessorBytes": 2343,
-        "logicalVertexBytes": 1881,
-        "logicalIndexBytes": 462,
-        "geometryBufferBytes": 2442,
-        "imageBufferBytes": 0,
+        "bufferBytes": 44608,
+        "logicalAccessorBytes": 2439,
+        "logicalVertexBytes": 1863,
+        "logicalIndexBytes": 576,
+        "geometryBufferBytes": 2520,
+        "imageBufferBytes": 41204,
         "nodeNames": [
+          "Grass:Grass_low1",
+          "Grass:Grass_low1_Grass:Grass_MAT_0",
+          "Grass:Grass_low2",
+          "Grass:Grass_low2_Grass:Grass_MAT_0",
+          "Grass:Grass_low3",
+          "Grass:Grass_low3_Grass:Grass_MAT_0",
+          "Grass:ShapeVariantGRP",
           "source-02"
         ],
         "materialNames": [
@@ -11197,49 +11373,52 @@
         "animationNames": [],
         "extensionsUsed": [
           "EXT_meshopt_compression",
-          "KHR_mesh_quantization"
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu",
+          "KHR_texture_transform"
         ],
         "extensionsRequired": [
           "EXT_meshopt_compression",
-          "KHR_mesh_quantization"
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
         ]
       },
       "officialValidation": {
         "validatorVersion": "2.0.0-dev.3.10",
         "errors": 0,
         "warnings": 0,
-        "knownKtx2Limitations": 0,
+        "knownKtx2Limitations": 4,
         "inheritedWarnings": 0,
         "inheritedWarningCodes": [],
-        "infos": 2,
+        "infos": 4,
         "hints": 0,
-        "drawCalls": 1,
-        "vertices": 99,
-        "triangles": 77
+        "drawCalls": 3,
+        "vertices": 81,
+        "triangles": 96
       },
       "report": {
         "generator": "gltfpack 1.2",
         "scene": {
-          "nodeCount": 1,
-          "meshCount": 1,
+          "nodeCount": 8,
+          "meshCount": 3,
           "materialCount": 1,
-          "textureCount": 0,
+          "textureCount": 2,
           "animationCount": 0
         },
         "render": {
-          "drawCount": 1,
-          "instanceCount": 1,
-          "triangleCount": 77
+          "drawCount": 3,
+          "instanceCount": 3,
+          "triangleCount": 96
         },
         "data": {
-          "json": 1987,
-          "binary": 1220,
+          "json": 5152,
+          "binary": 42088,
           "buffers": {
-            "vertex": 1120,
-            "index": 94,
+            "vertex": 762,
+            "index": 115,
             "animation": 0,
             "transform": 0,
-            "image": 0
+            "image": 41204
           }
         }
       }
@@ -12386,7 +12565,7 @@
       "scene": "/assets/ground/tree-scene/grass-dense.glb",
       "source": "assets/extracted/trees/low-poly-tree-scene/grass-dense.glb",
       "output": "public/assets/ground/tree-scene/grass-dense.glb",
-      "profile": "standardScatter",
+      "profile": "alphaCriticalScatter",
       "optimizerArgs": [
         "-cc",
         "-kn",
@@ -12404,129 +12583,141 @@
         "-tj",
         "1",
         "-tc",
-        "color,attrib",
+        "attrib",
         "-tu",
-        "normal"
+        "color,normal"
       ],
-      "cacheKey": "01cb2b7a6a5c80250b9e4b627ffc002739762d9591892c68ed9dff17660acca8",
-      "sourceSha256": "b801692696abe00856ee371f5b0e0cbae43b2c593208ecc8638dd398947df6ac",
-      "outputSha256": "920500d2a2da3df9c4fe53ddb9ed836975c7e3b3962c2e3aeb9660162f0184fc",
-      "sourceBytes": 7148,
-      "outputBytes": 3452,
-      "gzipBytes": 1849,
-      "brotliBytes": 1687,
+      "cacheKey": "d35a509ae10802dbbe5c0845bc7b08fae31785f5886587aba67a48f101b74961",
+      "sourceSha256": "a67338f23032ebce3e9876f55b6bde4c848f7c380768f7d8bde344f93373f69f",
+      "outputSha256": "ef1382b58d9040b83ef6d78d320370422ce089e1879e45a4f0caba45a0ddc493",
+      "sourceBytes": 52496,
+      "outputBytes": 103744,
+      "gzipBytes": 100607,
+      "brotliBytes": 99941,
       "sourceStats": {
         "scenes": 1,
-        "nodes": 1,
+        "nodes": 3,
         "meshes": 1,
         "materials": 1,
-        "textures": 0,
-        "images": 0,
+        "textures": 2,
+        "images": 2,
         "skins": 0,
         "animations": 0,
         "triangles": 80,
         "renderedTriangles": 80,
         "drawParts": 1,
         "materialTriangleCounts": {
-          "Meadow_Grass": 80
+          "Grass_C": 80
         },
         "sceneBounds": {
           "min": [
-            -1.3635220527648926,
+            -1.4621216701338682,
             0,
-            -1.5479658842086792
+            -1.4813117814709642
           ],
           "max": [
-            1.452561616897583,
-            1.1837282180786133,
-            1.291837215423584
+            1.4621216701338682,
+            1.2773074018815676,
+            1.4813117814709642
           ]
         },
-        "bufferBytes": 5856,
-        "logicalAccessorBytes": 5856,
-        "logicalVertexBytes": 5376,
-        "logicalIndexBytes": 480,
-        "geometryBufferBytes": 5856,
-        "imageBufferBytes": 0,
+        "bufferBytes": 49808,
+        "logicalAccessorBytes": 11200,
+        "logicalVertexBytes": 10240,
+        "logicalIndexBytes": 960,
+        "geometryBufferBytes": 11200,
+        "imageBufferBytes": 38600,
         "nodeNames": [
+          "Grass_B_Low_Dense_2",
+          "Object_8",
           "grass-dense"
         ],
         "materialNames": [
-          "Meadow_Grass"
+          "Grass_C"
         ],
         "animationNames": [],
-        "extensionsUsed": [],
-        "extensionsRequired": []
+        "extensionsUsed": [
+          "EXT_texture_webp",
+          "KHR_materials_specular"
+        ],
+        "extensionsRequired": [
+          "EXT_texture_webp"
+        ]
       },
       "outputStats": {
         "scenes": 1,
-        "nodes": 1,
+        "nodes": 3,
         "meshes": 1,
         "materials": 1,
-        "textures": 0,
-        "images": 0,
+        "textures": 2,
+        "images": 2,
         "skins": 0,
         "animations": 0,
         "triangles": 80,
         "renderedTriangles": 80,
         "drawParts": 1,
         "materialTriangleCounts": {
-          "Meadow_Grass": 80
+          "Grass_C": 80
         },
         "sceneBounds": {
           "min": [
-            -1.36352539,
-            0,
-            -1.54797363
+            -1.4621377301266212,
+            3.580420662382955e-7,
+            -1.4812792015108873
           ],
           "max": [
-            1.45257568,
-            1.18371582,
-            1.29180908
+            1.4621158582031193,
+            1.2772983753654168,
+            1.481345276554854
           ]
         },
-        "bufferBytes": 4040,
-        "logicalAccessorBytes": 2608,
-        "logicalVertexBytes": 2128,
+        "bufferBytes": 104336,
+        "logicalAccessorBytes": 4160,
+        "logicalVertexBytes": 3680,
         "logicalIndexBytes": 480,
-        "geometryBufferBytes": 2720,
-        "imageBufferBytes": 0,
+        "geometryBufferBytes": 4320,
+        "imageBufferBytes": 97407,
         "nodeNames": [
+          "Grass_B_Low_Dense_2",
+          "Object_8",
           "grass-dense"
         ],
         "materialNames": [
-          "Meadow_Grass"
+          "Grass_C"
         ],
         "animationNames": [],
         "extensionsUsed": [
           "EXT_meshopt_compression",
-          "KHR_mesh_quantization"
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu",
+          "KHR_texture_transform"
         ],
         "extensionsRequired": [
           "EXT_meshopt_compression",
-          "KHR_mesh_quantization"
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
         ]
       },
       "officialValidation": {
         "validatorVersion": "2.0.0-dev.3.10",
         "errors": 0,
         "warnings": 0,
-        "knownKtx2Limitations": 0,
+        "knownKtx2Limitations": 4,
         "inheritedWarnings": 0,
         "inheritedWarningCodes": [],
-        "infos": 2,
+        "infos": 4,
         "hints": 0,
         "drawCalls": 1,
-        "vertices": 112,
+        "vertices": 160,
         "triangles": 80
       },
       "report": {
         "generator": "gltfpack 1.2",
         "scene": {
-          "nodeCount": 1,
+          "nodeCount": 3,
           "meshCount": 1,
           "materialCount": 1,
-          "textureCount": 0,
+          "textureCount": 2,
           "animationCount": 0
         },
         "render": {
@@ -12535,14 +12726,14 @@
           "triangleCount": 80
         },
         "data": {
-          "json": 1989,
-          "binary": 1320,
+          "json": 3585,
+          "binary": 100016,
           "buffers": {
-            "vertex": 1216,
+            "vertex": 2494,
             "index": 97,
             "animation": 0,
             "transform": 0,
-            "image": 0
+            "image": 97407
           }
         }
       }
@@ -12551,7 +12742,7 @@
       "scene": "/assets/ground/tree-scene/grass-small.glb",
       "source": "assets/extracted/trees/low-poly-tree-scene/grass-small.glb",
       "output": "public/assets/ground/tree-scene/grass-small.glb",
-      "profile": "standardScatter",
+      "profile": "alphaCriticalScatter",
       "optimizerArgs": [
         "-cc",
         "-kn",
@@ -12569,129 +12760,141 @@
         "-tj",
         "1",
         "-tc",
-        "color,attrib",
+        "attrib",
         "-tu",
-        "normal"
+        "color,normal"
       ],
-      "cacheKey": "e37bcd1cf9fd470a7f058b7ff15a721ac66e8c215d06d881aab39a87ae3d14cd",
-      "sourceSha256": "d85505285f62a95d8fcf121983a0fad52f12063ded19aea7fec98ebcaf96e3b3",
-      "outputSha256": "163f7b4f62862dff9051513068f693e1665cd92fbb1c1afb87e362483d901d0e",
-      "sourceBytes": 4948,
-      "outputBytes": 3068,
-      "gzipBytes": 1555,
-      "brotliBytes": 1423,
+      "cacheKey": "5606f4e5f233c663cd9f9b14441d526e8f7390dc1fa492ad620324c93fa90c36",
+      "sourceSha256": "1bcf6d18bb50343dcb91be1cc540eaedfb79d9714b3d05d0c812dd6cd4e6642b",
+      "outputSha256": "ff9c3bcf347e42a67311eda43d7a58f199ca2a01e3b40aad1896d6216fbd8e84",
+      "sourceBytes": 44448,
+      "outputBytes": 101992,
+      "gzipBytes": 99313,
+      "brotliBytes": 98641,
       "sourceStats": {
         "scenes": 1,
-        "nodes": 1,
+        "nodes": 3,
         "meshes": 1,
         "materials": 1,
-        "textures": 0,
-        "images": 0,
+        "textures": 2,
+        "images": 2,
         "skins": 0,
         "animations": 0,
         "triangles": 50,
         "renderedTriangles": 50,
         "drawParts": 1,
         "materialTriangleCounts": {
-          "Meadow_Grass": 50
+          "Grass_C": 50
         },
         "sceneBounds": {
           "min": [
-            -0.6032655835151672,
+            -0.6047834045918066,
             0,
-            -0.6858487725257874
+            -0.5158203790120659
           ],
           "max": [
-            0.7432730197906494,
-            1.0492850542068481,
-            0.79244065284729
+            0.6047834045918137,
+            1.1403210612158863,
+            0.5158203790120659
           ]
         },
-        "bufferBytes": 3660,
-        "logicalAccessorBytes": 3660,
-        "logicalVertexBytes": 3360,
-        "logicalIndexBytes": 300,
-        "geometryBufferBytes": 3660,
-        "imageBufferBytes": 0,
+        "bufferBytes": 41768,
+        "logicalAccessorBytes": 3160,
+        "logicalVertexBytes": 2560,
+        "logicalIndexBytes": 600,
+        "geometryBufferBytes": 3160,
+        "imageBufferBytes": 38600,
         "nodeNames": [
+          "Grass_B_Low_Small_1",
+          "Object_6",
           "grass-small"
         ],
         "materialNames": [
-          "Meadow_Grass"
+          "Grass_C"
         ],
         "animationNames": [],
-        "extensionsUsed": [],
-        "extensionsRequired": []
+        "extensionsUsed": [
+          "EXT_texture_webp",
+          "KHR_materials_specular"
+        ],
+        "extensionsRequired": [
+          "EXT_texture_webp"
+        ]
       },
       "outputStats": {
         "scenes": 1,
-        "nodes": 1,
+        "nodes": 3,
         "meshes": 1,
         "materials": 1,
-        "textures": 0,
-        "images": 0,
+        "textures": 2,
+        "images": 2,
         "skins": 0,
         "animations": 0,
         "triangles": 50,
         "renderedTriangles": 50,
         "drawParts": 1,
         "materialTriangleCounts": {
-          "Meadow_Grass": 50
+          "Grass_C": 50
         },
         "sceneBounds": {
           "min": [
-            -0.603271484,
-            0,
-            -0.685852051
+            -0.6047877970366387,
+            -2.2516672953942773e-7,
+            -0.5158274529709064
           ],
           "max": [
-            0.743286133,
-            1.04925537,
-            0.792449951
+            0.6047762947333049,
+            1.140320070177152,
+            0.5158209901904637
           ]
         },
-        "bufferBytes": 2644,
-        "logicalAccessorBytes": 1630,
-        "logicalVertexBytes": 1330,
+        "bufferBytes": 99540,
+        "logicalAccessorBytes": 1220,
+        "logicalVertexBytes": 920,
         "logicalIndexBytes": 300,
-        "geometryBufferBytes": 1700,
-        "imageBufferBytes": 0,
+        "geometryBufferBytes": 1260,
+        "imageBufferBytes": 97407,
         "nodeNames": [
+          "Grass_B_Low_Small_1",
+          "Object_6",
           "grass-small"
         ],
         "materialNames": [
-          "Meadow_Grass"
+          "Grass_C"
         ],
         "animationNames": [],
         "extensionsUsed": [
           "EXT_meshopt_compression",
-          "KHR_mesh_quantization"
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu",
+          "KHR_texture_transform"
         ],
         "extensionsRequired": [
           "EXT_meshopt_compression",
-          "KHR_mesh_quantization"
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
         ]
       },
       "officialValidation": {
         "validatorVersion": "2.0.0-dev.3.10",
         "errors": 0,
         "warnings": 0,
-        "knownKtx2Limitations": 0,
+        "knownKtx2Limitations": 4,
         "inheritedWarnings": 0,
         "inheritedWarningCodes": [],
-        "infos": 2,
+        "infos": 4,
         "hints": 0,
         "drawCalls": 1,
-        "vertices": 70,
+        "vertices": 40,
         "triangles": 50
       },
       "report": {
         "generator": "gltfpack 1.2",
         "scene": {
-          "nodeCount": 1,
+          "nodeCount": 3,
           "meshCount": 1,
           "materialCount": 1,
-          "textureCount": 0,
+          "textureCount": 2,
           "animationCount": 0
         },
         "render": {
@@ -12700,14 +12903,14 @@
           "triangleCount": 50
         },
         "data": {
-          "json": 1984,
-          "binary": 944,
+          "json": 3571,
+          "binary": 98280,
           "buffers": {
-            "vertex": 868,
+            "vertex": 791,
             "index": 67,
             "animation": 0,
             "transform": 0,
-            "image": 0
+            "image": 97407
           }
         }
       }
@@ -12908,90 +13111,99 @@
         "-tu",
         "normal"
       ],
-      "cacheKey": "bb78cd65c14c4c7859483491c04af9810c2804c6d21c29432ab53706afabe225",
-      "sourceSha256": "5b3757c26138cd095cb827a65d3d9411ff98c9aa5e87bc24fafa446d5a58b0e0",
-      "outputSha256": "eb48ba0c71792530838c49f674b656a8b103302d42eadf3708b4aa47877a027a",
-      "sourceBytes": 4148,
-      "outputBytes": 2856,
-      "gzipBytes": 1401,
-      "brotliBytes": 1300,
+      "cacheKey": "883d8b3ab262f1f524cfe1ca8422aa225e4b4ad02e06fa9193aafbc34244fd6b",
+      "sourceSha256": "48b459b9d1950a958863bd0c45b823a5d4cfa3c6e393458f93efbde552cb880e",
+      "outputSha256": "1fdd4f2067cf1209a2de70151bb41ac7e7dd8abb7895d9a8448040add969b051",
+      "sourceBytes": 10912,
+      "outputBytes": 8184,
+      "gzipBytes": 6360,
+      "brotliBytes": 6096,
       "sourceStats": {
         "scenes": 1,
-        "nodes": 1,
+        "nodes": 3,
         "meshes": 1,
         "materials": 1,
-        "textures": 0,
-        "images": 0,
+        "textures": 1,
+        "images": 1,
         "skins": 0,
         "animations": 0,
-        "triangles": 42,
-        "renderedTriangles": 42,
+        "triangles": 45,
+        "renderedTriangles": 45,
         "drawParts": 1,
         "materialTriangleCounts": {
-          "Green_Grass": 42
+          "Green_Grass": 45
         },
         "sceneBounds": {
           "min": [
-            -0.6559848189353943,
+            -0.030199327856041534,
             0,
-            -0.43090954422950745
+            -0.021606657375072832
           ],
           "max": [
-            0.5811234712600708,
-            1.3930344581604004,
-            0.49037930369377136
+            0.03019932785604145,
+            1.5174600213553755,
+            0.02160665737507283
           ]
         },
-        "bufferBytes": 2844,
-        "logicalAccessorBytes": 2844,
-        "logicalVertexBytes": 2592,
-        "logicalIndexBytes": 252,
-        "geometryBufferBytes": 2844,
-        "imageBufferBytes": 0,
+        "bufferBytes": 8776,
+        "logicalAccessorBytes": 1532,
+        "logicalVertexBytes": 992,
+        "logicalIndexBytes": 540,
+        "geometryBufferBytes": 1532,
+        "imageBufferBytes": 7238,
         "nodeNames": [
+          "Grass Blade",
+          "Grass Blade_0",
           "grass-blade-01"
         ],
         "materialNames": [
           "Green_Grass"
         ],
         "animationNames": [],
-        "extensionsUsed": [],
-        "extensionsRequired": []
+        "extensionsUsed": [
+          "EXT_texture_webp",
+          "KHR_materials_unlit"
+        ],
+        "extensionsRequired": [
+          "EXT_texture_webp"
+        ]
       },
       "outputStats": {
         "scenes": 1,
-        "nodes": 1,
+        "nodes": 3,
         "meshes": 1,
         "materials": 1,
-        "textures": 0,
-        "images": 0,
+        "textures": 1,
+        "images": 1,
         "skins": 0,
         "animations": 0,
-        "triangles": 42,
-        "renderedTriangles": 42,
+        "triangles": 45,
+        "renderedTriangles": 45,
         "drawParts": 1,
         "materialTriangleCounts": {
-          "Green_Grass": 42
+          "Green_Grass": 45
         },
         "sceneBounds": {
           "min": [
-            -0.655975342,
+            -0.030199634326055793,
             0,
-            -0.430908203
+            -0.021606252910574508
           ],
           "max": [
-            0.581115723,
-            1.39300537,
-            0.490371704
+            0.03019892083587955,
+            1.5174420464190916,
+            0.021606400707624665
           ]
         },
-        "bufferBytes": 2060,
-        "logicalAccessorBytes": 1278,
-        "logicalVertexBytes": 1026,
-        "logicalIndexBytes": 252,
-        "geometryBufferBytes": 1332,
-        "imageBufferBytes": 0,
+        "bufferBytes": 6200,
+        "logicalAccessorBytes": 766,
+        "logicalVertexBytes": 496,
+        "logicalIndexBytes": 270,
+        "geometryBufferBytes": 766,
+        "imageBufferBytes": 5039,
         "nodeNames": [
+          "Grass Blade",
+          "Grass Blade_0",
           "grass-blade-01"
         ],
         "materialNames": [
@@ -13000,49 +13212,53 @@
         "animationNames": [],
         "extensionsUsed": [
           "EXT_meshopt_compression",
-          "KHR_mesh_quantization"
+          "KHR_materials_unlit",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu",
+          "KHR_texture_transform"
         ],
         "extensionsRequired": [
           "EXT_meshopt_compression",
-          "KHR_mesh_quantization"
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
         ]
       },
       "officialValidation": {
         "validatorVersion": "2.0.0-dev.3.10",
         "errors": 0,
         "warnings": 0,
-        "knownKtx2Limitations": 0,
+        "knownKtx2Limitations": 2,
         "inheritedWarnings": 0,
         "inheritedWarningCodes": [],
-        "infos": 2,
+        "infos": 3,
         "hints": 0,
         "drawCalls": 1,
-        "vertices": 54,
-        "triangles": 42
+        "vertices": 31,
+        "triangles": 45
       },
       "report": {
         "generator": "gltfpack 1.2",
         "scene": {
-          "nodeCount": 1,
+          "nodeCount": 3,
           "meshCount": 1,
           "materialCount": 1,
-          "textureCount": 0,
+          "textureCount": 1,
           "animationCount": 0
         },
         "render": {
           "drawCount": 1,
           "instanceCount": 1,
-          "triangleCount": 42
+          "triangleCount": 45
         },
         "data": {
-          "json": 1989,
-          "binary": 728,
+          "json": 2612,
+          "binary": 5432,
           "buffers": {
-            "vertex": 666,
-            "index": 59,
+            "vertex": 322,
+            "index": 65,
             "animation": 0,
             "transform": 0,
-            "image": 0
+            "image": 5039
           }
         }
       }
@@ -13073,90 +13289,99 @@
         "-tu",
         "normal"
       ],
-      "cacheKey": "08a4f7e707b79b799efe6cc9502c0b6d3a3cc485b35b9e2a3b22b91094437bae",
-      "sourceSha256": "e885e554fa2291c792813fbe26dd4bd6a7d10f15dacab9c0ab2776650fe4da33",
-      "outputSha256": "735888d3058753236491ecfa5f63c4bcd55c6c52c3fb5b3dbe4fa66c2f944234",
-      "sourceBytes": 6040,
-      "outputBytes": 3260,
-      "gzipBytes": 1700,
-      "brotliBytes": 1572,
+      "cacheKey": "25e372b5c585e54af25d4442ca3da569db4d4bbff6108d36e8a822b2b9c83136",
+      "sourceSha256": "936e5f8a49805e0fb0fa2708f9a1428519a88a89d0dd1c8a12a6a0e0a8bacc28",
+      "outputSha256": "296eeef2586778f451a7ce3da688039474439ac30c05d663ce3912293b383e65",
+      "sourceBytes": 11900,
+      "outputBytes": 8360,
+      "gzipBytes": 6499,
+      "brotliBytes": 6235,
       "sourceStats": {
         "scenes": 1,
-        "nodes": 1,
+        "nodes": 3,
         "meshes": 1,
         "materials": 1,
-        "textures": 0,
-        "images": 0,
+        "textures": 1,
+        "images": 1,
         "skins": 0,
         "animations": 0,
-        "triangles": 70,
-        "renderedTriangles": 70,
+        "triangles": 75,
+        "renderedTriangles": 75,
         "drawParts": 1,
         "materialTriangleCounts": {
-          "Green_Grass": 70
+          "Green_Grass": 75
         },
         "sceneBounds": {
           "min": [
-            -0.700547993183136,
+            -0.08663563647724694,
             0,
-            -0.5862188339233398
+            -0.021606657375072832
           ],
           "max": [
-            0.6426337361335754,
-            1.4141420125961304,
-            0.7409128546714783
+            0.08663563647724683,
+            1.5174600213553755,
+            0.02160665737507283
           ]
         },
-        "bufferBytes": 4740,
-        "logicalAccessorBytes": 4740,
-        "logicalVertexBytes": 4320,
-        "logicalIndexBytes": 420,
-        "geometryBufferBytes": 4740,
-        "imageBufferBytes": 0,
+        "bufferBytes": 9712,
+        "logicalAccessorBytes": 2468,
+        "logicalVertexBytes": 1568,
+        "logicalIndexBytes": 900,
+        "geometryBufferBytes": 2468,
+        "imageBufferBytes": 7238,
         "nodeNames": [
+          "Grass Blade.003",
+          "Grass Blade.003_0",
           "grass-blade-03"
         ],
         "materialNames": [
           "Green_Grass"
         ],
         "animationNames": [],
-        "extensionsUsed": [],
-        "extensionsRequired": []
+        "extensionsUsed": [
+          "EXT_texture_webp",
+          "KHR_materials_unlit"
+        ],
+        "extensionsRequired": [
+          "EXT_texture_webp"
+        ]
       },
       "outputStats": {
         "scenes": 1,
-        "nodes": 1,
+        "nodes": 3,
         "meshes": 1,
         "materials": 1,
-        "textures": 0,
-        "images": 0,
+        "textures": 1,
+        "images": 1,
         "skins": 0,
         "animations": 0,
-        "triangles": 70,
-        "renderedTriangles": 70,
+        "triangles": 75,
+        "renderedTriangles": 75,
         "drawParts": 1,
         "materialTriangleCounts": {
-          "Green_Grass": 70
+          "Green_Grass": 75
         },
         "sceneBounds": {
           "min": [
-            -0.700561523,
+            -0.0866366380150064,
             0,
-            -0.586212158
+            -0.021606249210574507
           ],
           "max": [
-            0.64263916,
-            1.41412354,
-            0.740905762
+            0.08663621103666407,
+            1.5174420464190916,
+            0.021606404407624666
           ]
         },
-        "bufferBytes": 3348,
-        "logicalAccessorBytes": 2130,
-        "logicalVertexBytes": 1710,
-        "logicalIndexBytes": 420,
-        "geometryBufferBytes": 2220,
-        "imageBufferBytes": 0,
+        "bufferBytes": 6832,
+        "logicalAccessorBytes": 1234,
+        "logicalVertexBytes": 784,
+        "logicalIndexBytes": 450,
+        "geometryBufferBytes": 1234,
+        "imageBufferBytes": 5039,
         "nodeNames": [
+          "Grass Blade.003",
+          "Grass Blade.003_0",
           "grass-blade-03"
         ],
         "materialNames": [
@@ -13165,49 +13390,53 @@
         "animationNames": [],
         "extensionsUsed": [
           "EXT_meshopt_compression",
-          "KHR_mesh_quantization"
+          "KHR_materials_unlit",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu",
+          "KHR_texture_transform"
         ],
         "extensionsRequired": [
           "EXT_meshopt_compression",
-          "KHR_mesh_quantization"
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
         ]
       },
       "officialValidation": {
         "validatorVersion": "2.0.0-dev.3.10",
         "errors": 0,
         "warnings": 0,
-        "knownKtx2Limitations": 0,
+        "knownKtx2Limitations": 2,
         "inheritedWarnings": 0,
         "inheritedWarningCodes": [],
-        "infos": 2,
+        "infos": 3,
         "hints": 0,
         "drawCalls": 1,
-        "vertices": 90,
-        "triangles": 70
+        "vertices": 49,
+        "triangles": 75
       },
       "report": {
         "generator": "gltfpack 1.2",
         "scene": {
-          "nodeCount": 1,
+          "nodeCount": 3,
           "meshCount": 1,
           "materialCount": 1,
-          "textureCount": 0,
+          "textureCount": 1,
           "animationCount": 0
         },
         "render": {
           "drawCount": 1,
           "instanceCount": 1,
-          "triangleCount": 70
+          "triangleCount": 75
         },
         "data": {
-          "json": 1992,
-          "binary": 1128,
+          "json": 2624,
+          "binary": 5596,
           "buffers": {
-            "vertex": 1038,
-            "index": 87,
+            "vertex": 452,
+            "index": 101,
             "animation": 0,
             "transform": 0,
-            "image": 0
+            "image": 5039
           }
         }
       }
@@ -13238,90 +13467,99 @@
         "-tu",
         "normal"
       ],
-      "cacheKey": "a8ef385a55ddc3ceb93ceeffb9b6a1afe5f3b18a01036bc9751afa343714df16",
-      "sourceSha256": "0861f561033f6d1ba16cac32da31eed2aa3426a92cd7d6727c0bcbd1aaa9ace9",
-      "outputSha256": "fac7544a0a0704778f9c599ce4e0813e6c58d296e3dedde9ef4bee6af297ab2f",
-      "sourceBytes": 4144,
-      "outputBytes": 2852,
-      "gzipBytes": 1404,
-      "brotliBytes": 1294,
+      "cacheKey": "b47117f531fcb0450e9f0a593b053018da40a270475601d255fa5bc7a5e31ebf",
+      "sourceSha256": "88396df6eac0b3a9173e7175b687cc18dffef012cee206b033787bed1780c212",
+      "outputSha256": "260962b4dfd8115ee838b23dd40545b5d3076222561bf237f790e2ee1c79f4c0",
+      "sourceBytes": 12044,
+      "outputBytes": 8220,
+      "gzipBytes": 6393,
+      "brotliBytes": 6129,
       "sourceStats": {
         "scenes": 1,
-        "nodes": 1,
+        "nodes": 3,
         "meshes": 1,
         "materials": 1,
-        "textures": 0,
-        "images": 0,
+        "textures": 1,
+        "images": 1,
         "skins": 0,
         "animations": 0,
-        "triangles": 42,
-        "renderedTriangles": 42,
+        "triangles": 45,
+        "renderedTriangles": 45,
         "drawParts": 1,
         "materialTriangleCounts": {
-          "Brown_Grass": 42
+          "Brown_Grass": 45
         },
         "sceneBounds": {
           "min": [
-            -0.5681284666061401,
+            -0.01246484406511308,
             0,
-            -0.5367453098297119
+            -0.013641069576300503
           ],
           "max": [
-            0.5956375002861023,
-            1.3526989221572876,
-            0.4482688009738922
+            0.012464844065112907,
+            1.5174600213553755,
+            0.013641069576300511
           ]
         },
-        "bufferBytes": 2844,
-        "logicalAccessorBytes": 2844,
-        "logicalVertexBytes": 2592,
-        "logicalIndexBytes": 252,
-        "geometryBufferBytes": 2844,
-        "imageBufferBytes": 0,
+        "bufferBytes": 9856,
+        "logicalAccessorBytes": 1532,
+        "logicalVertexBytes": 992,
+        "logicalIndexBytes": 540,
+        "geometryBufferBytes": 1532,
+        "imageBufferBytes": 8320,
         "nodeNames": [
+          "Grass Blade.004",
+          "Grass Blade.004_0",
           "grass-blade-04"
         ],
         "materialNames": [
           "Brown_Grass"
         ],
         "animationNames": [],
-        "extensionsUsed": [],
-        "extensionsRequired": []
+        "extensionsUsed": [
+          "EXT_texture_webp",
+          "KHR_materials_unlit"
+        ],
+        "extensionsRequired": [
+          "EXT_texture_webp"
+        ]
       },
       "outputStats": {
         "scenes": 1,
-        "nodes": 1,
+        "nodes": 3,
         "meshes": 1,
         "materials": 1,
-        "textures": 0,
-        "images": 0,
+        "textures": 1,
+        "images": 1,
         "skins": 0,
         "animations": 0,
-        "triangles": 42,
-        "renderedTriangles": 42,
+        "triangles": 45,
+        "renderedTriangles": 45,
         "drawParts": 1,
         "materialTriangleCounts": {
-          "Brown_Grass": 42
+          "Brown_Grass": 45
         },
         "sceneBounds": {
           "min": [
-            -0.568115234,
+            -0.01246475224490099,
             0,
-            -0.536743164
+            -0.013641242632482835
           ],
           "max": [
-            0.59564209,
-            1.35272217,
-            0.448272705
+            0.012464754803177068,
+            1.5174420464190916,
+            0.01364115160278585
           ]
         },
-        "bufferBytes": 2056,
-        "logicalAccessorBytes": 1278,
-        "logicalVertexBytes": 1026,
-        "logicalIndexBytes": 252,
-        "geometryBufferBytes": 1332,
-        "imageBufferBytes": 0,
+        "bufferBytes": 6224,
+        "logicalAccessorBytes": 766,
+        "logicalVertexBytes": 496,
+        "logicalIndexBytes": 270,
+        "geometryBufferBytes": 766,
+        "imageBufferBytes": 5053,
         "nodeNames": [
+          "Grass Blade.004",
+          "Grass Blade.004_0",
           "grass-blade-04"
         ],
         "materialNames": [
@@ -13330,49 +13568,53 @@
         "animationNames": [],
         "extensionsUsed": [
           "EXT_meshopt_compression",
-          "KHR_mesh_quantization"
+          "KHR_materials_unlit",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu",
+          "KHR_texture_transform"
         ],
         "extensionsRequired": [
           "EXT_meshopt_compression",
-          "KHR_mesh_quantization"
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
         ]
       },
       "officialValidation": {
         "validatorVersion": "2.0.0-dev.3.10",
         "errors": 0,
         "warnings": 0,
-        "knownKtx2Limitations": 0,
+        "knownKtx2Limitations": 2,
         "inheritedWarnings": 0,
         "inheritedWarningCodes": [],
-        "infos": 2,
+        "infos": 3,
         "hints": 0,
         "drawCalls": 1,
-        "vertices": 54,
-        "triangles": 42
+        "vertices": 31,
+        "triangles": 45
       },
       "report": {
         "generator": "gltfpack 1.2",
         "scene": {
-          "nodeCount": 1,
+          "nodeCount": 3,
           "meshCount": 1,
           "materialCount": 1,
-          "textureCount": 0,
+          "textureCount": 1,
           "animationCount": 0
         },
         "render": {
           "drawCount": 1,
           "instanceCount": 1,
-          "triangleCount": 42
+          "triangleCount": 45
         },
         "data": {
-          "json": 1988,
-          "binary": 724,
+          "json": 2623,
+          "binary": 5456,
           "buffers": {
-            "vertex": 660,
-            "index": 59,
+            "vertex": 330,
+            "index": 65,
             "animation": 0,
             "transform": 0,
-            "image": 0
+            "image": 5053
           }
         }
       }
@@ -13403,90 +13645,99 @@
         "-tu",
         "normal"
       ],
-      "cacheKey": "1e0e10903cd4b096addc6be7d9725561381257b1322bb57acb3a6ee50a228cea",
-      "sourceSha256": "58a13263833203040d9c852d196dbc5b4aada5c1bff14326eca1bd39dccd647f",
-      "outputSha256": "947a20454c835909467fab02e4b4363aa78e1a9a5771cb248aa67d0562a4b7b1",
-      "sourceBytes": 6516,
-      "outputBytes": 3356,
-      "gzipBytes": 1780,
-      "brotliBytes": 1623,
+      "cacheKey": "830501046b666d5bdce2100bec7cad9edb6ccd6706c4f0126c0ef8de24bb3539",
+      "sourceSha256": "5bda89475bfa2d156c7ecada208d6c5ca58576da34a240276d14b45be1bf3f31",
+      "outputSha256": "b2e5a10e33a5cc34b0e03900bb23e0bc23a94cc6760387a4981c473e3a75a0e3",
+      "sourceBytes": 13296,
+      "outputBytes": 8412,
+      "gzipBytes": 6550,
+      "brotliBytes": 6284,
       "sourceStats": {
         "scenes": 1,
-        "nodes": 1,
+        "nodes": 3,
         "meshes": 1,
         "materials": 1,
-        "textures": 0,
-        "images": 0,
+        "textures": 1,
+        "images": 1,
         "skins": 0,
         "animations": 0,
-        "triangles": 77,
-        "renderedTriangles": 77,
+        "triangles": 85,
+        "renderedTriangles": 85,
         "drawParts": 1,
         "materialTriangleCounts": {
-          "Brown_Grass": 77
+          "Brown_Grass": 85
         },
         "sceneBounds": {
           "min": [
-            -0.6757298111915588,
+            -0.0488804374429954,
             0,
-            -0.7073918581008911
+            -0.020113109409239924
           ],
           "max": [
-            0.5543830990791321,
-            1.4305520057678223,
-            0.5611063241958618
+            0.04888043744299585,
+            1.5174600213553755,
+            0.02011310940923991
           ]
         },
-        "bufferBytes": 5216,
-        "logicalAccessorBytes": 5214,
-        "logicalVertexBytes": 4752,
-        "logicalIndexBytes": 462,
-        "geometryBufferBytes": 5216,
-        "imageBufferBytes": 0,
+        "bufferBytes": 11104,
+        "logicalAccessorBytes": 2780,
+        "logicalVertexBytes": 1760,
+        "logicalIndexBytes": 1020,
+        "geometryBufferBytes": 2780,
+        "imageBufferBytes": 8320,
         "nodeNames": [
+          "Grass Blade.005",
+          "Grass Blade.005_0",
           "grass-blade-05"
         ],
         "materialNames": [
           "Brown_Grass"
         ],
         "animationNames": [],
-        "extensionsUsed": [],
-        "extensionsRequired": []
+        "extensionsUsed": [
+          "EXT_texture_webp",
+          "KHR_materials_unlit"
+        ],
+        "extensionsRequired": [
+          "EXT_texture_webp"
+        ]
       },
       "outputStats": {
         "scenes": 1,
-        "nodes": 1,
+        "nodes": 3,
         "meshes": 1,
         "materials": 1,
-        "textures": 0,
-        "images": 0,
+        "textures": 1,
+        "images": 1,
         "skins": 0,
         "animations": 0,
-        "triangles": 77,
-        "renderedTriangles": 77,
+        "triangles": 85,
+        "renderedTriangles": 85,
         "drawParts": 1,
         "materialTriangleCounts": {
-          "Brown_Grass": 77
+          "Brown_Grass": 85
         },
         "sceneBounds": {
           "min": [
-            -0.675720215,
+            -0.04887888847715262,
             0,
-            -0.707397461
+            -0.020113125862360505
           ],
           "max": [
-            0.554382324,
-            1.43054199,
-            0.561096191
+            0.048881023171280014,
+            1.5174420464190916,
+            0.02011312351399435
           ]
         },
-        "bufferBytes": 3664,
-        "logicalAccessorBytes": 2343,
-        "logicalVertexBytes": 1881,
-        "logicalIndexBytes": 462,
-        "geometryBufferBytes": 2442,
-        "imageBufferBytes": 0,
+        "bufferBytes": 7040,
+        "logicalAccessorBytes": 1390,
+        "logicalVertexBytes": 880,
+        "logicalIndexBytes": 510,
+        "geometryBufferBytes": 1390,
+        "imageBufferBytes": 5053,
         "nodeNames": [
+          "Grass Blade.005",
+          "Grass Blade.005_0",
           "grass-blade-05"
         ],
         "materialNames": [
@@ -13495,49 +13746,53 @@
         "animationNames": [],
         "extensionsUsed": [
           "EXT_meshopt_compression",
-          "KHR_mesh_quantization"
+          "KHR_materials_unlit",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu",
+          "KHR_texture_transform"
         ],
         "extensionsRequired": [
           "EXT_meshopt_compression",
-          "KHR_mesh_quantization"
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
         ]
       },
       "officialValidation": {
         "validatorVersion": "2.0.0-dev.3.10",
         "errors": 0,
         "warnings": 0,
-        "knownKtx2Limitations": 0,
+        "knownKtx2Limitations": 2,
         "inheritedWarnings": 0,
         "inheritedWarningCodes": [],
-        "infos": 2,
+        "infos": 3,
         "hints": 0,
         "drawCalls": 1,
-        "vertices": 99,
-        "triangles": 77
+        "vertices": 55,
+        "triangles": 85
       },
       "report": {
         "generator": "gltfpack 1.2",
         "scene": {
-          "nodeCount": 1,
+          "nodeCount": 3,
           "meshCount": 1,
           "materialCount": 1,
-          "textureCount": 0,
+          "textureCount": 1,
           "animationCount": 0
         },
         "render": {
           "drawCount": 1,
           "instanceCount": 1,
-          "triangleCount": 77
+          "triangleCount": 85
         },
         "data": {
-          "json": 1993,
-          "binary": 1220,
+          "json": 2621,
+          "binary": 5648,
           "buffers": {
-            "vertex": 1120,
-            "index": 94,
+            "vertex": 471,
+            "index": 113,
             "animation": 0,
             "transform": 0,
-            "image": 0
+            "image": 5053
           }
         }
       }
@@ -13568,48 +13823,51 @@
         "-tu",
         "normal"
       ],
-      "cacheKey": "641e227fd5ee630f2ea216d744a2153944203148da537993865c66cbc6ffd425",
-      "sourceSha256": "b31b36a2d6a149c163a633a80171ab289967078fca4354eb4133417663e45403",
-      "outputSha256": "45fcc8ed2422791815178796b38703931456607ddc6763db5851c4d5957b964d",
-      "sourceBytes": 8776,
-      "outputBytes": 4328,
-      "gzipBytes": 2173,
-      "brotliBytes": 1974,
+      "cacheKey": "4a4e7f3cdb022c18f13cb0e05506c814faab372985cee5eca4da9a054b5d1180",
+      "sourceSha256": "ebbc8b14bb27e05db9bc91126b08d24c99352bd5b60fdd43c26bd8d5f6bc1152",
+      "outputSha256": "2b409dd6f49e04cc2282824efdd622e918071a3b497fba7609076a2d9e8591ff",
+      "sourceBytes": 22728,
+      "outputBytes": 14680,
+      "gzipBytes": 11641,
+      "brotliBytes": 11209,
       "sourceStats": {
         "scenes": 1,
-        "nodes": 1,
-        "meshes": 1,
+        "nodes": 4,
+        "meshes": 2,
         "materials": 2,
-        "textures": 0,
-        "images": 0,
+        "textures": 2,
+        "images": 2,
         "skins": 0,
         "animations": 0,
-        "triangles": 98,
-        "renderedTriangles": 98,
+        "triangles": 115,
+        "renderedTriangles": 115,
         "drawParts": 2,
         "materialTriangleCounts": {
-          "Brown_Grass": 42,
-          "Green_Grass": 56
+          "Brown_Grass": 26,
+          "Green_Grass": 89
         },
         "sceneBounds": {
           "min": [
-            -0.5817145705223083,
+            -0.12227866699680687,
             0,
-            -0.605220377445221
+            -0.06820534962022096
           ],
           "max": [
-            0.5907437205314636,
-            1.296493411064148,
-            0.49490058422088623
+            0.12227866699680688,
+            1.4009087438410148,
+            0.06820534962022096
           ]
         },
-        "bufferBytes": 6636,
-        "logicalAccessorBytes": 6636,
-        "logicalVertexBytes": 6048,
-        "logicalIndexBytes": 588,
-        "geometryBufferBytes": 6636,
-        "imageBufferBytes": 0,
+        "bufferBytes": 19536,
+        "logicalAccessorBytes": 3972,
+        "logicalVertexBytes": 2592,
+        "logicalIndexBytes": 1380,
+        "geometryBufferBytes": 3972,
+        "imageBufferBytes": 15558,
         "nodeNames": [
+          "Grass Blade.002",
+          "Grass Blade.002_0",
+          "Grass Blade.002_1",
           "grass-blade-02"
         ],
         "materialNames": [
@@ -13617,44 +13875,52 @@
           "Green_Grass"
         ],
         "animationNames": [],
-        "extensionsUsed": [],
-        "extensionsRequired": []
+        "extensionsUsed": [
+          "EXT_texture_webp",
+          "KHR_materials_unlit"
+        ],
+        "extensionsRequired": [
+          "EXT_texture_webp"
+        ]
       },
       "outputStats": {
         "scenes": 1,
-        "nodes": 1,
-        "meshes": 1,
+        "nodes": 4,
+        "meshes": 2,
         "materials": 2,
-        "textures": 0,
-        "images": 0,
+        "textures": 2,
+        "images": 2,
         "skins": 0,
         "animations": 0,
-        "triangles": 98,
-        "renderedTriangles": 98,
+        "triangles": 115,
+        "renderedTriangles": 115,
         "drawParts": 2,
         "materialTriangleCounts": {
-          "Brown_Grass": 42,
-          "Green_Grass": 56
+          "Brown_Grass": 26,
+          "Green_Grass": 89
         },
         "sceneBounds": {
           "min": [
-            -0.581726074,
+            -0.12227877689080677,
             0,
-            -0.605224609
+            -0.06820633815881694
           ],
           "max": [
-            0.59072876,
-            1.29650879,
-            0.494903564
+            0.12227759844975283,
+            1.4009076087161894,
+            0.06820444614486085
           ]
         },
-        "bufferBytes": 4608,
-        "logicalAccessorBytes": 2982,
-        "logicalVertexBytes": 2394,
-        "logicalIndexBytes": 588,
-        "geometryBufferBytes": 3108,
-        "imageBufferBytes": 0,
+        "bufferBytes": 12992,
+        "logicalAccessorBytes": 1986,
+        "logicalVertexBytes": 1296,
+        "logicalIndexBytes": 690,
+        "geometryBufferBytes": 1986,
+        "imageBufferBytes": 10092,
         "nodeNames": [
+          "Grass Blade.002",
+          "Grass Blade.002_0",
+          "Grass Blade.002_1",
           "grass-blade-02"
         ],
         "materialNames": [
@@ -13664,49 +13930,53 @@
         "animationNames": [],
         "extensionsUsed": [
           "EXT_meshopt_compression",
-          "KHR_mesh_quantization"
+          "KHR_materials_unlit",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu",
+          "KHR_texture_transform"
         ],
         "extensionsRequired": [
           "EXT_meshopt_compression",
-          "KHR_mesh_quantization"
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
         ]
       },
       "officialValidation": {
         "validatorVersion": "2.0.0-dev.3.10",
         "errors": 0,
         "warnings": 0,
-        "knownKtx2Limitations": 0,
+        "knownKtx2Limitations": 4,
         "inheritedWarnings": 0,
         "inheritedWarningCodes": [],
-        "infos": 2,
+        "infos": 4,
         "hints": 0,
         "drawCalls": 2,
-        "vertices": 126,
-        "triangles": 98
+        "vertices": 81,
+        "triangles": 115
       },
       "report": {
         "generator": "gltfpack 1.2",
         "scene": {
-          "nodeCount": 1,
-          "meshCount": 1,
+          "nodeCount": 4,
+          "meshCount": 2,
           "materialCount": 2,
-          "textureCount": 0,
+          "textureCount": 2,
           "animationCount": 0
         },
         "render": {
           "drawCount": 2,
           "instanceCount": 2,
-          "triangleCount": 98
+          "triangleCount": 115
         },
         "data": {
-          "json": 2686,
-          "binary": 1500,
+          "json": 3532,
+          "binary": 11004,
           "buffers": {
-            "vertex": 1381,
-            "index": 116,
+            "vertex": 762,
+            "index": 140,
             "animation": 0,
             "transform": 0,
-            "image": 0
+            "image": 10092
           }
         }
       }
@@ -13737,49 +14007,53 @@
         "-tu",
         "normal"
       ],
-      "cacheKey": "3b3fa8909916140111bc4c8b65f1b885ec88e01e990dd34f7056264bb41a1995",
-      "sourceSha256": "9966ae7247d9369158b8950108c3cced8cd2740857e9cf9b6b854ca0c4647461",
-      "outputSha256": "67308086492262365aa9bdd2f41a41f3f6c96d1e0b724f69947df344b9f1b840",
-      "sourceBytes": 5332,
-      "outputBytes": 4196,
-      "gzipBytes": 1588,
-      "brotliBytes": 1437,
+      "cacheKey": "2e8a30512233e83eb1c5e435915de463a5153474534ebab516f1f0346f8636c9",
+      "sourceSha256": "04bcd96313f2f12635f3a32e8f07a9ceeafbbf4348438d4d9d2d6b0372d6abf6",
+      "outputSha256": "2f5bae7862d23b733f8479a1fcf7e186070688c5f5bd2ec61810aed4636426b6",
+      "sourceBytes": 16052,
+      "outputBytes": 10460,
+      "gzipBytes": 7847,
+      "brotliBytes": 7498,
       "sourceStats": {
         "scenes": 1,
-        "nodes": 1,
-        "meshes": 1,
+        "nodes": 5,
+        "meshes": 3,
         "materials": 3,
-        "textures": 0,
-        "images": 0,
+        "textures": 1,
+        "images": 1,
         "skins": 0,
         "animations": 0,
-        "triangles": 28,
-        "renderedTriangles": 28,
+        "triangles": 85,
+        "renderedTriangles": 85,
         "drawParts": 3,
         "materialTriangleCounts": {
-          "Material": 6,
-          "Material.001": 12,
-          "Stem": 10
+          "Material": 28,
+          "Material.001": 32,
+          "Stem": 25
         },
         "sceneBounds": {
           "min": [
-            -0.040127772837877274,
-            0,
-            -0.036422889679670334
+            -0.0465589092762675,
+            1.6059744679941534e-18,
+            -0.011577434873208135
           ],
           "max": [
-            0.04011625796556473,
-            0.2460000067949295,
-            0.03516614809632301
+            0.046558909276267546,
+            0.24575240878331536,
+            0.011577434873208675
           ]
         },
-        "bufferBytes": 2328,
-        "logicalAccessorBytes": 2328,
-        "logicalVertexBytes": 2160,
-        "logicalIndexBytes": 168,
-        "geometryBufferBytes": 2328,
-        "imageBufferBytes": 0,
+        "bufferBytes": 12168,
+        "logicalAccessorBytes": 3548,
+        "logicalVertexBytes": 2528,
+        "logicalIndexBytes": 1020,
+        "geometryBufferBytes": 3548,
+        "imageBufferBytes": 8620,
         "nodeNames": [
+          "Flower",
+          "Flower_0",
+          "Flower_1",
+          "Flower_2",
           "flower-01"
         ],
         "materialNames": [
@@ -13788,45 +14062,54 @@
           "Stem"
         ],
         "animationNames": [],
-        "extensionsUsed": [],
-        "extensionsRequired": []
+        "extensionsUsed": [
+          "EXT_texture_webp",
+          "KHR_materials_unlit"
+        ],
+        "extensionsRequired": [
+          "EXT_texture_webp"
+        ]
       },
       "outputStats": {
         "scenes": 1,
-        "nodes": 1,
-        "meshes": 1,
+        "nodes": 5,
+        "meshes": 3,
         "materials": 3,
-        "textures": 0,
-        "images": 0,
+        "textures": 1,
+        "images": 1,
         "skins": 0,
         "animations": 0,
-        "triangles": 28,
-        "renderedTriangles": 28,
+        "triangles": 85,
+        "renderedTriangles": 85,
         "drawParts": 3,
         "materialTriangleCounts": {
-          "Material": 6,
-          "Material.001": 12,
-          "Stem": 10
+          "Material": 28,
+          "Material.001": 32,
+          "Stem": 25
         },
         "sceneBounds": {
           "min": [
-            -0.0401287079,
-            0,
-            -0.0364227295
+            -0.04655888359369209,
+            -4.8900176165674e-10,
+            -0.011577337977554421
           ],
           "max": [
-            0.0401153564,
-            0.246002197,
-            0.0351657867
+            0.04655728406339721,
+            0.24575599823202496,
+            0.011577201102853894
           ]
         },
-        "bufferBytes": 1760,
-        "logicalAccessorBytes": 1023,
-        "logicalVertexBytes": 855,
-        "logicalIndexBytes": 168,
-        "geometryBufferBytes": 1068,
-        "imageBufferBytes": 0,
+        "bufferBytes": 8224,
+        "logicalAccessorBytes": 1518,
+        "logicalVertexBytes": 1008,
+        "logicalIndexBytes": 510,
+        "geometryBufferBytes": 1518,
+        "imageBufferBytes": 6075,
         "nodeNames": [
+          "Flower",
+          "Flower_0",
+          "Flower_1",
+          "Flower_2",
           "flower-01"
         ],
         "materialNames": [
@@ -13837,49 +14120,53 @@
         "animationNames": [],
         "extensionsUsed": [
           "EXT_meshopt_compression",
-          "KHR_mesh_quantization"
+          "KHR_materials_unlit",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu",
+          "KHR_texture_transform"
         ],
         "extensionsRequired": [
           "EXT_meshopt_compression",
-          "KHR_mesh_quantization"
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
         ]
       },
       "officialValidation": {
         "validatorVersion": "2.0.0-dev.3.10",
         "errors": 0,
         "warnings": 0,
-        "knownKtx2Limitations": 0,
+        "knownKtx2Limitations": 2,
         "inheritedWarnings": 0,
         "inheritedWarningCodes": [],
-        "infos": 2,
+        "infos": 3,
         "hints": 0,
         "drawCalls": 3,
-        "vertices": 45,
-        "triangles": 28
+        "vertices": 79,
+        "triangles": 85
       },
       "report": {
         "generator": "gltfpack 1.2",
         "scene": {
-          "nodeCount": 1,
-          "meshCount": 1,
+          "nodeCount": 5,
+          "meshCount": 3,
           "materialCount": 3,
-          "textureCount": 0,
+          "textureCount": 1,
           "animationCount": 0
         },
         "render": {
           "drawCount": 3,
           "instanceCount": 3,
-          "triangleCount": 28
+          "triangleCount": 85
         },
         "data": {
-          "json": 3362,
-          "binary": 692,
+          "json": 3614,
+          "binary": 6704,
           "buffers": {
-            "vertex": 637,
-            "index": 48,
+            "vertex": 523,
+            "index": 104,
             "animation": 0,
             "transform": 0,
-            "image": 0
+            "image": 6075
           }
         }
       }
@@ -13910,49 +14197,53 @@
         "-tu",
         "normal"
       ],
-      "cacheKey": "40318cf7e16d802b753b92133e91f188e621bc28a55247f6e02f44d034bcfb5f",
-      "sourceSha256": "588c0ed22d4bd0e1ae102c5b605f718034120e24fec1e6af9694e6aee2cce820",
-      "outputSha256": "e50a6f7fb60354b24093ff440d507cb0f3aa68e2d2d592a68e453014293436da",
-      "sourceBytes": 5332,
-      "outputBytes": 4184,
-      "gzipBytes": 1586,
-      "brotliBytes": 1435,
+      "cacheKey": "e7592b5f6a1ee2c7136dae75225b478697a5309b49037dba877fc7201152944d",
+      "sourceSha256": "97420afbcd24df029827a3c9f70d1ecf9e513e7e3475105854c7b3792217d47e",
+      "outputSha256": "a2a85da6874316ce67705432b2d5c6ee0b278d3406f2be2542cf58b0b1e5d9ce",
+      "sourceBytes": 16868,
+      "outputBytes": 10660,
+      "gzipBytes": 8026,
+      "brotliBytes": 7655,
       "sourceStats": {
         "scenes": 1,
-        "nodes": 1,
-        "meshes": 1,
+        "nodes": 5,
+        "meshes": 3,
         "materials": 3,
-        "textures": 0,
-        "images": 0,
+        "textures": 1,
+        "images": 1,
         "skins": 0,
         "animations": 0,
-        "triangles": 28,
-        "renderedTriangles": 28,
+        "triangles": 101,
+        "renderedTriangles": 101,
         "drawParts": 3,
         "materialTriangleCounts": {
-          "Material": 6,
-          "Material.002": 12,
-          "Stem": 10
+          "Material": 28,
+          "Material.002": 48,
+          "Stem": 25
         },
         "sceneBounds": {
           "min": [
-            -0.039981938898563385,
-            0,
-            -0.03686918318271637
+            -0.03334059665165845,
+            -2.8189256484623115e-18,
+            -0.021360127435997238
           ],
           "max": [
-            0.040068887174129486,
-            0.2460000067949295,
-            0.035986386239528656
+            0.033340596651658394,
+            0.24581133295898328,
+            0.021360127435997026
           ]
         },
-        "bufferBytes": 2328,
-        "logicalAccessorBytes": 2328,
-        "logicalVertexBytes": 2160,
-        "logicalIndexBytes": 168,
-        "geometryBufferBytes": 2328,
-        "imageBufferBytes": 0,
+        "bufferBytes": 12872,
+        "logicalAccessorBytes": 4252,
+        "logicalVertexBytes": 3040,
+        "logicalIndexBytes": 1212,
+        "geometryBufferBytes": 4252,
+        "imageBufferBytes": 8620,
         "nodeNames": [
+          "Flower.001",
+          "Flower.001_0",
+          "Flower.001_1",
+          "Flower.001_2",
           "flower-02"
         ],
         "materialNames": [
@@ -13961,45 +14252,54 @@
           "Stem"
         ],
         "animationNames": [],
-        "extensionsUsed": [],
-        "extensionsRequired": []
+        "extensionsUsed": [
+          "EXT_texture_webp",
+          "KHR_materials_unlit"
+        ],
+        "extensionsRequired": [
+          "EXT_texture_webp"
+        ]
       },
       "outputStats": {
         "scenes": 1,
-        "nodes": 1,
-        "meshes": 1,
+        "nodes": 5,
+        "meshes": 3,
         "materials": 3,
-        "textures": 0,
-        "images": 0,
+        "textures": 1,
+        "images": 1,
         "skins": 0,
         "animations": 0,
-        "triangles": 28,
-        "renderedTriangles": 28,
+        "triangles": 101,
+        "renderedTriangles": 101,
         "drawParts": 3,
         "materialTriangleCounts": {
-          "Material": 6,
-          "Material.002": 12,
-          "Stem": 10
+          "Material": 28,
+          "Material.002": 48,
+          "Stem": 25
         },
         "sceneBounds": {
           "min": [
-            -0.039981842,
-            0,
-            -0.0368690491
+            -0.033340621979272886,
+            -3.808693381567117e-9,
+            -0.0213597851462938
           ],
           "max": [
-            0.0400695801,
-            0.246002197,
-            0.0359859467
+            0.03334142205384458,
+            0.24581327455349197,
+            0.02136041448557022
           ]
         },
-        "bufferBytes": 1756,
-        "logicalAccessorBytes": 1023,
-        "logicalVertexBytes": 855,
-        "logicalIndexBytes": 168,
-        "geometryBufferBytes": 1068,
-        "imageBufferBytes": 0,
+        "bufferBytes": 8628,
+        "logicalAccessorBytes": 1806,
+        "logicalVertexBytes": 1200,
+        "logicalIndexBytes": 606,
+        "geometryBufferBytes": 1806,
+        "imageBufferBytes": 6075,
         "nodeNames": [
+          "Flower.001",
+          "Flower.001_0",
+          "Flower.001_1",
+          "Flower.001_2",
           "flower-02"
         ],
         "materialNames": [
@@ -14010,49 +14310,53 @@
         "animationNames": [],
         "extensionsUsed": [
           "EXT_meshopt_compression",
-          "KHR_mesh_quantization"
+          "KHR_materials_unlit",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu",
+          "KHR_texture_transform"
         ],
         "extensionsRequired": [
           "EXT_meshopt_compression",
-          "KHR_mesh_quantization"
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
         ]
       },
       "officialValidation": {
         "validatorVersion": "2.0.0-dev.3.10",
         "errors": 0,
         "warnings": 0,
-        "knownKtx2Limitations": 0,
+        "knownKtx2Limitations": 2,
         "inheritedWarnings": 0,
         "inheritedWarningCodes": [],
-        "infos": 2,
+        "infos": 3,
         "hints": 0,
         "drawCalls": 3,
-        "vertices": 45,
-        "triangles": 28
+        "vertices": 95,
+        "triangles": 101
       },
       "report": {
         "generator": "gltfpack 1.2",
         "scene": {
-          "nodeCount": 1,
-          "meshCount": 1,
+          "nodeCount": 5,
+          "meshCount": 3,
           "materialCount": 3,
-          "textureCount": 0,
+          "textureCount": 1,
           "animationCount": 0
         },
         "render": {
           "drawCount": 3,
           "instanceCount": 3,
-          "triangleCount": 28
+          "triangleCount": 101
         },
         "data": {
-          "json": 3357,
-          "binary": 688,
+          "json": 3699,
+          "binary": 6820,
           "buffers": {
-            "vertex": 636,
-            "index": 48,
+            "vertex": 622,
+            "index": 120,
             "animation": 0,
             "transform": 0,
-            "image": 0
+            "image": 6075
           }
         }
       }
@@ -14061,7 +14365,7 @@
       "scene": "/assets/ground/grass-chunks/chunk-05.glb",
       "source": "assets/extracted/ground/simple-grass-chunks/chunk-05.glb",
       "output": "public/assets/ground/grass-chunks/chunk-05.glb",
-      "profile": "standardScatter",
+      "profile": "alphaCriticalScatter",
       "optimizerArgs": [
         "-cc",
         "-kn",
@@ -14079,117 +14383,132 @@
         "-tj",
         "1",
         "-tc",
-        "color,attrib",
+        "attrib",
         "-tu",
-        "normal"
+        "color,normal"
       ],
-      "cacheKey": "34b1fd6a474d46482478f6ff8d6b6162c5496b7428cb445854ac67da5812a3fb",
-      "sourceSha256": "c08e94ae2f4f24834aefadb2f28db094e65549056d5835f626c32d6c20566bcb",
-      "outputSha256": "5c3ebb452de12215188ff5ad9f82d20384780a266941d143e41ef87dbb1abff7",
-      "sourceBytes": 2532,
-      "outputBytes": 2584,
-      "gzipBytes": 1154,
-      "brotliBytes": 1077,
+      "cacheKey": "2340d489c71dde50268ab92c12e6ee9626514b54c302c32bbdbeaa5b18fa0204",
+      "sourceSha256": "e1d7746be05edbe9e6c53b88d4c4dacfdcde3b4335be169a008b5823014ec435",
+      "outputSha256": "97a26b6724322d046ba04dd3f9722b94497e626040fb6e2de45d46778419237e",
+      "sourceBytes": 38412,
+      "outputBytes": 94436,
+      "gzipBytes": 91697,
+      "brotliBytes": 91047,
       "sourceStats": {
         "scenes": 1,
-        "nodes": 1,
+        "nodes": 3,
         "meshes": 1,
         "materials": 1,
-        "textures": 0,
-        "images": 0,
+        "textures": 2,
+        "images": 2,
         "skins": 0,
         "animations": 0,
         "triangles": 12,
         "renderedTriangles": 12,
         "drawParts": 1,
         "materialTriangleCounts": {
-          "Sprout_Leaf": 12
+          "rostlinka12_2k": 12
         },
         "sceneBounds": {
           "min": [
-            -0.06510422378778458,
-            0.0020000000949949026,
-            -0.05795331299304962
+            -0.031810575438398686,
+            -8.673617379884035e-18,
+            -0.046892130587402145
           ],
           "max": [
-            0.06732314825057983,
-            0.040043387562036514,
-            0.06302197277545929
+            0.03181057543839872,
+            0.07695300818296043,
+            0.04689213058740215
           ]
         },
-        "bufferBytes": 1224,
-        "logicalAccessorBytes": 1224,
-        "logicalVertexBytes": 1152,
-        "logicalIndexBytes": 72,
-        "geometryBufferBytes": 1224,
-        "imageBufferBytes": 0,
+        "bufferBytes": 35608,
+        "logicalAccessorBytes": 1488,
+        "logicalVertexBytes": 1344,
+        "logicalIndexBytes": 144,
+        "geometryBufferBytes": 1488,
+        "imageBufferBytes": 34118,
         "nodeNames": [
-          "chunk-05"
+          "chunk-05",
+          "r12_b",
+          "r12_b_rostlinka12_2k_0"
         ],
         "materialNames": [
-          "Sprout_Leaf"
+          "rostlinka12_2k"
         ],
         "animationNames": [],
-        "extensionsUsed": [],
-        "extensionsRequired": []
+        "extensionsUsed": [
+          "EXT_texture_webp",
+          "KHR_materials_ior",
+          "KHR_materials_specular"
+        ],
+        "extensionsRequired": [
+          "EXT_texture_webp"
+        ]
       },
       "outputStats": {
         "scenes": 1,
-        "nodes": 1,
+        "nodes": 3,
         "meshes": 1,
         "materials": 1,
-        "textures": 0,
-        "images": 0,
+        "textures": 2,
+        "images": 2,
         "skins": 0,
         "animations": 0,
         "triangles": 12,
         "renderedTriangles": 12,
         "drawParts": 1,
         "materialTriangleCounts": {
-          "Sprout_Leaf": 12
+          "rostlinka12_2k": 12
         },
         "sceneBounds": {
           "min": [
-            -0.0651054382,
-            0.00199997425,
-            -0.0579528809
+            -0.03181043020407032,
+            -6.87576252851943e-8,
+            -0.04689185947696253
           ],
           "max": [
-            0.0673217773,
-            0.0400428772,
-            0.0630226135
+            0.031811398174432265,
+            0.07695448657470551,
+            0.04689174383740917
           ]
         },
-        "bufferBytes": 1008,
-        "logicalAccessorBytes": 528,
-        "logicalVertexBytes": 456,
+        "bufferBytes": 91148,
+        "logicalAccessorBytes": 624,
+        "logicalVertexBytes": 552,
         "logicalIndexBytes": 72,
-        "geometryBufferBytes": 552,
-        "imageBufferBytes": 0,
+        "geometryBufferBytes": 648,
+        "imageBufferBytes": 89911,
         "nodeNames": [
-          "chunk-05"
+          "chunk-05",
+          "r12_b",
+          "r12_b_rostlinka12_2k_0"
         ],
         "materialNames": [
-          "Sprout_Leaf"
+          "rostlinka12_2k"
         ],
         "animationNames": [],
         "extensionsUsed": [
           "EXT_meshopt_compression",
-          "KHR_mesh_quantization"
+          "KHR_materials_ior",
+          "KHR_materials_specular",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu",
+          "KHR_texture_transform"
         ],
         "extensionsRequired": [
           "EXT_meshopt_compression",
-          "KHR_mesh_quantization"
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
         ]
       },
       "officialValidation": {
         "validatorVersion": "2.0.0-dev.3.10",
         "errors": 0,
         "warnings": 0,
-        "knownKtx2Limitations": 0,
+        "knownKtx2Limitations": 4,
         "inheritedWarnings": 0,
         "inheritedWarningCodes": [],
-        "infos": 2,
+        "infos": 4,
         "hints": 0,
         "drawCalls": 1,
         "vertices": 24,
@@ -14198,10 +14517,10 @@
       "report": {
         "generator": "gltfpack 1.2",
         "scene": {
-          "nodeCount": 1,
+          "nodeCount": 3,
           "meshCount": 1,
           "materialCount": 1,
-          "textureCount": 0,
+          "textureCount": 2,
           "animationCount": 0
         },
         "render": {
@@ -14210,14 +14529,14 @@
           "triangleCount": 12
         },
         "data": {
-          "json": 1987,
-          "binary": 456,
+          "json": 3795,
+          "binary": 90500,
           "buffers": {
-            "vertex": 421,
+            "vertex": 547,
             "index": 29,
             "animation": 0,
             "transform": 0,
-            "image": 0
+            "image": 89911
           }
         }
       }
@@ -14226,7 +14545,7 @@
       "scene": "/assets/ground/grass-chunks/chunk-06.glb",
       "source": "assets/extracted/ground/simple-grass-chunks/chunk-06.glb",
       "output": "public/assets/ground/grass-chunks/chunk-06.glb",
-      "profile": "standardScatter",
+      "profile": "alphaCriticalScatter",
       "optimizerArgs": [
         "-cc",
         "-kn",
@@ -14244,117 +14563,132 @@
         "-tj",
         "1",
         "-tc",
-        "color,attrib",
+        "attrib",
         "-tu",
-        "normal"
+        "color,normal"
       ],
-      "cacheKey": "865695b7b0967b183f828b8d21f942bc6c90746761ae4109470b5d9dd7fe236a",
-      "sourceSha256": "7e87fa44452756e75a40398c73a285b32e5f6c5f72a7d9ec1f5799b8de8adf7a",
-      "outputSha256": "7dee46ae23769d4251e335960af1e40045f7831df8cfdcc778365367903ee039",
-      "sourceBytes": 2528,
-      "outputBytes": 2572,
-      "gzipBytes": 1143,
-      "brotliBytes": 1063,
+      "cacheKey": "4e369a8b337c61813d6513711d677c73c4fa1a844550ccaf90523e24b6b2a97f",
+      "sourceSha256": "79c68eb63633b1d35d4cd63b1e64b1d7d9c295dc765f9cc20feeaa250ebf89dd",
+      "outputSha256": "b5f417c182df9c274168ca16fbb21c6292ec842dfb9b09cca52e1d43d08ebec9",
+      "sourceBytes": 38420,
+      "outputBytes": 94440,
+      "gzipBytes": 91698,
+      "brotliBytes": 91051,
       "sourceStats": {
         "scenes": 1,
-        "nodes": 1,
+        "nodes": 3,
         "meshes": 1,
         "materials": 1,
-        "textures": 0,
-        "images": 0,
+        "textures": 2,
+        "images": 2,
         "skins": 0,
         "animations": 0,
         "triangles": 12,
         "renderedTriangles": 12,
         "drawParts": 1,
         "materialTriangleCounts": {
-          "Sprout_Leaf": 12
+          "rostlinka12_2k": 12
         },
         "sceneBounds": {
           "min": [
-            -0.0707666426897049,
-            0.0020000000949949026,
-            -0.07016175240278244
+            -0.04143054804818194,
+            -6.938893903907228e-18,
+            -0.04800257552720675
           ],
           "max": [
-            0.07072179019451141,
-            0.04337996989488602,
-            0.059998366981744766
+            0.04143054804818193,
+            0.08076169829598003,
+            0.048002575527206735
           ]
         },
-        "bufferBytes": 1224,
-        "logicalAccessorBytes": 1224,
-        "logicalVertexBytes": 1152,
-        "logicalIndexBytes": 72,
-        "geometryBufferBytes": 1224,
-        "imageBufferBytes": 0,
+        "bufferBytes": 35608,
+        "logicalAccessorBytes": 1488,
+        "logicalVertexBytes": 1344,
+        "logicalIndexBytes": 144,
+        "geometryBufferBytes": 1488,
+        "imageBufferBytes": 34118,
         "nodeNames": [
-          "chunk-06"
+          "chunk-06",
+          "r12_a",
+          "r12_a_rostlinka12_2k_0"
         ],
         "materialNames": [
-          "Sprout_Leaf"
+          "rostlinka12_2k"
         ],
         "animationNames": [],
-        "extensionsUsed": [],
-        "extensionsRequired": []
+        "extensionsUsed": [
+          "EXT_texture_webp",
+          "KHR_materials_ior",
+          "KHR_materials_specular"
+        ],
+        "extensionsRequired": [
+          "EXT_texture_webp"
+        ]
       },
       "outputStats": {
         "scenes": 1,
-        "nodes": 1,
+        "nodes": 3,
         "meshes": 1,
         "materials": 1,
-        "textures": 0,
-        "images": 0,
+        "textures": 2,
+        "images": 2,
         "skins": 0,
         "animations": 0,
         "triangles": 12,
         "renderedTriangles": 12,
         "drawParts": 1,
         "materialTriangleCounts": {
-          "Sprout_Leaf": 12
+          "rostlinka12_2k": 12
         },
         "sceneBounds": {
           "min": [
-            -0.070766449,
-            0.00199997425,
-            -0.0701599121
+            -0.04143122721372912,
+            1.238326589637906e-7,
+            -0.04800254877523719
           ],
           "max": [
-            0.0707206726,
-            0.0433807373,
-            0.0599975586
+            0.04143082866297386,
+            0.08076036876784307,
+            0.048001774709880984
           ]
         },
-        "bufferBytes": 1000,
-        "logicalAccessorBytes": 528,
-        "logicalVertexBytes": 456,
+        "bufferBytes": 91152,
+        "logicalAccessorBytes": 624,
+        "logicalVertexBytes": 552,
         "logicalIndexBytes": 72,
-        "geometryBufferBytes": 552,
-        "imageBufferBytes": 0,
+        "geometryBufferBytes": 648,
+        "imageBufferBytes": 89911,
         "nodeNames": [
-          "chunk-06"
+          "chunk-06",
+          "r12_a",
+          "r12_a_rostlinka12_2k_0"
         ],
         "materialNames": [
-          "Sprout_Leaf"
+          "rostlinka12_2k"
         ],
         "animationNames": [],
         "extensionsUsed": [
           "EXT_meshopt_compression",
-          "KHR_mesh_quantization"
+          "KHR_materials_ior",
+          "KHR_materials_specular",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu",
+          "KHR_texture_transform"
         ],
         "extensionsRequired": [
           "EXT_meshopt_compression",
-          "KHR_mesh_quantization"
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
         ]
       },
       "officialValidation": {
         "validatorVersion": "2.0.0-dev.3.10",
         "errors": 0,
         "warnings": 0,
-        "knownKtx2Limitations": 0,
+        "knownKtx2Limitations": 4,
         "inheritedWarnings": 0,
         "inheritedWarningCodes": [],
-        "infos": 2,
+        "infos": 4,
         "hints": 0,
         "drawCalls": 1,
         "vertices": 24,
@@ -14363,10 +14697,10 @@
       "report": {
         "generator": "gltfpack 1.2",
         "scene": {
-          "nodeCount": 1,
+          "nodeCount": 3,
           "meshCount": 1,
           "materialCount": 1,
-          "textureCount": 0,
+          "textureCount": 2,
           "animationCount": 0
         },
         "render": {
@@ -14375,14 +14709,14 @@
           "triangleCount": 12
         },
         "data": {
-          "json": 1986,
-          "binary": 448,
+          "json": 3794,
+          "binary": 90504,
           "buffers": {
-            "vertex": 413,
+            "vertex": 551,
             "index": 29,
             "animation": 0,
             "transform": 0,
-            "image": 0
+            "image": 89911
           }
         }
       }
@@ -21757,48 +22091,51 @@
         "-tu",
         "normal"
       ],
-      "cacheKey": "d72ba952daa017063a706de75510a37474e61691c32044d7caff72c3227b8730",
-      "sourceSha256": "06966e45ea10d3deed82da09d718504fd4c0854e23ed057126cf7f38eeafa702",
-      "outputSha256": "b2c59f68e4696716d6271c29a4d4726cefb2ca56f2c8e4aa39652d011db04928",
-      "sourceBytes": 23020,
-      "outputBytes": 7168,
-      "gzipBytes": 4014,
-      "brotliBytes": 3748,
+      "cacheKey": "c2043c398e879733cfdde9aab932d41f7f470207cf6ba49b951f5d460232bccb",
+      "sourceSha256": "92b76eb1e23bd4543387c1ef41d079a771b927088d33d62f2c2ad18c8330aab7",
+      "outputSha256": "f9b6a63991f815a49bf306d9e5aa622c4b98a95b80b09644ae520bd24cfe1fa8",
+      "sourceBytes": 183928,
+      "outputBytes": 43732,
+      "gzipBytes": 27012,
+      "brotliBytes": 26237,
       "sourceStats": {
         "scenes": 1,
-        "nodes": 1,
-        "meshes": 1,
+        "nodes": 4,
+        "meshes": 2,
         "materials": 2,
-        "textures": 0,
-        "images": 0,
+        "textures": 2,
+        "images": 2,
         "skins": 0,
         "animations": 0,
-        "triangles": 308,
-        "renderedTriangles": 308,
+        "triangles": 4975,
+        "renderedTriangles": 4975,
         "drawParts": 2,
         "materialTriangleCounts": {
-          "Brown_Grass": 238,
-          "Green_Grass": 70
+          "Brown_Grass": 3833,
+          "Green_Grass": 1142
         },
         "sceneBounds": {
           "min": [
-            -0.44666144251823425,
-            0,
-            -0.3607918620109558
+            -0.23622499927878363,
+            -7.968885967768458e-17,
+            -0.2379629909992218
           ],
           "max": [
-            0.41854968667030334,
-            0.5408005118370056,
-            0.4168373644351959
+            0.236224999278784,
+            0.5712300097802655,
+            0.2379629909992219
           ]
         },
-        "bufferBytes": 20856,
-        "logicalAccessorBytes": 20856,
-        "logicalVertexBytes": 19008,
-        "logicalIndexBytes": 1848,
-        "geometryBufferBytes": 20856,
-        "imageBufferBytes": 0,
+        "bufferBytes": 180640,
+        "logicalAccessorBytes": 165076,
+        "logicalVertexBytes": 105376,
+        "logicalIndexBytes": 59700,
+        "geometryBufferBytes": 165076,
+        "imageBufferBytes": 15558,
         "nodeNames": [
+          "Grass plant brown",
+          "Grass plant brown_0",
+          "Grass plant brown_1",
           "grass-plant-brown"
         ],
         "materialNames": [
@@ -21806,44 +22143,52 @@
           "Green_Grass"
         ],
         "animationNames": [],
-        "extensionsUsed": [],
-        "extensionsRequired": []
+        "extensionsUsed": [
+          "EXT_texture_webp",
+          "KHR_materials_unlit"
+        ],
+        "extensionsRequired": [
+          "EXT_texture_webp"
+        ]
       },
       "outputStats": {
         "scenes": 1,
-        "nodes": 1,
-        "meshes": 1,
+        "nodes": 4,
+        "meshes": 2,
         "materials": 2,
-        "textures": 0,
-        "images": 0,
+        "textures": 2,
+        "images": 2,
         "skins": 0,
         "animations": 0,
-        "triangles": 308,
-        "renderedTriangles": 308,
+        "triangles": 4975,
+        "renderedTriangles": 4975,
         "drawParts": 2,
         "materialTriangleCounts": {
-          "Brown_Grass": 238,
-          "Green_Grass": 70
+          "Brown_Grass": 3833,
+          "Green_Grass": 1142
         },
         "sceneBounds": {
           "min": [
-            -0.446655273,
-            0,
-            -0.360794067
+            -0.23622122874541665,
+            -1.1069854445860255e-8,
+            -0.2379670171403836
           ],
           "max": [
-            0.418548584,
-            0.540802002,
-            0.4168396
+            0.23622522459200246,
+            0.5712148663954285,
+            0.23796225629689413
           ]
         },
-        "bufferBytes": 14088,
-        "logicalAccessorBytes": 9372,
-        "logicalVertexBytes": 7524,
-        "logicalIndexBytes": 1848,
-        "geometryBufferBytes": 9768,
-        "imageBufferBytes": 0,
+        "bufferBytes": 122496,
+        "logicalAccessorBytes": 82538,
+        "logicalVertexBytes": 52688,
+        "logicalIndexBytes": 29850,
+        "geometryBufferBytes": 82538,
+        "imageBufferBytes": 10092,
         "nodeNames": [
+          "Grass plant brown",
+          "Grass plant brown_0",
+          "Grass plant brown_1",
           "grass-plant-brown"
         ],
         "materialNames": [
@@ -21853,49 +22198,53 @@
         "animationNames": [],
         "extensionsUsed": [
           "EXT_meshopt_compression",
-          "KHR_mesh_quantization"
+          "KHR_materials_unlit",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu",
+          "KHR_texture_transform"
         ],
         "extensionsRequired": [
           "EXT_meshopt_compression",
-          "KHR_mesh_quantization"
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
         ]
       },
       "officialValidation": {
         "validatorVersion": "2.0.0-dev.3.10",
         "errors": 0,
         "warnings": 0,
-        "knownKtx2Limitations": 0,
+        "knownKtx2Limitations": 4,
         "inheritedWarnings": 0,
         "inheritedWarningCodes": [],
-        "infos": 2,
+        "infos": 4,
         "hints": 0,
         "drawCalls": 2,
-        "vertices": 396,
-        "triangles": 308
+        "vertices": 3293,
+        "triangles": 4975
       },
       "report": {
         "generator": "gltfpack 1.2",
         "scene": {
-          "nodeCount": 1,
-          "meshCount": 1,
+          "nodeCount": 4,
+          "meshCount": 2,
           "materialCount": 2,
-          "textureCount": 0,
+          "textureCount": 2,
           "animationCount": 0
         },
         "render": {
           "drawCount": 2,
           "instanceCount": 2,
-          "triangleCount": 308
+          "triangleCount": 4975
         },
         "data": {
-          "json": 2706,
-          "binary": 4320,
+          "json": 3631,
+          "binary": 39956,
           "buffers": {
-            "vertex": 3989,
-            "index": 326,
+            "vertex": 24350,
+            "index": 5503,
             "animation": 0,
             "transform": 0,
-            "image": 0
+            "image": 10092
           }
         }
       }
@@ -21926,48 +22275,51 @@
         "-tu",
         "normal"
       ],
-      "cacheKey": "3c08f2e96dceb06ce362169f912a52b718ea086a757fd5885230ab54ccb912df",
-      "sourceSha256": "d699899f59049085c1cbe66be332a3bfc62d141935a09b934a9ad5ea04fabfa5",
-      "outputSha256": "a8d610ec8ea024cd02f057860c7ca248c4120117164a3aed9c7dfd6c7ca00c5c",
-      "sourceBytes": 28708,
-      "outputBytes": 8300,
-      "gzipBytes": 4676,
-      "brotliBytes": 4408,
+      "cacheKey": "3f706acb77a7f58b6f0d26e4b27882ea3a2b1f1eb102d8ceeb697c7a388f6a0a",
+      "sourceSha256": "e4d452d9ae2944c17b414f0694c7133dcfcbaf9725575417e43c4ce1a216f69d",
+      "outputSha256": "1f7dd2f22fb516d7ad5696c265249e69df3052f5e16469b68f11c020648afaad",
+      "sourceBytes": 224540,
+      "outputBytes": 51380,
+      "gzipBytes": 31610,
+      "brotliBytes": 30779,
       "sourceStats": {
         "scenes": 1,
-        "nodes": 1,
-        "meshes": 1,
+        "nodes": 4,
+        "meshes": 2,
         "materials": 2,
-        "textures": 0,
-        "images": 0,
+        "textures": 2,
+        "images": 2,
         "skins": 0,
         "animations": 0,
-        "triangles": 392,
-        "renderedTriangles": 392,
+        "triangles": 6145,
+        "renderedTriangles": 6145,
         "drawParts": 2,
         "materialTriangleCounts": {
-          "Brown_Grass": 49,
-          "Green_Grass": 343
+          "Brown_Grass": 1239,
+          "Green_Grass": 4906
         },
         "sceneBounds": {
           "min": [
-            -0.5341076254844666,
-            0,
-            -0.6169328093528748
+            -0.4864200137555596,
+            -5.377642775528102e-17,
+            -0.3761010050773619
           ],
           "max": [
-            0.615044355392456,
-            0.6408529877662659,
-            0.5796955227851868
+            0.4864200137555603,
+            0.668909985991195,
+            0.3761010050773624
           ]
         },
-        "bufferBytes": 26548,
-        "logicalAccessorBytes": 26544,
-        "logicalVertexBytes": 24192,
-        "logicalIndexBytes": 2352,
-        "geometryBufferBytes": 26548,
-        "imageBufferBytes": 0,
+        "bufferBytes": 221240,
+        "logicalAccessorBytes": 205676,
+        "logicalVertexBytes": 131936,
+        "logicalIndexBytes": 73740,
+        "geometryBufferBytes": 205676,
+        "imageBufferBytes": 15558,
         "nodeNames": [
+          "Grass Plant green",
+          "Grass Plant green_0",
+          "Grass Plant green_1",
           "grass-plant-green"
         ],
         "materialNames": [
@@ -21975,44 +22327,52 @@
           "Green_Grass"
         ],
         "animationNames": [],
-        "extensionsUsed": [],
-        "extensionsRequired": []
+        "extensionsUsed": [
+          "EXT_texture_webp",
+          "KHR_materials_unlit"
+        ],
+        "extensionsRequired": [
+          "EXT_texture_webp"
+        ]
       },
       "outputStats": {
         "scenes": 1,
-        "nodes": 1,
-        "meshes": 1,
+        "nodes": 4,
+        "meshes": 2,
         "materials": 2,
-        "textures": 0,
-        "images": 0,
+        "textures": 2,
+        "images": 2,
         "skins": 0,
         "animations": 0,
-        "triangles": 392,
-        "renderedTriangles": 392,
+        "triangles": 6145,
+        "renderedTriangles": 6145,
         "drawParts": 2,
         "materialTriangleCounts": {
-          "Brown_Grass": 49,
-          "Green_Grass": 343
+          "Brown_Grass": 1239,
+          "Green_Grass": 4906
         },
         "sceneBounds": {
           "min": [
-            -0.534118652,
-            0,
-            -0.616943359
+            -0.48641943009798516,
+            -1.887992659085902e-8,
+            -0.37610760381597474
           ],
           "max": [
-            0.61505127,
-            0.640838623,
-            0.579681396
+            0.4864199474120001,
+            0.6689006863143546,
+            0.3760973056081981
           ]
         },
-        "bufferBytes": 17880,
-        "logicalAccessorBytes": 11928,
-        "logicalVertexBytes": 9576,
-        "logicalIndexBytes": 2352,
-        "geometryBufferBytes": 12432,
-        "imageBufferBytes": 0,
+        "bufferBytes": 150444,
+        "logicalAccessorBytes": 102838,
+        "logicalVertexBytes": 65968,
+        "logicalIndexBytes": 36870,
+        "geometryBufferBytes": 102838,
+        "imageBufferBytes": 10092,
         "nodeNames": [
+          "Grass Plant green",
+          "Grass Plant green_0",
+          "Grass Plant green_1",
           "grass-plant-green"
         ],
         "materialNames": [
@@ -22022,49 +22382,53 @@
         "animationNames": [],
         "extensionsUsed": [
           "EXT_meshopt_compression",
-          "KHR_mesh_quantization"
+          "KHR_materials_unlit",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu",
+          "KHR_texture_transform"
         ],
         "extensionsRequired": [
           "EXT_meshopt_compression",
-          "KHR_mesh_quantization"
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
         ]
       },
       "officialValidation": {
         "validatorVersion": "2.0.0-dev.3.10",
         "errors": 0,
         "warnings": 0,
-        "knownKtx2Limitations": 0,
+        "knownKtx2Limitations": 4,
         "inheritedWarnings": 0,
         "inheritedWarningCodes": [],
-        "infos": 2,
+        "infos": 4,
         "hints": 0,
         "drawCalls": 2,
-        "vertices": 504,
-        "triangles": 392
+        "vertices": 4123,
+        "triangles": 6145
       },
       "report": {
         "generator": "gltfpack 1.2",
         "scene": {
-          "nodeCount": 1,
-          "meshCount": 1,
+          "nodeCount": 4,
+          "meshCount": 2,
           "materialCount": 2,
-          "textureCount": 0,
+          "textureCount": 2,
           "animationCount": 0
         },
         "render": {
           "drawCount": 2,
           "instanceCount": 2,
-          "triangleCount": 392
+          "triangleCount": 6145
         },
         "data": {
-          "json": 2711,
-          "binary": 5448,
+          "json": 3631,
+          "binary": 47604,
           "buffers": {
-            "vertex": 5030,
-            "index": 410,
+            "vertex": 30863,
+            "index": 6641,
             "animation": 0,
             "transform": 0,
-            "image": 0
+            "image": 10092
           }
         }
       }
@@ -22073,7 +22437,7 @@
       "scene": "/assets/ground/aquatic/weed-01.glb",
       "source": "assets/extracted/ground/weeds-and-grass/weed-01.glb",
       "output": "public/assets/ground/aquatic/weed-01.glb",
-      "profile": "standardScatter",
+      "profile": "alphaCriticalScatter",
       "optimizerArgs": [
         "-cc",
         "-kn",
@@ -22091,149 +22455,164 @@
         "-tj",
         "1",
         "-tc",
-        "color,attrib",
+        "attrib",
         "-tu",
-        "normal"
+        "color,normal"
       ],
-      "cacheKey": "0aca6b360cc2f2b2ad4450eef692f115a81469d7bd3d1ccb1b3479a840965322",
-      "sourceSha256": "786dbf9381e793f6ca8b7abd11025e001b7b70decc0ce333fb94e9de98af09e0",
-      "outputSha256": "454d9ddbe4f00e31b78b9c3be084a43e65cd414fc15abd8d3466fe0e55b31467",
-      "sourceBytes": 7476,
-      "outputBytes": 4256,
-      "gzipBytes": 2017,
-      "brotliBytes": 1835,
+      "cacheKey": "ce2be7301a1179ee558a386ca567207fd27b1d19f44ff8c6bdd5e5690aeb8e8c",
+      "sourceSha256": "ec4013f9f45cd48c86f5ba6527928989e5f903ce7cbe2aee639a891d822cff13",
+      "outputSha256": "08ebe467293cb37358309e888acac6cbd8311b9a0332b723c007ce1a63ffafdd",
+      "sourceBytes": 98900,
+      "outputBytes": 80132,
+      "gzipBytes": 76670,
+      "brotliBytes": 76229,
       "sourceStats": {
         "scenes": 1,
-        "nodes": 1,
-        "meshes": 1,
+        "nodes": 4,
+        "meshes": 2,
         "materials": 2,
-        "textures": 0,
-        "images": 0,
+        "textures": 2,
+        "images": 2,
         "skins": 0,
         "animations": 0,
-        "triangles": 52,
-        "renderedTriangles": 52,
+        "triangles": 116,
+        "renderedTriangles": 116,
         "drawParts": 2,
         "materialTriangleCounts": {
-          "Aquatic_Weed_Inner": 20,
-          "Aquatic_Weed_Outer": 32
+          "Leaves": 80,
+          "Stem": 36
         },
         "sceneBounds": {
           "min": [
-            -0.3914446234703064,
-            0.004999999888241291,
-            -0.37517234683036804
+            -0.3889600113034248,
+            1.734723475976807e-18,
+            -0.3876620024442677
           ],
           "max": [
-            0.3875191807746887,
-            0.11084911227226257,
-            0.3648143708705902
+            0.38896001130342495,
+            0.1347279991256074,
+            0.387662002444267
           ]
         },
-        "bufferBytes": 5304,
-        "logicalAccessorBytes": 5304,
-        "logicalVertexBytes": 4992,
-        "logicalIndexBytes": 312,
-        "geometryBufferBytes": 5304,
-        "imageBufferBytes": 0,
+        "bufferBytes": 95704,
+        "logicalAccessorBytes": 4432,
+        "logicalVertexBytes": 3040,
+        "logicalIndexBytes": 1392,
+        "geometryBufferBytes": 4432,
+        "imageBufferBytes": 91264,
         "nodeNames": [
-          "weed-01"
+          "weed-01",
+          "weed.001",
+          "weed.001_0",
+          "weed.001_1"
         ],
         "materialNames": [
-          "Aquatic_Weed_Inner",
-          "Aquatic_Weed_Outer"
+          "Leaves",
+          "Stem"
         ],
         "animationNames": [],
-        "extensionsUsed": [],
-        "extensionsRequired": []
+        "extensionsUsed": [
+          "EXT_texture_webp",
+          "KHR_materials_unlit"
+        ],
+        "extensionsRequired": [
+          "EXT_texture_webp"
+        ]
       },
       "outputStats": {
         "scenes": 1,
-        "nodes": 1,
-        "meshes": 1,
+        "nodes": 4,
+        "meshes": 2,
         "materials": 2,
-        "textures": 0,
-        "images": 0,
+        "textures": 2,
+        "images": 2,
         "skins": 0,
         "animations": 0,
-        "triangles": 52,
-        "renderedTriangles": 52,
+        "triangles": 116,
+        "renderedTriangles": 116,
         "drawParts": 2,
         "materialTriangleCounts": {
-          "Aquatic_Weed_Inner": 20,
-          "Aquatic_Weed_Outer": 32
+          "Leaves": 80,
+          "Stem": 36
         },
         "sceneBounds": {
           "min": [
-            -0.391448975,
-            0.00500011444,
-            -0.375167847
+            -0.38895991282999764,
+            -1.309459726414608e-9,
+            -0.38766183802020704
           ],
           "max": [
-            0.387512207,
-            0.110847473,
-            0.364807129
+            0.3889591126499798,
+            0.13472870534883008,
+            0.3876555385015209
           ]
         },
-        "bufferBytes": 3800,
-        "logicalAccessorBytes": 2288,
-        "logicalVertexBytes": 1976,
-        "logicalIndexBytes": 312,
-        "geometryBufferBytes": 2392,
-        "imageBufferBytes": 0,
+        "bufferBytes": 78660,
+        "logicalAccessorBytes": 2216,
+        "logicalVertexBytes": 1520,
+        "logicalIndexBytes": 696,
+        "geometryBufferBytes": 2216,
+        "imageBufferBytes": 75326,
         "nodeNames": [
-          "weed-01"
+          "weed-01",
+          "weed.001",
+          "weed.001_0",
+          "weed.001_1"
         ],
         "materialNames": [
-          "Aquatic_Weed_Inner",
-          "Aquatic_Weed_Outer"
+          "Leaves",
+          "Stem"
         ],
         "animationNames": [],
         "extensionsUsed": [
           "EXT_meshopt_compression",
-          "KHR_mesh_quantization"
+          "KHR_materials_unlit",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu",
+          "KHR_texture_transform"
         ],
         "extensionsRequired": [
           "EXT_meshopt_compression",
-          "KHR_mesh_quantization"
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
         ]
       },
       "officialValidation": {
         "validatorVersion": "2.0.0-dev.3.10",
         "errors": 0,
         "warnings": 0,
-        "knownKtx2Limitations": 0,
+        "knownKtx2Limitations": 4,
         "inheritedWarnings": 0,
         "inheritedWarningCodes": [],
-        "infos": 2,
+        "infos": 4,
         "hints": 0,
         "drawCalls": 2,
-        "vertices": 104,
-        "triangles": 52
+        "vertices": 95,
+        "triangles": 116
       },
       "report": {
         "generator": "gltfpack 1.2",
         "scene": {
-          "nodeCount": 1,
-          "meshCount": 1,
+          "nodeCount": 4,
+          "meshCount": 2,
           "materialCount": 2,
-          "textureCount": 0,
+          "textureCount": 2,
           "animationCount": 0
         },
         "render": {
           "drawCount": 2,
           "instanceCount": 2,
-          "triangleCount": 52
+          "triangleCount": 116
         },
         "data": {
-          "json": 2707,
-          "binary": 1408,
+          "json": 3545,
+          "binary": 76444,
           "buffers": {
-            "vertex": 1334,
-            "index": 70,
+            "vertex": 977,
+            "index": 134,
             "animation": 0,
             "transform": 0,
-            "image": 0
+            "image": 75326
           }
         }
       }
@@ -22242,7 +22621,7 @@
       "scene": "/assets/ground/aquatic/weed-02.glb",
       "source": "assets/extracted/ground/weeds-and-grass/weed-02.glb",
       "output": "public/assets/ground/aquatic/weed-02.glb",
-      "profile": "standardScatter",
+      "profile": "alphaCriticalScatter",
       "optimizerArgs": [
         "-cc",
         "-kn",
@@ -22260,149 +22639,164 @@
         "-tj",
         "1",
         "-tc",
-        "color,attrib",
+        "attrib",
         "-tu",
-        "normal"
+        "color,normal"
       ],
-      "cacheKey": "a585fbe6462a52a7109592d99529f52d566697050d7431c8131d8c47ff33e1a7",
-      "sourceSha256": "8d1fc997d73e4f6763786ae8d719126b90473f7c58e0ef6b7847852f4acb10f2",
-      "outputSha256": "32e24332a7039d16c1e4dc65214d80ba0dbb55cd8057212d1652aaead6dd3e20",
-      "sourceBytes": 7480,
-      "outputBytes": 4256,
-      "gzipBytes": 2012,
-      "brotliBytes": 1831,
+      "cacheKey": "a48fa548de0bd678e7e8a7b16478effd5bbf98310cebf35d0a9ba2aa4181a704",
+      "sourceSha256": "d172a6d3cc5e73985c80095b4308b2a4752160e82bc3178f4d0f3500ce4d76b4",
+      "outputSha256": "4a5b545146daeeb17f77723da7c65e28d706ec20bd68d3f3ba4de8657cabf367",
+      "sourceBytes": 98900,
+      "outputBytes": 80128,
+      "gzipBytes": 76676,
+      "brotliBytes": 76230,
       "sourceStats": {
         "scenes": 1,
-        "nodes": 1,
-        "meshes": 1,
+        "nodes": 4,
+        "meshes": 2,
         "materials": 2,
-        "textures": 0,
-        "images": 0,
+        "textures": 2,
+        "images": 2,
         "skins": 0,
         "animations": 0,
-        "triangles": 52,
-        "renderedTriangles": 52,
+        "triangles": 116,
+        "renderedTriangles": 116,
         "drawParts": 2,
         "materialTriangleCounts": {
-          "Aquatic_Weed_Inner": 20,
-          "Aquatic_Weed_Outer": 32
+          "Leaves": 80,
+          "Stem": 36
         },
         "sceneBounds": {
           "min": [
-            -0.39944222569465637,
-            0.004999999888241291,
-            -0.4070659577846527
+            -0.3882559895515442,
+            1.734723475976807e-18,
+            -0.3864080041646956
           ],
           "max": [
-            0.3889656066894531,
-            0.11296537518501282,
-            0.4127788245677948
+            0.3882559895515442,
+            0.1347279991256074,
+            0.386408004164696
           ]
         },
-        "bufferBytes": 5304,
-        "logicalAccessorBytes": 5304,
-        "logicalVertexBytes": 4992,
-        "logicalIndexBytes": 312,
-        "geometryBufferBytes": 5304,
-        "imageBufferBytes": 0,
+        "bufferBytes": 95704,
+        "logicalAccessorBytes": 4432,
+        "logicalVertexBytes": 3040,
+        "logicalIndexBytes": 1392,
+        "geometryBufferBytes": 4432,
+        "imageBufferBytes": 91264,
         "nodeNames": [
-          "weed-02"
+          "weed-02",
+          "weed.000",
+          "weed.000_0",
+          "weed.000_1"
         ],
         "materialNames": [
-          "Aquatic_Weed_Inner",
-          "Aquatic_Weed_Outer"
+          "Leaves",
+          "Stem"
         ],
         "animationNames": [],
-        "extensionsUsed": [],
-        "extensionsRequired": []
+        "extensionsUsed": [
+          "EXT_texture_webp",
+          "KHR_materials_unlit"
+        ],
+        "extensionsRequired": [
+          "EXT_texture_webp"
+        ]
       },
       "outputStats": {
         "scenes": 1,
-        "nodes": 1,
-        "meshes": 1,
+        "nodes": 4,
+        "meshes": 2,
         "materials": 2,
-        "textures": 0,
-        "images": 0,
+        "textures": 2,
+        "images": 2,
         "skins": 0,
         "animations": 0,
-        "triangles": 52,
-        "renderedTriangles": 52,
+        "triangles": 116,
+        "renderedTriangles": 116,
         "drawParts": 2,
         "materialTriangleCounts": {
-          "Aquatic_Weed_Inner": 20,
-          "Aquatic_Weed_Outer": 32
+          "Leaves": 80,
+          "Stem": 36
         },
         "sceneBounds": {
           "min": [
-            -0.39944458,
-            0.00500011444,
-            -0.407058716
+            -0.3882603861871007,
+            -1.4527959812590807e-8,
+            -0.38640191095304893
           ],
           "max": [
-            0.388961792,
-            0.11296463,
-            0.412780762
+            0.3882487252608332,
+            0.13472869160385248,
+            0.3864145495980435
           ]
         },
-        "bufferBytes": 3800,
-        "logicalAccessorBytes": 2288,
-        "logicalVertexBytes": 1976,
-        "logicalIndexBytes": 312,
-        "geometryBufferBytes": 2392,
-        "imageBufferBytes": 0,
+        "bufferBytes": 78656,
+        "logicalAccessorBytes": 2216,
+        "logicalVertexBytes": 1520,
+        "logicalIndexBytes": 696,
+        "geometryBufferBytes": 2216,
+        "imageBufferBytes": 75326,
         "nodeNames": [
-          "weed-02"
+          "weed-02",
+          "weed.000",
+          "weed.000_0",
+          "weed.000_1"
         ],
         "materialNames": [
-          "Aquatic_Weed_Inner",
-          "Aquatic_Weed_Outer"
+          "Leaves",
+          "Stem"
         ],
         "animationNames": [],
         "extensionsUsed": [
           "EXT_meshopt_compression",
-          "KHR_mesh_quantization"
+          "KHR_materials_unlit",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu",
+          "KHR_texture_transform"
         ],
         "extensionsRequired": [
           "EXT_meshopt_compression",
-          "KHR_mesh_quantization"
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
         ]
       },
       "officialValidation": {
         "validatorVersion": "2.0.0-dev.3.10",
         "errors": 0,
         "warnings": 0,
-        "knownKtx2Limitations": 0,
+        "knownKtx2Limitations": 4,
         "inheritedWarnings": 0,
         "inheritedWarningCodes": [],
-        "infos": 2,
+        "infos": 4,
         "hints": 0,
         "drawCalls": 2,
-        "vertices": 104,
-        "triangles": 52
+        "vertices": 95,
+        "triangles": 116
       },
       "report": {
         "generator": "gltfpack 1.2",
         "scene": {
-          "nodeCount": 1,
-          "meshCount": 1,
+          "nodeCount": 4,
+          "meshCount": 2,
           "materialCount": 2,
-          "textureCount": 0,
+          "textureCount": 2,
           "animationCount": 0
         },
         "render": {
           "drawCount": 2,
           "instanceCount": 2,
-          "triangleCount": 52
+          "triangleCount": 116
         },
         "data": {
-          "json": 2706,
-          "binary": 1408,
+          "json": 3544,
+          "binary": 76440,
           "buffers": {
-            "vertex": 1333,
-            "index": 70,
+            "vertex": 974,
+            "index": 134,
             "animation": 0,
             "transform": 0,
-            "image": 0
+            "image": 75326
           }
         }
       }
@@ -22433,141 +22827,152 @@
         "-tu",
         "normal"
       ],
-      "cacheKey": "a17a7bc27ebec54bec127b33907abe44c3fbaa83e2a5587cf66e2eeaeb906339",
-      "sourceSha256": "d811126a96ac9e1b883a6194267f6a459300208da38ed46be1fcbda1a61d09a7",
-      "outputSha256": "80a0ed0cecf5085bd9c03d4753cd73d16a5b65fa4b9a4150fe49adb5703a94f3",
-      "sourceBytes": 3480,
-      "outputBytes": 2760,
-      "gzipBytes": 1208,
-      "brotliBytes": 1132,
+      "cacheKey": "c491b3055801f7b93ef96c4634fe5aaf02b3e5873647dac0c92e0db76eb93579",
+      "sourceSha256": "4b41bad5171e3793c4da35a9a1d3e93d8884d2ea1f0acdf8afe87c7249138a82",
+      "outputSha256": "2f273388ed39dd8fff1e6b5c1f4f35b9144f4dd9ab391cfbcb61b63e64362f2b",
+      "sourceBytes": 63612,
+      "outputBytes": 68832,
+      "gzipBytes": 66657,
+      "brotliBytes": 66166,
       "sourceStats": {
         "scenes": 1,
-        "nodes": 1,
+        "nodes": 3,
         "meshes": 1,
         "materials": 1,
-        "textures": 0,
-        "images": 0,
+        "textures": 1,
+        "images": 1,
         "skins": 0,
         "animations": 0,
-        "triangles": 54,
-        "renderedTriangles": 54,
+        "triangles": 52,
+        "renderedTriangles": 52,
         "drawParts": 1,
         "materialTriangleCounts": {
-          "Lotus_Pad": 54
+          "12_Pcs_Lotus_Leaves_High_Quality_Durable_Prime_Sturdy_Lotus_Lea_2": 52
         },
         "sceneBounds": {
           "min": [
-            -0.3547946810722351,
+            -0.3868640065193176,
             0,
-            -0.3650086224079132
+            -0.3882460594177193
           ],
           "max": [
-            0.39649906754493713,
-            0.006000000052154064,
-            0.3954085409641266
+            0.3868640065193176,
+            1.3090678502303277e-7,
+            0.3882460594177193
           ]
         },
-        "bufferBytes": 2196,
-        "logicalAccessorBytes": 2196,
-        "logicalVertexBytes": 1872,
-        "logicalIndexBytes": 324,
-        "geometryBufferBytes": 2196,
-        "imageBufferBytes": 0,
+        "bufferBytes": 61352,
+        "logicalAccessorBytes": 3376,
+        "logicalVertexBytes": 2752,
+        "logicalIndexBytes": 624,
+        "geometryBufferBytes": 3376,
+        "imageBufferBytes": 57972,
         "nodeNames": [
+          "12_Pcs_Lotus_Leaves_High_Quality_Durable_Prime_Sturdy_Lotus.003_3",
+          "Object_12",
           "lotus-04"
         ],
         "materialNames": [
-          "Lotus_Pad"
+          "12_Pcs_Lotus_Leaves_High_Quality_Durable_Prime_Sturdy_Lotus_Lea_2"
         ],
         "animationNames": [],
-        "extensionsUsed": [],
-        "extensionsRequired": []
+        "extensionsUsed": [
+          "EXT_texture_webp"
+        ],
+        "extensionsRequired": [
+          "EXT_texture_webp"
+        ]
       },
       "outputStats": {
         "scenes": 1,
-        "nodes": 1,
+        "nodes": 3,
         "meshes": 1,
         "materials": 1,
-        "textures": 0,
-        "images": 0,
+        "textures": 1,
+        "images": 1,
         "skins": 0,
         "animations": 0,
-        "triangles": 54,
-        "renderedTriangles": 54,
+        "triangles": 52,
+        "renderedTriangles": 52,
         "drawParts": 1,
         "materialTriangleCounts": {
-          "Lotus_Pad": 54
+          "12_Pcs_Lotus_Leaves_High_Quality_Durable_Prime_Sturdy_Lotus_Lea_2": 52
         },
         "sceneBounds": {
           "min": [
-            -0.354797363,
-            0,
-            -0.365005493
+            -0.38685884909999996,
+            -0.000002088044095127639,
+            -0.3884199665253423
           ],
           "max": [
-            0.396499634,
-            0.00600004196,
-            0.395401001
+            0.38686856610000003,
+            -0.000001982984596693438,
+            0.38843544669740737
           ]
         },
-        "bufferBytes": 1748,
-        "logicalAccessorBytes": 1065,
-        "logicalVertexBytes": 741,
-        "logicalIndexBytes": 324,
-        "geometryBufferBytes": 1104,
-        "imageBufferBytes": 0,
+        "bufferBytes": 66996,
+        "logicalAccessorBytes": 1319,
+        "logicalVertexBytes": 1007,
+        "logicalIndexBytes": 312,
+        "geometryBufferBytes": 1372,
+        "imageBufferBytes": 65096,
         "nodeNames": [
+          "12_Pcs_Lotus_Leaves_High_Quality_Durable_Prime_Sturdy_Lotus.003_3",
+          "Object_12",
           "lotus-04"
         ],
         "materialNames": [
-          "Lotus_Pad"
+          "12_Pcs_Lotus_Leaves_High_Quality_Durable_Prime_Sturdy_Lotus_Lea_2"
         ],
         "animationNames": [],
         "extensionsUsed": [
           "EXT_meshopt_compression",
-          "KHR_mesh_quantization"
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu",
+          "KHR_texture_transform"
         ],
         "extensionsRequired": [
           "EXT_meshopt_compression",
-          "KHR_mesh_quantization"
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
         ]
       },
       "officialValidation": {
         "validatorVersion": "2.0.0-dev.3.10",
         "errors": 0,
         "warnings": 0,
-        "knownKtx2Limitations": 0,
+        "knownKtx2Limitations": 2,
         "inheritedWarnings": 0,
         "inheritedWarningCodes": [],
-        "infos": 2,
+        "infos": 3,
         "hints": 0,
         "drawCalls": 1,
-        "vertices": 39,
-        "triangles": 54
+        "vertices": 53,
+        "triangles": 52
       },
       "report": {
         "generator": "gltfpack 1.2",
         "scene": {
-          "nodeCount": 1,
+          "nodeCount": 3,
           "meshCount": 1,
           "materialCount": 1,
-          "textureCount": 0,
+          "textureCount": 1,
           "animationCount": 0
         },
         "render": {
           "drawCount": 1,
           "instanceCount": 1,
-          "triangleCount": 54
+          "triangleCount": 52
         },
         "data": {
-          "json": 1976,
-          "binary": 644,
+          "json": 3065,
+          "binary": 65624,
           "buffers": {
-            "vertex": 565,
-            "index": 73,
+            "vertex": 450,
+            "index": 70,
             "animation": 0,
             "transform": 0,
-            "image": 0
+            "image": 65096
           }
         }
       }
@@ -22598,141 +23003,152 @@
         "-tu",
         "normal"
       ],
-      "cacheKey": "dfd20ab39cca37c59f9e3743421e37c290f8971f7f8fea2592ce0dd00d788193",
-      "sourceSha256": "3ec07d92f13651afc3891f4effb7a8c4b2f0f2e67c935884c7e5a891a23337b9",
-      "outputSha256": "e60fe15cd5b015ea44f81b2d47e6f79f6a49562a50cbbabb19424e689e18bb4c",
-      "sourceBytes": 4164,
-      "outputBytes": 2892,
-      "gzipBytes": 1266,
-      "brotliBytes": 1187,
+      "cacheKey": "6c1e499ea50488f1c2fc2357848a7d246c5f46d57e6282b1106faacb8b0e9cd7",
+      "sourceSha256": "d8563a4948ad6f9103851e17bfacbfd9518d8cf884003f99a740237433266797",
+      "outputSha256": "434469bc6c58fdb640b1b83b2925d1a0016b164e387ed6b1b45abf6fa607a40a",
+      "sourceBytes": 67204,
+      "outputBytes": 69200,
+      "gzipBytes": 66945,
+      "brotliBytes": 66441,
       "sourceStats": {
         "scenes": 1,
-        "nodes": 1,
+        "nodes": 3,
         "meshes": 1,
         "materials": 1,
-        "textures": 0,
-        "images": 0,
+        "textures": 1,
+        "images": 1,
         "skins": 0,
         "animations": 0,
-        "triangles": 72,
-        "renderedTriangles": 72,
+        "triangles": 116,
+        "renderedTriangles": 116,
         "drawParts": 1,
         "materialTriangleCounts": {
-          "Lotus_Pad": 72
+          "12_Pcs_Lotus_Leaves_High_Quality_Durable_Prime_Sturdy_Lotus_Lea_2": 116
         },
         "sceneBounds": {
           "min": [
-            -0.47842705249786377,
+            -0.49568402767181396,
             0,
-            -0.4297504425048828
+            -0.4785161018371511
           ],
           "max": [
-            0.4775305688381195,
-            0.006000000052154064,
-            0.500055193901062
+            0.49568402767181396,
+            1.6134356800590055e-7,
+            0.4785161018371511
           ]
         },
-        "bufferBytes": 2880,
-        "logicalAccessorBytes": 2880,
-        "logicalVertexBytes": 2448,
-        "logicalIndexBytes": 432,
-        "geometryBufferBytes": 2880,
-        "imageBufferBytes": 0,
+        "bufferBytes": 64936,
+        "logicalAccessorBytes": 6960,
+        "logicalVertexBytes": 5568,
+        "logicalIndexBytes": 1392,
+        "geometryBufferBytes": 6960,
+        "imageBufferBytes": 57972,
         "nodeNames": [
+          "12_Pcs_Lotus_Leaves_High_Quality_Durable_Prime_Sturdy_Lotus.005_10",
+          "Object_29",
           "lotus-11"
         ],
         "materialNames": [
-          "Lotus_Pad"
+          "12_Pcs_Lotus_Leaves_High_Quality_Durable_Prime_Sturdy_Lotus_Lea_2"
         ],
         "animationNames": [],
-        "extensionsUsed": [],
-        "extensionsRequired": []
+        "extensionsUsed": [
+          "EXT_texture_webp"
+        ],
+        "extensionsRequired": [
+          "EXT_texture_webp"
+        ]
       },
       "outputStats": {
         "scenes": 1,
-        "nodes": 1,
+        "nodes": 3,
         "meshes": 1,
         "materials": 1,
-        "textures": 0,
-        "images": 0,
+        "textures": 1,
+        "images": 1,
         "skins": 0,
         "animations": 0,
-        "triangles": 72,
-        "renderedTriangles": 72,
+        "triangles": 116,
+        "renderedTriangles": 116,
         "drawParts": 1,
         "materialTriangleCounts": {
-          "Lotus_Pad": 72
+          "12_Pcs_Lotus_Leaves_High_Quality_Durable_Prime_Sturdy_Lotus_Lea_2": 116
         },
         "sceneBounds": {
           "min": [
-            -0.478424072,
-            0,
-            -0.429748535
+            -0.4957264640000001,
+            0.000003900842536874727,
+            -0.47847257504286134
           ],
           "max": [
-            0.477523804,
-            0.00600004196,
-            0.500061035
+            0.495667576,
+            0.0000040302684465864935,
+            0.4785586319694506
           ]
         },
-        "bufferBytes": 2228,
-        "logicalAccessorBytes": 1401,
-        "logicalVertexBytes": 969,
-        "logicalIndexBytes": 432,
-        "geometryBufferBytes": 1452,
-        "imageBufferBytes": 0,
+        "bufferBytes": 69020,
+        "logicalAccessorBytes": 2919,
+        "logicalVertexBytes": 2223,
+        "logicalIndexBytes": 696,
+        "geometryBufferBytes": 3036,
+        "imageBufferBytes": 65096,
         "nodeNames": [
+          "12_Pcs_Lotus_Leaves_High_Quality_Durable_Prime_Sturdy_Lotus.005_10",
+          "Object_29",
           "lotus-11"
         ],
         "materialNames": [
-          "Lotus_Pad"
+          "12_Pcs_Lotus_Leaves_High_Quality_Durable_Prime_Sturdy_Lotus_Lea_2"
         ],
         "animationNames": [],
         "extensionsUsed": [
           "EXT_meshopt_compression",
-          "KHR_mesh_quantization"
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu",
+          "KHR_texture_transform"
         ],
         "extensionsRequired": [
           "EXT_meshopt_compression",
-          "KHR_mesh_quantization"
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
         ]
       },
       "officialValidation": {
         "validatorVersion": "2.0.0-dev.3.10",
         "errors": 0,
         "warnings": 0,
-        "knownKtx2Limitations": 0,
+        "knownKtx2Limitations": 2,
         "inheritedWarnings": 0,
         "inheritedWarningCodes": [],
-        "infos": 2,
+        "infos": 3,
         "hints": 0,
         "drawCalls": 1,
-        "vertices": 51,
-        "triangles": 72
+        "vertices": 117,
+        "triangles": 116
       },
       "report": {
         "generator": "gltfpack 1.2",
         "scene": {
-          "nodeCount": 1,
+          "nodeCount": 3,
           "meshCount": 1,
           "materialCount": 1,
-          "textureCount": 0,
+          "textureCount": 1,
           "animationCount": 0
         },
         "render": {
           "drawCount": 1,
           "instanceCount": 1,
-          "triangleCount": 72
+          "triangleCount": 116
         },
         "data": {
-          "json": 1977,
-          "binary": 776,
+          "json": 3075,
+          "binary": 65984,
           "buffers": {
-            "vertex": 679,
-            "index": 92,
+            "vertex": 744,
+            "index": 134,
             "animation": 0,
             "transform": 0,
-            "image": 0
+            "image": 65096
           }
         }
       }
@@ -23777,7 +24193,7 @@
       "scene": "/assets/animals/crow-flight.glb",
       "source": "assets/extracted/animals/crow-flight.glb",
       "output": "public/assets/animals/crow-flight.glb",
-      "profile": "standardScatter",
+      "profile": "alphaCriticalScatter",
       "optimizerArgs": [
         "-cc",
         "-kn",
@@ -23795,171 +24211,280 @@
         "-tj",
         "1",
         "-tc",
-        "color,attrib",
+        "attrib",
         "-tu",
-        "normal"
+        "color,normal"
       ],
-      "cacheKey": "1e245628f47758f8a4922cbea0e7bcc2e59b343079076996865607d85ce4f1ad",
-      "sourceSha256": "5cc39831e73a8c45f307eb642d76c1d9d90f0743e2ec49280a3c9018ccdd6c8c",
-      "outputSha256": "787ee9541ef6b78f4421b2547fd7c1508423a0e6c8b0e8c3e9596afcfe37eb49",
-      "sourceBytes": 13612,
-      "outputBytes": 9396,
-      "gzipBytes": 3352,
-      "brotliBytes": 3079,
+      "cacheKey": "158768388387f97ed3e4fe9769de25b7f5798ba03ed7b9feecca1492ab0b2b0a",
+      "sourceSha256": "3accb1d4d5488e7b657ed2b02b88d68cff0fe4885508f3e47c523e2e70f881c2",
+      "outputSha256": "f80306738ed4994703882f83c3440a8d7c6c55697f4a7a329077274512a162e3",
+      "sourceBytes": 5134844,
+      "outputBytes": 535000,
+      "gzipBytes": 474065,
+      "brotliBytes": 470408,
       "sourceStats": {
         "scenes": 1,
-        "nodes": 8,
+        "nodes": 60,
         "meshes": 1,
-        "materials": 3,
-        "textures": 0,
-        "images": 0,
+        "materials": 1,
+        "textures": 1,
+        "images": 1,
         "skins": 1,
         "animations": 1,
-        "triangles": 116,
-        "renderedTriangles": 116,
-        "drawParts": 3,
+        "triangles": 17034,
+        "renderedTriangles": 17034,
+        "drawParts": 1,
         "materialTriangleCounts": {
-          "crow_beak": 4,
-          "crow_body": 80,
-          "crow_wings": 32
+          "MI_Crow": 17034
         },
         "sceneBounds": {
           "min": [
-            -1.6799999475479126,
-            -0.1704999953508377,
-            -1.0230000019073486
+            -1.4431264155083086,
+            -0.9974181586925175,
+            -0.7710666127447833
           ],
           "max": [
-            1.6799999475479126,
-            0.1704999953508377,
-            0.9610000252723694
+            1.4431264155083086,
+            0.6726485311785901,
+            0.005469221766519423
           ]
         },
-        "bufferBytes": 8080,
-        "logicalAccessorBytes": 8080,
-        "logicalVertexBytes": 5236,
-        "logicalIndexBytes": 696,
-        "geometryBufferBytes": 5932,
-        "imageBufferBytes": 0,
+        "bufferBytes": 4789968,
+        "logicalAccessorBytes": 4566432,
+        "logicalVertexBytes": 1002904,
+        "logicalIndexBytes": 204408,
+        "geometryBufferBytes": 1207312,
+        "imageBufferBytes": 223536,
         "nodeNames": [
-          "crow_model",
-          "root",
-          "wing_l_inner",
-          "wing_l_mid",
-          "wing_l_tip",
-          "wing_r_inner",
-          "wing_r_mid",
-          "wing_r_tip"
+          "1fd3656f902346d28b9700fc4d682630.fbx",
+          "Bip001--L-Wing01_026",
+          "Bip001--L-Wing02_027",
+          "Bip001--L-Wing02_Scale_032",
+          "Bip001--L-Wing02_Scale_end_033",
+          "Bip001--L-Wing02_Scale_end_end_034",
+          "Bip001--L-Wing02_Scale_end_end_end_049",
+          "Bip001--L-Wing03_028",
+          "Bip001--L-Wing03_Scale_029",
+          "Bip001--L-Wing03_Scale_end_030",
+          "Bip001--L-Wing03_Scale_end_end_031",
+          "Bip001--L-Wing03_Scale_end_end_end_048",
+          "Bip001--R-Wing01_035",
+          "Bip001--R-Wing02_036",
+          "Bip001--R-Wing02_Scale_041",
+          "Bip001--R-Wing02_Scale_end_042",
+          "Bip001--R-Wing02_Scale_end_end_043",
+          "Bip001--R-Wing02_Scale_end_end_end_051",
+          "Bip001--R-Wing03_037",
+          "Bip001--R-Wing03_Scale_038",
+          "Bip001--R-Wing03_Scale_end_039",
+          "Bip001--R-Wing03_Scale_end_end_040",
+          "Bip001--R-Wing03_Scale_end_end_end_050",
+          "Bip001-L-Calf_06",
+          "Bip001-L-Foot_07",
+          "Bip001-L-Thigh_05",
+          "Bip001-L-Toe0_00",
+          "Bip001-L-Toe0_end_08",
+          "Bip001-L-Toe0_end_end_09",
+          "Bip001-L-Toe0_end_end_end_044",
+          "Bip001-Pelvis_03",
+          "Bip001-R-Calf_011",
+          "Bip001-R-Foot_012",
+          "Bip001-R-Thigh_010",
+          "Bip001-R-Toe0_013",
+          "Bip001-R-Toe0_end_014",
+          "Bip001-R-Toe0_end_end_015",
+          "Bip001-R-Toe0_end_end_end_045",
+          "Bip001-Spine_04",
+          "Bip001-Tail_016",
+          "Bip001-Tail_01_017",
+          "Bip001-Tail_01_end_018",
+          "Bip001-Tail_01_end_end_019",
+          "Bip001-Tail_01_end_end_end_046",
+          "Bip001-chest_020",
+          "Bip001-head_022",
+          "Bip001-kluv_023",
+          "Bip001-kluv_end_024",
+          "Bip001-kluv_end_end_025",
+          "Bip001-kluv_end_end_end_047",
+          "Bip001-neck_021",
+          "Bip001_02",
+          "Object_2",
+          "Object_5",
+          "Object_60",
+          "RootNode",
+          "Root_01",
+          "SKM_Crow",
+          "Sketchfab_model",
+          "_rootJoint"
         ],
         "materialNames": [
-          "crow_beak",
-          "crow_body",
-          "crow_wings"
+          "MI_Crow"
         ],
         "animationNames": [
           "SKM_Crow|SKM_Crow|Crow_Fly"
         ],
-        "extensionsUsed": [],
-        "extensionsRequired": []
+        "extensionsUsed": [
+          "EXT_texture_webp",
+          "KHR_materials_ior",
+          "KHR_materials_specular"
+        ],
+        "extensionsRequired": [
+          "EXT_texture_webp"
+        ]
       },
       "outputStats": {
         "scenes": 1,
-        "nodes": 8,
+        "nodes": 60,
         "meshes": 1,
-        "materials": 3,
-        "textures": 0,
-        "images": 0,
+        "materials": 1,
+        "textures": 1,
+        "images": 1,
         "skins": 1,
         "animations": 1,
-        "triangles": 116,
-        "renderedTriangles": 116,
-        "drawParts": 3,
+        "triangles": 17034,
+        "renderedTriangles": 17034,
+        "drawParts": 1,
         "materialTriangleCounts": {
-          "crow_beak": 4,
-          "crow_body": 80,
-          "crow_wings": 32
+          "MI_Crow": 17034
         },
         "sceneBounds": {
           "min": [
-            -1.67999268,
-            -0.170501709,
-            -1.02301025
+            -1.44314019181529,
+            -0.9974016124086936,
+            -0.7710627365841115
           ],
           "max": [
-            1.67999268,
-            0.170501709,
-            0.960998535
+            1.44314019181529,
+            0.672652676712871,
+            0.005469246268442544
           ]
         },
-        "bufferBytes": 9612,
-        "logicalAccessorBytes": 7155,
-        "logicalVertexBytes": 2059,
-        "logicalIndexBytes": 696,
-        "geometryBufferBytes": 2832,
-        "imageBufferBytes": 0,
+        "bufferBytes": 1146488,
+        "logicalAccessorBytes": 611399,
+        "logicalVertexBytes": 483003,
+        "logicalIndexBytes": 102204,
+        "geometryBufferBytes": 603096,
+        "imageBufferBytes": 273887,
         "nodeNames": [
-          "crow_model",
-          "root",
-          "wing_l_inner",
-          "wing_l_mid",
-          "wing_l_tip",
-          "wing_r_inner",
-          "wing_r_mid",
-          "wing_r_tip"
+          "1fd3656f902346d28b9700fc4d682630.fbx",
+          "Bip001--L-Wing01_026",
+          "Bip001--L-Wing02_027",
+          "Bip001--L-Wing02_Scale_032",
+          "Bip001--L-Wing02_Scale_end_033",
+          "Bip001--L-Wing02_Scale_end_end_034",
+          "Bip001--L-Wing02_Scale_end_end_end_049",
+          "Bip001--L-Wing03_028",
+          "Bip001--L-Wing03_Scale_029",
+          "Bip001--L-Wing03_Scale_end_030",
+          "Bip001--L-Wing03_Scale_end_end_031",
+          "Bip001--L-Wing03_Scale_end_end_end_048",
+          "Bip001--R-Wing01_035",
+          "Bip001--R-Wing02_036",
+          "Bip001--R-Wing02_Scale_041",
+          "Bip001--R-Wing02_Scale_end_042",
+          "Bip001--R-Wing02_Scale_end_end_043",
+          "Bip001--R-Wing02_Scale_end_end_end_051",
+          "Bip001--R-Wing03_037",
+          "Bip001--R-Wing03_Scale_038",
+          "Bip001--R-Wing03_Scale_end_039",
+          "Bip001--R-Wing03_Scale_end_end_040",
+          "Bip001--R-Wing03_Scale_end_end_end_050",
+          "Bip001-L-Calf_06",
+          "Bip001-L-Foot_07",
+          "Bip001-L-Thigh_05",
+          "Bip001-L-Toe0_00",
+          "Bip001-L-Toe0_end_08",
+          "Bip001-L-Toe0_end_end_09",
+          "Bip001-L-Toe0_end_end_end_044",
+          "Bip001-Pelvis_03",
+          "Bip001-R-Calf_011",
+          "Bip001-R-Foot_012",
+          "Bip001-R-Thigh_010",
+          "Bip001-R-Toe0_013",
+          "Bip001-R-Toe0_end_014",
+          "Bip001-R-Toe0_end_end_015",
+          "Bip001-R-Toe0_end_end_end_045",
+          "Bip001-Spine_04",
+          "Bip001-Tail_016",
+          "Bip001-Tail_01_017",
+          "Bip001-Tail_01_end_018",
+          "Bip001-Tail_01_end_end_019",
+          "Bip001-Tail_01_end_end_end_046",
+          "Bip001-chest_020",
+          "Bip001-head_022",
+          "Bip001-kluv_023",
+          "Bip001-kluv_end_024",
+          "Bip001-kluv_end_end_025",
+          "Bip001-kluv_end_end_end_047",
+          "Bip001-neck_021",
+          "Bip001_02",
+          "Object_2",
+          "Object_5",
+          "Object_60",
+          "RootNode",
+          "Root_01",
+          "SKM_Crow",
+          "Sketchfab_model",
+          "_rootJoint"
         ],
         "materialNames": [
-          "crow_beak",
-          "crow_body",
-          "crow_wings"
+          "MI_Crow"
         ],
         "animationNames": [
           "SKM_Crow|SKM_Crow|Crow_Fly"
         ],
         "extensionsUsed": [
           "EXT_meshopt_compression",
-          "KHR_mesh_quantization"
+          "KHR_materials_ior",
+          "KHR_materials_specular",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu",
+          "KHR_texture_transform"
         ],
         "extensionsRequired": [
           "EXT_meshopt_compression",
-          "KHR_mesh_quantization"
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
         ]
       },
       "officialValidation": {
         "validatorVersion": "2.0.0-dev.3.10",
         "errors": 0,
         "warnings": 0,
-        "knownKtx2Limitations": 0,
-        "inheritedWarnings": 0,
-        "inheritedWarningCodes": [],
-        "infos": 2,
+        "knownKtx2Limitations": 2,
+        "inheritedWarnings": 1,
+        "inheritedWarningCodes": [
+          "NODE_SKINNED_MESH_NON_ROOT"
+        ],
+        "infos": 3,
         "hints": 0,
-        "drawCalls": 3,
-        "vertices": 77,
-        "triangles": 116
+        "drawCalls": 1,
+        "vertices": 17889,
+        "triangles": 17034
       },
       "report": {
         "generator": "gltfpack 1.2",
         "scene": {
-          "nodeCount": 8,
+          "nodeCount": 60,
           "meshCount": 1,
-          "materialCount": 3,
-          "textureCount": 0,
+          "materialCount": 1,
+          "textureCount": 1,
           "animationCount": 1
         },
         "render": {
-          "drawCount": 3,
-          "instanceCount": 3,
-          "triangleCount": 116
+          "drawCount": 1,
+          "instanceCount": 1,
+          "triangleCount": 17034
         },
         "data": {
-          "json": 6875,
-          "binary": 2380,
+          "json": 17656,
+          "binary": 517200,
           "buffers": {
-            "vertex": 1069,
-            "index": 140,
-            "animation": 935,
-            "transform": 220,
-            "image": 0
+            "vertex": 215123,
+            "index": 17692,
+            "animation": 8238,
+            "transform": 2248,
+            "image": 273887
           }
         }
       }
@@ -23990,167 +24515,298 @@
         "-tu",
         "normal"
       ],
-      "cacheKey": "8c75f45b1d003b9cd28831052eeef4b37918a01cf18d12911d86b234acda79f8",
-      "sourceSha256": "3e0edb32634e9f1bb4cb058e8418bf9c37200467463013ce6c4fb5992612871b",
-      "outputSha256": "e9974eef22c220c1f32a54d160ba7d6929108f558bc322516792a677da4f9033",
-      "sourceBytes": 13512,
-      "outputBytes": 8744,
-      "gzipBytes": 2911,
-      "brotliBytes": 2704,
+      "cacheKey": "6dc6fcc51ae9de01b34bd3505b0b3071292a6984fdcb873e90dcebb9f093d67f",
+      "sourceSha256": "f247b0d636103a6a13067e6bbccc45f5fa5af5d54bbc20cdf281600be0e3e20b",
+      "outputSha256": "8aa7fdd6d77a5dd3c91965c1fedac7482dd207738bc77a9a688b1ea1ad93451f",
+      "sourceBytes": 3580912,
+      "outputBytes": 566024,
+      "gzipBytes": 545865,
+      "brotliBytes": 543270,
       "sourceStats": {
         "scenes": 1,
-        "nodes": 8,
-        "meshes": 1,
-        "materials": 3,
-        "textures": 0,
-        "images": 0,
+        "nodes": 69,
+        "meshes": 2,
+        "materials": 2,
+        "textures": 4,
+        "images": 4,
         "skins": 1,
         "animations": 1,
-        "triangles": 116,
-        "renderedTriangles": 116,
-        "drawParts": 3,
+        "triangles": 2242,
+        "renderedTriangles": 2242,
+        "drawParts": 2,
         "materialTriangleCounts": {
-          "seagull_beak": 4,
-          "seagull_body": 80,
-          "seagull_wings": 32
+          "M_SeagullBody": 2194,
+          "M_SeagullWings": 48
         },
         "sceneBounds": {
           "min": [
-            -1.5750000476837158,
-            -0.148499995470047,
-            -0.890999972820282
+            -1.6388084968128,
+            0.016690716053564952,
+            -0.6168174627976565
           ],
           "max": [
-            1.5750000476837158,
-            0.15150000154972076,
-            0.8370000123977661
+            1.6388080718609055,
+            0.9715930141498849,
+            0.8117696157837643
           ]
         },
-        "bufferBytes": 8080,
-        "logicalAccessorBytes": 8080,
-        "logicalVertexBytes": 5236,
-        "logicalIndexBytes": 696,
-        "geometryBufferBytes": 5932,
-        "imageBufferBytes": 0,
+        "bufferBytes": 3400000,
+        "logicalAccessorBytes": 2943820,
+        "logicalVertexBytes": 104688,
+        "logicalIndexBytes": 26904,
+        "geometryBufferBytes": 131592,
+        "imageBufferBytes": 456170,
         "nodeNames": [
-          "root",
-          "seagull_model",
-          "wing_l_inner",
-          "wing_l_mid",
-          "wing_l_tip",
-          "wing_r_inner",
-          "wing_r_mid",
-          "wing_r_tip"
+          "Head_JawEndSHJnt_021",
+          "Head_JawEndSHJnt_021_scaleCompensation",
+          "Head_JawSHJnt_020",
+          "Head_JawSHJnt_020_scaleCompensation",
+          "Head_TopSHJnt_022",
+          "Head_TopSHJnt_022_scaleCompensation",
+          "Hips_04",
+          "Hips_04_scaleCompensation",
+          "LEFT_Eye_01SHJnt_023",
+          "LEFT_Eye_01SHJnt_023_scaleCompensation",
+          "LEFT_Leg_AnkleSHJnt_07",
+          "LEFT_Leg_AnkleSHJnt_07_scaleCompensation",
+          "LEFT_Leg_BallSHJnt_08",
+          "LEFT_Leg_BallSHJnt_08_scaleCompensation",
+          "LEFT_Leg_HipSHJnt_05",
+          "LEFT_Leg_HipSHJnt_05_scaleCompensation",
+          "LEFT_Leg_KneeSHJnt_06",
+          "LEFT_Leg_KneeSHJnt_06_scaleCompensation",
+          "LEFT_Leg_ToeSHJnt_09",
+          "LEFT_Leg_ToeSHJnt_09_scaleCompensation",
+          "LEFT_Wing_01_01SHJnt_025",
+          "LEFT_Wing_01_01SHJnt_025_scaleCompensation",
+          "LEFT_Wing_01_02SHJnt_026",
+          "LEFT_Wing_01_02SHJnt_026_scaleCompensation",
+          "LEFT_Wing_01_03SHJnt_027",
+          "LEFT_Wing_01_03SHJnt_027_scaleCompensation",
+          "LEFT_Wing_01_04SHJnt_00",
+          "LEFT_Wing_01_04SHJnt_00_scaleCompensation",
+          "Neck_01SHJnt_018",
+          "Neck_01SHJnt_018_scaleCompensation",
+          "Neck_TopSHJnt_019",
+          "Neck_TopSHJnt_019_scaleCompensation",
+          "Object_2",
+          "Object_4",
+          "Object_7",
+          "Object_9",
+          "RIGHT_Eye_01SHJnt_024",
+          "RIGHT_Eye_01SHJnt_024_scaleCompensation",
+          "RIGHT_Leg_AnkleSHJnt_012",
+          "RIGHT_Leg_AnkleSHJnt_012_scaleCompensation",
+          "RIGHT_Leg_BallSHJnt_013",
+          "RIGHT_Leg_BallSHJnt_013_scaleCompensation",
+          "RIGHT_Leg_HipSHJnt_010",
+          "RIGHT_Leg_HipSHJnt_010_scaleCompensation",
+          "RIGHT_Leg_KneeSHJnt_011",
+          "RIGHT_Leg_KneeSHJnt_011_scaleCompensation",
+          "RIGHT_Leg_ToeSHJnt_014",
+          "RIGHT_Leg_ToeSHJnt_014_scaleCompensation",
+          "RIGHT_Wing_01_01SHJnt_028",
+          "RIGHT_Wing_01_01SHJnt_028_scaleCompensation",
+          "RIGHT_Wing_01_02SHJnt_029",
+          "RIGHT_Wing_01_02SHJnt_029_scaleCompensation",
+          "RIGHT_Wing_01_03SHJnt_030",
+          "RIGHT_Wing_01_03SHJnt_030_scaleCompensation",
+          "RIGHT_Wing_01_04SHJnt_031",
+          "RIGHT_Wing_01_04SHJnt_031_scaleCompensation",
+          "RL_BoneRoot_01",
+          "RootNode",
+          "RootNode_0_02",
+          "Seagull_03",
+          "Sketchfab_model",
+          "Spine_01SHJnt_016",
+          "Spine_01SHJnt_016_scaleCompensation",
+          "Spine_TopSHJnt_017",
+          "Spine_TopSHJnt_017_scaleCompensation",
+          "Tail_01_01SHJnt_015",
+          "Tail_01_01SHJnt_015_scaleCompensation",
+          "_rootJoint",
+          "ab675991fa8548cd89ab77d4da60de4d.fbx"
         ],
         "materialNames": [
-          "seagull_beak",
-          "seagull_body",
-          "seagull_wings"
+          "M_SeagullBody",
+          "M_SeagullWings"
         ],
         "animationNames": [
           "fly"
         ],
-        "extensionsUsed": [],
-        "extensionsRequired": []
+        "extensionsUsed": [
+          "EXT_texture_webp",
+          "KHR_materials_ior",
+          "KHR_materials_specular"
+        ],
+        "extensionsRequired": [
+          "EXT_texture_webp"
+        ]
       },
       "outputStats": {
         "scenes": 1,
-        "nodes": 8,
-        "meshes": 1,
-        "materials": 3,
-        "textures": 0,
-        "images": 0,
+        "nodes": 69,
+        "meshes": 2,
+        "materials": 2,
+        "textures": 4,
+        "images": 4,
         "skins": 1,
         "animations": 1,
-        "triangles": 116,
-        "renderedTriangles": 116,
-        "drawParts": 3,
+        "triangles": 2242,
+        "renderedTriangles": 2242,
+        "drawParts": 2,
         "materialTriangleCounts": {
-          "seagull_beak": 4,
-          "seagull_body": 80,
-          "seagull_wings": 32
+          "M_SeagullBody": 2194,
+          "M_SeagullWings": 48
         },
         "sceneBounds": {
           "min": [
-            -1.57501221,
-            -0.148498535,
-            -0.890991211
+            -1.638831968616179,
+            0.016690382063750852,
+            -0.6168261867828457
           ],
           "max": [
-            1.57501221,
-            0.151496887,
-            0.837005615
+            1.6388319686161792,
+            0.9715828048521382,
+            0.8117736777098461
           ]
         },
-        "bufferBytes": 6436,
-        "logicalAccessorBytes": 4555,
-        "logicalVertexBytes": 2059,
-        "logicalIndexBytes": 696,
-        "geometryBufferBytes": 2832,
-        "imageBufferBytes": 0,
+        "bufferBytes": 612840,
+        "logicalAccessorBytes": 66210,
+        "logicalVertexBytes": 45074,
+        "logicalIndexBytes": 13452,
+        "geometryBufferBytes": 59980,
+        "imageBufferBytes": 518327,
         "nodeNames": [
-          "root",
-          "seagull_model",
-          "wing_l_inner",
-          "wing_l_mid",
-          "wing_l_tip",
-          "wing_r_inner",
-          "wing_r_mid",
-          "wing_r_tip"
+          "Head_JawEndSHJnt_021",
+          "Head_JawEndSHJnt_021_scaleCompensation",
+          "Head_JawSHJnt_020",
+          "Head_JawSHJnt_020_scaleCompensation",
+          "Head_TopSHJnt_022",
+          "Head_TopSHJnt_022_scaleCompensation",
+          "Hips_04",
+          "Hips_04_scaleCompensation",
+          "LEFT_Eye_01SHJnt_023",
+          "LEFT_Eye_01SHJnt_023_scaleCompensation",
+          "LEFT_Leg_AnkleSHJnt_07",
+          "LEFT_Leg_AnkleSHJnt_07_scaleCompensation",
+          "LEFT_Leg_BallSHJnt_08",
+          "LEFT_Leg_BallSHJnt_08_scaleCompensation",
+          "LEFT_Leg_HipSHJnt_05",
+          "LEFT_Leg_HipSHJnt_05_scaleCompensation",
+          "LEFT_Leg_KneeSHJnt_06",
+          "LEFT_Leg_KneeSHJnt_06_scaleCompensation",
+          "LEFT_Leg_ToeSHJnt_09",
+          "LEFT_Leg_ToeSHJnt_09_scaleCompensation",
+          "LEFT_Wing_01_01SHJnt_025",
+          "LEFT_Wing_01_01SHJnt_025_scaleCompensation",
+          "LEFT_Wing_01_02SHJnt_026",
+          "LEFT_Wing_01_02SHJnt_026_scaleCompensation",
+          "LEFT_Wing_01_03SHJnt_027",
+          "LEFT_Wing_01_03SHJnt_027_scaleCompensation",
+          "LEFT_Wing_01_04SHJnt_00",
+          "LEFT_Wing_01_04SHJnt_00_scaleCompensation",
+          "Neck_01SHJnt_018",
+          "Neck_01SHJnt_018_scaleCompensation",
+          "Neck_TopSHJnt_019",
+          "Neck_TopSHJnt_019_scaleCompensation",
+          "Object_2",
+          "Object_4",
+          "Object_7",
+          "Object_9",
+          "RIGHT_Eye_01SHJnt_024",
+          "RIGHT_Eye_01SHJnt_024_scaleCompensation",
+          "RIGHT_Leg_AnkleSHJnt_012",
+          "RIGHT_Leg_AnkleSHJnt_012_scaleCompensation",
+          "RIGHT_Leg_BallSHJnt_013",
+          "RIGHT_Leg_BallSHJnt_013_scaleCompensation",
+          "RIGHT_Leg_HipSHJnt_010",
+          "RIGHT_Leg_HipSHJnt_010_scaleCompensation",
+          "RIGHT_Leg_KneeSHJnt_011",
+          "RIGHT_Leg_KneeSHJnt_011_scaleCompensation",
+          "RIGHT_Leg_ToeSHJnt_014",
+          "RIGHT_Leg_ToeSHJnt_014_scaleCompensation",
+          "RIGHT_Wing_01_01SHJnt_028",
+          "RIGHT_Wing_01_01SHJnt_028_scaleCompensation",
+          "RIGHT_Wing_01_02SHJnt_029",
+          "RIGHT_Wing_01_02SHJnt_029_scaleCompensation",
+          "RIGHT_Wing_01_03SHJnt_030",
+          "RIGHT_Wing_01_03SHJnt_030_scaleCompensation",
+          "RIGHT_Wing_01_04SHJnt_031",
+          "RIGHT_Wing_01_04SHJnt_031_scaleCompensation",
+          "RL_BoneRoot_01",
+          "RootNode",
+          "RootNode_0_02",
+          "Seagull_03",
+          "Sketchfab_model",
+          "Spine_01SHJnt_016",
+          "Spine_01SHJnt_016_scaleCompensation",
+          "Spine_TopSHJnt_017",
+          "Spine_TopSHJnt_017_scaleCompensation",
+          "Tail_01_01SHJnt_015",
+          "Tail_01_01SHJnt_015_scaleCompensation",
+          "_rootJoint",
+          "ab675991fa8548cd89ab77d4da60de4d.fbx"
         ],
         "materialNames": [
-          "seagull_beak",
-          "seagull_body",
-          "seagull_wings"
+          "M_SeagullBody",
+          "M_SeagullWings"
         ],
         "animationNames": [
           "fly"
         ],
         "extensionsUsed": [
           "EXT_meshopt_compression",
-          "KHR_mesh_quantization"
+          "KHR_materials_ior",
+          "KHR_materials_specular",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu",
+          "KHR_texture_transform"
         ],
         "extensionsRequired": [
           "EXT_meshopt_compression",
-          "KHR_mesh_quantization"
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
         ]
       },
       "officialValidation": {
         "validatorVersion": "2.0.0-dev.3.10",
         "errors": 0,
         "warnings": 0,
-        "knownKtx2Limitations": 0,
-        "inheritedWarnings": 0,
-        "inheritedWarningCodes": [],
-        "infos": 2,
+        "knownKtx2Limitations": 8,
+        "inheritedWarnings": 2,
+        "inheritedWarningCodes": [
+          "NODE_SKINNED_MESH_NON_ROOT"
+        ],
+        "infos": 6,
         "hints": 0,
-        "drawCalls": 3,
-        "vertices": 77,
-        "triangles": 116
+        "drawCalls": 2,
+        "vertices": 1454,
+        "triangles": 2242
       },
       "report": {
         "generator": "gltfpack 1.2",
         "scene": {
-          "nodeCount": 8,
-          "meshCount": 1,
-          "materialCount": 3,
-          "textureCount": 0,
+          "nodeCount": 69,
+          "meshCount": 2,
+          "materialCount": 2,
+          "textureCount": 4,
           "animationCount": 1
         },
         "render": {
-          "drawCount": 3,
-          "instanceCount": 3,
-          "triangleCount": 116
+          "drawCount": 2,
+          "instanceCount": 2,
+          "triangleCount": 2242
         },
         "data": {
-          "json": 6799,
-          "binary": 1804,
+          "json": 20705,
+          "binary": 545176,
           "buffers": {
-            "vertex": 1062,
-            "index": 140,
-            "animation": 389,
-            "transform": 199,
-            "image": 0
+            "vertex": 20370,
+            "index": 2624,
+            "animation": 2190,
+            "transform": 1644,
+            "image": 518327
           }
         }
       }
@@ -24181,13 +24837,13 @@
         "-tu",
         "normal"
       ],
-      "cacheKey": "a9156d9114c1aea94d817407574b53a1e1cb6776a856c4fe0ecf6e3cf3a2bc00",
-      "sourceSha256": "0008e2f3970d48f8dd7a31974ee3f86dd0805b3b3455829fa5214d2e788cb8c3",
-      "outputSha256": "d94dba920f920dfda4197e727ea21a88123c6cd322bc77e4f14c9370f2929c7d",
-      "sourceBytes": 2981340,
-      "outputBytes": 879636,
-      "gzipBytes": 786678,
-      "brotliBytes": 782734,
+      "cacheKey": "384500fb5e1abe57a9d71319b9e864f8f6dccc27635bff6ecd63e1e2f96b935a",
+      "sourceSha256": "ae11086c58a56d45e20b28d5d7ee43b8ce13d8d4a14912ff6047bc55c496160e",
+      "outputSha256": "f8f0326ead088d6a322ea7e4fd5e847ca00fbde10451e7692fc5a97ef01d3b8e",
+      "sourceBytes": 2981624,
+      "outputBytes": 879920,
+      "gzipBytes": 786860,
+      "brotliBytes": 783027,
       "sourceStats": {
         "scenes": 1,
         "nodes": 30,
@@ -24381,7 +25037,7 @@
           "triangleCount": 31077
         },
         "data": {
-          "json": 17174,
+          "json": 17459,
           "binary": 862316,
           "buffers": {
             "vertex": 541795,
@@ -24419,13 +25075,13 @@
         "-tu",
         "normal"
       ],
-      "cacheKey": "aa55a70d103debb1efa3fa54c0a4693259f06ae31a7c12b7b227112d0f8ead4b",
-      "sourceSha256": "c42ec76fc3a3ad4985584eaa71f131ec02580d26b1f9827c31bfed97689438fd",
-      "outputSha256": "c6dc5b0198ab33cfcf914db2e852c3d8c7c87e37afe6030719d0f5db13a7eb9c",
-      "sourceBytes": 5942916,
-      "outputBytes": 1362592,
-      "gzipBytes": 1166968,
-      "brotliBytes": 1164717,
+      "cacheKey": "0c29a8d7c794f8724b56af71d5da4398d68d06f759ea503592bf5d84c9097cef",
+      "sourceSha256": "52bf5cbf70a89db4bb791982af54901cab3d00174729587d664c6159a7c80825",
+      "outputSha256": "25a95ac14561e3b1349ca1344ffd00450f9eaf8bcffb6486d7094ee36fe20ae2",
+      "sourceBytes": 5943200,
+      "outputBytes": 1362876,
+      "gzipBytes": 1167120,
+      "brotliBytes": 1164815,
       "sourceStats": {
         "scenes": 1,
         "nodes": 26,
@@ -24615,7 +25271,7 @@
           "triangleCount": 53777
         },
         "data": {
-          "json": 17035,
+          "json": 17319,
           "binary": 1345408,
           "buffers": {
             "vertex": 1064311,
@@ -24653,13 +25309,13 @@
         "-tu",
         "normal"
       ],
-      "cacheKey": "3b83174c722f807cb67ebda754bf1139747e8ebd1ced293df1f7289daf91a9c6",
-      "sourceSha256": "5796fc1a47cbc74665f1b16d55a57897f92e926a95d6a5cc6ddbaee7dda420f5",
-      "outputSha256": "488748a5d8e3f82d0753ce9bbf63a7ac0fbe7a3966030a620dc78652f1d9da9c",
-      "sourceBytes": 1688988,
-      "outputBytes": 574740,
-      "gzipBytes": 519070,
-      "brotliBytes": 516105,
+      "cacheKey": "5c4bec697cfa43ee45d508b2317a9b7d321c1d56bd9807bcb293eb3a72172683",
+      "sourceSha256": "6e2b6ec039613e30e80dc44d25b0f9a52bf0056f9129829dbbf67b79662289de",
+      "outputSha256": "065ec837df8af6a7eb2593126d9d74cdd26fb4ab816a60627122bb351fbcb654",
+      "sourceBytes": 1689272,
+      "outputBytes": 575024,
+      "gzipBytes": 519249,
+      "brotliBytes": 515805,
       "sourceStats": {
         "scenes": 1,
         "nodes": 26,
@@ -24849,7 +25505,7 @@
           "triangleCount": 28164
         },
         "data": {
-          "json": 17064,
+          "json": 17347,
           "binary": 557532,
           "buffers": {
             "vertex": 264435,
@@ -24887,13 +25543,13 @@
         "-tu",
         "normal"
       ],
-      "cacheKey": "b610229b1e4eefc36f3bc89e1f4a55bb359f21c4b0cbcf132632d8a6d8c32a31",
-      "sourceSha256": "776892ef49ad48fc98a8186ea4a912e82bf1e40fab03190248b183d4e9021c87",
-      "outputSha256": "9e7f65ab152e8e6c552382f49dcd085d05e1c51cb18a04bb6dbf3c462bd6816f",
-      "sourceBytes": 3275832,
-      "outputBytes": 768584,
-      "gzipBytes": 669970,
-      "brotliBytes": 667101,
+      "cacheKey": "6bbe9ab2c516a6dff3010d61541edb35dc354c0cf72ef45581844b33be1ae9b8",
+      "sourceSha256": "d8aa24e6982875dc36978746ff7b82a6e23bc9f387e6906291a7366426b70d75",
+      "outputSha256": "0e4b7e16fccf4c6860819877be290914731542bb77951a9eac6cea8954fb206a",
+      "sourceBytes": 3276112,
+      "outputBytes": 768868,
+      "gzipBytes": 670139,
+      "brotliBytes": 667155,
       "sourceStats": {
         "scenes": 1,
         "nodes": 26,
@@ -25083,7 +25739,7 @@
           "triangleCount": 43059
         },
         "data": {
-          "json": 16979,
+          "json": 17260,
           "binary": 751460,
           "buffers": {
             "vertex": 498537,
@@ -25121,13 +25777,13 @@
         "-tu",
         "normal"
       ],
-      "cacheKey": "01aecf9801402536a31008a7c7cef9598310553d0c3871fada012fbb3fc2dba0",
-      "sourceSha256": "ba81f7f40364b3af2a5ee17bb21ffd19a89a8e890980a0a260659e7a872d49bd",
-      "outputSha256": "61608ca75754fc3df0d8877594f41c9d77bbb281618811288a50517a55426b84",
-      "sourceBytes": 8197140,
-      "outputBytes": 1844384,
-      "gzipBytes": 1615434,
-      "brotliBytes": 1610263,
+      "cacheKey": "c6b33de2c04d8295feaf790b185e3c6254da4df6d8858c753b101933a4febb0e",
+      "sourceSha256": "ae49f2af8221617a3039c74ceabff58cd93b73745dc89e9d050ed4c5c4a8da37",
+      "outputSha256": "92df61c4b0332ea7a4d79d1185d28bb6f9da6f0eeaf2766a1d66b806614d9971",
+      "sourceBytes": 8197424,
+      "outputBytes": 1844664,
+      "gzipBytes": 1615641,
+      "brotliBytes": 1610337,
       "sourceStats": {
         "scenes": 1,
         "nodes": 30,
@@ -25321,7 +25977,7 @@
           "triangleCount": 88427
         },
         "data": {
-          "json": 17184,
+          "json": 17465,
           "binary": 1827052,
           "buffers": {
             "vertex": 1420219,
@@ -25359,13 +26015,13 @@
         "-tu",
         "normal"
       ],
-      "cacheKey": "02bf07e87223ec7dea1aea228ee7521b0809b43c7e71734d6d2bc40de8a08808",
-      "sourceSha256": "8c2845ba9db6fdf332a3c5fbb24f343f3ace0eb14f4d9bdbe4e358592c171345",
-      "outputSha256": "147f04206aec7770587ef1603d4ed7d195af0b49ab3164081d396569fe698d35",
-      "sourceBytes": 3254424,
-      "outputBytes": 819100,
-      "gzipBytes": 734631,
-      "brotliBytes": 731305,
+      "cacheKey": "4421d8ad61261dcd107431782d27b4a9b4f8614bb6b4a0c7d2abd0ac893f7451",
+      "sourceSha256": "c07f0bce41567e68dffe46c04a10cb8a65a36c888154df676de886eb2b438c11",
+      "outputSha256": "1ec82c6f33bab1cb08e85489751bf872c8616b28226c831a8f4f0f6da8f89c07",
+      "sourceBytes": 3254708,
+      "outputBytes": 819384,
+      "gzipBytes": 734840,
+      "brotliBytes": 731458,
       "sourceStats": {
         "scenes": 1,
         "nodes": 30,
@@ -25559,7 +26215,7 @@
           "triangleCount": 30832
         },
         "data": {
-          "json": 17179,
+          "json": 17461,
           "binary": 801776,
           "buffers": {
             "vertex": 457696,
@@ -25597,13 +26253,13 @@
         "-tu",
         "normal"
       ],
-      "cacheKey": "2659bef6af45a2a441d1bf82aa6252be51ed170adaccec2bd34a3862bc22dfa7",
-      "sourceSha256": "7d3d87c2daa1d460d802e7169be6c661f549b54b12f682fbbc5f4843fc038200",
-      "outputSha256": "81b46320d29d984cbdf8f9e62deac122c507460cf4e50e3cda68c6c253ce7795",
-      "sourceBytes": 2886060,
-      "outputBytes": 1969276,
-      "gzipBytes": 1886281,
-      "brotliBytes": 1883880,
+      "cacheKey": "56ac4486937717b0f61b380ad4f7d845bd254c6c343aca7e8ccf1f6779dc95df",
+      "sourceSha256": "892213ae027614af23886c0f737708771cd8088c10a9ffc0bcbbca9d5e63f9f2",
+      "outputSha256": "6f0796f7f31d213d8d5c6b185526f36e117ece552b27afa32047c07aafced365",
+      "sourceBytes": 2886348,
+      "outputBytes": 1969564,
+      "gzipBytes": 1886542,
+      "brotliBytes": 1884128,
       "sourceStats": {
         "scenes": 1,
         "nodes": 30,
@@ -25797,7 +26453,7 @@
           "triangleCount": 40865
         },
         "data": {
-          "json": 17856,
+          "json": 18146,
           "binary": 1951272,
           "buffers": {
             "vertex": 393961,
@@ -25835,13 +26491,13 @@
         "-tu",
         "normal"
       ],
-      "cacheKey": "d7b86a2f2e19db7406c4fcfc62757faccc584da1341f2a7ca61aed667e956501",
-      "sourceSha256": "5a172ca4974504f1801aa5d0b4359078c315ec7338572c6983e747c6a7388aa8",
-      "outputSha256": "4411b9e041b1f9353a769b393817ae14667d352f075a7b770cb3e71d92e95e21",
-      "sourceBytes": 3303152,
-      "outputBytes": 2090100,
-      "gzipBytes": 1998397,
-      "brotliBytes": 1995234,
+      "cacheKey": "fcb8dd9ca490a21f3a4668e299eae68eaf09bf321cc18f7bb85d7b5bc6db7356",
+      "sourceSha256": "95e8b84f296bd416f6e6c925561d4cb71dbd678d3037cd31722d17e36530df34",
+      "outputSha256": "3d4b01a4453620b013218018b4330baac93fcadcbbd2b3aec215008b3c043d6c",
+      "sourceBytes": 3303444,
+      "outputBytes": 2090392,
+      "gzipBytes": 1998582,
+      "brotliBytes": 1995307,
       "sourceStats": {
         "scenes": 1,
         "nodes": 30,
@@ -26035,7 +26691,7 @@
           "triangleCount": 47458
         },
         "data": {
-          "json": 17867,
+          "json": 18159,
           "binary": 2072084,
           "buffers": {
             "vertex": 465954,
@@ -26049,15 +26705,15 @@
     }
   ],
   "totals": {
-    "sourceBytes": 202410912,
-    "outputBytes": 53935088,
-    "gzipBytes": 50470174,
-    "brotliBytes": 50314488,
-    "logicalSourceVertexBytes": 50185468,
-    "logicalOutputVertexBytes": 24302187,
-    "logicalSourceIndexBytes": 7213836,
-    "logicalOutputIndexBytes": 7005186,
-    "savedBytes": 148475824,
-    "reductionRatio": 0.733537
+    "sourceBytes": 212164196,
+    "outputBytes": 56046416,
+    "gzipBytes": 52444629,
+    "brotliBytes": 52273547,
+    "logicalSourceVertexBytes": 51470140,
+    "logicalOutputVertexBytes": 24929640,
+    "logicalSourceIndexBytes": 7590126,
+    "logicalOutputIndexBytes": 7186158,
+    "savedBytes": 156117780,
+    "reductionRatio": 0.735835
   }
 }

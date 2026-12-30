@@ -116,10 +116,30 @@ function trianglesByMaterial(json) {
 // at 175:1 — and that is not a defect, it is just how the artist built it.
 const SIMPLIFY_DIVERGENCE_LIMIT = 6;
 
-function validateSimplifyBalance(json, relativePath, simplifyRatio) {
+function validateSimplifyBalance(json, relativePath, simplifyRatio, sourceTotals = null) {
   if (simplifyRatio === undefined) return;
   const totals = [...trianglesByMaterial(json).entries()].filter(([, count]) => count > 0);
   if (totals.length < 2) return;
+  if (sourceTotals) {
+    const retentions = totals
+      .map(([name, count]) => [name, count, sourceTotals.get(name) ?? 0])
+      .filter(([, , srcCount]) => srcCount > 0)
+      .map(([name, count, srcCount]) => [name, count / srcCount, count, srcCount]);
+    if (retentions.length >= 2) {
+      const rates = retentions.map(([, rate]) => rate);
+      const ratio = Math.max(...rates) / Math.min(...rates);
+      if (ratio <= SIMPLIFY_DIVERGENCE_LIMIT) return;
+      const summary = retentions
+        .map(([name, rate, count, srcCount]) => `${name}=${Math.round(count)}/${Math.round(srcCount)} (${(rate * 100).toFixed(1)}%)`)
+        .join(', ');
+      throw new Error(
+        `${relativePath} is simplified at ratio ${simplifyRatio} and its materials kept `
+        + `wildly uneven shares (${summary}; ${ratio.toFixed(1)}:1 against a ${SIMPLIFY_DIVERGENCE_LIMIT}:1 `
+        + 'limit). One part has almost certainly been decimated away while another kept its '
+        + 'triangles — see the stylized-oak notes in authored-asset-extraction.config.mjs.',
+      );
+    }
+  }
   const counts = totals.map(([, count]) => count);
   const ratio = Math.max(...counts) / Math.min(...counts);
   if (ratio <= SIMPLIFY_DIVERGENCE_LIMIT) return;
@@ -155,12 +175,16 @@ for (const source of manifest.sources) {
   if (!Array.isArray(source.outputs) || source.outputs.length === 0) {
     throw new Error(`${source.input} has no extracted outputs.`);
   }
+  let sourceTotals = null;
   for (const output of source.outputs) {
     if (Math.abs(output.bounds?.min?.[1] ?? Number.POSITIVE_INFINITY) > 0.0001) {
       throw new Error(`${output.output} is not grounded at y=0.`);
     }
     const json = validateFile(output.output, output.sha256, output.bytes, output.name);
-    validateSimplifyBalance(json, output.output, output.simplifyRatio);
+    if (output.simplifyRatio !== undefined && sourceTotals === null && source.input.toLowerCase().endsWith('.glb')) {
+      sourceTotals = trianglesByMaterial(readGlbChunks(sourceBytes, source.input).json);
+    }
+    validateSimplifyBalance(json, output.output, output.simplifyRatio, sourceTotals);
     outputCount += 1;
     if (output.published) {
       publishedCount += 1;
