@@ -3023,6 +3023,8 @@ were trimmed and levelled offline but not heard in game.
 - Added 2026-12-30 with PR 1 of the [lab integration plan](../plans/libraries/lab-integration-plumbing-2026-12-30.md#pr-1-shared-plumbing). Not timed; a few minutes. It opens windows, so the PC has to be free.
 - **Run:** `npm install`, then `npm run dev`, and walk into Hatleham (burg 21) until its residents stand in the square. Stop the server, then the same with `npm run build` and `npm run preview`.
 - **Passes when** people of the library stand and walk in both, the page is not reloaded by Vite on the way in, and the console names no missing module of a lab.
+- **The mended crowd, first of all (2026-12-30):** serve the commit that added this line or a later one. In the market square people nearer than 45 m have bodies and shadows, and the console has no
+  "exceeds the maximum number of vertex buffers". From `3da396bf` (2026-12-28) up to that commit every graphics card with 8 vertex buffers refused the bodies, so frame times taken in between left people out.
 
 ### 88. Town surfaces as files · the first bake — done 2026-12-30, pass
 
@@ -3078,12 +3080,13 @@ were trimmed and levelled offline but not heard in game.
   `b532e5b4`, B the commit that added this item, each served from its own build.
 - **Run:** `npm run qa:perf -- --headed --qa settlement-approach --burg 21 --warmup 10 --settle --out tmp/pr6/<arm>-<n>.json`, order A B B A.
 - **Passes when** `settlementGeometryPrepMs` is lower on B, `settlementStonePrepMs` (new, B only) is under 1 ms a stone, and the longest frame on B is no longer than A varies from itself.
+- **Older than the mended crowd (item 87), both arms:** the runner marks these runs invalid for the vertex buffer error, and nobody nearer than 45 m has a body. That is the same on A and B, so they compare.
 - **Look:** boulders, field stones and guard stones at Hatleham are where they were and as they were. Their numbers are equal bit for bit in Node, in every palette.
 
 ### 91. People kept between visits · item 86 again — queued
 
-- Added 2026-12-30 with PR 8 of the [lab integration](../plans/libraries/lab-integration-npcs-2026-12-30.md#pr-8-one-mapping-and-bodies-kept-between-visits-world-builder). Preconditions as item 82. A is
-  the commit before the one that added this item, B that commit.
+- Added 2026-12-30 with PR 8 of the [lab integration](../plans/libraries/lab-integration-npcs-2026-12-30.md#pr-8-one-mapping-and-bodies-kept-between-visits-world-builder). Preconditions as item 82. Both
+  arms serve the commit that mended the crowd (item 87) or a later one, or there are no bodies to compare. A has `cacheMiB: 0`, B is as it is.
 - **Run:** the scenes of item 86 in Hatleham (burg 21), order A B B A, then on B leave the town by 500 m and come back, twice.
 - **Passes when** the pictures are the same, frame times differ by no more than A varies from itself, people stand again at once on the second visit, and main-thread memory grows by 32 MiB at most over the
   towns visited. `cacheMiB: 0` under `libraryPeople` in `config/exploration.yaml` is the way back.
@@ -3098,6 +3101,7 @@ were trimmed and levelled offline but not heard in game.
 - **Second visit:** the B command again with the `--user-data-dir` of its first run. `labCacheHits` is at least 95% of `labCacheHits` + `labBuilds` less the loose stones, and the settle wait is shorter than on
   the first. Read `labCacheReadMs`, `labBuildMs` and `labQueueWaitMs` too.
 - **If the second visit gains nothing:** `cache: false` in `config/labs.yaml` turns it off, and nothing else changes.
+- **Older than the mended crowd (item 87), both arms:** the runner marks these runs invalid for the vertex buffer error, and nobody nearer than 45 m has a body. That is the same on A and B, so they compare.
 - **Look:** the same view on the first and the second visit, compared picture by picture.
 
 ## Findings waiting for the 0B report

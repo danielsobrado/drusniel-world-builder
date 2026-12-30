@@ -40,14 +40,14 @@ runs of one version. Towns with more people have not been measured.
 ## Limits
 
 
-- The crowd's mesh uses all eight vertex buffers WebGPU allows. Nothing can be added to it as an attribute.
+- The crowd's mesh uses all eight vertex buffers that every WebGPU card takes, so nothing can be added to it as a buffer of its own. One more, and the card refuses the bodies: they and their shadows are not drawn, and only the console says so. `test/library-people.test.js` and the library's `vertexBuffers.test.ts` count them without a card.
 - People drawn as pictures throw no shadow.
 - The canopy's coloured shade (V01) does not reach these people.
 - Holds, caverns and animals are not handled by this adapter.
 
 ## Activity checks
 
-The game pins NPC library `b943f46`. Moods move the mouth as well as brows and lids on the orc and goblin heads. Hair no longer shows through nose or chin on any head, and the folds of old orcs and goblins are smooth. Dark elves keep blue-grey skin, white hair and short pointed ears. A resident can work, inspect goods, greet or pray while stopped. A shopper or guard can walk to a nearby available partner over a clear path within the current wander radius. The library coordinates their timing and facing until either moves. Sparring is cosmetic. Combat, world simulation and sleep retain ownership of their existing state.
+The game pins NPC library `e2d7e87`. Moods move the mouth as well as brows and lids on the orc and goblin heads. Hair no longer shows through nose or chin on any head, and the folds of old orcs and goblins are smooth. Dark elves keep blue-grey skin, white hair and short pointed ears. A resident can work, inspect goods, greet or pray while stopped. A shopper or guard can walk to a nearby available partner over a clear path within the current wander radius. The library coordinates their timing and facing until either moves. Sparring is cosmetic. Combat, world simulation and sleep retain ownership of their existing state.
 
 To preview [revision 4](https://github.com/danielsobrado/drusniel-npcs/blob/main/docs/procedural-character-realism-and-locomotion.md#progress-ledger), set `realismRaces: [orc, goblin]` and `dialogueEnabled: true` under `libraryPeople` in `config/exploration.yaml` for enabled towns. Restart the host and approach a moving resident. Check foot contact and watch for a duplicated body or pose reset as detail changes. Restore `[]` and `false` with the same steps after testing. Native visual and performance review remains open.
 

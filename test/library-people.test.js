@@ -12,6 +12,7 @@ import { MadePeople } from '../src/editor/people/made/MadePeople.js';
 import { MADE, planTownBodies } from '../src/editor/people/made/planTownBodies.js';
 import { createBuilder } from '../src/labs/npcs.js';
 import { settle } from './helpers/async.js';
+import { buildShader } from './helpers/buildShader.js';
 import { parts, wardrobe } from './helpers/people.js';
 
 const settings = { towns: ['Town'], bodies: 12, simplerMeters: 13, pictureMeters: 45 };
@@ -257,3 +258,17 @@ test('a second visit builds nobody, and leaving a town takes nothing from the ne
   // Nothing that a crowd does has written to what is kept.
   assert.deepEqual(kept.looks[0].map(({ middle, far, motion }) => [middle, far, motion]), fresh.looks[0].map(({ middle, far, motion }) => [middle, far, motion]));
 }));
+
+test('a crowd asks no graphics card for more vertex buffers than all of them have', () => {
+  // More, and the card refuses the pipeline: nobody nearer than their pictures is drawn, and only the console says so.
+  for (const [race, revision] of [['human', 2], ['orc', 3]]) {
+    const dna = library.resolveNpc(library.normalizeNpcRecipe({ npcId: 'buffers', race, revision }));
+    const crowd = createNpcCrowd([{ dna, middle: library.buildMesh(dna, 'middle'), far: library.buildMesh(dna, 'far'), motion: library.bakeMotion(dna) }], { copies: 2, materialMode: 'procedural' });
+    for (const mesh of crowd.children.filter((child) => child.isMesh)) {
+      const read = buildShader(mesh).getAttributesArray().map(({ name }) => mesh.geometry.getAttribute(name)).filter(Boolean);
+      const buffers = new Set(read.map((attribute) => (attribute.isInterleavedBufferAttribute ? attribute.data : attribute)));
+      assert.ok(buffers.size <= 8, `${mesh.material.name} of a ${race} binds ${buffers.size}`);
+    }
+    crowd.dispose();
+  }
+});

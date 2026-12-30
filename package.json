@@ -162,7 +162,7 @@
     "qa:wsc:pr4": "node scripts/run-wsc-pr4-qa.mjs"
   },
   "dependencies": {
-    "@drusniel/procedural-npc": "github:danielsobrado/drusniel-npcs#b943f46f16b1cbb3d240f7011c75f7461966cb6e",
+    "@drusniel/procedural-npc": "github:danielsobrado/drusniel-npcs#e2d7e8776d5243562040c2079d4f6dff1947c958",
     "@drusniel/procedural-stone": "github:danielsobrado/drusniel-procedural-stones#459848e6eba1e1926b028c14a5380008c6970546",
     "@elevenlabs/elevenlabs-js": "^2.86.0",
     "@xyflow/react": "^13.0.3",
