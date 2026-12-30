@@ -270,6 +270,13 @@ of Elenoria and Umbra'kor, and the plain-tile and shingle roofs are made this wa
 
 A realm's own dressing (`elven-grove`, `umbral-depth`) is worn by all its towns and no others.
 
+**The same surfaces as files.** All their inputs are constants, so `npm run bake:settlement-surfaces` can bake the eight sets
+to pictures beside the photographed ones: colour and normals at 1024 pixels, the packed map at 512. It uses software WebGPU, needs a
+Chromium (`CHROME_BIN`, or Playwright's own) and no graphics card. The game does not load them yet: it still bakes. `baked.json` holds a
+key for each set, made from its recipe, its size, the encoder and the Texture lab's commit, and the hash of each file.
+`test/settlement-surface-files.test.js` works them out again, so a changed row, a new lab version or an edited picture fails until the
+sets are baked again. With `-- --check` the command bakes again, writes nothing and compares; with `-- --only <set>` it bakes one.
+
 **Roofs wear a pattern of tiles.** Town houses are built at detail 2, whose roofs are decks with battens; tiles are
 modelled only at detail 3. A dressing's `roofs` names its set for each roofing of the settlement's style: slate or split
 shingle, pantile or plain tile. Keep a roof's tones close, or it reads as patchwork from the street.

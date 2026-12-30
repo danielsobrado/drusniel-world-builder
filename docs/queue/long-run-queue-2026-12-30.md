@@ -3024,6 +3024,16 @@ were trimmed and levelled offline but not heard in game.
 - **Run:** `npm install`, then `npm run dev`, and walk into Hatleham (burg 21) until its residents stand in the square. Stop the server, then the same with `npm run build` and `npm run preview`.
 - **Passes when** people of the library stand and walk in both, the page is not reloaded by Vite on the way in, and the console names no missing module of a lab.
 
+### 88. Town surfaces as files · the first bake — queued
+
+- Added 2026-12-30 with PR 28a of the [house styles and faster towns plan](../plans/libraries/lab-integration-house-styles-and-towns-2026-12-30.md). It needs no graphics card
+  and opens no window: software WebGPU in a headless Chromium. Not timed. It could not run where it was written, because no browser was there.
+- **Run:** `npm run bake:settlement-surfaces`, then `npm run bake:settlement-surfaces -- --check`. Set `CHROME_BIN` if Playwright has no Chromium of its own.
+- **Passes when** the second command finds every byte equal, the total it prints is under 6 MB, and `node --test test/settlement-surface-files.test.js` passes with nothing skipped.
+- **Look at the pictures:** `brick-english-color.webp` upright, and bricks in `brick-english-normal.webp` bluish-green along their top edges, like `brick-castle-normal.webp`. The rows are
+  turned over because a target's first row lies at v = 0. That follows from the code of three.js and has not been seen. If it is wrong, change `pictureRows` and raise `ENCODER_VERSION`.
+- **Then** commit the 24 pictures and `baked.json`. Nothing loads them before PR 28b.
+
 ## Findings waiting for the 0B report
 
 Recorded 2026-12-01, from reading the code at `1643ea82` (nothing run):

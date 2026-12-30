@@ -33,7 +33,7 @@ with z negated. Three are real fixes: `masonry/CourseLattice.js`, `masonry/Curve
 | `near` | 251,901 | 19,497,246 |
 | `middle` | 33,992 | 2,814,084 |
 | `far` | 15,400 | 1,122,036 |
-| A pooled house here, near ([guide](../../guides/settlements/settlement-rendering-2026-12-26.md)) | 15,000 to 48,000 | To measure |
+| A pooled house here, near ([guide](../../guides/settlements/settlement-rendering-2026-12-30.md)) | 15,000 to 48,000 | To measure |
 
   **So our near tier takes the library's `middle`,** and `near` is for a house the player stands in front of, if at all.
 - **New in 0.3:** `createHouseCrowd` with GPU culling and `createSettlement` with merged stand-ins for far districts. We have both: `SettlementDrawGroups.js` and the district skylines. Two systems would fight over the same
