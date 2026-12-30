@@ -19,7 +19,6 @@ import { gradeSettlementMaterial } from './SettlementGrade.js';
 import { dressedHouseRecipe } from './SettlementWallFinish.js';
 import { buildSettlementMeshData } from './SettlementMeshData.js';
 import { SettlementMeshWorkerClient } from './SettlementMeshWorkerClient.js';
-import { createSettlementStoneParts } from './SettlementStoneMesh.js';
 import { createSettlementTrimParts } from './SettlementTrimMesh.js';
 import { SettlementTierPublication } from './SettlementTierPublication.js';
 import { SettlementMaterialCanon } from './SettlementMaterialCanon.js';
@@ -76,6 +75,8 @@ export class SettlementPrototypePool {
     this.queueSortDirty = false;
     /** Generated, not yet installed: `{ entry, data }`. */
     this.built = [];
+    /** `createSettlementStoneParts`, or why it could not be had. Fetched with the first stone: the library behind it is no part of startup. */
+    this.stones = null;
     /** Downloaded props (SettlementAuthoredKinds): their scenes load off the frame, then install like stone. */
     this.authored = authored ?? new SettlementAuthoredLoads({ renderer, baseUrl });
   }
@@ -93,12 +94,18 @@ export class SettlementPrototypePool {
       this.entries.set(key, entry);
       this.queue.push(entry);
       this.queueSortDirty = true;
+      if (isStoneKind(kind)) this.loadStones();
     } else if (priority < entry.priority) {
       entry.priority = priority;
       if (entry.state === 'queued') this.queueSortDirty = true;
     }
     if (count > (entry.capacity ?? 0)) entry.capacity = count;
     return entry;
+  }
+
+  loadStones() {
+    this.stonesLoading ??= import('./SettlementStoneMesh.js')
+      .then(({ createSettlementStoneParts }) => { this.stones = createSettlementStoneParts; }, (error) => { this.stones = () => { throw error; }; });
   }
 
   get(key) {
@@ -183,7 +190,8 @@ export class SettlementPrototypePool {
     if (loaded) return this.complete(loaded.entry, () => this.installAuthored(loaded.entry, loaded));
     const finished = takeNearestBuilt(this.built);
     if (finished) return this.complete(finished.entry, () => this.install(finished.entry, finished.data));
-    const entry = this.take((candidate) => !isAuthoredKind(candidate.kind) && (isCraftedKind(candidate.kind) || !this.worker.available));
+    const entry = this.take((candidate) => !isAuthoredKind(candidate.kind) && (isCraftedKind(candidate.kind) || !this.worker.available)
+      && (this.stones || !isStoneKind(candidate.kind)));
     if (!entry) return false;
     return this.complete(entry, () => (isCraftedKind(entry.kind)
       ? this.installCrafted(entry)
@@ -252,7 +260,7 @@ export class SettlementPrototypePool {
 
   /** Stone and trim are a few hundred triangles at most: one tier serves every distance. */
   installCrafted(entry) {
-    const parts = isStoneKind(entry.kind) ? createSettlementStoneParts(entry) : createSettlementTrimParts(entry);
+    const parts = isStoneKind(entry.kind) ? this.stones(entry) : createSettlementTrimParts(entry);
     entry.ownedMaterials = [...new Set(parts.map(({ material }) => material))];
     try {
       entry.near = this.createTier(entry, 'near', parts, true);

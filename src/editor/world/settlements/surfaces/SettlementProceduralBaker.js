@@ -1,6 +1,6 @@
 import * as THREE from 'three/webgpu';
 import { dot, mix, mrt, output, positionLocal, smoothstep, texture, uv, vec2, vec3, vec4 } from 'three/tsl';
-import { ProceduralMaterial } from 'procedural-texture-lab';
+import { loadProceduralMaterial } from '../../../../labs/textures.js';
 import { ResourceScope } from '../../../lifecycle/ResourceScope.js';
 import { createSettlementBakeQueue } from './SettlementBakeQueue.js';
 
@@ -158,6 +158,8 @@ export class SettlementProceduralBaker {
     const scope = new ResourceScope();
     const finished = {};
     try {
+      checkpoint();
+      const { ProceduralMaterial } = await loadProceduralMaterial();
       checkpoint();
       const procedural = scope.own(new ProceduralMaterial(recipe, { coordinateSpace: 'object', textureFieldSource: 'generated' }));
       await procedural.prepare();

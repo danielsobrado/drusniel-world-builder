@@ -161,3 +161,18 @@ test('prewarm scans bounded slices and retains only nearby distinct variants', (
   assert.deepEqual(requested, [['a', 5], ['c', 10]]);
   assert.equal(advance(), false);
 });
+
+test('stones wait for their library, which the first of them fetches', async () => {
+  const pool = new SettlementPrototypePool({ root: new Group(), worker: { available: true, inFlight: 0, dispose() {} } });
+  const installed = [];
+  pool.complete = (entry, build) => { installed.push(build); entry.state = 'ready'; return true; };
+  try {
+    pool.request('stone', { style: { style: 'granite' }, kind: 'boulder', variant: 0, surfaces: null }, 1);
+    assert.equal(pool.advance(), false, 'nothing blocks the frame');
+    assert.equal(pool.pending, 1);
+    await pool.stonesLoading;
+    assert.equal(pool.advance(), true);
+    assert.equal(installed.length, 1);
+    assert.equal(pool.pending, 0);
+  } finally { pool.dispose(); }
+});

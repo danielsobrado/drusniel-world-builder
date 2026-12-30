@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu';
-import { generateStone } from '@drusniel/procedural-stone';
+import { stones } from '../../../../labs/stones.js';
 import { STONE_PALETTES } from '../../../workshop/ProceduralWorkshopMaterials.js';
 import { projectedUvAt } from '../../../workshop/WorkshopProjectedUv.js';
 import { SETTLEMENT_STONES, stoneSeed } from '../SettlementStones.js';
@@ -22,18 +22,19 @@ const UV_DENSITY = 0.9;
  */
 export function createSettlementStoneParts(entry) {
   const { archetype, uvDensity = UV_DENSITY } = SETTLEMENT_STONES[entry.kind];
-  const { mesh } = generateStone({ archetype, seed: stoneSeed(entry.kind, entry.variant) });
+  const [{ parts: [{ attributes, index }] }] = stones.generate(stones.normalize({ archetype, seed: stoneSeed(entry.kind, entry.variant) }));
+  const [positions, normals, tones, cavities, mosses] = ['position', 'normal', 'tone', 'cavity', 'moss'].map((name) => attributes[name].array);
   const palette = STONE_PALETTES[entry.style.style] ?? STONE_PALETTES.granite;
   const linearBase = new THREE.Color().setRGB(...palette.base.map(v => v / 255), THREE.SRGBColorSpace).toArray();
-  const count = mesh.positions.length / 3;
+  const count = positions.length / 3;
   const colors = new Float32Array(count * 3);
   const uvs = new Float32Array(count * 2);
   for (let vertex = 0; vertex < count; vertex += 1) {
     const offset = vertex * 3;
     // Tone runs light on worn faces; cavities sit in their own shadow.
     // Kept a shade under the dressed masonry: field stone is weathered, not cut.
-    const shade = (0.46 + mesh.tones[vertex] * 0.42) * (1 - mesh.cavities[vertex] * 1.6);
-    const moss = Math.min(1, mesh.mosses[vertex] * 0.9);
+    const shade = (0.46 + tones[vertex] * 0.42) * (1 - cavities[vertex] * 1.6);
+    const moss = Math.min(1, mosses[vertex] * 0.9);
     for (let channel = 0; channel < 3; channel += 1) {
       // The palette is sRGB. A loose stone stands among the scattered boulders, not in
       // a wall, so it takes the natural rock's linear albedo (granite ~0.25): read as
@@ -41,15 +42,15 @@ export function createSettlementStoneParts(entry) {
       const stone = linearBase[channel] * shade;
       colors[offset + channel] = Math.max(0, stone + (MOSS[channel] - stone) * moss);
     }
-    projectedUvAt(uvs, vertex * 2, mesh.positions[offset], mesh.positions[offset + 1], mesh.positions[offset + 2],
-      mesh.normals[offset], mesh.normals[offset + 1], mesh.normals[offset + 2], uvDensity);
+    projectedUvAt(uvs, vertex * 2, positions[offset], positions[offset + 1], positions[offset + 2],
+      normals[offset], normals[offset + 1], normals[offset + 2], uvDensity);
   }
   const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(mesh.positions), 3));
-  geometry.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(mesh.normals), 3));
+  geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(positions), 3));
+  geometry.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(normals), 3));
   geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
   geometry.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
-  geometry.setIndex(new THREE.BufferAttribute(new Uint32Array(mesh.indices), 1));
+  geometry.setIndex(new THREE.BufferAttribute(new Uint32Array(index), 1));
   const set = entry.surfaces?.stone ?? null;
   const material = new THREE.MeshStandardNodeMaterial({
     color: '#ffffff',

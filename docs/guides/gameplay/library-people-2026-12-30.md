@@ -21,7 +21,7 @@ The `libraryPeople` section of [`config/exploration.yaml`](../../../config/explo
 | [`castTown`](../../../src/editor/actors/townCast.js) | Gives everybody a race and a trade, as in any town. Here our own villager models are left out, so that all are comparable |
 | [`planTownBodies`](../../../src/editor/people/made/planTownBodies.js) | Decides who shares a body: people of one race, sex and trade. Everybody keeps colours of their own |
 | [`MadePeople`](../../../src/editor/people/made/MadePeople.js) | One crowd to a town, made in workers on approach and let go with its people. `NpcSystem` moves them as it moves the stand-ins |
-| [`npcLibrary.js`](../../../src/editor/people/made/npcLibrary.js) | The only file that imports the library. It is loaded when the first eligible town is near, never at startup |
+| [`npcLibrary.js`](../../../src/editor/people/made/npcLibrary.js) | The library with the game's workers, through its adapter [`src/labs/npcs.js`](../../../src/labs/npcs.js). It is loaded when the first eligible town is near, never at startup |
 
 - The World Simulator's people keep their id, sex and trade; the same person looks the same on every visit.
 - Races the library has no body for (gnome, giant, rakhnid, serpent), outlaws and whoever can be fought stay stand-ins, and a

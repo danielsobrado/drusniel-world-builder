@@ -1,0 +1,88 @@
+import assert from 'node:assert/strict';
+import { globSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import test from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { LabError } from '../src/labs/LabError.js';
+import { advanceGroundSampling, createGroundSampling, groundSampler } from '../src/labs/groundGrid.js';
+import { stones } from '../src/labs/stones.js';
+import { SETTLEMENT_STONES, stoneSeed } from '../src/editor/world/settlements/SettlementStones.js';
+
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const read = (file) => readFileSync(path.join(root, file), 'utf8');
+
+/** Each generator with something it can make, and something it has to refuse. */
+const GENERATORS = [
+  { generator: stones, good: [{ archetype: 'boulder', seed: 7 }, { archetype: 'shard', seed: 4294967295 }], bad: [undefined, { archetype: 'cheese', seed: 1 }, { archetype: 'boulder', seed: 'x' }] },
+];
+
+const LAB_IMPORT = /(?:\bfrom|\bimport)\s*\(?\s*['"](?:@drusniel\/|procedural-texture-lab)/;
+/** Files whose only purpose is to be a lab's worker. */
+const WORKER_ENTRIES = new Set(['src/editor/people/made/npcBody.worker.js']);
+
+test('only src/labs/ and the worker entries import a lab', () => {
+  const files = globSync('src/**/*.{js,mjs,ts,tsx,jsx}', { cwd: root }).map((file) => file.replaceAll('\\', '/'));
+  const outside = files.filter((file) => !file.startsWith('src/labs/') && !WORKER_ENTRIES.has(file) && LAB_IMPORT.test(read(file)));
+  assert.deepEqual(outside, [], 'go through an adapter in src/labs/');
+  for (const file of WORKER_ENTRIES) assert.match(read(file), LAB_IMPORT, `${file} is no longer an exception`);
+  assert.ok(!files.some((file) => /^src\/labs\/index\./.test(file)), 'a barrel would pull every lab into whatever imports one');
+});
+
+for (const { generator, good, bad } of GENERATORS) {
+  test(`${generator.id}: the same input gives the same mesh, measured as the contract says`, () => {
+    assert.ok(generator.generatorVersion);
+    assert.deepEqual(Object.keys(generator.tiers), ['near', 'middle', 'far']);
+    for (const input of good) {
+      const make = () => generator.generate(generator.normalize(structuredClone(input)), { levels: ['near', 'middle', 'far'] });
+      const meshes = make();
+      assert.deepEqual(make(), meshes);
+      assert.deepEqual(meshes.length, new Set(Object.values(generator.tiers)).size);
+      const layout = meshes[0].parts.map(({ attributes }) => Object.entries(attributes).map(([name, { itemSize }]) => `${name}:${itemSize}`).join());
+      for (const { parts, bounds, triangles, bytes } of meshes) {
+        assert.deepEqual(parts.map(({ attributes }) => Object.entries(attributes).map(([name, { itemSize }]) => `${name}:${itemSize}`).join()), layout, 'one layout at every level');
+        let corners = 0;
+        const [min, max] = [[Infinity, Infinity, Infinity], [-Infinity, -Infinity, -Infinity]];
+        for (const { attributes, index } of parts) {
+          const vertices = attributes.position.array.length / 3;
+          for (const { array, itemSize } of Object.values(attributes)) assert.equal(array.length / itemSize, vertices);
+          assert.ok(index === null || index.every((vertex) => vertex < vertices));
+          corners += index?.length ?? vertices;
+          attributes.position.array.forEach((value, at) => { min[at % 3] = Math.min(min[at % 3], value); max[at % 3] = Math.max(max[at % 3], value); });
+        }
+        assert.equal(triangles, corners / 3);
+        assert.deepEqual(bounds, { min, max });
+        assert.ok(bytes > 0);
+      }
+    }
+  });
+
+  test(`${generator.id}: bad input is a LabError`, () => {
+    for (const input of bad) {
+      assert.throws(() => generator.normalize(input), (error) => error instanceof LabError && error.code === 'invalid_recipe' && error.lab === generator.id);
+    }
+  });
+}
+
+test('the stones version is the pin it was read from', () => {
+  assert.ok(JSON.parse(read('package.json')).dependencies['@drusniel/procedural-stone'].endsWith(`#${stones.generatorVersion}`));
+});
+
+test('every stone of the towns can be made', () => {
+  for (const [kind, { archetype }] of Object.entries(SETTLEMENT_STONES)) assert.equal(stones.normalize({ archetype, seed: stoneSeed(kind, 0) }).archetype, archetype);
+});
+
+test('ground is sampled a little at a time and read back between its samples', () => {
+  const hill = (x, z) => (x > 9.5 ? null : { height: x * 0.5 - z, normal: [0, 1, 0] });
+  const sampling = createGroundSampling({ minX: 0, maxX: 10, minZ: -4, maxZ: 4 }, 1);
+  assert.equal(sampling.grid.heights.length, 11 * 9);
+  let time = 0, calls = 1;
+  while (!advanceGroundSampling(sampling, hill, { now: () => (time += 0.25) })) calls += 1;
+  assert.ok(calls > 20, 'it stops when the share of the frame is spent');
+  const at = groundSampler(structuredClone(sampling.grid)), { height, normal } = at(3.25, 1.5);
+  assert.ok(Math.abs(height - (3.25 * 0.5 - 1.5)) < 1e-6);
+  assert.ok(Math.abs(Math.hypot(...normal) - 1) < 1e-6 && normal[0] < 0 && normal[2] > 0);
+  assert.ok(Math.abs(at(9, 4).height - 0.5) < 1e-6, 'its last row and column are part of it');
+  assert.equal(at(9.8, 0), null, 'no ground');
+  assert.equal(at(-0.1, 0), null, 'outside');
+  assert.throws(() => createGroundSampling({ minX: 0, maxX: 1, minZ: 0, maxZ: 1 }, 0), RangeError);
+});

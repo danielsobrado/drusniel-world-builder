@@ -1,12 +1,13 @@
 /**
- * `@drusniel/procedural-npc` as the game uses it. Import this file only on demand: neither the library nor its
- * workers belong to startup.
+ * The NPC library with the workers of the game. Import this file only on demand: neither the library nor its workers
+ * belong to startup.
  */
-export { CULTURE_IDS, PROFESSIONS, RACE_IDS, normalizeNpcRecipe, resolveNpc } from '@drusniel/procedural-npc';
-export { ResidentDetail, TownActivities, createNpcCrowd } from '@drusniel/procedural-npc/three';
-import { createNpcBuilder } from '@drusniel/procedural-npc/three';
+import { createBuilder as createLabBuilder } from '../../../labs/npcs.js';
+
+export * from '../../../labs/npcs.js';
 
 /** Bodies are built on threads of their own. */
-export const createBuilder = () => createNpcBuilder({
+export const createBuilder = (options) => createLabBuilder({
+  ...options,
   createWorker: () => new Worker(new URL('./npcBody.worker.js', import.meta.url), { type: 'module' }),
 });

@@ -299,7 +299,7 @@ They share Umbra'kor's carving code (`cavern/carved/`), so a change there is che
 ## People, animals and bandits
 
 People without a model are stand-ins built from `config/mock-people.yaml` — see [stand-in people](docs/guides/gameplay/mock-people-2026-12-18.md).
-Towns named in `libraryPeople` (`config/exploration.yaml`) try the NPC library in their place — see [library people](docs/guides/gameplay/library-people-2026-12-28.md).
+Towns named in `libraryPeople` (`config/exploration.yaml`) try the NPC library in their place — see [library people](docs/guides/gameplay/library-people-2026-12-30.md).
 Animals, dens and bandit camps are data too: `config/wildlife.yaml` and `lairs` in `config/region-peoples.yaml` — see
 [wildlife, dens and bandit camps](docs/guides/gameplay/wildlife-and-bandits-2026-12-18.md). Both are drawn by `Crowd`, one draw call to a look: add a race,
 trade or animal as a row, never as a mesh or mixer of its own. Where the simulator names a town's

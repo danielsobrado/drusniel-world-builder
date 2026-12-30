@@ -3008,7 +3008,7 @@ were trimmed and levelled offline but not heard in game.
   shoulder strap goes and the shadows of the face get coarser. Feet sank up to 9.5 cm into the paving; since fixed (`PavingLift.js`), 15 of 15 within 0.5 cm of it.
 - Not done: a walk by eye for sliding feet, and a town with named or with 36 people.
 
-- Added 2026-12-26, [guide](../guides/gameplay/library-people-2026-12-28.md). Preconditions as item 82. Serve the commit that added this item. A is `?libraryPeople=0`, B is
+- Added 2026-12-26, [guide](../guides/gameplay/library-people-2026-12-30.md). Preconditions as item 82. Serve the commit that added this item. A is `?libraryPeople=0`, B is
   `?libraryPeople=1`. Seen once in the browser pane that day, with the town still loading: they stand, walk, take the light and turn into pictures.
 - **Perf:** in Hatleham (burg 21, `ilondar`), standing in the square and then along the main street, same `--warmup`, order A B B A. Frame p50 and p95 on B may not exceed A by more than A
   varies from itself. Read draw calls and triangles too: B may add at most 25 draws to a pass, and shadows draw bodies once more for each cascade.

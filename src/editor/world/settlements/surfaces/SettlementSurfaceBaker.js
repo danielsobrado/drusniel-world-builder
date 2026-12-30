@@ -1,4 +1,4 @@
-import { SurfaceBaker, surfacePreset } from 'procedural-texture-lab/surface';
+import { loadSurfaceBaker } from '../../../../labs/textures.js';
 
 const ANISOTROPY = 16;
 
@@ -10,7 +10,7 @@ const ANISOTROPY = 16;
  * the tile repeats without a seam to hide.
  */
 export class SettlementSurfaceBaker {
-  constructor(renderer, { baker = new SurfaceBaker(renderer) } = {}) {
+  constructor(renderer, { baker = null } = {}) {
     this.renderer = renderer;
     this.baker = baker;
   }
@@ -30,6 +30,9 @@ export class SettlementSurfaceBaker {
       }
     };
     const started = performance.now();
+    const { SurfaceBaker, surfacePreset } = await loadSurfaceBaker();
+    checkpoint();
+    this.baker ??= new SurfaceBaker(this.renderer);
     const recipe = surfacePreset(set.surface);
     if (set.shape) recipe.shape = { ...recipe.shape, ...set.shape };
     if (set.weather) recipe.weather = { ...recipe.weather, ...set.weather };
@@ -55,6 +58,6 @@ export class SettlementSurfaceBaker {
   }
 
   dispose() {
-    this.baker.dispose();
+    this.baker?.dispose();
   }
 }
