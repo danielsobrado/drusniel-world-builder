@@ -1,6 +1,6 @@
-const KEYS = ['cache', 'lanes', 'loadingLanes', 'cacheMiB', 'maxRecordMiB', 'bakedSurfaces', 'townHouses', 'rockPacks'];
+const KEYS = ['cache', 'lanes', 'loadingLanes', 'cacheMiB', 'maxRecordMiB', 'bakedSurfaces', 'townHouses', 'walls', 'rockPacks', 'valleysBiomes'];
 const SURFACE_SOURCES = Object.freeze(['files', 'runtime']);
-const HOUSE_SOURCES = Object.freeze(['library', 'workshop']);
+const BUILDERS = Object.freeze(['library', 'workshop']);
 const MIB = 2 ** 20;
 /** Terrain takes most of the cores already, so more threads here would slow the ground a player walks onto. */
 const MOST_LANES = 2;
@@ -34,6 +34,7 @@ export function resolveLabsConfig(source, { search = '', cores = 4, derivedCache
   for (const key of Object.keys(source)) if (!KEYS.includes(key)) throw new Error(`labs.${key} is not a setting.`);
   if (typeof source.cache !== 'boolean') throw new Error('labs.cache must be boolean.');
   if (typeof source.rockPacks !== 'boolean') throw new Error('labs.rockPacks must be boolean.');
+  if (!Array.isArray(source.valleysBiomes) || !source.valleysBiomes.every(tile => Number.isInteger(tile) && tile >= 0)) throw new Error('labs.valleysBiomes must be a list of terrain ids.');
   const lanes = source.lanes === 'auto' ? lanesFor(cores) : positive(source.lanes, 'lanes', { whole: true });
   const loadingLanes = positive(source.loadingLanes, 'loadingLanes', { whole: true });
   const domainBytes = positive(source.cacheMiB, 'cacheMiB') * MIB, maxRecordBytes = positive(source.maxRecordMiB, 'maxRecordMiB') * MIB;
@@ -41,9 +42,11 @@ export function resolveLabsConfig(source, { search = '', cores = 4, derivedCache
   const caching = wanted.get('labCache'), cached = (caching === null ? source.cache : caching !== '0') && wanted.get('ddc') !== '0';
   const kept = cached && derivedCache?.enabled !== false && persistent?.enabled;
   const bakedSurfaces = asked(wanted, 'surfaces', source.bakedSurfaces, 'bakedSurfaces', SURFACE_SOURCES);
-  const townHouses = asked(wanted, 'townHouses', source.townHouses, 'townHouses', HOUSE_SOURCES);
+  const townHouses = asked(wanted, 'townHouses', source.townHouses, 'townHouses', BUILDERS);
+  const walls = asked(wanted, 'walls', source.walls, 'walls', BUILDERS);
   const packs = wanted.get('rockPacks'), rockPacks = packs === null ? source.rockPacks : packs !== '0';
-  return Object.freeze({ lanes, loadingLanes, bakedSurfaces, townHouses, rockPacks, cache: kept ? Object.freeze({
+  const valleysBiomes = Object.freeze(wanted.get('valleys') === '0' ? [] : [...source.valleysBiomes]);
+  return Object.freeze({ lanes, loadingLanes, bakedSurfaces, townHouses, walls, rockPacks, valleysBiomes, cache: kept ? Object.freeze({
     maxBytes: persistent.maxBytes, highWatermark: persistent.highWatermark, lowWatermark: persistent.lowWatermark,
     compression: derivedCache.records?.compression ?? 'auto', domainBytes, maxRecordBytes,
   }) : null });

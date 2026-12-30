@@ -5,6 +5,7 @@
 export const LAB_ENTRIES = Object.freeze([
   '@drusniel/population-simulator',
   '@drusniel/procedural-house',
+  '@drusniel/procedural-house/walls',
   '@drusniel/procedural-npc',
   '@drusniel/procedural-npc/three',
   '@drusniel/procedural-npc/worker',

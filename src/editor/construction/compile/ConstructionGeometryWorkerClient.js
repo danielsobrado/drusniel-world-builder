@@ -4,7 +4,9 @@ const MAX_IN_FLIGHT = 2;
 
 /** Bounded worker submissions; failure preserves shells instead of compiling on the UI thread. */
 export class ConstructionGeometryWorkerClient {
-  constructor({ workerFactory = null } = {}) {
+  /** @param {{ workerFactory?: ?() => Worker, generator?: 'library' | 'workshop' }} [options] */
+  constructor({ workerFactory = null, generator = 'workshop' } = {}) {
+    this.generator = generator;
     this.pending = new Map();
     this.nextId = 1;
     this.error = null;
@@ -51,7 +53,7 @@ export class ConstructionGeometryWorkerClient {
     return new Promise((resolve, reject) => {
       this.pending.set(id, { resolve, reject, startedAt: performance.now() });
       try {
-        this.worker.postMessage({ id, request }, [request.groundPatch.values.buffer]);
+        this.worker.postMessage({ id, request, generator: this.generator }, [request.groundPatch.values.buffer]);
         PerfCounters.inc('constructionGeometrySubmitted');
       } catch (error) {
         this.pending.delete(id);

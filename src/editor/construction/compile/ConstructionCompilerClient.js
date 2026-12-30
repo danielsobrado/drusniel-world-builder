@@ -15,7 +15,9 @@ function publishCollision(record, plan) {
 }
 
 export class ConstructionCompilerClient {
-  constructor({ workerFactory, collisionConfig = {} } = {}) {
+  /** @param {{ workerFactory?: () => Worker, collisionConfig?: object, generator?: 'library' | 'workshop' }} [options] */
+  constructor({ workerFactory, collisionConfig = {}, generator = 'workshop' } = {}) {
+    this.generator = generator;
     this.revisions = new Map();
     this.pending = new Map();
     this.nextRequestId = 1;
@@ -92,7 +94,7 @@ export class ConstructionCompilerClient {
         reject,
       });
       try {
-        this.worker.postMessage({ requestId, record, options: compileOptions, previousRevision });
+        this.worker.postMessage({ requestId, record, options: compileOptions, previousRevision, generator: this.generator });
       } catch (error) {
         this.pending.delete(requestId);
         reject(error instanceof Error ? error : new Error(String(error)));

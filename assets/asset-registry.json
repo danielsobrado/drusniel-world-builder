@@ -28149,6 +28149,174 @@
    "generator": "Khronos glTF Blender I/O v5.3.43"
   },
   {
+   "path": "assets/runtime-sources/trees/valleys/beech.glb",
+   "role": "runtime source",
+   "onDisk": true,
+   "source": "valleys-trees",
+   "title": "Trees grown by the Valleys Lab",
+   "author": "Daniel Sobrado",
+   "licence": "LicenseRef-Owner",
+   "style": "procedural stylized",
+   "notes": "Output of @drusniel/procedural-valleys, a library by the same author, from the recipes in config/valleys-trees.yaml.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "scripts/bake-valleys-trees.mjs",
+   "outputs": [
+    "public/assets/trees/valleys/beech.glb"
+   ],
+   "usedBy": [
+    "editor.config.yaml: stylizedSurface.assets.treeVariants[24]",
+    "src/editor/stylized/lod/treeAtlasColors.js"
+   ],
+   "biomes": [
+    "Temperate deciduous forest"
+   ],
+   "bytes": 815108,
+   "sha256": "2235203871e82281cece8d27e147f01ed3665013088c19926f0bf310682d79bc",
+   "triangles": 9944,
+   "meshes": 4,
+   "materials": 2,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    11.129,
+    14.397,
+    12.23
+   ],
+   "textures": [
+    {
+     "name": "beech-bark",
+     "format": "png",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": "beech-leaves",
+     "format": "png",
+     "width": 512,
+     "height": 512
+    }
+   ],
+   "maxTextureSize": 512,
+   "extensions": [],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/runtime-sources/trees/valleys/maple.glb",
+   "role": "runtime source",
+   "onDisk": true,
+   "source": "valleys-trees",
+   "title": "Trees grown by the Valleys Lab",
+   "author": "Daniel Sobrado",
+   "licence": "LicenseRef-Owner",
+   "style": "procedural stylized",
+   "notes": "Output of @drusniel/procedural-valleys, a library by the same author, from the recipes in config/valleys-trees.yaml.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "scripts/bake-valleys-trees.mjs",
+   "outputs": [
+    "public/assets/trees/valleys/maple.glb"
+   ],
+   "usedBy": [
+    "editor.config.yaml: stylizedSurface.assets.treeVariants[25]",
+    "src/editor/stylized/lod/treeAtlasColors.js"
+   ],
+   "biomes": [
+    "Temperate deciduous forest"
+   ],
+   "bytes": 847584,
+   "sha256": "a745d5609cc4523ea0bfa3b1fef1f6f6e8a65845a513ed5217a95f587c221f72",
+   "triangles": 8288,
+   "meshes": 4,
+   "materials": 2,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    9.119,
+    10.642,
+    9.022
+   ],
+   "textures": [
+    {
+     "name": "maple-bark",
+     "format": "png",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": "maple-leaves",
+     "format": "png",
+     "width": 512,
+     "height": 512
+    }
+   ],
+   "maxTextureSize": 512,
+   "extensions": [],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/runtime-sources/trees/valleys/oak.glb",
+   "role": "runtime source",
+   "onDisk": true,
+   "source": "valleys-trees",
+   "title": "Trees grown by the Valleys Lab",
+   "author": "Daniel Sobrado",
+   "licence": "LicenseRef-Owner",
+   "style": "procedural stylized",
+   "notes": "Output of @drusniel/procedural-valleys, a library by the same author, from the recipes in config/valleys-trees.yaml.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "scripts/bake-valleys-trees.mjs",
+   "outputs": [
+    "public/assets/trees/valleys/oak.glb"
+   ],
+   "usedBy": [
+    "editor.config.yaml: stylizedSurface.assets.treeVariants[23]",
+    "src/editor/stylized/lod/treeAtlasColors.js"
+   ],
+   "biomes": [
+    "Temperate deciduous forest"
+   ],
+   "bytes": 1072348,
+   "sha256": "3a5c99ae80b59c31da388d5eee17289c2b07c862669d178d2924cfbce66aa7b2",
+   "triangles": 12212,
+   "meshes": 4,
+   "materials": 2,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    11.432,
+    11.466,
+    11.456
+   ],
+   "textures": [
+    {
+     "name": "oak-bark",
+     "format": "png",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": "oak-leaves",
+     "format": "png",
+     "width": 512,
+     "height": 512
+    }
+   ],
+   "maxTextureSize": 512,
+   "extensions": [],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
    "path": "assets/trees/dead_tree.glb",
    "role": "download",
    "onDisk": true,
@@ -42850,6 +43018,183 @@
     }
    ],
    "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_mesh_quantization",
+    "KHR_texture_basisu",
+    "KHR_texture_transform"
+   ],
+   "generator": "gltfpack 1.2"
+  },
+  {
+   "path": "public/assets/trees/valleys/beech.glb",
+   "role": "runtime",
+   "onDisk": true,
+   "source": "valleys-trees",
+   "title": "Trees grown by the Valleys Lab",
+   "author": "Daniel Sobrado",
+   "licence": "LicenseRef-Owner",
+   "style": "procedural stylized",
+   "notes": "Output of @drusniel/procedural-valleys, a library by the same author, from the recipes in config/valleys-trees.yaml.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/runtime-sources/trees/valleys/beech.glb",
+   "upstream": null,
+   "madeBy": "scripts/optimize-runtime-assets.mjs",
+   "outputs": [],
+   "usedBy": [
+    "editor.config.yaml: stylizedSurface.assets.treeVariants[24]",
+    "src/editor/stylized/lod/treeAtlasColors.js"
+   ],
+   "biomes": [
+    "Temperate deciduous forest"
+   ],
+   "bytes": 363740,
+   "sha256": "44370f615f86ba5fe218bb37656156c84eb7b3a490f8146c4a239e359b9f8e67",
+   "triangles": 9944,
+   "meshes": 4,
+   "materials": 2,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    11.128,
+    14.396,
+    12.23
+   ],
+   "textures": [
+    {
+     "name": "beech-bark",
+     "format": "ktx2",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": "beech-leaves",
+     "format": "ktx2",
+     "width": 512,
+     "height": 512
+    }
+   ],
+   "maxTextureSize": 512,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_mesh_quantization",
+    "KHR_texture_basisu",
+    "KHR_texture_transform"
+   ],
+   "generator": "gltfpack 1.2"
+  },
+  {
+   "path": "public/assets/trees/valleys/maple.glb",
+   "role": "runtime",
+   "onDisk": true,
+   "source": "valleys-trees",
+   "title": "Trees grown by the Valleys Lab",
+   "author": "Daniel Sobrado",
+   "licence": "LicenseRef-Owner",
+   "style": "procedural stylized",
+   "notes": "Output of @drusniel/procedural-valleys, a library by the same author, from the recipes in config/valleys-trees.yaml.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/runtime-sources/trees/valleys/maple.glb",
+   "upstream": null,
+   "madeBy": "scripts/optimize-runtime-assets.mjs",
+   "outputs": [],
+   "usedBy": [
+    "editor.config.yaml: stylizedSurface.assets.treeVariants[25]",
+    "src/editor/stylized/lod/treeAtlasColors.js"
+   ],
+   "biomes": [
+    "Temperate deciduous forest"
+   ],
+   "bytes": 402628,
+   "sha256": "c4cf5598bae1d274abeb8d2bd052ffe950529775f964747f977b6c2cb37665f3",
+   "triangles": 8288,
+   "meshes": 4,
+   "materials": 2,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    9.119,
+    10.642,
+    9.022
+   ],
+   "textures": [
+    {
+     "name": "maple-bark",
+     "format": "ktx2",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": "maple-leaves",
+     "format": "ktx2",
+     "width": 512,
+     "height": 512
+    }
+   ],
+   "maxTextureSize": 512,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_mesh_quantization",
+    "KHR_texture_basisu",
+    "KHR_texture_transform"
+   ],
+   "generator": "gltfpack 1.2"
+  },
+  {
+   "path": "public/assets/trees/valleys/oak.glb",
+   "role": "runtime",
+   "onDisk": true,
+   "source": "valleys-trees",
+   "title": "Trees grown by the Valleys Lab",
+   "author": "Daniel Sobrado",
+   "licence": "LicenseRef-Owner",
+   "style": "procedural stylized",
+   "notes": "Output of @drusniel/procedural-valleys, a library by the same author, from the recipes in config/valleys-trees.yaml.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/runtime-sources/trees/valleys/oak.glb",
+   "upstream": null,
+   "madeBy": "scripts/optimize-runtime-assets.mjs",
+   "outputs": [],
+   "usedBy": [
+    "editor.config.yaml: stylizedSurface.assets.treeVariants[23]",
+    "src/editor/stylized/lod/treeAtlasColors.js"
+   ],
+   "biomes": [
+    "Temperate deciduous forest"
+   ],
+   "bytes": 465812,
+   "sha256": "64350794d2a2b446a7f6ef240411bab0875c950c9e7910764e6d5fc3a45faf4e",
+   "triangles": 12212,
+   "meshes": 4,
+   "materials": 2,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    11.432,
+    11.466,
+    11.456
+   ],
+   "textures": [
+    {
+     "name": "oak-bark",
+     "format": "ktx2",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": "oak-leaves",
+     "format": "ktx2",
+     "width": 512,
+     "height": 512
+    }
+   ],
+   "maxTextureSize": 512,
    "extensions": [
     "EXT_meshopt_compression",
     "KHR_mesh_quantization",

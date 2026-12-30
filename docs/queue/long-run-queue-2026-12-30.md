@@ -3141,6 +3141,22 @@ were trimmed and levelled offline but not heard in game.
 - **Cost:** `npm run qa:perf -- --headed --settle --qa settlement-approach --burg <id> --warmup 10 --out tmp/pr17/<arm>-<n>.json`, order A B B A. GPU and frame time within the noise. Draws rise by at most one for each rock shape drawn far away.
 - **If they look or cost worse:** `rockPacks: false` in `config/labs.yaml`.
 
+### 97. Valleys trees in the deciduous forest · looks and cost — queued
+
+- Added 2026-12-30 with PR 20 of the [valleys track](../plans/libraries/lab-integration-valleys-2026-12-30.md). Preconditions as item 82. One build serves both arms: A with `?valleys=0`, B without. No tree moves between them.
+- **Cost:** the forest route, `npm run qa:perf -- --headed --warmup 10 --out tmp/pr20/<arm>-<n>.json`, order A B B A. GPU p50 on B is not above A (13.6 ms when last measured) by more than the two A runs differ; longest frame and pipeline compiles on the way are level.
+- **Looks:** `core-deciduous-off-12` at noon, at dusk and in rain on both arms, then a walk among the trees. No jump between near, middle and picture.
+- **All biomes:** the pictures of every tree were baked anew. Look once at a taiga and a rainforest from afar.
+- **First,** in Windows: `npm run validate:assets:production`. It needs source models that are only on the PC.
+- **If they look or cost worse:** `valleysBiomes: []` in `config/labs.yaml`.
+
+### 98. Drawn walls of the House Lab · edits — queued
+
+- Added 2026-12-30 with PR 12 of the [houses track](../plans/libraries/lab-integration-houses-2026-12-30.md). Preconditions as item 82. A with `?walls=workshop`, B without. The numbers of the two walls are equal in Node, so this checks the workers.
+- **By hand on B:** draw a wall across a slope, put a gate in, raise its top, undo and reload. It stands on the ground, one passes the gate, and only the edited stretch is built anew.
+- **Speed:** `npm run qa:construction:perf` on both arms, order A B B A, level within the noise.
+- **If it is worse:** `walls: workshop` in `config/labs.yaml`.
+
 ## Findings waiting for the 0B report
 
 Recorded 2026-12-01, from reading the code at `1643ea82` (nothing run):

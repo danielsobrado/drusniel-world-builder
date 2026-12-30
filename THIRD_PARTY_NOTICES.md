@@ -411,6 +411,12 @@ writes the first of them (`public/world-sim/`).
 [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/). Builds the houses of the towns. Only its generator is
 used: none of its textures or sounds are in the game.
 
+## Procedural Valleys
+
+`@drusniel/procedural-valleys` (https://github.com/danielsobrado/drusniel-procedural-valleys),
+[CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/). Grows the trees in `public/assets/trees/valleys/` before a
+build. None of its code is in the game.
+
 ## Procedural Texture Lab runtime
 
 `procedural-texture-lab` (https://github.com/danielsobrado/drusniel-procedural-textures),

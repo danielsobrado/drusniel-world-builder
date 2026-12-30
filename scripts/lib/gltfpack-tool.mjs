@@ -91,13 +91,19 @@ export async function ensureGltfpack(repositoryRoot) {
   }
   fs.writeFileSync(archivePath, archiveBytes);
 
-  // On Windows a GNU tar earlier on PATH (Git Bash) reads `C:\…` as a remote host: use the system bsdtar.
-  const tar = process.platform === 'win32'
-    ? path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe')
-    : 'tar';
+  // On Windows a GNU tar earlier on PATH (Git Bash) reads `C:\…` as a remote host: use the system bsdtar. On Linux
+  // tar is GNU's, which cannot read a zip.
+  const [command, args] = process.platform === 'linux'
+    ? ['unzip', ['-oq', archivePath, '-d', toolDirectory]]
+    : [
+      process.platform === 'win32'
+        ? path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe')
+        : 'tar',
+      ['-xf', archivePath, '-C', toolDirectory],
+    ];
   const extraction = spawnSync(
-    tar,
-    ['-xf', archivePath, '-C', toolDirectory],
+    command,
+    args,
     { encoding: 'utf8', windowsHide: true },
   );
   if (extraction.status !== 0) {

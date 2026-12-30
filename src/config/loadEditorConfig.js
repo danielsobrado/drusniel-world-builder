@@ -149,6 +149,7 @@ export function loadEditorConfig() {
   const libraryPeople = new URLSearchParams(runtimeSearch()).get('libraryPeople');
   if (libraryPeople === '1' || libraryPeople === '0') config.exploration.libraryPeople.enabled = libraryPeople === '1';
   config.labs = resolveLabsConfig(structuredClone(labsConfigSource), { search: runtimeSearch(), cores: globalThis.navigator?.hardwareConcurrency, derivedCache: config.derivedCache });
+  config.stylizedSurface.valleysBiomes = config.labs.valleysBiomes;
   config.weatherEffects = resolveWeatherEffects(structuredClone(weatherEffectsConfigSource));
   config.weatherEffects.snowField = resolveSnowFieldConfig(structuredClone(weatherEffectsConfigSource?.snowField), runtimeSearch());
   registerSnowFieldConfig(config.weatherEffects.snowField);

@@ -1,6 +1,6 @@
 # Lab integration: Valleys
 
-Part of the [lab integration plan](lab-integration-plan-2026-12-30.md). PRs 19, 20 and 21. Library head `1c8aff7`, version 0.6.2-beta.0. Not a dependency yet.
+Part of the [lab integration plan](lab-integration-plan-2026-12-30.md). PRs 19, 20 and 21. Library `d13698f`, pinned as a tool of the build: the game itself does not import it.
 
 ## What it would replace
 
@@ -50,6 +50,18 @@ export const GROWTH_VERSION: string;                    // __GROWTH_VERSION__, s
 **Size** S. **Risk** low. **Depends on** nothing.
 
 ## PR 20: one biome (world builder)
+
+**Built on 2026-12-30, not accepted yet:** item 97 of the [queue](../../queue/long-run-queue-2026-12-30.md) decides. Two oaks, two beeches and two maples stand among the meadow trees of the temperate deciduous forest (tile 6).
+
+**The way taken is shorter than the one below.** `npm run bake:valleys-trees` grows the trees of `config/valleys-trees.yaml` into GLBs laid out like our own trees. Leaf colours, wind, canopy light, middle and far levels and impostors
+then work without a change, nothing is grown on the player's PC, and there is no adapter, worker job or cache. So `src/labs/valleys.js`, `TreeLodAssembler.js` and the `grown: { species, seed, age }` rows below were not needed.
+
+- **Cost:** 3,900 to 6,500 triangles near by, where a meadow tree has about 4,700. The three files add 1.2 MB.
+- **Where they stand:** variants marked `grown: true` in `editor.config.yaml` stand only in the biomes of `valleysBiomes` in `config/labs.yaml`. `?valleys=0` compares. The impostors cover both, so the switch needs no bake.
+- **Placement:** species ids and spacing are the old ones, so no tree moves.
+- **After changing a tree:** `npm run bake:valleys-trees`, `npm run optimize:runtime-assets -- --available-only`, `npm run generate:tree-atlas-colors`, `npm run bake:tree-impostors`, `npm run assets:registry`, `npm run assets:stage`.
+
+The rest of this section is the plan as it was.
 
 **Goal.** Find out, for one biome, whether these trees look and run as well as ours. A spike with an end: it may end in "no".
 
@@ -118,7 +130,7 @@ If 1 or 4 fails after one round of tuning, stop and write the report.
    `scripts/validate-ez-tree-candidates.mjs`, `scripts/run-ez-tree-ab.mjs`, `scripts/run-ez-tree-asset-qa.mjs`, `scripts/lib/ez-tree/`, `tools/ez-tree-preview/`, eight tests named `test/ez-tree-*.test.js` and their `npm` scripts. This could happen today if you no longer want the experiment.
 5. **Understory** (`src/editor/stylized/flora/`) only after its simpler versions by pixel error are done, the current work of the [performance plan](../performance/performance-plan-2026-12-25.md). Swapping it now would undo that.
 
-**Accept when** each biome passes PR 20's list, and `npm run validate:assets:production` passes. It fails today because impostors wait for a new bake ([status.md](../../status.md), known defects), so do that bake first or the comparison is wrong.
+**Accept when** each biome passes PR 20's list, and `npm run validate:assets:production` passes. The impostors were baked anew with PR 20.
 
 **Size** L. **Risk** high. **Depends on** 20.
 

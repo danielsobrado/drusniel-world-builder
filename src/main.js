@@ -617,7 +617,7 @@ async function initializeEditor(restoreState, resources, startup, launch = null)
   });
   resources.own(hlodHorizonCuller);
 
-  const constructionCompiler = new ConstructionCompilerClient();
+  const constructionCompiler = new ConstructionCompilerClient({ generator: config.labs.walls });
   resources.own(constructionCompiler);
   const constructionMaterialStore = new ConstructionMaterialStore();
   const constructionView = new ConstructionView({
@@ -625,6 +625,7 @@ async function initializeEditor(restoreState, resources, startup, launch = null)
     store: constructionStore,
     compilerClient: constructionCompiler,
     materialStore: constructionMaterialStore,
+    wallGenerator: config.labs.walls,
   });
   resources.own(constructionView);
   const constructionCompoundHlodView = new ConstructionCompoundHlodView({

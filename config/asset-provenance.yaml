@@ -208,6 +208,14 @@ sources:
     licence: LicenseRef-Project
     style: procedural stylized
     builder: tools/blender/<biome>_trees/build_<biome>_trees.py
+  - id: valleys-trees
+    match: ['assets/runtime-sources/trees/valleys/*.glb']
+    title: Trees grown by the Valleys Lab
+    author: Daniel Sobrado
+    licence: LicenseRef-Owner
+    style: procedural stylized
+    builder: scripts/bake-valleys-trees.mjs
+    notes: Output of @drusniel/procedural-valleys, a library by the same author, from the recipes in config/valleys-trees.yaml.
   - id: alpine-trees
     match: ['assets/runtime-sources/trees/alpine/*.glb']
     title: Alpine conifers

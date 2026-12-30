@@ -373,11 +373,25 @@ async function prepareSource(sourcePath, normalizedPath) {
 
 /**
  * `--available-only`: for a checkout without every source (a second machine). Publishes the
- * GLBs whose sources exist, lists the rest, and leaves the committed manifest untouched, so a
- * partial run never rewrites it. A release build runs without the flag.
+ * GLBs whose sources exist and lists the rest, whose records it keeps. A release build runs without
+ * the flag.
  */
 const availableOnly = process.argv.includes('--available-only');
 const skipped = [];
+
+function publishedRecords() {
+  return fs.existsSync(runtimeManifestPath) ? JSON.parse(fs.readFileSync(runtimeManifestPath, 'utf8')).assets : [];
+}
+
+/**
+ * Whether the record's published file still is what this source and profile gave. Such a file stays:
+ * gltfpack writes other bytes on another platform, which would replace every GLB for nothing.
+ */
+function isPublished(record, key) {
+  if (record?.cacheKey !== key) return false;
+  const outputPath = path.resolve(repositoryRoot, record.output);
+  return fs.existsSync(outputPath) && hashBytes(fs.readFileSync(outputPath)) === record.outputSha256;
+}
 
 async function main() {
   const editorConfig = withAuthoredProps(yaml.load(fs.readFileSync(editorConfigPath, 'utf8')),
@@ -410,6 +424,7 @@ async function main() {
   fs.mkdirSync(stagingRoot, { recursive: true });
 
   const records = [];
+  const published = new Map(publishedRecords().map((record) => [record.scene, record]));
   try {
     for (const [index, asset] of assets.entries()) {
       const sourcePath = path.resolve(repositoryRoot, asset.source);
@@ -430,6 +445,7 @@ async function main() {
       const profile = runtimeAssetProfile(profileName);
       const sourceSha256 = hashBytes(sourceBytes);
       const assetCacheKey = cacheKey(sourceSha256, profileName, profile.args);
+      if (isPublished(published.get(asset.scene), assetCacheKey)) continue;
       const cacheHit = restoreFromCache(assetCacheKey, stagedOutputPath, reportPath);
       if (!cacheHit) {
         await prepareSource(sourcePath, normalizedSourcePath);
@@ -491,15 +507,11 @@ async function main() {
     }
 
     const freshScenes = new Set(records.map((record) => record.scene));
-    // A machine without every source optimises what it has and keeps the
-    // recorded entries of the rest, so the manifest still covers every scene.
-    if (availableOnly && fs.existsSync(runtimeManifestPath)) {
-      const done = freshScenes;
-      const kept = JSON.parse(fs.readFileSync(runtimeManifestPath, 'utf8')).assets
-        .filter((record) => !done.has(record.scene) && expectedScenes.includes(record.scene));
-      records.push(...kept);
-      records.sort((left, right) => expectedScenes.indexOf(left.scene) - expectedScenes.indexOf(right.scene));
-    }
+    // Unchanged assets, and those without a source here, keep their recorded entries, so the
+    // manifest still covers every scene.
+    records.push(...[...published.values()]
+      .filter((record) => !freshScenes.has(record.scene) && expectedScenes.includes(record.scene)));
+    records.sort((left, right) => expectedScenes.indexOf(left.scene) - expectedScenes.indexOf(right.scene));
 
     const totals = records.reduce(
       (result, record) => ({
@@ -556,7 +568,7 @@ async function main() {
     const stagedManifestPath = path.join(stagingRoot, 'runtime-asset-manifest.json');
     fs.writeFileSync(stagedManifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
 
-    const published = [];
+    const replaced = [];
     try {
       for (const [index, record] of records.entries()) {
         if (!freshScenes.has(record.scene)) continue;
@@ -569,11 +581,11 @@ async function main() {
         const existed = fs.existsSync(outputPath);
         if (existed) fs.copyFileSync(outputPath, backupPath);
         replaceFileAtomically(stagedPath, outputPath);
-        published.push({ outputPath, backupPath, existed });
+        replaced.push({ outputPath, backupPath, existed });
       }
       replaceFileAtomically(stagedManifestPath, runtimeManifestPath);
     } catch (error) {
-      for (const publishedAsset of published.reverse()) {
+      for (const publishedAsset of replaced.reverse()) {
         if (publishedAsset.existed) {
           replaceFileAtomically(publishedAsset.backupPath, publishedAsset.outputPath);
         } else {

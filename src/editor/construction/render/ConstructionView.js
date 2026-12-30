@@ -146,7 +146,7 @@ function draftDirtySegments(record, anchorId) {
 }
 
 export class ConstructionView {
-  constructor({ terrainView, store, compilerClient = null, materialStore = null, residencyRadius = 512, lodCacheOptions = {} }) {
+  constructor({ terrainView, store, compilerClient = null, materialStore = null, residencyRadius = 512, lodCacheOptions = {}, wallGenerator }) {
     this.terrainView = terrainView;
     this.floatingOrigin = terrainView.floatingOrigin;
     this.scene = terrainView.scene;
@@ -167,7 +167,7 @@ export class ConstructionView {
     this.residency = new ConstructionResidency({ store, floatingOrigin: this.floatingOrigin,
       radius: residencyRadius, chunkWorldSize: terrainView.chunkWorldSize ?? 128 });
     this.buildQueue = new ConstructionBuildQueue();
-    this.moduleBuilder = new ConstructionModuleBuilder({ terrainView });
+    this.moduleBuilder = new ConstructionModuleBuilder({ terrainView, generator: wallGenerator });
     this.lodCache = new ConstructionLodCache({
       ...lodCacheOptions,
       getDrawPreparation: () => this.terrainView?.drawPreparation ?? null,

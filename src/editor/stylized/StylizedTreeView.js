@@ -38,6 +38,7 @@ import {
 } from './forest/ForestSpeciesGeometry.js';
 import { createForestLeafTintTable } from './forest/forestLeafTint.js';
 import { biomeCanopySnowAt, createCanopySnowResolver, setCanopySnowColor } from './forest/canopySnow.js';
+import { grownTreeTiles } from './forest/grownTreeTiles.js';
 import { barkTexturesForVariant, loadScannedBarkTextures } from './forest/ScannedBarkLibrary.js';
 import { loadStraightAlphaTexture } from './forest/straightAlphaTexture.js';
 import { instanceCapacity } from './scatterMath.js';
@@ -434,11 +435,11 @@ export class StylizedTreeView {
         count,
       );
       if (definition.tileIds) {
-        const tiles = new Set(definition.tileIds);
+        const tiles = new Set(grownTreeTiles(definition, definition.tileIds, this.config.valleysBiomes));
         for (const index of indices) prototypeTileIds.set(index, tiles);
       }
       if (definition.preferredTileIds) {
-        const tiles = new Set(definition.preferredTileIds);
+        const tiles = new Set(grownTreeTiles(definition, definition.preferredTileIds, this.config.valleysBiomes));
         for (const index of indices) prototypePreferredTileIds.set(index, tiles);
       }
       if (definition.ageClasses) {

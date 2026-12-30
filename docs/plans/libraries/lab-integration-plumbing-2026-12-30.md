@@ -130,7 +130,7 @@ export const houses = {
   generate: (recipe, { levels }) => generateHouseLevels(recipe, unique(levels, tiers)).map(houseMesh),   // occlusion → bakedAo
 };
 
-// src/labs/valleys.js (new): PR 20
+// src/labs/valleys.js (new): PR 20, not needed since trees are grown when the assets are built
 export const valleys = {
   id: 'valleys', generatorVersion: GROWTH_VERSION, tiers: { near: 1, middle: 2, far: 3 },
   normalize: ({ species, seed, age = 1 }) => ({ species, seed: seed >>> 0, age }),

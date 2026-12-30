@@ -1117,6 +1117,43 @@ stylizedSurface:
         tileIds: [3]
         preferredTileIds: [3]
         pivot: trunk
+      # Grown by the Valleys Lab (config/valleys-trees.yaml, npm run bake:valleys-trees): the temperate deciduous
+      # forest's oaks, beeches and maples, half turned, 3 900-6 300 triangles. `grown` rows stand only in the biomes
+      # of `valleysBiomes` (config/labs.yaml); elsewhere, and with ?valleys=0, the authored trees draw.
+      - scene: /assets/trees/valleys/oak.glb
+        grown: true
+        trunkMaterial: Valleys bark
+        leafMaterial: Valleys leaves
+        species: [broadleaf_round, broadleaf_tall]
+        barkScale: 0.8
+        scale: 1.25
+        tileIds: [6]
+        preferredTileIds: [6]
+        prototypeGroups: [[oak-01], [oak-02]]
+        pivot: trunk
+      - scene: /assets/trees/valleys/beech.glb
+        grown: true
+        trunkMaterial: Valleys bark
+        leafMaterial: Valleys leaves
+        species: broadleaf_tall
+        crownProfile: broadleaf
+        barkScale: 0.8
+        scale: 1.2
+        tileIds: [6]
+        preferredTileIds: [6]
+        prototypeGroups: [[beech-01], [beech-02]]
+        pivot: trunk
+      - scene: /assets/trees/valleys/maple.glb
+        grown: true
+        trunkMaterial: Valleys bark
+        leafMaterial: Valleys leaves
+        species: broadleaf_round
+        barkScale: 0.8
+        scale: 1.15
+        tileIds: [6]
+        preferredTileIds: [6]
+        prototypeGroups: [[maple-01], [maple-02]]
+        pivot: trunk
     # Sparse recognisable plants layered over the shared procedural blade carpet.
     # Each prototype group becomes one instanced object with all of its authored
     # stem/leaf/flower materials intact.

@@ -55,12 +55,13 @@ test('raising an uneven wall moves no stone far away', () => {
 test('merlons stand over a door, and not over a gap that reaches the sky', () => {
   const { wall } = raisedWall('crenellated', { centre: 5, step: 1, radius: 3 });
   const [segmentId] = constructionPathSegmentIds(wall.path);
-  const merlonsOver = (height) => {
+  const merlonsOver = (height = null) => {
     const opening = { id: 'gap', kind: 'door', segmentId, arcFraction: 0.5, width: 1.4, height, profile: 'flat' };
-    const record = normalizeConstructionRecord({ ...wall, style: { key: 'ashlar', version: 1 }, features: [opening] });
+    const record = normalizeConstructionRecord({ ...wall, style: { key: 'ashlar', version: 1 }, features: height ? [opening] : [] });
     const [from, to] = [LENGTH / 2 - 0.6, LENGTH / 2 + 0.6];
     return stonesOf(record).filter(({ category, support }) => category === 'merlon' && support.span[1] > from && support.span[0] < to).length;
   };
-  assert.ok(merlonsOver(1.6) > 0);
+  assert.ok(merlonsOver() > 0);
+  assert.equal(merlonsOver(1.6), merlonsOver());
   assert.equal(merlonsOver(2.2), 0);
 });

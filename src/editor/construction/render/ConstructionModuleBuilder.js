@@ -25,11 +25,11 @@ function buildOptions(state) {
 }
 
 export class ConstructionModuleBuilder {
-  constructor({ terrainView, placementsPerSlice = DEFAULT_PLACEMENTS_PER_SLICE, geometryWorker = null }) {
+  constructor({ terrainView, placementsPerSlice = DEFAULT_PLACEMENTS_PER_SLICE, geometryWorker = null, generator }) {
     this.terrainView = terrainView;
     this.placementsPerSlice = Math.max(1, Math.floor(placementsPerSlice));
     this.geometryWorker = geometryWorker ?? ((typeof Worker === 'function' || typeof window !== 'undefined')
-      ? new ConstructionGeometryWorkerClient() : null);
+      ? new ConstructionGeometryWorkerClient({ generator }) : null);
   }
 
   createState({

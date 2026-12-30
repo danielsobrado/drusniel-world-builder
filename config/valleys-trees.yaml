@@ -1,0 +1,32 @@
+# Trees grown by the Valleys Lab (@drusniel/procedural-valleys) and kept as GLBs, one file to a species.
+# After a change: npm run bake:valleys-trees, npm run optimize:runtime-assets, npm run generate:tree-atlas-colors,
+# npm run assets:registry, npm run bake:impostors. Rows in editor.config.yaml (assets.treeVariants) draw them.
+output: assets/runtime-sources/trees/valleys
+# The lab's level of detail that stands near the player: 0 is its closest, at 20,000 to 90,000 triangles a tree.
+level: 1
+# The most triangles of one tree, wood and leaves together: a meadow tree has 4,700.
+maxTriangles: 6500
+leafPixels: 512
+barkPixels: 512
+materials: {bark: Valleys bark, leaves: Valleys leaves}
+# turned: share of the leaves in their autumn colours. shape: changes to the species' own numbers. A level with few
+# leaves needs them larger than the lab's own. A tree wider than it is high is refused: the game does not draw it.
+species:
+  oak:
+    turned: 0.35
+    shape: {leafSize: 0.72}
+    trees:
+      - {name: oak-01, seed: 23, age: 1}
+      - {name: oak-02, seed: 17, age: 1}
+  beech:
+    turned: 0.4
+    shape: {leafSize: 0.7}
+    trees:
+      - {name: beech-01, seed: 2, age: 1}
+      - {name: beech-02, seed: 7, age: 1}
+  maple:
+    turned: 0.2
+    shape: {leafSize: 0.68}
+    trees:
+      - {name: maple-01, seed: 7, age: 1}
+      - {name: maple-02, seed: 5, age: 1}

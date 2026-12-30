@@ -185,6 +185,14 @@ Baselines: town GPU p50 20.4 ms on that laptop since 25 Dec 2026 ([performance p
 
 ## PR 12: walls (world builder)
 
+**Done on 2026-12-30,** except the look at them on the PC (item 98 of the [queue](../../queue/long-run-queue-2026-12-30.md)). `walls: library` in `config/labs.yaml` is on; `?walls=workshop` compares.
+
+- **Where it joins:** the library offers the two halves of `generateWall`, `planWall` and `buildWallPiece`. Our two construction workers call them through `src/labs/walls.js`, so records, edits, collision, levels and streaming are untouched, and `known` was not needed.
+- **The same walls:** after PR 9 both copies hold the same code. `test/lab-walls.test.js` compares all seven styles, with an arch, on uneven ground: equal plans, and vertices within 0.1 mm at every level. A new version of the library that builds another wall fails there.
+- **Towns** still take their walls from our generators; that belongs to PR 13.
+
+The rest of this section is the plan as it was.
+
 **Goal.** Drawn walls use the library's planner and mesher; records, tools and edits stay ours.
 
 **Where the seam is.** Two workers: `constructionCompiler.worker.js` makes the plan, `constructionGeometry.worker.js` the mesh. Both already have revisions, stale checks and a fallback. The library's `generateWall` does both at once and returns pieces of

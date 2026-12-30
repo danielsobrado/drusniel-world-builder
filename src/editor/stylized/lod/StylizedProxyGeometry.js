@@ -188,6 +188,8 @@ function makeTreeTrunkMaterial(config, bark = null) {
 
 /** Covers the trunk (at most 14% of the crown) without bulging past fitted tiers. */
 const TIERED_CONNECTOR_SCALE = 0.2;
+/** How far below the crown's top a round-crowned proxy's stem ends, as a share of the crown's height. */
+const PROXY_TRUNK_COVER = 0.15;
 
 function buildConnectorLobe(crownWidth, crownHeight, leafCenter, offsetY, scale) {
   const geometry = new THREE.IcosahedronGeometry(0.5, 0);
@@ -298,16 +300,21 @@ export function createTreeProxyPrototype(parts, config) {
   const branchInclusiveDiameter = Math.max(trunkSize.x, trunkSize.z);
   const proxyTrunkDiameter = Math.min(branchInclusiveDiameter, actualCanopyWidth * 0.14,
     axis ? measureTrunkDiameter(parts, trunkBounds, axis) : Infinity);
+  // Lobes fill less of the crown's top than its leaves do, so a stem that reaches it would stand out.
+  const trunkTop = axis ? trunkBounds.max.y
+    : Math.min(trunkBounds.max.y, canopyGeometry.boundingBox.max.y - crownHeight * PROXY_TRUNK_COVER);
+  const trunkHeight = Math.max(0.1, trunkTop - trunkBounds.min.y);
+  const topRadius = THREE.MathUtils.lerp(0.5, axis ? 0.12 : 0.34, Math.min(1, trunkHeight / Math.max(0.1, trunkSize.y)));
   const trunkGeometry = new THREE.CylinderGeometry(
-    Math.max(0.04, proxyTrunkDiameter * (axis ? 0.12 : 0.34)),
+    Math.max(0.04, proxyTrunkDiameter * topRadius),
     Math.max(0.05, proxyTrunkDiameter * 0.5),
-    Math.max(0.1, trunkSize.y),
+    trunkHeight,
     5,
     1,
   );
   if (axis) followAxis(trunkGeometry.translate(0, trunkCenter.y, 0), axis);
   else {
-    trunkGeometry.translate(trunkCenter.x, trunkCenter.y, trunkCenter.z);
+    trunkGeometry.translate(trunkCenter.x, trunkBounds.min.y + trunkHeight / 2, trunkCenter.z);
     trunkGeometry.computeBoundingBox();
     trunkGeometry.computeBoundingSphere();
   }
