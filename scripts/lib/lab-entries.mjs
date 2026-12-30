@@ -1,0 +1,9 @@
+/**
+ * Every entry of a lab package that a worker reaches. Vite's scan does not look into workers, and an entry found late
+ * reloads the page, so vite.config.js prepares these beforehand; test/lab-packages.test.js checks that each one exists.
+ */
+export const LAB_ENTRIES = Object.freeze([
+  '@drusniel/procedural-npc',
+  '@drusniel/procedural-npc/three',
+  '@drusniel/procedural-npc/worker',
+]);

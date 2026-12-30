@@ -4,6 +4,7 @@ import { defineConfig } from 'vite';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { contentLibraryPlugin } from './scripts/content-library-plugin.mjs';
+import { LAB_ENTRIES } from './scripts/lib/lab-entries.mjs';
 import { compiledYamlPlugin } from './scripts/compiled-yaml-plugin.mjs';
 import { missingAssetPlugin } from './scripts/missing-asset-plugin.mjs';
 
@@ -27,7 +28,7 @@ export default defineConfig(({ mode }) => ({
     ],
   },
   // Reached from a worker, where Vite's scan does not look; found late, it would reload the page.
-  optimizeDeps: { include: ['@drusniel/procedural-npc', '@drusniel/procedural-npc/three', '@drusniel/procedural-npc/worker'] },
+  optimizeDeps: { include: [...LAB_ENTRIES] },
   server: { proxy: simulatorProxy() },
   preview: { proxy: simulatorProxy() },
   build: {

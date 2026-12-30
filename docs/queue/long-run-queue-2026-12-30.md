@@ -3018,6 +3018,12 @@ were trimmed and levelled offline but not heard in game.
 - **If it is too dear:** lower `bodies` first, then `pictureMeters`, and time again.
 - **If it passes:** add towns to `towns`, one with named people among them (Shuzanbund, 88), and only then switch it on.
 
+### 87. Lab packages in a browser · people after the pins — queued
+
+- Added 2026-12-30 with PR 1 of the [lab integration plan](../plans/libraries/lab-integration-plumbing-2026-12-30.md#pr-1-shared-plumbing). Not timed; a few minutes. It opens windows, so the PC has to be free.
+- **Run:** `npm install`, then `npm run dev`, and walk into Hatleham (burg 21) until its residents stand in the square. Stop the server, then the same with `npm run build` and `npm run preview`.
+- **Passes when** people of the library stand and walk in both, the page is not reloaded by Vite on the way in, and the console names no missing module of a lab.
+
 ## Findings waiting for the 0B report
 
 Recorded 2026-12-01, from reading the code at `1643ea82` (nothing run):

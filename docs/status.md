@@ -1,6 +1,6 @@
 # Project status
 
-What is built, what is switched on, what waits for a run and what is still to do. Updated 2026-12-28, from the code and
+What is built, what is switched on, what waits for a run and what is still to do. Updated 2026-12-30, from the code and
 configuration on `main`.
 
 This is the only place that tracks status. A plan or report describes the day in its file name; where one disagrees with
@@ -14,7 +14,7 @@ commit. Details stay in the linked document.
 - [Built](#built)
 - [Known defects](#known-defects)
 
-"Item" means a numbered entry of the [long-run queue](queue/long-run-queue-2026-12-26.md). Those runs need the PC, so they
+"Item" means a numbered entry of the [long-run queue](queue/long-run-queue-2026-12-30.md). Those runs need the PC, so they
 start only when the user says it is free.
 
 ## Switched off, and why
@@ -65,8 +65,8 @@ Built and switched on. The run decides whether each stays on.
 | People, wildlife and bandit camps (one den and one camp seen from outside, 2026-12-25) | 67 | [People](guides/gameplay/mock-people-2026-12-18.md), [wildlife](guides/gameplay/wildlife-and-bandits-2026-12-18.md) |
 | Ground plants, debris, shore and water plants culled to the view, each plant on its own | 83 | [Guide](guides/vegetation/ground-detail-drawing-2026-12-25.md) |
 | Simpler versions of code-made ground plants and debris, chosen by pixel error | 84 | [Guide](guides/vegetation/ground-detail-drawing-2026-12-25.md) |
-| Mountain road cuttings and far terrain colour | 54, 55 | [Queue](queue/long-run-queue-2026-12-26.md) |
-| Fix for the instanced morph crash | 74 | [Queue](queue/long-run-queue-2026-12-26.md) |
+| Mountain road cuttings and far terrain colour | 54, 55 | [Queue](queue/long-run-queue-2026-12-30.md) |
+| Fix for the instanced morph crash | 74 | [Queue](queue/long-run-queue-2026-12-30.md) |
 | Ocean P3 and P4 (P0–P2 passed on the RTX 5050; all candidates on cost nothing at the coast, 2026-12-25) | Own queue | [Ocean TODO](queue/ocean-gpu-acceptance-todo-2026-12-25.md) |
 | Shared environment GPU work, P3 onwards | Own queue | All candidates on against off, 2026-12-25: a third faster in a town, equal at the coast. P0 and P1 passed on the CPU. P2, impostor compaction, was correct but 15–25% slower, so it was rejected. [TODO](queue/shared-gpu-environment-acceptance-todo-2026-12-25.md), [run order](queue/shared-gpu-environment-run-queue-2026-12-18.md), [plan](plans/rendering/shared-gpu-environment-optimization-2026-12-13.md) |
 | Particle orientation, settlement materials, shared air motion | Own report | [Tranche 12](reports/critical-path/critical-path-review-tranche-12-p0-2026-12-14.md) |
@@ -86,13 +86,16 @@ numbered 46.
 | [Foliage LOD and shadows](plans/vegetation/foliage-lod-and-shadow-roadmap-2026-12-01.md) | Lighting calibration | Proxy fidelity; leaf shadows apart from building shadows |
 | [Pass-specific rendering](plans/pass-specific-rendering/README.md) | Audit and first slice | Item 7 was inconclusive |
 | [Performance](plans/performance/performance-plan-2026-12-25.md) | Phase 0: cost counters by ground-detail layer, and QA switches for debris, shore, aquatic and town. Phase 1: plants culled to the view, simpler versions by pixel error. Phase 4a: the cache saves refused pages later instead of dropping them. Phase 2: the horizon culler and cluster heights left the main thread | Timed 2026-12-25: GPU p50 forest 18 → 13.6 ms, town 23.6 → 20.4, coast 8.2 → 6.1. Next: street occlusion (8–10 ms in a town test), simpler versions of authored plants, less processor work a frame at the coast, which moves at 73 FPS instead of 84 (item 83), the walking look (items 83 and 84); then phases 3, 4b, 5 and 4c |
-| [Movement memory](plans/memory-optimization/movement-memory-retention-plan-2026-12-02.md) | Root leak fixed; after a visit, large towns leave Windows 1.4 to 5.2 GB more memory (2026-12-25, [item 66](queue/long-run-queue-2026-12-26.md)) | Native A/B, stress matrix and WebGL soak; two disposal sites. [Wider plan](plans/memory-optimization/memory-optimization-plan-2026-12-01.md) |
+| [Movement memory](plans/memory-optimization/movement-memory-retention-plan-2026-12-02.md) | Root leak fixed; after a visit, large towns leave Windows 1.4 to 5.2 GB more memory (2026-12-25, [item 66](queue/long-run-queue-2026-12-30.md)) | Native A/B, stress matrix and WebGL soak; two disposal sites. [Wider plan](plans/memory-optimization/memory-optimization-plan-2026-12-01.md) |
 | [Three.js r187](plans/rendering/three-r187-improvement-roadmap-2026-11-26.md) | Running on r187; PRs 03, 04 and 06 measured, not promoted | The remaining candidates are fixtures only |
 | [Wall builder](plans/tiny-glade-wall-builder/README.md) | Phases 1–10 | [Phase 11](plans/tiny-glade-wall-builder/phase-11-look-feel-and-usability-2026-10-02.md) and the [fidelity ledger](plans/tiny-glade-wall-builder/full-fidelity-improvements-2026-10-02.md) |
 | [Medieval construction](plans/procedural-medieval-construction/README.md) | Workshop, free-form roofs, masonry LOD 0–2 | GPU construction renderer; damage and gameplay |
 | [Workshop geometry](plans/workshop/workshop-geometry-framework-plan-2026-08-19.md) | Phases 1–5, by the plan's own record | Later milestones |
 | [Procedural House Lab](https://github.com/danielsobrado/drusniel-procedural-houses) | The house workshop and the wall builder as a library with an app of its own, in its own repository; V0.2 has rooms to walk in, indoor sunbeams, ground contact and copies drawn together; since then furnished by use and region, two looks and a textured GLB (2026-12-26). Its own roadmap tracks the rest. `.mcp.json` here offers its `house-lab` tools for pictures and timing, when that repository lies beside this one | Use the library here in place of `src/editor/workshop` and `src/editor/construction`. Until then both copies exist, and a faster generator and two wall fixes are only there: raising a wall moves no stones far away, and steep tops climb in whole blocks |
 | [Procedural NPC Lab](https://github.com/danielsobrado/drusniel-npcs) | People of six races and 63 trades and eleven animals and monsters made in code, with movement, seven expressions, crowds (drawn as pictures from 45 m on) and packed GLB export, as a library with an app of its own, in its own repository (2026-12-26). `.mcp.json` here offers its `npc-lab` tools for pictures, when that repository lies beside this one | [Generated residents](guides/gameplay/library-people-2026-12-28.md) enabled in eligible towns with 20 movements on library `35ae819` with reviewed portrait UVs, procedural materials by default and opt-in `libraryPeople.materialMode` previews for `reduced` and `hybrid`. Orcs and goblins use revision 3, other races use revision 2. Set `libraryPeople.anatomy` to `[]` to roll back the head preview. Named residents, guard practice and fallback tested in code. Native visual and performance checks across towns remain open. The Hatleham timings from item 86 cover the earlier version. |
+| [Procedural Stone Lab](https://github.com/danielsobrado/drusniel-procedural-stones) | Makes the loose stones of towns, 23 shapes, pinned by its full commit. `test/lab-packages.test.js` tells a broken lab from a broken game (2026-12-30) | [Its track](plans/libraries/lab-integration-stones-2026-12-30.md) of the [lab integration](plans/libraries/lab-integration-plan-2026-12-30.md): the newer version, made in the settlement worker, then rock packs |
+| [Procedural Texture Lab](https://github.com/danielsobrado/drusniel-procedural-textures) | Bakes the generated town surfaces and one layered recipe on the GPU, pinned by its full commit | [Its track](plans/libraries/lab-integration-textures-2026-12-30.md): one three.js, the newer version, fixed surfaces shipped as files |
+| [Procedural Valleys](https://github.com/danielsobrado/drusniel-procedural-valleys) | A library of trees and plants in its own repository. Nothing in the game uses it | [Its track](plans/libraries/lab-integration-valleys-2026-12-30.md): trees of one biome behind a switch, last of the labs |
 | [Population Simulator](https://github.com/danielsobrado/drusniel-population-simulator) | The World Simulator as a TypeScript library that runs in the browser without a server, with the same history from the same seed, plus plots and conspiracies, rumours to follow and moments to compare. Its Lab shows the towns of Ilondar with the house, NPC, valley and stone libraries | Nothing in the game uses it yet: the game still talks to `world-simulator/` through `WorldSimulatorClient`. To do: publish the package and put it behind that client; until then a change to the simulator's rules has to be made in both |
 | [RPG HUD](plans/gameplay/drusniel-rpg-hud-design-system-2026-11-27.md) | Phases 1–8 under way, by the plan's own record | Phases 9–18 |
 | [Coherence polish](plans/world/coherence-polish-plan-2026-11-11.md) | Part of the stages | Several stages; check each against the code first |
