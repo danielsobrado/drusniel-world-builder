@@ -52,6 +52,7 @@
     "generate:settlement-gates": "node scripts/generate-settlement-gates.mjs",
     "check:settlement-gates": "node scripts/generate-settlement-gates.mjs --check",
     "check:settlement-doors": "node scripts/generate-settlement-doors.mjs --check",
+    "export:house-style-recipes": "node scripts/export-house-style-recipes.mjs",
     "export:ptl-settlement-recipes": "node scripts/export-ptl-settlement-recipes.mjs",
     "validate:extracted-assets": "node scripts/validate-extracted-assets.mjs",
     "validate:runtime-assets": "node scripts/validate-runtime-assets.mjs",
