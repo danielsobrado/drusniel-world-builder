@@ -100,7 +100,8 @@ export function applyTopEdit(record, arcTable, {
   step = TOP_STEP,
 }) {
   if (!Number.isFinite(centre) || !direction) return null;
-  const profile = createWallTopProfile(record, arcTable);
+  // The height as authored: the wobble of an uneven top must not be written into it, or stones far away would move too.
+  const profile = createWallTopProfile({ ...record, top: { ...record.top, style: 'flat' } }, arcTable);
   const total = arcTable.totalLength;
   const low = Math.max(0, centre - radius);
   const high = Math.min(total, centre + radius);

@@ -229,6 +229,9 @@ export function splitCell(cell, {
   return leaves;
 }
 
+/** Where along a stone the wall top is read on a steep stretch. */
+const STEP_SAMPLES = Object.freeze([0, 0.25, 0.5, 0.75, 1]);
+
 /**
  * Resolve one leaf cell into the four corners of its stone face.
  *
@@ -267,6 +270,9 @@ export function resolveCellCorners(cell, {
   // opening rest on its contour (`openingTopOverSpan`) rather than in the void.
   floorAt = null,
   flattenCeiling = true,
+  // On a steep top a stone is whole or absent, so the wall climbs in steps.
+  // Trimming it would slant its bed too, and leave a sliver hanging in the air.
+  stepped = false,
   minHeight = 0.08,
 }) {
   const bedAt = courseBaseAt
@@ -292,7 +298,7 @@ export function resolveCellCorners(cell, {
     const topS = jointS + tilt * 0.5;
     let bottom = bedAt(cell.courseIndex, bottomS);
     let top = bedAt(cell.courseIndex + 1, topS);
-    if (ceilingAt) {
+    if (ceilingAt && !stepped) {
       bottom = Math.min(bottom, ceilingAt(bottomS));
       top = Math.min(top, ceilingAt(topS));
     }
@@ -305,7 +311,16 @@ export function resolveCellCorners(cell, {
   const topRight = corner(cell.v1, cell.s1, tiltRight);
   const topLeft = corner(cell.v1, cell.s0, tiltLeft);
 
-  if (flattenCeiling && ceilingAt) {
+  if (stepped && ceilingAt) {
+    const reached = STEP_SAMPLES.map((t) => ceilingAt(cell.s0 + (cell.s1 - cell.s0) * t));
+    const top = Math.max(topLeft[1], topRight[1]);
+    if (Math.max(...reached) < top) {
+      const plateau = Math.min(...reached);
+      if (plateau < Math.max(bottomLeft[1], bottomRight[1]) + minHeight) return null;
+      topRight[1] = Math.min(topRight[1], plateau);
+      topLeft[1] = Math.min(topLeft[1], plateau);
+    }
+  } else if (flattenCeiling && ceilingAt) {
     const ceilingRight = ceilingAt(topRight[0]);
     const ceilingLeft = ceilingAt(topLeft[0]);
     const touchesCeiling = (
