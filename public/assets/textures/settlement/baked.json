@@ -1,0 +1,66 @@
+{
+  "roof-plain-tile": {
+    "key": "70985ebb32338bf68ec2bea591ce53233d33876ff96be3e57a018ee314a85b9f",
+    "files": {
+      "color": "337d4cd19729ff68c377c605ec331c79ee9bffe23a7bf0d0886642aa7a751529",
+      "normal": "34e98d8d6a043a695adfe7be29144e22a49a626981df65d70f17db683581219a",
+      "arm": "a35973cad52ed1cc4839c514621b1460130562f0268b365b23e7fcca42d5ba78"
+    }
+  },
+  "roof-shingle": {
+    "key": "7e319242b95f19a269e0805009f78aaa69f0f186f9985d122c67e684ae5bafdc",
+    "files": {
+      "color": "7612ca62b8646fae801f640f112111ff5ae34d631a5850ab7ff6c4611c38588f",
+      "normal": "66c776295f69be70051d1a3b7aaba9a98f74466cb771ebeec35a0c67fcc145c4",
+      "arm": "eeae2b0a7e3d6029b9d79081e02a91bf933ddbbbf19577539b704861528d7594"
+    }
+  },
+  "cobble-cut": {
+    "key": "3d1fe7341e8ca69d5c1b1f43185166949fb45a3557dc21ef7fd3d31dcae33b0d",
+    "files": {
+      "color": "e670e487cbb9e91848c100b8af94f04325ebf8069af0526b8c46c05a8f10f039",
+      "normal": "e146b884f6b7a32395a54dfc53ab23eb24033d8a68ddd4d4b801bbbd8b7bab77",
+      "arm": "541419442983df7f0b891550e274c35ce1dca5a29c83c8fa9292d7193d9ad47d"
+    }
+  },
+  "earth-gravel": {
+    "key": "701949b8022922ed98f06a2bac5a5ff4c4bb81c727f116458cafbed7ab7916b4",
+    "files": {
+      "color": "43401ecf72a66f4a4dbd1e585cc4b8bd80f7f938cea2eaf7634337a0cf7a6a25",
+      "normal": "76c9d2c735161b2baa1f13294fd51b60c1126a402c8585111bb5344eb2fdcfeb",
+      "arm": "428dd2a6dfec314f9635edc299241a53d1d9de2f1d04734f40b20b634b1d023b"
+    }
+  },
+  "brick-english": {
+    "key": "d32fefedbafe1e782937bf1d84942ca99eb2c63d0157c46811c06cba7748a260",
+    "files": {
+      "color": "383ad52bf5cf87ce480c1c869c209d43887a39cf0322284de993b39bcc53d4be",
+      "normal": "367c1e0317765af40a0741de810acbcb32a521b4825b069ff52b729ed1cd8f3e",
+      "arm": "2dbf8b41965303a0630da9f8b383d5f34663f0a4658084461b3ad36d226b6f0e"
+    }
+  },
+  "brick-flemish": {
+    "key": "d90e496f3090c54c719d1874c09b536da63de8b17c49be849e47ffaa3d211607",
+    "files": {
+      "color": "e3f922ef9a00f5db6944b3f431febbc56695a3776af646907585514e65312b6b",
+      "normal": "9dbf05bd254947317264b158eefc05b1193fda5100321146e912f0ee7d4a9507",
+      "arm": "6b984bb13edbc8f8e309977eafd113b37e231be018054c752a0d5ae61558278d"
+    }
+  },
+  "flag-elven": {
+    "key": "7a7e1f71f31595b0da79d2dc9ba63323830fcd6e7f8c31a9844de0ddbf3fb4b8",
+    "files": {
+      "color": "62865daa3218f2c933b84de0b69d67cc27be0d7a32f3305b2ae9c6a66abbdc63",
+      "normal": "8a5af4a5113af24aa1b121d072514078bbcf45ded3084c93fb792f62a3d3795b",
+      "arm": "2134e99159fd55910b9c90d5b583eb7b0ecf7a07415455fa110672bece6345cc"
+    }
+  },
+  "flag-basalt": {
+    "key": "8e5fb65ea2c93099accdb32f16d7a5cda75b1f2239a7833fb8f876c184fda8c9",
+    "files": {
+      "color": "e516906404b8a1fdac3aca45534622329ec3d66df4eda23a96e2089c68907b7e",
+      "normal": "e6f69242d2b2ac11614b319299e1db53d55a3cfbc493ba44005f4dcfa2d510a2",
+      "arm": "9d52a76f2a01ba2bcd7e507a3fa3f542a57592400d94db47cb328fd4b13a3c57"
+    }
+  }
+}
