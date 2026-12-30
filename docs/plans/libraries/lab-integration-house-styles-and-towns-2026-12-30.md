@@ -241,7 +241,7 @@ if (level === 'street') return finish(recipe, withoutLaidTiles(() => build(recip
 **Runs for the PC,** added to the long-run queue as item 78's missing part:
 
 ```bash
-npm run qa:perf -- --qa settlement-approach --burg 21 --warmup 10 --settle --turn-on-revisit
+npm run qa:perf -- --qa settlement-approach --burg 21 --warmup 10 --settle --revisit
 npm run qa:settlement:lab -- --golden --burg 21
 ```
 
