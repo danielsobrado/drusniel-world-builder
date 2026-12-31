@@ -27381,6 +27381,65 @@
    "generator": "Khronos glTF Blender I/O v5.3.43"
   },
   {
+   "path": "assets/runtime-sources/trees/groves/grove.glb",
+   "role": "runtime source",
+   "onDisk": true,
+   "source": "grove-trees",
+   "title": "Round leafy trees after the House Lab's groves",
+   "author": "Daniel Sobrado",
+   "licence": "LicenseRef-Owner",
+   "style": "procedural stylized",
+   "notes": "The tree of @drusniel/procedural-house's groves, by the same author, built from config/grove-trees.yaml.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "scripts/bake-grove-trees.mjs",
+   "outputs": [
+    "public/assets/trees/groves/grove.glb"
+   ],
+   "usedBy": [
+    "editor.config.yaml: stylizedSurface.assets.treeVariants[26]",
+    "src/editor/stylized/lod/treeAtlasColors.js"
+   ],
+   "biomes": [
+    "Grassland",
+    "Temperate deciduous forest",
+    "Temperate rainforest",
+    "Tropical seasonal forest"
+   ],
+   "bytes": 730832,
+   "sha256": "a4b2d71d680d499428f387d4ab01f258694ddb4ffdce73d144d62364999e58f4",
+   "triangles": 4772,
+   "meshes": 6,
+   "materials": 2,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    8.439,
+    11.141,
+    8.422
+   ],
+   "textures": [
+    {
+     "name": "grove-bark",
+     "format": "png",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": "grove-leaves",
+     "format": "png",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
    "path": "assets/runtime-sources/trees/meadow/tree1.glb",
    "role": "runtime source",
    "onDisk": true,
@@ -42365,6 +42424,68 @@
    "textures": [
     {
      "name": "boreal-spruce-leaves",
+     "format": "ktx2",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "maxTextureSize": 1024,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_mesh_quantization",
+    "KHR_texture_basisu",
+    "KHR_texture_transform"
+   ],
+   "generator": "gltfpack 1.2"
+  },
+  {
+   "path": "public/assets/trees/groves/grove.glb",
+   "role": "runtime",
+   "onDisk": true,
+   "source": "grove-trees",
+   "title": "Round leafy trees after the House Lab's groves",
+   "author": "Daniel Sobrado",
+   "licence": "LicenseRef-Owner",
+   "style": "procedural stylized",
+   "notes": "The tree of @drusniel/procedural-house's groves, by the same author, built from config/grove-trees.yaml.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/runtime-sources/trees/groves/grove.glb",
+   "upstream": null,
+   "madeBy": "scripts/optimize-runtime-assets.mjs",
+   "outputs": [],
+   "usedBy": [
+    "editor.config.yaml: stylizedSurface.assets.treeVariants[26]",
+    "src/editor/stylized/lod/treeAtlasColors.js"
+   ],
+   "biomes": [
+    "Grassland",
+    "Temperate deciduous forest",
+    "Temperate rainforest",
+    "Tropical seasonal forest"
+   ],
+   "bytes": 549904,
+   "sha256": "ec21bcf167a7d2c5c6457fb6e3815cf894267015b9b244eb14354abf32fac4e6",
+   "triangles": 4772,
+   "meshes": 6,
+   "materials": 2,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    8.439,
+    11.141,
+    8.422
+   ],
+   "textures": [
+    {
+     "name": "grove-bark",
+     "format": "ktx2",
+     "width": 512,
+     "height": 512
+    },
+    {
+     "name": "grove-leaves",
      "format": "ktx2",
      "width": 1024,
      "height": 1024

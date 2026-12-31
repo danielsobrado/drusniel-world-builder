@@ -216,6 +216,14 @@ sources:
     style: procedural stylized
     builder: scripts/bake-valleys-trees.mjs
     notes: Output of @drusniel/procedural-valleys, a library by the same author, from the recipes in config/valleys-trees.yaml.
+  - id: grove-trees
+    match: ['assets/runtime-sources/trees/groves/*.glb']
+    title: Round leafy trees after the House Lab's groves
+    author: Daniel Sobrado
+    licence: LicenseRef-Owner
+    style: procedural stylized
+    builder: scripts/bake-grove-trees.mjs
+    notes: The tree of @drusniel/procedural-house's groves, by the same author, built from config/grove-trees.yaml.
   - id: stone-lab-rocks
     match: ['assets/runtime-sources/rocks/stone-lab/*.glb']
     title: Rocks baked by the Stone Lab

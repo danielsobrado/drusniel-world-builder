@@ -13,7 +13,7 @@ const yaml = async file => load(await readFile(new URL(`../${file}`, import.meta
 const { species, output, ...settings } = await yaml('config/valleys-trees.yaml');
 const labs = await yaml('config/labs.yaml');
 const { assets } = (await yaml('editor.config.yaml')).stylizedSurface;
-const grownRows = assets.treeVariants.filter(row => row.grown);
+const grownRows = assets.treeVariants.filter(row => row.grown === 'valleys');
 const small = { ...settings, leafPixels: 32, barkPixels: 32 };
 
 test('every grown species is drawn by one row that names each of its trees', () => {
@@ -50,20 +50,20 @@ test('the share of turned leaves goes from summer to autumn colours', () => {
 });
 
 test('grown trees stand only in the biomes the labs settings name', () => {
-  const row = { grown: true, tileIds: [6, 8] };
-  assert.deepEqual(grownTreeTiles(row, row.tileIds, [6]), [6]);
-  assert.deepEqual(grownTreeTiles(row, row.tileIds, []), []);
-  assert.deepEqual(grownTreeTiles({ tileIds: [6] }, [6], []), [6], 'authored trees do not depend on the setting');
-  assert.deepEqual(resolveLabsConfig(labs, { search: '?valleys=0' }).valleysBiomes, []);
-  assert.deepEqual(resolveLabsConfig(labs).valleysBiomes, labs.valleysBiomes);
-  assert.throws(() => resolveLabsConfig({ ...labs, valleysBiomes: ['forest'] }), /valleysBiomes/);
+  const row = { grown: 'valleys', tileIds: [6, 8] };
+  assert.deepEqual(grownTreeTiles(row, row.tileIds, { valleys: [6], groves: [8] }), [6]);
+  assert.deepEqual(grownTreeTiles(row, row.tileIds, { valleys: [] }), []);
+  assert.deepEqual(grownTreeTiles({ tileIds: [6] }, [6], {}), [6], 'authored trees do not depend on the setting');
+  assert.deepEqual(resolveLabsConfig(labs, { search: '?valleys=0' }).grownTreeBiomes, { valleys: [], groves: labs.groveBiomes });
+  assert.deepEqual(resolveLabsConfig(labs, { search: '?groveTrees=0' }).grownTreeBiomes, { valleys: labs.valleysBiomes, groves: [] });
+  for (const key of ['valleysBiomes', 'groveBiomes']) assert.throws(() => resolveLabsConfig({ ...labs, [key]: ['forest'] }), new RegExp(key));
 });
 
 test('a biome without grown trees draws the authored ones, and never both', () => {
   const index = createSpeciesPrototypeIndex({ glbPrototypeCount: 1, generatedSpeciesIds: [],
     additionalPrototypeIndicesBySpecies: new Map([['broadleaf_round', [1, 2]]]) });
   const drawn = biomes => {
-    const tiles = grownTreeTiles({ grown: true }, [6], biomes);
+    const tiles = grownTreeTiles({ grown: 'valleys' }, [6], { valleys: biomes });
     return new ForestSpeciesRegistry({ prototypeIndexBySpecies: index,
       prototypeTileIds: new Map([[1, new Set([6])], [2, new Set(tiles)]]),
       prototypePreferredTileIds: new Map([[2, new Set(tiles)]]) }).prototypesFor('broadleaf_round', 6);

@@ -157,7 +157,7 @@ export function loadEditorConfig() {
     if (asked === '1' || asked === '0') config.exploration.libraryPeople[key] = asked === '1';
   }
   config.labs = resolveLabsConfig(structuredClone(labsConfigSource), { search: runtimeSearch(), cores: globalThis.navigator?.hardwareConcurrency, derivedCache: config.derivedCache });
-  config.stylizedSurface.valleysBiomes = config.labs.valleysBiomes;
+  config.stylizedSurface.grownTreeBiomes = config.labs.grownTreeBiomes;
   config.weatherEffects = resolveWeatherEffects(structuredClone(weatherEffectsConfigSource));
   config.weatherEffects.snowField = resolveSnowFieldConfig(structuredClone(weatherEffectsConfigSource?.snowField), runtimeSearch());
   registerSnowFieldConfig(config.weatherEffects.snowField);

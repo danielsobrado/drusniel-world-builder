@@ -146,7 +146,7 @@ test('meshes are stored by a thread of their own, which holds a lane up only whe
 });
 
 test('the settings are checked, and follow the processor and the address', () => {
-  const source = { cache: true, lanes: 'auto', loadingLanes: 2, cacheMiB: 192, maxRecordMiB: 32, bakedSurfaces: 'files', townHouses: 'library', walls: 'library', rockPacks: true, valleysBiomes: [6], wildRocks: 'lab' };
+  const source = { cache: true, lanes: 'auto', loadingLanes: 2, cacheMiB: 192, maxRecordMiB: 32, bakedSurfaces: 'files', townHouses: 'library', walls: 'library', rockPacks: true, valleysBiomes: [6], groveBiomes: [6], wildRocks: 'lab' };
   const derivedCache = { enabled: true, persistent: { enabled: true, maxBytes: 5, highWatermark: 0.9, lowWatermark: 0.75 } };
   const resolve = (extra, around) => resolveLabsConfig({ ...source, ...extra }, { derivedCache, ...around });
   assert.deepEqual([2, 8, 9, 12, 64].map((cores) => resolve({}, { cores }).lanes), [1, 1, 2, 2, 2]);

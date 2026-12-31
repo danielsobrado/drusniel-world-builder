@@ -3264,6 +3264,20 @@ were trimmed and levelled offline but not heard in game.
   then the same with `?labGrass=1`. Refuse more than 0.2 ms of GPU time.
 - **If it looks or costs worse:** `grass.lab.enabled: false`, then `node scripts/generate-visual-finish.mjs`.
 
+### 105. House Lab trees · looks and cost
+
+- **What:** three round leafy trees of about 1,700 triangles (`config/grove-trees.yaml`) among the broadleaf trees of the biomes in
+  `groveBiomes` (`config/labs.yaml`). They take the places of trees that stood there already. The far images of all 49 trees were
+  baked anew in software, so far trees are baked pictures again.
+- **Server:** as item 104.
+- **Looks:** grassland, temperate deciduous forest, temperate rainforest and tropical seasonal forest at noon and dusk, with
+  `?groveTrees=0` and without; then walk 200 m towards a group. Refuse a jump between near, middle and picture, and dark or
+  hollow crowns. Look once at a taiga from afar, for the new pictures.
+- **Cost, 3 pairs in turn:**
+  `npm run qa:perf -- --headed --qa chunk-cross --pose core-deciduous --warmup 10 --settle --gpuTimings 1 --url "http://localhost:5173/?groveTrees=0"`,
+  then the same with `?groveTrees=1`. They are lighter than the trees they stand in for, so refuse any loss beyond the spread.
+- **If they look or cost worse:** `groveBiomes: []` in `config/labs.yaml`.
+
 ## Findings waiting for the 0B report
 
 Recorded 2026-12-01, from reading the code at `1643ea82` (nothing run):

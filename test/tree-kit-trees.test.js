@@ -53,7 +53,7 @@ test('the biomes the trees plan touches draw their own trees', () => {
   for (const tile of [7, 5]) {
     assert.ok(scenes('tropical_tall', tile).every((scene) => scene.includes('/rainforest/')), `tropical_tall in tile ${tile} draws rainforest trees`);
   }
-  assert.ok(scenes('broadleaf_round', 5).every((scene) => scene.includes('/meadow/')));
+  assert.ok(scenes('broadleaf_round', 5).every((scene) => /\/(meadow|groves)\//.test(scene)));
 });
 
 test('a prototype tagged for an age class is drawn for it and for nothing else', () => {
