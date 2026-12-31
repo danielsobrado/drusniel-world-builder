@@ -1,3 +1,4 @@
+import { frame } from '../../config/FrameArchitecture.js';
 import { admitCompute } from '../performance/gpu/GpuComputeBudget.js';
 import * as THREE from 'three/webgpu';
 import {
@@ -181,6 +182,7 @@ export class CoastalSwashField {
           this.patterns, this.coast, this.settings, this.diffraction, backwardStep, this.size, false),
       };
     });
+    this.stepBatches = this.passes.map((_, i) => this.passes.slice(0, i+1).flatMap(pass => [pass.forward, pass.backward]));
     setCoastalSwashTexture(this.state);
     coastalSwashUniforms.inverseSpan.value = 1 / this.span;
     coastalSwashUniforms.fadeFraction.value = this.settings.boundaryFadeMeters / this.span;
@@ -265,28 +267,15 @@ export class CoastalSwashField {
       pass.forwardStep.shift.value.set(this.pendingShiftX ?? 0, this.pendingShiftZ ?? 0);
       pass.backwardStep.time.value = timeSeconds - this.accumulator + dt;
       pass.backwardStep.delta.value = halfDt;
-      const onFailure = (error) => {
-        if (!this.supported) return;
-        console.error('Persistent coastal swash compute failed; restoring analytic swash.', error);
-        coastalSwashUniforms.active.value = 0;
-        this.supported = false;
-      };
-      try {
-        admitCompute(this.renderer, this, 'swash', 2, true);
-        const forwardJob = this.renderer.compute(pass.forward);
-        const backwardJob = this.renderer.compute(pass.backward);
-        forwardJob?.catch?.(onFailure);
-        backwardJob?.catch?.(onFailure);
-      } catch (error) {
-        onFailure(error);
-        return;
-      }
+      admitCompute(this.renderer, this, 'swash', 2, true);
+      if (!frame.gpuWaterBatches && !this.submit([pass.forward, pass.backward])) return;
       this.initialized = true;
       this.pendingShiftX = 0;
       this.pendingShiftZ = 0;
       this.accumulator -= dt;
       steps++;
     }
+    if (steps && frame.gpuWaterBatches && !this.submit(this.stepBatches[steps-1])) return;
     coastalSwashUniforms.active.value = this.initialized ? 1 : 0;
     this.dispatchCount += steps * 2;
     PerfCounters.set('coastalSwashActive', this.initialized ? 1 : 0);
@@ -295,6 +284,21 @@ export class CoastalSwashField {
     PerfCounters.set('coastalSwashWindowResets', this.resetCount);
     PerfCounters.set('coastalSwashInputRebuilds', this.inputRebuildCount);
     PerfCounters.set('coastalSwashActiveTexels', this.initialized ? this.size * this.size : 0);
+  }
+
+  submit(nodes) {
+    const fail = error => {
+      if (!this.supported || this.disposed) return;
+      console.error('Persistent coastal swash compute failed, restoring analytic swash.', error);
+      coastalSwashUniforms.active.value = 0;
+      this.supported = false;
+    };
+    try {
+      if (frame.gpuWaterBatches) this.renderer.compute(nodes)?.catch?.(fail);
+      else for (const node of nodes) this.renderer.compute(node)?.catch?.(fail);
+      PerfCounters.inc('swashComputeSubmissions', frame.gpuWaterBatches ? 1 : nodes.length);
+      return true;
+    } catch (error) { fail(error); return false; }
   }
 
   dispose() {
