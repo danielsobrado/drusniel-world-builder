@@ -8,7 +8,7 @@ import { streetShader } from './streetShader.js';
 
 const HEADER = 28;
 const BOX = 8;
-const FACE = 16;
+const FACE = 32;
 const GRID_GROUP = 8;
 
 export class GpuStreetRows {
@@ -23,11 +23,21 @@ export class GpuStreetRows {
     this.dispose();
     this.device = device;
     this.grid = device.createBuffer({ size: this.data.byteLength, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
+    const grid = this.grid;
     if (frame.gpuStreetGrid) {
       const raster = device.createShaderModule({ code: streetGridShader, label: 'Street coverage' });
+      if (frame.gpuWallClip) {
+        device.createComputePipelineAsync({ layout: 'auto', compute: { module: raster, entryPoint: 'clipWalls' } })
+          .then(pipeline => {
+            if (this.device !== device || this.grid !== grid) return;
+            this.clipGroup = device.createBindGroup({ layout: pipeline.getBindGroupLayout(0),
+              entries: [{ binding: 0, resource: { buffer: grid } }] });
+            this.clipPipeline = pipeline;
+          }).catch(error => console.error('Using CPU wall clipping', error));
+      }
       device.createComputePipelineAsync({ layout: 'auto', compute: { module: raster, entryPoint: 'raster' } })
         .then(pipeline => {
-          if (this.device !== device) return;
+          if (this.device !== device || this.grid !== grid) return;
           this.rasterGroup = device.createBindGroup({ layout: pipeline.getBindGroupLayout(0),
             entries: [{ binding: 0, resource: { buffer: this.grid } }] });
           this.rasterPipeline = pipeline;
@@ -43,6 +53,16 @@ export class GpuStreetRows {
     this.faces = 0;
     this.raster = Boolean(this.pipeline && this.rasterPipeline && this.device === this.renderer.backend.device);
     return this.raster ? this : null;
+  }
+
+  wall(face, matrix, side) {
+    if ((face.length !== 9 && face.length !== 12) || this.faces >= frame.street.maxBlockers) return false;
+    const at = this.faceStart + this.faces++ * FACE;
+    this.data[at] = face.length / 3;
+    this.data[at+1] = side;
+    this.data.set(face, at+4);
+    matrix.toArray(this.data, at+16);
+    return true;
   }
 
   face(screen, count, sign, a, b, c) {
@@ -131,6 +151,12 @@ export class GpuStreetRows {
       const encoder = device.createCommandEncoder({ label: 'Street groups' });
       const pass = encoder.beginComputePass();
       if (this.raster) {
+        if (this.clipPipeline && this.faces) {
+          pass.setPipeline(this.clipPipeline);
+          pass.setBindGroup(0, this.clipGroup);
+          pass.dispatchWorkgroups(Math.ceil(this.faces / 64));
+          PerfCounters.inc('gpuWallClipInputs', this.faces);
+        }
         pass.setPipeline(this.rasterPipeline);
         pass.setBindGroup(0, this.rasterGroup);
         pass.dispatchWorkgroups(Math.ceil(grid.width / GRID_GROUP), Math.ceil(grid.height / GRID_GROUP));
@@ -159,7 +185,7 @@ export class GpuStreetRows {
   dispose() {
     for (const state of this.entries.values()) state.drop();
     this.grid?.destroy();
-    this.rasterGroup = this.rasterPipeline = null;
+    this.clipGroup = this.clipPipeline = this.rasterGroup = this.rasterPipeline = null;
     this.device = this.grid = this.pipeline = null;
   }
 }

@@ -38,6 +38,9 @@ export class StreetCoverage {
 
   /** Adds a flat convex face of three or four corners, counter-clockwise from its front. Returns whether it covers a tile. */
   add(face, matrix, side) {
+    if (this.raster?.clipPipeline) {
+      return this.raster.wall(face, matrix, side === DoubleSide ? 0 : side === BackSide ? -1 : 1);
+    }
     const count = face.length / 3, e = modelView.multiplyMatrices(this.view, matrix).elements;
     for (let i = 0; i < count; i++) {
       const x = face[i * 3], y = face[i * 3 + 1], z = face[i * 3 + 2];

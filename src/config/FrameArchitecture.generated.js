@@ -2,6 +2,7 @@
 export default {
   "streetCull": true,
   "streetProbe": false,
+  "gpuWallClip": true,
   "gpuTownRows": true,
   "gpuStoneGroups": true,
   "gpuStreetGrid": true,
