@@ -36,6 +36,23 @@ Three fresh, isolated blind critics reviewed anonymized, caption-stripped, count
 3. **Flat-sliced conical bell-skirt base + protruding hexagonal root stub:** The trunk base flares into an angular smooth cone slicing sharply into flat dirt, and `item97-walk-B.png` exposes a flat-capped orange-brown hexagonal root primitive poking out of the lower trunk.
 4. **Blotchy / hard-banded moss & stiff pole silhouettes:** Moss appears as soft-edged painted smears or noisy patches with a sharp horizontal cutoff instead of fissure-hugging tufts, and midground Valleys trunks read as stiff straight poles compared to the old multi-stem forks.
 
+## 2B. Round T1 Results (Bark PBR Relief & White-Washout Fix)
+
+- **Attempt T1a** (`editor.config.yaml`: added `barkProfile: pine/beech/pine`, `barkScale: 0.75/0.7/0.65`, `barkSeed` to the three Valleys rows): **3/3 valid blind critics** (`3/3` tie on control `pair-5`, `3/3` consistent on `pair-6`) showed **zero score gain** (`3.5` noon/dusk/rain, `3.0` crop, `2.5` walk) and diagnosed a real shader bug: Valleys GLBs leave `baseColorFactor` at `#ffffff` (multiplier for `baseColorTexture`), so `TreeBarkMaterial.js` mixed **28% pure white** into the scanned bark profile, washing crevices to chalky pale grey.
+- **Attempt T1b** (`src/editor/stylized/forest/TreeBarkMaterial.js`: added `profileBaseColor()` so textured white-factor barks fall back to `FALLBACK_PROFILE_COLOR` `#6b4a30` in both shader and `authoredBarkMean`; tuned `barkScale` to `0.9 / 0.85 / 0.85`; evidence in `docs/qa/valleys-trunks-round-1/`): **3/3 valid blind critics** (`3/3` tie on control `pair-5`, `3/3` consistent on `pair-6`; all three on same model family). Every view improved by **+0.5** (and up to +1.0 on Critic 1), chalky-grey washout was eliminated, and perf held flat (`77.3 FPS`, GPU p50 `3.89 ms` vs `3.78 ms` baseline, zero extra VRAM).
+
+| Pair | View | Critic 1 (A / B) | Critic 2 (A / B) | Critic 3 (A / B) | Unblinded Winner | Median Trunk Score (Baseline → T1b) |
+|---|---|---:|---:|---:|---|---:|
+| 1 | `core-deciduous-off-12` (noon) | 6.5 / 4.5 | 6.5 / 4.0 | 6.0 / 4.0 | A (3–0) | 3.5 → **4.0** (+0.5) |
+| 2 | `core-deciduous-off-18.6` (dusk) | 6.5 / 4.5 | 6.5 / 4.0 | 6.0 / 4.0 | A (3–0) | 3.5 → **4.0** (+0.5) |
+| 3 | `core-deciduous-rain-12` (rain) | 6.5 / 4.5 | 6.5 / 4.0 | 6.0 / 4.0 | A (3–0) | 3.5 → **4.0** (+0.5) |
+| 4 | Foreground trunk crop (noon) | 6.5 / 4.0 | 6.0 / 3.5 | 5.5 / 3.5 | A (3–0) | 3.0 → **3.5** (+0.5) |
+| 5 | Hidden identical control (B vs B dusk) | 4.5 / 4.5 (`tie`) | 4.0 / 4.0 (`tie`) | 4.0 / 4.0 (`tie`) | Valid tie (3/3) | — |
+| 6 | Reversed repeat (`core-deciduous-off-12`) | 6.5 / 4.5 | 6.5 / 4.0 | 6.0 / 4.0 | A (3–0, consistent) | 3.5 → **4.0** (+0.5) |
+| Walk | `closeup-walk.png` vs Reference | **3.5 / 10** | **3.5 / 10** | **3.0 / 10** | Keep & advance to T2 | 3.0 → **3.5** (+0.5) |
+
+*Remaining blockers unanimous across all 3 T1b critics:* (1) unblended horizontal branch cylinder & detached flat-capped faceted branch joins (**Round T2**), and (2) smooth conical bell-skirt trunk base with protruding flat-capped hexagonal root stub (**Round T3**). Note: tree impostor signature shifted (`tree-impostor-v10-ddbbc1f7`); impostor rebake is deferred to Round T5 after geometry changes land so we only rebake once.
+
 ## 3. Single-Variable Gauntlet Rounds (T1–T5)
 
 Change **one** variable per round. Re-bake, validate, capture matched noon/dusk/rain/walk views, and run **3 fresh blind critics** after each round. Keep the strongest passing revision; stop on target (**≥ 8.0 / 10** median, **≥ 2/3 win over `?valleys=0`** on all views, **0 blockers**, **≤ 6,500 tris/tree**, **GPU p50 within noise**) or two rounds without gain.

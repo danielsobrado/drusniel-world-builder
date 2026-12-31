@@ -1174,7 +1174,9 @@ stylizedSurface:
         trunkMaterial: Valleys bark
         leafMaterial: Valleys leaves
         species: [broadleaf_round, broadleaf_tall]
-        barkScale: 0.8
+        barkProfile: pine
+        barkScale: 0.9
+        barkSeed: 503
         scale: 1.25
         tileIds: [6]
         preferredTileIds: [6]
@@ -1186,7 +1188,9 @@ stylizedSurface:
         leafMaterial: Valleys leaves
         species: broadleaf_tall
         crownProfile: broadleaf
-        barkScale: 0.8
+        barkProfile: beech
+        barkScale: 0.85
+        barkSeed: 509
         scale: 1.2
         tileIds: [6]
         preferredTileIds: [6]
@@ -1197,7 +1201,9 @@ stylizedSurface:
         trunkMaterial: Valleys bark
         leafMaterial: Valleys leaves
         species: broadleaf_round
-        barkScale: 0.8
+        barkProfile: pine
+        barkScale: 0.85
+        barkSeed: 521
         scale: 1.15
         tileIds: [6]
         preferredTileIds: [6]
