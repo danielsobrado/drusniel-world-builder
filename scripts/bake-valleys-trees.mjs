@@ -15,6 +15,8 @@ if (process.argv.includes('--branches')) settings.branches.enabled = true;
 const io = new NodeIO();
 const outputs = [];
 for (const [id, definition] of Object.entries(species)) {
+  if (process.argv.includes('--roots')) Object.assign(definition.shape, settings.roots);
+  if (process.argv.includes('--silhouettes')) Object.assign(definition.shape, settings.silhouettes[id]);
   const file = path.join(output, `${id}.glb`), bytes = await io.writeBinary(await valleysTreeDocument(id, definition, settings));
   outputs.push({ file, bytes, count: definition.trees.length });
 }

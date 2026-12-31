@@ -1,3 +1,4 @@
+import { flowerFloor } from './LivingForest.js';
 import { bilinearSample } from './bilinearGrid.js';
 
 function clamp01(value) {
@@ -117,6 +118,7 @@ export function forestDensitySamplerFromGrid(snapshot) {
 }
 
 export function filterScatterByForest({
+  living = null,
   scatter,
   descriptor,
   field,
@@ -134,7 +136,7 @@ export function filterScatterByForest({
     chunkWorldSize,
     gridSize,
   });
-  if (!densityAt) return scatter;
+  if (!densityAt && !living) return scatter;
   const base = new Float32Array(scatter.base.length);
   const parameters = new Float32Array(scatter.parameters.length);
   let count = 0;
@@ -143,7 +145,9 @@ export function filterScatterByForest({
   for (let index = 0; index < scatter.count; index += 1) {
     const sourceBase = index * 3;
     const sourceParameters = index * 4;
-    const density = densityAt(scatter.base[sourceBase], scatter.base[sourceBase + 2]);
+    const x = scatter.base[sourceBase], z = scatter.base[sourceBase + 2];
+    let density = densityAt?.(x, z) ?? 1;
+    if (living) density = flowerFloor(living, descriptor.centerWorldX + x, descriptor.centerWorldZ + z, density);
     // Slot 2 is the scatter's uniform random; slot 3 is the flower species.
     if (scatter.parameters[sourceParameters + 2] >= density) continue;
     const targetBase = count * 3;

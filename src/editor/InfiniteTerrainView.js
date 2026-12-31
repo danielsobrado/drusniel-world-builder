@@ -236,6 +236,7 @@ function createSlot({ slotIndex, scene, geometry, worldStore, stylizedConfig, sh
   // the same fetch (forestFloorTexture.js).
   const forestFloorSize = FOREST_FLOOR_SIZE;
   const forestFloorPixels = new Uint8Array(forestFloorSize * forestFloorSize * 4);
+  for (let i = 3; i < forestFloorPixels.length; i += 4) forestFloorPixels[i] = 255;
   const tileTexture = new THREE.DataTexture(
     texturePixels,
     chunkSize,

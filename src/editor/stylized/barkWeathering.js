@@ -164,7 +164,8 @@ export function applyBarkWeathering(material, { settings }) {
   const wsc = sampleWorldSurfaceContextVarying(positionWorld.xz, 'bark');
   const woodMoss = canopyMossGain(wsc, settings.mossUnderCanopy);
   const climb = gathered ? woodMoss.mul(mossReach(gathered.x)) : woodMoss;
-  const low = smoothstep(0, climb.mul(MOSS_REACH), local.y).oneMinus().mul(0.6).add(0.4);
+  const reach = settings.creviceMoss ? climb.mul(patches.mul(0.7).add(0.65)) : climb;
+  const low = smoothstep(0, reach.mul(MOSS_REACH), local.y).oneMinus().mul(0.6).add(0.4);
   // The snow band is an altitude, so it reads the world height — the instance
   // anchor shifts only x and z, so y is canonical metres. Against `local.y`,
   // the height up the trunk, the 700 m line was never reached and trunks
@@ -180,12 +181,17 @@ export function applyBarkWeathering(material, { settings }) {
   // V05: wet shade grows the coverage, once, before the coat (off: unchanged).
   // One world-noise tap around the trunk: its pits are the cushions, its grit the tufts.
   const micro = worldNoiseField(WORLD_NOISE_LAYERS.micro)(vec2(gathered ? boleAcross() : around, local.y).div(0.8).add(seed.mul(5.3)));
+  const pockets = settings.creviceMoss
+    ? smoothstep(0.28, 0.78, groove.add(micro.r.sub(0.5).mul(0.34)))
+      .max(smoothstep(0.28, 0.86, normalWorld.y).mul(low))
+    : groove;
   const growth = gathered
     ? barkMossPads({
       amount: gathered.x.mul(settings.moss).mul(woodMoss), seed, shade, upward: smoothstep(0.55, 0.92, normalWorld.y),
-      low, broad, micro, groove,
+      low, broad: settings.creviceMoss ? broad.add(pockets.sub(0.5).mul(0.55)) : broad,
+      micro, groove: pockets,
     }).mul(snowLine.oneMinus())
-    : facing.mul(patches).mul(low).mul(snowLine.oneMinus()).mul(settings.moss).mul(woodMoss).mul(groove.mul(0.6).add(0.7));
+    : facing.mul(patches).mul(low).mul(snowLine.oneMinus()).mul(settings.moss).mul(woodMoss).mul(pockets.mul(0.6).add(0.7));
   const moss = mossCoverageGain(growth.clamp(0, 1),
   { canopy: shadeCanopy, wetness: rainOnObject(shadeCanopy) }, 'barkMoss');
   const mossPalette = surfaceCoatings().moss.palette;

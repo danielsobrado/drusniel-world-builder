@@ -2,6 +2,7 @@ import { frame } from '../../../config/FrameArchitecture.js';
 import { meadowPageGrowthKey } from './MeadowGrowthUpdates.js';
 import { createMeadowPathSampler } from './MeadowPathSampler.js';
 import { rockSignatureForChunk, rocksInfluencingChunk } from '../chunkRockSignature.js';
+import { livingAtSlot } from '../forest/LivingForest.js';
 import { createForestDensitySampler } from '../forest/ForestFloor.js';
 import { collectDebrisGrassZones } from '../UnderstoryClearance.js';
 import { footprintPhase, footprintShape } from '../groundContact/ecologicalFootprint.js';
@@ -173,8 +174,9 @@ export class MeadowGroundSampler {
   }
 
   tileRevision(slot, centerX, centerZ, half) {
+    const ecology = this.forestFloorConfig?.living?.scatter ? identityOf(livingAtSlot(slot)) : '';
     const forest = this.forest ? identityOf(this.forest) : '-';
-    return `${slot.descriptor.key}:${slot.pageRevision}:${forest}:${this.rockSignature(slot.descriptor)}${this.growthKey(slot)}${this.paths.signature}${this.rootSignature(centerX, centerZ, half)}`;
+    return `${slot.descriptor.key}:${slot.pageRevision}:${forest}:${ecology}:${this.rockSignature(slot.descriptor)}${this.growthKey(slot)}${this.paths.signature}${this.rootSignature(centerX, centerZ, half)}`;
   }
 
   /** Tree placement lists, one per chunk a trunk's root zone could reach this tile from. */
@@ -352,11 +354,12 @@ export class MeadowGroundSampler {
     const snapshot = {
       page: { tiles: page.tiles, heights: page.heights, surfaceMaskPixels: mask },
       descriptor, chunkSize, tileSize, eligible, shapeTable, growth, worldSeed, rocks, flatten, roots,
+      living: this.forestFloorConfig?.living?.scatter ? livingAtSlot(slot) : null,
       pathConfig: this.pathConfig, forest: forest?.snapshot ?? null,
     };
     // Every input a worker may cache, by identity: a replaced page, canopy grid
     // or settings object, or a page revision, gets a new key.
-    snapshot.sharedKey = [identityOf(page), slot.pageRevision, identityOf(snapshot.forest), identityOf(growth),
+    snapshot.sharedKey = [identityOf(page), slot.pageRevision, identityOf(snapshot.forest), identityOf(snapshot.living), identityOf(growth),
       identityOf(shapeTable), identityOf(eligible), identityOf(this.pathConfig), worldSeed, chunkSize, tileSize].join(':');
     const sample = createMeadowGroundSample(snapshot, { forest, paths: this.paths });
     // The same key `revisionAt` gives the tile, rocks included: a job whose
