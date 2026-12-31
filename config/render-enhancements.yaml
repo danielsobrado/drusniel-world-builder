@@ -164,6 +164,7 @@ gpuComputeBudget:
     fft: 1
     snow: 3
     occlusion: 8
+    street: 0.00390625
     detail: 0.015625
     impostor: 1
     ripple: 2

@@ -2,6 +2,7 @@
 export default {
   "streetCull": true,
   "streetProbe": false,
+  "gpuTownRows": true,
   "townPredict": true,
   "townTiers": true,
   "reuseDraws": true,

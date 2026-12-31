@@ -2,7 +2,7 @@ import { BackSide, DoubleSide, Matrix4 } from 'three/webgpu';
 
 const NEAR = 0.05;
 /** How far past a wall a target must start, in metres, and how much wider than its bounds it is taken to be, in half screens. */
-const DEPTH_SLACK = 0.12, SCREEN_SLACK = 0.002;
+export const DEPTH_SLACK = 0.12, SCREEN_SLACK = 0.002;
 const modelView = new Matrix4();
 /** x, y and distance ahead of the camera, for a face's corners before and after the near plane cuts it. */
 const corners = new Float64Array(12), cut = new Float64Array(18), screen = new Float64Array(12);

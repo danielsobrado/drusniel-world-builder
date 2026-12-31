@@ -1,3 +1,4 @@
+import { GpuStreetRows } from './GpuStreetRows.js';
 import { BackSide, DoubleSide, Matrix4, Vector3 } from 'three/webgpu';
 import { frame } from '../../../../config/FrameArchitecture.js';
 import { PerfCounters } from '../../../performance/qa/PerfCounters.js';
@@ -58,7 +59,8 @@ function bindList(mesh, guard) {
  * the group's own (`SettlementDrawGroup`). The result holds for one camera pose and one update.
  */
 export class StreetOcclusion {
-  constructor(now = () => performance.now()) {
+  constructor(now = () => performance.now(), renderer = null) {
+    if (renderer && frame.gpuTownRows && !frame.streetProbe) this.gpu = new GpuStreetRows(renderer, this.coverage);
     this.now = now;
   }
 
@@ -88,6 +90,18 @@ export class StreetOcclusion {
     this.eye.setFromMatrixPosition(this.pose);
     this.coverage.begin(camera);
     const blockers = this.raise(groups, start + limits.budgetMs * limits.collectionShare);
+    if (this.gpu?.update(groups, this.coverage,
+      mesh => mesh?.visible && mesh.matrixWorld.equals(identity) && !mesh.material.positionNode && !mesh.material.displacementMap,
+      (mesh, offsets) => {
+        let state = this.lists.get(mesh);
+        if (!state) this.lists.set(mesh, state = bindList(mesh, this));
+        state.filtered = offsets;
+        state.epoch = this.epoch;
+      })) {
+      PerfCounters.inc('streetVisibleBlockers', blockers);
+      PerfCounters.inc('streetCullCpuMs', this.now() - start);
+      return;
+    }
     const seen = { draws: 0, rejected: 0, houses: 0, groups: 0 };
     for (const group of groups.values()) {
       if (this.now() >= deadline) break;

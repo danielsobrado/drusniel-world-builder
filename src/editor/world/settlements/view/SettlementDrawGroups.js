@@ -41,7 +41,7 @@ export class SettlementDrawGroups {
     this.container.name = 'settlement-draw-groups';
     this.vertexStore = new GpuOnlyAttributes(renderer);
     this.groups = new Map();
-    this.street = frame.streetCull ? new StreetOcclusion() : null;
+    this.street = frame.streetCull ? new StreetOcclusion(undefined, renderer) : null;
     /** Claimed or not, the group each admitted mesh belongs to. */
     this.groupOf = new WeakMap();
     /** Registered, waiting to be published: mesh → group key and source. */
@@ -100,6 +100,7 @@ export class SettlementDrawGroups {
   }
 
   clear() {
+    this.street?.gpu?.dispose();
     for (const group of this.groups.values()) group.dispose();
     this.groups.clear();
     this.waiting.clear();
