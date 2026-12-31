@@ -53,6 +53,22 @@ Three fresh, isolated blind critics reviewed anonymized, caption-stripped, count
 
 *Remaining blockers unanimous across all 3 T1b critics:* (1) unblended horizontal branch cylinder & detached flat-capped faceted branch joins (**Round T2**), and (2) smooth conical bell-skirt trunk base with protruding flat-capped hexagonal root stub (**Round T3**). Note: tree impostor signature shifted (`tree-impostor-v10-ddbbc1f7`); impostor rebake is deferred to Round T5 after geometry changes land so we only rebake once.
 
+## 2C. T2 branch candidate · awaiting local review
+
+Use separate clean worktrees at the same revision. Keep the same crown recipe, seeds, lighting, weather and camera paths. Run `node --test test/valleys-branches.test.js` first. In the control run `npm run bake:valleys-trees`. In the candidate run `npm run bake:valleys-trees -- --branches`. Append `--groves` to **both** only for a separate grove comparison. Follow the asset optimization, atlas and registry steps below in each worktree. Keep near meshes in view. Defer the final headed impostor bake to T5 and exclude distant transitions from this verdict.
+
+The candidate uses the Lab's UV seam layout to recover rings. It filters two-ring triangular twigs by estimated attachment and distance to leaf faces. It spends remaining triangles on the thickest forks first, adding a lifted, flared ring and rounding the cross section. No new material or runtime pass. A changed strip layout stops the bake. The attachment and leaf tests approximate visible contact. Check for cut tips, floating leaves, open joins and pinched collars in motion.
+
+Raw wood plus foliage triangle counts from the pinned generator, before GLB optimization, in recipe order:
+
+| Species | Control | Branch candidate | Grove candidate |
+| --- | --- | --- | --- |
+| Oak | 5888 / 6324 | 6494 / 6486 | 6336 / 6482 |
+| Beech | 4940 / 5004 | 5594 / 5682 | 4944 / 5106 |
+| Maple | 4146 / 4142 | 4842 / 4880 | 4524 / 4494 |
+
+Compare T1b against T2 first with the blind protocol below. Record separate p50 and p95 frame times over repeated warm walks. These counts increase geometry and do not predict GPU cost. Keep the default off until the walk and pair-4 improve without a repeatable cost regression. Preserve the independent comparison with `?valleys=0` for the release gate. No GLBs, impostors or new critic results accompany this candidate. To revert locally rebuild without `--branches` and repeat optimization, atlas and registry steps.
+
 ## 3. Single-Variable Gauntlet Rounds (T1–T5)
 
 Change **one** variable per round. Re-bake, validate, capture matched noon/dusk/rain/walk views, and run **3 fresh blind critics** after each round. Keep the strongest passing revision; stop on target (**≥ 8.0 / 10** median, **≥ 2/3 win over `?valleys=0`** on all views, **0 blockers**, **≤ 6,500 tris/tree**, **GPU p50 within noise**) or two rounds without gain.

@@ -1,6 +1,7 @@
 import { Document } from '@gltf-transform/core';
 import { createLeafPixels, createProceduralBarkPixels, generateTree, LEAF_ALPHA_TEST } from '@drusniel/procedural-valleys';
 import sharp from 'sharp';
+import { finishBranches } from './valleys-branches.mjs';
 import { linearToSrgb, srgbToLinear } from './surface-detail-math.mjs';
 
 /** The lab's leaf pictures: lightness (neutral at half), a value for each leaf, wood, coverage. */
@@ -49,7 +50,7 @@ function addPart(document, buffer, node, name, mesh, material) {
 }
 
 /** One species as a glTF document: a root to each tree, all sharing one bark and one leaf picture. */
-export async function valleysTreeDocument(speciesId, { turned, shape, trees }, { level, maxTriangles, leafPixels, barkPixels, materials, massing, look }) {
+export async function valleysTreeDocument(speciesId, { turned, shape, trees }, { level, maxTriangles, branches, leafPixels, barkPixels, materials, massing, look }) {
   const document = new Document(), buffer = document.createBuffer(), scene = document.createScene('Scene');
   const profile = massing === undefined ? shape : { ...shape, massing };
   const grown = trees.map(({ name, ...recipe }) => ({ name, tree: generateTree({ species: speciesId, shape: profile, ...recipe }, [level]) }));
@@ -61,7 +62,9 @@ export async function valleysTreeDocument(speciesId, { turned, shape, trees }, {
     .setAlphaMode('MASK').setAlphaCutoff(LEAF_ALPHA_TEST).setDoubleSided(true)
     .setBaseColorTexture(await texture(`${speciesId}-leaves`, leafPicture(species, { size: leafPixels, turned, look })));
   for (const { name, tree } of grown) {
-    const [{ wood, foliage }] = tree.levels, triangles = (wood.indices.length + foliage.indices.length) / 3;
+    const [{ foliage }] = tree.levels;
+    const wood = finishBranches(tree.levels[0], branches, maxTriangles);
+    const triangles = (wood.indices.length + foliage.indices.length) / 3;
     if (triangles > maxTriangles) throw new Error(`${name} has ${triangles} triangles; config/valleys-trees.yaml allows ${maxTriangles}.`);
     const { min, max } = tree.metrics[0].foliage, [width, , depth] = max.map((value, axis) => value - min[axis]);
     if (Math.max(width, depth) > max[1]) throw new Error(`${name} is wider than it is high; choose another seed in config/valleys-trees.yaml.`);

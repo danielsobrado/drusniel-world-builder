@@ -11,6 +11,7 @@ import { valleysTreeDocument } from './lib/valleys-trees.mjs';
 const root = path.resolve(import.meta.dirname, '..');
 const { output, species, ...settings } = load(await readFile(path.join(root, 'config/valleys-trees.yaml'), 'utf8'));
 if (process.argv.includes('--groves')) settings.massing = crown.mass;
+if (process.argv.includes('--branches')) settings.branches.enabled = true;
 const io = new NodeIO();
 const outputs = [];
 for (const [id, definition] of Object.entries(species)) {
