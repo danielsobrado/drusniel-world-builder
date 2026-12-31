@@ -28,9 +28,12 @@ function lit(base, glow, response, surface) {
   const motion = response?.emitters ? sourceFlicker(response.emitters) : flicker(response?.fireSpread);
   const modulation = response ? mix(FIRE_MEAN, motion, smoothstep(0, response.fireThreshold, fire.r)) : flicker();
   const local = AMBIENT.add(fire.mul(modulation)).mul(roomFireGain);
-  const probe = surface?.metal && response?.atlas ? response.atlas.probes.sample(response.atlas.range.w.equal(1)).mul(response.atlas.weight) : null;
+  const atlas = surface?.metal && response?.atlas;
+  const probe = atlas ? atlas.probes.sample(atlas.range.w.greaterThan(0)).mul(atlas.weight) : null;
+  const highlight = atlas && response.highlightGain ? atlas.highlight() : null;
+  const radiance = highlight ? fire.mul(modulation).mul(roomFireGain).mul(atlas.weight).mul(response.highlightGain) : null;
   const receiver = response?.shaft || surface?.metal
-    ? { ...surface, shaft: response.shaft, environment: response.environment, local, probe } : surface;
+    ? { ...surface, shaft: response.shaft, environment: response.environment, local, probe, highlight, radiance } : surface;
   return openingLight(glow, receiver, light => base.mul(local.add(light)), sample);
 }
 

@@ -17,10 +17,10 @@ export function lightRanges(batches, ends) {
 
 /** Transfer only changed channels. Flame glow and animation seeds have separate meanings. */
 export function lightChannels(groups) {
-  return groups.flatMap(({ materialKey, colors, fire, sky, hearth }) => {
+  return groups.flatMap(({ materialKey, colors, fire, sky, hearth, direction }) => {
     if (materialKey === 'flame') return [{ materialKey, hearth, color: colors }];
     if (!usesOpeningBake(materialKey)) return [];
-    return [{ materialKey, hearth, fire, sky: new Uint8Array(sky.buffer, sky.byteOffset, sky.byteLength) }];
+    return [{ materialKey, hearth, fire, ...(direction ? { direction } : {}), sky: new Uint8Array(sky.buffer, sky.byteOffset, sky.byteLength) }];
   });
 }
 
@@ -68,7 +68,9 @@ export function lightPatch(room, channels, lightOnly, limit, atlas = null) {
     }
     if (atlas && key !== 'flame' && key !== 'ember') {
       const fire = spans.at(-2), sky = spans.at(-1);
-      if (atlas.stage(mesh, start, count, fire.to, sky.to)) fire.gpu = sky.gpu = true;
+      const direction = source.channel.direction?.subarray(source.offset * 4, (source.offset + count) * 4);
+      if (direction) bytes += direction.byteLength;
+      if (atlas.stage(mesh, start, count, fire.to, sky.to, direction)) fire.gpu = sky.gpu = true;
     }
     source.offset += count;
   }

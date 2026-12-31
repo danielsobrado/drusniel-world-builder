@@ -14,15 +14,16 @@ export function playableRooms(view) {
   validateResponse(profile.response);
   const owner = new InteriorResidency(profile.detail);
   owner.profile = profile;
+  const transfer = { ...profile.bounce, highlights: Boolean(profile.highlightGain && profile.gpu) };
   if (profile.gpu && profile.mode !== 'base' && view.renderer.isWebGPURenderer && !view.renderer.backend?.isWebGLBackend) owner.atlas = new RoomLightAtlas(profile.atlasSide, profile.landmarks.probeGrid);
   owner.decorate = site => {
     const region = site.plan.profile;
     const realm = region?.hasRegionalIdentity ? region.identity?.loreRealm : null;
-    site.interiorResponse = { ...profile.response, atlas: owner.atlas };
+    site.interiorResponse = { ...profile.response, atlas: owner.atlas, highlightGain: profile.highlightGain };
     site.interiorGlow = townGlow(profile.patchGlow, realm) ?? sunlightReturn(profile.sunReturn);
     site.lightingFor = building => {
       const landmark = profile.mode === 'landmark' || profile.landmarks.kinds.includes(building.kind);
-      const bounce = landmark && owner.atlas ? { ...profile.bounce, landmark: profile.landmarks } : profile.bounce;
+      const bounce = landmark && owner.atlas ? { ...transfer, landmark: profile.landmarks } : owner.atlas ? transfer : profile.bounce;
       return { bounce, moods: [roomMood(profile.moods, realm, building.kind)] };
     };
   };

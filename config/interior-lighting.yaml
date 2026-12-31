@@ -1,6 +1,7 @@
 # Ordinary settlement rooms remain whole. One nearby room can be refined.
 mode: nearby
 baseFill: 0.72
+highlightGain: 1.35
 atlasSide: 256
 landmarks:
   kinds: [chapel, markethall]

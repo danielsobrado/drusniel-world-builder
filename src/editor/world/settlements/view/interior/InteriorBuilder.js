@@ -141,6 +141,8 @@ export class InteriorBuilder {
     light[0] = light[1] = light[2] = light[3] = light[4] = light[5] = 0;
     if (this.splitFire) light[6] = light[7] = light[8] = 0;
     const { lights, shadow, wrap, shadowed } = this;
+    const highlight = !indirect && this.group?.update && this.materialKey === 'plain' && this.bounceSettings?.highlights;
+    let strongest = 0, sx = 0, sy = 0, sz = 0;
     const transfer = indirect || this.group?.update ? null : this.transfer;
     transfer?.reset();
     const px = point[0], py = point[1], pz = point[2];
@@ -174,7 +176,8 @@ export class InteriorBuilder {
         continue;
       }
       // Behind furniture only what bounces off the room reaches.
-      if (shadow && reach > SHADOW_FLOOR && shadow(point, n, at)) {
+      const blocked = shadow && reach > SHADOW_FLOOR && shadow(point, n, at);
+      if (blocked) {
         reach *= shadowed;
         if (source.sky && source.opening > 0) this.windowMask &= ~source.opening;
       }
@@ -184,6 +187,12 @@ export class InteriorBuilder {
       if (source.gain !== undefined) reach *= source.gain;
       if (source.sky) light[3 + source.opening] += reach;
       else {
+        if (highlight && !blocked && cosine > 0 && reach * color[0] > strongest) {
+          strongest = reach * color[0];
+          sx = dx / distance;
+          sy = dy / distance;
+          sz = dz / distance;
+        }
         transfer?.add(index, color[0] * reach);
         if (this.splitFire && source.hearth) {
           light[6] += color[0] * reach;
@@ -194,6 +203,11 @@ export class InteriorBuilder {
         light[1] += color[1] * reach;
         light[2] += color[2] * reach;
       }
+    }
+    if (highlight) {
+      const direction = this.group.direction ??= new InteriorNumericBuffer(Uint8ClampedArray);
+      direction.push(128 + 127 * (this.cos * sx + this.sin * sz), 128 + 127 * sy,
+        128 + 127 * (this.sin * sx - this.cos * sz), 255 * Math.min(1, strongest));
     }
     return light;
   }

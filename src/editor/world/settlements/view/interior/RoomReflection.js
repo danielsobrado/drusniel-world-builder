@@ -51,6 +51,14 @@ export function roomReflection(surface, local, frame, sunDirection, fill, key, d
     const indirect = surface.probe ? fill.mul(surface.probe) : 0;
     const broad = surface.local.add(diffuse).add(indirect).mul(surface.roughness).mul(surface.metal);
     window = window.add(broad.mul(pane.oneMinus()));
+    if (surface.highlight) {
+      const incoming = surface.highlight.xyz;
+      const alignment = clamp(dot(ray, incoming).div(max(0.001, incoming.length())), 0, 1);
+      const alpha = max(0.08, surface.roughness.mul(surface.roughness));
+      const lobe = alpha.div(alpha.add(alignment.oneMinus())).pow(2);
+      const strength = lobe.mul(surface.highlight.w).mul(surface.metal).mul(surface.roughness.oneMinus());
+      window = window.add(surface.radiance.mul(strength));
+    }
   }
   const gain = surface.normal ? reflectionHorizon(ray, face, surface.roughness).mul(surface.gain) : surface.gain;
   const weight = fresnel.mul(gain);
