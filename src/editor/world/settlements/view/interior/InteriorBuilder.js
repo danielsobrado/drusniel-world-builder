@@ -87,8 +87,8 @@ export class InteriorBuilder {
     this.bounce = null;
     this.flameTint = null;
     this.partition = null;
-    this.wrap = WRAP;
-    this.shadowed = SHADOWED;
+    this.wrap = WRAP * (this.standardFill ?? 1);
+    this.shadowed = SHADOWED * (this.standardFill ?? 1);
     // +x is (cos, −sin) and +z is (sin, cos) in plan space, and local z is minus plan z.
     const angle = roomAngle(building.yaw);
     this.angle = angle >> 6;
@@ -207,7 +207,13 @@ export class InteriorBuilder {
     // Traced light already met whatever stands near, so the occlusion in the colour is taken back out of it.
     if (bounced) {
       const visibility = this.bounceGain ? this.bounce.visibility ?? 1 : 1;
-      for (let channel = 0; channel < bounced.length; channel++) {
+      if (bounced.length === 12 && !this.group.update && this.group.windowFrame) {
+        const tint = this.group.skyTint ??= new InteriorNumericBuffer(Float32Array);
+        const neutral = bounced[3] + bounced[4] + bounced[5];
+        const gain = this.bounceGain / open;
+        tint.push((bounced[9] - neutral) * gain, (bounced[10] - neutral) * gain, (bounced[11] - neutral) * gain);
+      }
+      for (let channel = 0; channel < Math.min(this.splitFire ? 9 : 6, bounced.length); channel++) {
         light[channel] = light[channel] * visibility + bounced[channel] * this.bounceGain / open;
       }
     }

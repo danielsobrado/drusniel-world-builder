@@ -196,6 +196,14 @@ export class InteriorCellStreamer {
   update(view, focus, now, draw, shouldYield) {
     const { drawPreparation: preparation, worldPartition } = view.terrainView;
     const next = this.plan(view, focus, draw, worldPartition?.lastBudgetStatus);
+    if (next && this.active && !this.active.job && next.near < draw.range) {
+      const current = this.active;
+      const gap = cellGap(current.cell, focus.x - current.site.centre.x, focus.z - current.site.centre.z);
+      if (gap >= draw.range) {
+        this.cancel();
+        this.stopWorker();
+      }
+    }
     if (!this.active && next) this.start(next.site, next.cell, preparation, now);
     const { active } = this;
     if (active && !active.job && now - active.started > this.settings.timeoutMs) this.fallBack('Interior cell timed out');

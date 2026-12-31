@@ -48,6 +48,7 @@ export class InteriorResidency {
     const state = this.state;
     if (!state || (site && state.room.site !== site)) return;
     this.state = null;
+    this.atlas?.clear();
     releaseFrame(state);
     if (state.waiting) this.stopWorker();
     if (state.patch) PerfCounters.inc('interiorFrameIndexBytes', state.patch.bytes);
@@ -97,9 +98,11 @@ export class InteriorResidency {
   }
 
   *stage(state, data) {
-    let budget = this.settings.residency.maxBytes;
-    if (state.room.site.cellStreamer?.refinement) {
-      state.light = lightPatch(state.room, data.channels, this.settings.lightOnly, budget);
+    state.atlas = this.atlas;
+    let budget = data.groups.some(group => group.skyTint) && this.profile
+      ? this.profile.landmarks.updateBytes : this.settings.residency.maxBytes;
+    if (state.room.site.lightingFor || state.room.site.cellStreamer?.refinement) {
+      state.light = lightPatch(state.room, data.channels, this.settings.lightOnly, budget, this.atlas);
       budget -= state.light.bytes;
     }
     if (this.settings.lightOnly) {
@@ -111,8 +114,8 @@ export class InteriorResidency {
 
   start(state) {
     const { building, site } = state.room;
-    const message = { token: state.token, building: craftBuilding(site, building), limits: this.settings.finish, lighting: site.cellStreamer?.lightingOf(site, [building]) ?? null,
-      refine: Boolean(site.cellStreamer?.refinement), lightOnly: Boolean(this.settings.lightOnly),
+    const message = { token: state.token, building: craftBuilding(site, building), limits: this.settings.finish, lighting: site.lightingFor?.(building) ?? site.cellStreamer?.lightingOf(site, [building]) ?? null,
+      refine: Boolean(site.lightingFor || site.cellStreamer?.refinement), lightOnly: Boolean(this.settings.lightOnly),
       recipe: this.settings.lightOnly ? { worktops: worktopHeights(this.settings) } : interiorFinish(building, site.roomIndex.context, this.settings) };
     if (!this.worker) {
       const worker = this.worker = this.makeWorker();
@@ -186,6 +189,7 @@ export class InteriorResidency {
         if (step.done) {
           state.job = null;
           state.light?.setEmitters(this.hearth ?? 1, this.candles ?? 1);
+          this.atlas?.publish();
           this.handoff.begin(now);
           PerfCounters.inc('interiorFramePublished');
           PerfCounters.inc('interiorFrameIndexBytes', state.patch.bytes);

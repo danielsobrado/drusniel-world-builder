@@ -22,13 +22,16 @@ const SURFACE_ROLE = Object.freeze({ wood: 'timber', plaster: 'plaster', stone: 
  * candles, and the daylight of its openings, which goes with the day.
  */
 function lit(base, glow, response, surface) {
-  const fire = attribute('fire', 'vec3');
+  const baseFire = attribute('fire', 'vec3');
+  const sample = response?.atlas?.sample(baseFire, attribute('sky', 'vec4'));
+  const fire = sample?.fire ?? baseFire;
   const motion = response?.emitters ? sourceFlicker(response.emitters) : flicker(response?.fireSpread);
   const modulation = response ? mix(FIRE_MEAN, motion, smoothstep(0, response.fireThreshold, fire.r)) : flicker();
   const local = AMBIENT.add(fire.mul(modulation)).mul(roomFireGain);
+  const probe = surface?.metal && response?.atlas ? response.atlas.probes.sample(response.atlas.range.w.equal(1)).mul(response.atlas.weight) : null;
   const receiver = response?.shaft || surface?.metal
-    ? { ...surface, shaft: response.shaft, environment: response.environment, local } : surface;
-  return openingLight(glow, receiver, light => base.mul(local.add(light)));
+    ? { ...surface, shaft: response.shaft, environment: response.environment, local, probe } : surface;
+  return openingLight(glow, receiver, light => base.mul(local.add(light)), sample);
 }
 
 /**

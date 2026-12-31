@@ -1,6 +1,7 @@
 import { usesOpeningBake } from './OpeningBake.js';
 import { drainJob } from '../../SettlementArrayJobs.js';
-import { addRoom, houseShell } from '../SettlementInteriorGeometry.js';
+import { bakeRoomProbes } from './RoomProbeBake.js';
+import { addRoom, houseShell, roomLevels } from '../SettlementInteriorGeometry.js';
 import { InteriorBuilder } from './InteriorBuilder.js';
 import { worktopHeights } from './Worktops.js';
 import { fittedLayout } from './InteriorConstruction.js';
@@ -24,6 +25,12 @@ export function bakeRoomUpdate({ building, recipe, limits, lighting, lightOnly, 
   addRoom(builder, building, shell, props, layout || null, lighting?.moods[0]);
   const groups = lightOnly ? [] : drainJob(builder.batches.arraysJob(frameRole));
   const channels = refine ? lightChannels(drainJob(builder.batches.arraysJob(key => lightOnly || !frameRole(key)))) : [];
+  if (groups.length && builder.bounce?.landmark && !builder.partition) {
+    const levels = roomLevels(building);
+    groups[0].probes = bakeRoomProbes(builder.bounce, shell, levels);
+    groups[0].probeFloor = levels.floor;
+    groups[0].probeHeight = levels.height;
+  }
   return { groups, channels };
 }
 

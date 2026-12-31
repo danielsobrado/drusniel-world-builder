@@ -46,11 +46,11 @@ export function updateOpeningLight(hemisphere, nightness = 0, directShare = 1) {
  * Project the key onto the three outward normals before interpolating over the face.
  * @param {?object} glow the town's enchanted sun patches (PatchGlow), or null
  */
-export function openingLight(glow = null, surface = null, shade = light => light) {
-  const packed = attribute('sky', 'vec4');
+export function openingLight(glow = null, surface = null, shade = light => light, sample = null) {
+  const packed = sample?.sky ?? attribute('sky', 'vec4');
   const weights = packed.rgb.mul(OPENING_RANGE);
   const detail = attribute('color', 'vec4').a.mul(255).round();
-  const angle = packed.w.mul(255 * 64).add(floor(detail.mul(0.25))).mul(ANGLE_STEP);
+  const angle = attribute('sky', 'vec4').w.mul(255 * 64).add(floor(detail.mul(0.25))).mul(ANGLE_STEP);
   const right = vec2(cos(angle), sin(angle));
   const front = vec2(right.y, right.x.negate());
   const sun = settlementSunlight.direction.xz;
@@ -59,7 +59,8 @@ export function openingLight(glow = null, surface = null, shade = light => light
   const facing = max(vec3(forward, side.negate(), side), vec3(0));
   const direct = openingKey.mul(dot(weights, facing));
   const bounced = visualFinish.rooms ? nightBounce.add(direct.mul(town.bounce).mul(vec3(1, 0.82, 0.61))) : nightBounce;
-  const diffuse = varying(openingFill.mul(dot(weights, vec3(1))).add(direct).add(bounced));
+  const sky = openingFill.mul(dot(weights, vec3(1)));
+  const diffuse = varying((sample ? max(vec3(0), sky.add(openingFill.mul(sample.tint))) : sky).add(direct).add(bounced));
   const mask = detail.mod(4);
   const patch = windowProjection(settlementSunlight.direction, side, forward, mask, surface?.normal);
   const key = openingKey.mul(windowGain);

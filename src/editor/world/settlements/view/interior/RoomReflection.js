@@ -48,7 +48,8 @@ export function roomReflection(surface, local, frame, sunDirection, fill, key, d
   let window = fill.add(key.mul(sun)).mul(pane);
   // A rough metal also reflects the broad room illumination outside the pane.
   if (surface.metal) {
-    const broad = surface.local.add(diffuse).mul(surface.roughness).mul(surface.metal);
+    const indirect = surface.probe ? fill.mul(surface.probe) : 0;
+    const broad = surface.local.add(diffuse).add(indirect).mul(surface.roughness).mul(surface.metal);
     window = window.add(broad.mul(pane.oneMinus()));
   }
   const gain = surface.normal ? reflectionHorizon(ray, face, surface.roughness).mul(surface.gain) : surface.gain;

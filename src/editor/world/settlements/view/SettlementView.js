@@ -1,5 +1,6 @@
 import { frame } from '../../../../config/FrameArchitecture.js';
 import { SettlementWorkTurns } from './SettlementWorkTurns.js';
+import { playableRooms } from './interior/PlayableRooms.js';
 import { doorwayEye } from './interior/RoomDoorways.js';
 import { getSettlementVisualQualityConfig } from '../../../../config/SettlementVisualQualityConfig.js';
 import { Frustum, Group, Matrix4, Sphere } from 'three/webgpu';
@@ -106,6 +107,7 @@ export class SettlementView {
     this.buildingCharacterByTile = buildingCharacterByTile;
     this.townPlants = townPlants;
     this.terrainView = terrainView;
+    this.playableRooms = enabled ? playableRooms(terrainView) : null;
     this.duskProvider = duskProvider;
     this.enabled = enabled;
     this.hlodConfig = hlodConfig;
@@ -185,6 +187,7 @@ export class SettlementView {
   }
 
   reset() {
+    this.playableRooms?.reset();
     this.terrainView.interiorResidency?.reset();
     this.terrainView.interiorCells?.reset();
     this.cancelSelection();
@@ -241,7 +244,8 @@ export class SettlementView {
       const review = this.terrainView.interiorReview?.(entry, plan);
       const site = new SettlementSite({ entry, plan, review,
         construction: this.terrainView.interiorReview ? null : this.terrainView.interiorConstruction,
-        residency: this.terrainView.interiorReview ? null : this.terrainView.interiorResidency,
+        residency: this.terrainView.interiorReview ? null : this.terrainView.interiorResidency ??
+          (this.terrainView.interiorCells || this.terrainView.interiorConstruction ? null : this.playableRooms),
         cellStreamer: this.terrainView.interiorReview ? null : this.terrainView.interiorCells,
         generator: this.generator, tileSize,
         library: this.library, getDrawPreparation: () => this.terrainView.drawPreparation,
@@ -526,6 +530,10 @@ export class SettlementView {
       else if (step.value === ITERATOR_PENDING) break;
     }
     view.interiorResidency?.update(this, focus, camera, timestamp, shouldYield);
+    if (this.playableRooms && this.playableRooms.profile.mode !== 'base' && !view.interiorResidency &&
+        !view.interiorReview && !view.interiorConstruction && !view.interiorCells) {
+      this.playableRooms.update(this, focus, camera, timestamp, shouldYield);
+    }
     placeSettlementRows(this);
     this.pool.groups.update(camera, view.scene);
     PerfCounters.inc('settlementViewCpuMs', performance.now() - started);
@@ -535,6 +543,7 @@ export class SettlementView {
     this.disposed = true;
     this.unsubscribePreparation();
     this.reset();
+    this.playableRooms?.atlas?.dispose();
     this.pool.dispose();
     this.skyline.dispose();
     this.library.dispose();

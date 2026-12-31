@@ -1,0 +1,19 @@
+let settings;
+
+export function registerInteriorLighting(config, search) {
+  const mode = search.get('interiorGI') ?? (search.has('qaVisual') ? 'off' : config.mode);
+  const { landmarks: l, baseFill, atlasSide } = config;
+  if (!Number.isInteger(atlasSide) || atlasSide < 16 || atlasSide > 1024 || atlasSide % 2
+    || !(baseFill >= 0 && baseFill <= 1) || !Array.isArray(l.kinds)
+    || ![l.maxVertices, l.updateBytes, l.secondaryRays].every(v => Number.isSafeInteger(v) && v > 0)
+    || !(l.secondaryPatch > 0 && l.secondaryGain >= 0 && l.secondaryGain <= 1)
+    || l.probeGrid.length !== 3 || !l.probeGrid.every(n => Number.isInteger(n) && n >= 2 && n <= 8)) {
+    throw new Error('Invalid interior lighting profile');
+  }
+  settings = ['base', 'nearby', 'landmark'].includes(mode)
+    ? { ...config, mode, gpu: search.get('interiorFade') !== 'cpu' } : null;
+}
+
+export function interiorLighting() {
+  return settings;
+}

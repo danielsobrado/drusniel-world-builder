@@ -57,14 +57,20 @@ export class RoomBounce {
    * @param {import('./RoomSurfaces.js').RoomSurfaces} surfaces
    * @param {(point: number[], n: number[]) => number[]} lightAt direct light, in a scratch array
    */
-  constructor({ positions, normals, reflectance, indices }, lightAt, { patch, rays, contact, dense, splitFire }, partition = null) {
+  constructor({ positions, normals, reflectance, indices }, lightAt, { patch, rays, contact, dense, splitFire, landmark, coloured = false }, partition = null, tracer = null) {
     if (dense && positions.length / 3 >= dense.vertices) rays = Math.min(rays, dense.rays);
     this.partition = partition;
     this.contact = contact;
-    this.channels = splitFire ? 9 : CHANNELS;
+    this.landmark = landmark && positions.length / 3 <= landmark.maxVertices ? landmark : null;
+    this.splitFire = splitFire;
+    this.channels = this.landmark || coloured ? 12 : splitFire ? 9 : CHANNELS;
     this.visibility = 1;
     Object.assign(this, { positions, normals, reflectance, indices, lightAt, patch, rays });
-    this.tracer = new RoomTracer(positions, indices);
+    this.tracer = tracer ?? new RoomTracer(positions, indices);
+    if (this.landmark && landmark.secondaryGain) {
+      this.secondary = new RoomBounce({ positions, normals, reflectance, indices }, lightAt,
+        { patch: landmark.secondaryPatch, rays: landmark.secondaryRays, splitFire, coloured: true }, partition, this.tracer);
+    }
     this.directions = cosineDirections(rays);
     this.patches = new Map();
     /** Light leaving each vertex, worked out when a ray first lands beside it. */
@@ -150,16 +156,23 @@ export class RoomBounce {
       point[axis] = positions[vertex * 3 + axis];
       normal[axis] = normals[vertex * 3 + axis];
     }
+    // Both levels share the BVH. collect() snapshots hit coordinates before nested casts.
+    const extra = this.secondary?.at(point, normal);
+    const gain = this.landmark?.secondaryGain ?? 0;
     const light = this.lightAt(point, normal);
+    const sky = light[3] + light[4] + light[5];
+    const start = vertex * this.channels;
     let grey = 0;
     for (let axis = 0; axis < 3; axis++) {
       const share = reflectance[vertex * 3 + axis];
-      leaving[vertex * this.channels + axis] = light[axis] * share;
-      if (this.channels > CHANNELS) leaving[vertex * this.channels + 6 + axis] = light[6 + axis] * share;
+      leaving[start + axis] = (light[axis] + (extra ? extra[axis] * gain : 0)) * share;
+      if (this.splitFire) leaving[start + 6 + axis] = (light[6 + axis] + (extra ? extra[6 + axis] * gain : 0)) * share;
+      if (this.channels === 12) leaving[start + 9 + axis] = (sky + (extra ? extra[9 + axis] * gain : 0)) * share;
       grey += share * LUMA[axis];
     }
-    // Openings are stored as weights of a colour the shader supplies, so they bounce without tint.
-    for (let opening = 3; opening < CHANNELS; opening++) leaving[vertex * this.channels + opening] = light[opening] * grey;
+    for (let opening = 3; opening < CHANNELS; opening++) {
+      leaving[start + opening] = (light[opening] + (extra ? extra[opening] * gain : 0)) * grey;
+    }
     this.known[vertex] = 1;
   }
 }

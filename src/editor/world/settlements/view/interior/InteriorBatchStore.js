@@ -74,6 +74,7 @@ export class InteriorBatchStore {
         arrays[name] = yield* batch[name].toArrayJob(recordCopy);
       }
       if (batch.firePhase) arrays.firePhase = yield* batch.firePhase.toArrayJob(recordCopy);
+      if (batch.skyTint) arrays.skyTint = yield* batch.skyTint.toArrayJob(recordCopy);
       if (batch.hearth) arrays.hearth = yield* batch.hearth.toArrayJob(recordCopy);
       result.push(arrays);
       PerfCounters.inc('settlementInteriorBatchesGenerated');

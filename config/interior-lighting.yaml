@@ -1,0 +1,12 @@
+# Ordinary settlement rooms remain whole. One nearby room can be refined.
+mode: nearby
+baseFill: 0.72
+atlasSide: 256
+landmarks:
+  kinds: [chapel, markethall]
+  maxVertices: 18000
+  secondaryRays: 6
+  secondaryPatch: 0.36
+  secondaryGain: 0.65
+  probeGrid: [4, 2, 4]
+  updateBytes: 3145728

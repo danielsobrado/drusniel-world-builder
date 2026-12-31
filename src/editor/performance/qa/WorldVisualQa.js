@@ -156,17 +156,23 @@ export class WorldVisualQa {
     };
   }
   setInteriorEmitters(hearth, candles) {
-    const { interiorResidency, interiorCells } = this.editor.terrainView;
-    if (!interiorCells?.refinement || !interiorResidency) throw new Error('Enable nearby bounce first');
-    interiorResidency.setEmitters(hearth, candles);
+    const { interiorResidency, interiorCells, settlementView } = this.editor.terrainView;
+    const owner = interiorResidency ?? settlementView?.playableRooms;
+    if (!owner || (!owner.profile && !interiorCells?.refinement)) throw new Error('Enable nearby bounce first');
+    owner.setEmitters(hearth, candles);
   }
   interiorConstructionStatus() {
-    const { interiorResidency, interiorConstruction } = this.editor.terrainView;
+    const { interiorResidency: review, interiorConstruction, settlementView } = this.editor.terrainView;
+    const interiorResidency = review ?? settlementView?.playableRooms;
     if (!interiorResidency) return { scope: interiorConstruction ? 'all' : 'off' };
     const state = interiorResidency.state;
     const room = state?.room;
     return {
-      scope: interiorResidency.settings.lightOnly ? 'lighting' : 'nearby',
+      scope: interiorResidency.profile?.mode ?? (interiorResidency.settings.lightOnly ? 'lighting' : 'nearby'),
+      atlasTexels: interiorResidency.atlas?.used ?? 0,
+      atlasBytes: interiorResidency.atlas?.data.byteLength ?? 0,
+      colouredVertices: interiorResidency.atlas?.coloured ?? 0,
+      probes: Boolean(interiorResidency.atlas?.probes.enabled.value),
       lightBytes: state?.light?.bytes ?? 0,
       cacheBytes: interiorResidency.cacheBytes ?? 0,
       cacheHit: state?.cacheHit ?? false,

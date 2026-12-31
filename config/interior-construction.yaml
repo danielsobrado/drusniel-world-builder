@@ -1,4 +1,4 @@
-# QA only. Lengths in metres, twist in radians, colours in linear RGB.
+# Nearby construction. Lengths in metres, twist in radians, colours in linear RGB.
 frame:
   profile: { bevel: 0.014, bow: 0.006, taper: 0.007, twist: 0.034, span: 0.94 }
   post: 0.16

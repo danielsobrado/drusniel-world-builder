@@ -39,7 +39,11 @@ export function* stageFrame(state, groups, maxBytes, handoff) {
     state.light?.attach(fire, group.hearth, firePhase);
     yield;
   }
-  for (const mesh of meshes) exchange.push(handoff.arriving(mesh, site.interiorMaterials));
+  for (const [i, mesh] of meshes.entries()) {
+    const arriving = handoff.arriving(mesh, site.interiorMaterials);
+    exchange.push(arriving);
+    if (groups[i].skyTint) state.atlas?.colour(mesh, arriving, groups[i].skyTint);
+  }
   for (const range of room.ranges) {
     const mesh = handoff.departing(room.meshes[range.slot], range, site.interiorMaterials);
     exchange.push(mesh);
@@ -51,6 +55,8 @@ export function* stageFrame(state, groups, maxBytes, handoff) {
   if (drawn.some(mesh => !preparation.isMaterialPrepared(mesh, mesh.material))) {
     throw new Error('Interior draw preparation bypassed');
   }
+  const { probes, probeFloor, probeHeight } = groups[0];
+  if (probes) state.atlas?.probes.install(room, probes, probeFloor, probeHeight);
   state.patch = excludeRoom(room.meshes, room.ranges);
   showExchange(state, true);
   site.paving.add(...drawn);

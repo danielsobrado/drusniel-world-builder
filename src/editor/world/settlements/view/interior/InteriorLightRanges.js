@@ -35,7 +35,7 @@ function span(attribute, start, count, source, offset) {
 }
 
 /** Validate every range before touching shared buffers. A batch split may divide a role. */
-export function lightPatch(room, channels, lightOnly, limit) {
+export function lightPatch(room, channels, lightOnly, limit, atlas = null) {
   const spans = [], heat = [], phases = [];
   let bytes = 0;
   const byRole = new Map(channels.map(channel => [channel.materialKey, { channel, offset: 0 }]));
@@ -66,6 +66,10 @@ export function lightPatch(room, channels, lightOnly, limit) {
       bytes += field.from.byteLength + field.to.byteLength;
       spans.push(field);
     }
+    if (atlas && key !== 'flame' && key !== 'ember') {
+      const fire = spans.at(-2), sky = spans.at(-1);
+      if (atlas.stage(mesh, start, count, fire.to, sky.to)) fire.gpu = sky.gpu = true;
+    }
     source.offset += count;
   }
   for (const { channel, offset } of byRole.values()) {
@@ -74,13 +78,21 @@ export function lightPatch(room, channels, lightOnly, limit) {
     }
   }
   if ((!bytes && lightOnly) || bytes > limit || channels.length !== byRole.size) throw new Error('Invalid room light payload');
+  let gpu = atlas;
   let previousHeat = 1;
   let last = 0, hearth = 1, candles = 1;
   function setEmitters(h, c) {
     if (h === hearth && c === candles) return;
+    if (gpu) {
+      gpu.weight.value = 0;
+      gpu = null;
+    }
     hearth = h;
     candles = c;
     apply(last, true);
+    const coverage = last;
+    last = -1;
+    apply(coverage);
   }
   function attach(attribute, contribution, phase) {
     if (!contribution) return;
@@ -91,6 +103,7 @@ export function lightPatch(room, channels, lightOnly, limit) {
   function apply(weight, force = false) {
     if (!force && weight === last) return;
     last = weight;
+    if (gpu) gpu.weight.value = weight;
     const intensity = 1 + weight * (hearth - 1);
     const candleLevel = 1 + weight * (candles - 1);
     const changed = previousHeat !== intensity || previousCandles !== candleLevel;
@@ -110,7 +123,8 @@ export function lightPatch(room, channels, lightOnly, limit) {
         level.needsUpdate = true;
       }
     }
-    for (const { attribute, first, from, to, hearth: part, flame, detail } of spans) {
+    for (const { attribute, first, from, to, hearth: part, flame, detail, gpu: staged } of spans) {
+      if (staged && gpu) continue;
       if ((detail && !force) || (force && !part)) continue;
       const { array, updateRanges } = attribute;
       if (part && (detail || weight > 0) && (hearth !== 1 || candles !== 1)) {

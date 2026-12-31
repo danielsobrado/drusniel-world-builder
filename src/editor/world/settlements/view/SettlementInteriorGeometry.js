@@ -2,6 +2,8 @@ import { startCraftRoom } from '../../../craft/RoomCraft.js';
 import { buildingEntry } from '../SettlementBuildingCatalog.js';
 import { JOIST_DROP } from './interior/HearthLayout.js';
 import { SIDE_PANE, roomWindowFrame } from './interior/WindowFrame.js';
+import { lightRanges } from './interior/InteriorLightRanges.js';
+import { worktopHeights } from './interior/Worktops.js';
 import { InteriorBuilder } from './interior/InteriorBuilder.js';
 import { drawPiece } from './interior/RoomFurnitureMesh.js';
 import { plankFloor } from './interior/PlankFloor.js';
@@ -309,14 +311,23 @@ export function roomSolids(building, shell) {
  * @returns {?object[]} indexed spatial/material batches (InteriorBuilder),
  *   or null when no house can be entered
  */
-export function* settlementInteriorJob(plan, props = null, construction = null, roomIndex = null) {
+export function* settlementInteriorJob(plan, props = null, construction = null, roomIndex = null, profile = null) {
   const builder = new InteriorBuilder();
+  const ends = [];
+  if (profile) {
+    builder.sourceMotion = builder.sealFloor = builder.fitShelves = true;
+    builder.standardFill = profile.baseFill;
+    builder.worktops = worktopHeights(profile.detail);
+  }
   let rooms = 0;
   for (const building of plan.buildings) {
     const shell = houseShell(building);
     if (shell) {
       addHouse(builder, building, shell, props, construction?.(building, shell));
       roomIndex?.record(builder.batches, building, shell);
+      if (profile && roomIndex && profile.mode !== 'base') {
+        roomIndex.rooms.at(-1).lightRanges = lightRanges(builder.batches.batches, ends);
+      }
       rooms += 1;
     }
     yield;

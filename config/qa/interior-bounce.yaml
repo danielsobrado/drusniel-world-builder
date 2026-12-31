@@ -29,7 +29,7 @@ bounce:
     props: 0.2
     sky: 0
 
-# Local surface response in streamed bounce QA. Roughness is the fallback without an ARM map.
+# Local surface response for generated and streamed rooms. Roughness is the fallback without an ARM map.
 response:
   fireThreshold: 0.32
   # Angular rates in radians per second for live room batches.
@@ -38,6 +38,7 @@ response:
   fireSpread: 0.68
   materials:
     wood: { roughness: 0.58, gain: 0.65, normalStrength: 0.32 }
+    plaster: { roughness: 0.89, gain: 0.16, normalStrength: 0.24 }
     stone: { roughness: 0.72, gain: 0.5, normalStrength: 0.45 }
     props: { roughness: 0.52, gain: 0.55 }
     plain: { roughness: 0.68, gain: 0.32 }

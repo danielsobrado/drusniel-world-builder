@@ -1,7 +1,9 @@
 export const frameRole = key => key === 'wood' || key === 'plaster' || key === 'stone';
 
 export function indexedRoom(building, shell, ranges) {
-  return { building, shell, cos: Math.cos(building.yaw), sin: Math.sin(building.yaw), ranges };
+  const radius = Math.hypot(Math.max(Math.abs(shell.x0), Math.abs(shell.x1)),
+    Math.max(Math.abs(shell.back), Math.abs(shell.front)));
+  return { building, shell, radius, cos: Math.cos(building.yaw), sin: Math.sin(building.yaw), ranges };
 }
 
 /** Record complete triangles after each house, including pages split in the middle of a room. */

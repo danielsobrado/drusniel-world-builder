@@ -82,6 +82,7 @@ export class SettlementSite {
     this.plan = plan;
     this.review = review;
     this.residency = residency;
+    residency?.decorate?.(this);
     this.roomIndex = residency?.index(this, generator, tileSize);
     this.cellStreamer = cellStreamer;
     cellStreamer?.attach(this);
@@ -178,7 +179,7 @@ export class SettlementSite {
     const buildRoom = construction?.({ generator, tileSize, settlement: this.settlement, plan: this.plan });
     this.interiorArrays = this.cellStreamer
       ? yield* settlementDoorwayJob(rooms, this.props, this.cellStreamer.settings.size)
-      : yield* settlementInteriorJob(rooms, this.props, buildRoom, this.roomIndex);
+      : yield* settlementInteriorJob(rooms, this.props, buildRoom, this.roomIndex, this.residency?.profile);
     yield;
     for (const arrays of this.interiorArrays ?? []) yield* prepareSurfaceJob(arrays);
   }
@@ -261,7 +262,9 @@ export class SettlementSite {
     this.interiorMaterials = new Map();
     this.interiorSurfaces = { ...this.surfaces, props: this.props?.surface ?? null, furnishings: this.props?.furnishings ?? null };
     for (const arrays of this.interiorArrays ?? []) {
-      const [mesh] = createInteriorMeshes([arrays], this.interiorSurfaces, this.interiorMaterials);
+      const [mesh] = createInteriorMeshes([arrays], this.interiorSurfaces, this.interiorMaterials, {
+        live: Boolean(this.lightingFor), response: this.interiorResponse, glow: this.interiorGlow,
+      });
       this.stagedMeshes.push(mesh);
       yield;
     }

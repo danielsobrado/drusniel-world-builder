@@ -1,0 +1,55 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { RoomBounce } from '../src/editor/world/settlements/view/interior/RoomBounce.js';
+import { bakeRoomProbes } from '../src/editor/world/settlements/view/interior/RoomProbeBake.js';
+import { lightPatch } from '../src/editor/world/settlements/view/interior/InteriorLightRanges.js';
+
+const landmark = { maxVertices: 8, secondaryRays: 8, secondaryPatch: 0.36, secondaryGain: 0.65, probeGrid: [2, 2, 2] };
+
+function trace(profile) {
+  const positions = [], normals = [], reflectance = [], indices = [];
+  for (const h of [0, 2]) {
+    const i = positions.length / 3;
+    positions.push(-50, h, -50, 50, h, -50, 50, h, 50, -50, h, 50);
+    for (let j = 0; j < 4; j++) {
+      normals.push(0, h === 0 ? 1 : -1, 0);
+      reflectance.push(0.8, 0.3, 0.1);
+    }
+    indices.push(i, i + 1, i + 2, i, i + 2, i + 3);
+  }
+  return new RoomBounce({ positions, normals, reflectance, indices }, () => [1, 1, 1, 1, 0, 0],
+    { patch: 0.2, rays: 8, landmark: profile });
+}
+
+test('landmark returns coloured sky, a second diffuse bounce and bounded probes', () => {
+  const room = trace(landmark);
+  const sample = room.at([0, 1, 0], [0, 1, 0]);
+  const single = trace({ ...landmark, secondaryGain: 0 }).at([0, 1, 0], [0, 1, 0]);
+  assert.ok(sample[9] > single[9] && sample[9] > sample[10] && sample[10] > sample[11]);
+  assert.ok(sample.every(Number.isFinite));
+  assert.equal(trace({ ...landmark, maxVertices: 7 }).channels, 6);
+  const probes = bakeRoomProbes(room, { x0: -1, x1: 1, back: -1, inner: 1 }, { floor: 0, height: 2 });
+  assert.equal(probes.length, 32);
+  assert.ok(probes.every(Number.isFinite));
+  assert.ok(probes[0] > probes[2]);
+});
+
+test('a staged fade leaves shared attributes untouched and preserves the yaw byte on CPU fallback', () => {
+  const attr = array => ({ array, itemSize: array.length, updateRanges: [], addUpdateRange() {} });
+  const fire = attr(new Float32Array([1, 2, 3])), sky = attr(new Uint8Array([0, 10, 20, 99]));
+  const room = { meshes: [{ geometry: { attributes: { fire, sky } }, userData: { interiorKey: 'plain' } }],
+    lightRanges: [{ slot: 0, start: 0, count: 1 }] };
+  const channels = [{ materialKey: 'plain', fire: new Float32Array([3, 4, 5]), sky: new Uint8Array([100, 110, 120, 99]) }];
+  for (const staged of [true, false]) {
+    const atlas = { weight: { value: 0 }, stage: () => staged };
+    const patch = lightPatch(room, channels, false, 256, atlas);
+    patch.apply(0.5);
+    assert.equal(atlas.weight.value, 0.5);
+    assert.equal(fire.array[0], staged ? 1 : 2);
+    assert.equal(sky.array[0], staged ? 0 : 50);
+    assert.equal(sky.array[3], 99);
+    patch.restore();
+    assert.deepEqual([...sky.array], [0, 10, 20, 99]);
+    assert.deepEqual([...fire.array], [1, 2, 3]);
+  }
+});
