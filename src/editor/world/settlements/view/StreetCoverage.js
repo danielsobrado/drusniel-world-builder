@@ -15,12 +15,13 @@ const corners = new Float64Array(12), cut = new Float64Array(18), screen = new F
  * leave something drawn that could have been hidden.
  */
 export class StreetCoverage {
-  constructor(width = 96, height = 54) {
+  constructor(width = 48, height = 27) {
     this.width = width;
     this.height = height;
     /** 1 / distance of the nearest cover; 0 where there is none. */
-    this.cover = new Float64Array(width * height);
+    this.cover = new Float32Array(width * height);
     this.view = new Matrix4();
+    this.empty = true;
   }
 
   begin(camera) {
@@ -32,6 +33,7 @@ export class StreetCoverage {
     this.shiftY = elements[9];
     this.near = Math.max(NEAR, camera.near) + DEPTH_SLACK;
     this.cover.fill(0);
+    this.empty = true;
   }
 
   /** Adds a flat convex face of three or four corners, counter-clockwise from its front. Returns whether it covers a tile. */
@@ -107,6 +109,7 @@ export class StreetCoverage {
         covered = true;
       }
     }
+    if (covered) this.empty = false;
     return covered;
   }
 
@@ -134,6 +137,7 @@ export class StreetCoverage {
     const e = modelView.multiplyMatrices(this.view, matrix).elements;
     const { scaleX, scaleY, shiftX, shiftY, width, height, cover } = this;
     if (this.outside(e, min, max)) return true;
+    if (this.empty) return false;
     let nearest = Infinity, left = Infinity, right = -Infinity, bottom = Infinity, top = -Infinity;
     for (let i = 0; i < 8; i++) {
       const x = i & 1 ? max.x : min.x, y = i & 2 ? max.y : min.y, z = i & 4 ? max.z : min.z;

@@ -155,7 +155,7 @@ export class StreetOcclusion {
     const runs = { args: indirect?.array, at: first > 0 ? first : Infinity, changed: false };
     let hidden = 0, i = 0;
     kept.length = 0;
-    for (; i < offsets.length && !((i & 7) === 0 && this.now() >= deadline); i++) {
+    for (; i < offsets.length && !((i & 3) === 0 && this.now() >= deadline); i++) {
       const before = kept.length, gone = this.split(mesh, members[offsets[i] / (4 * stride)], offsets[i], stride, runs, deadline);
       hidden += gone;
       if (kept.length === before) seen.rejected++;
@@ -193,7 +193,7 @@ export class StreetOcclusion {
       return true;
     };
     for (let i = 0; i < slot.count; i++) {
-      if ((i & 31) === 31 && this.now() >= deadline) { from = -2; break; }
+      if ((i & 7) === 7 && this.now() >= deadline) { from = -2; break; }
       mesh.getMatrixAt(base + i, matrix);
       if (this.coverage.hides(box, matrix)) continue;
       if (from < 0) from = i;
