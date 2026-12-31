@@ -11,7 +11,7 @@ export class RoomTransport {
     const [nx, ny, nz] = settings.grid;
     this.input = new DataTexture(new Float32Array(ROW * nx * ny * nz * 4), ROW, nx * ny * nz);
     this.input.type = FloatType;
-    this.output = new StorageTexture(nx * 2, ny * nz);
+    this.output = new StorageTexture(nx * 3, ny * nz);
     this.output.type = HalfFloatType;
     this.output.minFilter = this.output.magFilter = LinearFilter;
     this.output.generateMipmaps = false;
@@ -26,6 +26,7 @@ export class RoomTransport {
     this.last = new Vector3();
     this.bound = new WeakSet();
     this.dispatches = 0;
+    this.shadowDispatches = 0;
     this.actors = 0;
     this.visibility = new RoomVisibility(settings, this.source);
     this.kernel = gatherRoom(this);
@@ -35,14 +36,15 @@ export class RoomTransport {
     this.room = null;
     this.enabled.value = 0;
     this.source.value.w = 0;
+    this.visibility.tree?.clear();
     this.visibility.count.value = this.visibility.walls.value = 0;
   }
 
-  install(room, values, floor, height, visibility) {
+  install(room, values, floor, height, visibility, shadowTree) {
     if (!(values instanceof Float32Array) || values.length !== this.input.image.data.length) {
       throw new Error('Invalid transport grid');
     }
-    this.visibility.install(visibility);
+    this.visibility.install(visibility, shadowTree);
     this.input.image.data.set(values);
     this.input.needsUpdate = true;
     this.room = room;
@@ -78,15 +80,19 @@ export class RoomTransport {
         point.y, this.extent.value.y - point.y);
       power = settings.power * Math.min(1, Math.max(0, edge / settings.edge));
     }
-    if (this.dirty || !this.previous.equals(this.emitters.value) || (power > 0) !== (source.w > 0)
-      || (power > 0 && point.distanceToSquared(this.last) >= settings.threshold ** 2)) {
-      if (power > 0) {
+    const shadowDirty = power > 0 && (this.dirty || source.w === 0
+      || point.distanceToSquared(this.last) >= settings.threshold ** 2);
+    if (this.dirty || shadowDirty || !this.previous.equals(this.emitters.value) || (power > 0) !== (source.w > 0)) {
+      if (shadowDirty) {
         this.last.copy(point);
         this.visibility.shadowOrigin.value.copy(point);
       }
       source.set(this.last.x, this.last.y, this.last.z, power);
       try {
-        if (power > 0) submitSynchronousCompute(renderer, this.visibility.kernel);
+        if (shadowDirty) {
+          submitSynchronousCompute(renderer, this.visibility.kernel);
+          this.shadowDispatches++;
+        }
         submitSynchronousCompute(renderer, this.kernel);
       } catch (error) {
         this.clear();

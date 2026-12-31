@@ -175,6 +175,9 @@ export class WorldVisualQa {
     return {
       scope: interiorResidency.profile?.mode ?? (interiorResidency.settings.lightOnly ? 'lighting' : 'nearby'),
       heldLight: Boolean(interiorResidency.atlas?.transport?.held),
+      shadowDispatches: interiorResidency.atlas?.transport?.shadowDispatches ?? 0,
+      shadowTreeTexels: interiorResidency.atlas?.transport?.visibility.tree?.end.value ?? 0,
+      shadowTreeUploadBytes: interiorResidency.atlas?.transport?.visibility.tree?.uploadBytes ?? 0,
       shadowBoxes: interiorResidency.atlas?.transport?.visibility.count.value ?? 0,
       dividerBoxes: interiorResidency.atlas?.transport?.visibility.walls.value ?? 0,
       transportWeight: interiorResidency.atlas?.transport?.enabled.value ?? 0,

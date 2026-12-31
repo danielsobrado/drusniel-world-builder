@@ -13,6 +13,9 @@ transport:
   indirect: 0.75
   threshold: 0.035
   shadowSide: 96
+  meshShadows: true
+  traversalLimit: 256
+  directionalBounce: 0.78
   bias: 0.025
   emitterRadius: 0.055
   specularGain: 0.48

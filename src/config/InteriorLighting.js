@@ -17,6 +17,9 @@ export function registerInteriorLighting(config, search) {
   const triple = a => Array.isArray(a) && a.length === 3 && a.every(Number.isFinite);
   if (t && (!triple(t.grid) || !t.grid.every(n => Number.isInteger(n) && n >= 2 && n <= 8)
     || !Number.isInteger(t.shadowSide) || t.shadowSide < 32 || t.shadowSide > 256
+    || typeof t.meshShadows !== 'boolean' || !Number.isInteger(t.traversalLimit)
+    || t.traversalLimit < 32 || t.traversalLimit > 512
+    || !(t.directionalBounce >= 0 && t.directionalBounce <= 1)
     || !(t.bias > 0 && t.bias < t.softness)
     || !(t.emitterRadius > 0 && t.emitterRadius < t.softness)
     || !(t.specularGain >= 0 && t.specularGain <= 1)
@@ -26,7 +29,8 @@ export function registerInteriorLighting(config, search) {
   }
   settings = ['base', 'nearby', 'landmark'].includes(mode)
     ? { ...config, mode, torch: search.get('interiorTorch') === '1',
-      transport: search.get('interiorTransport') === '0' ? null : t, gpu: search.get('interiorFade') !== 'cpu' } : null;
+      transport: search.get('interiorTransport') === '0' ? null : t && { ...t,
+        meshShadows: t.meshShadows && search.get('interiorMeshShadows') !== '0' }, gpu: search.get('interiorFade') !== 'cpu' } : null;
 }
 
 export function interiorLighting() {

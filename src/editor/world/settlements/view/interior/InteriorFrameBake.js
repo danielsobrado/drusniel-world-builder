@@ -1,3 +1,4 @@
+import { packShadowTree } from './RoomShadowTreeBake.js';
 import { bakeVisibility } from './RoomVisibilityBake.js';
 import { bakeTransport } from './RoomTransportBake.js';
 import { usesOpeningBake } from './OpeningBake.js';
@@ -33,6 +34,10 @@ export function bakeRoomUpdate({ building, recipe, limits, lighting, lightOnly, 
       const visibility = bakeVisibility(plan, builder, levels.floor);
       if (visibility) {
         groups[0].visibility = visibility;
+        if (bounce.meshShadows) {
+          const tree = packShadowTree(builder.bounce.tracer, builder.firstFurnitureTriangle, levels.floor);
+          if (tree) groups[0].shadowTree = tree;
+        }
         groups[0].transport = bakeTransport(builder.bounce, shell, levels, bounce.transportGrid);
       }
     }

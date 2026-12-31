@@ -1,6 +1,7 @@
 import { HalfFloatType, StorageTexture, Vector3, Vector4 } from 'three/webgpu';
-import { Fn, If, Loop, float, instanceIndex, int, ivec2, mix, smoothstep, textureLoad, textureStore,
+import { Fn, If, Loop, dot, float, instanceIndex, int, ivec2, mix, smoothstep, textureLoad, textureStore,
   uniform, uniformArray, vec2, vec3, vec4 } from 'three/tsl';
+import { RoomShadowTree } from './RoomShadowTree.js';
 import { MAX_BOXES } from './RoomVisibilityBake.js';
 
 const EPSILON = 0.00001;
@@ -33,13 +34,23 @@ function shadowKernel(field, source) {
     const p = vec2(pixel).add(0.5).mul(2 / side).sub(1);
     const z = float(1).sub(p.x.abs()).sub(p.y.abs());
     const dir = vec3(z.lessThan(0).select(fold(p), p), z).normalize();
-    const depth = nearest(field, source.xyz, dir, field.count, range);
-    textureStore(field.shadow, pixel, vec4(depth, 0, 0, 1));
+    const boxes = () => nearest(field, source.xyz, dir, field.count, range);
+    const depth = float(range).toVar();
+    const plane = vec3(0).toVar();
+    if (field.tree) {
+      If(field.tree.end.greaterThan(0), () => {
+        const mesh = field.tree.trace(source.xyz, dir, range, boxes, plane);
+        const wall = nearest(field, source.xyz, dir, field.walls, range);
+        depth.assign(mesh.min(wall));
+        If(wall.lessThan(mesh), () => { plane.assign(vec3(0)); });
+      }).Else(() => { depth.assign(boxes()); });
+    } else depth.assign(boxes());
+    textureStore(field.shadow, pixel, vec4(depth, plane));
   })().compute(side * side, [64]).setName('held-light-shadow');
 }
 
 export class RoomVisibility {
-  constructor({ shadowSide, range, bias, emitterRadius }, source) {
+  constructor({ shadowSide, range, bias, emitterRadius, meshShadows, traversalLimit }, source) {
     this.side = shadowSide;
     this.range = range;
     this.bias = bias;
@@ -53,10 +64,12 @@ export class RoomVisibility {
     this.shadow = new StorageTexture(shadowSide, shadowSide);
     this.shadow.type = HalfFloatType;
     this.shadow.generateMipmaps = false;
+    this.tree = meshShadows ? new RoomShadowTree(traversalLimit) : null;
     this.kernel = shadowKernel(this, source);
   }
 
-  install(data) {
+  install(data, tree) {
+    this.tree?.install(tree);
     const [walls, count] = data;
     if (!Number.isInteger(walls) || !Number.isInteger(count) || walls < 0 || walls > count
       || count > MAX_BOXES || data.length !== 2 + 6 * count || !data.every(Number.isFinite)) {
@@ -93,7 +106,10 @@ export class RoomVisibility {
       const last = this.side - 1;
       const at = vec2(outsideY.select(p.x.negate().add(last), p.x),
         outsideX.select(p.y.negate().add(last), p.y)).clamp(0, last);
-      const depth = textureLoad(this.shadow, ivec2(at)).r;
+      const record = textureLoad(this.shadow, ivec2(at)).toVar();
+      const plane = record.yzw;
+      const correction = dot(d, plane).sub(distance).clamp(-2 * this.bias, 2 * this.bias);
+      const depth = record.x.sub(dot(plane, plane).greaterThan(0).select(correction, 0));
       const spread = distance.sub(depth).max(0).mul(this.radius).div(depth.max(this.radius)).min(this.radius);
       return smoothstep(this.bias * -1, spread.add(this.bias), depth.sub(distance).add(this.bias));
     };
@@ -103,6 +119,7 @@ export class RoomVisibility {
 
   dispose() {
     this.kernel.dispose();
+    this.tree?.texture.dispose();
     this.shadow.dispose();
   }
 }

@@ -239,6 +239,7 @@ export function addRoom(b, building, shell, props, layout = null, mood = NEUTRAL
     if (b.detailContacts?.small) surfaces.collectContacts = b.contacts = new RoomContacts(b.detailContacts.small, floor);
     addRoom(surfaces, building, shell, props, layout);
     b.transportBoxes = surfaces.boxes;
+    b.firstFurnitureTriangle = surfaces.firstFurnitureTriangle;
     const splitFire = b.splitFire && lights.some(light => light.hearth);
     b.traceBounce(new RoomBounce(surfaces, (point, n) => b.lightAt(point, n, true), { ...b.bounceSettings, splitFire }, b.partition), mood);
   }
@@ -273,6 +274,7 @@ export function addRoom(b, building, shell, props, layout = null, mood = NEUTRAL
     if (!plan.partition) sideWindow(b, x1, -1, shell, floor + SIDE_PANE.sill, Boolean(layout?.drawFrame));
   }
   startCraftRoom(b, building, Boolean(layout?.drawFrame));
+  if (b.boxes && b instanceof RoomSurfaces) b.firstFurnitureTriangle = b.indices.length / 3;
   const draw = layout?.drawPiece ?? drawPiece;
   b.parts = b.collectContacts ?? b.contacts;
   for (let i = 0; i < pieces.length; i++) {

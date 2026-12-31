@@ -1,4 +1,4 @@
-const AXES = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
+export const AXES = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
 export const DIRECTIONS = AXES.length;
 export const ROW = 2 + DIRECTIONS * 3;
 

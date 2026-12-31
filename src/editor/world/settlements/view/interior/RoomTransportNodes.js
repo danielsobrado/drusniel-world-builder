@@ -2,7 +2,7 @@ import { Fn, If, cameraPosition, dot, float, int, instanceIndex, ivec2, mix, nor
   texture, textureLoad, textureStore, vec2, vec3, vec4 } from 'three/tsl';
 import { flamePulse } from '../../../../inventory/TorchFlame.js';
 import { openingFill, roomFireGain } from './OpeningLight.js';
-import { DIRECTIONS } from './RoomTransportBake.js';
+import { AXES, DIRECTIONS } from './RoomTransportBake.js';
 
 // Keep fragments on the shell despite render-space rounding after a rebase.
 const SHELL_TOLERANCE = 0.005;
@@ -25,33 +25,43 @@ export function gatherRoom({ settings, input, output, source, emitters, visibili
     const fire = total.rgb.sub(hearth.rgb).max(0).mul(emitters.y).add(hearth.rgb.mul(emitters.x));
     textureStore(output, ivec2(x, y), vec4(fire, total.a));
     const sum = vec3(0).toVar();
+    const moment = vec3(0).toVar();
+    const luma = vec3(0.2126, 0.7152, 0.0722);
     If(source.w.greaterThan(0), () => {
       for (let i = 0; i < DIRECTIONS; i++) {
         const col = 2 + i * 3;
         const hit = read(col).xyz;
         const delta = source.xyz.sub(hit);
-        const clear = visibility.clearPath(source.xyz, hit, visibility.count);
         const energy = incident(delta, read(col + 1).xyz, settings);
-        sum.addAssign(read(col + 2).rgb.mul(clear.select(energy, 0)));
+        If(energy.greaterThan(0), () => {
+          const reflected = read(col + 2).rgb.mul(energy).mul(visibility.visibility(source.xyz, hit)).toVar();
+          sum.addAssign(reflected);
+          moment.addAssign(vec3(...AXES[i]).mul(dot(reflected, luma)));
+        });
       }
     });
-    const bounce = sum.mul(settings.indirect / DIRECTIONS).mul(hearth.a);
+    const gain = hearth.a.mul(settings.indirect / DIRECTIONS);
+    const bounce = sum.mul(gain);
+    // Filter energy and its first directional moment together before normalization.
+    textureStore(output, ivec2(x.add(int(2 * nx)), y), vec4(moment.mul(gain), dot(bounce, luma)));
     textureStore(output, ivec2(x.add(int(nx)), y), vec4(bounce, hearth.a));
   })().compute(nx * ny * nz, [64]).setName('room-light-gather');
 }
 
-function lookup({ settings, output, visibility, frame, extent }, point, uvw, actor) {
+function lookup({ settings, output, visibility, frame, extent, source }, point, uvw, actor) {
   const [nx, ny, nz] = settings.grid;
   const size = vec3(nx, ny, nz);
   const p = uvw.mul(size).sub(0.5).clamp(vec3(0), size.sub(1)).toVar();
   const moving = vec4(0).toVar();
+  const moment = vec4(0).toVar();
   const ambient = actor ? vec4(0).toVar() : null;
   If(visibility.walls.equal(0), () => {
     const z = p.z.floor();
     const slice = (layer, offset) => texture(output, vec2(p.x.add(offset), p.y.add(layer.mul(ny)))
-      .add(0.5).div(vec2(nx * 2, ny * nz))).level(0);
+      .add(0.5).div(vec2(nx * 3, ny * nz))).level(0);
     const sample = offset => mix(slice(z, offset), slice(z.add(1).min(nz - 1), offset), p.z.sub(z));
     moving.assign(sample(nx));
+    If(source.w.greaterThan(0), () => { moment.assign(sample(2 * nx)); });
     if (actor) ambient.assign(sample(0));
   }).Else(() => {
     const base = p.floor(), frac = p.sub(base);
@@ -64,10 +74,13 @@ function lookup({ settings, output, visibility, frame, extent }, point, uvw, act
       const weight = clear.select(w.x.mul(w.y).mul(w.z), 0).toVar();
       const row = cell.y.add(cell.z.mul(ny));
       moving.addAssign(textureLoad(output, ivec2(cell.x.add(nx), row)).mul(weight));
+      If(source.w.greaterThan(0), () => {
+        moment.addAssign(textureLoad(output, ivec2(cell.x.add(2 * nx), row)).mul(weight));
+      });
       if (actor) ambient.addAssign(textureLoad(output, ivec2(cell.x, row)).mul(weight));
     }
   });
-  return { moving, ambient };
+  return { moving, ambient, moment };
 }
 
 // GGX with a finite emitter footprint and Schlick visibility.
@@ -108,7 +121,7 @@ export function sampleRoom(field, actor, surface = null, base = null) {
       const margin = actor ? 0 : SHELL_TOLERANCE;
       If(local.greaterThanEqual(vec3(-margin)).all().and(local.lessThanEqual(extent.add(margin)).all()), () => {
         const receiver = actor ? point : point.add(face.mul(SHELL_TOLERANCE));
-        const { moving, ambient } = lookup(field, receiver, uvw, actor);
+        const { moving, ambient, moment } = lookup(field, receiver, uvw, actor);
         const weight = moving.a.max(0.5);
         let fade = 1;
         if (actor) {
@@ -121,7 +134,9 @@ export function sampleRoom(field, actor, surface = null, base = null) {
           const pulse = mix(1, flamePulse(), field.equipped);
           const colour = vec3(...settings.colour).mul(source.w).mul(pulse).mul(fade);
           const bounceTint = surface?.metal ? albedo.add(f0.mul(surface.metal).mul(roughness)) : albedo;
-          result.addAssign(moving.rgb.div(weight).mul(bounceTint).mul(colour));
+          const alignment = dot(normal, moment.xyz).div(moment.w.max(0.0001)).clamp(-1, 1);
+          const directional = alignment.mul(settings.directionalBounce).add(1);
+          result.addAssign(moving.rgb.div(weight).mul(directional).mul(bounceTint).mul(colour));
           If(dot(face, delta).greaterThan(0).and(dot(delta, delta).lessThan(settings.range ** 2)), () => {
             const direct = incident(delta, normal, settings);
             const visible = field.visibility.visibility(source.xyz, point);

@@ -19,6 +19,7 @@ export function playableRooms(view) {
   if (profile.gpu && profile.mode !== 'base' && view.renderer.isWebGPURenderer && !view.renderer.backend?.isWebGLBackend) owner.atlas = new RoomLightAtlas(profile.atlasSide, profile.landmarks.probeGrid, profile.atlasRowsPerLayer);
   if (owner.atlas && profile.transport) {
     transfer.transportGrid = profile.transport.grid;
+    transfer.meshShadows = profile.transport.meshShadows;
     owner.atlas.transport = new RoomTransport(profile.transport, owner.atlas.emitters, profile.torch);
   }
   owner.decorate = site => {

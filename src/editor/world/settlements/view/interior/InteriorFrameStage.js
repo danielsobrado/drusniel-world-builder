@@ -29,6 +29,10 @@ export function* stageFrame(state, groups, maxBytes, handoff) {
     supplied.add(key);
     state.bytes += frameGroupBytes(group);
   }
+  // Drop optional detail before rejecting the room under upload pressure.
+  const tree = groups[0]?.shadowTree;
+  const useTree = tree && state.bytes <= maxBytes;
+  if (tree && !useTree) state.bytes -= tree.byteLength;
   if (supplied.size !== materials.size || !supplied.size || state.bytes > maxBytes) {
     throw new Error('Incomplete or oversized interior frame');
   }
@@ -56,7 +60,7 @@ export function* stageFrame(state, groups, maxBytes, handoff) {
     throw new Error('Interior draw preparation bypassed');
   }
   const { probes, probeFloor, probeHeight } = groups[0];
-  if (groups[0].transport) state.atlas?.transport?.install(room, groups[0].transport, probeFloor, probeHeight, groups[0].visibility);
+  if (groups[0].transport) state.atlas?.transport?.install(room, groups[0].transport, probeFloor, probeHeight, groups[0].visibility, useTree ? tree : null);
   if (probes) state.atlas?.probes.install(room, probes, probeFloor, probeHeight);
   state.patch = excludeRoom(room.meshes, room.ranges);
   showExchange(state, true);
