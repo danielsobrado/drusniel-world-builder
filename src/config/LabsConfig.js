@@ -1,4 +1,4 @@
-const KEYS = ['cache', 'lanes', 'loadingLanes', 'cacheMiB', 'maxRecordMiB', 'bakedSurfaces', 'townHouses', 'walls', 'rockPacks', 'valleysBiomes', 'groveBiomes', 'wildRocks'];
+const KEYS = ['cache', 'lanes', 'loadingLanes', 'cacheMiB', 'maxRecordMiB', 'bakedSurfaces', 'townHouses', 'townCastles', 'walls', 'rockPacks', 'valleysBiomes', 'groveBiomes', 'wildRocks'];
 const SURFACE_SOURCES = Object.freeze(['files', 'runtime']);
 const BUILDERS = Object.freeze(['library', 'workshop']);
 const ROCK_SETS = Object.freeze(['lab', 'authored']);
@@ -45,13 +45,14 @@ export function resolveLabsConfig(source, { search = '', cores = 4, derivedCache
   const kept = cached && derivedCache?.enabled !== false && persistent?.enabled;
   const bakedSurfaces = asked(wanted, 'surfaces', source.bakedSurfaces, 'bakedSurfaces', SURFACE_SOURCES);
   const townHouses = asked(wanted, 'townHouses', source.townHouses, 'townHouses', BUILDERS);
+  const townCastles = asked(wanted, 'townCastles', source.townCastles, 'townCastles', BUILDERS);
   const walls = asked(wanted, 'walls', source.walls, 'walls', BUILDERS);
   const switched = (key) => (wanted.has(key) ? wanted.get(key) !== '0' : source[key]);
   const rockPacks = switched('rockPacks');
   const wildRocks = asked(wanted, 'wildRocks', source.wildRocks, 'wildRocks', ROCK_SETS);
   const biomes = (parameter, tiles) => Object.freeze(wanted.get(parameter) === '0' ? [] : [...tiles]);
   const grownTreeBiomes = Object.freeze({ valleys: biomes('valleys', source.valleysBiomes), groves: biomes('groveTrees', source.groveBiomes) });
-  return Object.freeze({ lanes, loadingLanes, bakedSurfaces, townHouses, walls, rockPacks, grownTreeBiomes, wildRocks, cache: kept ? Object.freeze({
+  return Object.freeze({ lanes, loadingLanes, bakedSurfaces, townHouses, townCastles, walls, rockPacks, grownTreeBiomes, wildRocks, cache: kept ? Object.freeze({
     maxBytes, highWatermark: persistent.highWatermark, lowWatermark: persistent.lowWatermark,
     compression: derivedCache.records?.compression ?? 'auto', maxRecordBytes,
   }) : null });

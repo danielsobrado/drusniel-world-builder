@@ -4,7 +4,7 @@
  */
 
 /** 'workshop' is our own building generator, until the House Lab replaces it. */
-export type LabId = 'workshop' | 'stones' | 'textures' | 'npcs' | 'houses' | 'valleys' | 'simulator';
+export type LabId = 'workshop' | 'stones' | 'textures' | 'npcs' | 'houses' | 'castles' | 'valleys' | 'simulator';
 export type LabLevel = 'near' | 'middle' | 'far';
 
 export interface LabAttribute { readonly array: Float32Array | Uint8Array | Uint16Array; readonly itemSize: number; readonly normalized: boolean }

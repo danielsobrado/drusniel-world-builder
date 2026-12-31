@@ -21,7 +21,7 @@ export async function runLabJob({ lab, input, levels, options, ground }, { store
   try {
     const generator = await generatorOf(lab, generators), recipe = generator.normalize(input);
     const lasting = store && generator.keeps?.(recipe) !== false, started = now();
-    if (lasting && generator.id === 'houses' && options?.independentTiers && levels.length === 2
+    if (lasting && options?.independentTiers && levels.length === 2
         && levels.includes('near') && levels.includes('far')) {
       return await pairedTiers(generator, recipe, levels, options, ground, store, started, now);
     }
@@ -47,7 +47,7 @@ async function pairedTiers(generator, recipe, levels, options, ground, store, st
     const fresh = await generator.generate(recipe, { levels: missing.map(entry => entry.level), options, ground });
     for (const entry of missing) {
       const mesh = fresh.find(item => item.level === entry.level);
-      if (!mesh) throw new Error('Incomplete house tiers');
+      if (!mesh) throw new Error('Incomplete tiers');
       entry.mesh = mesh.level === 'near' ? { ...mesh, meta: { ...mesh.meta, houseLod: null } } : mesh;
     }
   }
