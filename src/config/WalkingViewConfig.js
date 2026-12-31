@@ -1,8 +1,8 @@
 const RANGES = Object.freeze({
   groundRelief: {
     nearMeters: [0, 100], farMeters: [1, 200], steps: [4, 32], refinements: [0, 4],
-    path: { depthMeters: [0, 0.2], shading: [0, 2] },
-    rock: { depthMeters: [0, 1], shading: [0, 2] },
+    path: { depthMeters: [0, 0.2], shading: [0, 4], slopeMeters: [0.005, 0.5] },
+    rock: { depthMeters: [0, 1], shading: [0, 4], slopeMeters: [0.005, 0.5] },
   },
   softBackground: {
     nearestMeters: [1, 500], reachMeters: [10, 2000], fullAt: [1.05, 20], settle: [0.1, 60], lookMs: [0, 2000],

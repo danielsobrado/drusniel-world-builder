@@ -4,8 +4,6 @@ import {
 } from 'three/tsl';
 import { reliefUvNode } from '../../render/realism/relief/reliefNode.js';
 
-/** Metres between the taps that read a slope. */
-const SLOPE_STEP = 0.02;
 /** The flattest view the march follows, as the cosine to the normal, and the band it fades over above that. */
 const GRAZING = 0.18;
 const GRAZING_FADE = [0.08, 0.24];
@@ -37,7 +35,7 @@ export function createTerrainGroundRelief(settings, normal) {
      * loop, and its screen derivatives are noise.
      *
      * @param {object} options
-     * @param {{ depthMeters: number, shading: number }} options.surface
+     * @param {{ depthMeters: number, shading: number, slopeMeters: number }} options.surface
      * @param {object} options.weight 0..1 how much of the surface is here
      * @param {(shift: object) => object} options.heightAt height 0..1 at a shift in metres (vec3, world axes)
      * @returns {object} vec3 metres along the surface to what the eye sees
@@ -57,9 +55,10 @@ export function createTerrainGroundRelief(settings, normal) {
           layers: settings.steps, refinements: settings.refinements, heightAt,
         }));
         const here = heightAt(shift).toVar();
-        const slope = vec3(...['x', 'y', 'z'].map((axis) => heightAt(shift.add(vec3(
-          axis === 'x' ? SLOPE_STEP : 0, axis === 'y' ? SLOPE_STEP : 0, axis === 'z' ? SLOPE_STEP : 0,
-        ))).sub(here))).mul(near.mul(surface.depthMeters * surface.shading / SLOPE_STEP)).toVar();
+        const { slopeMeters: step } = surface;
+        const slope = vec3(...[vec3(step, 0, 0), vec3(0, step, 0), vec3(0, 0, step)]
+          .map((aside) => heightAt(shift.add(aside)).sub(here)))
+          .mul(near.mul(surface.depthMeters * surface.shading / step)).toVar();
         slopes.addAssign(slope.sub(up.mul(slope.dot(up))));
       });
       return shift;
