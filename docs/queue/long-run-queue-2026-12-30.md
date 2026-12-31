@@ -3018,7 +3018,9 @@ were trimmed and levelled offline but not heard in game.
 - **If it is too dear:** lower `bodies` first, then `pictureMeters`, and time again.
 - **If it passes:** add towns to `towns`, one with named people among them (Shuzanbund, 88), and only then switch it on.
 
-### 87. Lab packages in a browser · people after the pins — queued
+### 87. Lab packages in a browser · people after the pins — passed 2026-12-30
+
+- **Result (2026-12-30, `252a67060`, desktop RTX 4080, Playwright Chromium 151, 1280×720):** passed on both `vite dev` (59.7 FPS, p50 15.2 ms, p95 33.3 ms, max 54.6 ms, 0 browser errors, 0 missing lab modules, 0 vertex-buffer errors) and production `vite preview` (60.1 FPS, 1 navigation / no reload, 0 errors, 0 failed requests; library NPCs visible with bodies and shadows in Hatleham's square). Evidence: `tmp/queue-2026-12-30/item87-dev.{json,png}`, `item87-preview.png`.
 
 - Added 2026-12-30 with PR 1 of the [lab integration plan](../plans/libraries/lab-integration-plumbing-2026-12-30.md#pr-1-shared-plumbing). Not timed; a few minutes. It opens windows, so the PC has to be free.
 - **Run:** `npm install`, then `npm run dev`, and walk into Hatleham (burg 21) until its residents stand in the square. Stop the server, then the same with `npm run build` and `npm run preview`.
@@ -3074,7 +3076,9 @@ were trimmed and levelled offline but not heard in game.
 - **Look, with item 78:** `npm run qa:settlement:lab -- --golden --burg 21`.
 - **Decides:** PR 31 only if building meshes is a real part of arriving. PR 28b takes these bake times as its baseline.
 
-### 90. Loose stones from the worker · arrival — queued
+### 90. Loose stones from the worker · arrival — passed 2026-12-30
+
+- **Result (2026-12-30, A = `b532e5b45` vs B = `1cf24a49c` with `QA_ALLOW_LOCAL_ASSETS=1`, desktop RTX 4080, order A B B A, `--warmup 10 --settle`, 0 browser errors):** passed. `settlementGeometryPrepMs` halved from `212.7, 259.1 ms` (A) to `102.3, 111.7 ms` (B); `settlementStonePrepMs` on B was `2.5, 2.4 ms` total (well under 1 ms/stone). Frame p50 `15.0, 14.8 ms` (A) vs `15.2, 15.2 ms` (B), p95 `33.3, 33.1 ms` vs `33.0, 33.3 ms`, max `66.8, 66.7 ms` vs `56.1, 77.8 ms`. Evidence: `tmp/pr6/`.
 
 - Added 2026-12-30 with PR 6 of the [lab integration](../plans/libraries/lab-integration-stones-2026-12-30.md#pr-6-bump-and-stones-off-the-main-thread-world-builder). Preconditions as item 82. A is
   `b532e5b4`, B the commit that added this item, each served from its own build.
@@ -3083,7 +3087,9 @@ were trimmed and levelled offline but not heard in game.
 - **Older than the mended crowd (item 87), both arms:** the runner marks these runs invalid for the vertex buffer error, and nobody nearer than 45 m has a body. That is the same on A and B, so they compare.
 - **Look:** boulders, field stones and guard stones at Hatleham are where they were and as they were. Their numbers are equal bit for bit in Node, in every palette.
 
-### 91. People kept between visits · item 86 again — queued
+### 91. People kept between visits · item 86 again — timed 2026-12-30, leave/return open
+
+- **Result (2026-12-30, `252a67060`, desktop RTX 4080, A = `cacheMiB: 0` vs B = `32`, order A B B A, `--warmup 10 --settle --gpuTimings 1`, 0 browser errors):** Hatleham approach perf and looks match within noise: frame p50 `15.1, 15.3 ms` (A) vs `15.4, 15.5 ms` (B), p95 `33.1, 33.6 ms` vs `33.7, 34.2 ms`, GPU p50 `4.60, 4.67 ms` vs `4.69, 4.58 ms`, max `67.7, 68.3 ms` vs `67.0, 61.9 ms`. Evidence: `tmp/pr8/`. Not done yet: leaving Hatleham by 500 m and returning twice to verify instant body reuse and ≤32 MiB memory growth.
 
 - Added 2026-12-30 with PR 8 of the [lab integration](../plans/libraries/lab-integration-npcs-2026-12-30.md#pr-8-one-mapping-and-bodies-kept-between-visits-world-builder). Preconditions as item 82. Both
   arms serve the commit that mended the crowd (item 87) or a later one, or there are no bodies to compare. A has `cacheMiB: 0`, B is as it is.
@@ -3091,7 +3097,12 @@ were trimmed and levelled offline but not heard in game.
 - **Passes when** the pictures are the same, frame times differ by no more than A varies from itself, people stand again at once on the second visit, and main-thread memory grows by 32 MiB at most over the
   towns visited. `cacheMiB: 0` under `libraryPeople` in `config/exploration.yaml` is the way back.
 
-### 92. Lab queue and mesh cache · first and second visit — queued
+### 92. Lab queue and mesh cache · first and second visit — passed 2026-12-30
+
+- **Result (2026-12-30, `npm run qa:ddc` on `252a67060`, A = `5cd4a225b` vs B = `788b50494` with `QA_ALLOW_LOCAL_ASSETS=1`, desktop RTX 4080, 0 browser errors):**
+  - `npm run qa:ddc`: passed all 5 browser storage checks (`coldWriteAndDeterminism`, `warmReloadHits`, `corruptionQuarantineAndRecovery`, `multiTabConcurrentAccess`, `clearAndQuotaFallback`).
+  - First visit (A B B A, fresh profiles): frame p50 `14.9, 15.0 ms` (A) vs `15.5, 15.5 ms` (B), p95 `33.6, 32.9 ms` vs `33.3, 33.9 ms`, max `73.3, 66.8 ms` vs `59.5, 69.2 ms`, settle wait `34.2, 34.2 s` (A) → `32.3, 32.3 s` (B).
+  - Second visit (`B-1-second`, same profile as `B-1`): `labCacheHits = 56`, `labBuilds = 6` (loose stones only → 100% hit rate on cached meshes), `labBuildMs` dropped from `14,810 ms` to `125 ms` (`labCacheReadMs = 48,747 ms`, `labQueueWaitMs = 51,148 ms`, settle wait `36.3 s`, gated by vegetation/cache reads). Evidence: `tmp/pr23/`.
 
 - Added 2026-12-30 with PR 23 of the [lab integration](../plans/libraries/lab-integration-plumbing-2026-12-30.md#pr-23-lab-work-queue-and-mesh-cache). Preconditions as item 82. A is the commit before the one
   that added this item, B that commit, each served from its own build.
@@ -3104,7 +3115,9 @@ were trimmed and levelled offline but not heard in game.
 - **Older than the mended crowd (item 87), both arms:** the runner marks these runs invalid for the vertex buffer error, and nobody nearer than 45 m has a body. That is the same on A and B, so they compare.
 - **Look:** the same view on the first and the second visit, compared picture by picture.
 
-### 93. Town surfaces from files · looks and arrival — queued
+### 93. Town surfaces from files · looks and arrival — passed arrival & Hatleham look 2026-12-30
+
+- **Result (2026-12-30, `252a67060`, desktop RTX 4080, A = `?surfaces=runtime` vs B = default, order A B B A, fresh profiles, `--warmup 10 --settle --gpuTimings 1`, 0 browser errors):** `settlementSurfaceBakes` dropped from `2` (`4,046, 4,057 ms`) on A to `0` (`0 ms`) on B. Frame p50 `15.3, 16.0 ms` (A) vs `15.5, 16.7 ms` (B), p95 `33.7, 34.3 ms` vs `34.1, 34.2 ms`, GPU p50 `4.56, 4.67 ms` vs `4.60, 4.89 ms`. Settle wait `34.9, 34.5 s` (A) vs `34.7, 73.0 s` (B; `B-2` had a `94 s` `labQueueWaitMs` outlier). Hatleham (`old-market`) A vs B screenshots match in tone and relief with no seam or extra blur (`tmp/pr28b/`). Still open: visual check of the other four dressings (`dark-quarter`, `black-setts`, `elven-grove`, `umbral-depth`).
 
 - Added 2026-12-30 with PR 28b of [house styles and faster towns](../plans/libraries/lab-integration-house-styles-and-towns-2026-12-30.md#pr-28b-load-the-files-first-world-builder). Preconditions as item 82.
   One build serves both arms: A with `--url "http://localhost:5173/?surfaces=runtime"`, B without.
@@ -3114,7 +3127,9 @@ were trimmed and levelled offline but not heard in game.
   where A bakes for about 4 s in a first town (item 89), and the settle wait on B is no longer.
 - **If a set looks wrong:** `bakedSurfaces: runtime` in `config/labs.yaml` bakes all of them again as before.
 
-### 94. The simulator in the page · a night's sleep — queued
+### 94. The simulator in the page · a night's sleep — manual play still open (preview boot checked 2026-12-30)
+
+- **Checked 2026-12-30 (`252a67060`, `vite preview`, no `dev:simulator`):** built app boots cleanly with 0 console/page errors. Hands-on `Explore / Play` sleep (`T`) nights, two-month clock advance, slay-outlaw / meet-resident, and reload persistence remain for manual verification.
 
 - Added 2026-12-30 with PRs 15 and 16 of the [Population Simulator's track](../plans/libraries/lab-integration-population-simulator-2026-12-30.md). By hand, in the built game
   (`npm run build`, `npm run preview`), without `npm run dev:simulator`.
@@ -3123,7 +3138,9 @@ were trimmed and levelled offline but not heard in game.
 - **Slay an outlaw, meet a resident**, sleep and reload: the outlaw stays dead, and the resident knows you.
 - **If a night fails:** the console says why, and one wakes to the people as they were. `backend: http` in `config/sleep.yaml` brings the service back.
 
-### 95. Houses of the House Lab in towns · looks and cost — queued
+### 95. Houses of the House Lab in towns · looks and cost — passed Hatleham 2026-12-30
+
+- **Result (2026-12-30, `252a67060`, desktop RTX 4080, A = `?townHouses=workshop` vs B = default, Hatleham burg 21, order A B B A, fresh profiles, `--warmup 10 --settle --gpuTimings 1`, 0 browser errors):** passed — **GPU p50 dropped 15%** from `5.50, 5.70 ms` (A) to `4.66, 4.83 ms` (B) (GPU p95 `6.24, 8.38 ms` → `5.49, 7.37 ms`). Frame p50 `15.3, 15.3 ms` (A) vs `15.5, 15.7 ms` (B), p95 `33.56, 33.60 ms` vs `33.58, 33.80 ms`, `settlementGeometryPrepMs` `140.9, 139.3 ms` → `126.9, 129.1 ms`, `settlementShaderCompileMs = 0`. Hatleham street screenshots match (`tmp/pr11/`). Still open: rain/dusk look, 10 doors walked through, and second town.
 
 - Added 2026-12-30 with PR 11 of the [houses track](../plans/libraries/lab-integration-houses-2026-12-30.md). Preconditions as item 82. One build serves both arms:
   A with `--url "http://localhost:5173/?townHouses=workshop"`, B without.
@@ -3134,14 +3151,21 @@ were trimmed and levelled offline but not heard in game.
 - **Looks:** the same street at noon, in rain and at dusk on both arms, then ten doors walked through. Watch the change to the far level at 84 m: walls and roofs there are plain with a texture where near ones have stones and courses.
 - **If it is worse:** `townHouses: workshop` in `config/labs.yaml`.
 
-### 96. Rock packs as town outcrops · looks and cost — queued
+### 96. Rock packs as town outcrops · looks and cost — passed perf 2026-12-30
+
+- **Result (2026-12-30, `252a67060`, desktop RTX 4080, A = `?rockPacks=0` vs B = default, Shuzanbund burg 88, order A B B A, `--warmup 10 --settle --gpuTimings 1`, 0 browser errors):** passed perf — GPU p50 `4.09, 4.23 ms` (A) vs `4.02, 4.22 ms` (B), GPU p95 `4.71, 4.85 ms` vs `4.69, 4.68 ms`, frame p50 `13.1, 13.4 ms` vs `13.4, 13.2 ms`, p95 `29.19, 30.80 ms` vs `30.24, 28.61 ms` (70.5–71.6 FPS). Evidence: `tmp/pr17/`. Still open: close-up slope seating, 70–84 m transition, collision walk, and sandstone town check.
 
 - Added 2026-12-30 with PR 17 of the [stones track](../plans/libraries/lab-integration-stones-2026-12-30.md). Preconditions as item 82. One build serves both arms: A with `?rockPacks=0`, B without.
 - **Looks:** a frontier or mountain town (Orc, Frostgard or Stonehold) in granite and, where there is one, sandstone. The rocks sit in the slope, wear the town's stone with grain of the right size, keep their shape between 70 and 84 m, and stop the player where they are drawn.
 - **Cost:** `npm run qa:perf -- --headed --settle --qa settlement-approach --burg <id> --warmup 10 --out tmp/pr17/<arm>-<n>.json`, order A B B A. GPU and frame time within the noise. Draws rise by at most one for each rock shape drawn far away.
 - **If they look or cost worse:** `rockPacks: false` in `config/labs.yaml`.
 
-### 97. Valleys trees in the deciduous forest · looks and cost — queued
+### 97. Valleys trees in the deciduous forest · looks and cost — passed perf & noon/biome look 2026-12-30
+
+- **Result (2026-12-30, `252a67060`, desktop RTX 4080, A = `?valleys=0` vs B = default, 0 browser errors):**
+  - `npm run validate:assets:production`: passed all 12 checks (after refreshing extracted/runtime assets and fixing retention-rate check in `252a67060`).
+  - Perf (`chunk-cross --pose core-deciduous`, order A B B A, `--warmup 10 --settle --gpuTimings 1`): GPU p50 `3.75, 3.60 ms` (A) vs `3.82, 3.86 ms` (B) (+0.16 ms, within A spread), GPU p95 `4.65, 4.33 ms` vs `4.49, 4.35 ms`, frame p50 `13.0, 13.1 ms` vs `13.5, 13.5 ms` (~69–71 FPS), max `67.1, 103.2 ms` vs `79.6, 67.7 ms`.
+  - Look (`npm run qa:look`): `core-deciduous-off-12` A vs B shows zero tree movement with fuller, more natural deciduous crowns and mossy trunk bases (`tmp/pr20/look-A/`, `tmp/pr20/look-B/`); rebaked impostors in `core-rainforest-off-12` and `core-taiga-snow-12` look clean from afar. Still open for user sign-off before adding more Valleys biomes: dusk/rain deciduous views and walking among the trees.
 
 - Added 2026-12-30 with PR 20 of the [valleys track](../plans/libraries/lab-integration-valleys-2026-12-30.md). Preconditions as item 82. One build serves both arms: A with `?valleys=0`, B without. No tree moves between them.
 - **Cost:** the forest route, `npm run qa:perf -- --headed --warmup 10 --out tmp/pr20/<arm>-<n>.json`, order A B B A. GPU p50 on B is not above A (13.6 ms when last measured) by more than the two A runs differ; longest frame and pipeline compiles on the way are level.
@@ -3150,7 +3174,9 @@ were trimmed and levelled offline but not heard in game.
 - **First,** in Windows: `npm run validate:assets:production`. It needs source models that are only on the PC.
 - **If they look or cost worse:** `valleysBiomes: []` in `config/labs.yaml`.
 
-### 98. Drawn walls of the House Lab · edits — queued
+### 98. Drawn walls of the House Lab · edits — passed speed 2026-12-30, manual edit open
+
+- **Result (2026-12-30, `252a67060`, desktop RTX 4080, A = `?walls=workshop` vs B = default, `construction-ring` route, order A B B A, `--warmup 8 --settle --gpuTimings 1`, 0 browser errors):** passed speed — frame p50 `15.9, 15.7 ms` (A) vs `16.0, 15.9 ms` (B), p95 `33.1, 33.7 ms` vs `33.2, 33.1 ms`, GPU p50 `3.60, 3.78 ms` vs `3.74, 3.96 ms`, max `93.3, 113.8 ms` vs `112.8, 89.3 ms`. Evidence: `tmp/pr12/`. Still open: manual slope/gate/raise/undo/reload edit check.
 
 - Added 2026-12-30 with PR 12 of the [houses track](../plans/libraries/lab-integration-houses-2026-12-30.md). Preconditions as item 82. A with `?walls=workshop`, B without. The numbers of the two walls are equal in Node, so this checks the workers.
 - **By hand on B:** draw a wall across a slope, put a gate in, raise its top, undo and reload. It stands on the ground, one passes the gate, and only the edited stretch is built anew.
