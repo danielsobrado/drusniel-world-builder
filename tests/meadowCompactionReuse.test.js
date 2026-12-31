@@ -79,7 +79,7 @@ test('unfinished promotions retain rejected ranks and exact output through repea
   compaction.advance(257);
   const tile = { centerX: 4, centerZ: 4, renderX: 4, renderZ: 4, band: 'medium',
     preparationBand: 'medium', preparationCapacity: 2048, revision: 1,
-    job: { band: 'low', revision: 1, compaction } };
+    job: { band: 'low', generation: layer.generation, revision: 1, compaction } };
   layer.tiles.set('0:0', tile);
   layer.rebuildStaleTiles();
   assert.equal(tile.job.compaction, compaction);
@@ -95,6 +95,28 @@ test('unfinished promotions retain rejected ranks and exact output through repea
   assertOutput(tile.output, expected.output);
   assert.equal(tile.output.minHeight, expected.output.minHeight);
   assert.equal(tile.output.maxHeight, expected.output.maxHeight);
+});
+
+test('a finished job from a world since replaced is dropped and built again', t => {
+  const template = createMeadowTemplate({ detail: 2, count: 100, tileSize: 8 });
+  let height = 1;
+  const sample = (_x, _z, _rank, out) => { Object.assign(out, { height, strength: 1, shape: 0, path: 0 }); return true; };
+  const material = new MeshBasicMaterial();
+  const layer = new MeadowTileLayer({ scene: new Scene(), name: 'generation', tileSize: 8,
+    templates: { low: template }, material, reach: 0, selectBand: () => 'low',
+    ground: { revisionAt: () => 1, forTile: () => ({ revision: 1, sample }) } });
+  t.after(() => { layer.dispose(); material.dispose(); template.dispose(); });
+  const compaction = createCompaction({ template, centerX: 4, centerZ: 4, sample });
+  compaction.advance();
+  height = 7;
+  const tile = { centerX: 4, centerZ: 4, renderX: 4, renderZ: 4, band: 'low', preparationBand: 'low',
+    preparationCapacity: 100, revision: 1, job: { band: 'low', generation: layer.generation - 1, revision: 1, compaction } };
+  layer.tiles.set('0:0', tile);
+  layer.rebuildStaleTiles();
+  layer.buildTiles(layer.staleTiles, Infinity);
+  assert.ok(!tile.output, 'the old world is never shown');
+  layer.buildTiles(layer.staleTiles, Infinity);
+  assert.equal(tile.output.position[1], 7);
 });
 
 test('a ground revision discards partial results before a promoted build publishes', t => {
@@ -142,11 +164,14 @@ test('a compaction done from its previous prefix alone publishes the prepared pr
   const tile = { centerX: 4, centerZ: 4, renderX: 4, renderZ: 4, band: 'low', preparationBand: 'low',
     preparationCapacity: 40, revision: 1, output: null,
     prepared: { output: prepared.output, capacity: 100, band: 'high', revision: 2 },
-    job: { band: 'low', revision: 2, compaction } };
+    job: { band: 'low', generation: layer.generation, revision: 2, compaction } };
   layer.tiles.set('0:0', tile);
   layer.buildTiles([tile], Infinity);
   assert.equal(cancelled, true);
   assert.equal(tile.job, null);
+  assert.equal(tile.output, null, 'grass of another ground revision is not shown');
+  tile.revision = 2;
+  layer.buildTiles([tile], Infinity);
   assert.equal(tile.prepared.output, prepared.output, 'the prepared buffers stay where they were');
   assertOutput(tile.output, compactionPrefix(prepared.output, 40));
 });

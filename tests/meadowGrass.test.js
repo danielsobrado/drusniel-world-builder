@@ -203,7 +203,7 @@ test('the ground sampler reads height, grass, water and shape from the resident 
     terrainView, tileIds: [4, 12], shapeTable: resolveShapeTable({ 12: 'reed' }),
   });
   sampler.beginFrame();
-  assert.equal(sampler.revisionAt(3, -3), '0:0:3:', 'page revision, no rocks');
+  assert.equal(sampler.revisionAt(3, -3), '0:0:3:-::', 'page revision, no forest, no undergrowth, no rocks');
   assert.equal(sampler.revisionAt(20, -3), null, 'no page, no build');
   const ground = sampler.forTile(4, -4);
   assert.equal(ground.revision, sampler.revisionAt(4, -4), 'a job and its tile agree on the revision, or it never finishes');

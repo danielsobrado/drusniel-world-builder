@@ -114,7 +114,7 @@ export class CameraCutCoordinator {
 
   dispose() {
     this.disposed = true;
-    this.terrainView.endExitRing?.(this.generation);
+    this.terrainView?.endExitRing?.(this.generation);
     this.generation += 1;
     this.recoveryPending = null;
     this.recoveryDestinationKey = null;

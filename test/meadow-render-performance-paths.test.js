@@ -66,7 +66,8 @@ test('blade gust sheen shares the deforming vertex wind sample', () => {
   assert.match(material, /gustOutput: gust/);
   assert.doesNotMatch(material, /sampleWorldWindCanonical|meadowWindFrontNodes/);
   assert.match(shape, /gustOutput\.assign\(float\(0\)\)/);
-  assert.match(shape, /gustOutput\.assign\(pressure\.clamp\(0, 1\)/);
+  assert.match(shape, /const sheen = pressure\.clamp\(0, 1\)/);
+  assert.match(shape, /gustOutput\.assign\(gustExposure \? sheen\.mul\(gustExposure\)\.min\(1\) : sheen\)/);
   assert.equal(shape.split('sampleWorldWindCanonical(blade.canonical)').length - 1, 1);
 });
 
