@@ -2,9 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three/webgpu';
 import { float, normalViewGeometry, vec3 } from 'three/tsl';
-import { climateAccent, finishUrl, grass, meadowTrial, paletteFor, pigmentFor, resolveFinish } from '../src/config/VisualFinish.js';
+import { climateAccent, finish, finishUrl, grass, meadowTrial, paletteFor, pigmentFor, resolveFinish } from '../src/config/VisualFinish.js';
 import { applyCrownProfileNormals, crownMacroNormalNode, DEFAULT_CROWN_PROFILES } from '../src/editor/stylized/forest/crownProfile.js';
 import { bandStemCount, grassTrianglesPerBlade, lodBandVectors, meadowCardFadeRange } from '../src/editor/stylized/meadow/meadowGrassLayout.js';
+import { meadowCalmNormal } from '../src/editor/stylized/meadow/meadowBladeNormals.js';
 import { SettlementMaterialCanon } from '../src/editor/world/settlements/view/SettlementMaterialCanon.js';
 import { paneFrames } from '../src/labs/paneFrames.js';
 import { paneRoom } from '../src/render/materials/PaneRoom.js';
@@ -40,6 +41,19 @@ test('grass trial isolates grouping from segment reduction without changing cove
   assert.equal(grassTrianglesPerBlade(c.lod.high.detail), 7);
   assert.equal(c.lod.low.detail, 2);
   assert.equal(c.lod.high.density, lod.high.density);
+});
+
+test('the lab grass has a setting and a switch of its own, whatever the finish', () => {
+  for (const name of ['realistic', 'drusniel']) {
+    assert.equal(resolveFinish(`?finish=${name}`).meadow, grass.lab.enabled);
+    assert.equal(resolveFinish(`?finish=${name}&labGrass=0`).meadow, false);
+    assert.equal(resolveFinish(`?finish=${name}&labGrass=1`).meadow, true);
+  }
+});
+
+test('blade light and normals follow the lab grass setting, and stay as they were without it', () => {
+  const ground = vec3(0, 1, 0), blade = vec3(1, 0, 0), calmed = meadowCalmNormal(blade, ground, float(5));
+  assert.equal(calmed === blade, !finish.meadow);
 });
 
 const bounds = { min: [-1, -1, -1], max: [1, 1, 1] };

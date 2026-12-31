@@ -1,3 +1,4 @@
+import { finish, grass } from '../../../config/VisualFinish.js';
 import { mix, normalize, oneMinus, smoothstep, vec3 } from 'three/tsl';
 
 /** Analytic near-field shading controls. No new textures or grass geometry. */
@@ -68,6 +69,13 @@ export function meadowBentNormalNode({ baseline, centerline, ratio, height, dist
 function smooth(a, b, value) {
   const r = Math.max(0, Math.min(1, (value - a) / (b - a)));
   return r * r * (3 - 2 * r);
+}
+
+/** Leans blade normals to the ground's by distance, so a stand lights as one carpet and its blades do not sparkle. */
+export function meadowCalmNormal(normal, groundNormal, distance) {
+  if (!finish.meadow) return normal;
+  const { calm, calmFrom, calmTo } = grass.lab;
+  return normalize(mix(normal, groundNormal, smoothstep(calmFrom, calmTo, distance).mul(calm)));
 }
 
 /** Numeric twin of the centreline normal projection, for regression checks. */

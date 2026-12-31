@@ -13,7 +13,8 @@ export const GRASS_WRAP = 0.54;
 /** Directional light already includes cloud and shadow-map attenuation. */
 export function meadowSunLight(light, facing, albedo, transmission, power, sheen) {
   const through = facing.max(0).pow(power).mul(transmission);
-  return albedo.mul(through).add(sheen).mul(light).mul(1 / Math.PI);
+  const lit = finish.meadow ? albedo.mul(vec3(...grass.lab.glow)) : albedo;
+  return lit.mul(through).add(sheen).mul(light).mul(1 / Math.PI);
 }
 
 class MeadowMaterial extends foliageMaterialClass(THREE.MeshStandardNodeMaterial) {

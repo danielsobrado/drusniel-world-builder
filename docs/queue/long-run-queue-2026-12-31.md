@@ -3252,6 +3252,18 @@ were trimmed and levelled offline but not heard in game.
 - **Passes if** GPU p50 on B is not above A by more than 0.6 ms at either place, frame p95 stays within the spread of the A runs, and there are no new pipeline misses.
 - **If a part fails:** its `enabled: false` in `config/walking-view.yaml`.
 
+### 104. House Lab grass · looks and cost
+
+- **What:** golden tips, light through the blades and calmer normals from afar, on the game's own meadow (`grass.lab` in
+  `config/visual-finish.yaml`). No blade, texture or varying more. Seen in software only.
+- **Server:** `npm run dev` on `main`, any commit from this item's on. Chrome in front, other programs closed.
+- **Looks:** a meadow at 10:00 and 18:30 with `?labGrass=0` and without. Refuse neon or orange blades, a colour step where near
+  blades hand over to cards, and tips that glow in shade.
+- **Cost, 3 pairs in turn:**
+  `npm run qa:perf -- --headed --qa chunk-cross --warmup 8 --duration 20 --settle --gpuTimings 1 --url "http://localhost:5173/?labGrass=0"`,
+  then the same with `?labGrass=1`. Refuse more than 0.2 ms of GPU time.
+- **If it looks or costs worse:** `grass.lab.enabled: false`, then `node scripts/generate-visual-finish.mjs`.
+
 ## Findings waiting for the 0B report
 
 Recorded 2026-12-01, from reading the code at `1643ea82` (nothing run):

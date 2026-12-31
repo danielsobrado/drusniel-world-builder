@@ -268,7 +268,23 @@ export default {
       1.035,
       0.94
     ],
-    "fade": 1.2
+    "fade": 1.2,
+    "lab": {
+      "enabled": true,
+      "tip": [
+        1.14,
+        1.1,
+        0.84
+      ],
+      "glow": [
+        1.34,
+        1.16,
+        0.62
+      ],
+      "calm": 0.55,
+      "calmFrom": 3.5,
+      "calmTo": 18
+    }
   },
   "town": {
     "grade": 0.22,
