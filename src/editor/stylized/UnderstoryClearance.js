@@ -1,6 +1,8 @@
-const DEFAULT_TRUNK_CLEARANCE = 0.58;
+// Mature deciduous/Valleys trunks flare to ~0.9-1.2 m across their root buttresses;
+// keeping debris/logs outside 1.15 * scale prevents deadwood stubs from clipping through trunk skirts.
+const DEFAULT_TRUNK_CLEARANCE = 1.15;
 const DEFAULT_BUSH_CLEARANCE = 0.62;
-const MIN_TRUNK_RADIUS = 0.45;
+const MIN_TRUNK_RADIUS = 0.85;
 const MIN_BUSH_RADIUS = 0.45;
 const MIN_FOOTPRINT_EXTENT = 0.15;
 

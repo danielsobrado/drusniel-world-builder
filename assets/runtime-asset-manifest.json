@@ -10615,13 +10615,13 @@
         "-tu",
         "color,normal"
       ],
-      "cacheKey": "31be499ae7856d857080862e3e498b6bb2217a45c505b088a932e89a02e4cecb",
-      "sourceSha256": "3a5c99ae80b59c31da388d5eee17289c2b07c862669d178d2924cfbce66aa7b2",
-      "outputSha256": "64350794d2a2b446a7f6ef240411bab0875c950c9e7910764e6d5fc3a45faf4e",
-      "sourceBytes": 1072348,
-      "outputBytes": 465812,
-      "gzipBytes": 398160,
-      "brotliBytes": 395410,
+      "cacheKey": "51121a775ab8499da23d136976957ade3a1d47f47d2b9045eb61c9b5cf731212",
+      "sourceSha256": "bddbf19de0c6f695edf989ac8773ce697d9311cedfd79dc135581b7d4917b07d",
+      "outputSha256": "7898103c35b7a66053f34b731618f599a9185674f296bdb5e729380e261863e3",
+      "sourceBytes": 1065472,
+      "outputBytes": 463052,
+      "gzipBytes": 396693,
+      "brotliBytes": 393864,
       "sourceStats": {
         "scenes": 1,
         "nodes": 6,
@@ -10631,31 +10631,31 @@
         "images": 2,
         "skins": 0,
         "animations": 0,
-        "triangles": 12212,
-        "renderedTriangles": 12212,
+        "triangles": 12414,
+        "renderedTriangles": 12414,
         "drawParts": 4,
         "materialTriangleCounts": {
-          "Valleys bark": 5434,
-          "Valleys leaves": 6778
+          "Valleys bark": 5992,
+          "Valleys leaves": 6422
         },
         "sceneBounds": {
           "min": [
-            -5.181103229522705,
-            -0.09266600757837296,
-            -5.709894180297852
+            -4.704943656921387,
+            -0.08799166232347488,
+            -5.677584171295166
           ],
           "max": [
-            6.250599384307861,
-            11.373002052307129,
-            5.74571418762207
+            5.836256980895996,
+            11.540675163269043,
+            5.162937164306641
           ]
         },
-        "bufferBytes": 1068512,
-        "logicalAccessorBytes": 776304,
-        "logicalVertexBytes": 629760,
-        "logicalIndexBytes": 146544,
-        "geometryBufferBytes": 776304,
-        "imageBufferBytes": 292196,
+        "bufferBytes": 1061632,
+        "logicalAccessorBytes": 765800,
+        "logicalVertexBytes": 616832,
+        "logicalIndexBytes": 148968,
+        "geometryBufferBytes": 765800,
+        "imageBufferBytes": 295827,
         "nodeNames": [
           "oak-01",
           "oak-01-Bark",
@@ -10681,31 +10681,31 @@
         "images": 2,
         "skins": 0,
         "animations": 0,
-        "triangles": 12212,
-        "renderedTriangles": 12212,
+        "triangles": 12414,
+        "renderedTriangles": 12414,
         "drawParts": 4,
         "materialTriangleCounts": {
-          "Valleys bark": 5434,
-          "Valleys leaves": 6778
+          "Valleys bark": 5992,
+          "Valleys leaves": 6422
         },
         "sceneBounds": {
           "min": [
-            -5.18115234,
-            -0.092666626,
-            -5.70996094
+            -4.70483398,
+            -0.0879898071,
+            -5.67749023
           ],
           "max": [
-            6.25048828,
-            11.3730469,
-            5.74560547
+            5.83618164,
+            11.5405273,
+            5.1628418
           ]
         },
-        "bufferBytes": 927932,
-        "logicalAccessorBytes": 447192,
-        "logicalVertexBytes": 373920,
-        "logicalIndexBytes": 73272,
-        "geometryBufferBytes": 466872,
-        "imageBufferBytes": 246927,
+        "bufferBytes": 918300,
+        "logicalAccessorBytes": 440728,
+        "logicalVertexBytes": 366244,
+        "logicalIndexBytes": 74484,
+        "geometryBufferBytes": 460004,
+        "imageBufferBytes": 249081,
         "nodeNames": [
           "oak-01",
           "oak-01-Bark",
@@ -10741,8 +10741,8 @@
         "infos": 4,
         "hints": 0,
         "drawCalls": 4,
-        "vertices": 19680,
-        "triangles": 12212
+        "vertices": 19276,
+        "triangles": 12414
       },
       "report": {
         "generator": "gltfpack 1.2",
@@ -10756,17 +10756,17 @@
         "render": {
           "drawCount": 4,
           "instanceCount": 4,
-          "triangleCount": 12212
+          "triangleCount": 12414
         },
         "data": {
-          "json": 4607,
-          "binary": 461060,
+          "json": 4609,
+          "binary": 458296,
           "buffers": {
-            "vertex": 201860,
-            "index": 12269,
+            "vertex": 196686,
+            "index": 12519,
             "animation": 0,
             "transform": 0,
-            "image": 246927
+            "image": 249081
           }
         }
       }
@@ -10797,13 +10797,13 @@
         "-tu",
         "color,normal"
       ],
-      "cacheKey": "3af75233c16463355c553b3429b1aaf3e4aeebe2c4d0bb169e322cd8ab058b50",
-      "sourceSha256": "2235203871e82281cece8d27e147f01ed3665013088c19926f0bf310682d79bc",
-      "outputSha256": "44370f615f86ba5fe218bb37656156c84eb7b3a490f8146c4a239e359b9f8e67",
-      "sourceBytes": 815108,
-      "outputBytes": 363740,
-      "gzipBytes": 308934,
-      "brotliBytes": 306841,
+      "cacheKey": "97fa2ddb69e8d92c1f562013a2bee5579f538a8209c6950dbe6d60aefb0f49c2",
+      "sourceSha256": "da81179e14d0ec2cdc04cbe199e6400864556fea83edaf4b4e22e12da86c56e2",
+      "outputSha256": "f522af32c8881487c0809f8d321960aad60ad0e91707d59f7d77a046ca8aa4c0",
+      "sourceBytes": 859980,
+      "outputBytes": 374356,
+      "gzipBytes": 316576,
+      "brotliBytes": 314489,
       "sourceStats": {
         "scenes": 1,
         "nodes": 6,
@@ -10813,31 +10813,31 @@
         "images": 2,
         "skins": 0,
         "animations": 0,
-        "triangles": 9944,
-        "renderedTriangles": 9944,
+        "triangles": 10836,
+        "renderedTriangles": 10836,
         "drawParts": 4,
         "materialTriangleCounts": {
-          "Valleys bark": 4662,
-          "Valleys leaves": 5282
+          "Valleys bark": 5238,
+          "Valleys leaves": 5598
         },
         "sceneBounds": {
           "min": [
-            -5.578611850738525,
-            -0.10880275815725327,
-            -5.615881443023682
+            -5.248357772827148,
+            -0.10278505086898804,
+            -5.3194260597229
           ],
           "max": [
-            5.5499114990234375,
-            14.287792205810547,
-            6.613701343536377
+            5.021902084350586,
+            14.43998908996582,
+            5.929324150085449
           ]
         },
-        "bufferBytes": 811256,
-        "logicalAccessorBytes": 626272,
-        "logicalVertexBytes": 506944,
-        "logicalIndexBytes": 119328,
-        "geometryBufferBytes": 626272,
-        "imageBufferBytes": 184975,
+        "bufferBytes": 856128,
+        "logicalAccessorBytes": 667184,
+        "logicalVertexBytes": 537152,
+        "logicalIndexBytes": 130032,
+        "geometryBufferBytes": 667184,
+        "imageBufferBytes": 188934,
         "nodeNames": [
           "beech-01",
           "beech-01-Bark",
@@ -10863,31 +10863,31 @@
         "images": 2,
         "skins": 0,
         "animations": 0,
-        "triangles": 9944,
-        "renderedTriangles": 9944,
+        "triangles": 10836,
+        "renderedTriangles": 10836,
         "drawParts": 4,
         "materialTriangleCounts": {
-          "Valleys bark": 4662,
-          "Valleys leaves": 5282
+          "Valleys bark": 5238,
+          "Valleys leaves": 5598
         },
         "sceneBounds": {
           "min": [
-            -5.57861328,
-            -0.108802795,
-            -5.6159668
+            -5.24829102,
+            -0.102783203,
+            -5.31933594
           ],
           "max": [
-            5.54980469,
-            14.2875977,
-            6.61376953
+            5.02197266,
+            14.4399414,
+            5.92944336
           ]
         },
-        "bufferBytes": 735484,
-        "logicalAccessorBytes": 360662,
-        "logicalVertexBytes": 300998,
-        "logicalIndexBytes": 59664,
-        "geometryBufferBytes": 376504,
-        "imageBufferBytes": 187347,
+        "bufferBytes": 770328,
+        "logicalAccessorBytes": 383950,
+        "logicalVertexBytes": 318934,
+        "logicalIndexBytes": 65016,
+        "geometryBufferBytes": 400736,
+        "imageBufferBytes": 188989,
         "nodeNames": [
           "beech-01",
           "beech-01-Bark",
@@ -10923,8 +10923,8 @@
         "infos": 4,
         "hints": 0,
         "drawCalls": 4,
-        "vertices": 15842,
-        "triangles": 9944
+        "vertices": 16786,
+        "triangles": 10836
       },
       "report": {
         "generator": "gltfpack 1.2",
@@ -10938,17 +10938,17 @@
         "render": {
           "drawCount": 4,
           "instanceCount": 4,
-          "triangleCount": 9944
+          "triangleCount": 10836
         },
         "data": {
-          "json": 4614,
-          "binary": 358980,
+          "json": 4619,
+          "binary": 369592,
           "buffers": {
-            "vertex": 161619,
-            "index": 10003,
+            "vertex": 169650,
+            "index": 10943,
             "animation": 0,
             "transform": 0,
-            "image": 187347
+            "image": 188989
           }
         }
       }
@@ -10979,13 +10979,13 @@
         "-tu",
         "color,normal"
       ],
-      "cacheKey": "692027b325838b76a61ee473fba3ab0b5a151eaf3f92f3dafe110ce2ead9df09",
-      "sourceSha256": "a745d5609cc4523ea0bfa3b1fef1f6f6e8a65845a513ed5217a95f587c221f72",
-      "outputSha256": "c4cf5598bae1d274abeb8d2bd052ffe950529775f964747f977b6c2cb37665f3",
-      "sourceBytes": 847584,
-      "outputBytes": 402628,
-      "gzipBytes": 356711,
-      "brotliBytes": 354427,
+      "cacheKey": "b2f798325aa8902394fa95bf182ff4175fe3e81a41a41cc838f94a2e7cb2cc9e",
+      "sourceSha256": "d173d5a41e6ed0e97185cf7d279aeeb0b9a515a6057ee38e32cbad6d553942f0",
+      "outputSha256": "a71b57d7f990a173efa38decea308ef4ff9574c974a1b6b8330bfe120f0105de",
+      "sourceBytes": 890464,
+      "outputBytes": 412052,
+      "gzipBytes": 363154,
+      "brotliBytes": 360808,
       "sourceStats": {
         "scenes": 1,
         "nodes": 6,
@@ -10995,31 +10995,31 @@
         "images": 2,
         "skins": 0,
         "animations": 0,
-        "triangles": 8288,
-        "renderedTriangles": 8288,
+        "triangles": 9138,
+        "renderedTriangles": 9138,
         "drawParts": 4,
         "materialTriangleCounts": {
-          "Valleys bark": 3976,
-          "Valleys leaves": 4312
+          "Valleys bark": 4504,
+          "Valleys leaves": 4634
         },
         "sceneBounds": {
           "min": [
-            -4.028276443481445,
-            -0.10086799412965775,
-            -4.751883506774902
+            -3.6916911602020264,
+            -0.09728040546178818,
+            -4.784893035888672
           ],
           "max": [
-            5.090581893920898,
-            10.541471481323242,
-            4.270048141479492
+            4.6903181076049805,
+            10.337846755981445,
+            4.221517086029053
           ]
         },
-        "bufferBytes": 843728,
-        "logicalAccessorBytes": 515712,
-        "logicalVertexBytes": 416256,
-        "logicalIndexBytes": 99456,
-        "geometryBufferBytes": 515712,
-        "imageBufferBytes": 328007,
+        "bufferBytes": 886608,
+        "logicalAccessorBytes": 555736,
+        "logicalVertexBytes": 446080,
+        "logicalIndexBytes": 109656,
+        "geometryBufferBytes": 555736,
+        "imageBufferBytes": 330865,
         "nodeNames": [
           "maple-01",
           "maple-01-Bark",
@@ -11045,31 +11045,31 @@
         "images": 2,
         "skins": 0,
         "animations": 0,
-        "triangles": 8288,
-        "renderedTriangles": 8288,
+        "triangles": 9138,
+        "renderedTriangles": 9138,
         "drawParts": 4,
         "materialTriangleCounts": {
-          "Valleys bark": 3976,
-          "Valleys leaves": 4312
+          "Valleys bark": 4504,
+          "Valleys leaves": 4634
         },
         "sceneBounds": {
           "min": [
-            -4.02832031,
-            -0.100868225,
-            -4.75195312
+            -3.69165039,
+            -0.097278595,
+            -4.78491211
           ],
           "max": [
-            5.09057617,
-            10.5415039,
-            4.27001953
+            4.69042969,
+            10.3378906,
+            4.22143555
           ]
         },
-        "bufferBytes": 707756,
-        "logicalAccessorBytes": 296880,
-        "logicalVertexBytes": 247152,
-        "logicalIndexBytes": 49728,
-        "geometryBufferBytes": 309888,
-        "imageBufferBytes": 255304,
+        "bufferBytes": 740920,
+        "logicalAccessorBytes": 319688,
+        "logicalVertexBytes": 264860,
+        "logicalIndexBytes": 54828,
+        "geometryBufferBytes": 333628,
+        "imageBufferBytes": 255793,
         "nodeNames": [
           "maple-01",
           "maple-01-Bark",
@@ -11105,8 +11105,8 @@
         "infos": 4,
         "hints": 0,
         "drawCalls": 4,
-        "vertices": 13008,
-        "triangles": 8288
+        "vertices": 13940,
+        "triangles": 9138
       },
       "report": {
         "generator": "gltfpack 1.2",
@@ -11120,17 +11120,17 @@
         "render": {
           "drawCount": 4,
           "instanceCount": 4,
-          "triangleCount": 8288
+          "triangleCount": 9138
         },
         "data": {
           "json": 4616,
-          "binary": 397868,
+          "binary": 407292,
           "buffers": {
-            "vertex": 134207,
-            "index": 8345,
+            "vertex": 142248,
+            "index": 9243,
             "animation": 0,
             "transform": 0,
-            "image": 255304
+            "image": 255793
           }
         }
       }
@@ -27421,15 +27421,15 @@
     }
   ],
   "totals": {
-    "sourceBytes": 212626164,
-    "outputBytes": 56184732,
-    "gzipBytes": 52538695,
-    "brotliBytes": 52365004,
-    "logicalSourceVertexBytes": 51805444,
-    "logicalOutputVertexBytes": 25106587,
-    "logicalSourceIndexBytes": 7692924,
-    "logicalOutputIndexBytes": 7288956,
-    "savedBytes": 156441432,
-    "reductionRatio": 0.735758
+    "sourceBytes": 212707040,
+    "outputBytes": 56202012,
+    "gzipBytes": 52551313,
+    "brotliBytes": 52377487,
+    "logicalSourceVertexBytes": 51852548,
+    "logicalOutputVertexBytes": 25134555,
+    "logicalSourceIndexBytes": 7716252,
+    "logicalOutputIndexBytes": 7300620,
+    "savedBytes": 156505028,
+    "reductionRatio": 0.735777
   }
 }

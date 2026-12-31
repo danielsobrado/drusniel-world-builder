@@ -525,33 +525,43 @@ recorded per file in the registry.
 - “12 Old Books” by Pedro Silva (https://sketchfab.com/pxdrosilva), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/12-old-books-d845597f22d8454cb9775dc8018bc5a8)
   Files: `assets/extracted/props/interior/book-01.glb`, `assets/extracted/props/interior/book-02.glb`, `assets/extracted/props/interior/book-03.glb`, `assets/props/interior/12_old_books.glb`.
 - “3D Scan Rock” by Trey Brown (https://sketchfab.com/treythepunkid), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/3d-scan-rock-48a05d2336014bd0bd91eb71e68fcb60)
-  Files: `assets/rocks/3d_scan_rock.glb`, `assets/runtime-sources/rocks/3d_scan_rock.glb`.
+  Files: `assets/rocks/3d_scan_rock.glb`, `assets/runtime-sources/rocks/3d_scan_rock.glb`, `public/assets/rocks/3d_scan_rock.glb`.
 - “A Simple Rock” by Ozonek (https://sketchfab.com/ozonek), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/a-simple-rock-bcfc084c997f4c019d404bb92dcc4d2c)
-  Files: `assets/rocks/a_simple_rock.glb`, `assets/runtime-sources/rocks/a_simple_rock.glb`.
+  Files: `assets/rocks/a_simple_rock.glb`, `assets/runtime-sources/rocks/a_simple_rock.glb`, `public/assets/rocks/a_simple_rock.glb`.
 - “Animated Crow – 3D Animal Model” by AnimalMesh 3D (https://sketchfab.com/AnimalMesh3D), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/animated-crow-3d-animal-model-6e634f78d54341a89bbbb6ee1d24876a)
   Files: `assets/animals/animated_crow__3d_animal_model.glb`, `assets/extracted/animals/crow-flight.glb`, `public/assets/animals/crow-flight.glb`.
 - “Bamboo Bush” by sujirour (https://sketchfab.com/sujirour), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/bamboo-bush-d0d5eb345ff7420bb7f5c5239fcec637)
-  Files: `assets/runtime-sources/bushes/bamboo_bush.glb`, `public/assets/bushes/bamboo_bush.glb`.
+  Files: `assets/bushes/bamboo_bush.glb`, `assets/runtime-sources/bushes/bamboo_bush.glb`, `public/assets/bushes/bamboo_bush.glb`.
 - “bush” by lev26 (https://sketchfab.com/levandreev23032010), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/bush-844e6a315757431da97efb5f17383bb5)
-  Files: `assets/runtime-sources/bushes/bush.glb`, `public/assets/bushes/bush.glb`.
+  Files: `assets/bushes/bush.glb`, `assets/runtime-sources/bushes/bush.glb`, `public/assets/bushes/bush.glb`.
 - “Bush” by 7thFlare (https://sketchfab.com/7thFlare), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/bush-6f1920d84d5445f9857da7ba8238fd38)
-  Files: `assets/runtime-sources/bushes/bush2.glb`, `public/assets/bushes/bush2.glb`.
+  Files: `assets/bushes/bush2.glb`, `assets/runtime-sources/bushes/bush2.glb`, `public/assets/bushes/bush2.glb`.
 - “Candles - Low Poly” by gravyart (https://sketchfab.com/gravyart), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/candles-low-poly-b7afa149101548caafa1e5f3da01ec94)
   Files: `assets/extracted/props/interior/candles.glb`, `assets/props/interior/candles_-_low_poly.glb`.
 - “Church bench” by Sololopenko (https://sketchfab.com/Sololopenko), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/church-bench-bec41018cdae4280994ce6eed629a312)
   Files: `assets/extracted/props/interior/church-bench.glb`, `assets/props/interior/church_bench.glb`.
+- “Clover Grass” by kelvladmail (https://sketchfab.com/kelvladmail), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/clover-grass-beeff00b4496409da82b7c1a9705039e)
+  Files: `assets/extracted/ground/clover/clover.glb`, `assets/grass/clover_grass.glb`.
 - “Coastal jungle and tropical kit” by Daniel Sobrado, licensed [MIT License](https://opensource.org/license/mit).
-  Files: `assets/runtime-sources/ground/tropical/banana-understory.glb`, `assets/runtime-sources/ground/tropical/broad-leaf-module.glb`, `assets/runtime-sources/ground/tropical/elephant-ear.glb`, `assets/runtime-sources/ground/tropical/fern-frond-module.glb`, `assets/runtime-sources/ground/tropical/jungle-grass-broad.glb`, `assets/runtime-sources/ground/tropical/jungle-grass-short.glb` and 63 more.
+  Files: `assets/runtime-sources/ground/tropical/banana-understory.glb`, `assets/runtime-sources/ground/tropical/broad-leaf-module.glb`, `assets/runtime-sources/ground/tropical/elephant-ear.glb`, `assets/runtime-sources/ground/tropical/fern-frond-module.glb`, `assets/runtime-sources/ground/tropical/jungle-grass-broad.glb`, `assets/runtime-sources/ground/tropical/jungle-grass-short.glb` and 66 more.
 - “Dead Tree” by MaX3Dd (https://sketchfab.com/MaX3Dd), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/dead-tree-33ccce6111604656a4b5709483670ec3)
   Files: `assets/extracted/ground/deadwood/dead-tree-01.glb`, `assets/trees/dead_tree.glb`, `public/assets/ground/deadwood/dead-tree-01.glb`.
 - “Desert Rocks” by MartynaGrek (https://sketchfab.com/MartynaGrek), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/desert-rocks-d333ebf8ead74697a1428bafdb97d26b)
   Files: `assets/extracted/rocks/sketchfab/desert-rocks.glb`, `assets/rocks/desert_rocks.glb`, `public/assets/rocks/sketchfab/desert-rocks.glb`.
 - “Free Pack - Rocks Stylized” by PolyOne Studio (https://sketchfab.com/polyone), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/free-pack-rocks-stylized-7c60b4d1b8ab4187965f30c5e0212fc0)
-  Files: `assets/extracted/rocks/donor-pebbles/pebbles.glb`, `assets/runtime-sources/rocks/donor/rocks.glb`, `public/assets/gods-end/Assets/terrain/fantasy/rocks.glb`, `public/assets/gods-end/Assets/terrain/props/free_pack_-_rocks_stylized.glb`, `public/assets/rocks/donor/pebbles.glb`, `public/assets/rocks/donor/rocks.glb`.
+  Files: `public/assets/gods-end/Assets/terrain/fantasy/rocks.glb`, `public/assets/gods-end/Assets/terrain/props/free_pack_-_rocks_stylized.glb`.
 - “Free Pack - Stylized Grass” by PolyOne Studio (https://sketchfab.com/polyone), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/free-pack-stylized-grass-94d59aa1c7414a4c9fa2ea1646ab1758)
-  Files: `assets/grass/free_pack_-_stylized_grass.glb`.
+  Files: `assets/extracted/ground/free-stylized-grass/tufts.glb`, `assets/grass/free_pack_-_stylized_grass.glb`, `public/assets/ground/free-stylized-grass/tufts.glb`.
+- “grass” by lev26 (https://sketchfab.com/levandreev23032010), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/grass-5bd2b5c524c841feadee1f60858caa0a)
+  Files: `assets/grass/grass.glb`.
+- “Grass” by Asia Matusik (https://sketchfab.com/asiam), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/grass-6367d6fa23ca4db3baffd69eecbbfda5)
+  Files: `assets/grass/grass2.glb`.
+- “grass 04” by Digital screen official (https://sketchfab.com/ck212575), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/grass-04-2a7f850a53b146cd9790a004bdcd1abf)
+  Files: `assets/grass/grass_04.glb`.
+- “Grass claster | Downoad = Like please” by VRA (https://sketchfab.com/architect47), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/grass-claster-downoad-like-please-832eb6c9c5b24790b1ca24ad7dfdcdba)
+  Files: `assets/grass/grass_claster__downoad__like_please.glb`.
 - “Grass pack (lowpoly, game-ready)” by LOLIPOP (https://sketchfab.com/lolipop_1707), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/grass-pack-lowpoly-game-ready-422f42f618d342c6958b02613dc57403)
-  Files: `assets/grass/grass_pack_lowpoly_game-ready.glb`.
+  Files: `assets/extracted/ground/lowpoly-grass-pack/short-dry.glb`, `assets/extracted/ground/lowpoly-grass-pack/short-fresh.glb`, `assets/extracted/ground/lowpoly-grass-pack/tall.glb`, `assets/grass/grass_pack_lowpoly_game-ready.glb`, `public/assets/ground/lowpoly-grass-pack/short-dry.glb`, `public/assets/ground/lowpoly-grass-pack/short-fresh.glb` and 1 more.
 - “Haystack 1” by Frice (https://sketchfab.com/Frice), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/haystack-1-a1bbf38e91b74b08aba7851a00917843)
   Files: `assets/extracted/props/settlement/haystack-01.glb`, `assets/props/haystack_1.glb`, `public/assets/settlement-props/authored/haystack-01.glb`.
 - “Haystack 2” by Frice (https://sketchfab.com/Frice), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/haystack-2-b0f9bf31bec0474fb20f3d911f427a8c)
@@ -559,19 +569,19 @@ recorded per file in the registry.
 - “Library wooden - 18MB” by Mehdi Shahsavan (https://sketchfab.com/ahmagh2e), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/library-wooden-18mb-36b68cbe33b5402faf7e65dc870bb9fa)
   Files: `assets/extracted/props/interior/library-shelf.glb`, `assets/props/interior/library_wooden_-_18mb.glb`.
 - “LOTUS” by Amagi_Arts (https://sketchfab.com/natsuboy304), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/lotus-5627ae9572ce419fac75b68a2ac54594)
-  Files: `assets/extracted/ground/lotus/lotus-04.glb`, `assets/extracted/ground/lotus/lotus-11.glb`, `assets/grass/lotus.glb`, `public/assets/ground/aquatic/lotus-04.glb`, `public/assets/ground/aquatic/lotus-11.glb`.
+  Files: `assets/extracted/ground/lotus/lotus-01.glb`, `assets/extracted/ground/lotus/lotus-02.glb`, `assets/extracted/ground/lotus/lotus-03.glb`, `assets/extracted/ground/lotus/lotus-04.glb`, `assets/extracted/ground/lotus/lotus-05.glb`, `assets/extracted/ground/lotus/lotus-06.glb` and 10 more.
 - “Low Poly Chopped Logs ( 164 tris | Game Ready)” by QubikPosh (https://sketchfab.com/ar_paby), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/low-poly-chopped-logs-164-tris-game-ready-18aeae1eb9d249bd8c276c46f33ab689)
   Files: `assets/extracted/props/settlement/logs.glb`, `assets/props/chopped_logs.glb`, `public/assets/settlement-props/authored/logs.glb`.
 - “Low Poly Forest Tree Pack” by 99.Miles (https://sketchfab.com/99.Miles), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/low-poly-forest-tree-pack-5ff5a51e74324845a4e4905f182dfb2b)
-  Files: `assets/extracted/trees/low-poly-forest-pack/rock-01.glb`, `assets/extracted/trees/low-poly-forest-pack/rock-02.glb`, `assets/extracted/trees/low-poly-forest-pack/rock-03.glb`, `assets/extracted/trees/low-poly-forest-pack/rock-04.glb`, `assets/extracted/trees/low-poly-forest-pack/rock-05.glb`, `assets/extracted/trees/low-poly-forest-pack/rock-06.glb` and 8 more.
+  Files: `assets/extracted/trees/low-poly-forest-pack/rock-01.glb`, `assets/extracted/trees/low-poly-forest-pack/rock-02.glb`, `assets/extracted/trees/low-poly-forest-pack/rock-03.glb`, `assets/extracted/trees/low-poly-forest-pack/rock-04.glb`, `assets/extracted/trees/low-poly-forest-pack/rock-05.glb`, `assets/extracted/trees/low-poly-forest-pack/rock-06.glb` and 12 more.
 - “Low Poly Rocks” by Michael Hooper (https://sketchfab.com/michaelhooper), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/low-poly-rocks-9823ec262054408dbe26f6ddb9c0406e)
   Files: `assets/extracted/rocks/sketchfab/low-poly-rocks.glb`, `assets/rocks/low_poly_rocks.glb`, `public/assets/rocks/sketchfab/low-poly-rocks.glb`.
 - “Low Poly Stylized Plants Pack Free” by Red_Ilya (https://sketchfab.com/Red_Ilya), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/low-poly-stylized-plants-pack-free-c276a92902c64aa7bd25cc22e411b733)
   Files: `public/assets/gods-end/Assets/terrain/understories/low_poly_stylized_plants_pack_free.glb`.
 - “Low Poly Tree Scene Free” by Nicholas-3D (https://sketchfab.com/Nicholas01), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/low-poly-tree-scene-free-89daa5e21f0d4f08a59dba0d566e88bd)
-  Files: `assets/extracted/trees/low-poly-tree-scene/grass-dense.glb`, `assets/extracted/trees/low-poly-tree-scene/grass-small.glb`, `assets/trees/low_poly_tree_scene_free.glb`, `public/assets/ground/tree-scene/grass-dense.glb`, `public/assets/ground/tree-scene/grass-small.glb`.
+  Files: `assets/extracted/trees/low-poly-tree-scene/grass-dense.glb`, `assets/extracted/trees/low-poly-tree-scene/grass-small.glb`, `assets/extracted/trees/low-poly-tree-scene/tree-01.glb`, `assets/extracted/trees/low-poly-tree-scene/tree-02.glb`, `assets/extracted/trees/low-poly-tree-scene/tree-03.glb`, `assets/extracted/trees/low-poly-tree-scene/tree-04.glb` and 22 more.
 - “Lowpoly Fall Foliage Pack” by EvanLegrand (https://sketchfab.com/evan4129), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/lowpoly-fall-foliage-pack-a309cea592804e37af83aed7b99240ad)
-  Files: `assets/grass/lowpoly_fall_foliage_pack.glb`.
+  Files: `assets/extracted/ground/fall-foliage/dead-grass.glb`, `assets/extracted/ground/fall-foliage/dry-weeds.glb`, `assets/grass/lowpoly_fall_foliage_pack.glb`, `public/assets/ground/fall-foliage/dead-grass.glb`, `public/assets/ground/fall-foliage/dry-weeds.glb`.
 - “Medieval Door Pack” by Thangzy (https://sketchfab.com/thangzy), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/medieval-door-pack-7359ae35ee664739aaaab25726ca4792)
   Files: `assets/extracted/props/interior/door.glb`, `assets/props/interior/medieval_door_pack.glb`.
 - “Medieval Drawer” by Zambur (https://sketchfab.com/Zambur), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/medieval-drawer-4f1e62dcea4a4c2588bc80b0b8c034f3)
@@ -585,7 +595,7 @@ recorded per file in the registry.
 - “mirror” by hynuysuu (https://sketchfab.com/hynuysuu), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/mirror-3efcb2a41d7a43c3ad0388292bb7e409)
   Files: `assets/extracted/props/interior/mirror.glb`, `assets/props/interior/mirror.glb`.
 - “Obj_Nat_Rock_01” by SaschaHenrichs (https://sketchfab.com/SaschaHenrichs), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/obj-nat-rock-01-62d63fd7d1dd416aac1496eb19c43cc0)
-  Files: `assets/rocks/obj_nat_rock_01.glb`, `assets/runtime-sources/rocks/obj_nat_rock_01.glb`.
+  Files: `assets/rocks/obj_nat_rock_01.glb`, `assets/runtime-sources/rocks/obj_nat_rock_01.glb`, `public/assets/rocks/obj_nat_rock_01.glb`.
 - “Old / Ancient Scroll” by Kigha (https://sketchfab.com/Kigha), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/old-ancient-scroll-73e9333251c7490786f99e67beb41d6e)
   Files: `assets/extracted/props/interior/scroll.glb`, `assets/props/interior/old__ancient_scroll.glb`.
 - “Old Closet” by Farkhad (https://sketchfab.com/farik2311), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/old-closet-58e00bad070e496bb73604b80229b23e)
@@ -596,8 +606,10 @@ recorded per file in the registry.
   Files: `assets/extracted/props/interior/table-old.glb`, `assets/props/interior/old_wooden_table.glb`.
 - “Ottoman Pillow and Carpets” by gauvain_boiche (https://sketchfab.com/gauvain_boiche), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/ottoman-pillow-and-carpets-05a589b28b6946d6912160f9075a2534)
   Files: `assets/extracted/props/interior/carpet.glb`, `assets/extracted/props/interior/cushions.glb`, `assets/props/interior/ottoman_pillow_and_carpets.glb`.
+- “Realistics grass 06” by Digital screen official (https://sketchfab.com/ck212575), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/realistics-grass-06-b5956b7d4d1f4ff6ae1dd1320dab0d12)
+  Files: `assets/grass/realistics_grass_06.glb`.
 - “Ruined rock fence” by VladNeko (https://sketchfab.com/vlad.neko), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/ruined-rock-fence-75e2716c378e4a68bac3577303671921)
-  Files: `assets/extracted/rocks/ruined-rock-fence/stone-01.glb`, `assets/extracted/rocks/ruined-rock-fence/stone-02.glb`, `assets/extracted/rocks/ruined-rock-fence/stone-03.glb`, `assets/extracted/rocks/ruined-rock-fence/stone-04.glb`, `assets/extracted/rocks/ruined-rock-fence/stone-05.glb`, `assets/extracted/rocks/ruined-rock-fence/stone-06.glb` and 4 more.
+  Files: `assets/extracted/rocks/ruined-rock-fence/stone-01.glb`, `assets/extracted/rocks/ruined-rock-fence/stone-02.glb`, `assets/extracted/rocks/ruined-rock-fence/stone-03.glb`, `assets/extracted/rocks/ruined-rock-fence/stone-04.glb`, `assets/extracted/rocks/ruined-rock-fence/stone-05.glb`, `assets/extracted/rocks/ruined-rock-fence/stone-06.glb` and 8 more.
 - “Savonarola Chair” by exiS7-Gs (https://sketchfab.com/exiS7-Gs), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/savonarola-chair-5edd06eea6924a259524151452389878)
   Files: `assets/extracted/props/interior/chair.glb`, `assets/props/interior/savonarola_chair.glb`.
 - “Seagull – Stylized Animated 3D Model” by AnimalMesh 3D (https://sketchfab.com/AnimalMesh3D), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/seagull-stylized-animated-3d-model-b331b360c0064536a6e517c1a93a349d)
@@ -605,13 +617,15 @@ recorded per file in the registry.
 - “Settlement interior furnishings” by Sketchfab authors of assets/props/interior, assets/props/treasure_chests_asset_pack.glb (credited per source in assets/README.md); baked by Daniel Sobrado, licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com)
   Files: `public/assets/settlement-props/interior-furnishings.glb`.
 - “Simple grass chunks” by 3dhdscan (https://sketchfab.com/3dhdscan), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/simple-grass-chunks-eb4f6dc9d4e3455ea3435385faf58b60)
-  Files: `assets/extracted/ground/simple-grass-chunks/chunk-05.glb`, `assets/extracted/ground/simple-grass-chunks/chunk-06.glb`, `assets/grass/simple_grass_chunks.glb`, `public/assets/ground/grass-chunks/chunk-05.glb`, `public/assets/ground/grass-chunks/chunk-06.glb`.
+  Files: `assets/extracted/ground/simple-grass-chunks/chunk-01.glb`, `assets/extracted/ground/simple-grass-chunks/chunk-02.glb`, `assets/extracted/ground/simple-grass-chunks/chunk-03.glb`, `assets/extracted/ground/simple-grass-chunks/chunk-04.glb`, `assets/extracted/ground/simple-grass-chunks/chunk-05.glb`, `assets/extracted/ground/simple-grass-chunks/chunk-06.glb` and 6 more.
 - “Small bush” by yanix (https://sketchfab.com/yanix), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/small-bush-f6ed4c70fc024ac88e8e6a19991695af)
-  Files: `assets/runtime-sources/bushes/small_bush.glb`, `public/assets/bushes/small_bush.glb`.
+  Files: `assets/bushes/small_bush.glb`, `assets/runtime-sources/bushes/small_bush.glb`, `public/assets/bushes/small_bush.glb`.
 - “Stylized Bush” by Daniel (https://sketchfab.com/danielpetrov), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/stylized-bush-9d9ce79d3ae040619e96d5b22c7de1a6)
-  Files: `assets/runtime-sources/bushes/stylized_bush.glb`, `public/assets/bushes/stylized_bush.glb`.
+  Files: `assets/bushes/stylized_bush.glb`, `assets/runtime-sources/bushes/stylized_bush.glb`, `public/assets/bushes/stylized_bush.glb`.
 - “Stylized grass” by Firdaus Sahak (https://sketchfab.com/firdaussahak), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/stylized-grass-3a5a5c5be677403d9f56e451cd3dd4af)
   Files: `assets/extracted/ground/stylized-grass/clump-01.glb`, `assets/extracted/ground/stylized-grass/clump-02.glb`, `assets/extracted/ground/stylized-grass/clump-03.glb`, `assets/extracted/ground/stylized-grass/source-01.glb`, `assets/extracted/ground/stylized-grass/source-02.glb`, `assets/grass/stylized_grass.glb` and 5 more.
+- “Stylized Tree” by yonimantz (https://sketchfab.com/yonimantz09), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/stylized-tree-6d1aeea748f147789004bc03e1930d32)
+  Files: `assets/extracted/trees/stylized-oak/stylized-oak.glb`, `assets/trees/stylized_tree.glb`.
 - “stylized-components grass and pine scene” by Christian Ortiz (Cortiz), licensed [MIT License](https://opensource.org/license/mit). [Source](https://github.com/cortiz2894/stylized-components)
   Files: `assets/runtime-sources/grass-scene.glb`, `public/assets/grass-scene.glb`.
 - “Tall Wooden Medieval Shelf” by Oliver Triplett (https://sketchfab.com/OliverTriplett), licensed [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). [Source](https://sketchfab.com/3d-models/tall-wooden-medieval-shelf-b6a608be31e943f6a7c06b4134573a91)
