@@ -74,4 +74,23 @@ Lock verdicts before revealing timings. Reproduce any reported defect and rerun 
 - Town gate requires at least 20% lower p95 to first complete visible street, stable first playable and traversal p95 and bounded memory. Collect enough independent visits to report a meaningful p95.
 - Coast gate requires lower moving CPU p95 and higher presented FPS with identical coverage. Confirm a GPU win does not hide a CPU regression.
 
-TODO Record local evidence, including failures, under the tested SHA. Disable any losing switch individually in YAML and regenerate. Consider new shared coastal geometry pages or simplified shadow casters only after profiling attributes the remaining cost to those passes.
+## Native RTX 4080 measurements · 2026-12-31 (`96a1edb43`)
+
+Measured on desktop Windows 11, NVIDIA GeForce RTX 4080 (driver `32.0.16.1714`), Playwright Chromium `151.0.7922.34`, 1280×720 DPR 1, WebGPU with timestamp queries (`--headed --settle --gpuTimings 1`), order A1 B1 B2 A2 per experiment, single frozen snapshot server (`serve-world-visual-snapshot.mjs HEAD 5271`). Visual captures saved in `docs/qa/frame-architecture-2026-12-31/` and raw JSON in `tmp/frame-arch/`.
+
+| Experiment | Route | Arm | Avg FPS | Frame p50 / p95 (ms) | GPU p50 / p95 (ms) | CPU p50 / Sub p50 (ms) | Settle (s) | Key counters |
+|---|---|---|---:|---:|---:|---:|---:|---|
+| **1 · Street culling** | Hatleham (`burg 21`) | A (`?streetCull=0`) | 65.0, 63.2 | 14.4, 14.5 / 32.0, 32.7 | 4.19, 4.25 / 4.90, 5.88 | 13.7, 14.0 / 7.9, 8.1 | 30.9, 31.1 | `streetCull` off |
+| **1 · Street culling** | Hatleham (`burg 21`) | B (default) | 63.8, 61.9 | 14.4, 14.9 / 32.5, 32.8 | 4.36, 4.48 / 5.25, 5.15 | 13.9, 14.3 / 8.0, 8.3 | 31.1, 30.9 | `streetVisibleBlockers=0`, `streetCandidateDraws=311k/302k`, `streetRejectedDraws=30k/28k`, `streetRemovedOffsets=23k/21k`, `streetCullCpuMs=185/177 ms` |
+| **2 · Predictive house tiers** | Hatleham (`burg 21`, cold profiles) | A (`?townPredict=0&townTiers=0`) | 58.1, 56.6 | 15.7, 15.9 / 33.9, 34.4 | 4.80, 4.76 / 6.02, 5.62 | 15.0, 15.3 / 8.8, 8.9 | 36.4, 35.0 | `townStreetPromotions=0` *(1 harmless Vite HMR WS error on A-1)* |
+| **2 · Predictive house tiers** | Hatleham (`burg 21`, cold profiles) | B (default) | **63.9, 62.4** | **14.5, 14.6 / 32.5, 32.8** | **4.25, 4.51** / 5.60, 6.25 | **13.8, 14.1 / 8.0, 8.1** | **31.6, 33.2** | `townStreetRequests=7/13`, `townStreetPromotions=7/5`, `townStreetReadyP95Ms=6028/3881 ms` *(1 harmless Vite HMR WS error on B-2)* |
+| **3 · Draw reuse & cost history** | Coast (`chunk-cross --pose coast`) | A (`?reuseDraws=0&drawCosts=0`) | 135.9, 135.7 | 6.6, 6.6 / 11.3, 11.6 | 2.27, 2.25 / 2.62, 2.61 | 5.8, 5.9 / 3.9, 4.0 | 14.3, 14.5 | `streamedDrawCostDeferredFrames=455/326` |
+| **3 · Draw reuse & cost history** | Coast (`chunk-cross --pose coast`) | B (default) | **139.7, 137.0** | **6.4, 6.5 / 10.8, 11.3** | 2.25, 2.26 / 2.57, 2.66 | **5.7, 5.8 / 3.8, 4.0** | 14.7, 14.2 | `streamedDrawCostDeferredFrames=334/266` |
+
+### Findings
+
+1. **Predictive house tiers & residency (`townPredict` + `townTiers`) — clear win:** +5.8 FPS (+10.1%), −1.25 ms frame p50, −1.5 ms frame p95, −0.40 ms GPU p50, −1.2 ms CPU p50, −0.8 ms submission CPU p50, and −3.3 s cold settle time on Hatleham. No visual regressions in `exp2-tiers`.
+2. **Persistent indirect draw lists & draw cost history (`reuseDraws` + `drawCosts`) — small win on coast:** +2.6 FPS (+1.9%), −0.15 ms frame p50, −0.4 ms frame p95, −0.1 ms CPU p50, identical GPU p50 and coverage.
+3. **Pass-safe street culling (`streetCull`) — missed gate on Hatleham:** `streetVisibleBlockers` stayed `0` (mapped/textured walls were excluded as blockers), so it performed frustum-only rejection (`21k–23k` offsets removed) at `177–185 ms` total CPU cost; GPU p50 was +0.20 ms slower and FPS −1.25 lower. Keep flagged for either disabling `streetCull` in `config/frame-architecture.yaml` or allowing opaque textured walls to participate as blockers before re-testing.
+
+TODO Complete Goriedbad/held-out town, A–B–A warm return, `finish=realistic`, and blind visual gauntlet checks. Disable `streetCull` in `config/frame-architecture.yaml` if blockers cannot be enabled for textured walls.
