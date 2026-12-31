@@ -3,6 +3,8 @@
 **Date:** 2026-12-31 · **Baseline SHA:** `51b3e3d9c` · **Status:** Hold expansion to more Valleys biomes until trunk/branch polish passes ≥ 8.0 / 10.
 **Related:** [Visual gauntlet](lab-integration-visual-gauntlet-2026-12-30.md) · [Valleys track](lab-integration-valleys-2026-12-30.md) · [Queue item 97](../../queue/long-run-queue-2026-12-31.md)
 
+[Living forests · F1–F9 and local review prompts](#5-living-forests)
+
 ## 1. Matched Game Reference Benchmark
 
 We target **grounded stylized-realistic fantasy woodland** — readable silhouettes and painterly-PBR material restraint rather than noisy photogrammetry, with rock-solid close-up trunk/root/branch craftsmanship:
@@ -55,7 +57,7 @@ Three fresh, isolated blind critics reviewed anonymized, caption-stripped, count
 
 ## 2C. T2 branch candidate · awaiting local review
 
-Use separate clean worktrees at the same revision. Keep the same crown recipe, seeds, lighting, weather and camera paths. Run `node --test test/valleys-branches.test.js` first. In the control run `npm run bake:valleys-trees`. In the candidate run `npm run bake:valleys-trees -- --branches`. Append `--groves` to **both** only for a separate grove comparison. Follow the asset optimization, atlas and registry steps below in each worktree. Keep near meshes in view. Defer the final headed impostor bake to T5 and exclude distant transitions from this verdict.
+Run sequentially in the same main checkout at one revision. Archive the control captures and asset signatures before the candidate bake. Keep the same crown recipe, seeds, lighting, weather and camera paths. Run `node --test test/valleys-branches.test.js` first. In the control run `npm run bake:valleys-trees`. In the candidate run `npm run bake:valleys-trees -- --branches`. Append `--groves` to **both** only for a separate grove comparison. Follow the asset optimization, atlas and registry steps below in each worktree. Keep near meshes in view. Defer the final headed impostor bake to T5 and exclude distant transitions from this verdict.
 
 The candidate uses the Lab's UV seam layout to recover rings. It filters two-ring triangular twigs by estimated attachment and distance to leaf faces. It spends remaining triangles on the thickest forks first, adding a lifted, flared ring and rounding the cross section. No new material or runtime pass. A changed strip layout stops the bake. The attachment and leaf tests approximate visible contact. Check for cut tips, floating leaves, open joins and pinched collars in motion.
 
@@ -107,13 +109,13 @@ Hard constraints:
 - Change ONE round target at a time (T1 Bark PBR -> T2 Branch collars/geometry -> T3 3D root buttresses
   & stub fix -> T4 Crevice moss -> T5 Silhouette & impostor parity -> T6 Simplified & softer shadows for perf).
 - After each geometry/bake change run:
-    npm run bake:valleys-trees
+    npm run bake:valleys-trees   (use -- --branches for the T2 candidate per §2C and if retained)
     npm run optimize:runtime-assets -- --available-only
     npm run generate:tree-atlas-colors
     npm run assets:registry
-    npm run bake:impostors -- --headed   (when silhouette/bark pixels change)
+    npm run bake:impostors -- --headed   (at T5 for the accumulated changes, then for later silhouette or bark changes)
     npm run validate:assets:production
-- Capture matched A (?valleys=0) and B (candidate) views:
+- For T2 use §2C first. Keep a separate release comparison of A (?valleys=0) and B (candidate). Capture:
     core-deciduous-off-12, core-deciduous-off-18.6, core-deciduous-rain-12 + walk close-up (chunk-cross --speed walk).
 - Strip caption bars & metadata, randomize X/Y per critic with a hidden identical control and reversed
   repeat, and run 3 FRESH isolated blind critics with the critic prompt in Section 4B. Never show critics
@@ -143,3 +145,85 @@ with exact image region, any blocker defect, and the single most important remai
 Enshrouded / Avowed / Witcher 3 Next-Gen. Finally score closeup-walk.png 0–10 and list its top 3
 concrete trunk/branch defects with exact screen locations.
 ```
+
+## 5. Living forests
+
+**First milestone after tree polish — F1–F3.** Walk from a sunny meadow into mature woodland. Grass gives way to litter and shade-tolerant plants, soil darkens under the crown, and the clearing stays bright. Cut a tree, revisit the chunk and check that light and ground cover respond to the same opening. Keep the trunk close-up as a separate quality gate.
+
+### Entry and ownership
+
+1. Resolve T2 with the matched branch comparison in §2C. Carry only accepted changes forward. For T3 trace the flat cap to its generator before changing it. Grow asymmetric buttresses from trunk rings, taper into sampled soil and check uphill, downhill and exposed roots. Budget roots inside 6,500 triangles by displacing hidden detail. Preserve shared geometry by baking root weights and adapting only the foot to local ground where necessary. Check shadow alignment.
+2. Complete the T4 moss and T5 silhouette comparisons. Test T6 caster geometry, blur and shadow resolution individually. Keep the established shadow settings if savings or visual quality fail. Hold biome expansion until the tree gate passes. A failed round never becomes the next control.
+3. Valleys owns plant shapes and ecological responses. Houses supplies footprints, entrances and disturbance masks. Textures owns soil, bark and litter material responses. World Builder owns placement, streaming, shared fields, style selection and integration with existing PBR, light, weather and wind systems. Preserve Realistic as a control and isolate Drusniel styling. No second renderer or weather simulation.
+
+### F1 field contract
+
+Inventory existing terrain, canopy, placement, wind and moisture data first. Reuse equivalent channels. Treat this layout as a prototype ceiling. Store settings, regional coefficients, limits and independent switches in YAML. Log the resolved profile and schema in each run.
+
+| Proposed linear RGBA8 map | R | G | B | A |
+| --- | --- | --- | --- | --- |
+| Structure | Projected crown cover | Root influence | Stand maturity | Human disturbance |
+| Habitat | Baseline moisture | Open sky exposure | Organic accumulation | Wind exposure |
+
+- Normalize values to [0,1]. Derive cover from overlapping crown footprints using one minus the product of their transmittances. Use a distance falloff for roots. Estimate sky exposure from surrounding canopy and terrain over several directions. Keep current sun, rainfall and gusts dynamic so time changes never invalidate the cache.
+- Freeze the deterministic tree inventory before generating fields. Derive maturity from the stand and litter from canopy, slope and disturbance. Feed only downstream scatter and shading. Never use the resulting density to regenerate its own source trees. F5 uses the frozen neighbour list.
+- Sample a common world-space grid at texel centres. Include neighbouring contributors out to their maximum influence radius, then crop to owned cells with a filtering border. Use identical world coordinates and interpolation on CPU and GPU. Test opposite load orders, negative coordinates, chunk corners and unloaded neighbours.
+- Build in existing workers. Key cached tiles by world seed, coordinates, resolution, schema, regional profile, terrain and relevant tree and disturbance revisions including neighbours. On edit invalidate the union of old and new footprints plus falloff. Drop stale completions. Publish matching field versions together under existing upload budgets. Use the current path on misses and release textures on eviction or device loss.
+- Two 128 × 128 RGBA8 interiors cost **128 KiB per chunk** before borders, mipmaps, CPU copies and staging. At 64 resident chunks that is 8 MiB of base texels. Compare 64² and 128², record actual peak residency and select the smallest resolution that passes. Allocate no unused textures. Inspect individual channels in QA only.
+
+### Experiments in order
+
+Each row has its own switch. Compare against the previous accepted build. Split subchanges when they affect different passes.
+
+| Round | Priority | Change | Check before keeping |
+| --- | --- | --- | --- |
+| F1 | P0 | Generate, cache and inspect fields with consumers off. | Identical scene output, repeatable tile hashes, warm reuse, bounded memory, no seams or stale edits. No visual win required. |
+| F2 | P0 | Attenuate indirect skylight under crowns. Add restrained soil and foliage bounce using existing light colours. Leave direct sun to existing shadows. | Open sky stays stable. Check shade detail, dusk, rain, snow, town edges and indoor transitions for double darkening, tint or exposure jumps. |
+| F3 | P0 | Thin sun-loving blades under closed crowns and near roots. Favour ferns in damp shade, flowers at edges and grasses in clearings. Use stable seed ranks, continuous LOD and the existing blade budget. | Compare visible blades, overdraw, grass recovery after camera cuts, path readability and transitions during a walk. No density rings or changes to tree placement. |
+| F4 | P1 | Blend regional litter, needles, stones and exposed soil into terrain PBR. Add sparse instanced deadwood and debris near the camera. | Check slopes, roads, doors, edits and wet surfaces for floating props, clipping and repeated patterns. |
+| F5 | P1 | Bake reusable age, fork, lean and damage variants. Orient toward gaps using neighbour competition and wind exposure. Test cluster normals and transmitted leaf light separately. | No movement of tree anchors, lighting discontinuities or visible silhouette jumps. Refresh affected impostors and check shadow proxies. |
+| F6 | P1 | Modulate existing haze, shafts and sparse pollen with sky exposure and weather. | Check occlusion behind ridges, trunks and buildings, night brightness, fog stacking and motion trails. |
+| F7 | P2 | Drive crowns, understory and blades from shared gusts with species stiffness and shelter. | Inspect matched moving clips for synchronized swaying, root sliding, LOD phase jumps and chunk seams. |
+| F8 | P2 | Trial opt-in cinematic depth of field with filtered focus and camera-cut reset. | Compare sharp and focused clips. Reject focus hunting, leaf halos, HUD blur or lost interaction cues. Default gameplay stays sharp. |
+| F9 | Release | Tune all ten existing regional profiles. Budget screen-space detail, shared distant proxies and HLOD canopy averages. | Validate each region, both finishes, near-to-far transitions, fallbacks and cumulative cost. Roll out only passing profiles. |
+
+Use Lumeshire for golden edges and lush openings, Frostgard for wind exposure, needles and snow, and Umbra'kor for damp shade and restrained fungi. Derive remaining profiles from their existing palettes and climate. Dry or treeless areas may legitimately contribute zero. Reuse fields around cottages, paths, cave mouths and settlements without forcing woodland vegetation into them.
+
+### Local Gauntlet Loop for F1–F9
+
+**Lead prompt**
+
+```text
+Read the current status and the accepted T-round evidence. Run one forest experiment at a time.
+Record the control and candidate SHAs, switches, seeds, asset signatures, adapter, renderer,
+resolution, quality tier, time, weather, wind clock and camera track. Keep unrelated switches fixed.
+Use the same main checkout sequentially. Save control captures before switching. Keep the original
+accepted pre-F1 build as a cumulative control. Keep ?valleys=0 as a separate release comparison.
+Replay the noon, dusk, rain and walk views from §4A. Add a clearing-to-canopy crossing, a sloping
+root close-up, a settlement edge and a chunk boundary. Replay a tree removal and a warm revisit.
+Save the exact transforms and frame indices. Use matched clips for wind, LOD, shafts and focus.
+For each visual experiment send independently randomized X/Y sets to three fresh critics.
+Strip metadata, captions and filenames that reveal variants. Include an identical pair and a
+reversed repeat. Keep the key private until all verdicts arrive. Replace invalid ballots that
+invent differences on the identical control or contradict a decisive reversed vote.
+Archive anonymous media, mapping, decoded verdicts, timings and config under
+docs/qa/valleys-forest-round-<n>/ and update docs/status.md with the decision and evidence link.
+After two attempts without gain stop and diagnose. Disable any failed experiment independently.
+```
+
+**Blind critic prompt**
+
+```text
+Inspect only the supplied anonymous views and clips. Do not infer which version is newer.
+For each pair score both sides from 0–10 for tree craftsmanship and overall woodland coherence.
+Judge how roots meet soil, how light relates to canopy, how plants group around paths and
+clearings, and whether depth and motion remain legible. Give X, Y or tie, confidence, precise
+screen location or timestamp, strongest evidence and any blocker. Prefer ties when indistinguishable.
+Score the walk separately. Name the single change most likely to improve the weaker view.
+```
+
+**Proposed local acceptance gates**
+
+- Keep a visual round only with at least two of three valid votes on each targeted view and no regression on protected views. Require parity plus measured savings for cost-only changes. At release require median close-up and woodland scores of at least 8/10, two of three wins per release view against the legacy control, and no visible floating roots, LOD pops or other blockers.
+- Run at least three matched warm walks per variant in alternating order on the same native GPU. Compare median run GPU p50 and CPU p95 frame times against both previous and cumulative controls. Target at most 3% increase for each metric. Retain the stricter T5 noise gate for trees. Repeat inconclusive runs. Missing GPU timing means unverified.
+- Report GPU p95, draw calls, triangles, overdraw, cache hits, upload bytes, peak memory, cold settle and worst chunk crossing separately. Allow zero new per-tree draws. Validate production assets after final bakes. Keep the full local run separate from focused field, invalidation and budget tests.
