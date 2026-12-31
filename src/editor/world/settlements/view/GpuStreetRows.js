@@ -177,6 +177,8 @@ export class GpuStreetRows {
 
   fail(error) {
     this.failed = true;
+    // The spare records on the card are no longer those of the CPU array.
+    for (const { geometry } of this.entries.keys()) geometry.indirect.needsUpdate = true;
     this.dispose();
     PerfCounters.inc('gpuStreetFallbacks');
     console.error('Returning street visibility to CPU', error);

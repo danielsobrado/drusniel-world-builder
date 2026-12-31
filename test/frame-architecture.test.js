@@ -5,6 +5,7 @@ import { runLabJob } from '../src/labs/runLabJob.js';
 import { frameOptions } from '../src/config/FrameArchitecture.js';
 import { solidFaces } from '../src/labs/solidFaces.js';
 import { StreetOcclusion } from '../src/editor/world/settlements/view/StreetOcclusion.js';
+import { GpuStreetRows } from '../src/editor/world/settlements/view/GpuStreetRows.js';
 import { StreetCoverage } from '../src/editor/world/settlements/view/StreetCoverage.js';
 import { GeometryWindow, approachDistance, demandPriority } from '../src/editor/world/settlements/view/TownDemand.js';
 import { SettlementDrawGroup } from '../src/editor/world/settlements/view/SettlementDrawGroup.js';
@@ -155,6 +156,16 @@ test('a group with nothing in view is left out of the main pass and kept for sha
   assert.equal(town.mesh.layers.test(camera.layers), true, 'turned since the last update');
   filter.update(town.groups, camera);
   assert.equal(town.mesh.layers.test(camera.layers), true);
+});
+
+test('a failed card filter hands its runs back to the CPU list', (context) => {
+  context.mock.method(console, 'error', () => {});
+  const gpu = new GpuStreetRows(null, new StreetCoverage()), { mesh, geometry } = street([[0, 0, -4], [0, 0, -10]]);
+  let dropped = false;
+  gpu.entries.set(mesh, { drop: () => { dropped = true; gpu.entries.delete(mesh); } });
+  gpu.fail(new Error('lost'));
+  assert.equal(geometry.indirect.needsUpdate, true);
+  assert.ok(dropped && gpu.failed);
 });
 
 test('floors are no blockers and the two halves of a wall are joined', () => {
