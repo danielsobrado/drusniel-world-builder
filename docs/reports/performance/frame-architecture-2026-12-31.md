@@ -91,6 +91,35 @@ Measured on desktop Windows 11, NVIDIA GeForce RTX 4080 (driver `32.0.16.1714`),
 
 1. **Predictive house tiers & residency (`townPredict` + `townTiers`) — clear win:** +5.8 FPS (+10.1%), −1.25 ms frame p50, −1.5 ms frame p95, −0.40 ms GPU p50, −1.2 ms CPU p50, −0.8 ms submission CPU p50, and −3.3 s cold settle time on Hatleham. No visual regressions in `exp2-tiers`.
 2. **Persistent indirect draw lists & draw cost history (`reuseDraws` + `drawCosts`) — small win on coast:** +2.6 FPS (+1.9%), −0.15 ms frame p50, −0.4 ms frame p95, −0.1 ms CPU p50, identical GPU p50 and coverage.
-3. **Pass-safe street culling (`streetCull`) — missed gate on Hatleham:** `streetVisibleBlockers` stayed `0` (mapped/textured walls were excluded as blockers), so it performed frustum-only rejection (`21k–23k` offsets removed) at `177–185 ms` total CPU cost; GPU p50 was +0.20 ms slower and FPS −1.25 lower. Keep flagged for either disabling `streetCull` in `config/frame-architecture.yaml` or allowing opaque textured walls to participate as blockers before re-testing.
+3. **Pass-safe street culling (`streetCull`) — missed gate on Hatleham:** `streetVisibleBlockers` stayed `0` (mapped/textured walls were excluded as blockers), so it performed frustum-only rejection (`21k–23k` offsets removed) at `177–185 ms` total CPU cost; GPU p50 was +0.20 ms slower and FPS −1.25 lower. Keep flagged for either disabling `streetCull` in `config/frame-architecture.yaml` or fixing the five root causes below before re-testing.
 
-TODO Complete Goriedbad/held-out town, A–B–A warm return, `finish=realistic`, and blind visual gauntlet checks. Disable `streetCull` in `config/frame-architecture.yaml` if blockers cannot be enabled for textured walls.
+## Root-cause analysis: why `streetCull` did not improve Hatleham
+
+Code review (`src/labs/solidFaces.js`, `src/editor/world/settlements/view/SettlementPrototypePool.js`, `src/editor/world/settlements/view/StreetOcclusion.js`) and a direct probe of House Lab meshes (`8×6 m`, 2-story `detail=1` and `detail=2` recipes) identify five compounding causes:
+
+1. **`!material.map` discards 100% of town blockers (`streetVisibleBlockers = 0`).**
+   In `SettlementPrototypePool.js:326`, `streetFaces` is only attached when `!material.map && !material.alphaMap && !material.opacityNode && !material.transparent && material.opacity === 1 && !material.maskNode && !material.positionNode`. Every town wall/roof/wood/mortar material is a textured PBR material (`material.map` is set), even though it is fully opaque (`transparent === false`, `alphaTest === 0`, `alphaMap === null`). As a result, `solidFaces()` generates 18 triangles per house in the worker, and `SettlementPrototypePool` throws every one of them away on the main thread — `group.hasStreetFaces` is always `false` and zero occlusion cones are ever built.
+2. **`solidFaces()` selects horizontal floor slabs and small half-wall triangles, and `collect()` does not sort by distance.**
+   Measuring `solidFaces()` on a real `8×6 m` 2-story House Lab mesh (`detail=1`):
+   - `wood` (6/6 faces): all **horizontal** floor/ceiling slabs (`24.7 m²` × 4, `5.1 m²` × 2, `|ny| > 0.7`) — edge-on from street eye level, occluding nothing while consuming 6 of the 24 global `maxBlockers` slots.
+   - `mortar` (6/6 faces): vertical wall half-triangles (`11.6 m²` each).
+   - `stone` (6/6 faces): small vertical wall triangles (`3.4–4.9 m²` each).
+   - `roof` (0 faces): subdivided roof tiles are all below `minArea = 3 m²`.
+   Furthermore, `StreetOcclusion.collect()` walks `groups.values()` in map insertion order without sorting by distance or screen coverage, so 2–4 arbitrary houses within 48 m fill all 24 slots.
+3. **Single-triangle `StreetCone` vs whole-building bounding sphere cannot cull buildings.**
+   `StreetCone.hides(center, radius)` requires the target's entire bounding sphere (`radius ~ 4–10 m`) to lie strictly inside the 3-plane shadow cone of a **single** triangle. Because a rectangular wall is split along its diagonal into two triangles, a house centered behind the wall straddles the diagonal and fails both cones independently. The design plan (`visibility-residency-and-frame-cost-2026-12-31.md`) called for coarse screen-tile depth coverage so adjacent triangles and walls combine across tiles.
+4. **Variant-level (`indirectOffset`) culling cannot skip individual hidden instances.**
+   Each `indirectOffset` in `SettlementDrawGroup` draws all `slot.count` instances of a pooled variant across the town. `StreetOcclusion.hidden()` only removes an offset when **every** instance of that variant is hidden (`if (!hidden) return false`). For shared town variants, even 1 visible instance keeps all other instances drawn. Only ~7% of candidate draws (`21k–23k` of `302k–311k`) were removed, and all of them were 100% offscreen variants that the GPU vertex/clipping stage already rejects with zero fragment cost.
+5. **CPU and `onBeforeRender` overhead with zero occlusion gain explains the +0.20 ms GPU / −1.25 FPS regression.**
+   Even with `this.count === 0` (`streetVisibleBlockers = 0`), `StreetOcclusion.update()` still runs the full `O(groups × offsets × instances)` frustum loop every frame (`177–185 ms` over 12 s ≈ `0.24 ms/frame`). `bindList()` also wraps `onBeforeRender`/`onAfterRender` on every filtered group (running matrix/camera equality checks on main, shadow, and reflection passes) and swaps `geometry.indirectOffset` every frame, adding submission overhead without saving fragment work.
+
+### Recommended next steps for `streetCull`
+
+- **Short term:** disable `streetCull: false` in `config/frame-architecture.yaml` (and regenerate `FrameArchitecture.generated.js`) until the blocker path is reworked, so `main` keeps the +5.8 FPS win from `townPredict`/`townTiers` and +2.6 FPS win from `reuseDraws`/`drawCosts` without the `streetCull` drag.
+- **If reworking `streetCull`:**
+  1. Replace `!material.map` with an explicit opacity check (`!material.transparent && !(material.alphaTest > 0) && !material.alphaMap && !material.opacityNode && !material.maskNode && material.opacity === 1 && material.depthWrite && material.colorWrite`).
+  2. Filter `solidFaces()` to **vertical** wall faces (`|ny| < 0.35`) and merge coplanar wall quads (or project them into a coarse screen-tile min-depth buffer, as originally planned) sorted front-to-back by distance/projected area.
+  3. Early-out of `StreetOcclusion.update()` when `this.count === 0` (do not run CPU frustum filtering when no blockers exist).
+  4. To actually cull buildings behind walls in a pooled town, cull at the **instance** or **spatial block** level (e.g., GPU-side or per-block indirect ranges) rather than requiring every instance of a shared variant across the whole town to be hidden simultaneously.
+
+TODO Complete Goriedbad/held-out town, A–B–A warm return, `finish=realistic`, and blind visual gauntlet checks. Disable `streetCull` in `config/frame-architecture.yaml` if not immediately reworking the five issues above.
