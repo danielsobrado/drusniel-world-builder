@@ -28,10 +28,13 @@ Nothing is stored with the world: plans are derived (`SettlementPlanner`), and s
 is everything drawn from them.
 
 **Who builds a house.** `townHouses: library` in `config/labs.yaml` has the House Lab build the houses (`src/labs/houses.js`);
-`workshop`, or `?townHouses=workshop` for a comparison, has our own generator build them. Castles, towers, props and grown
+`workshop`, or `?townHouses=workshop` for a comparison, has our own generator build them. Props and grown
 buildings are always ours. A recipe the library refuses is built by ours, with one warning. Only the picture is the
 library's: doors, windows, collision and rooms still come from the recipe, and `test/town-houses.test.js` holds the library
 to the same footprint, clear doorways and rooms, at most twice our triangles near by, and no more than a quarter over ours far away.
+
+**Who builds a castle.** `townCastles` is the same choice for walls, towers, gates, keeps and halls (`src/labs/castles.js`). It stands at `workshop` until a capital was looked at on the PC; `?townCastles=library` shows the
+library's. Near by both have the same triangles and outline, and far away the library's are plain walls under battlements, 760 triangles for a gate where ours keeps about 48,000. `test/town-castles.test.js` holds the library to that, and to a clear way through every gate.
 
 **Large rocks.** A kind of `SETTLEMENT_STONES` with `packs` is drawn from a rock pack of the Stone Lab (`src/labs/rockPacks.js`), chosen by the stone the
 town builds in, with a near and a far mesh. `rockPacks: false` in `config/labs.yaml`, or `?rockPacks=0`, has the enlarged small stone back, which also stands in where a bake fails or there are no threads.

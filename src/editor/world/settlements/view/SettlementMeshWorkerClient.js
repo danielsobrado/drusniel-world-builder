@@ -5,6 +5,7 @@ import { PerfCounters } from '../../../performance/qa/PerfCounters.js';
 import { paneLayout } from './SettlementPaneLayout.js';
 import { finish, town } from '../../../../config/VisualFinish.js';
 import { createLabBuilder } from '../../../../labs/createLabBuilder.js';
+import { CASTLE_ARCHETYPES } from '../../../../labs/castleArchetypes.js';
 import { buildingEntry, buildingRecipe } from '../SettlementBuildingCatalog.js';
 import { isStoneKind, SETTLEMENT_STONES } from '../SettlementStones.js';
 
@@ -23,6 +24,7 @@ export class SettlementMeshWorkerClient {
   #own;
   #inFlight = 0;
   #houses;
+  #castles;
   #rockPacks;
   #refused = new Set();
   #window = new GeometryWindow();
@@ -34,11 +36,18 @@ export class SettlementMeshWorkerClient {
   }
 
   canSplit(kind, variant) {
-    return frame.townTiers && this.available && this.#houses === 'library'
-      && isStoneKind(kind) === false && buildingEntry(kind, variant).archetype === 'house';
+    return frame.townTiers && this.available && !isStoneKind(kind) && this.#labOf(kind, variant) !== null;
   }
 
-  async #house(offer, request) {
+  /** Which lab builds a building, or null where our own generator does. */
+  #labOf(kind, variant) {
+    if (this.#houses !== 'library' && this.#castles !== 'library') return null;
+    const { archetype } = buildingEntry(kind, variant);
+    if (archetype === 'house') return this.#houses === 'library' ? 'houses' : null;
+    return this.#castles === 'library' && CASTLE_ARCHETYPES.has(archetype) ? 'castles' : null;
+  }
+
+  async #building(offer, request) {
     if (frame.streetCull || frame.townTiers) {
       request = { ...request, options: { ...request.options, streetCull: frame.streetCull, independentTiers: frame.townTiers } };
     }
@@ -64,7 +73,7 @@ export class SettlementMeshWorkerClient {
     }
     PerfCounters.set('townGeometryWarmBytes', this.#window.bytes);
     const near = result.get('near'), far = result.get('far');
-    if (near && far) {
+    if (near && far && offer[0] === 'houses') {
       const houseLod = { accepted: true, nearTriangles: near.triangles, farTriangles: far.triangles };
       result.set('near', { ...near, meta: { ...near.meta, houseLod } });
     }
@@ -75,10 +84,12 @@ export class SettlementMeshWorkerClient {
    * @param {object} options
    * @param {ReturnType<typeof createLabBuilder>} [options.builder] belongs to whoever gives it
    * @param {'library' | 'workshop'} [options.townHouses] who makes the houses (config/labs.yaml)
+   * @param {'library' | 'workshop'} [options.townCastles] who makes the walls, towers, gates, keeps and halls
    * @param {boolean} [options.rockPacks] whether large rocks are rock packs (config/labs.yaml)
    */
-  constructor({ builder = null, workerFactory, townHouses = 'workshop', rockPacks = false } = {}) {
+  constructor({ builder = null, workerFactory, townHouses = 'workshop', townCastles = 'workshop', rockPacks = false } = {}) {
     this.#houses = townHouses;
+    this.#castles = townCastles;
     this.#rockPacks = rockPacks;
     this.#own = !builder;
     this.#builder = builder ?? createLabBuilder({ workerFactory });
@@ -100,8 +111,9 @@ export class SettlementMeshWorkerClient {
   /** What the labs make of a variant, or null where our own generator's is wanted. */
   #offer(style, kind, variant, architecture) {
     if (isStoneKind(kind)) return this.#rockPacks && SETTLEMENT_STONES[kind].packs ? ['workshop', { style, kind, variant, architecture, rockPacks: true }] : null;
-    const wanted = this.#houses === 'library' && buildingEntry(kind, variant).archetype === 'house';
-    return wanted ? ['houses', buildingRecipe(style, kind, variant, { architecture, detail: finish.envelope ? town.detail : town.controlDetail })] : null;
+    const lab = this.#labOf(kind, variant);
+    if (lab === 'castles') return [lab, buildingRecipe(style, kind, variant)];
+    return lab && [lab, buildingRecipe(style, kind, variant, { architecture, detail: finish.envelope ? town.detail : town.controlDetail })];
   }
 
   async #meshes(style, kind, variant, architecture, request) {
@@ -113,10 +125,10 @@ export class SettlementMeshWorkerClient {
           if (windows.length) {
             // Options are part of both the in-flight and persistent mesh keys.
             const panes = { version: 1, windows, kind, seed: offer[1].seed };
-            return await this.#house(offer, { ...request, options: { panes } });
+            return await this.#building(offer, { ...request, options: { panes } });
           }
         }
-        if (offer[0] === 'houses') return await this.#house(offer, request);
+        if (offer[0] !== 'workshop') return await this.#building(offer, request);
         return await this.#builder.build(...offer, request);
       } catch (error) {
         if (!REFUSALS.has(error.code)) throw error;

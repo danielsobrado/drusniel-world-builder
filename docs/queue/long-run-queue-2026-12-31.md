@@ -3288,7 +3288,20 @@ were trimmed and levelled offline but not heard in game.
 - **Passes if** GPU and frame p50 stay within the noise of the two A runs. Triangles fall by about half a percent.
 - **If it is worse:** put the old pin back in `package.json` and run `npm install`.
 
-### 107. House Lab undergrowth · looks and cost
+### 107. Castles of the House Lab in a capital · looks and cost
+
+- Added 2026-12-31 with PR 27 of the [houses track](../plans/libraries/lab-integration-houses-2026-12-31.md). Preconditions as item 82. One build serves both arms: A as it is, B with `--url "http://localhost:5173/?townCastles=library"`.
+  Run `npm ci` first if `node_modules/@drusniel/procedural-house` is older than the pin `ebabb91`.
+- **Cost:** Pewald (burg 10), a capital with a keep, 4 gates, 53 towers and 211 pieces of wall: `npm run qa:perf -- --headed --settle --gpuTimings 1 --qa settlement-approach --burg 10 --warmup 10 --out tmp/pr27/<arm>-<n>.json`,
+  order A B B A, a new `--user-data-dir` for each run.
+- **Passes if** GPU and frame p50 of B are no worse than the noise between the two A runs, no pipeline compiles while walking, and memory after leaving is no higher. Expect fewer triangles from 84 m on: all castles of Pewald in
+  their far tier are 51,549 instead of 2,298,824.
+- **Looks:** the same places on both arms at noon, in rain and at dusk. Up close they should look alike. Walk away from a gate, a tower and a wall and watch the change at 70 to 84 m: the stone must keep its colour and show no grey swirls,
+  and walls with stones must not turn plain too early. Flags disappear there. Then walk through a gate, and along a wall-walk.
+- **If the far stone looks wrong:** file it as `mortar` in `src/labs/castles.js`, as our own shells do, and look again.
+- **If it passes:** `townCastles: library` in `config/labs.yaml`. **If not:** nothing to undo, it is off.
+
+### 108. House Lab undergrowth · looks and cost
 
 - **What:** bushes and vines against walls by the rules of `config/town-planting.yaml` ([guide](../guides/settlements/town-plants-2026-12-31.md)),
   and two flowers among the ground plants of `meadowFlowerBiomes`. A bush has up to 1,056 triangles and a vine up to 1,302, each
@@ -3301,9 +3314,9 @@ were trimmed and levelled offline but not heard in game.
   - Meadow: `npm run qa:perf -- --headed --qa chunk-cross --warmup 8 --duration 20 --settle --gpuTimings 1 --url "http://localhost:5173/?meadowFlowers=0"`, then `?meadowFlowers=1`. Refuse more than 0.2 ms.
 - **If it looks or costs worse:** `townPlants: false` or `meadowFlowerBiomes: []` in `config/labs.yaml`.
 
-### 108. All lab plants and the walking view together · cost
+### 109. All lab plants and the walking view together · cost
 
-- **Why:** each part may pass alone while their sum does not. Run after items 103, 104, 105 and 107.
+- **Why:** each part may pass alone while their sum does not. Run after items 103, 104, 105 and 108.
 - **Arms, 3 pairs in turn,** on `chunk-cross` (`--warmup 8 --duration 20`) and `settlement-approach --burg 21` (`--warmup 10`), as
   `npm run qa:perf -- --headed --settle --gpuTimings 1 --qa <route> <options> --url "<address>"`:
   - A, without: `http://localhost:5173/?labGrass=0&groveTrees=0&townPlants=0&meadowFlowers=0&groundRelief=0&softBackground=0&treeHiding=0`

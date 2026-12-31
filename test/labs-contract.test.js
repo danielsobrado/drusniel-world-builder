@@ -6,6 +6,7 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { LabError } from '../src/labs/LabError.js';
 import { advanceGroundSampling, createGroundSampling, groundSampler } from '../src/labs/groundGrid.js';
+import { castles } from '../src/labs/castles.js';
 import { houses } from '../src/labs/houses.js';
 import { stones } from '../src/labs/stones.js';
 import { SETTLEMENT_STONES, stoneSeed } from '../src/editor/world/settlements/SettlementStones.js';
@@ -17,6 +18,7 @@ const read = (file) => readFileSync(path.join(root, file), 'utf8');
 const HOUSE = { archetype: 'house', variant: 'cottage', width: 8, depth: 7, height: 5, seed: 7 };
 const GENERATORS = [
   { generator: houses, good: [HOUSE], bad: [undefined, { ...HOUSE, archetype: 'tower' }, { ...HOUSE, variant: 'igloo' }] },
+  { generator: castles, good: [{ archetype: 'tower', width: 6, depth: 2, height: 9, seed: 7 }, { archetype: 'gatehouse', width: 10, depth: 3, height: 7, seed: 7, openDoorId: 'door-1' }], bad: [undefined, HOUSE, { archetype: 'igloo' }] },
   { generator: stones, good: [{ archetype: 'boulder', seed: 7 }, { archetype: 'shard', seed: 4294967295 }], bad: [undefined, { archetype: 'cheese', seed: 1 }, { archetype: 'boulder', seed: 'x' }] },
 ];
 

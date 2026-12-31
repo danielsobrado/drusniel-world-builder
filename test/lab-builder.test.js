@@ -146,7 +146,7 @@ test('meshes are stored by a thread of their own, which holds a lane up only whe
 });
 
 test('the settings are checked, and follow the processor and the address', () => {
-  const source = { cache: true, lanes: 'auto', loadingLanes: 2, cacheMiB: 192, maxRecordMiB: 32, bakedSurfaces: 'files', townHouses: 'library', walls: 'library', rockPacks: true, townPlants: true, valleysBiomes: [6], groveBiomes: [6], meadowFlowerBiomes: [4], wildRocks: 'lab' };
+  const source = { cache: true, lanes: 'auto', loadingLanes: 2, cacheMiB: 192, maxRecordMiB: 32, bakedSurfaces: 'files', townHouses: 'library', townCastles: 'workshop', walls: 'library', rockPacks: true, townPlants: true, valleysBiomes: [6], groveBiomes: [6], meadowFlowerBiomes: [4], wildRocks: 'lab' };
   const derivedCache = { enabled: true, persistent: { enabled: true, maxBytes: 5, highWatermark: 0.9, lowWatermark: 0.75 } };
   const resolve = (extra, around) => resolveLabsConfig({ ...source, ...extra }, { derivedCache, ...around });
   assert.deepEqual([2, 8, 9, 12, 64].map((cores) => resolve({}, { cores }).lanes), [1, 1, 2, 2, 2]);
@@ -158,10 +158,11 @@ test('the settings are checked, and follow the processor and the address', () =>
   assert.equal(resolve({}, { derivedCache: { ...derivedCache, enabled: false } }).cache, null);
   assert.deepEqual(['', '?surfaces=runtime', '?surfaces=paint'].map((search) => resolve({}, { search }).bakedSurfaces), ['files', 'runtime', 'files']);
   assert.deepEqual(['', '?townHouses=workshop'].map((search) => resolve({}, { search }).townHouses), ['library', 'workshop']);
+  assert.deepEqual(['', '?townCastles=library', '?townCastles=maybe'].map((search) => resolve({}, { search }).townCastles), ['workshop', 'library', 'workshop']);
   assert.deepEqual(['', '?walls=workshop'].map((search) => resolve({}, { search }).walls), ['library', 'workshop']);
   assert.deepEqual(['', '?wildRocks=authored'].map((search) => resolve({}, { search }).wildRocks), ['lab', 'authored']);
   assert.deepEqual(['', '?rockPacks=0', '?rockPacks=1'].map((search) => resolve({}, { search }).rockPacks), [true, false, true]);
   assert.deepEqual(['', '?townPlants=0'].map((search) => resolve({}, { search }).townPlants), [true, false]);
   assert.deepEqual(['', '?meadowFlowers=0'].map((search) => resolve({}, { search }).meadowFlowerBiomes), [[4], []]);
-  for (const wrong of [{ rockPacks: 'yes' }, { townPlants: 'yes' }, { cache: 'yes' }, { lanes: 0 }, { lanes: 'many' }, { cacheMiB: -1 }, { loadingLanes: 1.5 }, { bakedSurfaces: 'both' }, { townHouses: 'none' }, { walls: 'none' }, { valleysBiomes: [-1] }, { wildRocks: 'none' }, { other: 1 }]) assert.throws(() => resolve(wrong), /labs\./);
+  for (const wrong of [{ rockPacks: 'yes' }, { townPlants: 'yes' }, { cache: 'yes' }, { lanes: 0 }, { lanes: 'many' }, { cacheMiB: -1 }, { loadingLanes: 1.5 }, { bakedSurfaces: 'both' }, { townHouses: 'none' }, { townCastles: 'none' }, { walls: 'none' }, { valleysBiomes: [-1] }, { wildRocks: 'none' }, { other: 1 }]) assert.throws(() => resolve(wrong), /labs\./);
 });
