@@ -35,7 +35,7 @@ exceptions.
 | `renderer.gpuOcclusion` | `editor.config.yaml` | Terrain hides almost nothing at scatter range ([measured](guides/rendering/precomputed-visibility-2026-12-02.md)) | A new measurement that says otherwise |
 | `lighting.spatialGroundBounce` | `config/settlement-visual-quality.yaml` | Not accepted yet ([report](reports/settlements/settlement-spatial-lighting-2026-12-04.md)) | Its native comparison |
 | `offshoreFft.mesh.shortWaveGeometry` | `config/water-visual.yaml` | The CPU water query would disagree with the drawn surface ([guide](guides/water/offshore-fft-ocean-2026-11-22.md)) | A matching CPU query |
-| Interior rooms by cell, traced bounce | None: `qa.setInteriorStreaming` only | A prototype the game does not use yet; about twice as fast to load on 2026-12-24, but doors opened on black, so it stays off ([tracker](plans/interior-hybrid-gi/implementation-tracker-2026-12-19.md)) | Items 56–58 |
+| Interior rooms by cell, traced bounce | None, `qa.setInteriorStreaming` only | Faster loading in the 24 December trial, but the tavern entrance stayed black. The [31 December audit](plans/interior-hybrid-gi/research-2026-12-12.md#first-fix-the-view-through-the-door) reproduced simultaneous room and panel visibility in isolation. | Align streamed room and panel keys, replay the cold approach, then compare nearby bounce. Items 56–58 |
 | `postProcessing.ssr`, `.depthOfField`, `.vignette`, `.grain` | `editor.config.yaml` | Optional effects of the graph the walking view does not run; its depth of field is the [walking view's](guides/rendering/walking-view-2026-12-31.md) ([guide](guides/rendering/post-processing-2026-12-31.md)) | A decision about the look |
 
 ## On, waiting for a native run
