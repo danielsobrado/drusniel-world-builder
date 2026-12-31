@@ -1,3 +1,5 @@
+import { paneFrames } from './paneFrames.js';
+
 const OPEN_SKY = 255;
 const attribute = (array, itemSize) => ({ array, itemSize, normalized: false });
 const hasRelief = part => Boolean(part.uvs) && (
@@ -5,7 +7,7 @@ const hasRelief = part => Boolean(part.uvs) && (
 );
 
 /** Write each shared draw directly into its final buffers. Single parts keep the library's arrays. */
-function assemble(parts, tagged) {
+function assemble(parts, tagged, panes) {
   const [first] = parts;
   const single = parts.length === 1;
   const count = parts.reduce((n, part) => n + part.positions.length / 3, 0);
@@ -30,10 +32,13 @@ function assemble(parts, tagged) {
     for (let i = 0; i < size; i++) ao[vertex + i] = part.occlusion[i] / OPEN_SKY;
     vertex += size;
   }
+  const frame = first.slot === 'recess' && panes?.windows.length
+    ? paneFrames(position, normal, panes.windows, panes.kind, panes.seed) : null;
   return {
     slot: first.slot, index,
     attributes: {
       position: attribute(position, 3), normal: attribute(normal, 3), uv: attribute(uv, 2),
+      ...(frame ? { paneFrame: attribute(frame, 4) } : {}),
       ...(mask ? { houseRelief: attribute(mask, 1) } : {}),
       ...(color ? { color: attribute(color, 3) } : {}),
       bakedAo: attribute(ao, 1),
@@ -41,7 +46,7 @@ function assemble(parts, tagged) {
   };
 }
 
-export function houseParts({ parts }) {
+export function houseParts({ parts }, panes = null) {
   const groups = new Map(), tagged = new Set();
   for (const part of parts) {
     if (hasRelief(part)) tagged.add(part.slot);
@@ -49,5 +54,5 @@ export function houseParts({ parts }) {
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(part);
   }
-  return Array.from(groups.values(), group => assemble(group, tagged.has(group[0].slot)));
+  return Array.from(groups.values(), group => assemble(group, tagged.has(group[0].slot), panes));
 }

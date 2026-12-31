@@ -86,9 +86,9 @@ export function lodBandVectors({ tileSize, maxDistance, lod, clump = null, fadeS
  * keep full coverage until then. Arriving over the whole thinning range, not
  * one band's window, keeps the card layer from showing as a ring of its own.
  */
-export function meadowCardFadeRange(settings) {
+export function meadowCardFadeRange(settings, bands = lodBandVectors(settings)) {
   const bladeStart = settings.maxDistance * (settings.far?.transitionStart ?? 0.8);
-  const thinning = lodBandVectors(settings).slice(0, -1).find(([, count, next]) => next < count);
+  const thinning = bands.slice(0, -1).find(([, count, next]) => next < count);
   const end = Math.max(0.001, bladeStart);
   const start = (thinning?.[0] ?? bladeStart) - (thinning?.[3] ?? settings.tileSize);
   return [Math.max(0, Math.min(start, end - 0.001)), end];

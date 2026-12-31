@@ -1,8 +1,8 @@
+import { canopySky } from './CanopySky.js';
 import { cachedCanopyGrid } from './CanopyVisibilityLabCache.js';
 import { Box3, Vector3, InterleavedBuffer, InterleavedBufferAttribute } from 'three/webgpu';
 import { resolveCanopyBakeSettings } from './treeSurfaceSettings.js';
 
-const SKY_RAYS = [[0, 1, 0], [0.7, 0.7, 0], [-0.7, 0.7, 0], [0, 0.7, 0.7], [0, 0.7, -0.7]];
 const TRIANGLE_SAMPLES = [[1 / 3, 1 / 3, 1 / 3], [0.6, 0.2, 0.2], [0.2, 0.6, 0.2], [0.2, 0.2, 0.6]];
 
 /** One bounded density grid per prototype, never per instance or per frame.
@@ -45,21 +45,7 @@ export function bakeCanopyVisibility(parts, trees = {}) {
         }
       }
     }
-    const visibility = new Float32Array(grid.length);
-    for (let z = 0; z < n; z++) for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
-      let sky = 0;
-      for (const ray of SKY_RAYS) {
-        let depth = 0;
-        for (let step = 1; step < n * 2; step++) {
-          const sx = Math.floor(x + 0.5 + ray[0] * step), sy = Math.floor(y + 0.5 + ray[1] * step), sz = Math.floor(z + 0.5 + ray[2] * step);
-          if (sx < 0 || sx >= n || sy >= n || sz < 0 || sz >= n) break;
-          depth += Math.min(1, grid[index(sx, sy, sz)]);
-        }
-        sky += Math.exp(-depth * extinction);
-      }
-      visibility[index(x, y, z)] = sky / SKY_RAYS.length;
-    }
-    return visibility;
+    return canopySky(grid, n, extinction);
   });
   for (const { geometry } of leaves) {
     const positions = geometry.getAttribute('position');
@@ -78,7 +64,11 @@ export function bakeCanopyVisibility(parts, trees = {}) {
         sky += visibility[index(Math.min(n - 1, x + dx), Math.min(n - 1, y + dy), Math.min(n - 1, z + dz))]
           * (dx ? fx : 1 - fx) * (dy ? fy : 1 - fy) * (dz ? fz : 1 - fz);
       }
-      data.set([normals.getX(i), normals.getY(i), normals.getZ(i), sky], i * 4);
+      const offset = i * 4;
+      data[offset] = normals.getX(i);
+      data[offset + 1] = normals.getY(i);
+      data[offset + 2] = normals.getZ(i);
+      data[offset + 3] = sky;
     }
     const buffer = new InterleavedBuffer(data, 4);
     geometry.setAttribute('normal', new InterleavedBufferAttribute(buffer, 3, 0));

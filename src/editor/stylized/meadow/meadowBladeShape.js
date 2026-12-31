@@ -166,7 +166,7 @@ function silhouette(shape, primaryShape, r, taperSeed, seedStem) {
  * order, and the survivors widen by the share already retired (capped), so the
  * count drops without the meadow going bald.
  */
-function lodCoverage({ bands, bandCount, distance, rank, appearance, ratio }) {
+function lodCoverage({ bands, retiringBands, bandCount, distance, rank, appearance, ratio }) {
   if (!bandCount) return { coverage: float(1), width: float(1), shrink: float(1) };
   const coverage = float(1).toVar();
   const standing = bands.element(bandCount - 1).z.toVar();
@@ -175,6 +175,8 @@ function lodCoverage({ bands, bandCount, distance, rank, appearance, ratio }) {
     const band = bands.element(index);
     const progress = smoothstep(band.x.sub(band.w), band.x, distance).toVar();
     if (index < 3) ratio.assign(mix(ratio, targets.element(index), progress));
+    // A detail-only transition moves blade rings but retires no stems.
+    if (retiringBands?.[index] === false) continue;
     const phase = progress.mul(1.2).toVar();
     standing.addAssign(band.y.sub(band.z).mul(float(1.1).sub(phase).clamp(0, 1)));
     If(rank.greaterThanEqual(band.z).and(rank.lessThan(band.y)), () => {
@@ -263,7 +265,7 @@ export function createMeadowBladePosition({
     if (gustOutput) gustOutput.assign(float(0));
     const distance = blade.base.xz.sub(cameraPosition.xz).length();
     const lod = lodCoverage({
-      bands: uniforms.lodBands, bandCount, distance, rank: blade.rank, appearance: uniforms.appearance, ratio: r,
+      bands: uniforms.lodBands, retiringBands: uniforms.retiringBands, bandCount, distance, rank: blade.rank, appearance: uniforms.appearance, ratio: r,
     });
     if (heightOutput) heightOutput.assign(r);
     const hidden = distance.greaterThan(uniforms.maxDistance)

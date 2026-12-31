@@ -6,7 +6,8 @@ import { climateAccent, finishUrl, grass, meadowTrial, paletteFor, pigmentFor, r
 import { applyCrownProfileNormals, crownMacroNormalNode, DEFAULT_CROWN_PROFILES } from '../src/editor/stylized/forest/crownProfile.js';
 import { bandStemCount, grassTrianglesPerBlade, lodBandVectors, meadowCardFadeRange } from '../src/editor/stylized/meadow/meadowGrassLayout.js';
 import { SettlementMaterialCanon } from '../src/editor/world/settlements/view/SettlementMaterialCanon.js';
-import { paneFrames, paneRoom } from '../src/render/materials/PaneRoom.js';
+import { paneFrames } from '../src/labs/paneFrames.js';
+import { paneRoom } from '../src/render/materials/PaneRoom.js';
 import { roomAtlas } from '../src/render/materials/RoomAtlas.js';
 import { reliefMap, surfaceRelief, townPigment } from '../src/render/materials/TownFinish.js';
 

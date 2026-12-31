@@ -19,11 +19,6 @@ function byRow(bytes, stride) {
   return out;
 }
 
-function narrow(numbers) {
-  const most = numbers.reduce((sum, value) => Math.max(sum, value), 0);
-  return most < 256 ? Uint8Array.from(numbers) : most < 65536 ? Uint16Array.from(numbers) : numbers;
-}
-
 /**
  * An array as each of its different rows once, and for every row how far back it stands among those seen so far. Rows are
  * compared by their bits, so the array comes back exactly. A house repeats most of its corners: with this, gzip needs
@@ -32,9 +27,15 @@ function narrow(numbers) {
 function withoutRepeats(array, width) {
   if (!(array instanceof Float32Array) || array.length === 0) return null;
   const words = new Uint32Array(array.buffer, array.byteOffset, array.length), rows = words.length / width;
+  // Constant masks and unoccluded surfaces need just one row and a run of references.
+  if (width === 1 && rows > 1) {
+    let i = 1;
+    while (i < rows && words[i] === words[0]) i++;
+    if (i === rows) return { found: new Uint8Array(words.buffer, words.byteOffset, 4), where: new Uint8Array(rows).fill(1, 1) };
+  }
   const slots = new Int32Array(2 ** Math.ceil(Math.log2(rows * 2 + 1))).fill(-1), mask = slots.length - 1;
   const back = new Uint32Array(rows), unique = new Uint32Array(words.length);
-  let count = 0;
+  let count = 0, largest = 0;
   for (let row = 0; row < rows; row += 1) {
     const at = row * width;
     let hash = 2166136261;
@@ -47,22 +48,44 @@ function withoutRepeats(array, width) {
       if (word === width) break;
     }
     back[row] = slots[slot] < 0 ? 0 : count - slots[slot];
+    if (back[row] > largest) largest = back[row];
     if (slots[slot] < 0) {
       slots[slot] = count;
       for (let word = 0; word < width; word += 1) unique[count * width + word] = words[at + word];
       count += 1;
     }
   }
-  const where = narrow(back), bytes = count * width * 4;
-  return bytes + where.byteLength < array.byteLength ? { found: byPlace(new Uint8Array(unique.buffer, 0, bytes), width * 4), where } : null;
+  const Type = largest < 256 ? Uint8Array : largest < 65536 ? Uint16Array : Uint32Array;
+  const bytes = count * width * 4;
+  if (bytes + rows * Type.BYTES_PER_ELEMENT >= array.byteLength) return null;
+  const where = Type === Uint32Array ? back : new Type(back);
+  return { found: byPlace(new Uint8Array(unique.buffer, 0, bytes), width * 4), where };
 }
 
 function withRepeats(found, where, width) {
   const rows = new Uint32Array(byRow(found, width * 4).buffer), array = new Float32Array(where.length * width), words = new Uint32Array(array.buffer);
-  for (let row = 0, at = 0, seen = 0; row < where.length; row += 1) {
-    const from = (where[row] === 0 ? seen++ : seen - where[row]) * width;
-    for (let word = 0; word < width; word += 1, at += 1) words[at] = rows[from + word];
+  const distinct = rows.length / width;
+  if (distinct === 1 && width === 1) {
+    if (where[0] !== 0) throw new CacheCorruptionError('Invalid first lab mesh row.');
+    for (let i = 1; i < where.length; i++) {
+      if (where[i] !== 1) throw new CacheCorruptionError('Invalid constant lab mesh row.');
+    }
+    words.fill(rows[0]);
+    return array;
   }
+  let seen = 0;
+  for (let row = 0, at = 0; row < where.length; row++, at += width) {
+    const back = where[row];
+    const index = back === 0 ? seen++ : seen - back;
+    if (index < 0 || index >= distinct) throw new CacheCorruptionError('Invalid lab mesh row reference.');
+    const from = index * width;
+    // Scalar masks, UVs, positions and frames account for nearly every row.
+    words[at] = rows[from];
+    if (width >= 2) words[at + 1] = rows[from + 1];
+    if (width >= 3) words[at + 2] = rows[from + 2];
+    for (let word = 3; word < width; word++) words[at + word] = rows[from + word];
+  }
+  if (seen !== distinct) throw new CacheCorruptionError('Unused lab mesh rows.');
   return array;
 }
 
@@ -70,6 +93,7 @@ function withRepeats(found, where, width) {
 function describe(array, width, sections) {
   const type = array?.constructor.name;
   if (!Object.hasOwn(ARRAYS, type)) throw new CacheValidationError(`A lab mesh cannot hold ${type ?? 'nothing'} as an array.`);
+  if (!Number.isSafeInteger(width) || width < 1 || width > 16 || array.length % width) throw new CacheValidationError('Invalid mesh row width.');
   const short = withoutRepeats(array, width);
   if (!short) {
     sections.push(array);
@@ -124,14 +148,28 @@ export const LabMeshCodec = Object.freeze({
     }
     if (!Array.isArray(header) || header.length === 0) throw new CacheCorruptionError('Lab mesh header is empty.');
     let offset = aligned(8 + length);
-    const next = (type, count) => {
+    const next = (type, count, temporary = false) => {
       const Type = Object.hasOwn(ARRAYS, type) ? ARRAYS[type] : null, bytes = Type && count * Type.BYTES_PER_ELEMENT;
-      if (!Number.isSafeInteger(bytes) || bytes < 0 || offset + bytes > payload.byteLength) throw new CacheCorruptionError('A lab mesh array is out of bounds.');
-      const array = new Type(payload.slice(offset, offset + bytes).buffer);
+      if (!Number.isSafeInteger(count) || !Number.isSafeInteger(bytes) || bytes < 0 || offset + bytes > payload.byteLength) throw new CacheCorruptionError('A lab mesh array is out of bounds.');
+      // Scratch streams never leave the decoder. The final arrays must be independently transferable.
+      const start = payload.byteOffset + offset;
+      const array = temporary && start % Type.BYTES_PER_ELEMENT === 0
+        ? new Type(payload.buffer, start, count)
+        : new Type(payload.buffer.slice(start, start + bytes));
       offset = aligned(offset + bytes);
       return array;
     };
-    const read = ([type, count, places, rows], width) => (places ? withRepeats(next('Uint8Array', count), next(places, rows), width) : next(type, count));
+    const read = ([type, count, places, rows], width) => {
+      if (!Number.isSafeInteger(width) || width < 1 || width > 16) throw new CacheCorruptionError('Invalid lab mesh row width.');
+      if (!places) {
+        if (count % width) throw new CacheCorruptionError('Partial lab mesh row.');
+        return next(type, count);
+      }
+      if (type !== 'Float32Array' || places === 'Float32Array' || count % (width * 4) || count > rows * width * 4) {
+        throw new CacheCorruptionError('Invalid packed lab mesh rows.');
+      }
+      return withRepeats(next('Uint8Array', count, true), next(places, rows, true), width);
+    };
     return header.map(({ parts, ...mesh }) => ({
       ...mesh,
       parts: parts.map(({ slot, attributes, index }) => ({

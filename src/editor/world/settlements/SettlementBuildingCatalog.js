@@ -91,7 +91,7 @@ export function buildingWindows(styleKey, kind, variantIndex) {
 }
 
 /** Every window of one pooled building, the upper floors' too, as far as its neighbours are concerned. */
-export function outlooks(styleKey, kind, variantIndex) {
+function outlooks(styleKey, kind, variantIndex) {
   const upper = SETTLEMENT_UPPER_WINDOWS[poolKey(styleKey, kind, variantIndex)] ?? [];
   return [...buildingWindows(styleKey, kind, variantIndex),
     ...upper.map(([x, z, sill, width, nx, nz]) => ({ x, z, sill, width, nx, nz }))];

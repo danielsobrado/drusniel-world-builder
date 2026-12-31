@@ -1,6 +1,6 @@
 # Project status
 
-What is built, what is switched on, what waits for a run and what is still to do. Updated 2026-12-30, from the code and
+What is built, what is switched on, what waits for a run and what is still to do. Updated 2026-12-31, from the code and
 configuration on `main`.
 
 This is the only place that tracks status. A plan or report describes the day in its file name; where one disagrees with
@@ -80,7 +80,7 @@ numbered 46.
 
 | Programme | Done | Still to do |
 |---|---|---|
-| [Visual cohesion across the Labs](plans/libraries/lab-integration-visual-cohesion-2026-12-30.md) | P0 candidates 37, 36, 32–34. Drusniel enables grouped crown shading, distance colour, blade trials, regional grading, street detail, PBR relief, pane rooms and opening light. Realistic is the comparison. Blades and cards share fade distances. House draws use shared buffers, panes respect aspect and facing, and the QA packer produces three blind ballots. | Rebuild and validate impostors locally, compare the optional grove bake and run the [blind gauntlet](plans/libraries/lab-integration-visual-gauntlet-2026-12-30.md). No native verdict. Keep grouping trials explicit and V04 off. Contact, proxies, focus and UI remain separate. |
+| [Visual cohesion across the Labs](plans/libraries/lab-integration-visual-cohesion-2026-12-30.md) | P0 candidates 37, 36, 32–34. Drusniel enables grouped crown shading, distance colour, blade trials, regional grading, street detail, PBR relief, pane rooms and opening light. Realistic is the comparison. Canopy bakes reuse ray paths. Grass skips density work on detail-only bands. House workers cache pane coordinates with the mesh. [CPU checks and cache validation](reports/libraries/visual-cache-2026-12-31.md). | Rebuild and validate impostors locally, compare the optional grove bake and run the [blind gauntlet](plans/libraries/lab-integration-visual-gauntlet-2026-12-30.md). No native verdict. Keep grouping trials explicit and V04 off. Contact, proxies, focus and UI remain separate. |
 | [Visual realism](plans/visual-realism/00-start-2026-12-20.md) | Contracts and material recipes; town materials reach the screen | Terrain receiver; binding of weathering, light, relief, optics and effects; one failing energy check in P8. [Ledger](reports/world/visual-realism-2026-12-20.md) |
 | [Interior lighting](plans/interior-hybrid-gi/README.md) | Prototypes of room streaming and traced bounce, not used by the game | Phases 0, 1, 3 and 4 open, 2 and 5 partial, 6 and 7 planned. [Tracker](plans/interior-hybrid-gi/implementation-tracker-2026-12-19.md) |
 | [LOD transitions](plans/lod-transitions/00-baseline-2026-12-22.md) | Baseline accepted; building transitions; phase 1 passed its native A/B and is on since 2026-12-24 ([evidence](qa/lod-transitions/phase-01/README.md)) | Phases [2](plans/lod-transitions/02-replacement-readiness-and-gpu-residency-2026-11-30.md), [3](plans/lod-transitions/03-transition-admission-and-budgeting-2026-11-30.md), [4](plans/lod-transitions/04-dither-noise-and-coverage-2026-11-30.md) and [5](plans/lod-transitions/05-spatial-bands-and-staggering-2026-11-30.md), starting with 2: phase 1 no longer blocks them |

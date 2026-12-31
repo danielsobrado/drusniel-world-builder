@@ -1,5 +1,5 @@
-import { DataTexture, LinearFilter, LinearMipmapLinearFilter, RepeatWrapping } from 'three/webgpu';
-import { attribute, color, dot, float, mix, normalMap, positionView, smoothstep, texture, vec2, vec3 } from 'three/tsl';
+import { Color, DataTexture, LinearFilter, LinearMipmapLinearFilter, RepeatWrapping } from 'three/webgpu';
+import { attribute, dot, float, mix, normalMap, positionView, smoothstep, texture, vec2, vec3 } from 'three/tsl';
 import { finish, pigmentFor, town } from '../../config/VisualFinish.js';
 
 const SIZE = 64;
@@ -20,16 +20,23 @@ export function reliefMap(roof) {
     const t = unit(v * ROWS);
     return (0.45 + 0.55 * t) * Math.min(1, s * 14, (1 - s) * 14, t * 12, (1 - t) * 12);
   }
+  // Pad by one texel so adjacent slopes reuse precisely the same height samples.
+  const stride = SIZE + 2;
+  const heights = new Float64Array(stride * stride);
+  for (let y = 0; y < stride; y++) {
+    for (let x = 0; x < stride; x++) heights[y * stride + x] = height(x - 1, y - 1);
+  }
   for (let y = 0; y < SIZE; y++) {
     for (let x = 0; x < SIZE; x++) {
       const i = (y * SIZE + x) * 4;
-      const dx = height(x - 1, y) - height(x + 1, y);
-      const dy = height(x, y - 1) - height(x, y + 1);
+      const center = (y + 1) * stride + x + 1;
+      const dx = heights[center - 1] - heights[center + 1];
+      const dy = heights[center - stride] - heights[center + stride];
       const gain = 127 / Math.hypot(dx, dy, 0.4);
       pixels[i] = 128 + gain * dx;
       pixels[i + 1] = 128 + gain * dy;
       pixels[i + 2] = 128 + gain * 0.4;
-      pixels[i + 3] = Math.round(255 * Math.min(1, height(x, y) * 2.5));
+      pixels[i + 3] = Math.round(255 * Math.min(1, heights[center] * 2.5));
     }
   }
   const map = new DataTexture(pixels, SIZE, SIZE);
@@ -41,12 +48,21 @@ export function reliefMap(roof) {
   return map;
 }
 
+const pigments = new Map();
+function chromaFor(target) {
+  if (!pigments.has(target)) {
+    const { r, g, b } = new Color(target);
+    const value = Math.max(0.02, r * 0.2126 + g * 0.7152 + b * 0.0722);
+    pigments.set(target, vec3(...[r, g, b].map(channel => Math.min(1.8, Math.max(0.45, channel / value)))));
+  }
+  return pigments.get(target);
+}
+
 export function townPigment(base, family, palette, joints, cavity) {
   let result = base;
   const target = finish.palette && pigmentFor(palette, family);
   if (target) {
-    const tint = color(target);
-    const chroma = tint.div(dot(tint, LUMA).max(0.02)).clamp(0.45, 1.8);
+    const chroma = chromaFor(target);
     result = mix(base, chroma.mul(dot(base, LUMA)), town.grade);
   }
   if (finish.craft && joints) result = result.mul(vec3(...town.joint));

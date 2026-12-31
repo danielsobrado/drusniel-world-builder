@@ -1,3 +1,4 @@
+import { paneLayout } from './SettlementPaneLayout.js';
 import { finish, town } from '../../../../config/VisualFinish.js';
 import { createLabBuilder } from '../../../../labs/createLabBuilder.js';
 import { buildingEntry, buildingRecipe } from '../SettlementBuildingCatalog.js';
@@ -58,6 +59,14 @@ export class SettlementMeshWorkerClient {
     const offer = this.#offer(style, kind, variant, architecture);
     if (offer) {
       try {
+        if (offer[0] === 'houses' && finish.panes) {
+          const windows = paneLayout(style.key, kind, variant);
+          if (windows.length) {
+            // Options are part of both the in-flight and persistent mesh keys.
+            const panes = { version: 1, windows, kind, seed: offer[1].seed };
+            return await this.#builder.build(...offer, { ...request, options: { panes } });
+          }
+        }
         return await this.#builder.build(...offer, request);
       } catch (error) {
         if (!REFUSALS.has(error.code)) throw error;

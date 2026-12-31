@@ -28,7 +28,7 @@ export const houses = Object.freeze({
     }
   },
 
-  generate(recipe, { levels }) {
+  generate(recipe, { levels, options }) {
     const wanted = new Map();
     for (const level of levels) if (!wanted.has(this.tiers[level])) wanted.set(this.tiers[level], level);
     const built = generateHouseLevels(recipe, [...wanted.keys()]);
@@ -37,7 +37,7 @@ export const houses = Object.freeze({
       // Middle is generated at detail 1 independently of street detail.
       [built[street]] = generateHouseLevels({ ...recipe, detail: town.controlDetail }, ['street']);
     }
-    const meshes = [...wanted.values()].map((level, index) => createLabMesh(level, houseParts(built[index])));
+    const meshes = [...wanted.values()].map((level, index) => createLabMesh(level, houseParts(built[index], options?.panes)));
     const near = meshes.find(({ level }) => level === 'near'), far = meshes.find(({ level }) => level !== 'near');
     const houseLod = near && far ? { accepted: true, nearTriangles: near.triangles, farTriangles: far.triangles } : null;
     return meshes.map((mesh) => (mesh === near ? { ...mesh, meta: { archetype: recipe.archetype, houseLod } } : mesh));

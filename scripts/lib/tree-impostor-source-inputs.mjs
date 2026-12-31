@@ -25,6 +25,7 @@ const SOURCES = [
   'src/editor/stylized/forest/TreeFoliageSurface.js',
   'src/editor/stylized/forest/crownProfile.js',
   'src/editor/stylized/forest/CanopyVisibility.js',
+  'src/editor/stylized/forest/CanopySky.js',
   'src/editor/stylized/forest/treeSurfaceSettings.js',
   'src/editor/stylized/forest/speciesOpticalProfiles.js',
   'src/editor/stylized/forest/CanopyVisibilityLabCache.js',

@@ -46,13 +46,14 @@ class MeadowMaterial extends foliageMaterialClass(THREE.MeshStandardNodeMaterial
 
 /** Blades and billboard clumps share the same sun response and ambient gust sheen. */
 export function applyMeadowSun(material, { uniforms, tuning, pigment, height, gust, exposure, dryness = null, family = 'meadow' }) {
+  const tipWeight = height.mul(height);
   const sheen = mix(pigment, vec3(1, 1, 0.86), 0.55)
-    .mul(gust).mul(height.mul(height)).mul(grassGustSheenUniforms.weight);
+    .mul(gust).mul(tipWeight).mul(grassGustSheenUniforms.weight);
   material.meadowTransmissionNode = exposure.mul(uniforms.appearance.backlight)
     .mul(tuning.translucencyStrength).mul(leafTransmissionShare);
   material.meadowPowerNode = tuning.translucencyPower;
   material.meadowSheenNode = finish.blades && family === 'meadowBlade'
-    ? sheen.mul(mix(vec3(1), vec3(...grass.tint), height.mul(height))) : sheen;
+    ? sheen.mul(mix(vec3(1), vec3(...grass.tint), tipWeight)) : sheen;
   // V03: grass is mature broadleaf with the meadow's own dryness (off: no gain node).
   material.meadowTransmissionGainNode = leafTransmissionGainNode('broadleaf', { dryness, family });
   return material.meadowSheenNode.mul(uniforms.skyColor).mul(0.5);

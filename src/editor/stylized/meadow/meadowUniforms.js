@@ -19,6 +19,7 @@ import { meadowMicrohabitatWeights } from './meadowMicrohabitat.js';
  * @param {object | null} [spellGround] the spells' press-and-mark MeadowInteractionMap
  */
 export function createMeadowUniforms(settings, interaction = null, spellGround = null) {
+  const bands = lodBandVectors(settings);
   const appearance = settings.appearance;
   const growth = settings.growth;
   return {
@@ -78,12 +79,13 @@ export function createMeadowUniforms(settings, interaction = null, spellGround =
     curve: uniform(settings.curve),
     baseBend: uniform(settings.baseBend),
     stiffness: uniform(settings.stiffness),
+    retiringBands: bands.map(([, count, next]) => count > next),
     lodBands: uniformArray(
-      lodBandVectors(settings).map((vector) => new THREE.Vector4(...vector)),
+      bands.map((vector) => new THREE.Vector4(...vector)),
       'vec4',
     ),
     // Cards arrive during blade thinning; the blades dissolve later.
-    cardFadeIn: uniform(new THREE.Vector2(...meadowCardFadeRange(settings))),
+    cardFadeIn: uniform(new THREE.Vector2(...meadowCardFadeRange(settings, bands))),
     // Where the near blades dissolve out: (start, end) metres.
     handoff: uniform(new THREE.Vector2(settings.maxDistance * (settings.far?.transitionStart ?? 0.8), settings.maxDistance)),
     // Where the far cards dissolve out: (start, end) metres.

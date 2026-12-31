@@ -1,5 +1,6 @@
+import { paneLayout } from './SettlementPaneLayout.js';
 import { finish } from '../../../../config/VisualFinish.js';
-import { paneFrames } from '../../../../render/materials/PaneRoom.js';
+import { paneFrames } from '../../../../labs/paneFrames.js';
 import { DEFAULT_SETTLEMENT_VISUAL_QUALITY } from '../../../../config/SettlementVisualQualityConfig.js';
 import { canDispatchPrototype, packedMeshBytes, takeNearestBuilt } from './SettlementPrototypeBudget.js';
 import * as THREE from 'three/webgpu';
@@ -9,7 +10,7 @@ import { normalizeProceduralRecipe } from '../../../workshop/ProceduralAssetStor
 import { snowSettlementMaterial } from './SettlementSnow.js';
 import { createWorkshopMaterials, hasPlasterWalls } from '../../../workshop/ProceduralWorkshopMaterials.js';
 import { withWorkshopSurfaceOverrides } from '../../../workshop/ProceduralWorkshopSurfaceOverrides.js';
-import { buildingRecipe, outlooks } from '../SettlementBuildingCatalog.js';
+import { buildingRecipe } from '../SettlementBuildingCatalog.js';
 import { isGrownKind } from '../grown/GrownKinds.js';
 import { createGrownMaterials, familyOfSlot } from '../grown/GrownMaterials.js';
 import { isTrimKind } from '../SettlementTrim.js';
@@ -242,7 +243,7 @@ export class SettlementPrototypePool {
       : withWorkshopSurfaceOverrides(entry.surfaces, () => createWorkshopMaterials(recipe));
     // Equal materials across variants are one (SettlementMaterialCanon); only new ones are decorated.
     const palette = entry.surfaces?.palette;
-    const windows = finish.panes && source.archetype === 'house' ? outlooks(entry.style.key, entry.kind, entry.variant) : [];
+    const windows = finish.panes && source.archetype === 'house' ? paneLayout(entry.style.key, entry.kind, entry.variant) : [];
     const mapped = windows.length > 0;
     const relief = new Set();
     if (finish.craft) {
@@ -270,7 +271,7 @@ export class SettlementPrototypePool {
       } else if (!geometry.hasAttribute('houseRelief')) {
         geometry.setAttribute('houseRelief', new THREE.BufferAttribute(new Float32Array(geometry.attributes.position.count), 1));
       }
-      if (mapped && packed.slot === 'recess') {
+      if (mapped && packed.slot === 'recess' && !packed.attributes.paneFrame) {
         const { position, normal } = geometry.attributes;
         const frames = paneFrames(position.array, normal.array, windows, entry.kind, source.seed);
         geometry.setAttribute('paneFrame', new THREE.BufferAttribute(frames, 4));
