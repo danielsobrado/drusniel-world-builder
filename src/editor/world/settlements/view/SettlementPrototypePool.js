@@ -66,6 +66,7 @@ export class SettlementPrototypePool {
     this.budget = budget;
     this.renderer = renderer;
     this.canon = new SettlementMaterialCanon();
+    this.plainStone = Symbol('untextured stone');
     this.groups = new SettlementDrawGroups({ root, renderer, enabled: drawGroups, getPreparation: getDrawPreparation });
     /** Workshop material → the one instance material its renderers share, and the entries using it. */
     this.instanceMaterials = new Map();
@@ -270,9 +271,12 @@ export class SettlementPrototypePool {
   /** Materials and instanced renderers for generated mesh data. */
   install(entry, data) {
     if (isStoneKind(entry.kind)) {
-      const material = createSettlementStoneMaterial(entry.surfaces);
+      const shared = frame.gpuStoneGroups && this.groups.wanted && this.renderer?.backend?.isWebGPUBackend;
+      const material = shared
+        ? this.canon.acquire(entry, entry.surfaces?.stone ?? this.plainStone, () => createSettlementStoneMaterial(entry.surfaces))
+        : createSettlementStoneMaterial(entry.surfaces);
       const [near, far] = [data.near, data.far].map((parts) => parts?.map((part) => ({ geometry: geometryFrom(part), material })));
-      this.installParts(entry, near, far);
+      this.installParts(entry, near, far, shared);
       return;
     }
     const source = buildingRecipe(entry.style, entry.kind, entry.variant, { architecture: entry.architecture });
@@ -360,11 +364,11 @@ export class SettlementPrototypePool {
   }
 
   /** Stone and trim are a few hundred triangles at most: one tier serves every distance. A large rock brings a second. */
-  installParts(entry, parts, far = null) {
-    entry.ownedMaterials = [...new Set(parts.map(({ material }) => material))];
+  installParts(entry, parts, far = null, shared = false) {
+    entry.ownedMaterials = shared ? null : [...new Set(parts.map(({ material }) => material))];
     try {
-      entry.near = this.createTier(entry, 'near', parts, true);
-      if (far) entry.far = this.createTier(entry, 'far', far, false);
+      entry.near = this.createTier(entry, 'near', parts, true, shared);
+      if (far) entry.far = this.createTier(entry, 'far', far, false, shared);
     } catch (error) {
       if (entry.near) this.publications.release(entry.near);
       entry.near = null;

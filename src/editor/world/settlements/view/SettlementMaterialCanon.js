@@ -85,6 +85,17 @@ export class SettlementMaterialCanon {
     return { materials: shared, fresh, unshared };
   }
 
+  /** A fixed recipe whose only varying input is an immutable surface set. */
+  acquire(owner, key, create) {
+    let entry = this.entries.get(key);
+    if (!entry) {
+      entry = { material: create(), users: new Set() };
+      this.entries.set(key, entry);
+    }
+    this.claim(owner, key, entry);
+    return entry.material;
+  }
+
   claim(owner, signature, entry) {
     entry.users.add(owner);
     let signatures = this.claims.get(owner);

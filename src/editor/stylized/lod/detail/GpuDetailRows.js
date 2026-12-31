@@ -43,9 +43,10 @@ export class GpuDetailRows {
       if (!programs.ready) return null;
       const limit = Math.min(device.limits.maxStorageBufferBindingSize, device.limits.maxBufferSize);
       const pages = new Map();
+      const capacity = owner.view.maxInstances();
       let bytes = 0;
       for (const [i, rows] of instances.entries()) {
-        if (rows.length < settings.minRows) continue;
+        if (rows.length < settings.minRows || rows.length > capacity) continue;
         const spec = layoutFor(owner, i, rows, owner.view.meshes[i]);
         if (!spec || spec.blocks > device.limits.maxComputeWorkgroupsPerDimension
             || spec.blocks > settings.maxBlocks || spec.words * 4 > limit
