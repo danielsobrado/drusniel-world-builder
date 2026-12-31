@@ -115,6 +115,7 @@ numbered 46.
 
 | Plan | Note |
 |---|---|
+| [GPU-resident rendering](plans/performance/gpu-resident-rendering-2026-12-31.md) | Design only. Start with opt-in GPU timing and a ground-plant pilot, then reduce material submissions. [Item 110](queue/long-run-queue-2026-12-31.md) compares equal quality before spending verified frame time. |
 | Ponlai PRs [A](plans/ponlai/ponlai-pr-a-render-foundation-2026-11-20.md), [B](plans/ponlai/ponlai-pr-b-deterministic-render-qa-2026-11-20.md), [C](plans/ponlai/ponlai-pr-c-hdr-histogram-auto-exposure-2026-11-20.md), [D](plans/ponlai/ponlai-pr-d-local-tone-purkinje-2026-11-20.md), [E](plans/ponlai/ponlai-pr-e-atmosphere-environment-lighting-2026-11-20.md), [F](plans/ponlai/ponlai-pr-f-streamed-ambient-sh-probes-2026-11-20.md), [G](plans/ponlai/ponlai-pr-g-ground-bounce-ambient-relighting-2026-11-21.md) and [H](plans/ponlai/ponlai-pr-h-volumetric-clouds-and-shadows-2026-11-21.md) | Specifications only. PR I, the ocean, is built |
 | [Rust and Bevy migration](plans/rust-bevy/rust-bevy-incremental-migration-2026-11-22.md) | No Rust code in the repository |
 | [Place identity](plans/world/place-identity-world-differentiation-plan-2026-10-05.md) | Proposed; region peoples and city kits cover part of it |

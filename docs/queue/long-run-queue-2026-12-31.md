@@ -3323,6 +3323,12 @@ were trimmed and levelled offline but not heard in game.
   - B, all: `http://localhost:5173/`
 - **Refuse** more than 1.5 ms of GPU time at the median or a longer p95 frame than A's spread. Then turn off the part whose own item cost the most.
 
+### 110. GPU-resident rendering and readbacks in normal play
+
+- [Design and commands](../plans/performance/gpu-resident-rendering-2026-12-31.md). Start with the frozen baseline `2bb53060b9e5cfcf2499ee4f349630dd4d605f5a`. Use item 82 preconditions and `node scripts/serve-world-visual-snapshot.mjs 2bb53060b9e5cfcf2499ee4f349630dd4d605f5a 5271`. Serve each later candidate at its own recorded SHA in turn.
+- Compare the default and `?measuredGpuAdmission=0` on Hatleham, rainforest and coast **without** requesting timings. Run separate diagnostic render and compute captures. After G0 verify zero normal-play data and timestamp reads. Preserve completion safeguards.
+- For each implemented arm follow G6. Record effective settings, presented and submission p95, p99, hitches, first detail, peak and retained memory, coverage, visual pairs and the fallback path. Reject any loss of detail, stale output, new stalls or gains attributable to quality changes. Keep queue items 99, 100 and 109 independent.
+
 ## Findings waiting for the 0B report
 
 Recorded 2026-12-01, from reading the code at `1643ea82` (nothing run):
