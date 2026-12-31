@@ -6,8 +6,8 @@ phases in order, one commit per phase, on `main`. Do not add anything this
 document does not ask for.
 
 Read `CLAUDE.md`, [perf-qa-2026-12-22.md](../../guides/qa/perf-qa-2026-12-22.md),
-[authored-natural-assets-2026-11-11.md](../../guides/assets/authored-natural-assets-2026-11-11.md) and
-[asset-startup-and-variant-residency-2026-07-27.md](../../guides/assets/asset-startup-and-variant-residency-2026-07-27.md)
+[authored-natural-assets-2026-12-31.md](../../guides/assets/authored-natural-assets-2026-12-31.md) and
+[asset-startup-and-variant-residency-2026-12-31.md](../../guides/assets/asset-startup-and-variant-residency-2026-12-31.md)
 first. Their rules apply to every phase: no `viewport*Texture` nodes, no scene
 lights, no new terrain samplers, no authored GLB in `bootstrapLayers`, every
 new variant carries `tileIds`.
@@ -503,7 +503,7 @@ not draws.
 
 ## 9. Phase 6 — record
 
-1. Update [authored-natural-assets-2026-11-11.md](../../guides/assets/authored-natural-assets-2026-11-11.md): the
+1. Update [authored-natural-assets-2026-12-31.md](../../guides/assets/authored-natural-assets-2026-12-31.md): the
    "Runtime coverage" table (ground detail and bush counts), a paragraph on the
    scan pipeline (fetch, build, publish) and the 350-triangle rule's new
    wording: painted props stay under 350; scans follow the targets in this

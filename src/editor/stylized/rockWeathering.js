@@ -23,6 +23,7 @@ import {
   vec2,
   vec3,
   vec4,
+  vertexColor,
 } from 'three/tsl';
 import { stylizedFbm2 } from './StylizedNoiseNodes.js';
 import { worldNoiseField } from './worldNoise.js';
@@ -200,7 +201,14 @@ export function applyRockWeathering(material, {
     .mul(sin(donor.z.mul(0.97).add(sin(donor.x.mul(0.61)).mul(1.2))))
     .mul(sin(donor.y.mul(0.71).add(donor.z.mul(0.37))))
     .mul(0.5).add(0.5);
-  const rawSource = sourceMap ? authoredTexture(sourceMap).rgb : vec3(1);
+  // Baked shades belong to the bare stone: left to the material they would also darken the moss and snow on it.
+  const shaded = material.vertexColors === true;
+  material.vertexColors = false;
+  // Height above the stone's foot, with the shade beside it: the rock shader has no room for a varying of its own.
+  const objectLevel = ground ? positionGeometry.y.sub(ground.groundY).div(Math.max(1e-3, ground.height)) : null;
+  const levelAndShade = objectLevel && shaded ? varying(vec2(objectLevel, vertexColor().r)) : null;
+  const stoneShade = levelAndShade?.y ?? (shaded ? vertexColor().r : float(1));
+  const rawSource = sourceMap ? authoredTexture(sourceMap).rgb : vec3(stoneShade);
   // In arid/mossless biomes (`moss === 0`, e.g. hot desert, cold steppe, savanna, badlands),
   // neutralize the green forest-moss blotches baked into the donor rock atlas so sandstone
   // and steppe boulders never show painted green moss patches.
@@ -316,19 +324,17 @@ export function applyRockWeathering(material, {
     .mul(settings.dust);
   weathered = mix(weathered, dustColor.mul(shade), dust);
   let objectCanopy = float(0);
-  const objectLevel = ground
-    ? varying(positionGeometry.y.sub(ground.groundY).div(Math.max(1e-3, ground.height)))
-    : null;
+  const stoneLevel = levelAndShade?.x ?? (objectLevel ? varying(objectLevel) : null);
   // Normalize ground-relative snow drifts in real metres (bounded so 10 m formations
   // grow natural knee-to-waist drifts instead of flat stripes or wall-high collars).
   const driftHeightScale = Math.min(2.6, Math.max(1.35, ground?.height ?? 1.4));
   const groundLevel = (ground && groundContact)
     ? mix(
-      objectLevel,
+      stoneLevel,
       world.y.sub(groundContact.height).div(driftHeightScale),
       groundContact.validity,
     )
-    : objectLevel;
+    : stoneLevel;
   // Every grounded rock meets the ground through the contact, even without a soil collar
   // (`soil` 0): the band also lights its foot as the ground (`groundLight`).
   if (ground && groundContact) {

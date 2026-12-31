@@ -26952,6 +26952,186 @@
    "generator": "Sketchfab-12.67.0"
   },
   {
+   "path": "assets/runtime-sources/rocks/stone-lab/basalt.glb",
+   "role": "runtime source",
+   "onDisk": true,
+   "source": "stone-lab-rocks",
+   "title": "Rocks baked by the Stone Lab",
+   "author": "Daniel Sobrado",
+   "licence": "LicenseRef-Owner",
+   "style": "procedural stylized",
+   "notes": "Output of @drusniel/procedural-stone, a library by the same author, from the recipes in config/stone-lab-rocks.yaml.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "scripts/bake-stone-lab-rocks.mjs",
+   "outputs": [
+    "public/assets/rocks/stone-lab/basalt.glb"
+   ],
+   "usedBy": [
+    "editor.config.yaml: stylizedSurface.assets.rockVariants[lab-basalt]"
+   ],
+   "biomes": [
+    "Marine",
+    "Temperate deciduous forest",
+    "Temperate rainforest",
+    "Tropical rainforest",
+    "Tropical seasonal forest",
+    "Wetland",
+    "terrain 15"
+   ],
+   "bytes": 84272,
+   "sha256": "a8a71d6ec1f2890f75ac1a3f375d3908177237a603b5b663fa67620b2123d878",
+   "triangles": 3240,
+   "meshes": 8,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    2.821,
+    2.346,
+    3.202
+   ],
+   "textures": [],
+   "maxTextureSize": null,
+   "extensions": [],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/runtime-sources/rocks/stone-lab/granite.glb",
+   "role": "runtime source",
+   "onDisk": true,
+   "source": "stone-lab-rocks",
+   "title": "Rocks baked by the Stone Lab",
+   "author": "Daniel Sobrado",
+   "licence": "LicenseRef-Owner",
+   "style": "procedural stylized",
+   "notes": "Output of @drusniel/procedural-stone, a library by the same author, from the recipes in config/stone-lab-rocks.yaml.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "scripts/bake-stone-lab-rocks.mjs",
+   "outputs": [
+    "public/assets/rocks/stone-lab/granite.glb"
+   ],
+   "usedBy": [
+    "editor.config.yaml: stylizedSurface.assets.rockVariants[lab-granite]"
+   ],
+   "biomes": [
+    "Glacier",
+    "Taiga",
+    "Tundra"
+   ],
+   "bytes": 128616,
+   "sha256": "05945912e0ed2c62c9b21ed5dc98e1bc1dc362e47d507458efdb9773dac2eaf6",
+   "triangles": 4732,
+   "meshes": 8,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    3.601,
+    2.148,
+    3.209
+   ],
+   "textures": [],
+   "maxTextureSize": null,
+   "extensions": [],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/runtime-sources/rocks/stone-lab/limestone.glb",
+   "role": "runtime source",
+   "onDisk": true,
+   "source": "stone-lab-rocks",
+   "title": "Rocks baked by the Stone Lab",
+   "author": "Daniel Sobrado",
+   "licence": "LicenseRef-Owner",
+   "style": "procedural stylized",
+   "notes": "Output of @drusniel/procedural-stone, a library by the same author, from the recipes in config/stone-lab-rocks.yaml.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "scripts/bake-stone-lab-rocks.mjs",
+   "outputs": [
+    "public/assets/rocks/stone-lab/limestone.glb"
+   ],
+   "usedBy": [
+    "editor.config.yaml: stylizedSurface.assets.rockVariants[lab-limestone]"
+   ],
+   "biomes": [
+    "Grassland",
+    "Savanna",
+    "terrain 14"
+   ],
+   "bytes": 105836,
+   "sha256": "5c8af34ce179bc2139bd9cc66a5a93e94fa98336915b7d4b7105c6aeec35e151",
+   "triangles": 3895,
+   "meshes": 8,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    3.4,
+    1.893,
+    3.22
+   ],
+   "textures": [],
+   "maxTextureSize": null,
+   "extensions": [],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
+   "path": "assets/runtime-sources/rocks/stone-lab/sandstone.glb",
+   "role": "runtime source",
+   "onDisk": true,
+   "source": "stone-lab-rocks",
+   "title": "Rocks baked by the Stone Lab",
+   "author": "Daniel Sobrado",
+   "licence": "LicenseRef-Owner",
+   "style": "procedural stylized",
+   "notes": "Output of @drusniel/procedural-stone, a library by the same author, from the recipes in config/stone-lab-rocks.yaml.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": null,
+   "upstream": null,
+   "madeBy": "scripts/bake-stone-lab-rocks.mjs",
+   "outputs": [
+    "public/assets/rocks/stone-lab/sandstone.glb"
+   ],
+   "usedBy": [
+    "editor.config.yaml: stylizedSurface.assets.rockVariants[lab-sandstone]"
+   ],
+   "biomes": [
+    "Cold desert",
+    "Hot desert",
+    "terrain 32"
+   ],
+   "bytes": 143244,
+   "sha256": "b945b6b9a29d36ed097c59e1224043917476ce0b2b0ac7bf089f47bd600633f3",
+   "triangles": 5266,
+   "meshes": 8,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    3.4,
+    1.521,
+    3.8
+   ],
+   "textures": [],
+   "maxTextureSize": null,
+   "extensions": [],
+   "generator": "glTF-Transform v4.4.2"
+  },
+  {
    "path": "assets/runtime-sources/trees/alpine/tree10.glb",
    "role": "runtime source",
    "onDisk": true,
@@ -41345,6 +41525,190 @@
     "KHR_mesh_quantization",
     "KHR_texture_basisu",
     "KHR_texture_transform"
+   ],
+   "generator": "gltfpack 1.2"
+  },
+  {
+   "path": "public/assets/rocks/stone-lab/basalt.glb",
+   "role": "runtime",
+   "onDisk": true,
+   "source": "stone-lab-rocks",
+   "title": "Rocks baked by the Stone Lab",
+   "author": "Daniel Sobrado",
+   "licence": "LicenseRef-Owner",
+   "style": "procedural stylized",
+   "notes": "Output of @drusniel/procedural-stone, a library by the same author, from the recipes in config/stone-lab-rocks.yaml.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/runtime-sources/rocks/stone-lab/basalt.glb",
+   "upstream": null,
+   "madeBy": "scripts/optimize-runtime-assets.mjs",
+   "outputs": [],
+   "usedBy": [
+    "editor.config.yaml: stylizedSurface.assets.rockVariants[lab-basalt]"
+   ],
+   "biomes": [
+    "Marine",
+    "Temperate deciduous forest",
+    "Temperate rainforest",
+    "Tropical rainforest",
+    "Tropical seasonal forest",
+    "Wetland",
+    "terrain 15"
+   ],
+   "bytes": 26128,
+   "sha256": "4688d71f0ad2c073689abe3f42475cf6705c6eb84d772775193d7113c087909e",
+   "triangles": 3240,
+   "meshes": 8,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    2.821,
+    2.346,
+    3.202
+   ],
+   "textures": [],
+   "maxTextureSize": null,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_mesh_quantization"
+   ],
+   "generator": "gltfpack 1.2"
+  },
+  {
+   "path": "public/assets/rocks/stone-lab/granite.glb",
+   "role": "runtime",
+   "onDisk": true,
+   "source": "stone-lab-rocks",
+   "title": "Rocks baked by the Stone Lab",
+   "author": "Daniel Sobrado",
+   "licence": "LicenseRef-Owner",
+   "style": "procedural stylized",
+   "notes": "Output of @drusniel/procedural-stone, a library by the same author, from the recipes in config/stone-lab-rocks.yaml.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/runtime-sources/rocks/stone-lab/granite.glb",
+   "upstream": null,
+   "madeBy": "scripts/optimize-runtime-assets.mjs",
+   "outputs": [],
+   "usedBy": [
+    "editor.config.yaml: stylizedSurface.assets.rockVariants[lab-granite]"
+   ],
+   "biomes": [
+    "Glacier",
+    "Taiga",
+    "Tundra"
+   ],
+   "bytes": 37752,
+   "sha256": "97f211b38fdd0918f5a268a22fefa90a3b10372d162b29752d941c025a84f68b",
+   "triangles": 4732,
+   "meshes": 8,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    3.601,
+    2.148,
+    3.209
+   ],
+   "textures": [],
+   "maxTextureSize": null,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_mesh_quantization"
+   ],
+   "generator": "gltfpack 1.2"
+  },
+  {
+   "path": "public/assets/rocks/stone-lab/limestone.glb",
+   "role": "runtime",
+   "onDisk": true,
+   "source": "stone-lab-rocks",
+   "title": "Rocks baked by the Stone Lab",
+   "author": "Daniel Sobrado",
+   "licence": "LicenseRef-Owner",
+   "style": "procedural stylized",
+   "notes": "Output of @drusniel/procedural-stone, a library by the same author, from the recipes in config/stone-lab-rocks.yaml.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/runtime-sources/rocks/stone-lab/limestone.glb",
+   "upstream": null,
+   "madeBy": "scripts/optimize-runtime-assets.mjs",
+   "outputs": [],
+   "usedBy": [
+    "editor.config.yaml: stylizedSurface.assets.rockVariants[lab-limestone]"
+   ],
+   "biomes": [
+    "Grassland",
+    "Savanna",
+    "terrain 14"
+   ],
+   "bytes": 32464,
+   "sha256": "cfacbe926cd509c7a48c511cff76a896077a1753b87a265bd7548c0fddf3fee9",
+   "triangles": 3895,
+   "meshes": 8,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    3.4,
+    1.893,
+    3.22
+   ],
+   "textures": [],
+   "maxTextureSize": null,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_mesh_quantization"
+   ],
+   "generator": "gltfpack 1.2"
+  },
+  {
+   "path": "public/assets/rocks/stone-lab/sandstone.glb",
+   "role": "runtime",
+   "onDisk": true,
+   "source": "stone-lab-rocks",
+   "title": "Rocks baked by the Stone Lab",
+   "author": "Daniel Sobrado",
+   "licence": "LicenseRef-Owner",
+   "style": "procedural stylized",
+   "notes": "Output of @drusniel/procedural-stone, a library by the same author, from the recipes in config/stone-lab-rocks.yaml.",
+   "commit": true,
+   "notCommittedBecause": null,
+   "review": null,
+   "derivedFrom": "assets/runtime-sources/rocks/stone-lab/sandstone.glb",
+   "upstream": null,
+   "madeBy": "scripts/optimize-runtime-assets.mjs",
+   "outputs": [],
+   "usedBy": [
+    "editor.config.yaml: stylizedSurface.assets.rockVariants[lab-sandstone]"
+   ],
+   "biomes": [
+    "Cold desert",
+    "Hot desert",
+    "terrain 32"
+   ],
+   "bytes": 41972,
+   "sha256": "008646306102be42a56eccd95d5e9aa919013a244f28aeaa803fd753e46bcd27",
+   "triangles": 5266,
+   "meshes": 8,
+   "materials": 1,
+   "animations": 0,
+   "skinned": false,
+   "sizeMeters": [
+    3.4,
+    1.521,
+    3.8
+   ],
+   "textures": [],
+   "maxTextureSize": null,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_mesh_quantization"
    ],
    "generator": "gltfpack 1.2"
   },

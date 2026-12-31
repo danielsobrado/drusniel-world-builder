@@ -224,13 +224,13 @@ rock, bush, ground-detail and aquatic variants in as the camera approaches the
 biomes they are authored for, one install per frame, from a prefetch window
 wider than the layer's own residency. Only the trees and the shared scene are
 loaded before the first frame. See
-[asset startup and variant residency](asset-startup-and-variant-residency-2026-07-27.md).
+[asset startup and variant residency](asset-startup-and-variant-residency-2026-12-31.md).
 
 This makes `tileIds` load-bearing in a second way. A variant that declares none
 is eligible in every biome the layer is — unchanged behaviour for placement, but
-it also means residency can never withhold it, so it loads on every world. All
-twelve `rockVariants` and all five `bushVariants` are currently untagged and
-therefore always load. Tagging a new variant with the biomes it belongs to is
+it also means residency can never withhold it, so it loads on every world. A variant
+with `fallback: true` also loads everywhere, and stands where no other claims the
+biome; an empty `tileIds` stands nowhere. Tagging a new variant with the biomes it belongs to is
 what keeps it off worlds that do not contain them.
 
 `RegionalCharacterField` adds a shared, coarse world-space influence over the

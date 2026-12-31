@@ -38,12 +38,14 @@ function rockOf(mesh) {
  * A large rock of the Stone Lab in all its levels, nearest first, each with the metres it is off the nearest one. The
  * attributes are those of `stones.js`. Takes a quarter to three quarters of a second, so ask for it on a lab thread.
  *
- * @param {{ preset: string, seed: number }} recipe `preset` is one of a single rock
+ * @param {{ preset: string, seed: number, archetype?: string }} recipe `preset` is one of a single rock; `archetype`
+ *   gives its stages another shape
  */
-export async function bakeRock({ preset, seed }) {
+export async function bakeRock({ preset, seed, archetype }) {
   let recipe;
   try {
-    recipe = { ...createRockRecipe(preset), seed };
+    const { archetype: own, ...stages } = createRockRecipe(preset);
+    recipe = { ...stages, archetype: archetype ?? own, seed };
   } catch (error) {
     throw new LabError('invalid_recipe', 'stones', error.message, { cause: error });
   }

@@ -19,7 +19,8 @@ export function variantKey(definition) {
  * A variant with no `tileIds` is authored as eligible everywhere the layer is,
  * so it is always required — those are the generic props that must be present
  * the moment the layer draws anything. Everything else is required only once one
- * of its biomes is inside the prefetch window.
+ * of its biomes is inside the prefetch window. An empty list means nowhere, and
+ * a `fallback` stands in for any biome that no other variant claims.
  *
  * `pinnedKeys` are palette selections. A pinned asset is required even when its
  * own `tileIds` does not claim the nearby biome: the user chose it for that
@@ -35,7 +36,7 @@ export function requiredVariantKeys({ definitions, tileIds, pinnedKeys = null })
       required.add(key);
       continue;
     }
-    if (!Array.isArray(definition.tileIds) || definition.tileIds.length === 0) {
+    if (!Array.isArray(definition.tileIds) || definition.fallback) {
       required.add(key);
       continue;
     }

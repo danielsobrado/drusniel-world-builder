@@ -593,17 +593,65 @@ stylizedSurface:
     #   as gravestones on open flat ground (deserts, savanna, grassland, tundra),
     #   so they keep to the broken, wooded and wet biomes.
     rockVariants:
+      # Two sets, of which `wildRocks` (config/labs.yaml) places one: `lab`, a kind of rock to each sort of land, and
+      # `authored`, the painted stones that stand almost everywhere. A row without a set always stands.
+      # The lab's are baked by npm run bake:stone-lab-rocks (config/stone-lab-rocks.yaml): `family` gives the mineral
+      # colour (stylized/rockGeologicalFamilies.js), `farRootNames` the lighter shapes for the distance.
+      # Granite: tundra, glacier, taiga. Low and broad, so that it reads as stone and not as gravestones on open ground.
+      - id: lab-granite
+        set: lab
+        scene: /assets/rocks/stone-lab/granite.glb
+        scale: 1
+        family: alpineGranite
+        flatShading: false
+        rootNames: [granite-block, granite-crag, granite-erratic, granite-shard]
+        farRootNames: [granite-block-far, granite-crag-far, granite-erratic-far, granite-shard-far]
+        tileIds: [9, 10, 11]
+      # Sandstone: hot and cold desert, Stonehold's badlands.
+      - id: lab-sandstone
+        set: lab
+        scene: /assets/rocks/stone-lab/sandstone.glb
+        scale: 1
+        family: sedimentarySandstone
+        flatShading: false
+        rootNames: [sandstone-block, sandstone-ledge, sandstone-slab, sandstone-cobble]
+        farRootNames: [sandstone-block-far, sandstone-ledge-far, sandstone-slab-far, sandstone-cobble-far]
+        tileIds: [1, 2, 32]
+      # Limestone: savanna, grassland, farmland.
+      - id: lab-limestone
+        set: lab
+        scene: /assets/rocks/stone-lab/limestone.glb
+        scale: 1
+        family: weatheredLimestone
+        flatShading: false
+        rootNames: [limestone-kopje, limestone-boulder, limestone-hump, limestone-cobble]
+        farRootNames: [limestone-kopje-far, limestone-boulder-far, limestone-hump-far, limestone-cobble-far]
+        tileIds: [3, 4, 14]
+      # Basalt, mossy where the biome is: woods, rainforest and wetland, the sea bed, and any land no other row names.
+      - id: lab-basalt
+        set: lab
+        scene: /assets/rocks/stone-lab/basalt.glb
+        scale: 1
+        family: mossyBasalt
+        flatShading: false
+        rootNames: [basalt-boulder, basalt-hump, basalt-rounded, basalt-cobble]
+        farRootNames: [basalt-boulder-far, basalt-hump-far, basalt-rounded-far, basalt-cobble-far]
+        tileIds: [0, 5, 6, 7, 8, 12, 15]
+        fallback: true
       - id: donor-rocks-squat
+        set: authored
         scene: /assets/rocks/donor/rocks.glb
         scale: 2.5
         rootNames: [SM_Rocks_01_RocksStylized_M_0, SM_Rocks_02_RocksStylized_M_0, SM_Rocks_03_RocksStylized_M_0,
           SM_Rocks_04_RocksStylized_M_0, SM_Rocks_05_RocksStylized_M_0]
       - id: donor-rocks-faceted
+        set: authored
         scene: /assets/rocks/donor/rocks.glb
         scale: 2.5
         rootNames: [SM_Rocks_06_RocksStylized_M_0, SM_Rocks_07_RocksStylized_M_0]
         tileIds: [5, 6, 7, 8, 9, 12, 15]
       - id: donor-rocks-upright
+        set: authored
         scene: /assets/rocks/donor/rocks.glb
         scale: 2.5
         rootNames: [SM_Rocks_08_RocksStylized_M_0, SM_Rocks_09_RocksStylized_M_0, SM_Rocks_10_RocksStylized_M_0,
@@ -613,10 +661,12 @@ stylizedSurface:
       # cold, open ground and a sandstone outcrop for hot desert and savanna. Both
       # are low and broad, so they read as stones on flat ground, not gravestones.
       - id: sketchfab-low-poly-rocks
+        set: authored
         scene: /assets/rocks/sketchfab/low-poly-rocks.glb
         scale: 1
         tileIds: [2, 10, 11]
       - id: sketchfab-desert-rocks
+        set: authored
         scene: /assets/rocks/sketchfab/desert-rocks.glb
         scale: 1
         tileIds: [1, 3]
@@ -1161,7 +1211,7 @@ stylizedSurface:
     # `canopy` toward woodland interior ('core'), woodland fringe ('edge') or
     # open ground ('open'). Heavier extractions — clover at 10 912 triangles and
     # the 2 681-52 188 triangle ground patches — stay offline; their streaming
-    # cost was measured and rejected (docs/guides/assets/authored-natural-assets-2026-11-11.md).
+    # cost was measured and rejected (docs/guides/assets/authored-natural-assets-2026-12-31.md).
     groundDetailVariants:
       # --- Lush tufts: meadow districts and grassland only so woodland floors yield to scanned herbs/ferns.
       - scene: /assets/ground/stylized-grass/clump-01.glb

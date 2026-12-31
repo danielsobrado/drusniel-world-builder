@@ -63,7 +63,10 @@ import { applySunGapOutdoorSolid } from './forest/understoryShadowTransmittance.
 
 const ROCK_CLUSTER_SEED_OFFSET = 0xa7;
 /** Minimum triangles for a prototype to be scaled up 4.5–8.5x as a rock formation keystone/stone. */
-const FORMATION_MIN_TRIANGLES = 150;
+const FORMATION_MIN_TRIANGLES = 400;
+/** Picks for a formation stone, spread over the biome's prototypes, before a small one is taken as it is. */
+const FORMATION_PICKS = 8;
+const GOLDEN_SHARE = 0.6180339887;
 /** Minimum regional ground-snow depth (0..1) before near rocks mount volumetric snow-cap geometry. */
 const SNOW_CAP_MIN_GROUND = 0.35;
 
@@ -103,15 +106,16 @@ function seatRockOnGround(material, ground) {
  * its warm, painted rocks into featureless silhouettes.
  */
 export function createStylizedRockMaterial(mesh, config, weathering, geometry = null, { flatShading = true, family = null } = {}) {
-  const source = mesh ? materialList(mesh)[0] : null;
+  // A rock of a geological family takes its look from there; its file brings only the shape and its shades.
+  const source = mesh && !family ? materialList(mesh)[0] : null;
   const material = source
     ? cloneAuthoredNodeMaterial(source)
-    : new THREE.MeshStandardNodeMaterial({ name: 'fractured-alpine-rock' });
+    : new THREE.MeshStandardNodeMaterial({ name: 'fractured-alpine-rock', vertexColors: Boolean(geometry?.attributes?.color) });
   if ('roughness' in material) material.roughness = 1;
   if ('metalness' in material) material.metalness = 0;
   // A procedural rock has no painted map for `rocks.color` (white) to preserve: its
   // albedo is its geological family's mineral, or it renders as white chalk.
-  const mineral = !source && family ? geologicalRockFamily(family) : null;
+  const mineral = family ? geologicalRockFamily(family) : null;
   if (mineral && 'color' in material) {
     material.color = new THREE.Color(mineral.mineralCool).lerp(new THREE.Color(mineral.mineralWarm), 0.5);
   }
@@ -204,7 +208,6 @@ export class StylizedRockView {
     // variant that streamed in while the camera stood still.
     this.prototypeRevision = 0;
     this.prototypes = [];
-    this.formationPrototypeIndices = [];
     this.proxyPrototypes = [];
     this.prototypeHeights = [];
     this.prototypeFootprints = [];
@@ -293,9 +296,13 @@ export class StylizedRockView {
       if (variants.length === 0) {
         throw new Error(`Rock variant ${definition.scene} produced no prototypes.`);
       }
-      for (const variant of variants) {
-        extracted.push({ ...variant, flatShading: true });
-        proxyOverrides.push(null);
+      const farVariants = definition.farRootNames ? yield* iterateAuthoredMeshPrototypes(scene, {
+        scale: definition.scale,
+        rootNames: definition.farRootNames,
+      }) : [];
+      for (const [index, variant] of variants.entries()) {
+        extracted.push({ ...variant, flatShading: definition.flatShading ?? true, family: definition.family });
+        proxyOverrides.push(farVariants[index]?.geometry ?? null);
       }
       for (let index = 0; index < variants.length; index += 1) {
         this.prototypeBiomeRules.push({
@@ -305,6 +312,7 @@ export class StylizedRockView {
           character: definition.character ?? null,
           characterStrength: definition.characterStrength,
           canopy: definition.canopy,
+          fallback: definition.fallback,
         });
       }
       registerPrototypeIndices(
@@ -316,7 +324,7 @@ export class StylizedRockView {
     }
     // Install procedural fractured geological rock family prototypes once so alpine,
     // desert/badlands, and limestone biomes carry distinct natural fracture silhouettes.
-    if (!this.proceduralAlpineInstalled) {
+    if (this.config.rocks.fractured !== false && !this.proceduralAlpineInstalled) {
       this.proceduralAlpineInstalled = true;
       const alpineFirstIndex = firstNewPrototype + extracted.length;
       const biomePrototypes = buildFracturedBiomeRockPrototypes();
@@ -356,9 +364,6 @@ export class StylizedRockView {
       yield material;
     }
     this.prototypes.push(...newPrototypes);
-    this.formationPrototypeIndices = this.prototypes
-      .map((prototype, index) => (geometryTriangles(prototype.geometry) >= FORMATION_MIN_TRIANGLES ? index : -1))
-      .filter((index) => index >= 0);
     // Both fields describe the terrain, not the prop set, so they are built once
     // on the first variant and reused by every one that streams in later.
     this.clusterField ??= new ScatterClusterField({
@@ -735,6 +740,11 @@ export class StylizedRockView {
     });
   }
 
+  /** Whether a prototype has the triangles to stand as a stone of a formation. */
+  enlargesWell(index) {
+    return geometryTriangles(this.prototypes[index]?.geometry) >= FORMATION_MIN_TRIANGLES;
+  }
+
   /** Tors and outcrops of scaled-up stones, where the biome grows them (biome-looks `formations`). */
   formationRocksForChunk(chunkX, chunkZ) {
     const share = this.config.biomeLooks?.formations;
@@ -751,15 +761,15 @@ export class StylizedRockView {
       seaLevel: this.terrainView.worldStore?.generator?.seaLevel,
       shareAt: (x, z) => share[tileAt(x, z)] ?? 0,
       blocked: this.pathClearance?.enabled ? (x, z, r = 0) => this.pathClearance.blocks(x, z, r) : null,
+      // Picked again from the same biome's stones, never from another's, until one is detailed enough to enlarge.
       prototypeIndexForRoll: (roll, x, z) => {
-        const index = options.prototypeIndexForRoll(roll, tileAt(x, z), x, z);
-        if (this.formationPrototypeIndices.length === 0 || this.formationPrototypeIndices.includes(index)) {
-          return index;
+        const tileId = tileAt(x, z);
+        const first = options.prototypeIndexForRoll(roll, tileId, x, z);
+        let index = first;
+        for (let pick = 1; pick < FORMATION_PICKS && !this.enlargesWell(index); pick += 1) {
+          index = options.prototypeIndexForRoll((roll + pick * GOLDEN_SHARE) % 1, tileId, x, z);
         }
-        return this.formationPrototypeIndices[Math.min(
-          this.formationPrototypeIndices.length - 1,
-          Math.floor(Math.max(0, roll) * this.formationPrototypeIndices.length),
-        )];
+        return this.enlargesWell(index) ? index : first;
       },
       radiusForScale: options.radiusForScale,
       config: this.formationConfig,

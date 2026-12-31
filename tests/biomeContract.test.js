@@ -3,7 +3,7 @@ import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { load } from 'js-yaml';
 
-// The checklist of docs/guides/world/adding-a-biome-2026-12-05.md, enforced: a biome row that lacks a
+// The checklist of docs/guides/world/adding-a-biome-2026-12-31.md, enforced: a biome row that lacks a
 // piece fails here with the name of the piece, instead of shipping half dressed.
 const read = (path) => load(readFileSync(new URL(`../${path}`, import.meta.url), 'utf8'));
 const surface = read('editor.config.yaml').stylizedSurface;

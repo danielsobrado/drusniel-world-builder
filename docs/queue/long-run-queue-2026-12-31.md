@@ -3080,7 +3080,7 @@ were trimmed and levelled offline but not heard in game.
 
 - **Result (2026-12-30, A = `b532e5b45` vs B = `1cf24a49c` with `QA_ALLOW_LOCAL_ASSETS=1`, desktop RTX 4080, order A B B A, `--warmup 10 --settle`, 0 browser errors):** passed. `settlementGeometryPrepMs` halved from `212.7, 259.1 ms` (A) to `102.3, 111.7 ms` (B); `settlementStonePrepMs` on B was `2.5, 2.4 ms` total (well under 1 ms/stone). Frame p50 `15.0, 14.8 ms` (A) vs `15.2, 15.2 ms` (B), p95 `33.3, 33.1 ms` vs `33.0, 33.3 ms`, max `66.8, 66.7 ms` vs `56.1, 77.8 ms`. Evidence: `tmp/pr6/`.
 
-- Added 2026-12-30 with PR 6 of the [lab integration](../plans/libraries/lab-integration-stones-2026-12-30.md#pr-6-bump-and-stones-off-the-main-thread-world-builder). Preconditions as item 82. A is
+- Added 2026-12-30 with PR 6 of the [lab integration](../plans/libraries/lab-integration-stones-2026-12-31.md#pr-6-bump-and-stones-off-the-main-thread-world-builder). Preconditions as item 82. A is
   `b532e5b4`, B the commit that added this item, each served from its own build.
 - **Run:** `npm run qa:perf -- --headed --qa settlement-approach --burg 21 --warmup 10 --settle --out tmp/pr6/<arm>-<n>.json`, order A B B A.
 - **Passes when** `settlementGeometryPrepMs` is lower on B, `settlementStonePrepMs` (new, B only) is under 1 ms a stone, and the longest frame on B is no longer than A varies from itself.
@@ -3161,7 +3161,7 @@ were trimmed and levelled offline but not heard in game.
 
 - **Result (2026-12-30, `252a67060`, desktop RTX 4080, A = `?rockPacks=0` vs B = default, Shuzanbund burg 88, order A B B A, `--warmup 10 --settle --gpuTimings 1`, 0 browser errors):** passed perf — GPU p50 `4.09, 4.23 ms` (A) vs `4.02, 4.22 ms` (B), GPU p95 `4.71, 4.85 ms` vs `4.69, 4.68 ms`, frame p50 `13.1, 13.4 ms` vs `13.4, 13.2 ms`, p95 `29.19, 30.80 ms` vs `30.24, 28.61 ms` (70.5–71.6 FPS). Evidence: `docs/qa/lab-integration-2026-12-30/item96-*.png`, raw JSON in `tmp/pr17/`. Still open: close-up slope seating, 70–84 m transition, collision walk, and sandstone town check.
 
-- Added 2026-12-30 with PR 17 of the [stones track](../plans/libraries/lab-integration-stones-2026-12-30.md). Preconditions as item 82. One build serves both arms: A with `?rockPacks=0`, B without.
+- Added 2026-12-30 with PR 17 of the [stones track](../plans/libraries/lab-integration-stones-2026-12-31.md). Preconditions as item 82. One build serves both arms: A with `?rockPacks=0`, B without.
 - **Looks:** a frontier or mountain town (Orc, Frostgard or Stonehold) in granite and, where there is one, sandstone. The rocks sit in the slope, wear the town's stone with grain of the right size, keep their shape between 70 and 84 m, and stop the player where they are drawn.
 - **Cost:** `npm run qa:perf -- --headed --settle --qa settlement-approach --burg <id> --warmup 10 --out tmp/pr17/<arm>-<n>.json`, order A B B A. GPU and frame time within the noise. Draws rise by at most one for each rock shape drawn far away.
 - **If they look or cost worse:** `rockPacks: false` in `config/labs.yaml`.
@@ -3196,6 +3196,13 @@ were trimmed and levelled offline but not heard in game.
 - **Passes if** `townStreetReadyP95Ms` falls (3.9–6.0 s when last measured), with frame p95 and `streamedDrawAtomicOverrunMs` level within the spread of the two A runs. No house is missing or drawn twice while it changes.
 - **If it is worse:** drop the priority in `SettlementPrototypePool.createTier`.
 
+### 100. Wild rocks of the Stone Lab · looks and cost
+
+- Added 2026-12-31 with the wild rocks of the [stones track](../plans/libraries/lab-integration-stones-2026-12-31.md). Preconditions as item 82. A with `?wildRocks=authored`, B without. Stones stand in the same places on both; only their shape and size differ.
+- **Looks:** `core-deciduous-off-12`, `core-taiga-snow-12`, `edge-deciduous-grassland-off-12` and a desert pose on both arms, then a walk past a tor in a desert, on grassland and in the tundra, along a river bank and a beach. Stones sit in the ground, no tall ones stand alone on open land, nothing jumps between near and far, and one meets no wall of air on a pile.
+- **Cost:** `npm run qa:perf -- --headed --warmup 10 --settle --gpuTimings 1 --out tmp/wild-rocks/<arm>-<n>.json` on the forest route, where the new stones have the most triangles for the old ones, order A B B A. GPU p50 on B is not above A by more than the two A runs differ, and no new pipeline misses named `rock`.
+- **If they look or cost worse:** `wildRocks: authored` in `config/labs.yaml`.
+
 ## Findings waiting for the 0B report
 
 Recorded 2026-12-01, from reading the code at `1643ea82` (nothing run):
@@ -3214,10 +3221,10 @@ Recorded 2026-12-01, from reading the code at `1643ea82` (nothing run):
   `test/variant-installation.test.js` cancels a rock install just before
   publication (it leaked 9 ellipses before the fix). Installs that are not
   cancelled publish the same arrays as before. The 15 runs on the frozen
-  `1643ea82` don't include it. `formationPrototypeIndices` is assigned
-  on the stage and never published (the old "formations may use excluded rocks"
-  item); publishing it changes rock placement and belongs to the unapproved rock
-  fix.
+  `1643ea82` don't include it. `formationPrototypeIndices`, which was
+  assigned on the stage and never published, is gone since 2026-12-31: a
+  formation asks each prototype for its triangles, and picks again among its own
+  biome's stones where one is too simple to enlarge.
 - **P2 (`eccbed4d`) review:** growth is prepared, published and committed in one
   step with `cancel()` in `finally`, grown meshes get every row, and the swap
   happens in the same synchronous step as the publication commit. No defect

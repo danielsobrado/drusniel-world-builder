@@ -73,7 +73,7 @@ The following paths exist on the inspected main. They must be rechecked during i
 | Calendar and config | [src/sim/time/worldClock.js](../../../src/sim/time/worldClock.js), [src/sim/config/defaultSimulationConfig.js](../../../src/sim/config/defaultSimulationConfig.js) | Calendar shape, safe ticks and configurable cadence; no ticking in Phase 1 |
 | Editor world document | [src/editor/WorldDocument.js](../../../src/editor/WorldDocument.js), [src/editor/world/worldConstants.js](../../../src/editor/world/worldConstants.js) | Distinct version 6 document; do not decode it as a simulation snapshot |
 | Coordinates | [src/editor/world/WorldCoordinates.js](../../../src/editor/world/WorldCoordinates.js), [src/editor/world/CoordinateSpaces.js](../../../src/editor/world/CoordinateSpaces.js) | Signed cell/chunk keys, Z reversal and finite tile size |
-| Azgaar biome catalog | [src/editor/AzgaarBiomeCatalog.js](../../../src/editor/AzgaarBiomeCatalog.js), [docs/guides/world/adding-a-biome-2026-12-05.md](../../guides/world/adding-a-biome-2026-12-05.md) | Canonical biome ranges and external metadata |
+| Azgaar biome catalog | [src/editor/AzgaarBiomeCatalog.js](../../../src/editor/AzgaarBiomeCatalog.js), [docs/guides/world/adding-a-biome-2026-12-31.md](../../guides/world/adding-a-biome-2026-12-31.md) | Canonical biome ranges and external metadata |
 | Existing tests | [test/simulation-snapshot-migrations.test.js](../../../test/simulation-snapshot-migrations.test.js), [test/simulation-replay-isolation.test.js](../../../test/simulation-replay-isolation.test.js), [test/azgaar-world-guidance.test.js](../../../test/azgaar-world-guidance.test.js) | Golden references; no edits to make tests pass |
 
 ### 3.1 Exact current command shape

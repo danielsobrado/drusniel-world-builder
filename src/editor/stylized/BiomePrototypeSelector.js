@@ -89,6 +89,7 @@ export function normalizeBiomePrototypeRule(rule = {}) {
       : 1,
     canopy,
     affinity: normalizeAffinity(rule.affinity),
+    fallback: rule.fallback === true,
   });
 }
 
@@ -137,6 +138,9 @@ export function createBiomePrototypeSelector({ rules, regionalCharacterField = n
     for (const index of everyIndex) {
       const { tileIds } = normalized[index];
       if (!tileIds || tileIds.has(tileId)) indices.push(index);
+    }
+    if (indices.length === 0) {
+      for (const index of everyIndex) if (normalized[index].fallback) indices.push(index);
     }
     // No rule claims this biome — fall back to the whole set rather than
     // returning nothing. `buildStableChunkManifest` requires a valid index, and

@@ -216,6 +216,14 @@ sources:
     style: procedural stylized
     builder: scripts/bake-valleys-trees.mjs
     notes: Output of @drusniel/procedural-valleys, a library by the same author, from the recipes in config/valleys-trees.yaml.
+  - id: stone-lab-rocks
+    match: ['assets/runtime-sources/rocks/stone-lab/*.glb']
+    title: Rocks baked by the Stone Lab
+    author: Daniel Sobrado
+    licence: LicenseRef-Owner
+    style: procedural stylized
+    builder: scripts/bake-stone-lab-rocks.mjs
+    notes: Output of @drusniel/procedural-stone, a library by the same author, from the recipes in config/stone-lab-rocks.yaml.
   - id: alpine-trees
     match: ['assets/runtime-sources/trees/alpine/*.glb']
     title: Alpine conifers

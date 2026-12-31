@@ -56,7 +56,7 @@ future task explicitly asks for it.
 ## Biomes
 
 A biome is rows in tables, never a tile-id branch in a shader or view. To add or
-re-dress one, follow [adding a biome](docs/guides/world/adding-a-biome-2026-12-05.md): its palette rules,
+re-dress one, follow [adding a biome](docs/guides/world/adding-a-biome-2026-12-31.md): its palette rules,
 the three plant layers, border behaviour and streaming. `tests/biomeContract.test.js`
 enforces the checklist; a missing piece is fixed in the biome's rows, and waived
 there only with a reason.
@@ -196,7 +196,7 @@ refreshed every 0.1–0.25 s, never stamped every frame.
 Only the trees and the shared scene may block the first frame.
 Every other authored variant streams in per biome through
 `StylizedVariantResidency`, one install per frame — see
-[asset startup and variant residency](docs/guides/assets/asset-startup-and-variant-residency-2026-07-27.md).
+[asset startup and variant residency](docs/guides/assets/asset-startup-and-variant-residency-2026-12-31.md).
 Do not add an authored GLB to a `Promise.all` in `bootstrapLayers`; register it
 as a residency layer instead, and give it `tileIds` so it can be withheld from
 worlds that lack its biomes.

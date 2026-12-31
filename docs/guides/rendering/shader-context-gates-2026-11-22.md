@@ -20,7 +20,7 @@ There are four mechanisms, from cheapest to most expensive to switch:
 Rules that follow from this (CLAUDE.md, the perf investigations):
 
 - A biome is **rows in tables**, never a tile-id branch in code
-  ([adding a biome](../world/adding-a-biome-2026-12-05.md)). The rows select values and runtime
+  ([adding a biome](../world/adding-a-biome-2026-12-31.md)). The rows select values and runtime
   branches inside the shared shader.
 - **Whole-frame nodes** (`viewportDepthTexture`, `viewportOpaqueMipTexture`)
   cost the same whether one mesh or forty use them, visible or not. Only a

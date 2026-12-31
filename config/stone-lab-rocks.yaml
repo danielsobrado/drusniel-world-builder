@@ -1,0 +1,39 @@
+# Wild rocks baked by the Stone Lab (@drusniel/procedural-stone) and kept as GLBs, one file to a kind of rock.
+# After a change: npm run bake:stone-lab-rocks, npm run optimize:runtime-assets, npm run assets:registry. The rows of
+# assets.rockVariants with `set: lab` in editor.config.yaml draw them, and `wildRocks` in config/labs.yaml chooses the set.
+output: assets/runtime-sources/rocks/stone-lab
+# Which of a rock's baked levels stands near the player and which far away; 0 is its closest, at up to 1,500 triangles.
+levels: {near: 1, far: 2}
+farSuffix: -far
+maxTriangles: {near: 1150, far: 800}
+# Highest a rock may stand for the mean of its two sides: a taller one reads as a gravestone on open ground.
+maxHeightRatio: 0.9
+material: Stone Lab rock
+# Vertex colours carry only where a stone is lighter or darker than itself; its hue is its geological family's. `tone` is
+# the mean, `cavity` how far joints and undercuts sink into their own shadow.
+look: {tone: 0.86, cavity: 0.9}
+# The lab's preset whose stages (planes, chips, cracks) every rock goes through; `archetype` is the shape they work on.
+preset: painted-boulder
+# width: metres across the longer side, before
+# the scatter's own scale; keystones of tors stand up to 8.5 times as large.
+kinds:
+  granite:
+    - {name: granite-block, archetype: carved-tooth, seed: 2, width: 3.4}
+    - {name: granite-crag, archetype: carved-pile, seed: 7, width: 2.6}
+    - {name: granite-erratic, archetype: carved-slab, seed: 6, width: 3.6}
+    - {name: granite-shard, archetype: carved-tooth, seed: 6, width: 1.4}
+  sandstone:
+    - {name: sandstone-block, archetype: carved-terrace, seed: 1, width: 3.4}
+    - {name: sandstone-ledge, archetype: carved-pile, seed: 1, width: 3.8}
+    - {name: sandstone-slab, archetype: carved-slab, seed: 2, width: 2.2}
+    - {name: sandstone-cobble, archetype: carved-slab, seed: 9, width: 1.2}
+  limestone:
+    - {name: limestone-kopje, archetype: carved-pile, seed: 2, width: 3.4}
+    - {name: limestone-boulder, archetype: carved-boulder, seed: 2, width: 2.4}
+    - {name: limestone-hump, archetype: carved-boulder, seed: 5, width: 2.8}
+    - {name: limestone-cobble, archetype: carved-pebble, seed: 1, width: 1.2}
+  basalt:
+    - {name: basalt-boulder, archetype: carved-boulder, seed: 1, width: 3.2}
+    - {name: basalt-hump, archetype: carved-pebble, seed: 2, width: 2.2}
+    - {name: basalt-rounded, archetype: carved-boulder, seed: 8, width: 2.6}
+    - {name: basalt-cobble, archetype: carved-pebble, seed: 4, width: 1.2}

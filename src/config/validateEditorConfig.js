@@ -10,6 +10,7 @@ import {
 } from '../render/postprocessing/PostProcessingSettings.js';
 import { assertCharacterConfig } from './validateCharacterConfig.js';
 import { validateForestFloorDensities } from '../editor/stylized/forest/ForestFloor.js';
+import { geologicalRockFamily } from '../editor/stylized/rockGeologicalFamilies.js';
 import { resolveWorldScaleConfig } from './WorldScaleConfig.js';
 
 const REQUIRED_POSITIVE_PATHS = Object.freeze([
@@ -678,16 +679,18 @@ function validateStylizedSurface(config) {
       if (!Number.isFinite(variant.scale) || variant.scale <= 0) {
         throw new Error(`Invalid editor configuration: ${path}.scale must be positive.`);
       }
-      if (variant.rootNames !== undefined) {
-        if (!Array.isArray(variant.rootNames)
-            || variant.rootNames.length === 0
-            || variant.rootNames.some(
-              (name) => typeof name !== 'string' || name.trim().length === 0,
-            )) {
-          throw new Error(
-            `Invalid editor configuration: ${path}.rootNames must contain node names.`,
-          );
+      for (const field of ['rootNames', 'farRootNames']) {
+        const names = variant[field];
+        if (names !== undefined && (!Array.isArray(names) || names.length === 0
+            || names.some((name) => typeof name !== 'string' || name.trim().length === 0))) {
+          throw new Error(`Invalid editor configuration: ${path}.${field} must contain node names.`);
         }
+      }
+      if (variant.farRootNames && variant.farRootNames.length !== variant.rootNames?.length) {
+        throw new Error(`Invalid editor configuration: ${path}.farRootNames must name one node for each of rootNames.`);
+      }
+      if (variant.family !== undefined && !geologicalRockFamily(variant.family)) {
+        throw new Error(`Invalid editor configuration: ${path}.family is not a geological rock family.`);
       }
       if (variant.weight !== undefined
           && (!Number.isFinite(variant.weight) || variant.weight <= 0)) {

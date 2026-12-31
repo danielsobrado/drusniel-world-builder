@@ -223,3 +223,15 @@ for (const kind of ['rock', 'bush', 'detail']) test(`${kind}: what grows where d
   }
   assert.ok(seen.size >= 4, 'the pieces are mixed');
 });
+
+test('a rock of a geological family keeps its smooth shape, draws its lighter one far off and stands without the fractured set', t => {
+  const { view, variants: [{ scene }] } = fixture(t, 'rock');
+  view.config.rocks.fractured = false;
+  view.appendVariants([{ scene, definition: { id: 'lab', scene: 'lab.glb', scale: 1, tileIds: [4], family: 'mossyBasalt',
+    flatShading: false, rootNames: ['part0'], farRootNames: ['part1'] } }]);
+  assert.equal(view.prototypes.length, 1);
+  assert.equal(view.prototypes[0].material.flatShading, false);
+  assert.equal(view.proxyPrototypes.length, 1);
+  assert.notDeepEqual(view.proxyPrototypes[0][0].geometry, view.prototypes[0].geometry);
+  assert.ok(view.proxyPrototypes[0][0].geometry.attributes.snowNormal, 'the far shape takes snow as the near one does');
+});

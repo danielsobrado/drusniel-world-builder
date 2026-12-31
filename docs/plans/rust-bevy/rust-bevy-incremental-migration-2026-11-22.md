@@ -38,7 +38,7 @@ This plan was written against the inspected main tree, not against assumed code.
 | World chunks and worker jobs | [src/editor/world/TerrainStreamingPlan.js](../../../src/editor/world/TerrainStreamingPlan.js), [src/editor/world/WorldChunkWorkerClient.js](../../../src/editor/world/WorldChunkWorkerClient.js), [src/editor/world/generateWorldChunk.js](../../../src/editor/world/generateWorldChunk.js), [src/editor/world/ChunkDocumentCodec.js](../../../src/editor/world/ChunkDocumentCodec.js) | Port data/algorithm before GPU representation |
 | Global/render coordinates | [src/editor/world/FloatingOrigin.js](../../../src/editor/world/FloatingOrigin.js), [src/editor/world/WorldCoordinates.js](../../../src/editor/world/WorldCoordinates.js), [src/editor/world/CoordinateSpaces.js](../../../src/editor/world/CoordinateSpaces.js) | Canonical global positions remain independent of camera origin |
 | Towns and generated buildings | [src/editor/towns/TownStreamer.js](../../../src/editor/towns/TownStreamer.js), [src/editor/world/settlements/SettlementPlanner.js](../../../src/editor/world/settlements/SettlementPlanner.js), [src/editor/workshop/](../../../src/editor/workshop/), [docs/guides/settlements/settlement-rendering-2026-12-31.md](../../guides/settlements/settlement-rendering-2026-12-31.md) | Share plans and baked assets; defer live workshop port |
-| Forest, grass, LOD and shaders | [src/editor/stylized/](../../../src/editor/stylized/), [docs/guides/world/adding-a-biome-2026-12-05.md](../../guides/world/adding-a-biome-2026-12-05.md) | Recreate visual techniques incrementally; no direct material portability assumption |
+| Forest, grass, LOD and shaders | [src/editor/stylized/](../../../src/editor/stylized/), [docs/guides/world/adding-a-biome-2026-12-31.md](../../guides/world/adding-a-biome-2026-12-31.md) | Recreate visual techniques incrementally; no direct material portability assumption |
 | Ocean and coastal optics | [src/editor/water/](../../../src/editor/water/), [src/editor/water/fft/OceanFftGpuKernels.js](../../../src/editor/water/fft/OceanFftGpuKernels.js), [docs/guides/water/offshore-fft-ocean-2026-11-22.md](../../guides/water/offshore-fft-ocean-2026-11-22.md) | Port algorithms to native GPU compute/WGSL; Three.js TSL is not portable shader source |
 | GPU voxels | [src/editor/voxel/GpuVoxelWorld.js](../../../src/editor/voxel/GpuVoxelWorld.js), [src/editor/voxel/GpuVoxelChunk.js](../../../src/editor/voxel/GpuVoxelChunk.js) | Dedicated experimental phase only |
 | Web rendering and post FX | [src/render/](../../../src/render/), [src/render/postprocessing/](../../../src/render/postprocessing/) | Existing output is visual benchmark; do not promise pixel-identical results |
@@ -320,7 +320,7 @@ The following are **implementation phases**, not a request to implement them imm
 
 **PR-09A: Biome material system**
 - Port table-driven biome configuration, transitions, snow/moss coat coverage, terrain color/noise, wetness and region-specific material responses.
-- Preserve Azgaar IDs, extra definitions and surface-coat semantics. Follow docs/guides/world/adding-a-biome-2026-12-05.md and the current surface-coatings documents.
+- Preserve Azgaar IDs, extra definitions and surface-coat semantics. Follow docs/guides/world/adding-a-biome-2026-12-31.md and the current surface-coatings documents.
 - Prefer data-driven materials, not per-biome forks of renderer code.
 
 **PR-09B: Tree/understory pipeline**
@@ -458,7 +458,7 @@ Playable slice -> Phase 12 (benchmarks, release decision)
 
 ## 9. References
 
-**Repository sources:** README.md; CLAUDE.md; docs/guides/qa/perf-qa-2026-12-22.md; docs/guides/settlements/settlement-rendering-2026-12-31.md; docs/guides/world/adding-a-biome-2026-12-05.md; docs/guides/water/offshore-fft-ocean-2026-11-22.md; src/sim/; src/editor/world/; src/editor/stylized/; src/editor/water/; src/editor/voxel/; src/editor/workshop/; src/render/.
+**Repository sources:** README.md; CLAUDE.md; docs/guides/qa/perf-qa-2026-12-22.md; docs/guides/settlements/settlement-rendering-2026-12-31.md; docs/guides/world/adding-a-biome-2026-12-31.md; docs/guides/water/offshore-fft-ocean-2026-11-22.md; src/sim/; src/editor/world/; src/editor/stylized/; src/editor/water/; src/editor/voxel/; src/editor/workshop/; src/render/.
 
 **External sources (versions and APIs must be reconfirmed during implementation):**
 - Bevy 0.20 release notes: https://bevy.org/news/bevy-0-20/

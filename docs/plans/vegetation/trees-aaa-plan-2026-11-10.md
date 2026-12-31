@@ -6,7 +6,7 @@ phases in order, one commit per phase, on `main`. Do not add anything this
 document does not ask for.
 
 Read `CLAUDE.md`, [perf-qa-2026-12-22.md](../../guides/qa/perf-qa-2026-12-22.md),
-and [authored-natural-assets-2026-11-11.md](../../guides/assets/authored-natural-assets-2026-11-11.md) first. Their rules apply to
+and [authored-natural-assets-2026-12-31.md](../../guides/assets/authored-natural-assets-2026-12-31.md) first. Their rules apply to
 every phase: no `viewport*Texture` nodes, no scene lights, no new terrain
 samplers. Trees are the one layer allowed to block the first frame, so every
 tree added here is paid for at boot; the gates count that.
@@ -650,7 +650,7 @@ this phase.
 ### 7.4 Gate
 
 Expected, from how preference works. The count of primary-scene pines (six in
-use) is inferred from `authored-natural-assets-2026-11-11.md`, not measured; phase 0's
+use) is inferred from `authored-natural-assets-2026-12-31.md`, not measured; phase 0's
 census is the truth.
 
 | Biome | Tree prototypes drawn before | After |
@@ -742,7 +742,7 @@ one uniform read.
 
 ## 9. Phase 6 — record
 
-1. [authored-natural-assets-2026-11-11.md](../../guides/assets/authored-natural-assets-2026-11-11.md): the tree row
+1. [authored-natural-assets-2026-12-31.md](../../guides/assets/authored-natural-assets-2026-12-31.md): the tree row
    of "Runtime coverage", a paragraph on kit-built trees with scanned sprays,
    and the bark scan pipeline.
 2. `assets/README.md`: the fetch and build commands.

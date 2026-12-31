@@ -743,14 +743,14 @@ export class StylizedSurfaceView {
    * `dispose` releases, so the recorded paths are the ones actually taken.
    */
   createVariantResidency(config) {
-    const layer = (id, paletteLayerId, view, definitions, paths, residentRadius) => {
+    const layer = (id, paletteLayerId, view, definitions, paths, residentRadius, eligibleTileIds = config[paletteLayerId]?.tileIds) => {
       view.variantLayerId = id;
       return {
         id,
         paletteLayerId,
         definitions: definitions ?? [],
         residentRadius,
-        eligibleTileIds: config[paletteLayerId]?.tileIds,
+        eligibleTileIds,
         acquire: async (scene) => {
           const loaded = await this.sceneAssets.acquire(scene, { priority: 'low' });
           paths.push(scene);
@@ -786,6 +786,8 @@ export class StylizedSurfaceView {
           config.assets.rockVariants,
           this.rockVariantPaths,
           config.rocks?.residentRadius ?? 2,
+          // Formations, river banks, coasts and the sea bed place stones outside `rocks.tileIds`.
+          null,
         ),
         this.bushView && layer(
           'bushes',

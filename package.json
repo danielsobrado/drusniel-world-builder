@@ -59,6 +59,7 @@
     "generate:bush-proxy-lobes": "node scripts/generate-bush-proxy-lobes.mjs",
     "validate:bush-proxy-lobes": "node scripts/generate-bush-proxy-lobes.mjs --check",
     "bake:valleys-trees": "node scripts/bake-valleys-trees.mjs",
+    "bake:stone-lab-rocks": "node scripts/bake-stone-lab-rocks.mjs",
     "bake:impostors": "node scripts/bake-tree-impostors.mjs",
     "validate:impostors": "node scripts/validate-impostors.mjs",
     "validate:impostors:required": "node scripts/validate-impostors.mjs --required",

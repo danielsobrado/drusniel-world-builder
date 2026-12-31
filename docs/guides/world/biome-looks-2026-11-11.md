@@ -81,7 +81,7 @@ it compared the trunk-local height with the 700 m line, so trunks never
 whitened.
 
 Taiga's conifers are the kit-built `trees/boreal` spruces, fir and pines
-(`docs/guides/assets/authored-natural-assets-2026-11-11.md`); a storm also opens their bend limit
+(`docs/guides/assets/authored-natural-assets-2026-12-31.md`); a storm also opens their bend limit
 (`treeSway.js`, `stormLevelUniform`), so crowns lean with the gusts.
 
 ## Snow-country air

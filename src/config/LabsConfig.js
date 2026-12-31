@@ -1,6 +1,7 @@
-const KEYS = ['cache', 'lanes', 'loadingLanes', 'cacheMiB', 'maxRecordMiB', 'bakedSurfaces', 'townHouses', 'walls', 'rockPacks', 'valleysBiomes'];
+const KEYS = ['cache', 'lanes', 'loadingLanes', 'cacheMiB', 'maxRecordMiB', 'bakedSurfaces', 'townHouses', 'walls', 'rockPacks', 'valleysBiomes', 'wildRocks'];
 const SURFACE_SOURCES = Object.freeze(['files', 'runtime']);
 const BUILDERS = Object.freeze(['library', 'workshop']);
+const ROCK_SETS = Object.freeze(['lab', 'authored']);
 const MIB = 2 ** 20;
 /** Terrain takes most of the cores already, so more threads here would slow the ground a player walks onto. */
 const MOST_LANES = 2;
@@ -45,8 +46,9 @@ export function resolveLabsConfig(source, { search = '', cores = 4, derivedCache
   const townHouses = asked(wanted, 'townHouses', source.townHouses, 'townHouses', BUILDERS);
   const walls = asked(wanted, 'walls', source.walls, 'walls', BUILDERS);
   const packs = wanted.get('rockPacks'), rockPacks = packs === null ? source.rockPacks : packs !== '0';
+  const wildRocks = asked(wanted, 'wildRocks', source.wildRocks, 'wildRocks', ROCK_SETS);
   const valleysBiomes = Object.freeze(wanted.get('valleys') === '0' ? [] : [...source.valleysBiomes]);
-  return Object.freeze({ lanes, loadingLanes, bakedSurfaces, townHouses, walls, rockPacks, valleysBiomes, cache: kept ? Object.freeze({
+  return Object.freeze({ lanes, loadingLanes, bakedSurfaces, townHouses, walls, rockPacks, valleysBiomes, wildRocks, cache: kept ? Object.freeze({
     maxBytes, highWatermark: persistent.highWatermark, lowWatermark: persistent.lowWatermark,
     compression: derivedCache.records?.compression ?? 'auto', maxRecordBytes,
   }) : null });

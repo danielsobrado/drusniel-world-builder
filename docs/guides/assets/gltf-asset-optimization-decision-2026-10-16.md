@@ -283,7 +283,7 @@ took the published payload from ~35 MiB to ~26.5 MiB; boot-time transcodes fell
 to 37 at a 94 ms median, 3.7 s cumulative. The remaining 1024² textures are the
 hero tier, as intended.
 
-See [asset startup and variant residency](asset-startup-and-variant-residency-2026-07-27.md)
+See [asset startup and variant residency](asset-startup-and-variant-residency-2026-12-31.md)
 for the loading-side half of the same investigation.
 
 ## Implemented build safety and measurement

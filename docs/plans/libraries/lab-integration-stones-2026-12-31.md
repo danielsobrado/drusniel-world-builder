@@ -91,12 +91,12 @@ approach to a town is no longer than before. Today's share of stones in that cou
 
 **Done on 2026-12-30 for the kind `outcrop`,** except the acceptance on the PC (item 96 of the [queue](../../queue/long-run-queue-2026-12-31.md)). Baked on a lab thread and kept with the other town meshes, so no file is committed; `rockPacks` in `config/labs.yaml` is on, and `?rockPacks=0` compares.
 Near has about 2,700 triangles and past 70 to 84 m about 750, where the enlarged boulder had 170 at every distance. A bake takes 0.25 to 0.6 s. The collision box stays, and `test/settlement-rock-packs.test.js` holds the rocks to it.
-`crag` and `spur` stay as they are: gates are set into their shape. Field rocks are the later step named below.
+`crag` and `spur` stay as they are: gates are set into their shape. Field rocks came next: see "Wild rocks" below.
 
 **Goal.** Outcrops and boulders near towns get levels and collision from one source. Small stones stay as they are: at 250 triangles a pack only adds draw calls.
 
 **Where.** The `outcrop` archetype of `SettlementStones.js` first; `test/settlement-outcrops.test.js` covers its placement. Field rocks
-(`src/editor/stylized/StylizedRockView.js`, `RockManifestStore.js`, `src/editor/stylized/hlod/RockClusterHlodBuilder.js`) are a later step with a decision of its own.
+(`src/editor/stylized/StylizedRockView.js`, `RockManifestStore.js`, `src/editor/stylized/hlod/RockClusterHlodBuilder.js`) were a later step with a decision of their own.
 
 **How.**
 
@@ -119,6 +119,28 @@ export function rockTiers(pack: RockPack): { meshes: LabMesh[]; errors: readonly
 collision matches what is drawn. Baselines: to measure with `npm run qa:perf`.
 
 **Size** M. **Risk** medium: new look, needs a native run. **Depends on** 5, 6, 23. **Drop it** if outcrops turn out not to matter in the frame.
+
+## Wild rocks: a kind to each sort of land (world builder)
+
+**Done on 2026-12-31,** except looks and cost on the PC (item 100 of the [queue](../../queue/long-run-queue-2026-12-31.md)). The user chose different
+rocks in different areas, in place of the painted ones, and never both in one view.
+
+| Kind | Stands in | Its four shapes |
+|---|---|---|
+| Granite | Taiga, tundra, glacier | Split block, small pile, low erratic, shard |
+| Sandstone | Hot and cold desert, badlands | Terraced block, ledge pile, slab, cobble |
+| Limestone | Savanna, grassland, farmland | Kopje pile, boulder, hump, cobble |
+| Basalt, mossy where the biome is | Woods, rainforests, wetland, sea bed, and any land no other kind names | Two boulders, hump, cobble |
+
+- **Files.** `config/stone-lab-rocks.yaml` holds the recipes, `npm run bake:stone-lab-rocks` bakes them, and the `set: lab` rows of `assets.rockVariants` in
+  `editor.config.yaml` place them. Four files, 135 KiB, no textures.
+- **Shapes.** The lab's carved shapes. Its fractured ones (`alpine-granite-block`, `mossy-basalt`) were tried first: under our material, without the lab's scans,
+  they look like soft lumps at the 800 triangles we can spend.
+- **Triangles** of a rock near the player, on average: granite 735, sandstone 768, limestone 596, basalt 483. The painted and fractured mix had about 690, 660, 600 and 280.
+- **Colour** comes from the rock's geological family and the biome's `rock` look; the file carries only lighter and darker places. Snow, moss, wetness and soil are the game's own coats.
+- **Shader limit.** The rock shader sends 16 values from vertex to pixel, which is all that WebGPU promises. The shade shares one with the height above the ground; do not add another.
+- **Volcanic land** has no terrain id in Azgaar's format, so it has no rows. A volcanic biome of one's own gets basalt by itself.
+- **Comparison and rollback:** `?wildRocks=authored`, or `wildRocks: authored` in `config/labs.yaml`.
 
 ## Watch for
 

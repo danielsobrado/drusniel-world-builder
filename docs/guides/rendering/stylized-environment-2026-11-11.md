@@ -193,7 +193,7 @@ arrive as the camera approaches the biomes their `tileIds` claim, capped at one
 install per frame. `streaming.variantPrefetchChunks`,
 `streaming.variantAppliesPerFrame` and `streaming.variantRescanIntervalMs` tune
 that, and
-[asset startup and variant residency](../assets/asset-startup-and-variant-residency-2026-07-27.md)
+[asset startup and variant residency](../assets/asset-startup-and-variant-residency-2026-12-31.md)
 explains why the split falls where it does.
 
 ## Configuration

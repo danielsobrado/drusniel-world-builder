@@ -124,13 +124,9 @@ A variant that declares no `tileIds` is eligible in every biome the layer is,
 which is the pre-existing semantics and is preserved. Residency therefore cannot
 withhold it — it is always required.
 
-At the time of writing all twelve `rockVariants` and all five `bushVariants`
-declare no `tileIds`, so seventeen of the forty prop variants still load on
-every world regardless of its biomes. They no longer block the first frame, and
-they arrive one per frame, but the per-biome saving does not apply to them.
-Tagging them is the remaining win and is an art-direction decision: it decides
-which stones and undergrowth belong to which biome, the same way
-`groundDetailVariants` already does (17 of 17 tagged).
+A variant marked `fallback: true` is also always required: it stands in the biomes
+that no other variant of its layer claims. Rocks use one, so that some stone is there
+in every biome, and otherwise load by biome (`rockVariants` in `editor.config.yaml`).
 
 ## Configuration
 

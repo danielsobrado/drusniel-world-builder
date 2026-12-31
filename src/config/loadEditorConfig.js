@@ -13,6 +13,7 @@ import configSource from '../../editor.config.yaml?compiled';
 import explorationConfigSource from '../../config/exploration.yaml?compiled';
 import labsConfigSource from '../../config/labs.yaml?compiled';
 import { resolveLabsConfig } from './LabsConfig.js';
+import { placeRockSet } from './RockSets.js';
 import mountainProfilesConfigSource from '../../config/mountain-profiles.yaml?compiled';
 import { applyMobileStartupProfile } from '../editor/exploration/MobileProfile.js';
 import { resolveExplorationConfig } from '../editor/exploration/ExplorationConfig.js';
@@ -213,6 +214,7 @@ export function loadEditorConfig() {
   applyRuntimeOverrides(config);
   applyMobileStartupProfile(config);
   validateEditorConfig(config);
+  placeRockSet(config.stylizedSurface, config.labs.wildRocks);
   validateWorldPartitionConfig(config.worldPartition);
   validateFarTerrainConfig(config.world?.farTerrain);
   validateImportConfig(config);

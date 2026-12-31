@@ -39,7 +39,7 @@ to three things.
 | 4 | Floor between stems | `grass.meadow.groundDetail.byTileId` | Litter colour and amount, moss, soil, and which two floor scans. |
 | 5 | Layer membership | `tileIds` of `grass`, `groundDetails`, `bushes`, `rocks`, `trees`, and `flowers`, `forestDebris`, `tropicalKit` where they apply | A layer that does not list the id places nothing there. |
 | 6 | Layer density | each layer's `densityByTile` | Absent means the full `perChunk` budget. This is what makes a desert sparse and a wood full. |
-| 7 | Objects | `assets.groundDetailVariants`, `bushVariants`, `treeVariants`, `rockVariants` | Add the id to the `tileIds` of existing variants that belong, then add new ones. Minimums are in the next table. |
+| 7 | Objects | `assets.groundDetailVariants`, `bushVariants`, `treeVariants`, `rockVariants` | Add the id to the `tileIds` of existing variants that belong, then add new ones. For rocks choose the one kind that fits (`set: lab` rows); an id that none names gets basalt. Minimums are in the next table. |
 | 8 | Understory look | `understory` in the look row | A style on top of the biome's own ramp (dusty, frost-dulled, greyed): `tint`, `tone`, `saturation`. Not for matching the grass; shared shrubs already take the local ramp. |
 | 9 | Weather and surface | `snow`, `water`, `ripples`, `prints`, `arid`, `dunes` in the look row | Optional; unlisted columns are neutral. |
 | 10 | Footsteps | `footsteps` in the look row | The ground its steps sound on, a key of `FOOTSTEP_GROUNDS` (`src/editor/audio/footstep_surface.js`). A new ground needs `<ground>-walk.mp3` and `<ground>-run.mp3` in `public/audio/footstep-loops/` — see [footstep loops](../assets/footstep-loops-2026-12-05.md). |
@@ -82,7 +82,7 @@ variant must name `tileIds` and `canopy`, and two entries for one GLB need
 distinct `id`s. The rest of the table is the art target, not a gate. A piece
 that truly does not apply goes in the test's `WAIVED` table with its reason.
 
-Asset rules are in [authored-natural-assets-2026-11-11.md](../assets/authored-natural-assets-2026-11-11.md):
+Asset rules are in [authored-natural-assets-2026-12-31.md](../assets/authored-natural-assets-2026-12-31.md):
 painted props under 350 triangles, scans up to their configured target, a
 scan's hue always from the ramp.
 
@@ -156,7 +156,7 @@ until the player is near it.
 - **Objects.** Every variant is a residency layer entry with `tileIds`.
   `StylizedVariantResidency` scans the tile ids in a window wider than any
   layer's residency, fetches at most two GLBs at once, and installs one per
-  frame ([asset-startup-and-variant-residency-2026-07-27.md](../assets/asset-startup-and-variant-residency-2026-07-27.md)).
+  frame ([asset-startup-and-variant-residency-2026-12-31.md](../assets/asset-startup-and-variant-residency-2026-12-31.md)).
   A variant with no `tileIds` loads in every world: the contract test rejects
   that for shrubs, floor accents and the tropical kit. Residency keys a variant
   by `id ?? scene`, so a second entry for one GLB (the same shrub at another

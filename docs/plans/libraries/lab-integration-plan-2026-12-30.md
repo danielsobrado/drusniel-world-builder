@@ -8,7 +8,7 @@ Status of the work belongs in [status.md](../../status.md), not here.
 |---|---|
 | This page | Summary, architecture, contract in short, PR table, order, risks, decisions |
 | [Shared plumbing and contract](lab-integration-plumbing-2026-12-31.md) | PRs 1, 2, 23, 26: pins, `src/labs/`, work queue, cache, budgets, packages |
-| [Stones](lab-integration-stones-2026-12-30.md) | PRs 5, 6, 17 |
+| [Stones](lab-integration-stones-2026-12-31.md) | PRs 5, 6, 17 |
 | [Textures](lab-integration-textures-2026-12-30.md) | PRs 3, 4, 18, 28 |
 | [NPCs](lab-integration-npcs-2026-12-30.md) | PRs 7, 8, 22 |
 | [Houses](lab-integration-houses-2026-12-30.md) | PRs 9 to 13, 24, 27 |
