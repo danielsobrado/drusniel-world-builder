@@ -12,13 +12,13 @@ import { Break, Fn, If, Loop, float, int, mix } from 'three/tsl';
 export function reliefUvNode({ uv, offset, simple, march, layers, refinements, heightAt }) {
   const depthAt = (t) => float(1).sub(heightAt(uv.sub(offset.mul(t))).clamp(0, 1));
   return Fn(() => {
-    const result = uv.toVar('reliefUv');
+    const result = uv.toVar();
     If(simple.add(march).greaterThan(0), () => {
-      const depth0 = depthAt(float(0)).toVar('reliefDepth0');
+      const depth0 = depthAt(float(0)).toVar();
       result.assign(mix(uv, uv.sub(offset.mul(depth0)), simple));
       If(march.greaterThan(0), () => {
-        const lo = float(0).toVar('reliefLo');
-        const hi = float(0).toVar('reliefHi');
+        const lo = float(0).toVar();
+        const hi = float(0).toVar();
         If(depth0.greaterThan(0), () => {
           hi.assign(1);
           const count = float(layers);

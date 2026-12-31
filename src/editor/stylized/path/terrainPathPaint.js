@@ -100,11 +100,13 @@ function floorMod(value, period) {
  *   layers.xy are array indices, blend moves from x to y, wet (optional) toward grit
  * @param {((layer: number) => (uv: object) => object) | null} [options.noise] the
  *   world-noise layers as the terrain reads them (its family atlas); neutral without
+ * @param {object | null} [options.relief] createTerrainGroundRelief()
+ * @param {object} [options.surface] its `path` settings
  * @returns {{ apply: (color: object, roughness: object) => { color: object, roughness: object } } | null}
  */
 export function createTerrainPathPaint({
   terrainUv, chunkWorldSize, chunkCenter, pathMask, verge, trail, settings, textures, floor: floorScan = null,
-  noise = null,
+  noise = null, relief = null, surface = null,
 }) {
   if (!settings || !textures) return null;
   const repeats = Math.max(1, Math.round(chunkWorldSize / settings.repeatMeters));
@@ -182,12 +184,20 @@ export function createTerrainPathPaint({
         If(mask.max(vergeBand).greaterThan(0.03), () => {
           // Anti-tiling: a second, rescaled tap, blended by the meso mottle.
           const macroTile = meso.g;
-          const tileBlend = macroTile.smoothstep(ANTI_TILING.blendStart, ANTI_TILING.blendEnd);
-          const dirt = mix(
-            texture(textures.colorRoughness, uvA.add(offsetA)).grad(...gradA).depth(int(0)),
-            texture(textures.colorRoughness, uvB).grad(...gradB).depth(int(0)),
-            tileBlend,
-          ).toVar();
+          const tileBlend = macroTile.smoothstep(ANTI_TILING.blendStart, ANTI_TILING.blendEnd).toVar();
+          const soilEdge = smoothstep(float(0.5).sub(edgeWidth), float(0.5).add(edgeWidth), edgeField).toVar();
+          const dirtAt = (layer, along) => {
+            const shifted = (uv, count) => (along ? uv.add(vec2(along.x, along.z.negate()).mul(count / chunkWorldSize)) : uv);
+            return mix(
+              texture(textures.colorRoughness, shifted(uvA.add(offsetA), repeats)).grad(...gradA).depth(int(layer)),
+              texture(textures.colorRoughness, shifted(uvB, secondaryRepeats)).grad(...gradB).depth(int(layer)),
+              tileBlend,
+            );
+          };
+          const along = relief?.march({
+            surface, weight: soilEdge, heightAt: (shift) => dirtAt(GROUND_LAYERS.grit, shift).a,
+          });
+          const dirt = dirtAt(0, along).toVar();
           // Broad damp hollows and sun-bleached runs, so no stretch of trail is one tone.
           const damp = macro.g.smoothstep(0.42, 0.72);
           const ground = dirt.rgb
@@ -200,7 +210,6 @@ export function createTerrainPathPaint({
           const pathPaint = mix(ground, tint.mul(ground.r.mul(0.65).add(0.65)), settings.tint)
             .mul(mix(1, floorDetail, trailWeight.mul(0.35)))
             .toVar();
-          const soilEdge = smoothstep(float(0.5).sub(edgeWidth), float(0.5).add(edgeWidth), edgeField).toVar();
           // The ground as the terrain painted it, read from the variable: naming
           // `baseColor` here would re-emit its whole graph inside the branch.
           const grass = result.xyz;

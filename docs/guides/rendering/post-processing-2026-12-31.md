@@ -4,6 +4,9 @@ The world viewport uses the WebGPU/TSL stack in `src/render/postprocessing/`.
 `PostProcessingController` owns graph selection, temporal history, retained resources,
 invalidation, diagnostics, failure recovery and renderer-output ownership.
 
+The outdoor walking view does not use this graph: its depth of field and grade are drawn with the god rays, see
+[walking view](walking-view-2026-12-31.md).
+
 `InfiniteTerrainView.render()` gives the existing volumetric god-ray path first refusal,
 then the post-processing controller, then falls back to the normal scene render. A
 post-processing shader or pipeline failure restores the original renderer tone mapping,

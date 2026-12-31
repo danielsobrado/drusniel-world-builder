@@ -172,6 +172,12 @@ update its date and links after editing. CPU tests, theoretical operation counts
 and software WebGPU are not native GPU acceptance. Candidates are on by default
 (user decision 2026-12-19); a failed gate turns its candidate off until fixed. No GitHub Actions.
 
+## Walking view
+
+Ground relief, the soft background and trees that open before the player are `config/walking-view.yaml`, each with a switch in
+the address — see [walking view](docs/guides/rendering/walking-view-2026-12-31.md). The walking frame is drawn by
+`StylizedGodRaysPostProcess`: an effect added only to the post-processing graph never shows there.
+
 ## Player entry
 
 Player mode, teleports and save restores hand control over only through

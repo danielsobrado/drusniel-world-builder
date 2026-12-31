@@ -48,7 +48,7 @@ This is deliberately smaller than the generic research proposal for PR A. The re
 | Performance profiler | `src/editor/performance/qa/GpuPassProfiler.js` | Sampled asynchronous WebGPU timestamp queries with CPU-safe fallback | No new `GpuFrameProfiler` in PR A/B |
 | Movement QA driver | `src/editor/performance/qa/PerfQaHarness.js` | Owns route/settle/profiling/report lifecycle | Reuse for regressions |
 | Browser QA entry point | `scripts/run-perf-qa.mjs` | Already accepts `--gpuTimings 1`, `--headed`, `--settle`, screenshots and JSON path | Do not introduce parallel CLI conventions |
-| QA documentation | `docs/guides/qa/perf-qa-2026-12-22.md`, `docs/guides/rendering/post-processing-2026-09-28.md` | Detailed hardware, streaming and post-order contracts | Update rather than repeat entire manuals |
+| QA documentation | `docs/guides/qa/perf-qa-2026-12-22.md`, `docs/guides/rendering/post-processing-2026-12-31.md` | Detailed hardware, streaming and post-order contracts | Update rather than repeat entire manuals |
 | Renderer origin/world contracts | `editor.config.yaml`, `README.md` | 64-unit world chunks and floating-origin threshold of 4096 by default | Preserve canonical-coordinate semantics |
 | Third-party acknowledgements | `THIRD_PARTY_NOTICES.md` | Repository already preserves third-party notices and license copies | Append accurate notices only when code/assets are adopted |
 | Resolver tests | `test/render-enhancements.test.js` | Covers high-quality query, mobile shadow fallback and invalid reflection resolution | Extend tests in-place when a new option is introduced |
@@ -275,7 +275,7 @@ The **actual PR A implementation** should normally touch only the files below. I
 | Path | Intended change | Must not change |
 | --- | --- | --- |
 | `README.md` | Correct outdated Three.js “pinned r186.1” claim; point to current dependency/lock | Do not rewrite world/project introduction |
-| `docs/guides/rendering/post-processing-2026-09-28.md` | Add a short, dated API-version note distinguishing historical r185/r186 workarounds from the current installed Three.js version | Do not delete still-used workarounds |
+| `docs/guides/rendering/post-processing-2026-12-31.md` | Add a short, dated API-version note distinguishing historical r185/r186 workarounds from the current installed Three.js version | Do not delete still-used workarounds |
 | `docs/research/ponlai-integration-provenance.md` (new) | Upstream pinned SHA, licensing rules, candidate registry and future-entry template | No false “already imported” claims |
 | `docs/plans/ponlai/ponlai-pr-a-render-foundation-2026-11-20.md` | This plan remains the authoritative PR A checklist | Do not turn it into a general all-phases proposal |
 | `test/render-enhancements.test.js` (optional) | Only missing invariants for existing normalization/default/mobile paths | Do not add artificial placeholder options |
@@ -405,7 +405,7 @@ Save reports and screenshots under `tmp/ponlai-pr-a/` while working. Commit only
 git diff --check
 git diff --stat
 git status --short
-git diff -- README.md docs/guides/rendering/post-processing-2026-09-28.md \
+git diff -- README.md docs/guides/rendering/post-processing-2026-12-31.md \
   docs/research/ponlai-integration-provenance.md \
   test/render-enhancements.test.js
 ```

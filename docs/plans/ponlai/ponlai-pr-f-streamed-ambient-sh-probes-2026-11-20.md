@@ -787,7 +787,7 @@ These cases are invaluable to catch accidental double cosine convolution, SH bas
 - shadow-only darkness from existing CSM,
 - user-chosen AgX/ACES and alternate cinematic finish,
 - both WebGPU and supported fallback,
-- correct MRT data outputs (per `docs/guides/rendering/post-processing-2026-09-28.md`).
+- correct MRT data outputs (per `docs/guides/rendering/post-processing-2026-12-31.md`).
 
 **Preferred F receiver:** terrain only (or a standalone synthetic test mesh first). Zero change to other receiver materials until PR G.
 

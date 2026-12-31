@@ -7,6 +7,8 @@ const CANONICAL_PERIOD = 1024;
 const LUMINANCE = vec3(0.3, 0.55, 0.15);
 /** Linear mean luminance of `basalt-color.webp` (GROUND_LAYERS.rock). */
 const STONE_MEAN = 0.025;
+/** A projection that shows less than this share is not marched. */
+const MINOR_PLANE = 0.08;
 const STRATA_METERS = 5.5;
 const STRATA_DEPTH = 0.16;
 /** Angular frequency of `cycles` waves per canonical wrap, so a warp closes across it. */
@@ -19,9 +21,13 @@ const wave = (cycles) => (cycles * Math.PI * 2) / CANONICAL_PERIOD;
  *
  * @param {object} [options.strata] 0..1 bedding strength: snow country passes
  *   less, its snow-plastered faces showing the 1 m seams as contour stripes
+ * @param {object | null} [options.relief] createTerrainGroundRelief()
+ * @param {object} [options.surface] its `rock` settings
  * @returns {object} the colour with stone over `rock`
  */
-export function applyTerrainRockDetail({ color, rock, normal, local, chunkCenter, height, textures, strata: bedding = float(1) }) {
+export function applyTerrainRockDetail({
+  color, rock, normal, local, chunkCenter, height, textures, strata: bedding = float(1), relief = null, surface = null,
+}) {
   const point = chunkCenter.mod(CANONICAL_PERIOD).add(local);
   // Before the branch: screen derivatives need uniform control flow.
   const projections = [vec2(point.y, height), point, vec2(point.x, height)].map((plane) => {
@@ -35,8 +41,22 @@ export function applyTerrainRockDetail({ color, rock, normal, local, chunkCenter
     const result = color.toVar();
     If(rock.greaterThan(0.02), () => {
       const layer = int(GROUND_LAYERS.rock);
-      const tap = ({ uv, grad }) => texture(textures.colorRoughness, uv).grad(...grad).depth(layer).rgb;
-      const sampled = tap(projections[0]).mul(weights.x).add(tap(projections[1]).mul(weights.y)).add(tap(projections[2]).mul(weights.z));
+      const cover = smoothstep(0.15, 0.55, rock).toVar();
+      const tap = ({ uv, grad }, along) => texture(textures.colorRoughness, along ? uv.add(along.div(REPEAT_METERS)) : uv)
+        .grad(...grad).depth(layer);
+      const axes = ['x', 'y', 'z'], planes = ['zy', 'xz', 'xy'];
+      const shift = relief?.march({
+        surface, weight: cover,
+        heightAt: (along) => {
+          const sum = float(0).toVar();
+          axes.forEach((axis, i) => If(weights[axis].greaterThan(MINOR_PLANE), () => {
+            sum.addAssign(tap(projections[i], along[planes[i]]).a.mul(weights[axis]));
+          }));
+          return sum;
+        },
+      });
+      const sampled = axes.map((axis, i) => tap(projections[i], shift?.[planes[i]]).rgb.mul(weights[axis]))
+        .reduce((sum, part) => sum.add(part));
       const stone = sampled.dot(LUMINANCE).max(0.001).div(STONE_MEAN).pow(0.65).clamp(0.45, 1.55);
       // Beds that wander up and down along the face, in two thicknesses, some
       // pronounced and some faint: one even sine read as ruled stripes across a wall.
@@ -47,7 +67,7 @@ export function applyTerrainRockDetail({ color, rock, normal, local, chunkCenter
         .mul(sin(bedHeight.div(STRATA_METERS * 3.7).mul(Math.PI * 2)).mul(0.5).add(0.75));
       const seams = sin(bedHeight.div(STRATA_METERS * 0.23).mul(Math.PI * 2)).mul(0.35);
       const strata = beds.add(seams).mul(STRATA_DEPTH).mul(bedding).add(1);
-      result.assign(mix(result, result.mul(stone).mul(strata), smoothstep(0.15, 0.55, rock)));
+      result.assign(mix(result, result.mul(stone).mul(strata), cover));
     });
     return result;
   })();

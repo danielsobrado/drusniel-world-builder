@@ -20,6 +20,7 @@ import { setPipelineOutput } from './pipelineOutput.js';
 import { createFinishUniforms } from './cinematicFinish.js';
 import { GodsEndLightShafts } from './GodsEndLightShafts.js';
 import { createContactOcclusion } from './GodRaysContactOcclusion.js';
+import { createSoftBackground } from './softBackground.js';
 import { AtmosphericPassAdmission, reducedSampleCount, atmosphericLayerBudget } from '../../render/postprocessing/AtmosphericPassAdmission.js';
 import { readGpuFeedback } from '../performance/gpu/GpuPassFeedback.js';
 export {
@@ -152,10 +153,13 @@ export class StylizedGodRaysPostProcess {
     sunColor,
     finish = null,
     atmosphericBudget = null,
+    /** `{ settings, focus }` of the walking view's depth of field (softBackground.js), or null. */
+    softBackground = null,
   }) {
     this.renderer = renderer;
     this.scene = scene;
     this.config = config ?? {};
+    this.softBackground = softBackground;
     this.atmosphericAdmission = atmosphericBudget ? new AtmosphericPassAdmission(atmosphericBudget, 'godRays') : null;
     this.activeScreenSamples = this.atmosphericAdmission ? uniform(this.config.samples ?? 16, 'int') : null;
     // The donor's grade and bloom on the walking frame (cinematicFinish.js).
@@ -208,6 +212,7 @@ export class StylizedGodRaysPostProcess {
     this.cinematicPipeline = null;
     this.cinematicShafts = null;
     this.cinematicOcclusion = null;
+    this.cinematicBackground = null;
     this.cinematicCamera = null;
     this.cinematicIntensity = uniform(0);
     this.shaftAtmosphere = 0;
@@ -311,7 +316,10 @@ export class StylizedGodRaysPostProcess {
       depth: this.scenePass.getTextureNode('depth'), camera,
       settings: this.config.volumetric.contactOcclusion,
     });
-    const lit = this.cinematicOcclusion ? beauty.rgb.mul(this.cinematicOcclusion.factor) : beauty.rgb;
+    this.cinematicBackground = this.softBackground
+      ? createSoftBackground({ beauty, depth: this.scenePass.getTextureNode('depth'), ...this.softBackground }) : null;
+    const seen = this.cinematicBackground?.colour ?? beauty.rgb;
+    const lit = this.cinematicOcclusion ? seen.mul(this.cinematicOcclusion.factor) : seen;
     this.cinematicShafts = new GodsEndLightShafts({
       depth: this.scenePass.getTextureNode('depth'),
       sunUv: this.sunUv, intensity: this.cinematicIntensity, adaptiveSamples: Boolean(this.atmosphericAdmission),
@@ -630,6 +638,8 @@ export class StylizedGodRaysPostProcess {
     this.cinematicPipeline?.dispose();
     this.cinematicShafts?.dispose();
     this.cinematicOcclusion?.dispose();
+    this.cinematicBackground?.dispose();
+    this.cinematicBackground = null;
     this.cinematicPipeline = null;
     this.cinematicShafts = null;
     this.cinematicOcclusion = null;

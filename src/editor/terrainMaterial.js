@@ -1,6 +1,7 @@
 import { FULL_TERRAIN_FEATURES, TERRAIN_FEATURES } from './materials/TerrainRegionalFeatures.js';
 import { frameUniform } from '../render/FrameUniforms.js';
 import { applyTerrainRockDetail } from './materials/TerrainRockDetail.js';
+import { createTerrainGroundRelief } from './materials/TerrainGroundRelief.js';
 import { createSnowDetailNodes } from './stylized/SnowDetailShading.js';
 import { resolveSnowSurfaceConfig } from './stylized/SnowSurfaceConfig.js';
 import * as THREE from 'three/webgpu';
@@ -498,6 +499,9 @@ export function createTerrainMaterial({
       desertSandSunResponse = arid.sunResponse;
       desertLooseSand = arid.sandWeight;
     }
+    const reliefSettings = stylizedConfig.walkingView?.groundRelief ?? null;
+    const groundRelief = createTerrainGroundRelief(reliefSettings, bakedSurface.normal);
+    if (groundRelief) bakedSurface.color = groundRelief.begin(bakedSurface.color);
     if (bakedSurface.rock && bakedSurface.normal) {
       // Snow country's faces are snow-plastered (biome-looks rock tint): their
       // bedding seams read as fine contour stripes across the snow mountains.
@@ -515,6 +519,7 @@ export function createTerrainMaterial({
         normal: bakedSurface.normal,
         local: vec2(terrainUv.x.sub(0.5), float(0.5).sub(terrainUv.y)).mul(chunkWorldSize),
         chunkCenter, height: positionWorld.y, textures: acquireGroundLayers(),
+        relief: groundRelief, surface: reliefSettings?.rock,
       });
     }
     // grass-test's path surface over the baked ground: textured dirt with a
@@ -531,6 +536,8 @@ export function createTerrainMaterial({
       settings: pathPaintSettings,
       textures: pathPaintSettings ? acquireGroundLayers() : null,
       noise: familyAtlas ? atlasNoise : null,
+      relief: groundRelief,
+      surface: reliefSettings?.path,
       // Wet ground and the bed under water wear grit whatever their tile: per-tile
       // scans switched along the cell grid at every waterline in straight steps.
       floor: meadowGround?.floor
@@ -745,6 +752,7 @@ export function createTerrainMaterial({
       material.roughnessNode = glacierIce.roughness(material.roughnessNode);
       if (material.normalNode) material.normalNode = glacierIce.normal(material.normalNode);
     }
+    if (groundRelief && material.normalNode) material.normalNode = groundRelief.lean(material.normalNode, bakedSurface.snow ?? float(0));
     if (puddles && material.normalNode) material.normalNode = puddles.normal(material.normalNode);
     // Rime on the up-facing faces along cold snow margins: convert view-space normal to world space
     // and fade out on deep snow so full snowfields retain their crisp drift relief, blue cavity AO, and footprints.

@@ -36,7 +36,7 @@ exceptions.
 | `lighting.spatialGroundBounce` | `config/settlement-visual-quality.yaml` | Not accepted yet ([report](reports/settlements/settlement-spatial-lighting-2026-12-04.md)) | Its native comparison |
 | `offshoreFft.mesh.shortWaveGeometry` | `config/water-visual.yaml` | The CPU water query would disagree with the drawn surface ([guide](guides/water/offshore-fft-ocean-2026-11-22.md)) | A matching CPU query |
 | Interior rooms by cell, traced bounce | None: `qa.setInteriorStreaming` only | A prototype the game does not use yet; about twice as fast to load on 2026-12-24, but doors opened on black, so it stays off ([tracker](plans/interior-hybrid-gi/implementation-tracker-2026-12-19.md)) | Items 56–58 |
-| `postProcessing.ssr`, `.depthOfField`, `.vignette`, `.grain` | `editor.config.yaml` | Optional effects ([guide](guides/rendering/post-processing-2026-09-28.md)) | A decision about the look |
+| `postProcessing.ssr`, `.depthOfField`, `.vignette`, `.grain` | `editor.config.yaml` | Optional effects of the graph the walking view does not run; its depth of field is the [walking view's](guides/rendering/walking-view-2026-12-31.md) ([guide](guides/rendering/post-processing-2026-12-31.md)) | A decision about the look |
 
 ## On, waiting for a native run
 
@@ -45,6 +45,7 @@ Built and switched on. The run decides whether each stays on.
 | Work | Item | Details |
 |---|---|---|
 | Vegetation response, V02, V03, V05 and V07–V09 | 68, done | V06 is off on performance; V02's CPU bursts are fixed. The remaining set meets the GPU limits; CPU, frame and hitch limits fail but identical builds fail them too, and the user accepted the set on 2026-12-22. V04 failed and stays off. The 24-pose release run passed 23 of 24; V02 puts the wetland rain view just over its limit (0.802, limit 0.80). The user accepted that on 2026-12-23, which closes V10. [Report](reports/vegetation/vegetation-response-2026-12-23.md), [plan](plans/vegetation/vegetation-lighting-and-motion-2026-12-30.md) |
+| Walking view: relief on rock and paths, soft background, trees that open before the player | 103 | On; each has a switch and a setting ([guide](guides/rendering/walking-view-2026-12-31.md)). Seen in software only |
 | Surface character: moss, lichen, dirt and wear | 77, paused | Trunk moss now fades and breaks into tufts, different on every tree (round 8, one view polished); the far-tree images still carry the older, stronger moss and need a rebake. Next: polish 2 or 3 more views, then the standard poses and timing. Bush stems and roofs still score 3 of 5. [Guide](guides/rendering/surface-coatings-2026-12-23.md) |
 | Close foliage tone, edge and optics | 71 | [Report](reports/vegetation/close-foliage-2026-12-20.md), [plan](plans/vegetation/close-foliage-geometry-and-lighting-2026-12-19.md) |
 | Procedural craftsmanship in towns | 72 | [Report](reports/settlements/procedural-craftsmanship-2026-12-20.md) |
@@ -129,7 +130,7 @@ The guide says how each one works now. A plan is linked only where it is still t
 | World | Animal calls and ambient sound by biome and weather, in turns (not yet listened to in the game) | [Guide](guides/world/biome-calls-2026-12-24.md) |
 | Weather | Storms, snow, sand and wetness | [Storms](plans/weather/storm-weather-plan-2026-12-22.md), [snow](plans/weather/storm-snow-field-2026-11-21.md), [sand](plans/weather/desert-sand-field-2026-11-22.md), [wetness](plans/weather/wetness-field-2026-11-22.md) |
 | Water | Offshore FFT ocean, breakers and caustics | [Ocean](guides/water/offshore-fft-ocean-2026-11-22.md), [water domains](guides/water/water-domain-contract-2026-10-17.md) |
-| Rendering | Lighting, coats, post-processing, precache | [Lighting](guides/rendering/lighting-atmosphere-2026-11-01.md), [coats](guides/rendering/surface-coatings-2026-12-23.md), [baked ground and snow](guides/rendering/terrain-surface-bake-2026-12-22.md), [post-processing](guides/rendering/post-processing-2026-09-28.md), [precache](guides/rendering/pipeline-precache-2026-12-25.md) |
+| Rendering | Lighting, coats, post-processing, precache | [Lighting](guides/rendering/lighting-atmosphere-2026-11-01.md), [coats](guides/rendering/surface-coatings-2026-12-23.md), [baked ground and snow](guides/rendering/terrain-surface-bake-2026-12-22.md), [post-processing](guides/rendering/post-processing-2026-12-31.md), [precache](guides/rendering/pipeline-precache-2026-12-25.md) |
 | Rendering | Frame budgets and admission | [Reports](reports/frame-budget) |
 | Rendering | Derived data cache | [Plan](plans/performance/derived-data-cache-plan-2026-12-08.md) |
 | Vegetation | Foliage lighting | [Guide](guides/vegetation/foliage-lighting-2026-12-01.md) |
@@ -151,4 +152,4 @@ took over its job.
 | Leaving an underground city after a reload takes 36 to 120 s, against 4.5 to 10 s without one: the surface is loaded only on the way out. Loading it while the player is inside (`backgroundSurfaceLoad`) brings that to about 5 s but makes the city stutter meanwhile, so it is off | Item 59 |
 | A save inside a city does not say which world it belongs to: open another world and the player is put back in that city, and comes out wherever its gate would be, in the Demo World at sea | Item 59 |
 | After several camera cuts in a row, the grass blades never appear | Item 77 |
-| `npm run qa:postprocessing:browser` needs a new run on the current Three.js revision | [Guide](guides/rendering/post-processing-2026-09-28.md) |
+| `npm run qa:postprocessing:browser` needs a new run on the current Three.js revision | [Guide](guides/rendering/post-processing-2026-12-31.md) |

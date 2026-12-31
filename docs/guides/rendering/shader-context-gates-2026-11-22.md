@@ -42,7 +42,7 @@ byte-identical shaders, wherever that is proven.
 | `surfaceCoatings` (`registerSurfaceCoatings`) | snow and moss coats on rocks, towns, trunks | per config | [surface coatings](surface-coatings-2026-12-23.md) |
 | `render-enhancements.yaml`: `snowRelief`, `crownShadows`, `shadowCascades`, `waterReflections`, `detailVisibility`, `oceanFft` (each with a `?` override; `?enhancements=high`) | terrain snow relief, crown shadow casters, cascades, reflection probes, the offshore FFT | see file | not hashed |
 | `water-visual.yaml` `qualityTier` → `resolveWaterQualityFeatures` | water depth optics, foam, refraction, intersection foam | high | not hashed |
-| Post-processing preset (off, low, balanced, high, ultra) | GTAO, bloom, DOF, grain, vignette in the graph | per preset | [post-processing](post-processing-2026-09-28.md) |
+| Post-processing preset (off, low, balanced, high, ultra) | GTAO, bloom, DOF, grain, vignette in the graph | per preset | [post-processing](post-processing-2026-12-31.md) |
 | Location quality tier (`LocationCatalog` `quality.tiers`) | ice post, ice transmission (viewport nodes), ice layers | per tier | — |
 | Mobile profile (`applyMobileStartupProfile`, `resolveRenderEnhancements` `mobile`) | one cascade, no water reflections | width < 768 | — |
 

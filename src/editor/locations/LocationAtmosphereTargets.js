@@ -59,5 +59,6 @@ export function* surfaceAtmosphereTargets(surface, renderer, settings, activeOnl
     };
     yield* emit(shafts?.mask?.renderTarget, invalidate);
     yield* emit(shafts?.march?.renderTarget, invalidate);
+    yield* emit(rays.cinematicBackground?.target);
   }
 }

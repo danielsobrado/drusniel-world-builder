@@ -1291,7 +1291,7 @@ All links are pinned to `075834d7adcdba92547694385f135507b4e6f426`, the inspecte
 - **[D27]** [`src/config/loadEditorConfig.js`](https://github.com/danielsobrado/drusniel-world-builder/blob/075834d7adcdba92547694385f135507b4e6f426/src/config/loadEditorConfig.js) — editor YAML loading and overlay.
 - **[D28]** [`editor.config.yaml`, lines 3025–3240](https://github.com/danielsobrado/drusniel-world-builder/blob/075834d7adcdba92547694385f135507b4e6f426/editor.config.yaml#L3025-L3240) — live sky/clock/cloud/ambient/direct/fog/HDR and aerial configuration.
 - **[D29]** [`src/editor/performance/qa/GpuPassProfiler.js`](https://github.com/danielsobrado/drusniel-world-builder/blob/075834d7adcdba92547694385f135507b4e6f426/src/editor/performance/qa/GpuPassProfiler.js) — existing timestamp scope limitations.
-- **[D30]** [`docs/guides/rendering/post-processing-2026-09-28.md`](https://github.com/danielsobrado/drusniel-world-builder/blob/075834d7adcdba92547694385f135507b4e6f426/docs/guides/rendering/post-processing-2026-09-28.md) — renderer graph, MRT and per-material `material.mrtNode` warning.
+- **[D30]** [`docs/guides/rendering/post-processing-2026-12-31.md`](https://github.com/danielsobrado/drusniel-world-builder/blob/075834d7adcdba92547694385f135507b4e6f426/docs/guides/rendering/post-processing-2026-12-31.md) — renderer graph, MRT and per-material `material.mrtNode` warning.
 
 ## 21. Immutable Ponlai implementation references (P)
 

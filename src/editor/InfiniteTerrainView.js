@@ -19,6 +19,8 @@ import {
   PerfCounters,
 } from './performance/qa/PerfCounters.js';
 import { createTerrainMaterial } from './terrainMaterial.js';
+import { raycastTerrainHeightfield } from './spells/spell_terrain_adapter.js';
+import { RestingEye } from './stylized/softBackground.js';
 import { createTerrainMediumMaterial } from './materials/TerrainMediumMaterial.js';
 import { createTerrainFarMaterial } from './materials/TerrainFarMaterial.js';
 import { createTerrainReflectionMaterial } from './materials/TerrainReflectionMaterial.js';
@@ -456,6 +458,9 @@ export class InfiniteTerrainView {
     this.scene.matrixAutoUpdate = false;
     this.scene.background = new THREE.Color('#0a100c');
     const skyConfig = stylizedConfig?.sky;
+    const softBackground = stylizedConfig?.walkingView?.softBackground ?? null;
+    /** What the walking view keeps sharp; the frame loop moves it. */
+    this.restingEye = softBackground ? new RestingEye(softBackground, (camera, reach) => this.groundAhead(camera, reach)) : null;
     this.godRays = new StylizedGodRaysPostProcess({
       renderer: this.renderer,
       scene: this.scene,
@@ -467,6 +472,7 @@ export class InfiniteTerrainView {
       sunColor: skyConfig?.sunColor ?? '#ffffff',
       finish: resolveCinematicFinish(stylizedConfig?.cinematicFinish),
       atmosphericBudget: stylizedConfig.enhancements?.atmosphericPassAdmission ? stylizedConfig.enhancements.atmosphericPassBudget : null,
+      softBackground: softBackground && { settings: softBackground, focus: this.restingEye.uniforms },
     });
     this.geometry = new THREE.PlaneGeometry(
       this.chunkWorldSize,
@@ -656,6 +662,14 @@ export class InfiniteTerrainView {
     userData.occlusionOccluder = true;
     userData.occlusionUpright = true;
     userData.occlusionPadding = 2;
+  }
+
+  /** Metres to the ground in the middle of a view, or null within `reach`. */
+  groundAhead(camera, reach) {
+    this.viewRay ??= new THREE.Ray();
+    camera.getWorldPosition(this.viewRay.origin);
+    camera.getWorldDirection(this.viewRay.direction);
+    return raycastTerrainHeightfield(this, this.viewRay, reach)?.distance ?? null;
   }
 
   render(camera) {

@@ -1,0 +1,42 @@
+# What the walking view adds to the world: relief on bare rock and paths, a soft background, and trees that
+# open where they stand before the player. Each has a switch in the address: ?groundRelief=, ?softBackground=
+# and ?treeHiding=, with 1 or 0. See docs/guides/rendering/walking-view-2026-12-31.md.
+
+# Parallax on the ground close to the eye, from public/assets/ground/layers/heights.webp (npm run bake:ground-heights).
+groundRelief:
+  enabled: true
+  # Whole to `nearMeters` from the camera, gone at `farMeters`; past that not a texture is read for it.
+  nearMeters: 8
+  farMeters: 16
+  # Steps down through the relief, and halvings that find the exact point after.
+  steps: 10
+  refinements: 2
+  # From the lowest point of the scan to its highest, and how much of its slopes the light sees.
+  path: { depthMeters: 0.05, shading: 0.9 }
+  rock: { depthMeters: 0.3, shading: 0.7 }
+
+# Depth of field after the House Lab: what the eye rests on and all before it stay sharp, the land behind softens.
+softBackground:
+  enabled: true
+  # The eye rests where the middle of the view meets the ground, but never nearer than `nearestMeters`, so that whoever
+  # is close stays sharp. A view that meets no ground within `reachMeters` is sharp throughout.
+  nearestMeters: 26
+  reachMeters: 260
+  # The blur is whole at this many times the distance the eye rests on.
+  fullAt: 2
+  # How fast the eye settles (1/s), and the pause between two looks at the ground.
+  settle: 2.5
+  lookMs: 120
+  # Radius of the blur on a view 1080 pixels high, the taps in it, and how much bright points spread.
+  radiusPixels: 4
+  taps: 20
+  highlights: 1.5
+  resolutionScale: 0.5
+
+# Leaves, boughs and trunks between the third-person camera and the player dissolve; shadows and collisions stay.
+treeHiding:
+  enabled: true
+  # Radius of the opening round the line from the camera to the player, in heights of the player.
+  radiusHeights: 0.9
+  # Share of the radius over which the edge fades.
+  edge: 0.45

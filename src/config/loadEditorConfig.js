@@ -23,6 +23,7 @@ import waterVisualConfigSource from '../../config/water-visual.yaml?compiled';
 import weatherEffectsConfigSource from '../../config/weather-effects.yaml?compiled';
 import environmentalFieldsConfigSource from '../../config/environmental-fields.yaml?compiled';
 import worldScaleConfigSource from '../../config/world-scale.yaml?compiled';
+import walkingViewConfigSource from '../../config/walking-view.yaml?compiled';
 import wscContactConfigSource from '../../config/wsc-contact.yaml?compiled';
 import settlementVisualQualitySource from '../../config/settlement-visual-quality.yaml?compiled';
 import settlementArchitectureGrammarSource from '../../config/settlement-architecture-grammar.yaml?compiled';
@@ -58,6 +59,8 @@ import {
 } from '../editor/water/WaterVisualConfig.js';
 import { validateEditorConfig } from './validateEditorConfig.js';
 import { applyWorldScaleConfig } from './WorldScaleConfig.js';
+import { resolveWalkingView } from './WalkingViewConfig.js';
+import { configureCharacterOcclusion } from '../editor/character/CharacterOcclusion.js';
 import { validateFarTerrainConfig } from './validateFarTerrainConfig.js';
 import { validateImportConfig } from './validateImportConfig.js';
 import { validateStylizedLodConfig } from './validateStylizedLodConfig.js';
@@ -145,6 +148,8 @@ export function loadEditorConfig() {
     source: validateVisualRealismConfig(structuredClone(visualRealismSource)),
     overrides: parseVisualOverrides(runtimeSearch(), { mobile: typeof window !== 'undefined' && window.innerWidth < 768 }),
   });
+  config.stylizedSurface.walkingView = resolveWalkingView(structuredClone(walkingViewConfigSource), runtimeSearch());
+  configureCharacterOcclusion(config.stylizedSurface.walkingView.treeHiding);
   config.exploration = resolveExplorationConfig(structuredClone(explorationConfigSource));
   // `=1|0` toggles @drusniel/procedural-npc as config/exploration.yaml says: all of it, those who can be fought, and the places below.
   for (const [flag, key] of [['libraryPeople', 'enabled'], ['libraryFighters', 'fighters'], ['libraryPlaces', 'places']]) {

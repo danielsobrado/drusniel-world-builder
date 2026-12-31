@@ -2472,6 +2472,7 @@ const settlementGroundBounce = new SettlementGroundBounce(
     viewModeUi.update();
     if (profiling) perfQa.mark('player');
 
+    terrainView.restingEye?.update(viewModeController.camera, frameTimestamp, viewModeController.mode === PLAYER_MODE_WALK);
     const framePlayerStatus = viewModeController.getPlayerFrameStatus();
     const renderFocus = viewModeController.readFocusWorld(renderFocusScratch);
     const rebase = terrainView.updateFloatingOrigin(renderFocus);

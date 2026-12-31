@@ -1,6 +1,7 @@
 import { distanceNormalsEnabled, atlasOverlapNodes } from '../forest/distanceNormals.js';
 import {
   attribute,
+  bool,
   float,
   mix,
   normalViewGeometry,
@@ -189,12 +190,13 @@ export function createDitheredMaterial(sourceMaterial, {
     kind,
     morphologyPivot ?? { x: 0, y: morphologyPivotY, z: 0 },
   );
-  // Canopy between the third-person camera and the player dithers open around
-  // the player's silhouette. Leaves only. The cut is measured from the view
-  // camera; leaf cards cast no shadow (a crown casts through crownShadowCaster.js).
-  if (kind === 'leaf') {
-    const alive = attribute('instanceMorphology', 'vec3').y.greaterThan(0);
-    const keep = characterOcclusionKeep().and(alive);
+  // What stands between the third-person camera and the player dissolves (CharacterOcclusion.js). Leaf cards cast no
+  // shadow (a crown casts through crownShadowCaster.js); a trunk does, and keeps the whole of it.
+  const open = kind === 'leaf' || kind === 'trunk' ? characterOcclusionKeep() : null;
+  const alive = kind === 'leaf' ? attribute('instanceMorphology', 'vec3').y.greaterThan(0) : null;
+  const keep = open && alive ? open.and(alive) : open ?? alive;
+  if (keep) {
+    if (kind === 'trunk') material.maskShadowNode ??= material.maskNode ?? bool(true);
     material.maskNode = material.maskNode ? material.maskNode.and(keep) : keep;
   }
   material.alphaTest = cut;

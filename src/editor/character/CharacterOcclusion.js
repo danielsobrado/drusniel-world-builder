@@ -1,21 +1,16 @@
 /**
- * Keeps foliage from hiding the player.
+ * Keeps trees from hiding the player.
  *
- * Ported from grass-test. Canopy between the third-person camera and the
- * character is dithered away inside a soft circle around the character's
- * on-screen silhouette. Only fragments nearer the camera than the character are
- * cut, so the canopy behind the player stays whole. Solid obstacles are the
- * camera boom's job, not this.
+ * What a tree has between the third-person camera and the character dissolves inside a rod of air along the line
+ * between the two, so a trunk against the lens opens as a whole while the crown behind the player stays. After
+ * grass-test, which opened leaves only, inside a circle on the screen. Rocks and the ground stay solid.
  *
- * It is applied to tree leaves only: leaves cast no shadow here, and three.js
- * falls back to `maskNode` in the shadow pass, where the cut — measured from
- * the view camera — would mean nothing. With the cut off (`strength` 0) the
- * mask is a single comparison per leaf fragment.
+ * The cut is measured from the view camera, and three.js falls back to `maskNode` in the shadow pass: a part that
+ * casts its own shadow needs a `maskShadowNode`. With the cut off (`strength` 0) it is one comparison per fragment.
  */
 
 import * as THREE from 'three';
 import {
-  float,
   interleavedGradientNoise,
   positionView,
   screenCoordinate,
@@ -25,30 +20,37 @@ import {
 } from 'three/tsl';
 
 const center = uniform(new THREE.Vector2(-1e4, -1e4));
+/** Pixels to a metre, one metre from the camera. */
+const scale = uniform(1);
+/** Metres round the line, and the share of them over which the edge fades. */
 const radius = uniform(0);
+const edge = uniform(1);
 const depth = uniform(0);
 const strength = uniform(0);
 const EDGE_EPSILON = 1e-3;
-/** The window is a little taller than the character: a clean opening, not a keyhole. */
-const RADIUS_IN_HEIGHTS = 0.75;
 
-/** Boolean TSL node: true where a fragment should be kept. And it into a `maskNode`. */
+/** @type {{ radiusHeights: number, edge: number } | null} */
+let settings = null;
+
+/** @param {object | null} value `treeHiding` of config/walking-view.yaml; null leaves every tree whole and compiles nothing */
+export function configureCharacterOcclusion(value) {
+  settings = value;
+}
+
+/** Boolean TSL node: true where a fragment should be kept. And it into a `maskNode`. Null while trees stay whole. */
 export function characterOcclusionKeep() {
-  const distance = screenCoordinate.xy.sub(center).length();
-  // 1 inside the circle, fading to 0 across its outer 40%. smoothstep with
-  // reversed or equal edges is undefined in WGSL, and the NaN it returns
-  // discards everything — so fade in, invert, and keep the edges apart.
-  const inside = smoothstep(radius.mul(0.6), radius.max(EDGE_EPSILON), distance).oneMinus();
+  if (!settings) return null;
+  const away = positionView.z.negate();
+  const metres = screenCoordinate.xy.sub(center).length().mul(away).div(scale);
+  // Keep the edges apart: smoothstep between equal edges is undefined in WGSL, and its NaN discards everything.
+  const outer = radius.max(EDGE_EPSILON);
+  const inside = smoothstep(outer.mul(edge.oneMinus()), outer, metres).oneMinus();
   // Only in front of the character: within a body's depth of it, or behind, stays.
   const nearEdge = depth.mul(0.8);
-  const inFront = smoothstep(
-    nearEdge,
-    depth.mul(0.92).max(nearEdge.add(EDGE_EPSILON)),
-    positionView.z.negate(),
-  ).oneMinus();
+  const inFront = smoothstep(nearEdge, depth.mul(0.92).max(nearEdge.add(EDGE_EPSILON)), away).oneMinus();
   const cut = inside.mul(inFront).mul(strength);
   const noise = interleavedGradientNoise(screenCoordinate.xy.add(vec2(17, 5)));
-  return strength.lessThanEqual(0).or(noise.greaterThanEqual(cut.mul(float(0.97))));
+  return strength.lessThanEqual(0).or(noise.greaterThanEqual(cut));
 }
 
 const scratch = new THREE.Vector3();
@@ -73,7 +75,7 @@ export function updateCharacterOcclusion({
   pixelScale = 1,
   enabled = true,
 }) {
-  if (!enabled || !target || !camera || !(height > 0)) {
+  if (!settings || !enabled || !target || !camera || !(height > 0)) {
     strength.value = 0;
     return;
   }
@@ -86,10 +88,11 @@ export function updateCharacterOcclusion({
   }
   scratch.copy(target).project(camera);
   center.value.set((scratch.x * 0.5 + 0.5) * bufferSize.x, (0.5 - scratch.y * 0.5) * bufferSize.y);
-  const pixelsPerMetre = bufferSize.y / (2 * viewDepth * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2));
-  radius.value = height * RADIUS_IN_HEIGHTS * pixelsPerMetre;
+  scale.value = bufferSize.y / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2));
+  radius.value = height * settings.radiusHeights;
+  edge.value = settings.edge;
   depth.value = viewDepth;
   strength.value = 1;
 }
 
-export const characterOcclusionUniforms = Object.freeze({ center, radius, depth, strength });
+export const characterOcclusionUniforms = Object.freeze({ center, scale, radius, edge, depth, strength });

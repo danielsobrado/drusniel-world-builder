@@ -1292,7 +1292,8 @@ Ran 2026-12-05 with the PC free (`tmp/rebake/`, `tmp/ringsnow/`).
   only (mean |Δluma| 0.7–2.5, sharpness by thirds of the frame equal to two decimals); at
   `farStartMeters: 130` and 3.5 px it cannot hide a LOD swap, and starting it at 40–60 m would
   soften the near-mid trees into a miniature look. Perf: fps 86.5 and 90.9 against 91.3–92.6
-  off, GPU p50 3.43–3.49 against 3.42. **Stays off.**
+  off, GPU p50 3.43–3.49 against 3.42. **Stays off.** The walking view does not run the
+  post-processing graph, so these shots most likely held no blur at all; see item 103.
 - **Ring storm snow** (medium and far terrain take `stormSnowCoverAt` over their baked cover and
   the same `groundAirEmission` as the near terrain and macro backdrop; `TerrainRingStormSnow.js`):
   storm shots A `8790efd8` / B `7903dfe4` are within 1 luma (`glacier-snow-12` is a whiteout;
@@ -3226,6 +3227,17 @@ were trimmed and levelled offline but not heard in game.
 - **Cost:** stand still in the camp and in the Umbra'kor city, order A B B A, and note GPU and CPU p50, draws and triangles.
 - **Passes if** nobody is missing or doubled, the console names no failed pipeline, and frame p50 on B is not above A by more than 0.5 ms in either place.
 - **If one half fails:** `fighters: false` or `places: false` under `libraryPeople` in `config/exploration.yaml`.
+
+### 103. Walking view · ground relief, soft background and tree hiding: looks and cost
+
+- Added 2026-12-31 with the [walking view](../guides/rendering/walking-view-2026-12-31.md). Preconditions as item 82. A is `?groundRelief=0&softBackground=0&treeHiding=0`, B is the default.
+- **Looks:** walk with `npm run dev` at `http://localhost:5173/` and the switches above, one at a time and all together: a street of Cyvazin, the road into it, the rock face near it
+  (`x 73294, z -73065`) and a forest with the camera behind trees. Relief must not swim, step or shimmer while walking and must fade out unseen; people, enemies and signs within 25 m stay sharp, and
+  no outline glows; the focus does not pump when the view swings from ground to sky; trunks open and close without flicker and keep their shadow.
+- **Cost:** `npm run qa:perf -- --headed --url "http://localhost:5173/<switches>" --warmup 10 --duration 12 --settle --gpuTimings 1 --out tmp/walking-view/<arm>-<n>.json` on the default route and with
+  `--qa settlement-approach --burg 21`, order A B B A. Then one run for each switch alone, to name what each part costs.
+- **Passes if** GPU p50 on B is not above A by more than 0.6 ms at either place, frame p95 stays within the spread of the A runs, and there are no new pipeline misses.
+- **If a part fails:** its `enabled: false` in `config/walking-view.yaml`.
 
 ## Findings waiting for the 0B report
 
