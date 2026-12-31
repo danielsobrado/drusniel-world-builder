@@ -5,6 +5,7 @@ import yaml from 'js-yaml';
 import * as THREE from 'three/webgpu';
 import { uniform } from 'three/tsl';
 
+import { meadowTrial } from '../src/config/VisualFinish.js';
 import { MEADOW_GRASS_DEFAULTS, resolveMeadowGrassConfig } from '../src/editor/stylized/meadow/meadowGrassConfig.js';
 import { createMeadowTemplate } from '../src/editor/stylized/meadow/meadowGrassGeometry.js';
 import {
@@ -17,9 +18,9 @@ import { buildShader } from '../test/helpers/buildShader.js';
 
 const settingsFor = (blades) => resolveMeadowGrassConfig({ ...MEADOW_GRASS_DEFAULTS, clump: { blades } });
 
-test('clump mode keeps every band\'s blade count and caps its detail; 1 blade leaves the carpet as authored', () => {
+test('clump mode keeps every band\'s blade count and caps its detail; 1 blade leaves the carpet as the finish sets it', () => {
   const control = settingsFor(1);
-  assert.equal(control.lod, MEADOW_GRASS_DEFAULTS.lod);
+  assert.deepEqual(control.lod, meadowTrial(MEADOW_GRASS_DEFAULTS.lod, MEADOW_GRASS_DEFAULTS.clump).lod);
   for (const blades of [4, 8, 16]) {
     const settings = settingsFor(blades);
     for (const band of LOD_ORDER) {

@@ -20,7 +20,7 @@ Start here:
 | --- | --- |
 | [Project status](docs/status.md) | Single authoritative ledger: built, enabled, disabled, awaiting native acceptance, incomplete and known defects. |
 | [Documentation index](docs/README.md) | Guides, plans, reports and QA evidence by subsystem. |
-| [Native QA queue](docs/queue/long-run-queue-2026-12-30.md) | Numbered runs, test commands, comparison arms, acceptance criteria and recorded results. |
+| [Native QA queue](docs/queue/long-run-queue-2026-12-31.md) | Numbered runs, test commands, comparison arms, acceptance criteria and recorded results. |
 | [Performance QA guide](docs/guides/qa/perf-qa-2026-12-22.md) | How to produce reproducible native WebGPU evidence. |
 | [World Simulator documentation](world-simulator/README.md) | Population, economy, NPC simulation, validation and game export. |
 
@@ -260,7 +260,7 @@ the near-only streamed terrain.
 Far vistas are enabled by default (`world.farTerrain.vista.enabled: true`
 in `editor.config.yaml`). Use `?vista=1` for the candidate or `?vista=0`
 for the control on an Azgaar import. Native visual and performance acceptance
-is tracked in the [QA queue](docs/queue/long-run-queue-2026-12-30.md)
+is tracked in the [QA queue](docs/queue/long-run-queue-2026-12-31.md)
 (items 63 and 64); being enabled does not mean the feature is fully accepted.
 
 - The regional mesh blends into a simpler Lambert surface across the last
@@ -387,7 +387,7 @@ npm run dev:simulator
 ```
 
 See the [game export contract](world-simulator/docs/09-game-export-2026-12-18.md)
-and [sleep integration guide](docs/guides/gameplay/sleep-and-simulation-2026-12-30.md).
+and [sleep integration guide](docs/guides/gameplay/sleep-and-simulation-2026-12-31.md).
 The game still works offline from the committed export. In-game dialogue, matching
 simulated homes to actual buildings, daily routines and full-world resident coverage
 remain integration work. The old `src/sim` library is not the active simulation engine.

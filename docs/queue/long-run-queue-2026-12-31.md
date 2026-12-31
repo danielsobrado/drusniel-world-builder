@@ -2291,7 +2291,7 @@ were trimmed and levelled offline but not heard in game.
 - Fight at each [difficulty](../guides/gameplay/combat-2026-12-30.md): one den and one camp. Does a spell hurt when it is seen to land, does a blow
   land when it is seen to, is a pack of wolves fair on Normal, and does the aim find a small animal? Watch the fall of the
   slain on a slope.
-- [Sleep](../guides/gameplay/sleep-and-simulation-2026-12-30.md) at night and at noon: the sky must have moved on before
+- [Sleep](../guides/gameplay/sleep-and-simulation-2026-12-31.md) at night and at noon: the sky must have moved on before
   the screen opens, without a jump after, and no shader may compile as one wakes. Sleep once inside a hold.
 - Walk 500 m through temperate forest, taiga, tundra and savanna. Animals must not pop, slide or stand in water.
 - `npm run qa:perf` forest walk and settlement approach, A B A B with `enabled: false` in `config/wildlife.yaml` against
@@ -3022,7 +3022,7 @@ were trimmed and levelled offline but not heard in game.
 
 - **Result (2026-12-30, `252a67060`, desktop RTX 4080, Playwright Chromium 151, 1280×720):** passed on both `vite dev` (59.7 FPS, p50 15.2 ms, p95 33.3 ms, max 54.6 ms, 0 browser errors, 0 missing lab modules, 0 vertex-buffer errors) and production `vite preview` (60.1 FPS, 1 navigation / no reload, 0 errors, 0 failed requests; library NPCs visible with bodies and shadows in Hatleham's square). Evidence: `docs/qa/lab-integration-2026-12-30/item87-{dev,preview}.png` (raw JSON in `tmp/queue-2026-12-30/`).
 
-- Added 2026-12-30 with PR 1 of the [lab integration plan](../plans/libraries/lab-integration-plumbing-2026-12-30.md#pr-1-shared-plumbing). Not timed; a few minutes. It opens windows, so the PC has to be free.
+- Added 2026-12-30 with PR 1 of the [lab integration plan](../plans/libraries/lab-integration-plumbing-2026-12-31.md#pr-1-shared-plumbing). Not timed; a few minutes. It opens windows, so the PC has to be free.
 - **Run:** `npm install`, then `npm run dev`, and walk into Hatleham (burg 21) until its residents stand in the square. Stop the server, then the same with `npm run build` and `npm run preview`.
 - **Passes when** people of the library stand and walk in both, the page is not reloaded by Vite on the way in, and the console names no missing module of a lab.
 - **The mended crowd, first of all (2026-12-30):** serve the commit that added this line or a later one. In the market square people nearer than 45 m have bodies and shadows, and the console has no
@@ -3035,7 +3035,7 @@ were trimmed and levelled offline but not heard in game.
 - **It was run with `CHROME_BIN` set to the full Chromium.** Without it Playwright started its headless shell, which found no WebGPU
   adapter. three.js then fell back to WebGL 2 without failing, whose rows are read back the other way up: the first bake came out upside down, and `--check` and the test still passed. Those files were not kept.
 - **Fixed the same day:** `scripts/lib/surface-bake-browser.mjs`, which the terrain bake shares, now starts the full Chromium itself and stops when the backend is not WebGPU.
-- Added 2026-12-30 with PR 28a of the [house styles and faster towns plan](../plans/libraries/lab-integration-house-styles-and-towns-2026-12-30.md). It needs no graphics card
+- Added 2026-12-30 with PR 28a of the [house styles and faster towns plan](../plans/libraries/lab-integration-house-styles-and-towns-2026-12-31.md). It needs no graphics card
   and opens no window: software WebGPU in a headless Chromium. Not timed. It could not run where it was written, because no browser was there.
 - **Run:** `npm run bake:settlement-surfaces`, then `npm run bake:settlement-surfaces -- --check`. Set `CHROME_BIN` if Playwright has no Chromium of its own.
 - **Passes when** the second command finds every byte equal, the total it prints is under 6 MB, and `node --test test/settlement-surface-files.test.js` passes with nothing skipped.
@@ -3063,7 +3063,7 @@ were trimmed and levelled offline but not heard in game.
   pedestrian routes, and 56.9 fps at the approach. Goriedbad's brick was not looked at.
 - **Decides:** PR 28b's baseline is 3.7 to 4.4 s of baking in a first town and 0.7 in the next. For PR 31, building is 13.3 s of work beside a wait of 34 s, but it overlaps other work and the last thing waited for was
   vegetation, so it is not shown that meshes hold arrival up. Item 92, with meshes from disk, can show it.
-- Added 2026-12-30 with PR 29 of the [house styles and faster towns plan](../plans/libraries/lab-integration-house-styles-and-towns-2026-12-30.md); sizes are in
+- Added 2026-12-30 with PR 29 of the [house styles and faster towns plan](../plans/libraries/lab-integration-house-styles-and-towns-2026-12-31.md); sizes are in
   [its report](../reports/settlements/settlement-mesh-and-surface-cost-2026-12-30.md). Preconditions as item 82. Serve the commit that added this item. The first part needs no
   graphics card, but nothing else may run beside it.
 - **Build times, about 2 minutes on a server:** `node scripts/count-settlement-meshes.mjs`, then
@@ -3097,14 +3097,20 @@ were trimmed and levelled offline but not heard in game.
 - **Passes when** the pictures are the same, frame times differ by no more than A varies from itself, people stand again at once on the second visit, and main-thread memory grows by 32 MiB at most over the
   towns visited. `cacheMiB: 0` under `libraryPeople` in `config/exploration.yaml` is the way back.
 
-### 92. Lab queue and mesh cache · first and second visit — passed 2026-12-30
+### 92. Lab queue and mesh cache · first and second visit — measure the second visit again
+
+- **Open since 2026-12-31:** the second visit below took every mesh from disk, yet settled in 36.3 s against 32.3 s on the first, and it has to be the shorter one. A read
+  waited about 870 ms; the same read alone takes about 45 ms in a headless browser. Meshes shared a database with the terrain pages, and a write locks all of one. They now
+  have their own, `drusniel-lab-meshes`. In a small test beside steady writes a read fell from 20 to 5 ms; whether that was the wait in a town only this run shows.
+  Run the first and second visit of B again on the commit under test. Passes when `labCacheReadMs` is under 100 ms a hit and the second visit settles sooner than the first. A long
+  `labQueueWaitMs` (94 s in one run of item 93) is worth a look in the same files.
 
 - **Result (2026-12-30, `npm run qa:ddc` on `252a67060`, A = `5cd4a225b` vs B = `788b50494` with `QA_ALLOW_LOCAL_ASSETS=1`, desktop RTX 4080, 0 browser errors):**
   - `npm run qa:ddc`: passed all 5 browser storage checks (`coldWriteAndDeterminism`, `warmReloadHits`, `corruptionQuarantineAndRecovery`, `multiTabConcurrentAccess`, `clearAndQuotaFallback`).
   - First visit (A B B A, fresh profiles): frame p50 `14.9, 15.0 ms` (A) vs `15.5, 15.5 ms` (B), p95 `33.6, 32.9 ms` vs `33.3, 33.9 ms`, max `73.3, 66.8 ms` vs `59.5, 69.2 ms`, settle wait `34.2, 34.2 s` (A) → `32.3, 32.3 s` (B).
   - Second visit (`B-1-second`, same profile as `B-1`): `labCacheHits = 56`, `labBuilds = 6` (loose stones only → 100% hit rate on cached meshes), `labBuildMs` dropped from `14,810 ms` to `125 ms` (`labCacheReadMs = 48,747 ms`, `labQueueWaitMs = 51,148 ms`, settle wait `36.3 s`, gated by vegetation/cache reads). Evidence: `docs/qa/lab-integration-2026-12-30/item92-*.png`, raw JSON in `tmp/pr23/`.
 
-- Added 2026-12-30 with PR 23 of the [lab integration](../plans/libraries/lab-integration-plumbing-2026-12-30.md#pr-23-lab-work-queue-and-mesh-cache). Preconditions as item 82. A is the commit before the one
+- Added 2026-12-30 with PR 23 of the [lab integration](../plans/libraries/lab-integration-plumbing-2026-12-31.md#pr-23-lab-work-queue-and-mesh-cache). Preconditions as item 82. A is the commit before the one
   that added this item, B that commit, each served from its own build.
 - **Storage in a browser first:** `npm run qa:ddc`. No graphics card needed, but a browser.
 - **First visit, B no slower than A:** `npm run qa:perf -- --headed --settle --qa settlement-approach --burg 21 --warmup 10 --out tmp/pr23/<arm>-<n>.json`, order A B B A, a new `--user-data-dir` for each run.
@@ -3119,7 +3125,7 @@ were trimmed and levelled offline but not heard in game.
 
 - **Result (2026-12-30, `252a67060`, desktop RTX 4080, A = `?surfaces=runtime` vs B = default, order A B B A, fresh profiles, `--warmup 10 --settle --gpuTimings 1`, 0 browser errors):** `settlementSurfaceBakes` dropped from `2` (`4,046, 4,057 ms`) on A to `0` (`0 ms`) on B. Frame p50 `15.3, 16.0 ms` (A) vs `15.5, 16.7 ms` (B), p95 `33.7, 34.3 ms` vs `34.1, 34.2 ms`, GPU p50 `4.56, 4.67 ms` vs `4.60, 4.89 ms`. Settle wait `34.9, 34.5 s` (A) vs `34.7, 73.0 s` (B; `B-2` had a `94 s` `labQueueWaitMs` outlier). Hatleham (`old-market`) A vs B screenshots match in tone and relief with no seam or extra blur (`docs/qa/lab-integration-2026-12-30/item93-*.png`, raw JSON in `tmp/pr28b/`). Still open: visual check of the other four dressings (`dark-quarter`, `black-setts`, `elven-grove`, `umbral-depth`).
 
-- Added 2026-12-30 with PR 28b of [house styles and faster towns](../plans/libraries/lab-integration-house-styles-and-towns-2026-12-30.md#pr-28b-load-the-files-first-world-builder). Preconditions as item 82.
+- Added 2026-12-30 with PR 28b of [house styles and faster towns](../plans/libraries/lab-integration-house-styles-and-towns-2026-12-31.md#pr-28b-load-the-files-first-world-builder). Preconditions as item 82.
   One build serves both arms: A with `--url "http://localhost:5173/?surfaces=runtime"`, B without.
 - **Looks:** the same views of a town in `dark-quarter`, `black-setts`, `old-market`, `elven-grove` and `umbral-depth` on both arms, compared picture by picture. Walls, paving and roofs keep their tone and relief,
   near and far; no seam, no blur beyond what compression explains.

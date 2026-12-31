@@ -38,11 +38,11 @@ export class SimulatorSaves {
     return record ? unzip(record.bytes) : null;
   }
 
-  /** What was kept of a scenario, the newest first. Each is read only when it is its turn. */
+  /** What was kept of a scenario, the newest first, each with `read` for the save itself: that may fail where another does not. */
   async *scenarios(id) {
     for (const key of [id, id + PREVIOUS]) {
       const record = await this.#get(key);
-      if (record) yield { ...record, save: await unzip(record.bytes) };
+      if (record) yield { day: record.day, newest: key === id, read: () => unzip(record.bytes) };
     }
   }
 

@@ -260,8 +260,8 @@ Burg 21 wears `old-market`, with two baked sets. Take one `black-setts` town wit
 
 ### PR 30: one key for all towns, small records, a limit that fits (world builder)
 
-**Largely done with PR 23.** The key follows the finished recipe, the whole store may take 448 MiB with 192 for lab meshes, and records are packed. They are packed without loss, so a kept mesh is the built one bit for bit and the table below was not needed.
-Open: step 4, more reads at once, only if item 92 of the [queue](../../queue/long-run-queue-2026-12-30.md) shows that reads hold a second visit up.
+**Largely done with PR 23.** The key follows the finished recipe, lab meshes may take 192 MiB in a database of their own beside the 256 of everything else (2026-12-31; before, both shared one of 448), and records are packed. They are packed without loss, so a kept mesh is the built one bit for bit and the table below was not needed.
+Open: step 4, more reads at once, only if item 92 of the [queue](../../queue/long-run-queue-2026-12-31.md) shows that reads hold a second visit up.
 
 **Goal.** Any design is built once on a PC, and a region's designs fit on disk.
 
@@ -490,5 +490,5 @@ All three were settled on 30 Dec 2026.
 
 - **Run here, in Node:** the settlement planner for all 1,043 places on the Ilondar map (438 towns, 62 gates, 543 outposts), the recipe checks of both repositories for 308 pooled designs, and the dice for 49 generated houses.
 - **Not run:** mesh generation, a bake, a browser, a graphics card and both test suites. Building a mesh needs the projects' packages, which were not installed. So mesh sizes are estimates and PR 29 comes first.
-- **Quoted, not measured:** 0.1 s a design, 15,000 to 48,000 triangles, 22 to 32 s to arrive and the triangle costs of hewn stone come from the [settlement guide](../../guides/settlements/settlement-rendering-2026-12-30.md) and the [status page](../../status.md). The library's triangle counts come from its own `docs/library.md`.
+- **Quoted, not measured:** 0.1 s a design, 15,000 to 48,000 triangles, 22 to 32 s to arrive and the triangle costs of hewn stone come from the [settlement guide](../../guides/settlements/settlement-rendering-2026-12-31.md) and the [status page](../../status.md). The library's triangle counts come from its own `docs/library.md`.
 - **No code was changed** for this plan.

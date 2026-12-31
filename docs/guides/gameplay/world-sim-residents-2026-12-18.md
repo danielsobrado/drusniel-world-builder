@@ -54,7 +54,7 @@ against them for good, met or not, and the plate says so, but only if they know:
 [what a killing leads to](combat-2026-12-30.md#what-a-killing-leads-to).
 
 **After sleep.** While the player sleeps the simulator runs, and the town takes its people as they are in the morning: see
-[sleep and the World Simulator](sleep-and-simulation-2026-12-30.md).
+[sleep and the World Simulator](sleep-and-simulation-2026-12-31.md).
 
 **Fallback.** Until a town's file arrives, and for any town the export does not cover, the
 residents are the cosmetic ones, exactly as before.

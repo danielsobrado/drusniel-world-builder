@@ -9,6 +9,9 @@ maxTriangles: 6500
 leafPixels: 512
 barkPixels: 512
 materials: {bark: Valleys bark, leaves: Valleys leaves}
+# How the lab's neutral pictures take the species' colours: where on the way from shade to light a leaf begins and how far
+# its own tone carries it, how dark twigs are beside the bark, and the bark's gain. The tones and gain are the lab's own.
+look: {toneBase: 0.35, toneReach: 0.4, twigShade: 0.42, barkGain: 3.1, barkRoughness: 0.9, leafRoughness: 0.8}
 # turned: share of the leaves in their autumn colours. shape: changes to the species' own numbers. A level with few
 # leaves needs them larger than the lab's own. A tree wider than it is high is refused: the game does not draw it.
 species:

@@ -20,11 +20,12 @@ The simulator runs in the page, on a thread that lives for one night: `@drusniel
 [plan](../../plans/libraries/lab-integration-population-simulator-2026-12-30.md) says what was measured. Nothing has to be
 started beside the game, and a built game has it too. The thread reads the map (`maps/`, the one named in `config/sleep.yaml`)
 and its last save, lives through the days ten at a time, hands over the people, and writes the new save once one is awake
-again. If time runs out (20 s), one wakes to the days that did pass.
+again. If time runs out (20 s), one wakes to the days that did pass. Every question to the thread
+and to the disk has that limit, so neither can keep a sleeper in the dark.
 
 **What is kept** is in the browser's database `drusniel-world-sim`: the scenario, the one before it, and its people. It is a save,
 not a cache, and clearing the derived data cache leaves it alone. A save that cannot be read gives way to the one before it,
-and then to a new beginning. Whom the player has slain or met counts as told only once the night is kept.
+and then to a new beginning; either is told again of everybody the player has slain or met. These count as told only once the night is kept.
 
 **The game has a scenario of its own**, "World below", made from the map the first time one sleeps. It covers every town with
 a city or a hold below (the scope `delved`). There is one for all worlds in a browser, and loading an older game does not turn
@@ -62,7 +63,7 @@ To begin again, delete `world-simulator/data/scenarios/world-below` while it is 
 `test/sleep.test.js` against the service, `test/sleep-local-simulator.test.js` against the library itself. On 30 December 2026 in a
 headless Chromium: ten nights of 60 days with a reload after the fifth went on from day 300 to 600, and the page was never held
 up for more than 40 ms. A night of 60 days took 7 to 10 s on that busy machine without a graphics card; most nights are one day.
-Native times: item 94 of the [queue](../../queue/long-run-queue-2026-12-30.md).
+Native times: item 94 of the [queue](../../queue/long-run-queue-2026-12-31.md).
 
 ## Not yet
 

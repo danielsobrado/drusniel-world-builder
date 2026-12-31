@@ -2,8 +2,8 @@
 cache: true                # keep finished meshes between visits; ?labCache=0 builds everything anew
 lanes: auto                # threads during play: 1, or 2 with 9 processor cores or more. A number fixes it
 loadingLanes: 2            # threads while a load is on
-# Share of derivedCache.persistent.maxBytes (editor.config.yaml) that meshes may take. A town
-# takes 36 to 147 MiB, 100 at the median; the oldest meshes go first.
+# What meshes may take on disk, in a database of their own (drusniel-lab-meshes), beside derivedCache.persistent.maxBytes
+# (editor.config.yaml). A town takes 36 to 147 MiB, 100 at the median; the oldest meshes go first.
 cacheMiB: 192
 # Of one design before gzip. The largest of the map is 10; one that is larger is built on every visit.
 maxRecordMiB: 16

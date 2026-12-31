@@ -21,14 +21,14 @@ export class SimulatorScenario {
     Object.assign(this, { saves, readMap });
   }
 
-  /** Goes on with the newest save that can be read, or begins anew. @returns {Promise<'found' | 'created'>} */
+  /** Goes on with the newest save that can be read, or begins anew. @returns {Promise<'found' | 'older' | 'created'>} */
   async open({ scenario: { id, name, seed, scope }, map, changes = {}, maps }) {
     const { name: mapName, text } = await this.readMap(maps, map);
     this.#world = this.#host.loadWorld(text, { mapId: map, name: mapName }).identity;
-    for await (const { save, day } of this.saves.scenarios(id)) {
+    for await (const { day, newest, read } of this.saves.scenarios(id)) {
       try {
-        this.#host.load(save);
-        return 'found';
+        this.#host.load(await read());
+        return newest ? 'found' : 'older';
       } catch (error) {
         console.warn(`The World Simulator could not read its save of day ${day}: ${error.message}`);
       }

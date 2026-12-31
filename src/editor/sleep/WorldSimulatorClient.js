@@ -5,11 +5,12 @@ const COME_INTO_FOCUS = 'promoted';
  * Where the simulator runs: in this page (LocalSimulatorBackend) or as a service (HttpSimulatorBackend).
  * @typedef {object} SimulatorBackend
  * @property {(signal: AbortSignal) => Promise<?{ index: object, files: object }>} people as they were after the last night, or null where nobody has slept yet
- * @property {(signal: AbortSignal) => Promise<'found' | 'created'>} prepare opens the game's scenario for a night
+ * @property {(signal: AbortSignal) => Promise<'found' | 'older' | 'created'>} prepare opens the game's scenario for a night;
+ *   one that is not simply `found` may not know what it was told
  * @property {(told: { slain: string[], evidence: object[], met: string[] }, signal: AbortSignal) => Promise<{ slain: boolean, met: boolean }>} tell what it took in
  * @property {(days: number, signal: AbortSignal) => Promise<{ date: object, people: ?object, events: { day: number, kind: string, message: string }[] }>} live
  *   the events that matter most first
- * @property {() => Promise<void>} keep ends the night: what was told and lived through lasts from here on
+ * @property {(signal: AbortSignal) => Promise<void>} keep ends the night: what was told and lived through lasts from here on
  */
 
 /**
@@ -49,7 +50,7 @@ export class WorldSimulatorClient {
   /** Keeps the night while the player is already awake, and only then counts whom it was told of as told. */
   async #keep(told, heard) {
     try {
-      await this.backend.keep();
+      await this.backend.keep(AbortSignal.timeout(this.config.timeoutMs));
       if (heard.slain) this.slain?.tell(told.slain);
       if (heard.met) this.met?.tell(told.met);
     } catch (error) {
@@ -66,7 +67,7 @@ export class WorldSimulatorClient {
     const { mostDays, news } = this.config;
     await this.#kept;
     return this.#reach(async (signal) => {
-      if (await this.backend.prepare(signal) === 'created') for (const known of [this.slain, this.met]) known?.tell(known.all, false);
+      if (await this.backend.prepare(signal) !== 'found') for (const known of [this.slain, this.met]) known?.tell(known.all, false);
       const slain = this.slain?.untold ?? [], told = { slain, evidence: this.slain?.evidence(slain) ?? [], met: this.met?.untold ?? [] };
       const heard = await this.backend.tell(told, signal);
       const { date, people, events } = await this.backend.live(Math.min(mostDays, Math.max(1, Math.floor(days))), signal);

@@ -1,6 +1,6 @@
 /**
  * What the world builder and its labs agree on. The rules behind the types are in
- * docs/plans/libraries/lab-integration-plumbing-2026-12-30.md; test/labs-contract.test.js holds the adapters to them.
+ * docs/plans/libraries/lab-integration-plumbing-2026-12-31.md; test/labs-contract.test.js holds the adapters to them.
  */
 
 /** 'workshop' is our own building generator, until the House Lab replaces it. */
@@ -12,6 +12,7 @@ export interface LabAttribute { readonly array: Float32Array | Uint8Array | Uint
 /** The shape SettlementMeshData.js packs, so its install path takes lab meshes unchanged. */
 export interface LabPart {
   readonly slot: string;
+  /** The same in every level, but for a mask that only some need: where one is left out it is zero throughout. */
   readonly attributes: Readonly<Record<string, LabAttribute>>;
   readonly index: Uint16Array | Uint32Array | null;
 }
@@ -67,7 +68,7 @@ export interface LabBuilder {
   dispose(): void;
 }
 /** Where the threads keep what they made (LabMeshStore.js). */
-export interface LabCacheSettings { readonly databaseName?: string; readonly maxBytes: number; readonly domainBytes: number; readonly highWatermark: number; readonly lowWatermark: number; readonly maxRecordBytes: number; readonly compression: 'auto' | 'none' }
+export interface LabCacheSettings { readonly databaseName?: string; readonly maxBytes: number; readonly highWatermark: number; readonly lowWatermark: number; readonly maxRecordBytes: number; readonly compression: 'auto' | 'none' }
 export interface LabBuilderOptions {
   readonly workerFactory?: (() => Worker) | null;
   readonly lanes?: number;

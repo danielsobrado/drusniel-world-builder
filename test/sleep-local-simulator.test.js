@@ -86,20 +86,25 @@ test('a save that cannot be read gives way to the one before it, and then to a n
   await client.advance(2);
   await until(() => nights.ended === 2);
   const spoil = async (key) => { const zipped = new Response(new Blob(['{}']).stream().pipeThrough(new CompressionStream('gzip'))); disk.stored.get(key).bytes = new Uint8Array(await zipped.arrayBuffer()); };
-  await spoil(id);
-  const older = game({ disk });
+  const slain = new SlainPeople(shelf());
+  slain.add('told on the lost night');
+  slain.tell(slain.all);
+  disk.stored.get(id).bytes = new Uint8Array(3);
+  const older = game({ disk, slain }), { tell } = older.client.backend, heard = [];
+  older.client.backend.tell = function hear(told, signal) { heard.push(told.slain); return tell.call(this, told, signal); };
   assert.equal((await older.client.advance(1)).date.day, 3);
+  assert.deepEqual(heard, [['told on the lost night']], 'the older one is told again');
   await until(() => older.nights.ended === 1);
   for (const key of [id, `${id}:previous`]) await spoil(key);
   assert.equal((await game({ disk }).client.advance(1)).date.day, 1);
 });
 
 test('one wakes to the days that passed when time is up, and without a simulator when it fails', async () => {
-  const hurried = { ...config, timeoutMs: 40 }, asked = [];
+  const hurried = { ...config, timeoutMs: 400 }, asked = [];
   const connect = () => ({ ask: async (method) => {
     asked.push(method);
     if (method !== 'step') return method === 'open' ? 'found' : method === 'tell' ? { slain: true, met: true } : { index: {}, files: {} };
-    await new Promise((resolve) => { setTimeout(resolve, 30); });
+    await new Promise((resolve) => { setTimeout(resolve, 250); });
     return { date: { day: asked.filter((name) => name === 'step').length * config.sliceDays }, events: [] };
   }, dispose() {} });
   const slow = new WorldSimulatorClient({ config: hurried, backend: new LocalSimulatorBackend({ config: hurried, maps: '', saves: null, connect }) });
@@ -107,6 +112,22 @@ test('one wakes to the days that passed when time is up, and without a simulator
   const broken = game({ spoil: (method) => { if (method === 'step') throw new Error('broken'); } });
   assert.equal(await broken.client.advance(1), null);
   assert.deepEqual(broken.nights, { begun: 1, ended: 1 });
+});
+
+test('a thread or a disk that never answers holds nobody asleep', async (t) => {
+  // Node does not wait for the timers of `AbortSignal.timeout`.
+  const awake = setInterval(() => {}, 1000);
+  t.after(() => clearInterval(awake));
+  const hurried = { ...config, timeoutMs: 60 }, never = new Promise(() => {}), date = { day: 1 };
+  for (const mute of ['open', 'step', 'people', 'keep']) {
+    let ended = 0;
+    const connect = () => ({ ask: (method) => (method === mute ? never : Promise.resolve({ open: 'found', tell: { slain: true, met: true }, step: { date, events: [] }, people: { index: {}, files: {} } }[method])), dispose: () => { ended += 1; } });
+    const client = new WorldSimulatorClient({ config: hurried, backend: new LocalSimulatorBackend({ config: hurried, maps: '', saves: { people: () => never }, connect }) });
+    assert.equal(Boolean(await client.advance(1)), mute === 'keep', mute);
+    await until(() => ended === 1);
+    assert.equal(await client.current(), null);
+    if (mute === 'keep') assert.ok(await client.advance(1), 'the next night begins all the same');
+  }
 });
 
 test('the thread answers each question, passes on faults and can be ended', async () => {

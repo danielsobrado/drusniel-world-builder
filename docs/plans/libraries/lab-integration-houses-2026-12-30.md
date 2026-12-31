@@ -33,7 +33,7 @@ with z negated. Three are real fixes: `masonry/CourseLattice.js`, `masonry/Curve
 | `near` | 251,901 | 19,497,246 |
 | `middle` | 33,992 | 2,814,084 |
 | `far` | 15,400 | 1,122,036 |
-| A pooled house here, near ([guide](../../guides/settlements/settlement-rendering-2026-12-30.md)) | 15,000 to 48,000 | To measure |
+| A pooled house here, near ([guide](../../guides/settlements/settlement-rendering-2026-12-31.md)) | 15,000 to 48,000 | To measure |
 
   **So our near tier takes the library's `middle`,** and `near` is for a house the player stands in front of, if at all.
 - **New in 0.3:** `createHouseCrowd` with GPU culling and `createSettlement` with merged stand-ins for far districts. We have both: `SettlementDrawGroups.js` and the district skylines. Two systems would fight over the same
@@ -108,7 +108,7 @@ change generators in the library first.**
 The follow-up [visual phase](lab-integration-visual-cohesion-2026-12-30.md) covers the workmanship, relief, windows, planting and
 distance comparisons. Keep the PR 11 generator comparison separate from the finish comparison.
 
-**Done on 2026-12-30,** except the acceptance on the PC (item 95 of the [queue](../../queue/long-run-queue-2026-12-30.md)). It differs from the text below: the switch is `townHouses: library` in `config/labs.yaml`, on, with `?townHouses=workshop` for a comparison;
+**Done on 2026-12-30,** except the acceptance on the PC (item 95 of the [queue](../../queue/long-run-queue-2026-12-31.md)). It differs from the text below: the switch is `townHouses: library` in `config/labs.yaml`, on, with `?townHouses=workshop` for a comparison;
 near is the library's `street` and far its `middle`, since its `far` lost the shape of a house at 84 m; the houses are routed in `SettlementMeshWorkerClient.js`, not in `SettlementMeshData.js`. Against ours, over 154 houses:
 near triangles 1.03 at the median and 1.89 at most, footprint within 8 cm, roof top within 0.71 m.
 
@@ -119,7 +119,7 @@ near triangles 1.03 at the median and 1.89 at most, footprint within 8 cm, roof 
 | File | Change |
 |---|---|
 | `package.json`, `scripts/lib/lab-entries.mjs` *(new in PR 1)* | Dependency by full hash; entries for Vite |
-| `src/labs/houses.js` *(new)* | The adapter; see the [sketch](lab-integration-plumbing-2026-12-30.md#adapter-sketches) |
+| `src/labs/houses.js` *(new)* | The adapter; see the [sketch](lab-integration-plumbing-2026-12-31.md#adapter-sketches) |
 | `src/editor/world/settlements/view/SettlementMeshData.js` | `archetype: 'house'` goes to the library when the switch is on |
 | `src/editor/world/settlements/view/SettlementPrototypePool.js` | `install` takes both |
 | `src/editor/world/settlements/view/SettlementHouseLod.js` | Not used for library houses: their levels come from one build |
@@ -147,7 +147,7 @@ return { data: { archetype: 'house', near: parts(near), far: parts(far), houseLo
 
 **Textures.** With our materials the library's own are never loaded, so `setHouseTextureBase` is not needed. `stone-grain.webp` is already in `public/assets/textures/construction/`.
 
-**Data flow, cache and budget** as in [PR 23](lab-integration-plumbing-2026-12-30.md#pr-23-lab-work-queue-and-mesh-cache). A pair of `middle` and `far` is 3.9 MB, against a 16 MiB limit for a record.
+**Data flow, cache and budget** as in [PR 23](lab-integration-plumbing-2026-12-31.md#pr-23-lab-work-queue-and-mesh-cache). A pair of `middle` and `far` is 3.9 MB, against a 16 MiB limit for a record.
 
 **What hangs on a house besides its mesh.** Doors and their openings, light in windows, collision, rooms behind doors, chimney smoke, doorsteps. Each reads the old recipe or its parts. `./collision` gives colliders and walk maps, but switching to them moves where a player can
 stand. **In this PR, only the picture changes:** openings, storeys and footprint must be equal, and a test compares them.
@@ -188,7 +188,7 @@ Baselines: town GPU p50 20.4 ms on that laptop since 25 Dec 2026 ([performance p
 
 ## PR 12: walls (world builder)
 
-**Done on 2026-12-30,** except the look at them on the PC (item 98 of the [queue](../../queue/long-run-queue-2026-12-30.md)). `walls: library` in `config/labs.yaml` is on; `?walls=workshop` compares.
+**Done on 2026-12-30,** except the look at them on the PC (item 98 of the [queue](../../queue/long-run-queue-2026-12-31.md)). `walls: library` in `config/labs.yaml` is on; `?walls=workshop` compares.
 
 - **Where it joins:** the library offers the two halves of `generateWall`, `planWall` and `buildWallPiece`. Our two construction workers call them through `src/labs/walls.js`, so records, edits, collision, levels and streaming are untouched, and `known` was not needed.
 - **The same walls:** after PR 9 both copies hold the same code. `test/lab-walls.test.js` compares all seven styles, with an arch, on uneven ground: equal plans, and vertices within 0.1 mm at every level. A new version of the library that builds another wall fails there.

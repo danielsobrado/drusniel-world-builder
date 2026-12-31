@@ -25,7 +25,7 @@ All of `src/editor/stylized/` is 561 JavaScript files with 83,328 lines, but tha
 
 - **Entries:** `.`, `./three`, `./worker`. There is no `./presets`; species and plants come from the root: 40 tree species, 115 plants, 18 grasses.
 - **Levels are numbers from 0 to 3** for trees and plants. Every mesh carries `motion`, four numbers a vertex for the wind.
-- **The builder throws without workers,** and its cache is on disk only. We need neither (see the [contract](lab-integration-plumbing-2026-12-30.md)).
+- **The builder throws without workers,** and its cache is on disk only. We need neither (see the [contract](lab-integration-plumbing-2026-12-31.md)).
 - **Growing is fast enough for a worker** (measured here, one tree of seed 3, each level by itself):
 
 | Species | Level 0 | Level 1 | Level 2 | Level 3 |
@@ -55,7 +55,7 @@ export const GROWTH_VERSION: string;                    // __GROWTH_VERSION__, s
 
 ## PR 20: one biome (world builder)
 
-**Built on 2026-12-30, not accepted yet:** item 97 of the [queue](../../queue/long-run-queue-2026-12-30.md) decides. Two oaks, two beeches and two maples stand among the meadow trees of the temperate deciduous forest (tile 6).
+**Built on 2026-12-30, not accepted yet:** item 97 of the [queue](../../queue/long-run-queue-2026-12-31.md) decides. Two oaks, two beeches and two maples stand among the meadow trees of the temperate deciduous forest (tile 6).
 
 **The way taken is shorter than the one below.** `npm run bake:valleys-trees` grows the trees of `config/valleys-trees.yaml` into GLBs laid out like our own trees. Leaf colours, wind, canopy light, middle and far levels and impostors
 then work without a change, nothing is grown on the player's PC, and there is no adapter, worker job or cache. So `src/labs/valleys.js`, `TreeLodAssembler.js` and the `grown: { species, seed, age }` rows below were not needed.
@@ -76,7 +76,7 @@ The rest of this section is the plan as it was.
 | File | Change |
 |---|---|
 | `package.json`, `scripts/lib/lab-entries.mjs` *(new in PR 1)*, `THIRD_PARTY_NOTICES.md` | The dependency |
-| `src/labs/valleys.js` *(new)* | See the [sketch](lab-integration-plumbing-2026-12-30.md#adapter-sketches) |
+| `src/labs/valleys.js` *(new)* | See the [sketch](lab-integration-plumbing-2026-12-31.md#adapter-sketches) |
 | `src/editor/stylized/TreeLodAssembler.js` | Takes levels from the adapter in place of a loaded model |
 | `src/editor/stylized/StylizedVariantResidency.js` | A variant may be grown as well as fetched |
 | `src/editor/stylized/impostor/TreeImpostorBaker.js` | Bakes from the same meshes |

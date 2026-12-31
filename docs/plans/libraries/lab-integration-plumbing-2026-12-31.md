@@ -225,7 +225,8 @@ pays off before any lab is swapped, because the generator we have goes through i
 `src/labs/labCacheKey.js`, `config/labs.yaml`, `scripts/generate-workshop-version.mjs`, `test/lab-builder.test.js`, `test/lab-mesh-cache.test.js`.
 
 **Changed.** `SettlementMeshWorkerClient.js` keeps its interface and calls the builder. `src/cache/DerivedCacheKey.js` gets
-`CACHE_DOMAINS.LAB_MESH`. `src/cache/IndexedDbDerivedCacheStore.js` gets a byte limit by domain. `vite.config.js` gets
+`CACHE_DOMAINS.LAB_MESH`. Lab meshes have a database of their own
+(`LabMeshStore.js`), so that they need not wait for terrain pages being written. `vite.config.js` gets
 `worker: { format: 'es' }`, which dynamic imports inside a worker need in a production build.
 
 ```js

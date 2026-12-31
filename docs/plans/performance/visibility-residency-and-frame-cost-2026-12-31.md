@@ -19,7 +19,7 @@ to start loading now. Treating those as one decision can make a faster screensho
 | 5 | Restore the surface in stages during indoor play | Item 59 saw 36–120 s to exit after reloading underground. Full background loading reduced that to about 5 s but caused stutter. |
 
 These are historical observations on different routes and machines. Do not add savings across rows.
-See [queue items 59, 66, 77, 83, 89, 92 and 93](../../queue/long-run-queue-2026-12-30.md) and the
+See [queue items 59, 66, 77, 83, 89, 92 and 93](../../queue/long-run-queue-2026-12-31.md) and the
 [town cost report](../../reports/settlements/settlement-mesh-and-surface-cost-2026-12-30.md).
 At 60 FPS a frame has 16.67 ms. The earlier moving-town GPU median of 20.4 ms needs about 3.74 ms back just to reach that budget.
 CPU submission and GPU work can overlap. Use presented frames to decide the winner.

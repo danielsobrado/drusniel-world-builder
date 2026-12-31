@@ -27,7 +27,7 @@ function positive(value, name, { whole = false } = {}) {
  *
  * @param {object} source
  * @param {{ search?: string, cores?: number, derivedCache?: object }} surroundings `derivedCache` is that block of
- *   editor.config.yaml: lab meshes are a part of its budget, and are kept only where it is on
+ *   editor.config.yaml: lab meshes are kept only where it is on, and make room as it does
  */
 export function resolveLabsConfig(source, { search = '', cores = 4, derivedCache } = {}) {
   if (!source || typeof source !== 'object' || Array.isArray(source)) throw new Error('labs must be an object.');
@@ -37,7 +37,7 @@ export function resolveLabsConfig(source, { search = '', cores = 4, derivedCache
   if (!Array.isArray(source.valleysBiomes) || !source.valleysBiomes.every(tile => Number.isInteger(tile) && tile >= 0)) throw new Error('labs.valleysBiomes must be a list of terrain ids.');
   const lanes = source.lanes === 'auto' ? lanesFor(cores) : positive(source.lanes, 'lanes', { whole: true });
   const loadingLanes = positive(source.loadingLanes, 'loadingLanes', { whole: true });
-  const domainBytes = positive(source.cacheMiB, 'cacheMiB') * MIB, maxRecordBytes = positive(source.maxRecordMiB, 'maxRecordMiB') * MIB;
+  const maxBytes = positive(source.cacheMiB, 'cacheMiB') * MIB, maxRecordBytes = positive(source.maxRecordMiB, 'maxRecordMiB') * MIB;
   const wanted = new URLSearchParams(search), { persistent } = derivedCache ?? {};
   const caching = wanted.get('labCache'), cached = (caching === null ? source.cache : caching !== '0') && wanted.get('ddc') !== '0';
   const kept = cached && derivedCache?.enabled !== false && persistent?.enabled;
@@ -47,7 +47,7 @@ export function resolveLabsConfig(source, { search = '', cores = 4, derivedCache
   const packs = wanted.get('rockPacks'), rockPacks = packs === null ? source.rockPacks : packs !== '0';
   const valleysBiomes = Object.freeze(wanted.get('valleys') === '0' ? [] : [...source.valleysBiomes]);
   return Object.freeze({ lanes, loadingLanes, bakedSurfaces, townHouses, walls, rockPacks, valleysBiomes, cache: kept ? Object.freeze({
-    maxBytes: persistent.maxBytes, highWatermark: persistent.highWatermark, lowWatermark: persistent.lowWatermark,
-    compression: derivedCache.records?.compression ?? 'auto', domainBytes, maxRecordBytes,
+    maxBytes, highWatermark: persistent.highWatermark, lowWatermark: persistent.lowWatermark,
+    compression: derivedCache.records?.compression ?? 'auto', maxRecordBytes,
   }) : null });
 }

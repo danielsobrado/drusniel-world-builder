@@ -151,8 +151,7 @@ test('the settings are checked, and follow the processor and the address', () =>
   const resolve = (extra, around) => resolveLabsConfig({ ...source, ...extra }, { derivedCache, ...around });
   assert.deepEqual([2, 8, 9, 12, 64].map((cores) => resolve({}, { cores }).lanes), [1, 1, 2, 2, 2]);
   assert.equal(resolve({ lanes: 3 }).lanes, 3);
-  assert.equal(resolve().cache.domainBytes, 192 * 2 ** 20);
-  assert.equal(resolve().cache.maxBytes, 5);
+  assert.equal(resolve().cache.maxBytes, 192 * 2 ** 20, 'beside what the rest of the cache may take');
   for (const search of ['?labCache=0', '?ddc=0']) assert.equal(resolve({}, { search }).cache, null);
   assert.equal(resolve({ cache: false }).cache, null);
   assert.ok(resolve({ cache: false }, { search: '?labCache=1' }).cache);

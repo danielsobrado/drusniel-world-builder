@@ -41,7 +41,7 @@ test('a species grows the same each time, within its triangle limit, with only t
 
 test('the share of turned leaves goes from summer to autumn colours', () => {
   const redness = turned => {
-    const { data } = leafPicture(findSpecies('maple'), { size: 64, turned });
+    const { data } = leafPicture(findSpecies('maple'), { size: 64, turned, look: settings.look });
     let sum = 0;
     for (let at = 0; at < data.length; at += 4) if (data[at + 3] > 128) sum += data[at] - data[at + 1];
     return sum;

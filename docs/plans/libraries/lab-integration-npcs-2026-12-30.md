@@ -13,7 +13,7 @@ Part of the [lab integration plan](lab-integration-plan-2026-12-30.md). PRs 7, 8
 - **Bodies are built again on every visit.** We pass no `cacheBytes`, and the default keeps nothing.
 
 **Baselines.** Market square of Hatleham, RTX 5050 laptop, 1280 × 720: 14.9 ms with the library against 14.7 without, 15 draw calls each
-([queue item 86](../../queue/long-run-queue-2026-12-30.md)). That run is older than the current library commit. Building the two crowd levels of one body took 86 to 206 ms in a worker-like
+([queue item 86](../../queue/long-run-queue-2026-12-31.md)). That run is older than the current library commit. Building the two crowd levels of one body took 86 to 206 ms in a worker-like
 run (measured here), for 1.4 to 1.6 MB with motion.
 
 ## PR 7: options for the resident mapping (NPCs)

@@ -116,7 +116,7 @@ is the dedicated queue for outstanding water/FFT hardware work. Before further
 ocean optimization or enabling experimental flags, read it and check which
 gates have actually passed. When the user explicitly confirms the GPU/PC is
 available for these runs, execute the pending gates in order, following the
-[long-run queue preconditions](docs/queue/long-run-queue-2026-12-30.md). Do not start
+[long-run queue preconditions](docs/queue/long-run-queue-2026-12-31.md). Do not start
 headed tests or long captures without that permission. Record the tested SHA,
 adapter, commands, results, evidence paths and remaining blockers in the TODO;
 update its date and links after editing. CPU tests, theoretical operation counts
@@ -161,7 +161,7 @@ row there with the times of its effect, and a new animal its `life` (and `bite`,
 ## Sleep and the World Simulator
 
 The World Simulator moves on only while the player sleeps, in a scenario of the game's own — see
-[sleep and the World Simulator](docs/guides/gameplay/sleep-and-simulation-2026-12-30.md). The game must work without it. Never step or change any other
+[sleep and the World Simulator](docs/guides/gameplay/sleep-and-simulation-2026-12-31.md). The game must work without it. Never step or change any other
 scenario from the game, and go through `WorldSimulatorClient`. Before each night it tells whom the player has slain (`SlainPeople`) and met
 (`ResidentMemory`).
 Its rules are the Population Simulator's, in that library's repository: change them there, move the pin and run `npm run export:world-sim`.

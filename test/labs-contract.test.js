@@ -20,6 +20,9 @@ const GENERATORS = [
   { generator: stones, good: [{ archetype: 'boulder', seed: 7 }, { archetype: 'shard', seed: 4294967295 }], bad: [undefined, { archetype: 'cheese', seed: 1 }, { archetype: 'boulder', seed: 'x' }] },
 ];
 
+/** Masks that only some levels need (contract.d.ts, `LabPart`). */
+const MASKS = new Set(['houseRelief']);
+
 const LAB_IMPORT = /(?:\bfrom|\bimport)\s*\(?\s*['"](?:@drusniel\/|procedural-texture-lab)/;
 /** Files whose only purpose is to be a lab's worker. */
 const WORKER_ENTRIES = new Set(['src/editor/people/made/npcBody.worker.js']);
@@ -41,7 +44,7 @@ for (const { generator, good, bad } of GENERATORS) {
       const meshes = make();
       assert.deepEqual(make(), meshes);
       assert.deepEqual(meshes.length, new Set(Object.values(generator.tiers)).size);
-      const layoutOf = ({ slot, attributes }) => `${slot} ${Object.entries(attributes).map(([name, { itemSize }]) => `${name}:${itemSize}`)}`;
+      const layoutOf = ({ slot, attributes }) => `${slot} ${Object.entries(attributes).filter(([name]) => !MASKS.has(name)).map(([name, { itemSize }]) => `${name}:${itemSize}`)}`;
       const layouts = new Set(meshes[0].parts.map(layoutOf));
       for (const { parts, bounds, triangles, bytes } of meshes) {
         assert.ok(parts.length > 0 && parts.every((part) => layouts.has(layoutOf(part))), 'one layout at every level');

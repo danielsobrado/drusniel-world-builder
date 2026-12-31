@@ -1,7 +1,7 @@
 # Lab integration: Population Simulator
 
 Part of the [lab integration plan](lab-integration-plan-2026-12-30.md). PRs 14, 15, 16 and 25. Version 0.1.0-beta.0, pinned here at its
-head `bee5130`. All four are done (30 December); item 94 of the [queue](../../queue/long-run-queue-2026-12-30.md) checks a night on the desktop.
+head `bee5130`. All four are done (30 December); item 94 of the [queue](../../queue/long-run-queue-2026-12-31.md) checks a night on the desktop.
 
 ## What happens today
 
@@ -22,7 +22,7 @@ Run here with the game's own scenario: 79 towns, 631,345 people, 1,699 of them n
 | Save | 35.7 MB of JSON, 45 MB after four years; 1.84 MB with gzip in about 50 ms |
 | Load a save | 0.62 s |
 
-The [sleep guide](../../guides/gameplay/sleep-and-simulation-2026-12-30.md) gives about 5 s a night for Python and 9 s for the first. The screen is dark for at least 2.4 s anyway, so a night in the browser fits.
+The [sleep guide](../../guides/gameplay/sleep-and-simulation-2026-12-31.md) gives about 5 s a night for Python and 9 s for the first. The screen is dark for at least 2.4 s anyway, so a night in the browser fits.
 
 - **Parity holds:** the library's three fixtures of the first engine give the same digests.
 - **The export fits the game:** same 79 files and the same people as `public/world-sim/`. Underground towns are equal in all 79. It differs in the map's fingerprint, the length of checksums, camps, and some introductions; the game checks only schema and version.
@@ -177,7 +177,7 @@ to measure.
 | `config/sleep.yaml` | `backend: local` |
 | `scripts/export-world-sim.mjs` *(new)* | Writes `public/world-sim/` with the library, in Node. With `--check` it fails when the files are out of date |
 | `vite.config.js` | The simulator proxy only when `backend: http` |
-| `docs/guides/gameplay/sleep-and-simulation-2026-12-30.md`, `docs/guides/gameplay/world-sim-residents-2026-12-18.md` | How it works now |
+| `docs/guides/gameplay/sleep-and-simulation-2026-12-31.md`, `docs/guides/gameplay/world-sim-residents-2026-12-18.md` | How it works now |
 
 **The export changes who has an introduction** and the look of checksums. The 1,699 ids stay. Compare before and after and look at a few residents by hand.
 

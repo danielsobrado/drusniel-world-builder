@@ -13,7 +13,7 @@ import { createFakeIndexedDb } from './helpers/fakeIndexedDb.js';
 
 const MIB = 2 ** 20, LEVELS = ['near', 'far'];
 const STYLE = { key: 'granite-slate', style: 'granite', topStyle: 'slate', finishes: ['limewash'] };
-const settings = { databaseName: 'test', maxBytes: 448 * MIB, highWatermark: 0.9, lowWatermark: 0.75, domainBytes: 192 * MIB, maxRecordBytes: 32 * MIB, compression: 'auto' };
+const settings = { databaseName: 'test', maxBytes: 192 * MIB, highWatermark: 0.9, lowWatermark: 0.75, maxRecordBytes: 32 * MIB, compression: 'auto' };
 
 /** What a lane does with a job, with the store of its writer. */
 function laneOver(indexedDB, extra = {}) {
@@ -80,31 +80,21 @@ test('a full disk and a damaged record cost a build, never a building', async ()
   } finally { console.warn = warn; }
 });
 
-test('a domain over its limit makes room among its own, and only then does everybody', async () => {
-  const { LAB_MESH, TERRAIN_PAGE } = CACHE_DOMAINS, indexedDB = createFakeIndexedDb();
-  const open = (domainMaxBytes) => new IndexedDbDerivedCacheStore({ indexedDB, storage: null, databaseName: 'limits', maxBytes: 1000, highWatermark: 1, lowWatermark: 0.8, domainMaxBytes });
-  // The main thread knows no limit of its own, yet has to keep the totals of both.
-  const main = open(), lab = open({ [LAB_MESH]: 300 }), { now } = Date;
+test('meshes have a database of their own, where the oldest make room and terrain pages do not count', async () => {
+  const indexedDB = createFakeIndexedDb(), { databaseName, ...limits } = settings, { now } = Date;
+  const pages = new IndexedDbDerivedCacheStore({ indexedDB, storage: null });
+  await pages.put('page', new Uint8Array(100), { domain: CACHE_DOMAINS.TERRAIN_PAGE });
+  const stored = (name) => [...indexedDB.getRawStore(name, 'blobs').values()];
+  await laneOver(indexedDB, { ...limits, databaseName: undefined })({ style: STYLE, kind: 'barrels', variant: 0 });
+  const [{ bytes: { byteLength } }] = stored('drusniel-lab-meshes');
+  assert.deepEqual(stored(pages.databaseName).map(({ key }) => key), ['page']);
   let time = 1;
   Date.now = () => (time += 1);
   try {
-    const put = (store, name, bytes, domain) => store.put(name, new Uint8Array(bytes), { domain });
-    await put(main, 't1', 400, TERRAIN_PAGE);
-    for (const name of ['m1', 'm2', 'm3']) await put(lab, name, 100, LAB_MESH);
-    await put(main, 't2', 100, TERRAIN_PAGE);
-    assert.equal((await put(lab, 'm4', 100, LAB_MESH)).evictedCount, 2, 'down to four fifths of its limit');
-    const held = () => [...indexedDB.getRawStore('limits', 'blobs').keys()].sort();
-    assert.deepEqual(held(), ['m3', 'm4', 't1', 't2']);
-    assert.deepEqual(indexedDB.getRawStore('limits', 'meta').get('__ddc_totals__'), { key: '__ddc_totals__', totalBytes: 700, domainBytes: { [LAB_MESH]: 200, [TERRAIN_PAGE]: 500 } });
-    assert.equal((await put(lab, 'huge', 301, LAB_MESH)).stored, false);
-    await put(main, 't3', 350, TERRAIN_PAGE);
-    assert.deepEqual(held(), ['m3', 'm4', 't2', 't3'], 'the oldest of all goes when all is full');
-    await main.delete('m3');
-    assert.deepEqual(indexedDB.getRawStore('limits', 'meta').get('__ddc_totals__').domainBytes, { [LAB_MESH]: 100, [TERRAIN_PAGE]: 450 });
-    // A record from before domains were counted is counted anew.
-    indexedDB.getRawStore('limits', 'meta').set('__ddc_totals__', { key: '__ddc_totals__', totalBytes: 550 });
-    await put(lab, 'm5', 100, LAB_MESH);
-    assert.deepEqual(indexedDB.getRawStore('limits', 'meta').get('__ddc_totals__').domainBytes, { [LAB_MESH]: 200, [TERRAIN_PAGE]: 450 });
+    const small = laneOver(indexedDB, { databaseName: 'small', maxBytes: Math.ceil(byteLength * 2.5), highWatermark: 1 });
+    for (const seed of [1, 2, 3, 4]) await small({ style: { ...STYLE, finishes: ['limewash', 'ochre'].slice(seed % 2), key: `town-${seed}` }, kind: 'barrels', variant: seed });
+    assert.equal(indexedDB.getBlobPutCount(), 6, 'one page, and five meshes');
+    assert.ok(stored('small').length > 0 && stored('small').reduce((sum, { bytes }) => sum + bytes.byteLength, 0) <= byteLength * 2.5);
   } finally { Date.now = now; }
 });
 

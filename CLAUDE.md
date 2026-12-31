@@ -135,7 +135,7 @@ Rerun its measurement command before proposing PVS or occlusion work again.
 
 Timed runs, anything that opens test windows, and long headless captures do not
 run while the user is at the PC. Add them to the
-[long-run queue](docs/queue/long-run-queue-2026-12-30.md) with the command, server,
+[long-run queue](docs/queue/long-run-queue-2026-12-31.md) with the command, server,
 SHA, preconditions and what to check afterwards, and carry on with the rest of
 the task. Run the queue only when the user says in chat that the PC is free
 (night or away), only the items they cover, after checking its preconditions.
@@ -165,7 +165,7 @@ is the dedicated queue for outstanding water/FFT hardware work. Before further
 ocean optimization or enabling experimental flags, read it and check which
 gates have actually passed. When the user explicitly confirms the GPU/PC is
 available for these runs, execute the pending gates in order, following the
-[long-run queue preconditions](docs/queue/long-run-queue-2026-12-30.md). Do not start
+[long-run queue preconditions](docs/queue/long-run-queue-2026-12-31.md). Do not start
 headed tests or long captures without that permission. Record the tested SHA,
 adapter, commands, results, evidence paths and remaining blockers in the TODO;
 update its date and links after editing. CPU tests, theoretical operation counts
@@ -234,7 +234,7 @@ style, never through realm branches in code.
 ## Settlements
 
 Towns are drawn by `SettlementView` from derived plans — see
-[settlement rendering](docs/guides/settlements/settlement-rendering-2026-12-30.md). Surface textures are
+[settlement rendering](docs/guides/settlements/settlement-rendering-2026-12-31.md). Surface textures are
 per-settlement dressings loaded on approach through `SettlementSurfaceLibrary`;
 do not load them at startup, and keep tintable sets (plaster, stone, roof,
 timber) neutral, because the workshop's vertex colours already carry the hue.
@@ -315,7 +315,7 @@ row there with the times of its effect, and a new animal its `life` (and `bite`,
 ## Sleep and the World Simulator
 
 The World Simulator moves on only while the player sleeps, in a scenario of the game's own — see
-[sleep and the World Simulator](docs/guides/gameplay/sleep-and-simulation-2026-12-30.md). The game must work without it. Never step or change any other
+[sleep and the World Simulator](docs/guides/gameplay/sleep-and-simulation-2026-12-31.md). The game must work without it. Never step or change any other
 scenario from the game, and go through `WorldSimulatorClient`. Before each night it tells whom the player has slain (`SlainPeople`) and met
 (`ResidentMemory`).
 Its rules are the Population Simulator's, in that library's repository: change them there, move the pin and run `npm run export:world-sim`.

@@ -26,7 +26,7 @@ After changing [the YAML](../../../config/frame-architecture.yaml), regenerate w
 `node scripts/generate-frame-architecture.mjs`. Start the normal dev server. Substitute its actual URL below.
 Keep the browser in front with no competing benchmark. Record SHA, driver, browser, adapter, seed, clock, weather, resolution and DPR.
 Confirm WebGPU and first-instance support. Confirm the library house provider is active for tier trials.
-Use [queue items 92 and 93](../../queue/long-run-queue-2026-12-30.md) as prior RTX 4080 evidence.
+Use [queue items 92 and 93](../../queue/long-run-queue-2026-12-31.md) as prior RTX 4080 evidence.
 Item 92 recorded 56 second-visit hits and 125 ms of generation but 36.3 s to settle. Item 93 includes a 73 s outlier.
 Keep file surfaces fixed. Record labCacheReadMs, labBuildMs, labQueueWaitMs and vegetation readiness independently.
 Separate a same-session return (warm geometry window) from a page reload (persistent records only). Watch for more

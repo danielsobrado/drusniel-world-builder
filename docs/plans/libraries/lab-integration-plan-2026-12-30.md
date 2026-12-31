@@ -7,14 +7,14 @@ Status of the work belongs in [status.md](../../status.md), not here.
 | Read this | For |
 |---|---|
 | This page | Summary, architecture, contract in short, PR table, order, risks, decisions |
-| [Shared plumbing and contract](lab-integration-plumbing-2026-12-30.md) | PRs 1, 2, 23, 26: pins, `src/labs/`, work queue, cache, budgets, packages |
+| [Shared plumbing and contract](lab-integration-plumbing-2026-12-31.md) | PRs 1, 2, 23, 26: pins, `src/labs/`, work queue, cache, budgets, packages |
 | [Stones](lab-integration-stones-2026-12-30.md) | PRs 5, 6, 17 |
 | [Textures](lab-integration-textures-2026-12-30.md) | PRs 3, 4, 18, 28 |
 | [NPCs](lab-integration-npcs-2026-12-30.md) | PRs 7, 8, 22 |
 | [Houses](lab-integration-houses-2026-12-30.md) | PRs 9 to 13, 24, 27 |
 | [Population Simulator](lab-integration-population-simulator-2026-12-30.md) | PRs 14, 15, 16, 25 |
 | [Valleys](lab-integration-valleys-2026-12-30.md) | PRs 19, 20, 21 |
-| [House styles and faster towns](lab-integration-house-styles-and-towns-2026-12-30.md) | PRs 23, 24 and 28 in detail, and 29 to 31. Governs town recipes and caching |
+| [House styles and faster towns](lab-integration-house-styles-and-towns-2026-12-31.md) | PRs 23, 24 and 28 in detail, and 29 to 31. Governs town recipes and caching |
 | [Visual cohesion](lab-integration-visual-cohesion-2026-12-30.md) | PRs 32–40. What crosses the lab boundary, where to integrate it and which looks to compare |
 | [Visual gauntlet and blind critic prompts](lab-integration-visual-gauntlet-2026-12-30.md) | Control scenes, native timing, independent votes and promotion rules |
 
@@ -41,7 +41,7 @@ performance gain. A cost-neutral artistic preference can remain selectable. Keep
 independent of the old generator, which PR 13 removes.
 
 The sections on the initial audit, delivery options and original waves below explain the first 28 units. For later
-decisions use [house styles and faster towns](lab-integration-house-styles-and-towns-2026-12-30.md) and
+decisions use [house styles and faster towns](lab-integration-house-styles-and-towns-2026-12-31.md) and
 [visual cohesion](lab-integration-visual-cohesion-2026-12-30.md). The main rules carry through.
 
 1. Let labs generate data. Use our workers or bake offline, as the Valleys tree pipeline does.
@@ -120,7 +120,7 @@ flowchart LR
 
 ## The shared contract in short
 
-The [full contract](lab-integration-plumbing-2026-12-30.md#the-contract) has the types and the lifecycle.
+The [full contract](lab-integration-plumbing-2026-12-31.md#the-contract) has the types and the lifecycle.
 
 | Topic | Rule |
 |---|---|
@@ -315,7 +315,7 @@ and they stay as they are.
 | Convert Python saves | Keeps history | A converter for a large state between two engines, used once |
 | Keep Python for old games | Nothing is lost | Two engines stay on the game's path |
 
-The switch to local simulation has landed. See [sleep and the World Simulator](../../guides/gameplay/sleep-and-simulation-2026-12-30.md) for current save behaviour.
+The switch to local simulation has landed. See [sleep and the World Simulator](../../guides/gameplay/sleep-and-simulation-2026-12-31.md) for current save behaviour.
 
 ### 3. LLM narration and dialogue
 

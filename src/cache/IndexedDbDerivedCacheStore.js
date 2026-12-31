@@ -12,7 +12,7 @@ const LAST_USED_INDEX = 'lastUsed';
 const DATABASE_VERSION = 2;
 const DEFAULT_STORAGE_HEADROOM_RATIO = 0.25;
 const DEFAULT_TOUCH_INTERVAL_MS = 10_000;
-// Shared byte totals in the meta store, of everything and of each domain. It has no lastUsed, so the LRU index skips it.
+// Shared byte total in the meta store. It has no lastUsed, so the LRU index skips it.
 const TOTALS_KEY = '__ddc_totals__';
 
 function createTransaction(db, stores, mode) {
@@ -21,16 +21,6 @@ function createTransaction(db, stores, mode) {
   } catch {
     return db.transaction(stores, mode);
   }
-}
-
-/** What is stored, by domain and in all, or null where it is not known: a new database, one cleared, or an older record. */
-function readTotals(record) {
-  return Number.isFinite(record?.totalBytes) && record.domainBytes ? { totalBytes: record.totalBytes, domainBytes: { ...record.domainBytes } } : null;
-}
-
-function addBytes(totals, domain, bytes) {
-  totals.totalBytes = Math.max(0, totals.totalBytes + bytes);
-  totals.domainBytes[domain] = Math.max(0, (totals.domainBytes[domain] ?? 0) + bytes);
 }
 
 function toStoredBytes(record) {
@@ -57,11 +47,8 @@ export class IndexedDbDerivedCacheStore {
     lowWatermark = 0.75,
     storageHeadroomRatio = DEFAULT_STORAGE_HEADROOM_RATIO,
     touchIntervalMs = DEFAULT_TOUCH_INTERVAL_MS,
-    domainMaxBytes = {},
     indexKeys = true,
   } = {}) {
-    /** Bytes that one domain may take of all. It makes room among its own records first. */
-    this.domainMaxBytes = domainMaxBytes;
     this.indexedDB = indexedDB ?? null;
     this.storage = storage;
     this.databaseName = databaseName;
@@ -322,16 +309,12 @@ export class IndexedDbDerivedCacheStore {
     await this.refreshEffectiveBudget();
     const bytes = toStoredBytes(recordBytes);
     const byteLength = bytes.byteLength;
-    const domain = metadata.domain ?? 'unknown';
-    const domainMaxBytes = Math.min(this.effectiveMaxBytes, this.domainMaxBytes[domain] ?? Infinity);
-    if (domainMaxBytes === 0 || byteLength > domainMaxBytes) {
+    if (this.effectiveMaxBytes === 0 || byteLength > this.effectiveMaxBytes) {
       return { stored: false, evictedBytes: 0, evictedCount: 0 };
     }
     const now = Date.now();
     const highLimit = Math.floor(this.effectiveMaxBytes * this.highWatermark);
     const lowLimit = Math.floor(this.effectiveMaxBytes * this.lowWatermark);
-    const domainHighLimit = Math.floor(domainMaxBytes * this.highWatermark);
-    const domainLowLimit = Math.floor(domainMaxBytes * this.lowWatermark);
 
     const result = await this.transact([META_STORE_NAME, BLOB_STORE_NAME], 'readwrite', (tx, done) => {
       const metaStore = tx.objectStore(META_STORE_NAME);
@@ -345,10 +328,11 @@ export class IndexedDbDerivedCacheStore {
       const onRead = () => {
         pendingReads -= 1;
         if (pendingReads > 0) return;
-        const totals = readTotals(totalsReq.result);
+        const previousSize = prevReq.result?.byteLength ?? 0;
+        const sharedTotal = totalsReq.result?.totalBytes;
         metaStore.put({
           key,
-          domain,
+          domain: metadata.domain ?? 'unknown',
           byteLength,
           lastUsed: now,
           createdAt: now,
@@ -358,18 +342,17 @@ export class IndexedDbDerivedCacheStore {
         blobStore.put({ key, bytes });
 
         // A missing total (new database, or after clear) is rebuilt by the scan.
-        if (totals) {
-          if (prevReq.result) addBytes(totals, prevReq.result.domain, -(prevReq.result.byteLength ?? 0));
-          addBytes(totals, domain, byteLength);
-          if (totals.totalBytes <= highLimit && totals.domainBytes[domain] <= domainHighLimit) {
-            metaStore.put({ key: TOTALS_KEY, ...totals });
-            done({ stored: true, evictedBytes: 0, evictedCount: 0, totalBytes: totals.totalBytes });
-            return;
-          }
+        const projectedBytes = Number.isFinite(sharedTotal)
+          ? Math.max(0, sharedTotal - previousSize + byteLength)
+          : null;
+        if (projectedBytes !== null && projectedBytes <= highLimit) {
+          metaStore.put({ key: TOTALS_KEY, totalBytes: projectedBytes });
+          done({ stored: true, evictedBytes: 0, evictedCount: 0, totalBytes: projectedBytes });
+          return;
         }
 
         // Scan only the lightweight metadata index — never deserialize blobs during GC.
-        const found = { totalBytes: 0, domainBytes: {} };
+        let totalBytes = 0;
         const ordered = [];
         const cursorReq = metaStore.index(LAST_USED_INDEX).openCursor();
         cursorReq.onsuccess = () => {
@@ -381,9 +364,9 @@ export class IndexedDbDerivedCacheStore {
               return;
             }
             const size = value?.byteLength ?? 0;
-            addBytes(found, value.domain, size);
+            totalBytes += size;
             if (value?.key !== key) {
-              ordered.push({ key: value.key, domain: value.domain, byteLength: size });
+              ordered.push({ key: value.key, byteLength: size });
             }
             cursor.continue();
             return;
@@ -391,27 +374,16 @@ export class IndexedDbDerivedCacheStore {
           let evictedBytes = 0;
           let evictedCount = 0;
           const evictedKeys = [];
-          const evict = (record) => {
-            metaStore.delete(record.key);
-            blobStore.delete(record.key);
-            addBytes(found, record.domain, -record.byteLength);
-            evictedBytes += record.byteLength;
-            evictedCount += 1;
-            evictedKeys.push(record.key);
-          };
-          let left = ordered;
-          // A domain over its own limit makes room among its own; only then does everybody.
-          if (found.domainBytes[domain] > domainHighLimit) {
-            left = ordered.filter((record) => {
-              if (record.domain !== domain || found.domainBytes[domain] <= domainLowLimit) return true;
-              evict(record);
-              return false;
-            });
+          if (totalBytes > highLimit) {
+            for (let i = 0; i < ordered.length && totalBytes > lowLimit; i += 1) {
+              metaStore.delete(ordered[i].key);
+              blobStore.delete(ordered[i].key);
+              totalBytes -= ordered[i].byteLength;
+              evictedBytes += ordered[i].byteLength;
+              evictedCount += 1;
+              evictedKeys.push(ordered[i].key);
+            }
           }
-          if (found.totalBytes > highLimit) {
-            for (let i = 0; i < left.length && found.totalBytes > lowLimit; i += 1) evict(left[i]);
-          }
-          const { totalBytes } = found;
           if (totalBytes > this.effectiveMaxBytes) {
             tx._abortedForQuota = true;
             console.warn?.('IndexedDB derived cache write aborted for exceeding quota.', {
@@ -427,7 +399,8 @@ export class IndexedDbDerivedCacheStore {
             }
             return;
           }
-          metaStore.put({ key: TOTALS_KEY, ...found });
+          totalBytes = Math.max(0, totalBytes);
+          metaStore.put({ key: TOTALS_KEY, totalBytes });
           done({ stored: true, evictedBytes, evictedCount, evictedKeys, totalBytes });
         };
       };
@@ -464,11 +437,11 @@ export class IndexedDbDerivedCacheStore {
         if (pendingReads > 0) return;
         metaStore.delete(key);
         blobStore.delete(key);
-        const totals = readTotals(totalsReq.result);
-        if (req.result && totals) {
-          addBytes(totals, req.result.domain, -(req.result.byteLength ?? 0));
-          metaStore.put({ key: TOTALS_KEY, ...totals });
-          done(totals.totalBytes);
+        const sharedTotal = totalsReq.result?.totalBytes;
+        if (req.result && Number.isFinite(sharedTotal)) {
+          const next = Math.max(0, sharedTotal - (req.result.byteLength ?? 0));
+          metaStore.put({ key: TOTALS_KEY, totalBytes: next });
+          done(next);
         }
       };
       req.onsuccess = onRead;

@@ -23,6 +23,7 @@ export function connectSimulator({ workerFactory = spawn } = {}) {
     else call?.resolve(result);
   };
   worker.onerror = ({ message }) => fail(new LabError('worker_failed', 'simulator', message || 'The simulator could not be started.'));
+  worker.onmessageerror = () => fail(new LabError('worker_failed', 'simulator', 'An answer of the simulator could not be read.'));
   return {
     ask: (method, argument) => new Promise((resolve, reject) => {
       waiting.set(next, { resolve, reject });
