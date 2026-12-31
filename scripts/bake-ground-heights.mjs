@@ -9,13 +9,16 @@ const ASSETS = 'public/assets';
 const DIRT = 'ground/path/ground_0109_color_roughness_1k.webp';
 const ROCK_NORMAL = 'textures/locations/basalt-normal.webp';
 const OUT = 'ground/layers/heights.webp';
-/** Texels: finer than the first is grain, wider than the second is the scan's lighting. */
-const DIRT_GRAIN = 2.4;
-const DIRT_REACH = 40;
-/** How much a grey pebble stands above yellow earth of the same brightness. */
-const PEBBLE_LIFT = 0.9;
+/** Texels: the rounding of a pebble and of the soil, and the width past which a tone is the scan's lighting. */
+const PEBBLE_GRAIN = 2.2;
+const SOIL_GRAIN = 7;
+const DIRT_REACH = 48;
+/** Saturation of a pebble and of the earth round it. */
+const PEBBLE_HUE = [0.3, 0.16];
+/** How high a pebble stands against the soil's own swell. */
+const PEBBLE_LIFT = 0.35;
 /** Shares of texels let go flat at the bottom and the top. */
-const TAILS = [0.01, 0.99];
+const TAILS = [0.002, 0.998];
 const LUMA = [0.2126, 0.7152, 0.0722];
 
 const read = async (file) => (await sharp(path.join(ASSETS, file)).removeAlpha().resize(SIZE, SIZE).raw().toBuffer());
@@ -82,15 +85,19 @@ function heightFromNormals(data) {
   return re;
 }
 
+/** Grey pebbles, bright against the yellow earth, over a soil that only swells with its tone. */
 function dirtHeight(data) {
-  const field = new Float64Array(SIZE * SIZE);
-  for (let i = 0; i < field.length; i += 1) {
-    const rgb = [0, 1, 2].map((c) => data[i * 3 + c] / 255), light = rgb.reduce((sum, v, c) => sum + v * LUMA[c], 0);
-    const hue = (Math.max(...rgb) - Math.min(...rgb)) / Math.max(0.05, Math.max(...rgb));
-    field[i] = light * (1 + PEBBLE_LIFT * (1 - hue));
+  const pebbles = new Float64Array(SIZE * SIZE), soil = new Float64Array(SIZE * SIZE), [earth, stone] = PEBBLE_HUE;
+  for (let i = 0; i < soil.length; i += 1) {
+    const rgb = [0, 1, 2].map((c) => data[i * 3 + c] / 255), most = Math.max(...rgb);
+    soil[i] = rgb.reduce((sum, v, c) => sum + v * LUMA[c], 0);
+    const hue = (most - Math.min(...rgb)) / Math.max(0.05, most);
+    pebbles[i] = Math.min(1, Math.max(0, (earth - hue) / (earth - stone))) * soil[i];
   }
-  const gauss = (sigma) => (square) => Math.exp(-square * sigma * sigma / 2);
-  return filter(field, (square) => gauss(DIRT_GRAIN)(square) - gauss(DIRT_REACH)(square));
+  const gauss = (sigma, square) => Math.exp(-square * sigma * sigma / 2);
+  const round = filter(pebbles, (square) => gauss(PEBBLE_GRAIN, square) - gauss(DIRT_REACH, square));
+  const swell = filter(soil, (square) => gauss(SOIL_GRAIN, square) - gauss(DIRT_REACH, square));
+  return swell.map((value, i) => value + PEBBLE_LIFT * round[i]);
 }
 
 function toBytes(field) {

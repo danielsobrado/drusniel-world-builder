@@ -151,5 +151,6 @@ took over its job.
 | Two of Ilondar's 502 towns, Khuzd and Ellenemyuet, have no place in the world: no land lies within 5 km of their map points. The other 34 that were missing were brought back on 2026-12-25; six of them have been seen in the game | Item 60 |
 | Leaving an underground city after a reload takes 36 to 120 s, against 4.5 to 10 s without one: the surface is loaded only on the way out. Loading it while the player is inside (`backgroundSurfaceLoad`) brings that to about 5 s but makes the city stutter meanwhile, so it is off | Item 59 |
 | A save inside a city does not say which world it belongs to: open another world and the player is put back in that city, and comes out wherever its gate would be, in the Demo World at sea | Item 59 |
+| Far trees are plain low-poly stand-ins: the bark profiles of `22f0c46` changed the trees their baked images were made from, and the game refuses the images | `npm run bake:impostors` on a graphics card, then `npm run validate:impostors:required` |
 | After several camera cuts in a row, the grass blades never appear | Item 77 · [recovery implemented, repeat locally](reports/performance/staged-exits-and-grass-2026-12-31.md) |
 | `npm run qa:postprocessing:browser` needs a new run on the current Three.js revision | [Guide](guides/rendering/post-processing-2026-12-31.md) |
