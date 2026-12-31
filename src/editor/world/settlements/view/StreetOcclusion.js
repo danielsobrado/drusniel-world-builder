@@ -89,7 +89,10 @@ export class StreetOcclusion {
     this.projection.copy(camera.projectionMatrix);
     this.eye.setFromMatrixPosition(this.pose);
     this.coverage.begin(camera);
-    const blockers = this.raise(groups, start + limits.budgetMs * limits.collectionShare);
+    this.coverage.raster = this.gpu?.beginGrid() ?? null;
+    let blockers;
+    try { blockers = this.raise(groups, start + limits.budgetMs * limits.collectionShare); }
+    finally { this.coverage.raster = null; }
     if (this.gpu?.update(groups, this.coverage,
       mesh => mesh?.visible && mesh.matrixWorld.equals(identity) && !mesh.material.positionNode && !mesh.material.displacementMap,
       (mesh, offsets) => {

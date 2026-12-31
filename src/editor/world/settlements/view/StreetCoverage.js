@@ -87,6 +87,7 @@ export class StreetCoverage {
       high = Math.max(high, screen[i * 2 + 1]);
     }
     if (area === 0) return false;
+    if (this.raster) return this.raster.face(screen, count, Math.sign(area), a, b, c);
     const turn = Math.sign(area), tileX = 2 / width, tileY = 2 / height;
     let covered = false;
     const last = Math.min(height, Math.floor((high + 1) / tileY));

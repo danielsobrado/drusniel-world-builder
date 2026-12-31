@@ -2,6 +2,7 @@
   "streetCull": true,
   "streetProbe": false,
   "gpuTownRows": true,
+  "gpuStreetGrid": true,
   "crowdDirtyRows": true,
   "gpuMeadowOrigins": true,
   "gpuForestPaint": true,

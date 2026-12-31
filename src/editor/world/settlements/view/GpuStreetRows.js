@@ -1,3 +1,4 @@
+import { streetGridShader } from './streetGridShader.js';
 import { AttributeType } from 'three/src/renderers/common/Constants.js';
 import { frame } from '../../../../config/FrameArchitecture.js';
 import { admitCompute } from '../../../performance/gpu/GpuComputeBudget.js';
@@ -7,11 +8,14 @@ import { streetShader } from './streetShader.js';
 
 const HEADER = 28;
 const BOX = 8;
+const FACE = 16;
+const GRID_GROUP = 8;
 
 export class GpuStreetRows {
   constructor(renderer, coverage) {
     this.renderer = renderer;
-    this.data = new Float32Array(HEADER + coverage.cover.length);
+    this.faceStart = HEADER + coverage.cover.length;
+    this.data = new Float32Array(this.faceStart + FACE * frame.street.maxBlockers);
     this.entries = new Map();
   }
 
@@ -19,10 +23,39 @@ export class GpuStreetRows {
     this.dispose();
     this.device = device;
     this.grid = device.createBuffer({ size: this.data.byteLength, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
+    if (frame.gpuStreetGrid) {
+      const raster = device.createShaderModule({ code: streetGridShader, label: 'Street coverage' });
+      device.createComputePipelineAsync({ layout: 'auto', compute: { module: raster, entryPoint: 'raster' } })
+        .then(pipeline => {
+          if (this.device !== device) return;
+          this.rasterGroup = device.createBindGroup({ layout: pipeline.getBindGroupLayout(0),
+            entries: [{ binding: 0, resource: { buffer: this.grid } }] });
+          this.rasterPipeline = pipeline;
+        }).catch(error => console.error('Using CPU street coverage', error));
+    }
     const module = device.createShaderModule({ code: streetShader, label: 'Street visibility' });
     device.createComputePipelineAsync({ layout: 'auto', compute: { module, entryPoint: 'filterRows' } })
       .then(pipeline => { if (this.device === device) this.pipeline = pipeline; })
       .catch(error => { if (this.device === device) this.fail(error); });
+  }
+
+  beginGrid() {
+    this.faces = 0;
+    this.raster = Boolean(this.pipeline && this.rasterPipeline && this.device === this.renderer.backend.device);
+    return this.raster ? this : null;
+  }
+
+  face(screen, count, sign, a, b, c) {
+    if (count < 3 || count > 6 || this.faces >= frame.street.maxBlockers) return false;
+    if (![a, b, c].every(Number.isFinite)) return false;
+    const at = this.faceStart + this.faces * FACE;
+    this.data.set([a, b, c, sign * count], at);
+    for (let i = 0; i < count * 2; i++) {
+      if (!(Math.abs(screen[i]) < 128)) return false;
+      this.data[at + 4 + i] = screen[i];
+    }
+    this.faces++;
+    return true;
   }
 
   entry(group) {
@@ -90,11 +123,19 @@ export class GpuStreetRows {
       this.data.set(grid.view.elements);
       this.data.set([grid.scaleX, grid.scaleY, grid.shiftX, grid.shiftY, grid.width, grid.height,
         grid.near + DEPTH_SLACK, frame.street.minRunTriangles * 3, SCREEN_SLACK * 2, DEPTH_SLACK * 2], 16);
-      this.data.set(grid.cover, HEADER);
-      device.queue.writeBuffer(this.grid, 0, this.data);
+      if (!this.raster) this.data.set(grid.cover, HEADER);
+      this.data[26] = this.faces;
+      this.data[27] = SCREEN_SLACK;
+      device.queue.writeBuffer(this.grid, 0, this.data, 0, this.faceStart + this.faces * FACE);
       admitCompute(this.renderer, this, 'street', units, true);
       const encoder = device.createCommandEncoder({ label: 'Street groups' });
       const pass = encoder.beginComputePass();
+      if (this.raster) {
+        pass.setPipeline(this.rasterPipeline);
+        pass.setBindGroup(0, this.rasterGroup);
+        pass.dispatchWorkgroups(Math.ceil(grid.width / GRID_GROUP), Math.ceil(grid.height / GRID_GROUP));
+        PerfCounters.inc('gpuStreetGridFaces', this.faces);
+      }
       pass.setPipeline(this.pipeline);
       for (const { mesh, state } of live) {
         pass.setBindGroup(0, state.group);
@@ -118,6 +159,7 @@ export class GpuStreetRows {
   dispose() {
     for (const state of this.entries.values()) state.drop();
     this.grid?.destroy();
+    this.rasterGroup = this.rasterPipeline = null;
     this.device = this.grid = this.pipeline = null;
   }
 }
