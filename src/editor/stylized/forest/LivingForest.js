@@ -101,3 +101,24 @@ export function fernGate(tile, x, z, gate) {
   return (gate + (1 - gate) * dampShade * tile.distribution.ferns)
     * (1 - sampleLiving(tile, x, z, DISTURBANCE));
 }
+
+export function paintDeposits(pixels, size, tile, strength) {
+  for (let j = 0; j < size; j++) for (let i = 0; i < size; i++) {
+    const k = (j * size + i) * 4 + 2;
+    const organic = size === tile.size ? tile.data[(j * size + i) * CHANNELS + LITTER]
+      : interpolate(tile.data, CHANNELS, tile.size, i / (size - 1) * (tile.size - 1),
+        j / (size - 1) * (tile.size - 1), LITTER);
+    pixels[k] = Math.max(pixels[k], Math.round(organic * strength));
+  }
+}
+
+export function debrisGate(tile, { x, z }, kind, habitat, settings) {
+  const free = 1 - sampleLiving(tile, x, z, DISTURBANCE);
+  const litter = sampleLiving(tile, x, z, LITTER);
+  if (kind === 'leafLitter') return free * litter;
+  if (kind !== 'fallenBranch' && kind !== 'fallenLog' && kind !== 'stump') return free;
+  if ((habitat?.slope ?? 0) > settings.slopeLimit) return 0;
+  const mature = sampleLiving(tile, x, z, AGE);
+  const clear = 1 - sampleLiving(tile, x, z, ROOT);
+  return free * clear * (settings.deadwoodOpen + (1 - settings.deadwoodOpen) * Math.sqrt(mature * litter));
+}

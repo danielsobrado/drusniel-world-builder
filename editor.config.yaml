@@ -3526,6 +3526,34 @@ stylizedSurface:
         enabled: false
         lighting: false
         scatter: false
+        substrate:
+          enabled: false
+          debris: false
+          needleTiles: [8, 9]
+          needleColor: '#725036'
+          pebbleColor: '#86817a'
+          soilColor: '#503d2c'
+          deposit: 0.74
+          strength: 0.42
+          roughness: 0.91
+          relief: 0.007
+          slopeLimit: 0.32
+          deadwoodOpen: 0.18
+          fade: [22, 50]
+        competition:
+          enabled: false
+          radius: 14
+          lean: 0.045
+          asymmetry: 0.19
+          wind: 0.11
+        atmosphere:
+          enabled: false
+          haze: 0.12
+          shafts: 0.22
+          pollen: 0.35
+          responseSeconds: 0.75
+          cutDistance: 24
+          heightFade: [5, 18]
         schema: 1
         profile: regional-habitat
         size: 128

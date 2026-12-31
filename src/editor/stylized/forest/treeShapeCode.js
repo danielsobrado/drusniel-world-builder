@@ -8,6 +8,7 @@
  * Fields, least significant first: [name, levels, signed, value of one level].
  * 11 bits keep z below 8192, where float32 still holds the trunk to 5e-4.
  */
+export const CROWN_SEED_ANGLE = Math.PI * 2 * 5;
 export const TREE_SHAPE_SPAN = 4;
 export const TREE_ASYMMETRY_MAX = 0.45;
 export const TREE_SHAPE_FIELDS = Object.freeze([

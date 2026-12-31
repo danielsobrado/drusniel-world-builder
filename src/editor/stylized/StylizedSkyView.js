@@ -18,6 +18,8 @@ import {
 import { cloudMotionCoordinatesNode, cloudMotionCoordinatesReference, sharedCloudMotionRequested } from './AtmosphereMotion.js';
 import { CloudNoiseCache } from './sky/CloudNoiseCache.js';
 import { cloudNoiseCacheRequested } from './sky/cloudNoiseCacheState.js';
+import { ForestAtmosphere } from './forest/ForestAtmosphere.js';
+import { isLandStreamingSuspended } from '../water/underwaterState.js';
 import { directionFromAngles } from './StylizedGodRaysPostProcess.js';
 import { cloudFbmBands } from './sky/cloudNoise.js';
 import { cloudEdgeDetail } from './sky/cloudEdgeDetail.js';
@@ -277,6 +279,8 @@ export class StylizedSkyView {
   constructor({ terrainView, config }) {
     this.terrainView = terrainView;
     this.config = config;
+    const living = config.trees?.forestFloor?.living;
+    this.forestAir = living?.enabled && living.atmosphere?.enabled ? new ForestAtmosphere(living.atmosphere) : null;
     this.sharedCloudMotion = sharedCloudMotionRequested();
     this.cloudNoiseCache = config.sky.cloudShadows?.enabled && cloudNoiseCacheRequested() ? new CloudNoiseCache() : null;
     this.time = frameUniform(0);
@@ -531,6 +535,14 @@ export class StylizedSkyView {
     });
     const budget = this.terrainView.interiorCells?.budget;
     const covered = budget?.update(this.terrainView, camera, timestamp);
+    if (this.forestAir) {
+      this.forestAir.update(this.terrainView, canonicalCamera, camera.position.y, timeSeconds,
+        (1 - this.night.value) * Math.max(0, this.sunDirectionValue.y * 3),
+        this.terrainView.worldAmbience?.forestStorm ?? 0,
+        covered || budget?.deferLand || camera.isOrthographicCamera || isLandStreamingSuspended()
+          || (this.sunHazeFog && this.terrainView.scene.fog !== this.sunHazeFog.skyFog));
+      this.terrainView.godRays.forestGain = this.forestAir.shafts;
+    }
     if (budget || this.indoorExposure) this.applyExposure(budget?.adaptation.scale ?? 1);
     this.indoorExposure = Boolean(budget);
     if (this.cloudNoiseCache && !covered) {
@@ -547,7 +559,7 @@ export class StylizedSkyView {
     this.sunHazeFog?.sync({
       sunPresence: Math.min(1, this.look.sunEmission / Math.max(1e-4, this.config.sky.sunEmission))
         * (1 - (1 - MOONLIGHT_SHARE) * (this.look.nightness ?? (this.look.night ? 1 : 0))),
-      densityScale: this.fogDensityScale,
+      densityScale: this.fogDensityScale * (this.forestAir?.haze ?? 1),
     });
     this.mesh.position.copy(camera.position);
     this.cloudMaskMesh.position.copy(camera.position);
@@ -572,6 +584,7 @@ export class StylizedSkyView {
     this.geometry.dispose();
     this.material.dispose();
     this.cloudMaskMaterial.dispose();
+    if (this.forestAir) this.terrainView.godRays.forestGain = 1;
     this.sunHazeFog?.dispose();
     this.terrainView.scene.fog = null;
     this.directional.dispose();

@@ -396,6 +396,8 @@ export class TreeManifestStore {
       )
       : perChunk;
     const counters = { evaluated: 0, rejectedHabitat: 0, rejectedEdits: 0 };
+    const living = this.config.trees.forestFloor?.living;
+    const acceptedHalo = living?.enabled && living.competition?.enabled ? [] : null;
     const accumulatedFieldStats = Object.fromEntries(FOREST_STAT_KEYS.map((key) => [key, 0]));
     return {
       signature: context.signature,
@@ -403,7 +405,9 @@ export class TreeManifestStore {
       candidateBudget,
       counters,
       accumulatedFieldStats,
+      acceptedHalo,
       builder: createStableChunkManifestBuilder({
+        acceptedHalo,
         kind: 'tree',
         chunkX,
         chunkZ,
@@ -448,7 +452,8 @@ export class TreeManifestStore {
     if (!state || state.signature !== context.signature ||
         (state.labCandidate && !this.candidateLabCache?.valid())) {
       state = this.createBuildState(chunkX, chunkZ, context);
-      state.labCandidate = this.candidateLabCache?.get(chunkX, chunkZ, context, state.candidateBudget) ?? null;
+      // The candidate lab stores only owned anchors, without the competition halo.
+      state.labCandidate = state.acceptedHalo ? null : this.candidateLabCache?.get(chunkX, chunkZ, context, state.candidateBudget) ?? null;
       this.pendingBuilds.set(key, state);
     }
 
@@ -461,7 +466,7 @@ export class TreeManifestStore {
       if (state.labCandidate) {
         Object.assign(state.counters, state.labCandidate.counters);
       } else {
-        this.candidateLabCache?.remember(chunkX, chunkZ, context, state.candidateBudget, generated, state.counters);
+        if (!state.acceptedHalo) this.candidateLabCache?.remember(chunkX, chunkZ, context, state.candidateBudget, generated, state.counters);
       }
       state.generatedCount = generated.length;
       state.finalizer = createIteratorBuilder(() => finalizeTreeManifest(this, state, generated, chunkX, chunkZ));

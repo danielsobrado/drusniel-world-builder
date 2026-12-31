@@ -10,6 +10,10 @@ maxTriangles: 6500
 branches: {enabled: false, sides: 9, collarAt: 0.36, flare: 0.18, sweep: 0.28, tipClearance: 0.6}
 # Independent geometry trials. Use grownRootFlutes in the editor with --roots.
 roots: {flutes: 3, flareHeight: 1.28, fluteDepth: 0.95}
+# Applied to existing prototype slots in order. No registry or atlas slot changes.
+standVariants:
+  - {age: 1.07, shape: {lean: 0.055, deadwood: 2}}
+  - {age: 0.96, shape: {lean: 0.02, deadwood: 0}}
 silhouettes:
   oak: {gnarl: 0.68, sweep: 0.55, forkHeight: 0.28}
   beech: {gnarl: 0.37, sweep: 0.43, forkHeight: 0.35}

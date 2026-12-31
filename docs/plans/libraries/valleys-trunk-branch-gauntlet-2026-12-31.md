@@ -211,6 +211,21 @@ Each row has its own switch. Compare against the previous accepted build. Split 
 
 Use Lumeshire for golden edges and lush openings, Frostgard for wind exposure, needles and snow, and Umbra'kor for damp shade and restrained fungi. Derive remaining profiles from their existing palettes and climate. Dry or treeless areas may legitimately contribute zero. Reuse fields around cottages, paths, cave mouths and settlements without forcing woodland vegetation into them.
 
+### Local run for F4–F6
+
+Use the same main checkout for each comparison. Run `node --test test/living-forest.test.js test/living-forest-effects.test.js`. In `editor.config.yaml`, under `stylizedSurface.trees.forestFloor.living`, set `enabled: true`. Leave F2 and F3 in the same state for both sides. Restart the editor between runs. All new switches default off. Save the exact config, seed, asset signatures, camera path and capture times with each run.
+
+| Trial | Change only this | Inspect |
+| --- | --- | --- |
+| F4a | `substrate.enabled: true` | Walk from broadleaf litter into conifer duff and back, then cross wet stones, a snow edge, a dirt path and an entrance. Inspect albedo, roughness, normals and prints. Check the 22–50 m fade in motion. The stone flecks are shading detail. The material uses the existing B channel, including ordinary litter when a field is missing. |
+| F4b | `substrate.debris: true` | Check seated fallen branches, logs, stumps and leaf drifts on both sides of a seam and on steep slopes. This filters existing nearby instances. It cannot populate a biome with no eligible deadwood. Watch the rebuild queue and nurse-log flora after felling. |
+| F5a | Add `--stand` to the accepted Valleys bake flags | Two reusable recipes per species use the same six asset slots. One has older, leaning stems and dead boughs, the other younger, straighter growth. Keep T5's `--silhouettes` to include fork changes. Repeat the geometry, atlas, registry, headed impostor and production validation steps above. Check exposed branch tips and reject any asset above 6,500 triangles. |
+| F5b | `competition.enabled: true` | Compare anchors, IDs, root seating, wind phases, proxy shadows and impostors on an out-and-back walk. Approach the same edge in reverse load order. Fell a neighbour and inspect the refreshed crown angle. The one-chunk spacing halo precedes root rejection and excludes manually planted trees. Planted trees keep their own orientation. Wind uses the configured prevailing direction. The owned-only candidate cache is bypassed for this trial, so inspect generation p95. |
+| F5c | In `stylizedSurface.trees.foliageLighting.species.broadleaf`, compare `normalBlend` 0.82 vs 0.88. Restore it, then compare inherited transmission with `transmission: 0.70`. | Use separate backlit, side-lit, rain and dusk pairs. Check crown facets, glow and the near-to-impostor handoff. Restore both controls unless their own comparison passes. |
+| F6 | `atmosphere.enabled: true` | Use the same low-sun walk into a clearing, then rain, night, a ridge, a doorway, underwater and a teleport. For separate comparisons zero two of `haze`, `shafts` and `pollen` at a time. Check for jumps or a second fog layer. Existing occlusion, preset and particle budgets remain active. This samples the camera's local field and modulates existing passes, without a new volumetric pass. |
+
+Record cold generation, warm p50/p95 frame and GPU times, maximum terrain uploads, active particle counts, resident geometry and blind scores. Use the rejection criteria below. Revert each failed runtime trial by turning off its switch and restarting. Remove `--stand` and repeat all asset steps to restore the earlier geometry. No generated assets or visual approvals accompany the implementation.
+
 ### Local Gauntlet Loop for F1–F9
 
 **Lead prompt**

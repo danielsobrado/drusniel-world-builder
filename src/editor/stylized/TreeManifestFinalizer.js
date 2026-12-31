@@ -1,3 +1,5 @@
+import { createTreeCompetition } from './forest/TreeCompetition.js';
+
 /** Planted evaluation and roots are part of the same resumable manifest. */
 export function* finalizeTreeManifest(store, state, generated, chunkX, chunkZ) {
   const context = state.context;
@@ -57,13 +59,17 @@ export function* finalizeTreeManifest(store, state, generated, chunkX, chunkZ) {
     }));
   }
 
+  const compete = state.acceptedHalo ? createTreeCompetition(
+    Object.freeze(state.acceptedHalo), { chunkX, chunkZ }, store.terrainView.chunkWorldSize,
+    store.config.trees.forestFloor.living.competition, store.config.wind?.direction,
+  ) : null;
   const fitted = [];
   const species = new Map(), patches = new Set();
   for (const source of raw) {
     yield;
     const record = store.fitPlacement ? store.fitPlacement(source) : source;
     if (!record) continue;
-    fitted.push(record);
+    fitted.push(compete ? compete(record) : record);
     if (record.patchId) patches.add(record.patchId);
     species.set(record.speciesId, (species.get(record.speciesId) ?? 0) + 1);
   }

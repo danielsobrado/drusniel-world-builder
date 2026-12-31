@@ -53,7 +53,9 @@ function addPart(document, buffer, node, name, mesh, material) {
 export async function valleysTreeDocument(speciesId, { turned, shape, trees }, { level, maxTriangles, branches, leafPixels, barkPixels, materials, massing, look }) {
   const document = new Document(), buffer = document.createBuffer(), scene = document.createScene('Scene');
   const profile = massing === undefined ? shape : { ...shape, massing };
-  const grown = trees.map(({ name, ...recipe }) => ({ name, tree: generateTree({ species: speciesId, shape: profile, ...recipe }, [level]) }));
+  const grown = trees.map(({ name, shape: variation, ...recipe }) => ({
+    name, tree: generateTree({ species: speciesId, shape: variation ? { ...profile, ...variation } : profile, ...recipe }, [level]),
+  }));
   const { species } = grown[0].tree;
   const texture = async (name, picture) => document.createTexture(name).setMimeType('image/png').setImage(await png(picture));
   const bark = document.createMaterial(materials.bark).setMetallicFactor(0).setRoughnessFactor(look.barkRoughness)

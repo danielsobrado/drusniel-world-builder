@@ -1,5 +1,6 @@
 import { FULL_TERRAIN_FEATURES, TERRAIN_FEATURES } from './materials/TerrainRegionalFeatures.js';
 import { frameUniform } from '../render/FrameUniforms.js';
+import { woodlandSubstrate } from './materials/WoodlandSubstrate.js';
 import { applyTerrainRockDetail } from './materials/TerrainRockDetail.js';
 import { createSnowDetailNodes } from './stylized/SnowDetailShading.js';
 import { resolveSnowSurfaceConfig } from './stylized/SnowSurfaceConfig.js';
@@ -630,9 +631,18 @@ export function createTerrainMaterial({
     );
     // Wet sand and bog mud are already as dark as wet gets: rain does not darken them twice.
     const alreadyWet = swash ? max(swash.wet, waterContext?.damp ?? float(0)) : (waterContext?.damp ?? null);
+    const substrate = forestFloorConfig.living?.enabled && forestFloorConfig.living.substrate?.enabled
+      ? woodlandSubstrate({
+        settings: forestFloorConfig.living.substrate, tile: tileSample.a.mul(255).round(),
+        floor: forestFloorSample, litter: floorLitter, soil: tileColor, distance: cameraDistance,
+        path: max(dirt, pathWear.mask), water: surfaceMask.b, snow: bakedSurface.snow ?? float(0),
+        meso: meso?.g ?? variation.add(0.5), micro: micro?.g ?? grain.add(0.5),
+        albedo: shoreSurface.color, roughness: contactRoughness,
+      }) : null;
+    if (substrate && bakedSurface.normal) bakedSurface.normal = substrate.normal(bakedSurface.normal).toVar();
     const wetSurface = rainWetness.apply(
-      shoreSurface.color,
-      contactRoughness,
+      substrate?.color ?? shoreSurface.color,
+      substrate?.roughness ?? contactRoughness,
       puddles?.mask,
       alreadyWet,
     );

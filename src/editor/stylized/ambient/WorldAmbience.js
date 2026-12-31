@@ -102,6 +102,10 @@ export class WorldAmbience {
    * @param {object | null} [state.player] the walker, for breath
    */
   update(delta, { camera, walking, orbitFocus, weather, skyPreset, night, snowCountry, player = null, budget = null, particles = null }) {
+    if (this.skyView?.forestAir) {
+      this.forestStorm = weather.enabled && weather.mode !== 'off'
+        ? Math.max(weather.storm ?? 0, weather.mode === 'wind' ? 0 : weather.intensity ?? 0) : 0;
+    }
     if (!this.system.enabled) return;
     const origin = this.terrainView.floatingOrigin.getState();
     const point = walking || !orbitFocus ? camera.position : orbitFocus;
@@ -138,6 +142,7 @@ export class WorldAmbience {
       });
     }
     this.system.update(delta, {
+      forestAir: sky?.forestAir,
       focus: this.focus,
       origin,
       presetName: ambientPresetName({ skyPreset, weatherMode: weather.enabled ? weather.mode : 'off', night }),

@@ -288,6 +288,7 @@ export function createStableChunkManifestBuilder({
   radiusForScale,
   blockers = [],
   haloChunks = 1,
+  acceptedHalo = null,
   randomChannelOffset = 0,
   priorityChannel = DEFAULT_PRIORITY_CHANNEL,
   candidateEvaluator = null,
@@ -395,6 +396,7 @@ export function createStableChunkManifestBuilder({
             }
           }
         }
+        if (accepted && acceptedHalo) acceptedHalo.push(candidate);
         if (accepted
             && candidate.ownerChunkX === chunkX
             && candidate.ownerChunkZ === chunkZ) {

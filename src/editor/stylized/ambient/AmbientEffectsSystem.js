@@ -240,7 +240,11 @@ export class AmbientEffectsSystem {
 
     for (const field of this.fields) {
       const s = field.settings;
-      field.target = regionWeight(this.weights, s.regions) * presetWeight(s, presetName)
+      let region = regionWeight(this.weights, s.regions);
+      if (field.name === 'pollen' && state.forestAir) {
+        region = Math.max(region * state.forestAir.pollenScale, state.forestAir.pollen);
+      }
+      field.target = region * presetWeight(s, presetName)
         * windFactor(this.windiness, s.windResponse);
       field.setIntensity(this.step(field.current, Math.min(field.target, 1)));
       if (!field.mesh.visible && field.target <= 0) continue;

@@ -413,12 +413,14 @@ export class StylizedGodRaysPostProcess {
     camera.updateMatrixWorld();
     const info = projectSunToScreen(this.sunDirection, camera);
     this.sunUv.value.set(info.u, info.v);
-    this.intensity.value = (this.config.intensity ?? 1) * sunScreenFade(info);
+    const gain = this.forestGain ?? 1;
+    this.intensity.value = (this.config.intensity ?? 1) * sunScreenFade(info) * gain;
+    if (this.forestGain !== undefined) this.volumetricIntensity.value = (this.config.volumetric.intensity ?? 1) * gain;
     // Donor shafts fade at high noon and strengthen in snowy valley air.
     const elevation = THREE.MathUtils.smoothstep(this.sunDirection.y, -0.02, 0.08)
       * (1 - THREE.MathUtils.smoothstep(this.sunDirection.y, 0.45, 0.75));
     this.cinematicIntensity.value = sunScreenFade(info) * elevation
-      * THREE.MathUtils.lerp(1, 2.4, this.shaftAtmosphere) * (this.config.intensity ?? 1);
+      * THREE.MathUtils.lerp(1, 2.4, this.shaftAtmosphere) * (this.config.intensity ?? 1) * gain;
     if (this.cinematicShafts) this.cinematicShafts.aspect.value = camera.aspect;
     this.cameraMatrixWorld.value.copy(camera.matrixWorld);
     this.cameraProjectionMatrixInverse.value.copy(camera.projectionMatrixInverse);
