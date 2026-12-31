@@ -2,6 +2,7 @@
 export default {
   "streetCull": true,
   "streetProbe": false,
+  "gpuTerrainLayers": true,
   "gpuMeadowRanks": true,
   "gpuWallClip": true,
   "gpuTownRows": true,
@@ -34,6 +35,7 @@ export default {
     "geometryEntries": 24
   },
   "draw": {
+    "terrainArrayMiB": 32,
     "largeBytes": 262144,
     "history": 0.75
   },

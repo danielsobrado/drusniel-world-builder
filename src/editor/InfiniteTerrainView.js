@@ -1,3 +1,4 @@
+import { TerrainResidentLayers } from './materials/TerrainResidentLayers.js';
 import { gpuTimingRequested } from '../config/GpuTimingPolicy.js';
 import { frame as frameArchitecture } from '../config/FrameArchitecture.js';
 import { pruneRegionalMaterials } from './performance/RegionalMaterialCache.js';
@@ -202,7 +203,17 @@ function createSharedTerrainMaterialSource({
     }
     return mediumMaterial;
   };
-  get.far = (slotData, bakeGpuState) => {
+  let layeredFar = null;
+  get.far = (slotData, bakeGpuState, layers = null) => {
+    if (layers) {
+      layeredFar ??= createTerrainFarMaterial({
+        layers, tileTexture: slotData.tileTexture, heightTexture: slotData.heightTexture,
+        forestFloorTexture: slotData.forestFloorTexture,
+        bakeGpuState: createSlotBakeGpuState(bakeGpuState), stylizedConfig, surfaceEffects,
+      });
+      layeredFar.userData.residentTerrainLayers = true;
+      return layeredFar;
+    }
     if (!farMaterial && slotData) {
       farMaterial = createTerrainFarMaterial({
         tileTexture: slotData.tileTexture,
@@ -223,6 +234,8 @@ function createSharedTerrainMaterialSource({
     reflectionMaterial = null;
     mediumMaterial?.dispose();
     mediumMaterial = null;
+    layeredFar?.dispose();
+    layeredFar = null;
     farMaterial?.dispose();
     farMaterial = null;
   };
@@ -296,6 +309,7 @@ function createSlot({ slotIndex, scene, geometry, worldStore, stylizedConfig, sh
   const coastPatterns = createCoastPatternOrigins();
   const transitionPatterns = createTerrainTransitionPatterns(stylizedConfig.materialBake?.families?.features);
   const slotData = {
+    slotIndex,
     tileTexture,
     heightTexture,
     surfaceMaskTexture,
@@ -1262,8 +1276,18 @@ export class InfiniteTerrainView {
     const slotData = slot.mesh.userData[TERRAIN_SLOT_KEY];
     const bakeState = getTerrainMaterialBakeGpuState(slot.mesh);
     let desired;
-    if (chunkDistance >= 3 && this.sharedTerrainMaterial.far) {
-      desired = this.sharedTerrainMaterial.far(slotData, bakeState);
+    const far = chunkDistance >= 3 && this.sharedTerrainMaterial.far;
+    const retaining = slot.material?.userData?.residentTerrainLayers;
+    let layers = null;
+    if (frameArchitecture.gpuTerrainLayers && (far || retaining) && this.slots?.length) {
+      this.residentLayers ??= new TerrainResidentLayers(this.renderer, this.slots);
+      layers = this.residentLayers.publish(slot);
+      if (retaining && !layers) {
+        slot.mesh.material = slot.material = this.sharedTerrainMaterial.far(slotData, bakeState);
+      }
+    }
+    if (far) {
+      desired = this.sharedTerrainMaterial.far(slotData, bakeState, layers);
     } else if ((chunkDistance === 2 || this.progressiveStartupTerrain) && this.sharedTerrainMaterial.medium) {
       desired = this.sharedTerrainMaterial.medium(slotData, bakeState);
     } else if (this.stylizedConfig.enhancements?.regionalTerrainProfiles) {
@@ -1558,6 +1582,7 @@ export class InfiniteTerrainView {
       this.drawPreparation?.cancel?.(slot.mesh);
       slot.desiredMaterial = null;
     }
+    this.residentLayers?.dispose();
     if (this.sharedTerrainMaterial) this.sharedTerrainMaterial.dispose();
     else new Set(this.slots.map(slot => slot.material)).forEach(material => material.dispose());
     this.coastalSwash?.dispose();

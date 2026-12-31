@@ -1,7 +1,7 @@
 import * as THREE from 'three/webgpu';
-import { float, mix, positionLocal, select, uv, vec3 } from 'three/tsl';
+import { float, mix, positionLocal, select, texture, uniform, uv, vec3 } from 'three/tsl';
 
-import { slotTexture } from './TerrainSlotBindings.js';
+import { TERRAIN_SLOT_KEY, slotTexture } from './TerrainSlotBindings.js';
 import { forestFloorUv } from '../stylized/forestFloorTexture.js';
 import { groundAirEmission, forestSkyFill } from '../stylized/forest/foliageLight.js';
 import { withRingStormSnow } from './TerrainRingStormSnow.js';
@@ -17,6 +17,7 @@ import { markOpaqueShadowColor } from '../../render/shadows/OpaqueShadowColor.js
  * compiling near-only detail graphs (footprints, snow relief/deformation, puddles, micro-grain).
  */
 export function createTerrainFarMaterial({
+  layers = null,
   tileTexture,
   heightTexture,
   forestFloorTexture,
@@ -32,7 +33,9 @@ export function createTerrainFarMaterial({
   });
   markOpaqueShadowColor(material, 'terrain');
   const terrainUv = uv();
-  const tileSample = slotTexture('tileTexture', tileTexture, terrainUv);
+  const layer = layers && uniform(0, 'int').onObjectUpdate(({ object }) =>
+    object?.userData?.[TERRAIN_SLOT_KEY]?.slotIndex ?? 0);
+  const tileSample = layers ? texture(layers.tiles.texture, terrainUv).depth(layer) : slotTexture('tileTexture', tileTexture, terrainUv);
   const tileColor = tileSample.rgb;
   let baseColor = tileColor;
   if (bakeGpuState?.sampleTexture) {
@@ -63,7 +66,8 @@ export function createTerrainFarMaterial({
   const air = groundAirEmission(stylizedConfig?.sky?.groundAir ?? 1);
   material.emissiveNode = material.emissiveNode ? material.emissiveNode.add(air) : air;
   applyJungleMist(material, surfaceEffects?.ambientEffects);
-  const terrainHeight = slotTexture('heightTexture', heightTexture, terrainUv).r;
+  const terrainHeight = layers ? texture(layers.heights.texture, terrainUv).depth(layer).r
+    : slotTexture('heightTexture', heightTexture, terrainUv).r;
   material.positionNode = positionLocal.add(vec3(0, 0, terrainHeight));
   applyCloudShadow(material, stylizedConfig?.sky);
   return material;

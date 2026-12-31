@@ -1,6 +1,6 @@
 import { DataArrayTexture } from 'three/webgpu';
 
-/** Experimental layer storage. The existing per-slot renderer does not use this yet. */
+/** Fixed-layout layer storage with full initialization before partial updates. */
 export class TerrainArrayTexture {
   constructor(template, layers) {
     const { data, width, height } = template?.image ?? {};
