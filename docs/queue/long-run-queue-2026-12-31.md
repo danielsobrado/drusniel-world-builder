@@ -3333,6 +3333,7 @@ were trimmed and levelled offline but not heard in game.
 - Compare `crowdDirtyRows=0` and `crowdDirtyRows=1` on the built-in Crowd path. Check stationary actors, isolated dye, lighting, spare fields, growing a batch and removing an actor from its middle. Inspect the matching shadows and actual upload ranges.
 - Isolate `gpuStoneGroups=0` and `gpuStoneGroups=1` on item 96 with the same stone source. Compare material refreshes and draw submissions, then unload one variant while another retains the same surface. Inspect both tiers, receiving and casting shadows and the return visit.
 - With GPU street coverage active alternate `gpuWallClip=0` and `gpuWallClip=1`. Require `gpuWallClipInputs` on the GPU arm. Walk through a doorway, straddle the near plane and inspect both wall sides and a grazing camera. Compare visible IDs and depth. The input count does not prove coverage.
+- Compare `gpuMeadowRanks=0` and `gpuMeadowRanks=1` with a repeated band reversal. Check `meadowGpuRankTransferBytes`, `meadowGpuUnmovedRanks` and `meadowRankTransferFallbackBytes`. Compare blade positions, fades, GPU copy cost and source uploads after page retirement, hole filling and returning from indoors.
 - For each implemented arm follow G6. Record effective settings, presented and submission p95, p99, hitches, first detail, peak and retained memory, coverage, visual pairs and the fallback path. Reject any loss of detail, stale output, new stalls or gains attributable to quality changes. Keep queue items 99, 100 and 109 independent.
 
 ## Findings waiting for the 0B report

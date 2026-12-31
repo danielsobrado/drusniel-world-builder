@@ -1,5 +1,7 @@
+import { frame } from '../../../config/FrameArchitecture.js';
+import { MeadowRankTransfers } from './MeadowRankTransfers.js';
 import { meadowRequestedStems } from './MeadowPageUpdatePlan.js';
-import { meadowPageTileCapacity, MeadowBandBatch } from './MeadowBandBatch.js';
+import { meadowPageTileCapacity, MeadowBandBatch, INSTANCE_ATTRIBUTES } from './MeadowBandBatch.js';
 
 const NO_TILES = Object.freeze([]);
 
@@ -80,7 +82,7 @@ class MeadowBandPages {
     for (const page of this.pages) if (page.memberCount === 0) page.update(NO_TILES);
   }
 
-  update(tiles, budget) {
+  update(tiles, budget, transfers) {
     for (const page of this.pages) page.members.length = 0;
     for (const tile of tiles) {
       let page = this.slots.get(tile);
@@ -94,7 +96,7 @@ class MeadowBandPages {
       page.members.push(tile);
     }
     let stems = 0;
-    for (const page of this.pages) stems += page.update(page.members, budget);
+    for (const page of this.pages) stems += page.update(page.members, budget, transfers);
     return stems;
   }
 
@@ -142,6 +144,7 @@ export class MeadowGrassBatches {
    * @param {number} [options.renderOrder]
    */
   constructor({ scene, templates, material, name, renderOrder = 0, boundsPadding = null, getDrawPreparation = () => null, lazyPages = false }) {
+    this.getDrawPreparation = getDrawPreparation;
     this.batches = new Map();
     this.members = new Map();
     this.singleTileOwners = new Map();
@@ -183,11 +186,19 @@ export class MeadowGrassBatches {
       }
     }
     this.singleTileOwners.clear();
+    const renderer = frame.gpuMeadowRanks && this.getDrawPreparation()?.renderer;
+    let transfers;
+    if (renderer?.backend?.isWebGPUBackend && renderer.backend.device?.createCommandEncoder) {
+      transfers = new MeadowRankTransfers(renderer, INSTANCE_ATTRIBUTES);
+      for (const batch of this.batches.values()) for (const page of batch.pages) transfers.capture(page);
+    }
     // Retire every band before allocating, so a teleport can reuse an empty
     // compatible page even when its previous band is later in the update order.
     for (const [band, batch] of this.batches) batch.retireTiles?.(this.members.get(band));
     const stems = {};
-    for (const [band, batch] of this.batches) stems[band] = batch.update(this.members.get(band), budget);
+    try {
+      for (const [band, batch] of this.batches) stems[band] = batch.update(this.members.get(band), budget, transfers);
+    } finally { transfers?.commit(); }
     return stems;
   }
 

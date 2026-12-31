@@ -16,7 +16,7 @@ const TEMPLATE_ATTRIBUTES = ['position', 'uv', 'bladeProfile', 'clumpBlade'];
 export function meadowPageTileCapacity(stride) {
   return Math.max(1, Math.min(MEADOW_TILES_PER_PAGE, Math.floor(PAGE_STEMS / stride)));
 }
-const INSTANCE_ATTRIBUTES = Object.freeze([
+export const INSTANCE_ATTRIBUTES = Object.freeze([
   ['instancePosition', 'position', 4],
   ['instanceRotation', 'rotation', 2],
   ['instanceData', 'data', 4],
@@ -86,12 +86,12 @@ export class MeadowBandBatch {
     this.geometry.index = template.index;
   }
 
-  writeSource(tile, { start, count, offset }) {
+  writeSource(tile, { start, count, offset }, resident) {
     for (const [name, source, width] of INSTANCE_ATTRIBUTES) {
       this.geometry.getAttribute(name).array.set(
         tile.output[source].subarray(offset * width, (offset + count) * width), start * width,
       );
-      this.markRange(name, start, count);
+      if (!resident) this.markRange(name, start, count);
     }
   }
 
@@ -124,7 +124,7 @@ export class MeadowBandBatch {
     this.bounds?.translate(dx, dz);
   }
 
-  update(tiles, budget = null) {
+  update(tiles, budget = null, transfers = null) {
     const renderer = this.getDrawPreparation()?.renderer;
     if (this.gpuOrigins?.buffer && !this.gpuOrigins.current(renderer, this)) this.restoreOrigins();
     const plan = meadowPageUpdatePlan(this, tiles);
@@ -143,7 +143,7 @@ export class MeadowBandBatch {
     for (const tile of this.slots.keys()) if (!plan.present.has(tile)) this.slots.delete(tile);
     let changed = this.geometry.instanceCount !== plan.count;
     for (const { tile, count, source, ranges, sourceRanges, metadata } of plan.writes) {
-      for (const range of sourceRanges) this.writeSource(tile, range);
+      for (const range of sourceRanges) this.writeSource(tile, range, transfers?.stage(this, tile, range));
       changed ||= metadata;
       let slot = this.slots.get(tile);
       if (!slot) this.slots.set(tile, slot = {});

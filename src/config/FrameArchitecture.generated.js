@@ -2,6 +2,7 @@
 export default {
   "streetCull": true,
   "streetProbe": false,
+  "gpuMeadowRanks": true,
   "gpuWallClip": true,
   "gpuTownRows": true,
   "gpuStoneGroups": true,
@@ -44,6 +45,8 @@ export default {
   "grassCache": true,
   "stagedExit": true,
   "meadow": {
+    "transferMinRows": 128,
+    "transferBytes": 4194304,
     "cacheMiB": 12,
     "cacheEntries": 64,
     "recoveryMs": 100,
