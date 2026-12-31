@@ -47,6 +47,7 @@ Change **one** variable per round. Re-bake, validate, capture matched noon/dusk/
 | **T3** | **3D root buttresses & stub removal** | Fix/remove the clipping flat-capped hexagonal root stub at the trunk base; replace the smooth conical bell-skirt with fluted 3D buttress roots that taper organically into uneven terrain. | Zero protruding root stubs; trunk base reads as grounded buttress roots rather than a flat-sliced cone. |
 | **T4** | **Crevice-driven moss & lichen** | Drive moss on Valleys bark via fissure cavity + upward normal + `surfaceCharacter.gradedMossGrowth` so moss breaks into organic tufts in crevices and root shoulders with no horizontal cutoff band. | No blotchy green airbrushing or hard horizontal tonal band on lower trunks. |
 | **T5** | **Multi-stem silhouette & impostor parity** | Tune species seeds/shapes (`config/valleys-trees.yaml`) for natural curved/forked deciduous trunks, rebake impostors (`npm run bake:impostors -- --headed`), run `npm run validate:assets:production`, and verify GPU p50 + walk-through LOD transitions. | Median **≥ 8.0 / 10**, **≥ 2/3 win** over `?valleys=0` on all views, 0 blockers, ≤ 6,500 tris/tree, GPU p50 within noise. |
+| **T6** | **Simplified & softer shadows (perf + blur)** | Simplify `crownShadowCaster.js` ellipsoid (`SEGMENTS: { width: 8, height: 6 }` vs `14×9`, ~3× fewer shadow tris/tree, wider rim fade `rimEnd: 0.85`), soften sun shadow blur (`shadowRadius` `2.4` → `3.6–4.0` in `editor.config.yaml` / `SkyPresets.js`), and A/B test `shadowMapSize: 1024` vs `2048` (4× fewer shadow texels) so shadows read softer/more blurred while cutting shadow-pass GPU cost. | Shadow pass GPU time drops, softer penumbras pass blind critics with 0 shadow-aliasing/peter-panning regressions in woods and towns (Hatleham + `core-deciduous`). |
 
 ## 4. Gauntlet Loop Prompts
 
@@ -71,7 +72,7 @@ Hard constraints:
 - Triangle budget: <= 6,500 triangles per tree (wood + leaves); GPU p50 on core-deciduous within noise
   of ?valleys=0 (~3.8 ms on RTX 4080).
 - Change ONE round target at a time (T1 Bark PBR -> T2 Branch collars/geometry -> T3 3D root buttresses
-  & stub fix -> T4 Crevice moss -> T5 Silhouette & impostor parity).
+  & stub fix -> T4 Crevice moss -> T5 Silhouette & impostor parity -> T6 Simplified & softer shadows for perf).
 - After each geometry/bake change run:
     npm run bake:valleys-trees
     npm run optimize:runtime-assets -- --available-only
