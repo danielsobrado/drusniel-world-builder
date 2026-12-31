@@ -177,7 +177,7 @@ export class SettlementSite {
       : this.plan;
     const buildRoom = construction?.({ generator, tileSize, settlement: this.settlement, plan: this.plan });
     this.interiorArrays = this.cellStreamer
-      ? yield* settlementDoorwayJob(rooms, this.props)
+      ? yield* settlementDoorwayJob(rooms, this.props, this.cellStreamer.settings.size)
       : yield* settlementInteriorJob(rooms, this.props, buildRoom, this.roomIndex);
     yield;
     for (const arrays of this.interiorArrays ?? []) yield* prepareSurfaceJob(arrays);
@@ -262,7 +262,6 @@ export class SettlementSite {
     this.interiorSurfaces = { ...this.surfaces, props: this.props?.surface ?? null, furnishings: this.props?.furnishings ?? null };
     for (const arrays of this.interiorArrays ?? []) {
       const [mesh] = createInteriorMeshes([arrays], this.interiorSurfaces, this.interiorMaterials);
-      mesh.userData.interiorCell = `${arrays.cellX}:${arrays.cellZ}`;
       this.stagedMeshes.push(mesh);
       yield;
     }
@@ -301,7 +300,7 @@ export class SettlementSite {
   cullInteriors(focus, range, hysteresis, eye = null) {
     const seen = new Map(), drawn = new Set();
     const hiddenFrom = (cell) => {
-      const doorways = eye && cell ? (this.doorways ??= roomDoorways(this.plan.buildings)).get(cell) : null;
+      const doorways = eye && cell ? (this.doorways ??= roomDoorways(this.plan.buildings, this.cellStreamer?.settings?.size)).get(cell) : null;
       if (!doorways) return false;
       if (!seen.has(cell)) seen.set(cell, anyRoomSeen(doorways, eye));
       return !seen.get(cell);

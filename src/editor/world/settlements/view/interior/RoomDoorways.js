@@ -17,10 +17,10 @@ const PLANE_MARGIN = 1;
 /** Added to the half-angle of the view, in radians, so a turn never uncovers an empty doorway. */
 const TURN_MARGIN = 0.35;
 
-const cellKey = (x, z) => `${Math.floor(x / INTERIOR_BATCH_CELL_METRES)}:${Math.floor(z / INTERIOR_BATCH_CELL_METRES)}`;
+const cellKey = (x, z, size) => `${Math.floor(x / size)}:${Math.floor(z / size)}`;
 
 /** The doorways of a plan by interior batch cell, in the settlement's frame (z as in the world). */
-export function roomDoorways(buildings) {
+export function roomDoorways(buildings, size = INTERIOR_BATCH_CELL_METRES) {
   const cells = new Map();
   for (const building of buildings) {
     const shell = houseShell(building);
@@ -28,7 +28,7 @@ export function roomDoorways(buildings) {
     const x = building.x, z = -building.z;
     const cos = Math.cos(building.yaw), sin = Math.sin(building.yaw);
     const across = (shell.doorLeft + shell.doorRight) / 2;
-    const key = cellKey(x, z);
+    const key = cellKey(x, z, size);
     if (!cells.has(key)) cells.set(key, []);
     cells.get(key).push({
       x, z,

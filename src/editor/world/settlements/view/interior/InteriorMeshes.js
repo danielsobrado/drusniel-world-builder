@@ -188,6 +188,7 @@ export function createInteriorMeshes(batches, surfaces, materials = new Map(), {
     const mesh = new THREE.Mesh(geometry, material);
     mesh.name = `${material.name}-${group.cellX}:${group.cellZ}-${group.part}`;
     mesh.userData.interiorKey = key;
+    mesh.userData.interiorCell = `${group.cellX}:${group.cellZ}`;
     // Static local identity; the site's paving root follows the floating origin.
     mesh.matrixAutoUpdate = false;
     mesh.receiveShadow = key.startsWith('exterior');

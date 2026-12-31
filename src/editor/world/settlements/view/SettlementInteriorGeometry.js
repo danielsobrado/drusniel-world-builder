@@ -325,8 +325,8 @@ export function* settlementInteriorJob(plan, props = null, construction = null, 
 }
 
 /** Only the street side of every open door; the rooms behind them arrive by cell (InteriorCellStreamer). */
-export function* settlementDoorwayJob(plan, props = null) {
-  const builder = new InteriorBuilder();
+export function* settlementDoorwayJob(plan, props = null, cellMetres = undefined) {
+  const builder = new InteriorBuilder({ cellMetres });
   for (const building of plan.buildings) {
     const shell = houseShell(building);
     if (shell) addDoorway(builder, building, shell, false, props);

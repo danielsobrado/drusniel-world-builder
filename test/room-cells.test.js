@@ -61,7 +61,7 @@ function setup(t) {
     getDrawPreparation: () => null, releaseSurfaces() {},
   });
   streamer.attach(site);
-  site.interiorArrays = drainJob(settlementDoorwayJob(plan));
+  site.interiorArrays = drainJob(settlementDoorwayJob(plan, null, settings.cells.size));
   site.installPaving();
   const view = { terrainView: { drawPreparation: preparation, worldPartition: {}, interiorCells: streamer },
     sites: new Map([[8, site]]), predictor: { vx: 0, vz: 0 } };
@@ -118,7 +118,14 @@ test('an approach requests the near cell only, keeps it hidden until prepared an
   assert.equal(cell(west).meshes, null);
   assert.ok(streamer.residentBytes > 0);
   view.sites.get(8).cullInteriors(at(near[0]), draw.range, draw.hysteresis);
-  assert.ok(meshes.every(mesh => mesh.visible));
+  assert.ok(meshes.every(mesh => mesh.visible && mesh.userData.interiorCell === cell(near[0]).key));
+  assert.ok(site.doorwayPanels.some(panel => !panel.visible));
+  update(at(west));
+  finish();
+  update(at(west));
+  site.cullInteriors(at(west), draw.range, draw.hysteresis);
+  assert.ok(site.doorwayPanels.some(panel => panel.userData.interiorCell === cell(west).key));
+  for (const panel of site.doorwayPanels) assert.equal(panel.visible, panel.userData.interiorCell !== cell(west).key);
 });
 
 test('settlement work and readiness wait for rooms in range', t => {
