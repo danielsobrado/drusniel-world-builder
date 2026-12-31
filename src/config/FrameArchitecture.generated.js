@@ -3,6 +3,7 @@ export default {
   "streetCull": true,
   "streetProbe": false,
   "gpuTownRows": true,
+  "crowdDirtyRows": true,
   "gpuMeadowOrigins": true,
   "gpuForestPaint": true,
   "townPredict": true,

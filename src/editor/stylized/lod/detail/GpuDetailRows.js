@@ -57,10 +57,17 @@ export class GpuDetailRows {
     } catch (error) { this.fail(error); return null; }
   }
 
+  current() {
+    if (!this.pages.size) return true;
+    if (this.renderer.backend.device !== this.device) return false;
+    for (const page of this.pages.values()) if (!page.current(this.renderer)) return false;
+    return true;
+  }
+
   reuse(plan, origin) {
     const anchor = this.owner.view.instanceAnchor;
     const next = anchor.proposed(origin);
-    return plan && this.device === plan.device && this.instances === plan.instances
+    return plan && this.current() && this.device === plan.device && this.instances === plan.instances
       && this.pages.size === plan.pages.size && next.x === anchor.x && next.z === anchor.z
       && [...plan.pages.keys()].every(i => this.pages.has(i));
   }

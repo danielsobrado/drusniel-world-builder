@@ -88,14 +88,24 @@ export class DetailPage {
     this.targets.push({ attribute, type, offset: offset * WORD, bytes: length * WORD, version: attribute.version });
   }
 
+  current(renderer) {
+    for (const target of this.targets) {
+      if (target.attribute.version !== target.version || !renderer.backend.has(target.attribute)
+          || renderer.backend.get(target.attribute).buffer !== target.buffer) return false;
+    }
+    return true;
+  }
+
   copy(renderer, encoder) {
-    for (const { attribute, type, offset, bytes, version } of this.targets) {
+    for (const target of this.targets) {
+      const { attribute, type, offset, bytes, version } = target;
       if (version !== attribute.version) throw new Error('Detail stream changed outside publication');
       renderer._attributes.update(attribute, type);
       const { buffer, _paddedItemSize } = renderer.backend.get(attribute);
       if (!buffer || !(buffer.usage & GPUBufferUsage.COPY_DST) || buffer.size < bytes || _paddedItemSize !== undefined) {
         throw new Error('Unsupported detail target');
       }
+      target.buffer = buffer;
       encoder.copyBufferToBuffer(this.result, offset, buffer, 0, bytes);
     }
   }

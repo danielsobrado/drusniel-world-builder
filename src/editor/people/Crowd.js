@@ -1,8 +1,32 @@
+import { frame } from '../../config/FrameArchitecture.js';
 import * as THREE from 'three/webgpu';
 
 /** Numbers to a person, in fours; the last of `trim`, `hair` and `skin` is spare and `light` is the place's own. */
 const GROUPS = Object.freeze(['place', 'pose', 'light', 'cloth', 'trim', 'hair', 'skin']);
 const SIZE = GROUPS.length * 4, AT = Object.freeze(Object.fromEntries(GROUPS.map((name, index) => [name, index * 4])));
+function dirty(data, start, count) {
+  if (!frame.crowdDirtyRows) { data.needsUpdate = true; return; }
+  const range = data.updateRanges[0];
+  if (!range) data.addUpdateRange(start, count);
+  else {
+    const end = Math.max(range.start + range.count, start + count);
+    range.start = Math.min(range.start, start);
+    range.count = end - range.start;
+  }
+  data.needsUpdate = true;
+}
+
+function copyChanged(array, at, values) {
+  let changed = false;
+  for (let i = 0; i < values.length; i++) {
+    const value = Math.fround(values[i]);
+    if (array[at + i] === value) continue;
+    array[at + i] = value;
+    changed = true;
+  }
+  return changed;
+}
+
 /** People a look has room for at first; it doubles when there are more. */
 const ROOM = 4;
 
@@ -38,7 +62,8 @@ export class Crowd {
     const array = new Float32Array(room * SIZE);
     if (set.data) array.set(set.data.array.subarray(0, set.people.length * SIZE));
     this.#clear(set);
-    set.data = new THREE.InstancedInterleavedBuffer(array, SIZE).setUsage(THREE.DynamicDrawUsage);
+    set.data = new THREE.InstancedInterleavedBuffer(array, SIZE);
+    if (!frame.crowdDirtyRows) set.data.setUsage(THREE.DynamicDrawUsage);
     set.meshes = [[set.geometry, this.material], ...(this.ground ? [[this.disc, this.ground]] : [])].map(([source, material]) => {
       const geometry = new THREE.InstancedBufferGeometry();
       // Each mesh frees its own buffers, so none is shared.
@@ -69,6 +94,7 @@ export class Crowd {
     if (person.index >= (set.data?.count ?? 0)) this.#furnish(set, Math.max(ROOM, (set.data?.count ?? 0) * 2));
     set.people.push(person);
     this.#dye(person);
+    dirty(set.data, person.index * SIZE, SIZE);
     this.#count(set);
     return person;
   }
@@ -85,7 +111,6 @@ export class Crowd {
       mesh.geometry.instanceCount = set.people.length;
       mesh.visible = set.people.length > 0;
     }
-    set.data.needsUpdate = true;
   }
 
   remove(person) {
@@ -94,6 +119,7 @@ export class Crowd {
       set.people[index] = last;
       set.data.array.copyWithin(index * SIZE, last.index * SIZE, (last.index + 1) * SIZE);
       last.index = index;
+      dirty(set.data, index * SIZE, SIZE);
     }
     this.#count(set);
   }
@@ -106,15 +132,25 @@ export class Crowd {
    */
   write({ set: { data }, index }, place, pose, light = null) {
     const at = index * SIZE;
-    data.array.set(place, at + AT.place);
-    data.array.set(pose, at + AT.pose);
-    if (light) data.array.set(light, at + AT.light);
-    data.needsUpdate = true;
+    if (!frame.crowdDirtyRows) {
+      data.array.set(place, at + AT.place);
+      data.array.set(pose, at + AT.pose);
+      if (light) data.array.set(light, at + AT.light);
+      data.needsUpdate = true;
+      return;
+    }
+    const moved = copyChanged(data.array, at + AT.place, place);
+    const posed = copyChanged(data.array, at + AT.pose, pose);
+    const lit = light && copyChanged(data.array, at + AT.light, light);
+    if (moved || posed || lit) dirty(data, at, lit ? AT.cloth : AT.light);
   }
 
   /** What else a material asks for: the fourth numbers of `trim`, `hair` and `skin`. */
   writeSpare({ set: { data }, index }, a, b = 0, c = 0) {
     const at = index * SIZE;
+    if (data.array[at + AT.trim + 3] === Math.fround(a) && data.array[at + AT.hair + 3] === Math.fround(b)
+        && data.array[at + AT.skin + 3] === Math.fround(c)) return;
+    dirty(data, at + AT.trim, SIZE - AT.trim);
     [data.array[at + AT.trim + 3], data.array[at + AT.hair + 3], data.array[at + AT.skin + 3]] = [a, b, c];
   }
 

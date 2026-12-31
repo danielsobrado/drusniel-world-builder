@@ -78,6 +78,13 @@ export class DetailVisibility {
     if (!this.instances || !camera) return;
     this.camera = camera;
     this.leases.poll();
+    if (this.gpu?.device && this.gpu.device !== this.view.terrainView.renderer.backend.device) {
+      this.cancelJob();
+      this.gpu.clear();
+      this.publishedRows = this.selectionPose = null;
+      this.advance(() => false);
+      return;
+    }
     camera.updateMatrixWorld();
     this.pose.read(camera, this.view.terrainView.floatingOrigin.getState());
     if (this.selectionPose && !this.covers(this.selectionPose)) {
@@ -136,6 +143,15 @@ export class DetailVisibility {
   *select(instances, pose, frustum, origin, lens) {
     const selected = new Array(instances.length), counts = [], scratch = [];
     const plan = this.gpu?.plan(instances, lens);
+    if (plan && this.gpu.reuse(plan, origin) && instances.every((rows, i) => !rows.length || plan.pages.has(i))) {
+      if (this.gpu.run(plan, frustum, origin, lens)) {
+        this.selectionPose = pose;
+        this.publishedRows = instances;
+        return;
+      }
+      this.publishedRows = this.selectionPose = null;
+      return;
+    }
     let visits = 0;
     for (const [prototype, rows] of instances.entries()) {
       if (plan?.pages.has(prototype)) {
