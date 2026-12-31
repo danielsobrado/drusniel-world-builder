@@ -1,3 +1,4 @@
+import { gpuTimingRequested } from './config/GpuTimingPolicy.js';
 import './styles.css';
 import './editor/roadside/roadside.css';
 import { RoadsideDetailsView } from './editor/roadside/RoadsideDetailsView.js';
@@ -2082,9 +2083,7 @@ const settlementGroundBounce = new SettlementGroundBounce(
   });
   resources.own(perfQa);
   const gpuAdmissionSettings = terrainView.stylizedConfig?.enhancements;
-  const visualGpuTimings = import.meta.env.DEV && new URLSearchParams(window.location.search).get('qaVisual') === '1'
-    && new URLSearchParams(window.location.search).get('gpuTimings') === '1';
-  const runtimeGpuProfiler = (gpuAdmissionSettings?.measuredGpuAdmission || visualGpuTimings) && !perfQa?.gpuProfiler?.enabled
+  const runtimeGpuProfiler = gpuTimingRequested() && !perfQa?.gpuProfiler?.enabled
     ? new GpuPassProfiler(terrainView.renderer, { requested: true, sampleEvery: gpuAdmissionSettings?.gpuAdmissionBudget?.sampleEvery ?? 8, retainHistory: false, staggerSamples: Boolean(stylizedSurface.farShadowAdmission || stylizedSurface.reflectionAdmission) }) : null;
   if (runtimeGpuProfiler) resources.own(runtimeGpuProfiler);
   const admissionGpuProfiler = runtimeGpuProfiler ?? perfQa?.gpuProfiler;

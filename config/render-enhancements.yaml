@@ -170,7 +170,7 @@ farShadowAdmission: true
 reflectionAdmission: true
 townDecorationAdmission: true
 environmentalParticleAdmission: true
-measuredGpuAdmission: true
+measuredGpuAdmission: false
 gpuAdmissionBudget:
   sampleEvery: 8
   maxAgeMs: 1500

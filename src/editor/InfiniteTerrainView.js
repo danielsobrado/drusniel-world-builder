@@ -1,3 +1,4 @@
+import { gpuTimingRequested } from '../config/GpuTimingPolicy.js';
 import { frame as frameArchitecture } from '../config/FrameArchitecture.js';
 import { pruneRegionalMaterials } from './performance/RegionalMaterialCache.js';
 import { DRAW_PRIORITY } from '../render/preparation/DrawPreparationPriority.js';
@@ -426,7 +427,7 @@ export class InfiniteTerrainView {
       forceWebGL: rendererConfig.forceWebGL,
       powerPreference: rendererConfig.powerPreference ?? 'high-performance',
       requiredLimits: this.requiredLimits,
-      trackTimestamp: new URLSearchParams(window.location.search).get('gpuTimings') === '1' || stylizedConfig?.enhancements?.measuredGpuAdmission === true,
+      trackTimestamp: gpuTimingRequested(),
     });
     installCompressedTextureAccounting(this.renderer);
     this.samplerPruning = installUnusedSamplerPruning(this.renderer);

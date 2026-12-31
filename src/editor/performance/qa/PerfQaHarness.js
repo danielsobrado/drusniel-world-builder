@@ -1,3 +1,4 @@
+import { gpuTimingRequested } from '../../../config/GpuTimingPolicy.js';
 import { FrameProfiler } from './FrameProfiler.js';
 import { LongAnimationFrameObserver } from './LongAnimationFrameObserver.js';
 import { PerfCounters } from './PerfCounters.js';
@@ -56,7 +57,7 @@ export class PerfQaHarness {
     this.editorConfig = editorConfig;
     this.profiler = new FrameProfiler({ hitchMs: config.hitchMs });
     this.loafObserver = new LongAnimationFrameObserver();
-    this.gpuProfiler = new GpuPassProfiler(terrainView?.renderer, { requested: config.gpuTimings, burstFrames: config.gpuTimingBurst,
+    this.gpuProfiler = new GpuPassProfiler(terrainView?.renderer, { requested: config.gpuTimings && gpuTimingRequested(), burstFrames: config.gpuTimingBurst,
       computeTimings: typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('gpuComputeTimings') === '1' });
     this.status = 'idle';
     this.phaseIndex = -1;
