@@ -20,6 +20,7 @@ export class RoomTransport {
     this.extent = uniform(new Vector3(1, 1, 1));
     this.origin = uniform(new Vector3());
     this.enabled = uniform(0);
+    this.equipped = uniform(0);
     this.previous = new Vector2();
     this.point = new Vector3();
     this.last = new Vector3();
@@ -63,6 +64,7 @@ export class RoomTransport {
     origin.z -= building.z;
     const { point, settings } = this;
     const socket = this.held ?? this.socket;
+    this.equipped.value = this.held ? 1 : 0;
     const source = this.source.value;
     let power = 0;
     if ((this.held || this.torch) && (socket || camera)) {
@@ -78,7 +80,10 @@ export class RoomTransport {
     }
     if (this.dirty || !this.previous.equals(this.emitters.value) || (power > 0) !== (source.w > 0)
       || (power > 0 && point.distanceToSquared(this.last) >= settings.threshold ** 2)) {
-      if (power > 0) this.last.copy(point);
+      if (power > 0) {
+        this.last.copy(point);
+        this.visibility.shadowOrigin.value.copy(point);
+      }
       source.set(this.last.x, this.last.y, this.last.z, power);
       try {
         if (power > 0) submitSynchronousCompute(renderer, this.visibility.kernel);
@@ -97,8 +102,8 @@ export class RoomTransport {
     this.enabled.value = weight;
   }
 
-  sample() {
-    return sampleRoom(this, false);
+  sample(surface, base) {
+    return sampleRoom(this, false, surface, base);
   }
 
   bindActors(root) {

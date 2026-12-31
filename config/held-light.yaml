@@ -5,6 +5,14 @@ radius: 0.024
 flame: 0.14
 wood: '#604231'
 wrap: '#321e17'
-fire: '#ffab45'
-pulse: 0.09
-frequency: 0.015
+binding: '#524638'
+segments: 16
+turns: 7
+volume:
+  samples: 12
+  core: [4.8, 3.25, 1.35]
+  edge: [2.4, 0.41, 0.045]
+  extinction: 4.6
+  sway: 0.085
+  pulse: 0.085
+  frequency: 13.7

@@ -27,16 +27,16 @@ function lit(base, glow, response, surface) {
   const fire = sample?.fire ?? baseFire;
   const motion = response?.emitters ? sourceFlicker(response.emitters) : flicker(response?.fireSpread);
   const modulation = response ? mix(FIRE_MEAN, motion, smoothstep(0, response.fireThreshold, fire.r)) : flicker();
-  const baked = AMBIENT.add(fire.mul(modulation)).mul(roomFireGain);
+  const local = AMBIENT.add(fire.mul(modulation)).mul(roomFireGain);
   const transport = response?.atlas?.transport;
-  const local = transport ? baked.add(transport.sample()) : baked;
   const atlas = surface?.metal && response?.atlas;
   const probe = atlas ? atlas.probes.sample(atlas.range.w.greaterThan(0)).mul(atlas.weight) : null;
   const highlight = atlas && response.highlightGain ? sample.highlight : null;
   const radiance = highlight ? fire.mul(modulation).mul(roomFireGain).mul(atlas.weight).mul(response.highlightGain) : null;
   const receiver = response?.shaft || surface?.metal
     ? { ...surface, shaft: response.shaft, environment: response.environment, local, probe, highlight, radiance } : surface;
-  return openingLight(glow, receiver, light => base.mul(local.add(light)), sample);
+  const room = openingLight(glow, receiver, light => base.mul(local.add(light)), sample);
+  return transport ? room.add(transport.sample(surface, base)) : room;
 }
 
 /**

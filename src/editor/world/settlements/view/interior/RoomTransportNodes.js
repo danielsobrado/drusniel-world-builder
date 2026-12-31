@@ -1,5 +1,6 @@
-import { Fn, If, dot, int, instanceIndex, ivec2, mix, normalLocal, normalWorld, positionWorld,
+import { Fn, If, cameraPosition, dot, float, int, instanceIndex, ivec2, mix, normalLocal, normalWorld, positionWorld,
   texture, textureLoad, textureStore, vec2, vec3, vec4 } from 'three/tsl';
+import { flamePulse } from '../../../../inventory/TorchFlame.js';
 import { openingFill, roomFireGain } from './OpeningLight.js';
 import { DIRECTIONS } from './RoomTransportBake.js';
 
@@ -69,12 +70,36 @@ function lookup({ settings, output, visibility, frame, extent }, point, uvw, act
   return { moving, ambient };
 }
 
-export function sampleRoom(field, actor) {
+// GGX with a finite emitter footprint and Schlick visibility.
+function torchSpecular(delta, view, normal, roughness, f0, settings) {
+  const distance = delta.length().max(0.0001);
+  const light = delta.div(distance);
+  const sum = view.add(light);
+  const half = sum.div(sum.length().max(0.0001));
+  const nh = dot(normal, half).clamp(0, 1);
+  const nv = dot(normal, view).clamp(0.001, 1);
+  const nl = dot(normal, light).clamp(0, 1);
+  const alpha = roughness.mul(roughness).add(float(settings.emitterRadius).div(distance)).clamp(0.09, 1);
+  const a2 = alpha.mul(alpha);
+  const denom = nh.mul(nh).mul(a2.sub(1)).add(1);
+  const distribution = a2.div(denom.mul(denom));
+  const k = alpha.mul(0.5);
+  const mask = cosine => mix(cosine, 1, k);
+  const fresnel = mix(f0, vec3(1), dot(light, half).clamp(0, 1).oneMinus().pow(5));
+  return fresnel.mul(distribution.div(mask(nv).mul(mask(nl)).mul(4)).min(8)).mul(settings.specularGain);
+}
+
+export function sampleRoom(field, actor, surface = null, base = null) {
   const { settings, frame, origin, extent, source, enabled } = field;
   const rotate = v => vec3(dot(v.xz, frame.xy), v.y, dot(v.xz, vec2(frame.y, frame.x.negate())));
   return Fn(() => {
     const result = vec3(0).toVar();
-    const normal = actor ? rotate(normalWorld).toVar() : rotate(normalLocal);
+    // Resolve all texture derivatives before branching on the room boundary.
+    const face = rotate(actor ? normalWorld : normalLocal).normalize().toVar();
+    const normal = surface?.normal ? rotate(surface.normal).toVar() : face;
+    const albedo = base ? base.toVar() : vec3(1);
+    const roughness = surface?.roughness?.toVar();
+    const f0 = surface?.f0?.toVar() ?? vec3(0.04);
     const active = actor ? enabled : enabled.mul(source.w);
     If(active.greaterThan(0), () => {
       const point = rotate(positionWorld.sub(origin)).toVar();
@@ -82,7 +107,7 @@ export function sampleRoom(field, actor) {
       const uvw = local.div(extent).toVar();
       const margin = actor ? 0 : SHELL_TOLERANCE;
       If(local.greaterThanEqual(vec3(-margin)).all().and(local.lessThanEqual(extent.add(margin)).all()), () => {
-        const receiver = actor ? point : point.add(normal.mul(SHELL_TOLERANCE));
+        const receiver = actor ? point : point.add(face.mul(SHELL_TOLERANCE));
         const { moving, ambient } = lookup(field, receiver, uvw, actor);
         const weight = moving.a.max(0.5);
         let fade = 1;
@@ -92,9 +117,20 @@ export function sampleRoom(field, actor) {
           result.assign(ambient.rgb.mul(roomFireGain).add(openingFill.mul(ambient.a)).div(weight).mul(fade));
         }
         If(source.w.greaterThan(0), () => {
-          const direct = incident(source.xyz.sub(point), normal, settings);
-          const visible = field.visibility.visibility(source.xyz, point);
-          result.addAssign(moving.rgb.div(weight).add(direct.mul(visible)).mul(vec3(...settings.colour)).mul(source.w).mul(fade));
+          const delta = source.xyz.sub(point);
+          const pulse = mix(1, flamePulse(), field.equipped);
+          const colour = vec3(...settings.colour).mul(source.w).mul(pulse).mul(fade);
+          const bounceTint = surface?.metal ? albedo.add(f0.mul(surface.metal).mul(roughness)) : albedo;
+          result.addAssign(moving.rgb.div(weight).mul(bounceTint).mul(colour));
+          If(dot(face, delta).greaterThan(0).and(dot(delta, delta).lessThan(settings.range ** 2)), () => {
+            const direct = incident(delta, normal, settings);
+            const visible = field.visibility.visibility(source.xyz, point);
+            const view = rotate(cameraPosition.sub(positionWorld)).normalize();
+            const response = roughness
+              ? albedo.add(torchSpecular(delta, view, normal, roughness, f0, settings))
+              : albedo;
+            result.addAssign(response.mul(direct).mul(visible).mul(colour));
+          });
         });
       });
     });

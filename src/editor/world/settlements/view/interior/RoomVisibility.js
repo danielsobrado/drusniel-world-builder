@@ -1,5 +1,5 @@
-import { HalfFloatType, StorageTexture, Vector4 } from 'three/webgpu';
-import { Fn, If, Loop, float, instanceIndex, int, ivec2, textureLoad, textureStore,
+import { HalfFloatType, StorageTexture, Vector3, Vector4 } from 'three/webgpu';
+import { Fn, If, Loop, float, instanceIndex, int, ivec2, mix, smoothstep, textureLoad, textureStore,
   uniform, uniformArray, vec2, vec3, vec4 } from 'three/tsl';
 import { MAX_BOXES } from './RoomVisibilityBake.js';
 
@@ -39,10 +39,12 @@ function shadowKernel(field, source) {
 }
 
 export class RoomVisibility {
-  constructor({ shadowSide, range, bias }, source) {
+  constructor({ shadowSide, range, bias, emitterRadius }, source) {
     this.side = shadowSide;
     this.range = range;
     this.bias = bias;
+    this.radius = emitterRadius;
+    this.shadowOrigin = uniform(new Vector3());
     this.count = uniform(0, 'int');
     this.walls = uniform(0, 'int');
     const bounds = () => uniformArray(Array.from({ length: MAX_BOXES }, () => new Vector4()), 'vec4');
@@ -75,15 +77,28 @@ export class RoomVisibility {
   }
 
   visibility(from, to) {
-    const d = to.sub(from).toVar();
+    const d = to.sub(this.shadowOrigin).toVar();
     const a = d.abs();
     const p = d.xy.div(a.x.add(a.y).add(a.z).max(EPSILON));
     const uv = d.z.lessThan(0).select(fold(p), p).mul(0.5).add(0.5);
-    const at = ivec2(uv.mul(this.side).clamp(0, this.side - 1));
-    const depth = textureLoad(this.shadow, at).r;
-    const distance = d.length();
-    const visible = depth.add(this.bias).greaterThanEqual(distance);
-    return visible.and(this.clearPath(from, to)).select(1, 0);
+    const pixel = uv.mul(this.side).sub(0.5).toVar();
+    const base = pixel.floor();
+    const f = pixel.sub(base);
+    const distance = d.length().toVar();
+    // Reflect the other coordinate across each octahedral seam.
+    const tap = (x, y) => {
+      const p = base.add(vec2(x, y));
+      const outsideX = p.x.lessThan(0).or(p.x.greaterThanEqual(this.side));
+      const outsideY = p.y.lessThan(0).or(p.y.greaterThanEqual(this.side));
+      const last = this.side - 1;
+      const at = vec2(outsideY.select(p.x.negate().add(last), p.x),
+        outsideX.select(p.y.negate().add(last), p.y)).clamp(0, last);
+      const depth = textureLoad(this.shadow, ivec2(at)).r;
+      const spread = distance.sub(depth).max(0).mul(this.radius).div(depth.max(this.radius)).min(this.radius);
+      return smoothstep(this.bias * -1, spread.add(this.bias), depth.sub(distance).add(this.bias));
+    };
+    const filtered = mix(mix(tap(0, 0), tap(1, 0), f.x), mix(tap(0, 1), tap(1, 1), f.x), f.y);
+    return this.clearPath(from, to).select(filtered, 0);
   }
 
   dispose() {
