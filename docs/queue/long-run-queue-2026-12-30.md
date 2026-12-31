@@ -3020,7 +3020,7 @@ were trimmed and levelled offline but not heard in game.
 
 ### 87. Lab packages in a browser · people after the pins — passed 2026-12-30
 
-- **Result (2026-12-30, `252a67060`, desktop RTX 4080, Playwright Chromium 151, 1280×720):** passed on both `vite dev` (59.7 FPS, p50 15.2 ms, p95 33.3 ms, max 54.6 ms, 0 browser errors, 0 missing lab modules, 0 vertex-buffer errors) and production `vite preview` (60.1 FPS, 1 navigation / no reload, 0 errors, 0 failed requests; library NPCs visible with bodies and shadows in Hatleham's square). Evidence: `tmp/queue-2026-12-30/item87-dev.{json,png}`, `item87-preview.png`.
+- **Result (2026-12-30, `252a67060`, desktop RTX 4080, Playwright Chromium 151, 1280×720):** passed on both `vite dev` (59.7 FPS, p50 15.2 ms, p95 33.3 ms, max 54.6 ms, 0 browser errors, 0 missing lab modules, 0 vertex-buffer errors) and production `vite preview` (60.1 FPS, 1 navigation / no reload, 0 errors, 0 failed requests; library NPCs visible with bodies and shadows in Hatleham's square). Evidence: `docs/qa/lab-integration-2026-12-30/item87-{dev,preview}.png` (raw JSON in `tmp/queue-2026-12-30/`).
 
 - Added 2026-12-30 with PR 1 of the [lab integration plan](../plans/libraries/lab-integration-plumbing-2026-12-30.md#pr-1-shared-plumbing). Not timed; a few minutes. It opens windows, so the PC has to be free.
 - **Run:** `npm install`, then `npm run dev`, and walk into Hatleham (burg 21) until its residents stand in the square. Stop the server, then the same with `npm run build` and `npm run preview`.
@@ -3089,7 +3089,7 @@ were trimmed and levelled offline but not heard in game.
 
 ### 91. People kept between visits · item 86 again — timed 2026-12-30, leave/return open
 
-- **Result (2026-12-30, `252a67060`, desktop RTX 4080, A = `cacheMiB: 0` vs B = `32`, order A B B A, `--warmup 10 --settle --gpuTimings 1`, 0 browser errors):** Hatleham approach perf and looks match within noise: frame p50 `15.1, 15.3 ms` (A) vs `15.4, 15.5 ms` (B), p95 `33.1, 33.6 ms` vs `33.7, 34.2 ms`, GPU p50 `4.60, 4.67 ms` vs `4.69, 4.58 ms`, max `67.7, 68.3 ms` vs `67.0, 61.9 ms`. Evidence: `tmp/pr8/`. Not done yet: leaving Hatleham by 500 m and returning twice to verify instant body reuse and ≤32 MiB memory growth.
+- **Result (2026-12-30, `252a67060`, desktop RTX 4080, A = `cacheMiB: 0` vs B = `32`, order A B B A, `--warmup 10 --settle --gpuTimings 1`, 0 browser errors):** Hatleham approach perf and looks match within noise: frame p50 `15.1, 15.3 ms` (A) vs `15.4, 15.5 ms` (B), p95 `33.1, 33.6 ms` vs `33.7, 34.2 ms`, GPU p50 `4.60, 4.67 ms` vs `4.69, 4.58 ms`, max `67.7, 68.3 ms` vs `67.0, 61.9 ms`. Evidence: `docs/qa/lab-integration-2026-12-30/item91-*.png`, raw JSON in `tmp/pr8/`. Not done yet: leaving Hatleham by 500 m and returning twice to verify instant body reuse and ≤32 MiB memory growth.
 
 - Added 2026-12-30 with PR 8 of the [lab integration](../plans/libraries/lab-integration-npcs-2026-12-30.md#pr-8-one-mapping-and-bodies-kept-between-visits-world-builder). Preconditions as item 82. Both
   arms serve the commit that mended the crowd (item 87) or a later one, or there are no bodies to compare. A has `cacheMiB: 0`, B is as it is.
@@ -3102,7 +3102,7 @@ were trimmed and levelled offline but not heard in game.
 - **Result (2026-12-30, `npm run qa:ddc` on `252a67060`, A = `5cd4a225b` vs B = `788b50494` with `QA_ALLOW_LOCAL_ASSETS=1`, desktop RTX 4080, 0 browser errors):**
   - `npm run qa:ddc`: passed all 5 browser storage checks (`coldWriteAndDeterminism`, `warmReloadHits`, `corruptionQuarantineAndRecovery`, `multiTabConcurrentAccess`, `clearAndQuotaFallback`).
   - First visit (A B B A, fresh profiles): frame p50 `14.9, 15.0 ms` (A) vs `15.5, 15.5 ms` (B), p95 `33.6, 32.9 ms` vs `33.3, 33.9 ms`, max `73.3, 66.8 ms` vs `59.5, 69.2 ms`, settle wait `34.2, 34.2 s` (A) → `32.3, 32.3 s` (B).
-  - Second visit (`B-1-second`, same profile as `B-1`): `labCacheHits = 56`, `labBuilds = 6` (loose stones only → 100% hit rate on cached meshes), `labBuildMs` dropped from `14,810 ms` to `125 ms` (`labCacheReadMs = 48,747 ms`, `labQueueWaitMs = 51,148 ms`, settle wait `36.3 s`, gated by vegetation/cache reads). Evidence: `tmp/pr23/`.
+  - Second visit (`B-1-second`, same profile as `B-1`): `labCacheHits = 56`, `labBuilds = 6` (loose stones only → 100% hit rate on cached meshes), `labBuildMs` dropped from `14,810 ms` to `125 ms` (`labCacheReadMs = 48,747 ms`, `labQueueWaitMs = 51,148 ms`, settle wait `36.3 s`, gated by vegetation/cache reads). Evidence: `docs/qa/lab-integration-2026-12-30/item92-*.png`, raw JSON in `tmp/pr23/`.
 
 - Added 2026-12-30 with PR 23 of the [lab integration](../plans/libraries/lab-integration-plumbing-2026-12-30.md#pr-23-lab-work-queue-and-mesh-cache). Preconditions as item 82. A is the commit before the one
   that added this item, B that commit, each served from its own build.
@@ -3117,7 +3117,7 @@ were trimmed and levelled offline but not heard in game.
 
 ### 93. Town surfaces from files · looks and arrival — passed arrival & Hatleham look 2026-12-30
 
-- **Result (2026-12-30, `252a67060`, desktop RTX 4080, A = `?surfaces=runtime` vs B = default, order A B B A, fresh profiles, `--warmup 10 --settle --gpuTimings 1`, 0 browser errors):** `settlementSurfaceBakes` dropped from `2` (`4,046, 4,057 ms`) on A to `0` (`0 ms`) on B. Frame p50 `15.3, 16.0 ms` (A) vs `15.5, 16.7 ms` (B), p95 `33.7, 34.3 ms` vs `34.1, 34.2 ms`, GPU p50 `4.56, 4.67 ms` vs `4.60, 4.89 ms`. Settle wait `34.9, 34.5 s` (A) vs `34.7, 73.0 s` (B; `B-2` had a `94 s` `labQueueWaitMs` outlier). Hatleham (`old-market`) A vs B screenshots match in tone and relief with no seam or extra blur (`tmp/pr28b/`). Still open: visual check of the other four dressings (`dark-quarter`, `black-setts`, `elven-grove`, `umbral-depth`).
+- **Result (2026-12-30, `252a67060`, desktop RTX 4080, A = `?surfaces=runtime` vs B = default, order A B B A, fresh profiles, `--warmup 10 --settle --gpuTimings 1`, 0 browser errors):** `settlementSurfaceBakes` dropped from `2` (`4,046, 4,057 ms`) on A to `0` (`0 ms`) on B. Frame p50 `15.3, 16.0 ms` (A) vs `15.5, 16.7 ms` (B), p95 `33.7, 34.3 ms` vs `34.1, 34.2 ms`, GPU p50 `4.56, 4.67 ms` vs `4.60, 4.89 ms`. Settle wait `34.9, 34.5 s` (A) vs `34.7, 73.0 s` (B; `B-2` had a `94 s` `labQueueWaitMs` outlier). Hatleham (`old-market`) A vs B screenshots match in tone and relief with no seam or extra blur (`docs/qa/lab-integration-2026-12-30/item93-*.png`, raw JSON in `tmp/pr28b/`). Still open: visual check of the other four dressings (`dark-quarter`, `black-setts`, `elven-grove`, `umbral-depth`).
 
 - Added 2026-12-30 with PR 28b of [house styles and faster towns](../plans/libraries/lab-integration-house-styles-and-towns-2026-12-30.md#pr-28b-load-the-files-first-world-builder). Preconditions as item 82.
   One build serves both arms: A with `--url "http://localhost:5173/?surfaces=runtime"`, B without.
@@ -3140,7 +3140,7 @@ were trimmed and levelled offline but not heard in game.
 
 ### 95. Houses of the House Lab in towns · looks and cost — passed Hatleham 2026-12-30
 
-- **Result (2026-12-30, `252a67060`, desktop RTX 4080, A = `?townHouses=workshop` vs B = default, Hatleham burg 21, order A B B A, fresh profiles, `--warmup 10 --settle --gpuTimings 1`, 0 browser errors):** passed — **GPU p50 dropped 15%** from `5.50, 5.70 ms` (A) to `4.66, 4.83 ms` (B) (GPU p95 `6.24, 8.38 ms` → `5.49, 7.37 ms`). Frame p50 `15.3, 15.3 ms` (A) vs `15.5, 15.7 ms` (B), p95 `33.56, 33.60 ms` vs `33.58, 33.80 ms`, `settlementGeometryPrepMs` `140.9, 139.3 ms` → `126.9, 129.1 ms`, `settlementShaderCompileMs = 0`. Hatleham street screenshots match (`tmp/pr11/`). Still open: rain/dusk look, 10 doors walked through, and second town.
+- **Result (2026-12-30, `252a67060`, desktop RTX 4080, A = `?townHouses=workshop` vs B = default, Hatleham burg 21, order A B B A, fresh profiles, `--warmup 10 --settle --gpuTimings 1`, 0 browser errors):** passed — **GPU p50 dropped 15%** from `5.50, 5.70 ms` (A) to `4.66, 4.83 ms` (B) (GPU p95 `6.24, 8.38 ms` → `5.49, 7.37 ms`). Frame p50 `15.3, 15.3 ms` (A) vs `15.5, 15.7 ms` (B), p95 `33.56, 33.60 ms` vs `33.58, 33.80 ms`, `settlementGeometryPrepMs` `140.9, 139.3 ms` → `126.9, 129.1 ms`, `settlementShaderCompileMs = 0`. Hatleham street screenshots match (`docs/qa/lab-integration-2026-12-30/item95-*.png`, raw JSON in `tmp/pr11/`). Still open: rain/dusk look, 10 doors walked through, and second town.
 
 - Added 2026-12-30 with PR 11 of the [houses track](../plans/libraries/lab-integration-houses-2026-12-30.md). Preconditions as item 82. One build serves both arms:
   A with `--url "http://localhost:5173/?townHouses=workshop"`, B without.
@@ -3153,7 +3153,7 @@ were trimmed and levelled offline but not heard in game.
 
 ### 96. Rock packs as town outcrops · looks and cost — passed perf 2026-12-30
 
-- **Result (2026-12-30, `252a67060`, desktop RTX 4080, A = `?rockPacks=0` vs B = default, Shuzanbund burg 88, order A B B A, `--warmup 10 --settle --gpuTimings 1`, 0 browser errors):** passed perf — GPU p50 `4.09, 4.23 ms` (A) vs `4.02, 4.22 ms` (B), GPU p95 `4.71, 4.85 ms` vs `4.69, 4.68 ms`, frame p50 `13.1, 13.4 ms` vs `13.4, 13.2 ms`, p95 `29.19, 30.80 ms` vs `30.24, 28.61 ms` (70.5–71.6 FPS). Evidence: `tmp/pr17/`. Still open: close-up slope seating, 70–84 m transition, collision walk, and sandstone town check.
+- **Result (2026-12-30, `252a67060`, desktop RTX 4080, A = `?rockPacks=0` vs B = default, Shuzanbund burg 88, order A B B A, `--warmup 10 --settle --gpuTimings 1`, 0 browser errors):** passed perf — GPU p50 `4.09, 4.23 ms` (A) vs `4.02, 4.22 ms` (B), GPU p95 `4.71, 4.85 ms` vs `4.69, 4.68 ms`, frame p50 `13.1, 13.4 ms` vs `13.4, 13.2 ms`, p95 `29.19, 30.80 ms` vs `30.24, 28.61 ms` (70.5–71.6 FPS). Evidence: `docs/qa/lab-integration-2026-12-30/item96-*.png`, raw JSON in `tmp/pr17/`. Still open: close-up slope seating, 70–84 m transition, collision walk, and sandstone town check.
 
 - Added 2026-12-30 with PR 17 of the [stones track](../plans/libraries/lab-integration-stones-2026-12-30.md). Preconditions as item 82. One build serves both arms: A with `?rockPacks=0`, B without.
 - **Looks:** a frontier or mountain town (Orc, Frostgard or Stonehold) in granite and, where there is one, sandstone. The rocks sit in the slope, wear the town's stone with grain of the right size, keep their shape between 70 and 84 m, and stop the player where they are drawn.
@@ -3165,7 +3165,7 @@ were trimmed and levelled offline but not heard in game.
 - **Result (2026-12-30, `252a67060`, desktop RTX 4080, A = `?valleys=0` vs B = default, 0 browser errors):**
   - `npm run validate:assets:production`: passed all 12 checks (after refreshing extracted/runtime assets and fixing retention-rate check in `252a67060`).
   - Perf (`chunk-cross --pose core-deciduous`, order A B B A, `--warmup 10 --settle --gpuTimings 1`): GPU p50 `3.75, 3.60 ms` (A) vs `3.82, 3.86 ms` (B) (+0.16 ms, within A spread), GPU p95 `4.65, 4.33 ms` vs `4.49, 4.35 ms`, frame p50 `13.0, 13.1 ms` vs `13.5, 13.5 ms` (~69–71 FPS), max `67.1, 103.2 ms` vs `79.6, 67.7 ms`.
-  - Look (`npm run qa:look`): `core-deciduous-off-12` A vs B shows zero tree movement with fuller, more natural deciduous crowns and mossy trunk bases (`tmp/pr20/look-A/`, `tmp/pr20/look-B/`); rebaked impostors in `core-rainforest-off-12` and `core-taiga-snow-12` look clean from afar. Still open for user sign-off before adding more Valleys biomes: dusk/rain deciduous views and walking among the trees.
+  - Look (`npm run qa:look`): `core-deciduous-off-12` A vs B shows zero tree movement with fuller, more natural deciduous crowns and mossy trunk bases (`docs/qa/lab-integration-2026-12-30/item97-*.png`, raw JSON in `tmp/pr20/`); rebaked impostors in `core-rainforest-off-12` and `core-taiga-snow-12` look clean from afar. Still open for user sign-off before adding more Valleys biomes: dusk/rain deciduous views and walking among the trees.
 
 - Added 2026-12-30 with PR 20 of the [valleys track](../plans/libraries/lab-integration-valleys-2026-12-30.md). Preconditions as item 82. One build serves both arms: A with `?valleys=0`, B without. No tree moves between them.
 - **Cost:** the forest route, `npm run qa:perf -- --headed --warmup 10 --out tmp/pr20/<arm>-<n>.json`, order A B B A. GPU p50 on B is not above A (13.6 ms when last measured) by more than the two A runs differ; longest frame and pipeline compiles on the way are level.
@@ -3176,7 +3176,7 @@ were trimmed and levelled offline but not heard in game.
 
 ### 98. Drawn walls of the House Lab · edits — passed speed 2026-12-30, manual edit open
 
-- **Result (2026-12-30, `252a67060`, desktop RTX 4080, A = `?walls=workshop` vs B = default, `construction-ring` route, order A B B A, `--warmup 8 --settle --gpuTimings 1`, 0 browser errors):** passed speed — frame p50 `15.9, 15.7 ms` (A) vs `16.0, 15.9 ms` (B), p95 `33.1, 33.7 ms` vs `33.2, 33.1 ms`, GPU p50 `3.60, 3.78 ms` vs `3.74, 3.96 ms`, max `93.3, 113.8 ms` vs `112.8, 89.3 ms`. Evidence: `tmp/pr12/`. Still open: manual slope/gate/raise/undo/reload edit check.
+- **Result (2026-12-30, `252a67060`, desktop RTX 4080, A = `?walls=workshop` vs B = default, `construction-ring` route, order A B B A, `--warmup 8 --settle --gpuTimings 1`, 0 browser errors):** passed speed — frame p50 `15.9, 15.7 ms` (A) vs `16.0, 15.9 ms` (B), p95 `33.1, 33.7 ms` vs `33.2, 33.1 ms`, GPU p50 `3.60, 3.78 ms` vs `3.74, 3.96 ms`, max `93.3, 113.8 ms` vs `112.8, 89.3 ms`. Evidence: `docs/qa/lab-integration-2026-12-30/item98-*.png`, raw JSON in `tmp/pr12/`. Still open: manual slope/gate/raise/undo/reload edit check.
 
 - Added 2026-12-30 with PR 12 of the [houses track](../plans/libraries/lab-integration-houses-2026-12-30.md). Preconditions as item 82. A with `?walls=workshop`, B without. The numbers of the two walls are equal in Node, so this checks the workers.
 - **By hand on B:** draw a wall across a slope, put a gate in, raise its top, undo and reload. It stands on the ground, one passes the gate, and only the edited stretch is built anew.
