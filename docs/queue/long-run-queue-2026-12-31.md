@@ -3325,6 +3325,8 @@ were trimmed and levelled offline but not heard in game.
 
 ### 110. GPU-resident rendering and readbacks in normal play
 
+- Compare `?gpuTrimGroups=0` with default through market streets and town unload/re-entry. Match awning weave, sign colour, gait, double-sided plants and wall grades. Record draw counts and check shared resources survive eviction of one variant.
+
 - [Design and commands](../plans/performance/gpu-resident-rendering-2026-12-31.md). Start with the frozen baseline `2bb53060b9e5cfcf2499ee4f349630dd4d605f5a`. Use item 82 preconditions and `node scripts/serve-world-visual-snapshot.mjs 2bb53060b9e5cfcf2499ee4f349630dd4d605f5a 5271`. Serve each later candidate at its own recorded SHA in turn.
 - Compare the default and `?measuredGpuAdmission=0` on Hatleham, rainforest and coast **without** requesting timings. Run separate diagnostic render and compute captures. After G0 verify zero normal-play data and timestamp reads. Preserve completion safeguards.
 - For the ground detail pilot compare `?gpuDetailRows=0` with `?gpuDetailRows=1`, both with measured admission off. Check `gpuDetailDispatches` is nonzero, `gpuDetailFallbacks` is zero and `gpuDetailSourceBytes` stays flat on turns over unchanged resident pages. Capture an empty view immediately after a full one and reverse. Check shadows, reflections, anchors and foliage on every band. Native compute is submitted outside Three's timestamp wrapper. Do not report its time as zero.

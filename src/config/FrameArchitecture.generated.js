@@ -2,6 +2,7 @@
 export default {
   "streetCull": true,
   "streetProbe": false,
+  "gpuTrimGroups": true,
   "gpuWaterBatches": true,
   "gpuTerrainLayers": true,
   "gpuMeadowRanks": true,

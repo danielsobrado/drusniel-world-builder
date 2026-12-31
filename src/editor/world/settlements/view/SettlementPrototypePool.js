@@ -241,7 +241,7 @@ export class SettlementPrototypePool {
       return false;
     });
     if (!entry) return false;
-    return this.complete(entry, () => (isTrimKind(entry.kind) ? this.installParts(entry, createSettlementTrimParts(entry)) : this.install(entry, this.generate(entry))));
+    return this.complete(entry, () => (isTrimKind(entry.kind) ? this.installTrim(entry) : this.install(entry, this.generate(entry))));
   }
 
   /** The worker's work, done here because there is no worker. */
@@ -364,6 +364,22 @@ export class SettlementPrototypePool {
   }
 
   /** Stone and trim are a few hundred triangles at most: one tier serves every distance. A large rock brings a second. */
+  installTrim(entry) {
+    if (!frame.gpuTrimGroups || !this.groups.wanted || !this.renderer?.backend?.isWebGPUBackend) {
+      return this.installParts(entry, createSettlementTrimParts(entry));
+    }
+    try {
+      const parts = createSettlementTrimParts(entry, (role, set, create) => {
+        const key = JSON.stringify(['trim', entry.kind, role, !!set, set?.color?.uuid, set?.normal?.uuid, set?.arm?.uuid]);
+        return this.canon.acquire(entry, key, create);
+      });
+      return this.installParts(entry, parts, null, true);
+    } catch (error) {
+      this.canon.release(entry);
+      throw error;
+    }
+  }
+
   installParts(entry, parts, far = null, shared = false) {
     entry.ownedMaterials = shared ? null : [...new Set(parts.map(({ material }) => material))];
     try {

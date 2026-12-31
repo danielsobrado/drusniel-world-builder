@@ -457,7 +457,7 @@ function amble([range, pace, lift]) {
   ));
 }
 
-function createTrimPart(builder, role, surfaces, { doubleSide = false } = {}) {
+function createTrimPart(builder, role, surfaces, acquire) {
   if (!builder || builder.positions.length === 0) return null;
   const masonry = role === 'stone';
   const wooden = role === 'wood';
@@ -465,24 +465,27 @@ function createTrimPart(builder, role, surfaces, { doubleSide = false } = {}) {
   const cloth = role === 'cloth';
   const set = masonry ? surfaces?.stone ?? null : wooden ? surfaces?.timber ?? null : null;
   const detailPbr = iron ? getForgedIronPbrMaps() : cloth ? getWovenCanvasPbrMaps() : null;
-  const material = new THREE.MeshStandardNodeMaterial({
-    color: '#ffffff',
-    map: set?.color ?? null,
-    normalMap: set?.normal ?? detailPbr?.normal ?? null,
-    normalScale: new THREE.Vector2(iron ? 0.85 : cloth ? 0.72 : 1.0, iron ? 0.85 : cloth ? 0.72 : 1.0),
-    roughnessMap: set?.arm ?? detailPbr?.arm ?? null,
-    metalnessMap: iron ? detailPbr?.arm ?? null : null,
-    aoMap: set?.arm ?? detailPbr?.arm ?? null,
-    vertexColors: !cloth,
-    roughness: iron ? 0.92 : cloth ? 1.0 : set ? 1 : 0.9,
-    metalness: iron ? 0.88 : 0,
-    envMapIntensity: iron ? 1.05 : cloth ? 0.55 : 0.82,
-    side: doubleSide || cloth ? THREE.DoubleSide : THREE.FrontSide,
+  const material = acquire(role, set, () => {
+    const material = new THREE.MeshStandardNodeMaterial({
+      color: '#ffffff',
+      map: set?.color ?? null,
+      normalMap: set?.normal ?? detailPbr?.normal ?? null,
+      normalScale: new THREE.Vector2(iron ? 0.85 : cloth ? 0.72 : 1.0, iron ? 0.85 : cloth ? 0.72 : 1.0),
+      roughnessMap: set?.arm ?? detailPbr?.arm ?? null,
+      metalnessMap: iron ? detailPbr?.arm ?? null : null,
+      aoMap: set?.arm ?? detailPbr?.arm ?? null,
+      vertexColors: !cloth,
+      roughness: iron ? 0.92 : cloth ? 1.0 : set ? 1 : 0.9,
+      metalness: iron ? 0.88 : 0,
+      envMapIntensity: iron ? 1.05 : cloth ? 0.55 : 0.82,
+      side: cloth ? THREE.DoubleSide : THREE.FrontSide,
+    });
+    material.userData.workshopSlot = masonry ? 'stone' : iron ? 'metal' : 'wood';
+    if (masonry) gradeSettlementMaterial(material, 'stone', { plastered: false });
+    else if (wooden) gradeSettlementMaterial(material, 'wood', { plastered: false });
+    if (cloth) material.colorNode = canvasColour(CANVAS_WEAVE);
+    return material;
   });
-  material.userData.workshopSlot = masonry ? 'stone' : iron ? 'metal' : 'wood';
-  if (masonry) gradeSettlementMaterial(material, 'stone', { plastered: false });
-  else if (wooden) gradeSettlementMaterial(material, 'wood', { plastered: false });
-  if (cloth) material.colorNode = canvasColour(CANVAS_WEAVE);
   const uvDensity = masonry ? 0.58 : iron ? 2.2 : cloth ? 1.6 * CANVAS_WEAVE : set ? 1.1 : 1.0;
   return { geometry: builder.geometry({ uvDensity }), material, matrix: new THREE.Matrix4() };
 }
@@ -494,7 +497,7 @@ function createTrimPart(builder, role, surfaces, { doubleSide = false } = {}) {
  *
  * @param {{ kind: string, variant: number, style: { style: string }, surfaces?: { stone?: object, timber?: object } }} entry
  */
-export function createSettlementTrimParts(entry) {
+export function createSettlementTrimParts(entry, acquire = (_, __, create) => create()) {
   const stone = (STONE_PALETTES[entry.style.style] ?? STONE_PALETTES.granite).base.map((channel) => channel / 255);
   if (entry.kind === 'shopSign' || entry.kind === 'awning') {
     const createBuilder = () => new TrimBuilder();
@@ -502,7 +505,7 @@ export function createSettlementTrimParts(entry) {
       ? buildShopSignParts(createBuilder, entry.variant)
       : buildAwningParts(createBuilder, entry.variant, stone);
     return Object.entries(buckets)
-      .map(([role, builder]) => createTrimPart(builder, role, entry.surfaces))
+      .map(([role, builder]) => createTrimPart(builder, role, entry.surfaces, acquire))
       .filter(Boolean);
   }
   const builder = new TrimBuilder();
@@ -511,28 +514,31 @@ export function createSettlementTrimParts(entry) {
   else BUILDERS[entry.kind](builder, entry.variant, stone);
   const wooden = WOODEN.has(entry.kind);
   const set = masonry ? entry.surfaces?.stone ?? null : wooden ? entry.surfaces?.timber ?? null : null;
-  const material = new THREE.MeshStandardNodeMaterial({
-    color: '#ffffff',
-    map: set?.color ?? null,
-    normalMap: set?.normal ?? null,
-    roughnessMap: set?.arm ?? null,
-    vertexColors: true,
-    roughness: set ? 1 : 0.9,
-    metalness: 0,
-    // Cloth and leaves are single sheets, seen from both sides.
-    side: ['awning', 'ivyPatch', 'weedTuft', ...PLANTING_KINDS, 'gateBanner', 'spearRack', 'wallShoring'].includes(entry.kind) ? THREE.DoubleSide : THREE.FrontSide,
-  });
-  // A leaf is lit as part of its plant's mass, whichever of its faces is seen.
-  if (PLANTING_KINDS.includes(entry.kind)) material.normalNode = normalViewGeometry;
-  if (GAIT[entry.kind]) material.positionNode = amble(GAIT[entry.kind]);
-  material.userData.workshopSlot = masonry ? 'stone' : 'wood';
-  // The wall's own stone must take the wall's own grade, or it reads as a patch of another colour.
-  if (masonry) gradeSettlementMaterial(material, 'stone', { plastered: false });
   const cloth = CLOTH.has(entry.kind);
-  if (cloth) {
-    material.colorNode = canvasColour();
-    material.vertexColors = false;
-  }
+  const material = acquire('single', set, () => {
+    const material = new THREE.MeshStandardNodeMaterial({
+      color: '#ffffff',
+      map: set?.color ?? null,
+      normalMap: set?.normal ?? null,
+      roughnessMap: set?.arm ?? null,
+      vertexColors: true,
+      roughness: set ? 1 : 0.9,
+      metalness: 0,
+      // Cloth and leaves are single sheets, seen from both sides.
+      side: ['awning', 'ivyPatch', 'weedTuft', ...PLANTING_KINDS, 'gateBanner', 'spearRack', 'wallShoring'].includes(entry.kind) ? THREE.DoubleSide : THREE.FrontSide,
+    });
+    // A leaf is lit as part of its plant's mass, whichever of its faces is seen.
+    if (PLANTING_KINDS.includes(entry.kind)) material.normalNode = normalViewGeometry;
+    if (GAIT[entry.kind]) material.positionNode = amble(GAIT[entry.kind]);
+    material.userData.workshopSlot = masonry ? 'stone' : 'wood';
+    // The wall's own stone must take the wall's own grade, or it reads as a patch of another colour.
+    if (masonry) gradeSettlementMaterial(material, 'stone', { plastered: false });
+    if (cloth) {
+      material.colorNode = canvasColour();
+      material.vertexColors = false;
+    }
+    return material;
+  });
   const uvDensity = masonry ? 0.58 : set ? 1.1 : cloth ? 1 : 0;
   return [{ geometry: builder.geometry({ uvDensity }), material, matrix: new THREE.Matrix4() }];
 }
