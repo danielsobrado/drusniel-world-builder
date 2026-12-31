@@ -164,6 +164,8 @@ gpuComputeBudget:
     fft: 1
     snow: 3
     occlusion: 8
+    meadowOrigins: 0.001
+    forestPaint: 0.00390625
     street: 0.00390625
     detail: 0.015625
     impostor: 1

@@ -1,3 +1,4 @@
+import { MeadowGpuOrigins } from './MeadowGpuOrigins.js';
 import { frame } from '../../../config/FrameArchitecture.js';
 import * as THREE from 'three/webgpu';
 import { markAttributeSubrangeUpdated } from '../attributeUpload.js';
@@ -31,6 +32,7 @@ const INSTANCE_ATTRIBUTES = Object.freeze([
 export class MeadowBandBatch {
   constructor({ scene, template, material, name, renderOrder = 0, boundsPadding = null, getDrawPreparation = () => null }) {
     this.getDrawPreparation = getDrawPreparation;
+    this.gpuOrigins = frame.gpuMeadowOrigins ? new MeadowGpuOrigins() : null;
     this.template = template;
     this.stride = Math.max(1, template.instanceCount);
     this.slotCapacity = meadowPageTileCapacity(this.stride);
@@ -104,20 +106,27 @@ export class MeadowBandBatch {
     this.markRange('instanceTile', start, count);
   }
 
+  restoreOrigins() {
+    if (!this.gpuOrigins?.buffer) return;
+    for (const slot of this.slots.values()) for (const range of slot.ranges) this.writeOrigins(slot, range);
+    this.gpuOrigins.buffer = null;
+  }
+
   rebase(dx, dz, budget) {
     if ((!dx && !dz) || !this.geometry.instanceCount) return;
-    const origins = this.geometry.getAttribute('instanceTile').array;
     for (const slot of this.slots.values()) { slot.renderX += dx; slot.renderZ += dz; }
-    for (let i = 0; i < this.geometry.instanceCount; i++) {
-      origins[i * 4] += dx; origins[i * 4 + 1] += dz;
+    if (!this.gpuOrigins?.publish(this.getDrawPreparation()?.renderer, this, this.geometry.instanceCount)) {
+      if (this.gpuOrigins) this.gpuOrigins.buffer = null;
+      for (const slot of this.slots.values()) for (const range of slot.ranges) this.writeOrigins(slot, range);
     }
-    this.markRange('instanceTile', 0, this.geometry.instanceCount);
     budget?.rebase(this.geometry.instanceCount * 16);
     // Bounds follow the same translated rows, even if optional repacking waits.
     this.bounds?.translate(dx, dz);
   }
 
   update(tiles, budget = null) {
+    const renderer = this.getDrawPreparation()?.renderer;
+    if (this.gpuOrigins?.buffer && !this.gpuOrigins.current(renderer, this)) this.restoreOrigins();
     const plan = meadowPageUpdatePlan(this, tiles);
     // Three creates new buffers from their full arrays, ignoring partial update ranges.
     const bytes = plan.count > 0 ? Math.max(plan.bytes, this.initialUploadBytes) : plan.bytes;
@@ -135,13 +144,18 @@ export class MeadowBandBatch {
     let changed = this.geometry.instanceCount !== plan.count;
     for (const { tile, count, source, ranges, sourceRanges, metadata } of plan.writes) {
       for (const range of sourceRanges) this.writeSource(tile, range);
-      for (const range of metadata ? ranges : sourceRanges) this.writeOrigins(tile, range);
       changed ||= metadata;
       let slot = this.slots.get(tile);
       if (!slot) this.slots.set(tile, slot = {});
       slot.ranges = ranges; slot.count = count; slot.source = source;
       slot.renderX = tile.renderX; slot.renderZ = tile.renderZ;
       slot.revealTime = tile.revealTime; slot.revealRank = tile.revealRank;
+    }
+    if (plan.writes.length && !this.gpuOrigins?.publish(renderer, this, plan.count)) {
+      if (this.gpuOrigins?.buffer) this.restoreOrigins();
+      else for (const { tile, sourceRanges, metadata, ranges } of plan.writes) {
+        for (const range of metadata ? ranges : sourceRanges) this.writeOrigins(tile, range);
+      }
     }
     PerfCounters.inc('meadowRepackBytes', plan.repackBytes);
     this.geometry.instanceCount = plan.count;
@@ -171,6 +185,7 @@ export class MeadowBandBatch {
   dispose() {
     this.getDrawPreparation()?.cancel?.(this.mesh);
     this.mesh.removeFromParent();
+    this.gpuOrigins?.dispose();
     this.geometry.dispose();
   }
 }

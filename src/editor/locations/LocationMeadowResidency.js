@@ -22,6 +22,7 @@ export function collectLocationMeadowAttributes(surface, renderer, anchor, setti
           Math.max(0, Math.abs(tile.centerZ - anchor.z) - half)));
       }
       if (!valid) continue;
+      meshPage.restoreOrigins?.();
       for (const name of INSTANCE_NAMES) {
         const attribute = geometry.getAttribute(name);
         if (!attribute?.isInstancedBufferAttribute || attribute.isStorageBufferAttribute

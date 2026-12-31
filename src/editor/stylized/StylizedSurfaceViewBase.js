@@ -1,3 +1,5 @@
+import { frame as frameArchitecture } from '../../config/FrameArchitecture.js';
+import { ForestGpuPaint } from './forest/ForestGpuPaint.js';
 import { publishedTerrainDescriptor } from './PublishedTerrainSlot.js';
 import { RegionalResourceBudget } from '../performance/RegionalResourceBudget.js';
 import { DRAW_PRIORITY } from '../../render/preparation/DrawPreparationPriority.js';
@@ -146,6 +148,8 @@ export class StylizedSurfaceView {
     this.impostorBakeMode = isTreeImpostorBakeMode();
     const living = config.trees?.forestFloor?.living;
     this.livingForest = this.enabled && !this.impostorBakeMode && living?.enabled ? new LivingForestCache(living, groveSpacingFactor) : null;
+    this.forestPaint = this.livingForest && frameArchitecture.gpuForestPaint
+      ? new ForestGpuPaint(terrainView.renderer, living) : null;
     this.forestRegions = this.livingForest && finish.enabled && living.regions?.enabled
       ? new ForestRegions(living.regions) : null;
     this.sceneAssets = this.enabled
@@ -1352,7 +1356,7 @@ export class StylizedSurfaceView {
       const living = this.livingForest?.update(this, terrainSlot, field);
       const contactKey = this.contactShadeKey(descriptor);
       const key = `${descriptor.key}:${terrainSlot.pageRevision}:${field.signature}:${contactKey}` + (living ? `:${terrainSlot.livingForest.signature}` : '');
-      if (terrainSlot.forestFloorKey === key) continue;
+      if (terrainSlot.forestFloorKey === key && (!this.forestPaint || this.forestPaint.current(terrainSlot))) continue;
       if (this.preparedPlacement && !this.preparedPlacement.ensureChunk(descriptor.chunkX, descriptor.chunkZ, 1, 0)) continue;
       const samples = FOREST_FLOOR_CANOPY_SAMPLES;
       const half = this.chunkWorldSize * 0.5;
@@ -1386,8 +1390,11 @@ export class StylizedSurfaceView {
       });
       if (thinned) this.paintForestLitter(terrainSlot, descriptor, grassFloor, samples);
       this.paintContactShade(terrainSlot, descriptor);
-      this.livingForest?.paint(terrainSlot, living);
-      terrainSlot.forestFloorTexture.needsUpdate = true;
+      if (!this.forestPaint?.paint(terrainSlot, living)) {
+        this.forestPaint?.targets.delete(terrainSlot);
+        this.livingForest?.paint(terrainSlot, living);
+        terrainSlot.forestFloorTexture.needsUpdate = true;
+      }
       terrainSlot.forestFloorKey = key;
       PerfCounters.inc('forestFloorTextureUploads');
       // Habitat sampling is deliberately budgeted to one low-resolution slot
@@ -1520,6 +1527,7 @@ export class StylizedSurfaceView {
     this.foliageDetail?.dispose();
     this.regionalSpatial?.dispose();
     this.spatialDiagnostics?.dispose();
+    this.forestPaint?.dispose();
     this.livingForest?.dispose();
     if (this.livingForest) for (const slot of this.terrainView.slots) slot.livingForest = null;
     this.preparedPlacement?.dispose();

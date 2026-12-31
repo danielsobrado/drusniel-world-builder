@@ -50,7 +50,7 @@ export const RENDER_ENHANCEMENT_DEFAULTS = Object.freeze({
   gpuDetailBudget: Object.freeze({ minRows: 128, maxBlocks: 1024, maxMiB: 24, marginMeters: 0.002 }),
   gpuComputeAdmission: false,
   gpuComputeBudget: Object.freeze({ frameCredits: 32, mandatoryReserveCredits: 8, maxFrameGapMs: 250,
-    credits: Object.freeze({ street: 0.00390625, detail: 0.015625, fft: 1, snow: 3, occlusion: 8, impostor: 1, ripple: 2, swash: 2, deformation: 2 }),
+    credits: Object.freeze({ meadowOrigins: 0.001, forestPaint: 0.00390625, street: 0.00390625, detail: 0.015625, fft: 1, snow: 3, occlusion: 8, impostor: 1, ripple: 2, swash: 2, deformation: 2 }),
     maxDeferralMs: Object.freeze({ fft: 34, snow: 34, occlusion: 100 }) }),
   farShadowAdmission: false,
   reflectionAdmission: false,
