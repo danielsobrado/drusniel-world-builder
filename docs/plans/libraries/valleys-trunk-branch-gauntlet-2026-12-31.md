@@ -80,6 +80,22 @@ Raw wood plus foliage triangle counts from the pinned generator, before GLB opti
 
 Compare T1b against T2 first with the blind protocol below. Record separate p50 and p95 frame times over repeated warm walks. These counts increase geometry and do not predict GPU cost. Keep the default off until the walk and pair-4 improve without a repeatable cost regression. Preserve the independent comparison with `?valleys=0` for the release gate. No GLBs, impostors or new critic results accompany this candidate. To revert locally rebuild without `--branches` and repeat optimization, atlas and registry steps.
 
+### Decoded 3-Blind-Critic Results for Round T2 (`--branches`, including leaves & crowns)
+
+All three T2 sub-rounds ran on the RTX 4080 against the matched `3df282be7` Control (T1b bark PBR + T6 soft blurred oval shadows, without `--branches`), with **3/3 valid ballots** in every sub-round (`3/3` tie on hidden identical control, `3/3` consistent on reversed repeats; all critics on the same model family). Critics scored both **(a) trunks/bark/roots/branch joins** and **(b) leaves/crowns/coherence**.
+
+| Sub-round | Change in `scripts/lib/valleys-branches.mjs` | Wide (`core-deciduous`) (a) | Crop (`pair-4` / `pair-2`) (a) | Walk close-up (a) | Leaves & Crowns (b) | GPU p50 / FPS | Verdict |
+|---|---|---:|---:|---:|---:|---:|---|
+| **T2a** (`3627f108c`) | Original `--branches` (`addCollar` at `rings[1]`, `flare: 0.18`, `sweep: 0.28`) | **5.3** vs 5.0 (2–1 B) | **5.0** vs 4.5 (2–1 B) | **4.5** vs 3.5 (2–0–1 B, **+1.0**) | 5.0–5.5 (tie) | 66.9 FPS (single noisy run) | Win, but all 3 critics noted bulbous/pinched collar cap on upper-left hero limb |
+| **T2c** | Unconditional `rings[0]` flare + extended bare-twig pruning (`rings.length <= 4`) | 4.0 vs 5.5 (0–3 A) | 3.5 vs 5.0 (0–3 A) | 2.5 vs 3.5 (0–3 A) | 5.0–5.5 (tie) | `3.93 ms` / `77.5 FPS` | Reject — flaring vertical trunk continuations created a jagged overhang lip below the fork |
+| **T2d** (`docs/qa/valleys-trunks-round-2/`) | `parentRadiusAt()` bound (`horizontal >= 0.45`, max `0.90 × parentRadius`) + monotonic taper | 4.5 vs 5.0 (1–2 A) | 4.0 vs 5.0 (0–3 A) | **3.5** vs 2.5–3.0 (**3–0 B**, **+0.5 to +1.0**) | 5.0–5.5 (tie) | `3.92 ms` / `76.7 FPS` (`ShadowMap p95: 0.370 ms`) | Keep default **off** per §2D gate; keep `parentRadiusAt()` & bare-twig pruning in opt-in `--branches` |
+
+**Root cause & key takeaways from the 3 blind critics:**
+1. **Walk close-up (`3–0` unanimous win for T2d):** Rounding primary boughs (`sides: 9`) eliminated the harsh faceted chisel/wedge overhang on the forward-facing dark limb and background-left fork, with zero GPU p50 regression (`3.92 ms` vs `3.89 ms`).
+2. **Why `pair-2` (hero upper-left horizontal branch crop) still showed a bulbous hump:** `addCollar` lifts `rings[1].center.y` upward by `sweep: 0.28` while `rings[0]` stays down at the trunk wall, creating an upward dome on horizontal branches right next to the trunk. Zeroing vertical `sweep` on near-horizontal boughs (or shifting `rings[0].center.y` smoothly) will close the last T2 gap.
+3. **Unanimous leaves & crowns critique (`(b) = 5.0–5.5 / 10`):** Crowns currently read as matte, uniform olive-green blobs lacking strong internal canopy self-shadowing/AO, sunlit subsurface translucency, per-cluster hue/value breakup, and finer secondary twigs bridging bare limbs into leaf clusters (plus bare leafless needle-spikes with >4 rings or `sides > 3` still present on the walk hero tree).
+4. **Unanimous #1 trunk blocker (Round T3):** The smooth conical bell-skirt base and the **protruding flat-capped orange-brown hexagonal root stub** (`x=55–59%, y=71–77%` in `walk.png`) remain the single biggest drag on close-up scores.
+
 ## 3. Single-Variable Gauntlet Rounds (T1–T5)
 
 Change **one** variable per round. Re-bake, validate, capture matched noon/dusk/rain/walk views, and run **3 fresh blind critics** after each round. Keep the strongest passing revision; stop on target (**≥ 8.0 / 10** median, **≥ 2/3 win over `?valleys=0`** on all views, **0 blockers**, **≤ 6,500 tris/tree**, **GPU p50 within noise**) or two rounds without gain.
