@@ -142,6 +142,7 @@ export function aggregateCanopyClusters({
   minimumHeight = 4,
   connectionGap = 2,
   maximumLobesPerComponent = 3,
+  summarize = null,
 }) {
   if (!Array.isArray(placements) || placements.length === 0) return Object.freeze([]);
   const byPatch = new Map();
@@ -173,6 +174,7 @@ export function aggregateCanopyClusters({
         ) / lobe.length;
         result.push(Object.freeze({
           ...cluster,
+          ...(summarize ? { mean: summarize(lobe) } : null),
           stableId: `canopy:${patchId}:${chunkX}:${chunkZ}:${componentIndex}:${lobeIndex}`,
           patchId,
           componentIndex,

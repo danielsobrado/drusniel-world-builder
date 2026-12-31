@@ -14,7 +14,9 @@ import { vegetationVisualTimeOverride } from '../../stylized/VegetationVisualClo
  */
 
 import * as THREE from 'three/webgpu';
-import { float, uniform, uv, vec2, vec4 } from 'three/tsl';
+import { ForestWindWindow } from '../../stylized/forest/ForestWindWindow.js';
+import { forestGusts } from './windExposure.js';
+import { float, texture, uniform, uv, vec2, vec4 } from 'three/tsl';
 import { createWindFieldNode, resolveWindFieldConfig, sampleWindFieldCpu } from './windFieldModel.js';
 import {
   WIND_TEXTURE_SIZE,
@@ -74,7 +76,7 @@ export class WorldWindPass {
    * @param {object} [options.config] field overrides (`weather.windField`)
    * @param {[number, number]} [options.defaultDirection] prevailing direction with weather off
    */
-  constructor({ config = {}, defaultDirection = [1, 0] } = {}) {
+  constructor({ config = {}, forestSlots = null, defaultDirection = [1, 0] } = {}) {
     this.params = resolveWindFieldConfig(config);
     this.defaultDirection = defaultDirection;
     this.time = 0;
@@ -110,7 +112,15 @@ export class WorldWindPass {
     });
     this.material = new THREE.NodeMaterial();
     this.material.name = 'world-wind-field';
-    this.material.fragmentNode = vec4(field.direction.mul(field.strength), field.gust, float(field.strength));
+    let alpha = float(field.strength);
+    if (forestSlots && forestGusts()) {
+      this.forestSlots = forestSlots;
+      this.shelter = new ForestWindWindow(WIND_WINDOW_METRES, WIND_TEXTURE_SIZE);
+      this.shelterMap = new THREE.DataTexture(this.shelter.data, WIND_TEXTURE_SIZE, WIND_TEXTURE_SIZE, THREE.RedFormat);
+      this.shelterMap.needsUpdate = true;
+      alpha = texture(this.shelterMap, uv()).r;
+    }
+    this.material.fragmentNode = vec4(field.direction.mul(field.strength), field.gust, alpha);
     this.material.toneMapped = false;
     this.material.depthTest = false;
     this.material.depthWrite = false;
@@ -186,6 +196,7 @@ export class WorldWindPass {
   }
 
   draw(renderer) {
+    if (this.shelter?.update(this.centerCanonical, this.forestSlots)) this.shelterMap.needsUpdate = true;
     const previousTarget = renderer.getRenderTarget();
     const previousMrt = renderer.getMRT?.() ?? null;
     renderer.setMRT?.(null);
@@ -227,6 +238,7 @@ export class WorldWindPass {
   }
 
   dispose() {
+    this.shelterMap?.dispose();
     this.material.dispose();
   }
 }

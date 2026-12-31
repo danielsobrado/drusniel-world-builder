@@ -138,7 +138,7 @@ export function createMeadowCardMaterial({ uniforms, tuning, config, atlas }) {
   // the alpha cut does not.
   const wind = sampleWorldWindCanonical(card.canonical);
   const { pressure } = meadowWindFrontNodes(card, uniforms, tuning, wind);
-  const exposure = windExposure(card.canonical, wind.direction, { canonical: true, family: 'meadowCard' });
+  const exposure = windExposure(card.canonical, wind.direction, { canonical: true, family: 'meadowCard', field: wind });
   const wave = pressure.clamp(0, 1).mul(wind.envelope.clamp(0, 2).mul(0.5));
   const gust = (exposure ? wave.mul(exposure).min(1) : wave).toVarying('meadowCardGust');
   const skySheen = applyMeadowSun(material, {

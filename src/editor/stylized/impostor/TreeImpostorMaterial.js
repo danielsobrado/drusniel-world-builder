@@ -53,6 +53,7 @@ import { applyCanopySnow, canopySnowCap, canopySnowTransmission, withStormSnow }
 import { foliageMaterialClass } from '../forest/FoliageNodeMaterial.js';
 import { orientedScreenDitherThreshold } from '../lod/screenDither.js';
 import { assignTreeFoliageMaterialData } from '../../../render/postprocessing/PostProcessingMaterialData.js';
+import { forestGusts } from '../../weather/wind/windExposure.js';
 import { canonicalFromRender, sampleWorldWind, windWaveCoordinates } from '../../weather/wind/worldWindState.js';
 import { applyTreeFoliageSnowSurface, configureTreeFoliageSurface } from '../forest/TreeFoliageSurface.js';
 import { resolveTreeFoliageSettings, resolveTreeBarkSettings } from '../forest/treeSurfaceSettings.js';
@@ -217,9 +218,11 @@ function createMaterial({ atlas, readTransform, readParameters, readAppearance, 
   const seedPhase = parameters.z.mul(TWO_PI);
   const sway = sin(time.mul(0.85).add(seedPhase).add(wave.along.mul(0.06))).mul(0.65)
     .add(sin(time.mul(0.85 * 1.73).add(seedPhase.mul(1.9)).add(1.3)).mul(0.35));
+  const shelter = forestGusts();
+  const envelope = field.envelope.clamp(0.35, 3.5);
   const canopyOffset = sway.mul(0.35).add(0.65)
     .mul(windStrength)
-    .mul(field.envelope.clamp(0.35, 3.5))
+    .mul(shelter ? envelope.mul(field.shelter.mul(1 - shelter.crown).add(shelter.crown)) : envelope)
     .mul(scale).mul(crownWeight);
   const worldPosition = transform.xyz
     .add(right.mul(local.x.mul(atlasWidth).mul(scale).mul(widthScale)))

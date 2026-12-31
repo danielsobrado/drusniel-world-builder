@@ -19,6 +19,19 @@ import { sampleWorldSurfaceContactAt, sampleWorldSurfaceContextAt } from '../../
  * contact one `leeMetres` upwind (zero where that point is invalid). The windward slope is
  * the saturated dot of the terrain normal's horizontal part with the negative wind direction.
  */
+let gusts = null;
+
+export function configureForestGusts(living) {
+  gusts = living?.enabled && living.gusts?.enabled ? living.gusts : null;
+  if (gusts && ![gusts.floor, gusts.shrub, gusts.crown].every(n => Number.isFinite(n) && n >= 0 && n <= 1)) {
+    throw new Error('Invalid living forest gust response');
+  }
+}
+
+export function forestGusts() {
+  return vegetationResponseEnabled('V06') ? null : gusts;
+}
+
 const unit = value => Math.min(1, Math.max(0, value));
 const smooth = (edge0, edge1, x) => {
   const t = unit((x - edge0) / (edge1 - edge0));
@@ -45,7 +58,13 @@ export function windExposureCpu(wind, { canopy = 0, h = 0, upwindContact = 0, no
  * @param {object} direction TSL vec2: the unit wind direction already sampled there
  * @param {{ h?: object|number, canonical?: boolean, family: string, context?: object }} options
  */
-export function windExposure(xz, direction, { h = 0, canonical = false, family, context = null }) {
+export function windExposure(xz, direction, { h = 0, canonical = false, family, context = null, field = null }) {
+  const settings = forestGusts();
+  if (settings && field?.shelter) {
+    const minimum = family === 'treeSway' ? mix(float(settings.shrub), float(settings.crown), smoothstep(0, 1, float(h)))
+      : float(family === 'plant' ? settings.shrub : settings.floor);
+    return mix(minimum, float(1), field.shelter);
+  }
   if (!vegetationResponseEnabled('V06')) return null;
   markVegetationResponseConsumer('V06', family);
   const root = context ?? sampleWorldSurfaceContextAt(xz, { canonical, includeBase: false });

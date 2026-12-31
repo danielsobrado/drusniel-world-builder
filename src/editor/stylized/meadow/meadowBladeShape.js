@@ -394,9 +394,6 @@ export function createMeadowBladePosition({
       const gust = wind.envelope.clamp(0.35, 3.5);
       const across = vec2(direction.y.negate(), direction.x);
       const { wave, phase, front, pressure } = meadowWindFrontNodes(blade, uniforms, tuning, wind);
-      if (gustOutput) {
-        gustOutput.assign(pressure.clamp(0, 1).mul(wind.envelope.clamp(0, 2).mul(0.5)));
-      }
       const secondary = sin(phase.mul(2.25)
         .add(wave.across.mul(tuning.windFrequency.mul(0.42))).add(1.3))
         .mul(uniforms.wind.secondaryStrength);
@@ -412,10 +409,18 @@ export function createMeadowBladePosition({
       const groundContact = sampleGroundContactAt(blade.canonical, {
         canonical: true, includeBase: false, includeEco: vegetationResponseEnabled('V06'),
       });
+      const exposure = windExposure(blade.canonical, direction, {
+        canonical: true, family: 'meadowBlade', field: wind, context: groundContact,
+      });
+      const gustExposure = vegetationResponseEnabled('V06') ? null : exposure;
+      if (gustOutput) {
+        const sheen = pressure.clamp(0, 1).mul(wind.envelope.clamp(0, 2).mul(0.5));
+        gustOutput.assign(gustExposure ? sheen.mul(gustExposure).min(1) : sheen);
+      }
       const windAngle = tuning.windLean.add(waveLean.mul(tuning.windStrength))
         .mul(compliance).mul(gust).mul(blade.strength).mul(2)
         // V06: shelter and exposure at the blade root (h = 0); the clamp keeps its bounds.
-        .mul(windExposure(blade.canonical, direction, { canonical: true, family: 'meadowBlade', context: groundContact }) ?? float(1))
+        .mul(exposure ?? float(1))
         .clamp(-1.3, 1.3);
       const bend = restDirection.mul(restAngle).add(direction.mul(windAngle)).add(facing.mul(baseCurve));
       const arc = meadowBladeArc(bend, bendPower, height.mul(r));
@@ -424,7 +429,7 @@ export function createMeadowBladePosition({
 
       const flutter = meadowTipFlutterNode({
         blade, wave, uniforms, tuning, wind,
-        ratio: r, height, stature, distance, windResponse: profile.wind,
+        ratio: r, height, stature, distance, windResponse: gustExposure ? profile.wind.mul(gustExposure) : profile.wind,
       });
       local.x.addAssign(across.x.mul(flutter));
       local.z.addAssign(across.y.mul(flutter));

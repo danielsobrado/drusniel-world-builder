@@ -119,7 +119,7 @@ export function createStylizedFlowerMaterial({
   // Wave phase against the prevailing wind, not the local field: on a planet-scale
   // map the latter scatters neighbouring patches onto unrelated phases
   // (windWaveCoordinates).
-  const exposure = windExposure(rootXZ, windDirection, { family: 'flower', canonical: true, context: groundContact });
+  const exposure = windExposure(rootXZ, windDirection, { family: 'flower', field: worldWind, canonical: true, context: groundContact });
   const windWave = windWaveCoordinates(rootXZ);
   const primary = sin(windWave.along.mul(config.wind.frequency)
     .add(time.mul(config.wind.speed)));
