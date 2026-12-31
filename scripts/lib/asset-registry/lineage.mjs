@@ -13,7 +13,10 @@ export function repoPath(root, value) {
   if (!value) return null;
   const slashed = value.replaceAll('\\', '/');
   const rootSlashed = path.resolve(root).replaceAll('\\', '/');
-  const relative = slashed.startsWith(`${rootSlashed}/`) ? slashed.slice(rootSlashed.length + 1) : slashed;
+  let relative = slashed.startsWith(`${rootSlashed}/`) ? slashed.slice(rootSlashed.length + 1) : slashed;
+  // A GLB keeps the absolute path of the checkout that made it, which may have stood on another drive.
+  const elsewhere = `/${path.basename(rootSlashed)}/`;
+  if (/^[a-z]:\//i.test(relative) && relative.includes(elsewhere)) relative = relative.slice(relative.indexOf(elsewhere) + elsewhere.length);
   return relative.replace(/^\.?\//, '');
 }
 

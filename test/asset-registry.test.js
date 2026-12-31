@@ -6,6 +6,7 @@ import test from 'node:test';
 import yaml from 'js-yaml';
 import { AssetRegistry, REGISTRY_FILE, registryPath, roleOf } from '../src/editor/assets/registry/AssetRegistry.js';
 import { globPattern } from '../scripts/lib/asset-registry/provenance.mjs';
+import { repoPath } from '../scripts/lib/asset-registry/lineage.mjs';
 import { imageSize } from '../scripts/lib/asset-registry/glbStats.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
@@ -70,6 +71,11 @@ test('lineage leads from a published file back to a registered source', () => {
   const chain = registry.lineage('/assets/rocks/donor/rocks.glb').map((record) => record.path);
   assert.equal(chain[0], 'public/assets/rocks/donor/rocks.glb');
   assert.ok(chain.length >= 2);
+});
+
+test('a path from this checkout at another place is still inside it', () => {
+  assert.equal(repoPath('F:/work/game', 'C:\\old\\game\\public\\a.glb'), 'public/a.glb');
+  assert.equal(repoPath('F:/work/game', 'C:/old/donor/public/a.glb'), 'C:/old/donor/public/a.glb');
 });
 
 test('paths, roles, globs and image headers resolve as the registry expects', () => {
