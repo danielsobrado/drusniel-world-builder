@@ -57,6 +57,21 @@ test('a house of the library stands in the place of ours, for a like cost', () =
   });
 });
 
+test('nothing stands in the open door of a cottage, whose ground floor is hardly higher than its door', () => {
+  const [{ kind, variant }] = designs.filter(({ plan }) => plan === 'cottage');
+  for (const style of SETTLEMENT_STYLES) {
+    const { x, z, width } = buildingDoor(style.key, kind, variant);
+    const [{ parts }] = houses.generate(houses.normalize(buildingRecipe(style, kind, variant)), { levels: ['near'] });
+    let found = 0;
+    for (const { attributes: { position: { array } } } of parts) {
+      for (let at = 0; at < array.length; at += 3) {
+        if (Math.abs(array[at] + x) < width / 2 - 0.15 && array[at + 1] > 0.2 && array[at + 1] < 1.5 && Math.abs(array[at + 2] - z) < 0.4) found += 1;
+      }
+    }
+    assert.equal(found, 0, style.key);
+  }
+});
+
 const FINE = { near: { level: 'near', parts: [], meta: { archetype: 'house', houseLod: null } } };
 const clientOf = (townHouses, refuse = null) => {
   const asked = [], build = async (lab) => { asked.push(lab); if (lab === 'houses' && refuse) throw refuse; return [FINE.near]; };
