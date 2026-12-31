@@ -21,7 +21,7 @@ export function sampleLiving(tile, x, z, channel) {
 }
 
 // Rasterize only the bounding square of each crown. The halo supplies the four sky rays.
-export function buildLivingForest({ chunkX, chunkZ, span, trees, climate, samples, settings }) {
+export function buildLivingForest({ chunkX, chunkZ, span, trees, climate, stride = 3, samples, settings }) {
   const { size, opacity, skyReach, distribution } = settings;
   const step = span / (size - 1), pad = Math.ceil(skyReach / step);
   const width = size + 2 * pad;
@@ -51,9 +51,11 @@ export function buildLivingForest({ chunkX, chunkZ, span, trees, climate, sample
   for (let j = 0; j < size; j++) for (let i = 0; i < size; i++) {
     const k = (j + pad) * width + i + pad, p = (j * size + i) * CHANNELS;
     const u = i / (size - 1) * (samples - 1), v = j / (size - 1) * (samples - 1);
-    const moisture = interpolate(climate, 3, samples, u, v, 0);
-    const slope = interpolate(climate, 3, samples, u, v, 1);
-    const disturbed = interpolate(climate, 3, samples, u, v, 2);
+    const moisture = interpolate(climate, stride, samples, u, v, 0);
+    const litterGain = stride > 3 ? interpolate(climate, stride, samples, u, v, 3) : 0;
+    const windShift = stride > 3 ? interpolate(climate, stride, samples, u, v, 4) : 0;
+    const slope = interpolate(climate, stride, samples, u, v, 1);
+    const disturbed = interpolate(climate, stride, samples, u, v, 2);
     const ring = (cover[k - pad] + cover[k + pad] + cover[k - pad * width] + cover[k + pad * width]) / 4;
     const shelter = cover[k] * (1 - settings.skyMix) + ring * settings.skyMix;
     data[p + COVER] = byte(cover[k]);
@@ -62,8 +64,8 @@ export function buildLivingForest({ chunkX, chunkZ, span, trees, climate, sample
     data[p + DISTURBANCE] = byte(disturbed);
     data[p + MOISTURE] = byte(moisture);
     data[p + SKY] = byte(1 - shelter * (1 + slope * settings.slopeShelter));
-    data[p + LITTER] = byte(cover[k] * (1 - slope) * (1 - disturbed));
-    data[p + WIND] = byte((1 - ring) * (1 - cover[k] * settings.windShelter));
+    data[p + LITTER] = byte(cover[k] * (1 - slope) * (1 - disturbed) * (1 + litterGain));
+    data[p + WIND] = byte((1 - ring) * (1 - cover[k] * settings.windShelter) + windShift * shelter);
   }
   return { size, span, west, north, data, distribution };
 }

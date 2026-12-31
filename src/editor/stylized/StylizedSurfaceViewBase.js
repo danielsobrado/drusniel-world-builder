@@ -77,6 +77,9 @@ import { OceanMeshRefinement } from './OceanMeshRefinement.js';
 import { OceanShortWaveContact } from './OceanShortWaveContact.js';
 import { syncFoliageLight } from './forest/foliageLight.js';
 import { configureFoliageCalibration } from './forest/foliageCalibration.js';
+import { finish } from '../../config/VisualFinish.js';
+import { ForestRegions } from './forest/ForestRegions.js';
+import { configureForestGusts } from '../weather/wind/windExposure.js';
 import { configureVegetationResponse, vegetationResponseEnabled, vegetationResponseSettings } from './forest/vegetationResponse.js';
 import { updateSunGapField } from './forest/sunGapField.js';
 import { vegetationVisualTime } from './VegetationVisualClock.js';
@@ -118,6 +121,7 @@ export class StylizedSurfaceView {
     configureFoliageCalibration(config.trees?.foliageCalibration);
     // Before any vegetation material: structural flags pick the graph once.
     const response = configureVegetationResponse(config.vegetationResponse);
+    configureForestGusts(config.trees?.forestFloor?.living);
     this.closeFoliage = configureCloseFoliage(config.closeFoliage, response.effects.V04);
     const { effects, settings } = this.closeFoliage;
     this.foliageDetail = effects.shrubDetail || effects.treeDetail ? new CloseFoliage(this, baseUrl) : null;
@@ -142,6 +146,8 @@ export class StylizedSurfaceView {
     this.impostorBakeMode = isTreeImpostorBakeMode();
     const living = config.trees?.forestFloor?.living;
     this.livingForest = this.enabled && !this.impostorBakeMode && living?.enabled ? new LivingForestCache(living, groveSpacingFactor) : null;
+    this.forestRegions = this.livingForest && finish.enabled && living.regions?.enabled
+      ? new ForestRegions(living.regions) : null;
     this.sceneAssets = this.enabled
       ? new StylizedSceneAssetCache({ renderer: terrainView.renderer, baseUrl, requests: config.enhancements?.r187 })
       : null;

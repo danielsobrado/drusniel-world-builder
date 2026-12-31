@@ -1,3 +1,4 @@
+import { canopyRanges, reduceCanopy, standMean } from './CanopyDetail.js';
 import { canopyBody } from '../forest/canopyFillPalette.js';
 import { clusterOverrides, watchClusterEdits } from './ClusterEdits.js';
 import { bakeProxyVertices, proxyMaterial } from './BakedProxyMaterial.js';
@@ -36,6 +37,7 @@ import { drainSteps, SlicedHlodBuilds } from './SlicedHlodBuilds.js';
 export const CANOPY_LOBE_STRIDE = 12; // [lx, y, lz, width, height, depth, seed, groveSeed, r, g, b, snow]
 
 // Canonical Azgaar forest biome IDs (5..9, 12) default linear foliage fallback when unlisted in `biomeLooks.canopy`
+const CANOPY_SIDES = 7;
 const DEFAULT_FOREST_BIOMES = new Set([5, 6, 7, 8, 9, 12]);
 const SNOW_CAP_LINEAR = Object.freeze([0.84, 0.88, 0.92]);
 const WORLD_SPHERE_SCRATCH = { x: 0, y: 0, z: 0 };
@@ -122,6 +124,8 @@ export function* canopyStandClusterSteps({
   biomeLooks = null,
   snowBand = null,
   getCachedChunkPlacements = null,
+  distant = null,
+  regions = null,
 }) {
   if (typeof sampleHeight !== 'function') return null;
   const clusterMeters = clusterCells * cellSizeMeters;
@@ -134,6 +138,11 @@ export function* canopyStandClusterSteps({
 
   const colors = [];
   const allLobes = [];
+  const scratch = regions ? new Float32Array(4) : null;
+  const summarize = distant ? members => standMean(members, tree => resolveCanopyColorAndSnow(
+    tree.tileId ?? sampleTileId?.(tree.x, tree.z) ?? 6, tree.height, tree.groveSeed ?? 0,
+    biomeLooks, snowBand, colors,
+  )) : null;
   const startCx = rx * clusterCells;
   const startCz = rz * clusterCells;
 
@@ -192,10 +201,18 @@ export function* canopyStandClusterSteps({
         minimumHeight: 11,
         connectionGap: sampleStepMeters * 0.55,
         maximumLobesPerComponent: 3,
+        summarize,
       });
       for (const lobe of lobes) {
-        const tileId = typeof sampleTileId === 'function' ? sampleTileId(lobe.x, lobe.z) : 6;
-        const { rgb, snow } = resolveCanopyColorAndSnow(tileId, lobe.y, lobe.groveSeed ?? lobe.seed, biomeLooks, snowBand, colors);
+        const { rgb, snow } = lobe.mean ?? resolveCanopyColorAndSnow(
+          sampleTileId?.(lobe.x, lobe.z) ?? 6, lobe.y, lobe.groveSeed ?? lobe.seed, biomeLooks, snowBand, colors);
+        if (lobe.mean) {
+          const shade = 1 - distant.densityShade * (1 - lobe.mean.density);
+          const warmth = regions?.sample(lobe.x, lobe.z, scratch)[3] ?? 0;
+          rgb[0] *= shade * (1 + warmth);
+          rgb[1] *= shade;
+          rgb[2] *= shade * (1 - warmth);
+        }
         allLobes.push({ lobe, rgb, snow });
       }
     }
@@ -264,7 +281,7 @@ export function* canopyStandClusterSteps({
 export function buildOpaqueCanopyStandGeometry(payload) {
   const { lobeData, lobeStride = CANOPY_LOBE_STRIDE } = payload;
   const lobeCount = lobeData.length / lobeStride;
-  const sides = 7;
+  const sides = CANOPY_SIDES;
   // 15 vertices (skirt ring + belly ring + crown apex) & 21 triangles per canopy lobe
   const vertsPerLobe = sides * 2 + 1;
   const trisPerLobe = sides * 3;
@@ -388,6 +405,9 @@ export class CanopyStandHlodView {
     this.terrainView = terrainView;
     this.floatingOrigin = terrainView.floatingOrigin;
     this.stylizedConfig = stylizedConfig;
+    const living = stylizedConfig?.trees?.forestFloor?.living;
+    this.distant = living?.enabled && living.distant?.enabled ? living.distant : null;
+    this.regions = this.distant ? stylizedSurface?.forestRegions : null;
     this.stylizedSurface = stylizedSurface;
     this.derivedCache = derivedCache ?? terrainView.worldStore?.derivedCache ?? null;
     this.hlodCoordinator = hlodCoordinator;
@@ -482,6 +502,7 @@ export class CanopyStandHlodView {
       const seaLevel = store?.generator?.seaLevel ?? -1.5;
 
       let cacheKey = null;
+      this.regions?.sync(store);
       const edits = store?.forestEdits;
       const edited = edits?.felled?.length || edits?.planted?.length || edits?.patches?.length;
       const placements = snapshotStandPlacements(this.stylizedSurface?.treeView?.manifestStore,
@@ -500,6 +521,10 @@ export class CanopyStandHlodView {
               cellSizeMeters: this.cellSizeMeters,
               seaLevel,
               appearance: canopyStandAppearance(biomeLooks, snowBand),
+              ...(this.distant ? {
+                standMeanVersion: 1, shade: this.distant.densityShade,
+                regional: this.regions?.standKey(cluster.rx, cluster.rz, this.clusterMeters) ?? null,
+              } : {}),
             },
           });
           if (this.disposed || this.epoch !== epoch || this.clusters.get(cluster.key) !== cluster) return;
@@ -532,6 +557,8 @@ export class CanopyStandHlodView {
           biomeLooks,
           snowBand,
           getCachedChunkPlacements: placements,
+          distant: this.distant,
+          regions: this.regions,
         },
       });
       if (this.disposed || this.epoch !== epoch || this.clusters.get(cluster.key) !== cluster) return;
@@ -566,6 +593,13 @@ export class CanopyStandHlodView {
       geometry = buildOpaqueCanopyStandGeometry(payload);
       yield;
       if (this.options?.bakedMaterials) yield* bakeProxyVertices(geometry);
+      if (this.distant) {
+        const ranges = canopyRanges(geometry.index.array, geometry.attributes.position.array, CANOPY_SIDES);
+        geometry.setIndex(new THREE.BufferAttribute(ranges.combined, 1));
+        geometry.setDrawRange(0, ranges.full);
+        cluster.detail = { full: ranges.full, coarse: ranges.coarse, error: ranges.error, reduced: false };
+        yield;
+      }
       mesh = new THREE.Mesh(geometry, this.material);
       mesh.name = cluster.clusterId;
       // Never cast per-tree shadows from 640 m - 3,000 m canopy stands; receive CSM & fog cleanly.
@@ -627,7 +661,9 @@ export class CanopyStandHlodView {
     const store = this.terrainView.worldStore;
     const baseRev = store?.baseTerrainRevision ?? 0;
     const forestEdits = store?.forestEdits ?? null;
-    if (baseRev !== this.lastBaseRevision || forestEdits !== this.lastForestEditsRef) {
+    const sites = this.regions ? store?.generator?.source?.settlements : undefined;
+    if (baseRev !== this.lastBaseRevision || forestEdits !== this.lastForestEditsRef || sites !== this.lastSites) {
+      this.lastSites = sites;
       this.lastBaseRevision = baseRev;
       this.lastForestEditsRef = forestEdits;
       this.reset();
@@ -701,6 +737,7 @@ export class CanopyStandHlodView {
       y: camera.position.y,
       z: camera.position.z + origin.z,
     };
+    let coarseCount = 0;
     let visibleCount = 0;
 
     for (const cluster of this.clusters.values()) {
@@ -723,6 +760,14 @@ export class CanopyStandHlodView {
         geometricError,
         viewportHeight,
       );
+      if (cluster.detail) {
+        const detail = cluster.detail;
+        const reduced = reduceCanopy(pixelError * detail.error / geometricError, detail.reduced, this.distant);
+        if (reduced !== detail.reduced) {
+          cluster.mesh.geometry.setDrawRange(reduced ? detail.full : 0, reduced ? detail.coarse : detail.full);
+          detail.reduced = reduced;
+        }
+      }
       const sseWants = wantsHlodProxyByScreenError({
         pixelError,
         maxScreenErrorPixels: this.maxScreenErrorPixels * scale,
@@ -753,10 +798,14 @@ export class CanopyStandHlodView {
       }
 
       cluster.mesh.visible = wantsProxy && !occluded;
-      if (cluster.mesh.visible) visibleCount += 1;
+      if (cluster.mesh.visible) {
+        visibleCount += 1;
+        if (cluster.detail?.reduced) coarseCount++;
+      }
     }
 
     PerfCounters.set('canopyStandHlodsVisible', visibleCount);
+    if (this.distant) PerfCounters.set('canopyStandHlodsCoarse', coarseCount);
   }
 
   dispose() {

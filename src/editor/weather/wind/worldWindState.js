@@ -137,6 +137,7 @@ function sampleWindWindow(offset) {
     direction: vector.div(strength.max(1e-4)),
     strength,
     gust: texel.z.mul(inside),
+    shelter: mix(float(1), texel.w, inside),
     envelope: strength.div(referenceStrength.max(1e-4)),
   };
 }

@@ -6,18 +6,27 @@ function snapshot(view, descriptor, lists, settings, groveSpacingFactor) {
   const { chunkX, chunkZ } = descriptor;
   const span = view.chunkWorldSize;
   const field = view.treeView.manifestStore.forestField;
-  const climate = new Float32Array(samples * samples * 3);
+  const stride = view.forestRegions ? 5 : 3;
+  const climate = new Float32Array(samples * samples * stride);
+  const scratch = view.forestRegions ? new Float32Array(4) : null;
   const store = view.terrainView.worldStore;
+  view.forestRegions?.sync(store);
   const road = view.config.path?.tileId;
   for (let j = 0; j < samples; j++) for (let i = 0; i < samples; i++) {
     const x = (chunkX + i / (samples - 1)) * span, z = -(chunkZ + j / (samples - 1)) * span;
     const h = field.sample(x, z);
-    const offset = (j * samples + i) * 3;
+    const offset = (j * samples + i) * stride;
     climate[offset] = h.moisture ?? (Number.isFinite(h.waterDistance)
       ? Math.max(settings.dryMoisture, 1 - h.waterDistance / settings.bankReach) : settings.dryMoisture);
     climate[offset + 1] = Math.min(1, Math.max(0, h.slope ?? 0));
     climate[offset + 2] = (road != null && h.tileId === road)
       || store.generator?.keepsClear?.(Math.floor(x / store.tileSize), Math.floor(-z / store.tileSize)) ? 1 : 0;
+    if (scratch) {
+      const row = view.forestRegions.sample(x, z, scratch);
+      climate[offset] += row[0];
+      climate[offset + 3] = row[1];
+      climate[offset + 4] = row[2];
+    }
   }
   const trees = [];
   for (const list of lists) for (const t of list) {
@@ -30,7 +39,7 @@ function snapshot(view, descriptor, lists, settings, groveSpacingFactor) {
     if (reach > span) throw new RangeError('Living forest influence exceeds the tree manifest halo');
     trees.push({ x: t.x, z: t.z, crown, root, maturity: Math.min(1, scale / settings.matureScale) });
   }
-  return { chunkX, chunkZ, span, trees, climate, samples, settings };
+  return { chunkX, chunkZ, span, trees, climate, stride, samples, settings };
 }
 
 // One in-flight tile, one published pair per resident terrain slot. Never request trees from scatter.
@@ -105,6 +114,7 @@ export class LivingForestCache {
       if (this.lists.length === 9) {
         signature = [this.settings.schema, this.settings.size, this.settings.profile, descriptor.key,
           pageRevision, identityOf(page), identityOf(field),
+          view.forestRegions ? identityOf(view.terrainView.worldStore.generator?.source?.settlements) : '',
           view.revisionTracker.signature(chunkX, chunkZ, 1), ...this.lists.map(identityOf)].join('|');
       }
     }
@@ -138,7 +148,7 @@ export class LivingForestCache {
   }
 }
 
-function validateExperiments({ substrate, competition, atmosphere }) {
+function validateExperiments({ substrate, competition, atmosphere, distant }) {
   function unit(settings, keys) {
     for (const key of keys) {
       const value = settings[key];
@@ -148,6 +158,12 @@ function validateExperiments({ substrate, competition, atmosphere }) {
   function range(pair) {
     if (!Array.isArray(pair) || pair.length !== 2 || !pair.every(Number.isFinite)
         || pair[0] < 0 || pair[0] >= pair[1]) throw new Error('Invalid living forest fade');
+  }
+  if (distant?.enabled) {
+    unit(distant, ['hysteresis', 'densityShade']);
+    if (!Number.isFinite(distant.coarseErrorPixels) || distant.coarseErrorPixels <= 0) {
+      throw new Error('Invalid living forest proxy threshold');
+    }
   }
   if (substrate?.enabled) {
     unit(substrate, ['strength', 'deposit', 'roughness', 'relief']);

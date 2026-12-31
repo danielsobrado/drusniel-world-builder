@@ -1276,6 +1276,7 @@ const settlementGroundBounce = new SettlementGroundBounce(
   // One advected gust field for everything that sways, rendered once per frame
   // into a small camera-centred texture.
   const worldWind = new WorldWindPass({
+    forestSlots: terrainView.slots,
     config: config.weather?.windField ?? {},
     defaultDirection: config.stylizedSurface?.wind?.direction ?? [1, 0],
   });

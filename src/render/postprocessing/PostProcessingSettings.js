@@ -137,6 +137,12 @@ export const DEFAULT_POST_PROCESSING_SETTINGS = Object.freeze({
   depthOfField: Object.freeze({
     enabled: false,
     focusMode: 'player',
+    cinematicFocus: false,
+    focusHz: 15,
+    focusDeadband: 0.04,
+    cutMeters: 8,
+    cutDegrees: 42,
+    cutGapMs: 250,
     manualFocusMeters: 6.2,
     focusSmoothing: 4.0,
     maxCoCPixels: 3.5,
@@ -336,6 +342,12 @@ export function normalizePostProcessingSettings(input = {}, {
   }
   base.depthOfField = {
     enabled: clampBoolean(dof.enabled, base.depthOfField.enabled),
+    cinematicFocus: clampBoolean(dof.cinematicFocus, base.depthOfField.cinematicFocus),
+    focusHz: clampNumber(dof.focusHz, { min: 1, max: 60 }, base.depthOfField.focusHz),
+    focusDeadband: clampNumber(dof.focusDeadband, { min: 0, max: 0.5 }, base.depthOfField.focusDeadband),
+    cutMeters: clampNumber(dof.cutMeters, { min: 0.1, max: 1000 }, base.depthOfField.cutMeters),
+    cutDegrees: clampNumber(dof.cutDegrees, { min: 1, max: 180 }, base.depthOfField.cutDegrees),
+    cutGapMs: clampNumber(dof.cutGapMs, { min: 50, max: 3000 }, base.depthOfField.cutGapMs),
     focusMode: pickEnum(dof.focusMode, DOF_FOCUS_MODES, base.depthOfField.focusMode),
     manualFocusMeters: clampNumber(dof.manualFocusMeters, POST_PROCESSING_RANGES.dofManualFocusMeters, base.depthOfField.manualFocusMeters),
     focusSmoothing: clampNumber(dof.focusSmoothing, { min: 0, max: 32 }, base.depthOfField.focusSmoothing),

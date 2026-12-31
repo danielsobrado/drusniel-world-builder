@@ -1,3 +1,4 @@
+import { CinematicFocus } from './CinematicFocus.js';
 import * as THREE from 'three/webgpu';
 import { PostProcessingDiagnostics } from './PostProcessingDiagnostics.js';
 import { PostProcessingFrameState } from './PostProcessingFrameState.js';
@@ -48,6 +49,7 @@ export class PostProcessingController {
 
     this.resources = new PostProcessingResources(renderer);
     this.frameState = new PostProcessingFrameState();
+    this.focusFilter = new CinematicFocus();
     this.diagnostics = new PostProcessingDiagnostics();
     this.history = new PostProcessingHistory();
     this.invalidation = new PostProcessingInvalidation({
@@ -197,14 +199,20 @@ export class PostProcessingController {
       timestampMs,
       globallyReactive,
     );
-    this.updateFocusDistance(camera, settings);
+    this.updateFocusDistance(camera, settings, timestampMs);
     graph.updateUniforms(this.frameState, settings, atmosphere);
   }
 
-  updateFocusDistance(camera, settings = this.settings) {
+  updateFocusDistance(camera, settings = this.settings, timestampMs = performance.now()) {
     const dof = settings.depthOfField;
-    if (!dof?.enabled) return;
     const current = this.frameState.focusDistance;
+    if (dof?.enabled && dof.cinematicFocus && dof.focusMode !== 'manual' && camera?.quaternion) {
+      this.frameState.focusDistance = this.focusFilter.update(camera, timestampMs, dof, current,
+        () => this.focusDistanceProvider?.(dof.focusMode, camera, null));
+      return;
+    }
+    this.focusFilter?.reset();
+    if (!dof?.enabled) return;
     const target = dof.focusMode === 'manual'
       ? dof.manualFocusMeters
       : this.focusDistanceProvider?.(dof.focusMode, camera, current);
@@ -332,6 +340,7 @@ export class PostProcessingController {
   }
 
   invalidate(reason) {
+    this.focusFilter?.reset();
     this.clearFailure();
     this.invalidation.invalidate(reason);
   }
@@ -357,6 +366,7 @@ export class PostProcessingController {
     this.store = null;
     this.sunDirection = null;
     this.bypassProvider = null;
+    this.focusFilter?.reset();
     this.focusDistanceProvider = null;
     this.lastFailure = null;
   }

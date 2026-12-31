@@ -60,13 +60,44 @@ function attached(base, parents) {
   }));
 }
 
-function addCollar({ rings }, { collarAt: t, flare, sweep }) {
+function parentRadiusAt(base, parents) {
+  const segment = new Line3(), nearest = new Vector3();
+  let bestDistSq = Infinity, bestRadius = 0;
+  for (const { rings } of parents) {
+    for (let i = 1; i < rings.length; i++) {
+      const a = rings[i - 1], b = rings[i];
+      segment.set(a.center, b.center);
+      const t = segment.closestPointToPointParameter(base.center, true);
+      const dSq = segment.at(t, nearest).distanceToSquared(base.center);
+      const r = a.radius + (b.radius - a.radius) * t;
+      if (dSq <= (r + base.radius) ** 2 && dSq < bestDistSq) {
+        bestDistSq = dSq;
+        bestRadius = r;
+      }
+    }
+  }
+  return bestRadius;
+}
+
+function addCollar({ rings }, { collarAt: t, flare, sweep }, parentRadius = 0) {
   const [a, b] = rings;
+  const dir = b.center.clone().sub(a.center);
+  const len = dir.length();
+  const baseRadius = a.radius;
+  const horizontal = len > 1e-4 ? Math.hypot(dir.x, dir.z) / len : 0;
   const center = a.center.clone().lerp(b.center, t);
-  center.y += sweep * Math.min(a.radius, Math.hypot(b.center.x - a.center.x, b.center.z - a.center.z));
+  center.y += sweep * Math.min(baseRadius, Math.hypot(dir.x, dir.z));
   const x = a.x.clone().lerp(b.x, t).normalize();
   const y = a.y.clone().lerp(b.y, t).projectOnPlane(x).normalize();
-  const radius = (a.radius + (b.radius - a.radius) * t) * (1 + flare);
+  // Only flare true side branches that fit strictly inside the parent trunk's radius:
+  // vertical trunk continuations stay flush (zero overhang lip), and side collars taper
+  // monotonically from trunk wall -> rings[1] -> bough (zero bulbous sausage pinch).
+  const maxBase = parentRadius > 0 ? parentRadius * 0.90 : baseRadius;
+  const canFlareBase = horizontal >= 0.45 && maxBase > baseRadius * 1.02;
+  const flaredBase = canFlareBase ? Math.min(baseRadius * (1 + flare * 0.85), maxBase) : baseRadius;
+  a.radius = flaredBase;
+  const interp = baseRadius + (b.radius - baseRadius) * t;
+  const radius = canFlareBase ? Math.min(interp * (1 + flare * 0.25), flaredBase * 0.98) : interp;
   rings.splice(1, 0, { center, radius, x, y, v: a.v + (b.v - a.v) * t });
 }
 
@@ -107,14 +138,15 @@ export function finishBranches({ wood, foliage }, settings, maxTriangles) {
     throw new Error('Invalid Valleys branch settings');
   }
   const limbs = tubes(wood);
-  const terminal = limb => limb.sides === 3 && limb.rings.length === 2;
+  const terminal = limb => limb.start > 0 && limb.sides === 3 && limb.rings.length <= 4;
   const parents = limbs.filter(limb => !terminal(limb));
   let room = maxTriangles - (wood.indices.length + foliage.indices.length) / 3;
   const kept = limbs.filter(limb => {
     if (!terminal(limb)) return true;
-    const [base, tip] = limb.rings;
-    if (attached(base, parents) && (!foliage.indices.length || nearLeaves(tip.center, foliage, tipClearance))) return true;
-    room += 2 * limb.sides;
+    const base = limb.rings[0], tip = limb.rings[limb.rings.length - 1];
+    const hasChild = limbs.some(other => other !== limb && attached(other.rings[0], [limb]));
+    if (hasChild || (attached(base, parents) && (!foliage.indices.length || nearLeaves(tip.center, foliage, tipClearance)))) return true;
+    room += 2 * limb.sides * (limb.rings.length - 1);
     return false;
   });
   const boughs = parents.filter(limb => limb.start && limb.sides > 3 && limb.sides < sides);
@@ -125,7 +157,8 @@ export function finishBranches({ wood, foliage }, settings, maxTriangles) {
     if (room < cost) continue;
     room -= cost;
     limb.refined = sides;
-    addCollar(limb, settings);
+    const otherParents = parents.filter(other => other !== limb);
+    addCollar(limb, settings, parentRadiusAt(limb.rings[0], otherParents));
   }
   const out = { positions: [], normals: [], uvs: [], indices: [] };
   for (const limb of kept) writeTube(out, wood, limb);
