@@ -79,7 +79,7 @@ export class SettlementDrawGroup {
     return this.vertexUsed + member.geometry.attributes.position.count <= geometry.attributes.position.count
       && (!this.indexed || this.indexUsed + member.geometry.index.count <= geometry.index.count)
       && this.instanceUsed + member.instanceMatrix.count <= mesh.instanceMatrix.count
-      && this.members.length < geometry.indirect.count;
+      && this.members.length < mesh.userData.memberSlots;
   }
 
   /** Appends `member`: drawn by the group from the next frame, or once a rebuild compiles. */
@@ -135,6 +135,8 @@ export class SettlementDrawGroup {
     layers.set(GROUPED_LAYER);
     // Its instances are bounded by it for as long as it lives (InstanceBoundsUpdate).
     if (!geometry.boundingSphere) geometry.computeBoundingSphere();
+    // StreetOcclusion tests houses by it, once the vertices are on the card alone.
+    if (frame.streetCull && !geometry.boundingBox) geometry.computeBoundingBox();
     for (const [, attribute] of vertexAttributes(geometry)) this.vertexStore.release(attribute);
     if (this.indexed) this.vertexStore.release(geometry.index);
   }
@@ -178,13 +180,16 @@ export class SettlementDrawGroup {
       if (name === 'instanceMatrix') continue;
       geometry.setAttribute(name, new THREE.InstancedBufferAttribute(new Float32Array(instanceCapacity * attribute.itemSize), attribute.itemSize));
     }
-    const slots = sizeCapacity(live.length + 1, this.mesh?.geometry.indirect.count ?? 0);
-    geometry.setIndirect(new THREE.IndirectStorageBufferAttribute(new Uint32Array(slots * this.stride), this.stride), []);
+    const slots = sizeCapacity(live.length + 1, this.mesh?.userData.memberSlots ?? 0);
+    // Behind the members' own records, as many spare ones for the runs of rows StreetOcclusion leaves in view.
+    const records = frame.streetCull ? slots * 2 : slots;
+    geometry.setIndirect(new THREE.IndirectStorageBufferAttribute(new Uint32Array(records * this.stride), this.stride), []);
     const mesh = new THREE.InstancedMesh(geometry, this.material, instanceCapacity);
     mesh.instanceMatrix = new THREE.StorageInstancedBufferAttribute(mesh.instanceMatrix.array, 16);
     Object.assign(mesh, { count: instanceCapacity, castShadow: this.castShadow, receiveShadow: this.receiveShadow, matrixAutoUpdate: false,
       name: `settlement-group-${this.material.userData?.workshopSlot ?? 'part'}` });
     mesh.userData.skipWarmup = true;
+    mesh.userData.memberSlots = slots;
     // three culls by the mesh's sphere, which its members set (`updateBounds`), and sorts by the geometry's.
     // Without them it would measure vertices that are not in memory.
     mesh.boundingSphere = new THREE.Sphere(new THREE.Vector3(), Infinity);
@@ -289,7 +294,7 @@ export class SettlementDrawGroup {
     this.members.forEach((slot, index) => {
       const offset = index * this.stride;
       // Admitted during a rebuild, past this mesh's draws: the next rebuild sizes for it.
-      if (offset + this.stride > args.length) return;
+      if (index >= mesh.userData.memberSlots) return;
       const placement = slot.placedIn === mesh ? slot.placement : null;
       const placed = placement !== null;
       const count = placed && slot.alive && slot.claimed && slot.mesh.visible ? slot.mesh.count : 0;

@@ -5,6 +5,7 @@ import { runLabJob } from '../src/labs/runLabJob.js';
 import { frameOptions } from '../src/config/FrameArchitecture.js';
 import { solidFaces } from '../src/labs/solidFaces.js';
 import { StreetOcclusion } from '../src/editor/world/settlements/view/StreetOcclusion.js';
+import { StreetCoverage } from '../src/editor/world/settlements/view/StreetCoverage.js';
 import { GeometryWindow, approachDistance, demandPriority } from '../src/editor/world/settlements/view/TownDemand.js';
 import { SettlementDrawGroup } from '../src/editor/world/settlements/view/SettlementDrawGroup.js';
 import { DrawCostHistory } from '../src/render/preparation/DrawCostHistory.js';
@@ -89,42 +90,123 @@ test('group copies a dirty scalar row without touching transforms, then handles 
   assert.equal(mesh.instanceMatrix.array[44], 10);
 });
 
-test('a closed face filters only completely hidden draws in the exact camera pass', () => {
-  const camera = new T.PerspectiveCamera(90, 1, 0.1, 100);
-  const mesh = instances(3), geometry = mesh.geometry;
-  const face = { slot: 'stone', attributes: { position: { array: [-5,-4,0, 5,-4,0, 0,6,0] } } };
-  assert.equal(solidFaces({ ...face, slot: 'recess' }), null);
-  const members = [0, 1].map(i => ({
-    mesh: { userData: { streetFaces: i ? null : solidFaces(face) },
-      geometry: { boundingSphere: new T.Sphere(new T.Vector3(), i ? 0.5 : 8) } },
-    placedIn: mesh, placement: { instanceStart: i }, count: 1,
-  }));
-  const groups = new Set([{ mesh, members, stride: 5, castShadow: true, hasStreetFaces: true }]);
-  const full = geometry.indirectOffset = [0, 20];
-  mesh.setMatrixAt(0, new T.Matrix4().makeTranslation(0, 0, -4));
-  mesh.setMatrixAt(1, new T.Matrix4().makeTranslation(0, 0, -10));
-  mesh.setMatrixAt(2, new T.Matrix4().makeTranslation(0, 0, -2));
+const WALL = [-4,-3,0, 4,-3,0, 4,3,0, -4,3,0];
+const at = (x, y, z) => new T.Matrix4().makeTranslation(x, y, z);
+const box = size => new T.Box3(new T.Vector3(-size, -size, -size), new T.Vector3(size, size, size));
+
+/** One group: a design with a wall at `rows[0]`, and one of small boxes at the rest. */
+function street(rows, { size = 0.5, spare = true } = {}) {
+  const mesh = instances(rows.length), { geometry } = mesh;
+  rows.forEach((row, index) => mesh.setMatrixAt(index, at(...row)));
   geometry.attributes.instanceDither.setX(0, 1);
-  const filter = new StreetOcclusion(() => 0);
-  function draw(view, expected) {
-    mesh.onBeforeRender({}, {}, view, geometry, mesh.material);
-    assert.deepEqual(geometry.indirectOffset, expected);
-    mesh.onAfterRender({}, {}, view, geometry, mesh.material);
-    assert.equal(geometry.indirectOffset, full);
-  }
-  filter.update(groups, camera);
-  draw(camera, [0]);
-  draw(camera.clone(), full);
+  // As the distance fade leaves every town material.
+  mesh.material.alphaTest = 0.001;
+  const member = (streetFaces, half, instanceStart, count) => ({ placedIn: mesh, placement: { instanceStart }, count,
+    mesh: { userData: { streetFaces }, geometry: { boundingBox: box(half) } } });
+  const members = [member([WALL], 4, 0, 1), member(null, size, 1, rows.length - 1)];
+  const args = new Uint32Array(spare ? 20 : 10);
+  args.set([60000, 1, 0, 0, 0, 60000, rows.length - 1, 30, 7, 1]);
+  geometry.indirect = { array: args, needsUpdate: false };
+  geometry.indirectOffset = [0, 20];
+  mesh.userData.memberSlots = 2;
+  return { mesh, geometry, args, groups: new Set([{ mesh, members, stride: 5, castShadow: true, hasStreetFaces: true }]) };
+}
+
+function drawn({ mesh, geometry }, camera) {
+  mesh.onBeforeRender({}, {}, camera, geometry, mesh.material);
+  const { indirectOffset } = geometry;
+  mesh.onAfterRender({}, {}, camera, geometry, mesh.material);
+  assert.deepEqual(geometry.indirectOffset, [0, 20], 'other passes keep the full list');
+  return indirectOffset;
+}
+
+test('a wall hides houses one by one, in the exact camera pass alone', () => {
+  const camera = new T.PerspectiveCamera(90, 1, 0.1, 100), filter = new StreetOcclusion(() => 0);
+  const hidden = street([[0, 0, -4], [0, 0, -10], [1, 1, -9]]);
+  filter.update(hidden.groups, camera);
+  assert.deepEqual(drawn(hidden, camera), [0]);
+  assert.deepEqual(drawn(hidden, camera.clone()), [0, 20]);
   camera.matrixWorld.makeTranslation(1, 0, 0);
-  draw(camera, full);
+  assert.deepEqual(drawn(hidden, camera), [0, 20], 'the camera moved since');
   camera.matrixWorld.identity();
-  members[1].count = 2;
-  filter.update(groups, camera);
-  draw(camera, full);
-  members[1].count = 1;
-  geometry.attributes.instanceDither.setX(0, 0.9);
-  filter.update(groups, camera);
-  draw(camera, full);
+  hidden.geometry.attributes.instanceDither.setX(0, 0.9);
+  filter.update(hidden.groups, camera);
+  assert.deepEqual(drawn(hidden, camera), [0, 20], 'a fading wall hides nothing');
+
+  // In front, behind, two in front, behind: two runs from the spare records, the group's own untouched.
+  const rows = [[0, 0, -4], [0, 0, -2], [0, 0, -10], [1, 0, -2], [-1, 0, -2], [0, 0, -12]];
+  const mixed = street(rows), own = [...mixed.args.subarray(0, 10)];
+  filter.update(mixed.groups, camera);
+  assert.deepEqual(drawn(mixed, camera), [0, 40, 60]);
+  assert.deepEqual([...mixed.args], [...own, 60000, 1, 30, 7, 1, 60000, 2, 30, 7, 3]);
+  assert.equal(mixed.geometry.indirect.needsUpdate, true);
+  const full = street(rows, { spare: false });
+  filter.update(full.groups, camera);
+  assert.deepEqual(drawn(full, camera), [0, 20], 'without records the design is drawn whole');
+});
+
+test('a group with nothing in view is left out of the main pass and kept for shadows', () => {
+  const camera = new T.PerspectiveCamera(90, 1, 0.1, 100), light = new T.OrthographicCamera(), filter = new StreetOcclusion(() => 0);
+  const town = street([[0, 0, 20], [0, 0, 30]]);
+  filter.update(town.groups, camera);
+  assert.equal(town.mesh.layers.test(camera.layers), false);
+  assert.equal(town.mesh.layers.test(light.layers), true);
+  camera.matrixWorld.makeRotationY(Math.PI);
+  assert.equal(town.mesh.layers.test(camera.layers), true, 'turned since the last update');
+  filter.update(town.groups, camera);
+  assert.equal(town.mesh.layers.test(camera.layers), true);
+});
+
+test('floors are no blockers and the two halves of a wall are joined', () => {
+  const part = (slot, ...array) => ({ slot, attributes: { position: { array } } });
+  assert.deepEqual(solidFaces(part('wood', -5,0,-5, 5,0,-5, 5,0,5)), []);
+  assert.equal(solidFaces(part('recess', -5,-4,0, 5,-4,0, 0,6,0)), null);
+  const [wall, ...others] = solidFaces(part('mortar', -4,-3,0, 4,-3,0, 4,3,0, -4,-3,0, 4,3,0, -4,3,0));
+  assert.equal(others.length, 0);
+  assert.equal(wall.length, 12);
+  const bent = solidFaces(part('mortar', -4,-3,0, 4,-3,0, 4,3,0, -4,-3,0, 4,3,0, -4,3,0.1));
+  assert.deepEqual(bent.map(face => face.length), [9, 9], 'a bent wall stays two flat faces');
+});
+
+test('nothing that can be seen is ever hidden', () => {
+  let seed = 7;
+  const random = (from, to) => { seed = seed * 16807 % 2147483647; return from + (to - from) * seed / 2147483647; };
+  const camera = new T.PerspectiveCamera(68, 16 / 9, 0.1, 1000), coverage = new StreetCoverage(), point = new T.Vector3();
+  // An uneven projection, as temporal anti-aliasing makes it.
+  camera.projectionMatrix.elements[8] = 0.03; camera.projectionMatrix.elements[9] = -0.02;
+  camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+  const ray = new T.Ray(), hit = new T.Vector3(), corners = [0, 1, 2, 3].map(() => new T.Vector3());
+  let offScreen = 0, behindWalls = 0;
+  for (let trial = 0; trial < 6000; trial++) {
+    camera.position.set(random(-50, 50), random(1, 9), random(-50, 50));
+    camera.rotation.set(random(-0.5, 0.5), random(-3, 3), 0, 'YXZ');
+    camera.updateMatrixWorld();
+    coverage.begin(camera);
+    const place = (x, y, z) => new T.Matrix4().makeRotationY(random(-3, 3)).setPosition(point.set(x, y, z).applyMatrix4(camera.matrixWorld));
+    const walls = trial % 3 ? [0, 1].map(() => place(random(-8, 8), random(-2, 2), random(-16, 1))) : [];
+    for (const wall of walls) coverage.add(WALL, wall, T.DoubleSide);
+    const bounds = box(1), house = place(random(-60, 60), random(-4, 4), random(-60, 5));
+    house.scale(new T.Vector3(random(0.5, 5), random(0.5, 4), random(0.5, 5)));
+    if (!coverage.hides(bounds, house)) continue;
+    if (walls.length) behindWalls++; else offScreen++;
+    for (let sample = 0; sample < 60; sample++) {
+      const face = sample % 3, on = [random(-1, 1), random(-1, 1), random(-1, 1)];
+      on[face] = sample % 2 ? 1 : -1;
+      const world = new T.Vector3(...on).applyMatrix4(house);
+      const local = world.clone().applyMatrix4(camera.matrixWorldInverse);
+      if (local.z > -camera.near) continue;
+      local.applyMatrix4(camera.projectionMatrix);
+      if (Math.abs(local.x) > 1 || Math.abs(local.y) > 1) continue;
+      const covered = walls.some(wall => {
+        corners.forEach((corner, i) => corner.fromArray(WALL, i * 3).applyMatrix4(wall));
+        ray.origin.copy(camera.position); ray.direction.copy(world).sub(camera.position).normalize();
+        const met = ray.intersectTriangle(corners[0], corners[1], corners[2], false, hit) ?? ray.intersectTriangle(corners[0], corners[2], corners[3], false, hit);
+        return met && met.distanceTo(camera.position) < world.distanceTo(camera.position);
+      });
+      assert.ok(covered, `trial ${trial}: a visible point was hidden`);
+    }
+  }
+  assert.ok(offScreen > 200 && behindWalls > 200, `${offScreen} off the screen, ${behindWalls} behind walls`);
 });
 
 test('paired house cache shares single-tier records and batches only missing levels', async () => {

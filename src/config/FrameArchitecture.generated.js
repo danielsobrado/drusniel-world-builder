@@ -8,11 +8,11 @@ export default {
   "drawCosts": true,
   "street": {
     "minArea": 3,
-    "facesPerPart": 6,
-    "maxBlockers": 24,
+    "facesPerPart": 12,
+    "maxBlockers": 64,
     "maxDistance": 48,
-    "margin": 0.12,
-    "collectionShare": 0.35,
+    "minRunTriangles": 15000,
+    "collectionShare": 0.4,
     "budgetMs": 0.45
   },
   "town": {

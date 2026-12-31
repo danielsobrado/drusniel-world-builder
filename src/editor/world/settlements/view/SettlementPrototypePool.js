@@ -323,9 +323,11 @@ export class SettlementPrototypePool {
     if (frame.streetCull && data.streetFaces) {
       for (const [index, item] of near.entries()) {
         const material = item.material;
-        // An unknown texture alpha or a cutout must never be treated as a solid wall.
-        if (!material.map && !material.alphaMap && !material.opacityNode && !material.transparent
-            && material.opacity === 1 && !material.maskNode && !material.positionNode) {
+        // Opaque PBR wall materials use StylizedDitheredMaterial's maskNode for LOD fade;
+        // StreetOcclusion.collect() enforces instanceDither.x === 1 before accepting any blocker.
+        if (!material.alphaMap && !material.opacityNode && !material.transparent
+            && !(material.alphaTest > 0) && material.opacity === 1
+            && !material.positionNode && material.depthWrite !== false) {
           item.streetFaces = data.streetFaces[index];
         }
       }

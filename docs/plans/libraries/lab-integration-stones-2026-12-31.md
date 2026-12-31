@@ -122,7 +122,7 @@ collision matches what is drawn. Baselines: to measure with `npm run qa:perf`.
 
 ## Wild rocks: a kind to each sort of land (world builder)
 
-**Done on 2026-12-31,** except looks and cost on the PC (item 100 of the [queue](../../queue/long-run-queue-2026-12-31.md)). The user chose different
+**Done on 2026-12-31,** except looks and cost on the PC (item 101 of the [queue](../../queue/long-run-queue-2026-12-31.md)). The user chose different
 rocks in different areas, in place of the painted ones, and never both in one view.
 
 | Kind | Stands in | Its four shapes |

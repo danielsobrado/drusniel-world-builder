@@ -7,7 +7,7 @@ for (const name of ['streetProbe', 'streetCull', 'townPredict', 'townTiers', 're
   if (typeof config[name] !== 'boolean') throw new Error(`Invalid switch ${name}`);
 }
 for (const [group, fields] of Object.entries({
-  street: ['minArea', 'facesPerPart', 'maxBlockers', 'maxDistance', 'margin', 'collectionShare', 'budgetMs'],
+  street: ['minArea', 'facesPerPart', 'maxBlockers', 'maxDistance', 'minRunTriangles', 'collectionShare', 'budgetMs'],
   town: ['approachMargin', 'outsideViewPenalty', 'ageMs', 'historySize', 'lookaheadSeconds', 'lookaheadMetres', 'geometryMiB', 'geometryEntries'],
   draw: ['largeBytes', 'history'],
 })) {
