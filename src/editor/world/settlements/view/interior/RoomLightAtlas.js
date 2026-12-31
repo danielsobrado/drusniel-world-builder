@@ -1,18 +1,23 @@
 import { RoomProbeField } from './RoomProbeField.js';
-import { DataTexture, FloatType, RGBAFormat, Vector4 } from 'three/webgpu';
+import { LIGHT, TINT, SPLIT, BYTE, HEARTH_BIT, POWER_MASK, writeLightRun, markLightLayers } from './RoomLightPacking.js';
+import { SHARE_MAX } from './FireTransfer.js';
+import { DataArrayTexture, FloatType, Vector2, Vector4 } from 'three/webgpu';
 import { Fn, If, float, ivec2, mix, textureLoad, uniform, varying, vec3, vec4, vertexIndex } from 'three/tsl';
 
 const NONE = new Vector4();
 
 /** One renderer-owned atlas. The draw range selects a contiguous run of local vertices. */
 export class RoomLightAtlas {
-  constructor(side, grid) {
+  constructor(side, grid, rows) {
     this.probes = new RoomProbeField(grid);
     this.side = side;
     this.data = new Float32Array(side * side * 4);
-    this.texture = new DataTexture(this.data, side, side, RGBAFormat, FloatType);
-    this.texture.needsUpdate = true;
-    this.ranges = new WeakMap();
+    this.rows = rows;
+    this.layerSize = side * rows;
+    this.texture = new DataArrayTexture(this.data, side, rows, side / rows);
+    this.texture.type = FloatType;
+    this.emitters = uniform(new Vector2(1, 1));
+    this.uploadBytes = markLightLayers(this.texture, 1, this.layerSize);
     this.weight = uniform(0);
     this.range = uniform(new Vector4()).onObjectUpdate(({ object }) => this.ranges.get(object) ?? NONE);
     this.clear();
@@ -20,6 +25,7 @@ export class RoomLightAtlas {
 
   clear() {
     this.probes.enabled.value = 0;
+    this.emitters.value.set(1, 1);
     this.weight.value = 0;
     this.used = 0;
     this.coloured = 0;
@@ -33,46 +39,30 @@ export class RoomLightAtlas {
     return true;
   }
 
-  stage(mesh, start, count, fire, sky, direction) {
-    const gloss = direction?.length === count * 4 && this.used + 2 * count <= this.side ** 2;
-    let at = this.used * 4;
-    if (!this.reserve(mesh, start, count, gloss ? 3 : 1)) return false;
-    for (let i = 0; i < count; i++) {
-      this.data[at++] = fire[i * 3];
-      this.data[at++] = fire[i * 3 + 1];
-      this.data[at++] = fire[i * 3 + 2];
-      // All 24 bits of the three normalized weights fit in a float mantissa.
-      this.data[at++] = sky[i * 4] + 256 * sky[i * 4 + 1] + 65536 * sky[i * 4 + 2];
-    }
-    if (gloss) {
-      this.used += count;
-      for (let i = 0; i < direction.length; i += 4) {
-        this.data[at++] = (direction[i] - 128) / 127;
-        this.data[at++] = (direction[i + 1] - 128) / 127;
-        this.data[at++] = (direction[i + 2] - 128) / 127;
-        this.data[at++] = direction[i + 3] / 255;
-      }
-    }
+  stage(mesh, start, count, fire, sky, direction, fractions) {
+    if (fractions && !(fractions instanceof Uint16Array)) return false;
+    if (direction && direction.length !== count * 4) throw new Error('Invalid highlight span');
+    const offset = this.used;
+    if (fractions && offset + 2 * count > this.side ** 2) return false;
+    if (!this.reserve(mesh, start, count, fractions ? SPLIT : LIGHT)) return false;
+    if (fractions) this.used += count;
+    writeLightRun(this.data, offset, fire, sky, fractions, direction);
     return true;
   }
 
-  highlight() {
-    const { range, side } = this;
-    return varying(Fn(() => {
-      const index = float(vertexIndex);
-      const value = vec4(0).toVar();
-      If(range.w.equal(3).and(index.greaterThanEqual(range.x)).and(index.lessThan(range.y)), () => {
-        const at = index.sub(range.x).add(range.z).add(range.y.sub(range.x));
-        value.assign(textureLoad(this.texture, ivec2(at.mod(side), at.div(side).floor()), 0));
-      });
-      return value;
-    })());
+  setEmitters(hearth, candles) {
+    this.emitters.value.set(hearth, candles);
+  }
+
+  load(at) {
+    const uv = ivec2(at.mod(this.side), at.div(this.side).floor().mod(this.rows));
+    return textureLoad(this.texture, uv, 0).depth(at.div(this.layerSize).floor());
   }
 
   colour(mesh, arriving, values) {
     let at = this.used * 4;
     if (values.length !== mesh.geometry.attributes.position.count * 3) throw new Error('Mismatched interior light map');
-    if (!this.reserve(mesh, 0, values.length / 3, 2)) return;
+    if (!this.reserve(mesh, 0, values.length / 3, TINT)) return;
     this.coloured += values.length / 3;
     this.ranges.set(arriving, this.ranges.get(mesh));
     for (let i = 0; i < values.length; i += 3) {
@@ -84,25 +74,36 @@ export class RoomLightAtlas {
   }
 
   publish() {
-    if (this.used) this.texture.needsUpdate = true;
+    this.uploadBytes = markLightLayers(this.texture, this.used, this.layerSize);
   }
 
   sample(baseFire, baseSky) {
-    const { range, side, weight } = this;
+    const { range, weight, emitters } = this;
+    const index = float(vertexIndex);
+    const active = index.greaterThanEqual(range.x).and(index.lessThan(range.y));
+    const at = index.sub(range.x).add(range.z);
     const result = Fn(() => {
       const value = vec4(0).toVar();
-      const index = float(vertexIndex);
-      If(index.greaterThanEqual(range.x).and(index.lessThan(range.y)), () => {
-        const at = index.sub(range.x).add(range.z);
-        value.assign(textureLoad(this.texture, ivec2(at.mod(side), at.div(side).floor()), 0));
+      If(active, () => { value.assign(this.load(at)); });
+      return value;
+    })().toVar();
+    const split = Fn(() => {
+      const value = vec4(0).toVar();
+      If(active.and(range.w.equal(SPLIT)), () => {
+        value.assign(this.load(at.add(range.y.sub(range.x))));
       });
       return value;
     })().toVar();
-    const active = float(vertexIndex).greaterThanEqual(range.x).and(float(vertexIndex).lessThan(range.y));
-    const factor = active.and(range.w.notEqual(2)).select(weight, 0);
-    const target = vec3(result.w, result.w.div(256), result.w.div(65536)).floor().mod(256).div(255);
+    const factor = active.and(range.w.notEqual(TINT)).select(weight, 0);
+    const target = vec3(result.w, result.w.div(BYTE), result.w.div(BYTE * BYTE)).floor().mod(BYTE).div(BYTE - 1);
     const sky = vec4(mix(baseSky.rgb, target, factor), baseSky.w);
-    return { fire: varying(mix(baseFire, result.rgb, factor)), sky, tint: range.w.equal(2).select(result.rgb, vec3(0)) };
+    const share = split.rgb.div(BYTE).floor().div(SHARE_MAX);
+    const gain = range.w.equal(SPLIT).select(mix(vec3(emitters.y), vec3(emitters.x), share), vec3(1));
+    const fire = varying(mix(baseFire, result.rgb.mul(gain), factor));
+    const strength = split.w.lessThan(0).select(emitters.x, emitters.y).mul(split.w.abs());
+    const direction = split.rgb.mod(BYTE).sub(HEARTH_BIT).div(POWER_MASK);
+    const highlight = varying(vec4(direction.mul(strength), strength));
+    return { fire, sky, tint: range.w.equal(TINT).select(result.rgb, vec3(0)), highlight };
   }
 
   dispose() {

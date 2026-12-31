@@ -26,7 +26,7 @@ export function lightChannels(groups) {
 
 function span(attribute, start, count, source, offset) {
   const first = start * attribute.itemSize, size = count * attribute.itemSize;
-  const from = attribute.array.slice(first, first + size);
+  const from = attribute.array.subarray(first, first + size);
   const to = source.subarray(offset * attribute.itemSize, (offset + count) * attribute.itemSize);
   if (from.length !== size || to.length !== size || from.constructor !== to.constructor) {
     throw new Error('Invalid room light span');
@@ -55,6 +55,7 @@ export function lightPatch(room, channels, lightOnly, limit, atlas = null) {
     }
     const source = byRole.get(key);
     if (!source) throw new Error('Missing room lighting for ' + key);
+    const initial = spans.length;
     for (const name of key === 'flame' ? ['color'] : ['fire', 'sky']) {
       const field = span(mesh.geometry.attributes[name], start, count, source.channel[name], source.offset);
       if (name !== 'sky' && source.channel.hearth) {
@@ -70,8 +71,13 @@ export function lightPatch(room, channels, lightOnly, limit, atlas = null) {
       const fire = spans.at(-2), sky = spans.at(-1);
       const direction = source.channel.direction?.subarray(source.offset * 4, (source.offset + count) * 4);
       if (direction) bytes += direction.byteLength;
-      if (atlas.stage(mesh, start, count, fire.to, sky.to, direction)) fire.gpu = sky.gpu = true;
+      if (atlas.stage(mesh, start, count, fire.to, sky.to, direction, fire.hearth)) {
+        bytes -= fire.from.byteLength + sky.from.byteLength;
+        spans.length = initial;
+      }
     }
+    // Only CPU spans mutate the shared geometry and need restoration copies.
+    for (let i = initial; i < spans.length; i++) spans[i].from = spans[i].from.slice();
     source.offset += count;
   }
   for (const { channel, offset } of byRole.values()) {
@@ -80,15 +86,11 @@ export function lightPatch(room, channels, lightOnly, limit, atlas = null) {
     }
   }
   if ((!bytes && lightOnly) || bytes > limit || channels.length !== byRole.size) throw new Error('Invalid room light payload');
-  let gpu = atlas;
   let previousHeat = 1;
   let last = 0, hearth = 1, candles = 1;
   function setEmitters(h, c) {
     if (h === hearth && c === candles) return;
-    if (gpu) {
-      gpu.weight.value = 0;
-      gpu = null;
-    }
+    atlas?.setEmitters(h, c);
     hearth = h;
     candles = c;
     apply(last, true);
@@ -105,7 +107,7 @@ export function lightPatch(room, channels, lightOnly, limit, atlas = null) {
   function apply(weight, force = false) {
     if (!force && weight === last) return;
     last = weight;
-    if (gpu) gpu.weight.value = weight;
+    if (atlas) atlas.weight.value = weight;
     const intensity = 1 + weight * (hearth - 1);
     const candleLevel = 1 + weight * (candles - 1);
     const changed = previousHeat !== intensity || previousCandles !== candleLevel;
@@ -125,8 +127,7 @@ export function lightPatch(room, channels, lightOnly, limit, atlas = null) {
         level.needsUpdate = true;
       }
     }
-    for (const { attribute, first, from, to, hearth: part, flame, detail, gpu: staged } of spans) {
-      if (staged && gpu) continue;
+    for (const { attribute, first, from, to, hearth: part, flame, detail } of spans) {
       if ((detail && !force) || (force && !part)) continue;
       const { array, updateRanges } = attribute;
       if (part && (detail || weight > 0) && (hearth !== 1 || candles !== 1)) {

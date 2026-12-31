@@ -4,6 +4,8 @@ export function registerInteriorLighting(config, search) {
   const mode = search.get('interiorGI') ?? (search.has('qaVisual') ? 'off' : config.mode);
   const { landmarks: l, baseFill, atlasSide } = config;
   if (!Number.isInteger(atlasSide) || atlasSide < 16 || atlasSide > 1024 || atlasSide % 2
+    || !Number.isInteger(config.atlasRowsPerLayer) || config.atlasRowsPerLayer < 4
+    || config.atlasRowsPerLayer >= atlasSide || atlasSide % config.atlasRowsPerLayer !== 0
     || !(config.highlightGain >= 0 && config.highlightGain <= 4)
     || !(baseFill >= 0 && baseFill <= 1) || !Array.isArray(l.kinds)
     || ![l.maxVertices, l.updateBytes, l.secondaryRays].every(v => Number.isSafeInteger(v) && v > 0)

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { RoomBounce } from '../src/editor/world/settlements/view/interior/RoomBounce.js';
 import { bakeRoomProbes } from '../src/editor/world/settlements/view/interior/RoomProbeBake.js';
+import { markLightLayers, writeLightRun } from '../src/editor/world/settlements/view/interior/RoomLightPacking.js';
 import { lightPatch } from '../src/editor/world/settlements/view/interior/InteriorLightRanges.js';
 
 const landmark = { maxVertices: 8, secondaryRays: 8, secondaryPatch: 0.36, secondaryGain: 0.65, probeGrid: [2, 2, 2] };
@@ -52,4 +53,46 @@ test('a staged fade leaves shared attributes untouched and preserves the yaw byt
     assert.deepEqual([...sky.array], [0, 10, 20, 99]);
     assert.deepEqual([...fire.array], [1, 2, 3]);
   }
+});
+
+test('layer publication rounds up and discards stale requests on a smaller revisit', () => {
+  const layers = new Set();
+  const texture = { addLayerUpdate: i => layers.add(i), clearLayerUpdates: () => layers.clear() };
+  assert.equal(markLightLayers(texture, 4097, 4096), 131072);
+  assert.deepEqual([...layers], [0, 1]);
+  assert.equal(markLightLayers(texture, 4096, 4096), 65536);
+  assert.deepEqual([...layers], [0]);
+});
+
+test('source fractions and direction bytes survive the float atlas at the largest exact packed value', () => {
+  const data = new Float32Array(12);
+  writeLightRun(data, 1, [1, 2, 3], [255, 255, 255, 41], [65535, 0, 32768], [255, 128, 1, 255]);
+  assert.deepEqual([...data.slice(4)], [1, 2, 3, 16777215, 16777215, 128, 8388609, -1]);
+});
+
+test('changing emitters keeps a staged fade on the GPU', () => {
+  const attr = array => ({ array, itemSize: array.length });
+  const fire = attr(new Float32Array([1, 2, 3])), sky = attr(new Uint8Array([0, 10, 20, 99]));
+  const room = { meshes: [{ geometry: { attributes: { fire, sky } }, userData: { interiorKey: 'plain' } }],
+    lightRanges: [{ slot: 0, start: 0, count: 1 }] };
+  const channels = [{ materialKey: 'plain', fire: new Float32Array([3, 4, 5]), hearth: new Uint16Array([65535, 0, 123]),
+    sky: new Uint8Array([100, 110, 120, 99]) }];
+  const atlas = { weight: { value: 0 }, stage: () => true, setEmitters(h, c) { this.levels = [h, c]; } };
+  const patch = lightPatch(room, channels, false, 256, atlas);
+  patch.apply(0.65);
+  patch.setEmitters(0, 1);
+  assert.deepEqual(atlas.levels, [0, 1]);
+  assert.equal(atlas.weight.value, 0.65);
+  assert.deepEqual([...fire.array], [1, 2, 3]);
+  patch.restore();
+  assert.equal(atlas.weight.value, 0);
+});
+
+test('a probe buried on one side records only valid hemisphere energy', () => {
+  const bounce = { landmark: { probeGrid: [1, 1, 1] }, gather(p, n) {
+    this.confidence = n[1] > 0 ? 1 : 0;
+    return Array(12).fill(n[1] > 0 ? 2 : 100);
+  } };
+  const probes = bakeRoomProbes(bounce, { x0: -1, x1: 1, back: -1, inner: 1 }, { floor: 0, height: 2 });
+  assert.deepEqual([...probes], [1, 1, 1, 0.5]);
 });

@@ -3,6 +3,7 @@ mode: nearby
 baseFill: 0.72
 highlightGain: 1.35
 atlasSide: 256
+atlasRowsPerLayer: 16
 landmarks:
   kinds: [chapel, markethall]
   maxVertices: 18000

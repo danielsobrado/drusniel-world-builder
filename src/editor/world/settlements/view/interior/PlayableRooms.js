@@ -15,7 +15,7 @@ export function playableRooms(view) {
   const owner = new InteriorResidency(profile.detail);
   owner.profile = profile;
   const transfer = { ...profile.bounce, highlights: Boolean(profile.highlightGain && profile.gpu) };
-  if (profile.gpu && profile.mode !== 'base' && view.renderer.isWebGPURenderer && !view.renderer.backend?.isWebGLBackend) owner.atlas = new RoomLightAtlas(profile.atlasSide, profile.landmarks.probeGrid);
+  if (profile.gpu && profile.mode !== 'base' && view.renderer.isWebGPURenderer && !view.renderer.backend?.isWebGLBackend) owner.atlas = new RoomLightAtlas(profile.atlasSide, profile.landmarks.probeGrid, profile.atlasRowsPerLayer);
   owner.decorate = site => {
     const region = site.plan.profile;
     const realm = region?.hasRegionalIdentity ? region.identity?.loreRealm : null;

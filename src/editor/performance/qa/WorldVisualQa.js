@@ -170,6 +170,7 @@ export class WorldVisualQa {
     return {
       scope: interiorResidency.profile?.mode ?? (interiorResidency.settings.lightOnly ? 'lighting' : 'nearby'),
       atlasTexels: interiorResidency.atlas?.used ?? 0,
+      atlasLastUploadBytes: interiorResidency.atlas?.uploadBytes ?? 0,
       atlasBytes: interiorResidency.atlas?.data.byteLength ?? 0,
       colouredVertices: interiorResidency.atlas?.coloured ?? 0,
       probes: Boolean(interiorResidency.atlas?.probes.enabled.value),

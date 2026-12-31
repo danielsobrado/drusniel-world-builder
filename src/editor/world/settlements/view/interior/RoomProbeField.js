@@ -37,7 +37,7 @@ export class RoomProbeField {
         const p = xyz.sub(this.offset).mul(this.scale);
         If(p.greaterThanEqual(vec3(0)).all().and(p.lessThanEqual(vec3(1)).all()), () => {
           const probe = texture3D(this.texture, p).level(0);
-          result.assign(probe.rgb.mul(probe.a));
+          result.assign(probe.rgb.div(probe.a.max(0.5)));
         });
       });
       return result;

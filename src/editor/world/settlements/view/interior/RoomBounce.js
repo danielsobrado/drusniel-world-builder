@@ -129,6 +129,7 @@ export class RoomBounce {
       }
     }
     this.visibility = this.contact ? 1 - this.contact.strength * proximity / rays : 1;
+    this.confidence = seen < rays * BURIED ? 0 : seen / rays;
     if (seen < rays * BURIED) seen = rays;
     for (let channel = 0; channel < this.channels; channel++) light[channel] /= seen;
     return light;

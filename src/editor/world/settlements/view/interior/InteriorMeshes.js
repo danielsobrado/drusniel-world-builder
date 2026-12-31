@@ -30,7 +30,7 @@ function lit(base, glow, response, surface) {
   const local = AMBIENT.add(fire.mul(modulation)).mul(roomFireGain);
   const atlas = surface?.metal && response?.atlas;
   const probe = atlas ? atlas.probes.sample(atlas.range.w.greaterThan(0)).mul(atlas.weight) : null;
-  const highlight = atlas && response.highlightGain ? atlas.highlight() : null;
+  const highlight = atlas && response.highlightGain ? sample.highlight : null;
   const radiance = highlight ? fire.mul(modulation).mul(roomFireGain).mul(atlas.weight).mul(response.highlightGain) : null;
   const receiver = response?.shaft || surface?.metal
     ? { ...surface, shaft: response.shaft, environment: response.environment, local, probe, highlight, radiance } : surface;

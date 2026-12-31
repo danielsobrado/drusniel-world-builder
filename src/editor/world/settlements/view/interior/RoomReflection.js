@@ -1,4 +1,4 @@
-import { abs, cameraPosition, clamp, dot, float, max, mix, normalLocal, positionWorld, smoothstep, vec2 } from 'three/tsl';
+import { abs, cameraPosition, clamp, dFdx, dFdy, dot, float, max, mix, normalLocal, positionWorld, smoothstep, vec2 } from 'three/tsl';
 import { SIDE_PANE } from './WindowFrame.js';
 
 export function validateResponse({ fireThreshold, fireSpread = 0, emitters, materials }) {
@@ -53,10 +53,14 @@ export function roomReflection(surface, local, frame, sunDirection, fill, key, d
     window = window.add(broad.mul(pane.oneMinus()));
     if (surface.highlight) {
       const incoming = surface.highlight.xyz;
-      const alignment = clamp(dot(ray, incoming).div(max(0.001, incoming.length())), 0, 1);
+      // Opposing lights can cancel inside a triangle. Avoid normalizing that residual into a bright streak.
+      const magnitude = incoming.length();
+      const alignment = clamp(dot(ray, incoming).div(max(0.001, magnitude)), 0, 1);
       const alpha = max(0.08, surface.roughness.mul(surface.roughness));
-      const lobe = alpha.div(alpha.add(alignment.oneMinus())).pow(2);
-      const strength = lobe.mul(surface.highlight.w).mul(surface.metal).mul(surface.roughness.oneMinus());
+      const dx = dFdx(ray), dy = dFdy(ray);
+      const width = alpha.add(dot(dx, dx).add(dot(dy, dy)).mul(0.25)).min(1);
+      const lobe = alpha.mul(width).div(width.add(alignment.oneMinus()).pow(2));
+      const strength = lobe.mul(magnitude.min(surface.highlight.w)).mul(surface.metal).mul(surface.roughness.oneMinus());
       window = window.add(surface.radiance.mul(strength));
     }
   }
