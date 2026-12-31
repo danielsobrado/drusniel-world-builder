@@ -4,7 +4,7 @@
  * config/town-planting.yaml: `src/editor/world/settlements/SettlementWallSpots.generated.js`. Only the mesh says where a
  * wall is, and what stairs, chimneys and jetties stand before it.
  *
- * Re-run after changing the building catalog, the styles, the house generators or `spots` in config/town-planting.yaml:
+ * Re-run after changing the building catalog, the styles, a house generator, the pin of the House Lab or `spots` in config/town-planting.yaml:
  * npm run generate:settlement-wall-spots   (--check fails if stale)
  */
 import fs from 'node:fs';
@@ -17,6 +17,7 @@ import { registerArchitectureGrammarConfig, resolveBuildingGrammar } from '../sr
 import { SETTLEMENT_BUILDINGS, buildingRecipe, generatedHouseArchitecture, poolKey } from '../src/editor/world/settlements/SettlementBuildingCatalog.js';
 import { formBuilding } from '../src/editor/world/settlements/formed/formBuilding.js';
 import { SETTLEMENT_STYLES } from '../src/editor/world/settlements/SettlementProfile.js';
+import { houses } from '../src/labs/houses.js';
 import { clearSpots } from './lib/wall-spots.mjs';
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -41,18 +42,22 @@ function architectures(kind, variant) {
   return [...found.values()];
 }
 
-function partsOf(recipe) {
-  if (recipe.archetype !== 'formed') return createProceduralWorkshopComponentParts(recipe);
-  return formBuilding(recipe, true).map(({ attributes: { position }, index }) => ({
-    geometry: new BufferGeometry().setAttribute('position', new BufferAttribute(position.array, position.itemSize, position.normalized)).setIndex(new BufferAttribute(index, 1)),
-  }));
+const geometriesOf = parts => parts.map(({ attributes: { position }, index }) => ({
+  geometry: new BufferGeometry().setAttribute('position', new BufferAttribute(position.array, position.itemSize ?? 3, position.normalized)).setIndex(index && new BufferAttribute(index, 1)),
+}));
+
+/** The meshes that may be drawn for a recipe: a house has one from the House Lab and one of our own (`townHouses` in config/labs.yaml). */
+function meshesOf(recipe) {
+  if (recipe.archetype === 'formed') return [geometriesOf(formBuilding(recipe, true))];
+  const own = createProceduralWorkshopComponentParts(recipe);
+  return recipe.archetype === 'house' ? [geometriesOf(houses.generate(houses.normalize(recipe), { levels: ['near'] })[0].parts), own] : [own];
 }
 
 const entries = [];
 for (const style of SETTLEMENT_STYLES) {
   for (const kind of kinds) SETTLEMENT_BUILDINGS[kind].forEach(({ footprint }, variant) => {
-    const designs = architectures(kind, variant).map(architecture =>
-      partsOf(buildingRecipe(style, kind, variant, { openDoor: false, architecture })));
+    const designs = architectures(kind, variant).flatMap(architecture =>
+      meshesOf(buildingRecipe(style, kind, variant, { openDoor: false, architecture })));
     const spots = clearSpots(designs, { ...settings, halfWidth: Math.max(...footprint) / 2 + 0.5 });
     for (const part of designs.flat()) part.geometry.dispose();
     // The mesh's +x is the footprint's −x once placed (SettlementPlacements): stored in the footprint's frame.

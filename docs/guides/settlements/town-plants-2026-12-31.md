@@ -20,7 +20,8 @@ A new plant of either form is a new row. A new form is a function in `view/Settl
 ## How a place is found
 
 1. **The wall.** Stairs, chimneys and jetties stand out of walls, so a footprint says little. `npm run generate:settlement-wall-spots`
-   measures the finished meshes: stretches that are flat and clear from the ground up, in every architecture a building may take.
+   measures the finished meshes: stretches that are flat and clear from the ground up, in every architecture
+   a building may take, as the House Lab builds it and as our own generator does.
    A vine takes the highest variant that fits under what juts out above it.
 2. **The room.** `SettlementOccupancy` keeps plants off doors, windows, the ways to them, streets, roads, water and other things.
    A bush may stand below a sill, and nothing that reaches higher than the sill may.
@@ -33,8 +34,8 @@ They are planned last, from a random stream of their own. The town plan's versio
 | Changed | Run |
 |---|---|
 | Any rule | `npm run generate:town-planting` |
-| `buildings` or `spots`, or how buildings are made | `npm run generate:settlement-wall-spots` too, about 2 minutes |
+| `buildings` or `spots`, or how buildings are made, the pin of the House Lab included | `npm run generate:settlement-wall-spots` too, a few minutes |
 | Either | `node --test test/settlement-planting.test.js` and `npm run audit:placement` |
 
-The audit counts `wall plant` in water, on a road, past a town's ground and before a door or window. All are 0 on Ilondar, for 335,235 plants.
+The audit counts `wall plant` in water, on a road, past a town's ground and before a door or window. All are 0 on Ilondar, for 330,440 plants.
 A few vines stand partly over a corner where two designs of a house differ, about 1 in 50.

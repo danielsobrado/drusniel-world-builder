@@ -171,9 +171,25 @@ Baselines: town GPU p50 20.4 ms on that laptop since 25 Dec 2026 ([performance p
 
 **Out of scope.** Towers, gates, castles and props (27), walls (12), interiors. **Size** L. **Risk** high. **Depends on** 2, 10, 23, 24, and on street occlusion being finished.
 
+## The House Lab of 31 December (world builder)
+
+**Done on 2026-12-31:** the pin moved from `d621c03` to `ebabb91`, 25 commits. The look on the PC is item 106 of the [queue](../../queue/long-run-queue-2026-12-31.md).
+
+- **Houses:** all 154 designs change a little. Stone ground floors lose the diagonal braces under the beam, fewer X-braces stand beside windows, the bars of arched windows follow the arch, and the eaves boards sit closer to the
+  roof. Recipes and dressings read the same. No door or window is lost, none moves more than 3.5 cm, and no footprint more than 3 cm, so `SettlementDoors.generated.js` and its neighbours still fit.
+- **Triangles, all designs together:** near 9,521,551 to 9,465,939, far 3,921,096 to 3,890,876.
+- **Drawn walls** are equal to the last bit, also where openings overlap: the library pushes openings aside only in its own editing functions, which we do not call.
+- **A fault mended in the library first (`ebabb91`):** its headroom rule lifted doors as well, which left a sill of stones across the open doorway of every cottage. `test/town-houses.test.js` now looks through the door of each.
+- **Cache:** the mesh key holds the generator version, so houses are built anew once.
+
 ## PR 27: the other buildings, and on by default (world builder)
 
 **Measured on 2026-12-30: nothing to gain yet.** The library's castles and walls are the same near by as ours, and far away its towers and keeps have 32 to 97 times the triangles of our far shells. They stay ours until the library has shells like them.
+
+**Ready since 2026-12-31:** the pinned library has the level `shell` for castles: 346 triangles for a tower, 316 for a keep and 760 for a gate, against our 404, 240 and about 48,000 (we have no light gate). The adapter has to ask for
+
+- **near:** level `street` with `stonework: 'hewn'` in the recipe. The library's `near` castles have about three times our triangles; `street` and hewn have the same number.
+- **far:** level `shell`. It puts the walls in the slot `stone`, where our shells use `mortar`; look at its stone on a GPU, since the stone set once looked like grey swirls on our own far shells.
 
 **Goal.** Everything `SettlementBuildingCatalog.js` names comes from the library, except the grown and formed buildings, which are ours alone (`src/editor/world/settlements/formed/`).
 

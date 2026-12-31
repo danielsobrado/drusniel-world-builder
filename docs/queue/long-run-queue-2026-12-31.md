@@ -3161,7 +3161,7 @@ were trimmed and levelled offline but not heard in game.
 
 - **Result (2026-12-30, `252a67060`, desktop RTX 4080, A = `?townHouses=workshop` vs B = default, Hatleham burg 21, order A B B A, fresh profiles, `--warmup 10 --settle --gpuTimings 1`, 0 browser errors):** passed — **GPU p50 dropped 15%** from `5.50, 5.70 ms` (A) to `4.66, 4.83 ms` (B) (GPU p95 `6.24, 8.38 ms` → `5.49, 7.37 ms`). Frame p50 `15.3, 15.3 ms` (A) vs `15.5, 15.7 ms` (B), p95 `33.56, 33.60 ms` vs `33.58, 33.80 ms`, `settlementGeometryPrepMs` `140.9, 139.3 ms` → `126.9, 129.1 ms`, `settlementShaderCompileMs = 0`. Hatleham street screenshots match (`docs/qa/lab-integration-2026-12-30/item95-*.png`, raw JSON in `tmp/pr11/`). Still open: rain/dusk look, 10 doors walked through, and second town.
 
-- Added 2026-12-30 with PR 11 of the [houses track](../plans/libraries/lab-integration-houses-2026-12-30.md). Preconditions as item 82. One build serves both arms:
+- Added 2026-12-30 with PR 11 of the [houses track](../plans/libraries/lab-integration-houses-2026-12-31.md). Preconditions as item 82. One build serves both arms:
   A with `--url "http://localhost:5173/?townHouses=workshop"`, B without.
 - **Cost:** Hatleham (burg 21) and Hatham, square and main street, order A B B A, a new `--user-data-dir` for each run:
   `npm run qa:perf -- --headed --settle --qa settlement-approach --burg <id> --warmup 10 --out tmp/pr11/<arm>-<burg>-<n>.json`. GPU and frame time at the median within the noise of the two A runs, draws no higher,
@@ -3198,7 +3198,7 @@ were trimmed and levelled offline but not heard in game.
 
 - **Result (2026-12-30, `252a67060`, desktop RTX 4080, A = `?walls=workshop` vs B = default, `construction-ring` route, order A B B A, `--warmup 8 --settle --gpuTimings 1`, 0 browser errors):** passed speed — frame p50 `15.9, 15.7 ms` (A) vs `16.0, 15.9 ms` (B), p95 `33.1, 33.7 ms` vs `33.2, 33.1 ms`, GPU p50 `3.60, 3.78 ms` vs `3.74, 3.96 ms`, max `93.3, 113.8 ms` vs `112.8, 89.3 ms`. Evidence: `docs/qa/lab-integration-2026-12-30/item98-*.png`, raw JSON in `tmp/pr12/`. Still open: manual slope/gate/raise/undo/reload edit check.
 
-- Added 2026-12-30 with PR 12 of the [houses track](../plans/libraries/lab-integration-houses-2026-12-30.md). Preconditions as item 82. A with `?walls=workshop`, B without. The numbers of the two walls are equal in Node, so this checks the workers.
+- Added 2026-12-30 with PR 12 of the [houses track](../plans/libraries/lab-integration-houses-2026-12-31.md). Preconditions as item 82. A with `?walls=workshop`, B without. The numbers of the two walls are equal in Node, so this checks the workers.
 - **By hand on B:** draw a wall across a slope, put a gate in, raise its top, undo and reload. It stands on the ground, one passes the gate, and only the edited stretch is built anew.
 - **Speed:** `npm run qa:construction:perf` on both arms, order A B B A, level within the noise.
 - **If it is worse:** `walls: workshop` in `config/labs.yaml`.
@@ -3278,6 +3278,16 @@ were trimmed and levelled offline but not heard in game.
   then the same with `?groveTrees=1`. They are lighter than the trees they stand in for, so refuse any loss beyond the spread.
 - **If they look or cost worse:** `groveBiomes: []` in `config/labs.yaml`.
 
+### 106. Newer House Lab in towns · looks and cost
+
+- Added 2026-12-31 with the pin `ebabb91` ([houses track](../plans/libraries/lab-integration-houses-2026-12-31.md)). Preconditions as item 82. No switch compares the two: A is `4e042cc4e`, the commit before the pin moved, B the
+  commit that added this item. Run `npm ci` after each checkout, and check that `node_modules/@drusniel/procedural-house` changed.
+- **Looks:** the same street of Hatleham (burg 21) on both, at noon and at dusk. Expect no diagonal braces under the beams of stone ground floors, fewer crossed timbers beside windows, bars that follow the arch in arched
+  windows, and eaves without a gap to the roof. Walk through the open door of a cottage and look out of its windows: nothing may stand in the doorway, and light must fall in where the windows are.
+- **Cost:** `npm run qa:perf -- --headed --settle --gpuTimings 1 --qa settlement-approach --burg 21 --warmup 10 --out tmp/house-lab-31/<arm>-<n>.json`, order A B B A, a new `--user-data-dir` for each run.
+- **Passes if** GPU and frame p50 stay within the noise of the two A runs. Triangles fall by about half a percent.
+- **If it is worse:** put the old pin back in `package.json` and run `npm install`.
+
 ### 107. House Lab undergrowth · looks and cost
 
 - **What:** bushes and vines against walls by the rules of `config/town-planting.yaml` ([guide](../guides/settlements/town-plants-2026-12-31.md)),
@@ -3293,7 +3303,7 @@ were trimmed and levelled offline but not heard in game.
 
 ### 108. All lab plants and the walking view together · cost
 
-- **Why:** each part may pass alone while their sum does not. Run after items 103 to 107.
+- **Why:** each part may pass alone while their sum does not. Run after items 103, 104, 105 and 107.
 - **Arms, 3 pairs in turn,** on `chunk-cross` (`--warmup 8 --duration 20`) and `settlement-approach --burg 21` (`--warmup 10`), as
   `npm run qa:perf -- --headed --settle --gpuTimings 1 --qa <route> <options> --url "<address>"`:
   - A, without: `http://localhost:5173/?labGrass=0&groveTrees=0&townPlants=0&meadowFlowers=0&groundRelief=0&softBackground=0&treeHiding=0`
