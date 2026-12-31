@@ -44,6 +44,7 @@ import { CameraCutCoordinator } from './editor/world/CameraCutCoordinator.js';
 import { WorldMapController } from './editor/map/WorldMapController.js';
 import { WorldMapUi } from './editor/map/WorldMapUi.js';
 import { GameplayOverlayController } from './editor/ui/GameplayOverlayController.js';
+import { HeldLight } from './editor/inventory/HeldLight.js';
 import { InventoryController } from './editor/inventory/InventoryController.js';
 import { InventoryStore } from './editor/inventory/InventoryStore.js';
 import { InventoryUi } from './editor/inventory/InventoryUi.js';
@@ -1535,6 +1536,8 @@ const settlementGroundBounce = new SettlementGroundBounce(
     })
     : null;
   resources.own(characterView);
+  const heldLight = new HeldLight(inventoryStore, terrainView.scene, settlementView.playableRooms?.atlas?.transport);
+  resources.own(heldLight);
   // Footfalls sound once the hero's stride lands them; the variant alternates
   // by foot and cycles so a run of steps never repeats one sound exactly.
   let footstepCount = 0;
@@ -2533,6 +2536,8 @@ const settlementGroundBounce = new SettlementGroundBounce(
       if (profiling) perfQa.mark('character');
     }
 
+    heldLight.update(viewModeController.mode === PLAYER_MODE_WALK && !playerVitals.dead && !characterView?.captureHidden,
+      viewModeController.camera, viewModeController.isThirdPerson ? characterView : null, frameTimestamp);
     const backdropActive = macroFarTerrain.isActive();
     if (profiling) perfQa.mark('farTerrain');
     if (backdropActive !== farViewActive) {

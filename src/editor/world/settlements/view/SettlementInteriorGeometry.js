@@ -17,6 +17,7 @@ import { RoomContacts } from './interior/RoomContacts.js';
 import { RoomSurfaces } from './interior/RoomSurfaces.js';
 import { roomShadow } from './interior/RoomShadow.js';
 import { STANDARD_TOPS } from './interior/Worktops.js';
+import { drawWing } from './interior/RoomWing.js';
 import { planRoom, resolveEmitters } from './interior/RoomPlan.js';
 import { buildExteriorDoorway } from './interior/SettlementExteriorDoor.js';
 import { drainJob } from '../SettlementArrayJobs.js';
@@ -220,20 +221,24 @@ export function addRoom(b, building, shell, props, layout = null, mood = NEUTRAL
   const lights = (b.bounceSettings ? moodLights(sources, mood) : sources).map((light) => ({ ...light, at: [light.at[0], floor + light.at[1], light.at[2]] }));
   b.enter(building, lights, roomOcclusion(shell, floor, top, blockers), roomShadow(floor, blockers),
     plan.windows ? roomWindowFrame(shell, floor) : null);
-  if (plan.partition && !(b instanceof RoomSurfaces)) {
+  if ((plan.partition || plan.wing) && !(b instanceof RoomSurfaces)) {
     const divider = new RoomSurfaces(null);
     divider.enter(building);
-    plan.partition(divider, floor, top);
+    plan.partition?.(divider, floor, top);
+    if (plan.wing) drawWing(divider, plan.wing, floor, top);
+    if (b.bounceSettings?.transportGrid) b.divider = divider;
     b.partition = new RoomTracer(divider.positions, divider.indices);
   }
   if (b.bounceSettings) {
     b.splitFire = Boolean(b.bounceSettings.splitFire && lights.some(light => !light.sky));
     const surfaces = new RoomSurfaces(b.bounceSettings.reflectance);
+    if (b.bounceSettings.transportGrid) surfaces.boxes = [];
     surfaces.fitShelves = b.fitShelves;
     surfaces.worktops = b.worktops;
     surfaces.sealFloor = b.sealFloor;
     if (b.detailContacts?.small) surfaces.collectContacts = b.contacts = new RoomContacts(b.detailContacts.small, floor);
     addRoom(surfaces, building, shell, props, layout);
+    b.transportBoxes = surfaces.boxes;
     const splitFire = b.splitFire && lights.some(light => light.hearth);
     b.traceBounce(new RoomBounce(surfaces, (point, n) => b.lightAt(point, n, true), { ...b.bounceSettings, splitFire }, b.partition), mood);
   }
@@ -255,6 +260,7 @@ export function addRoom(b, building, shell, props, layout = null, mood = NEUTRAL
 
   if (layout?.drawFrame) layout.drawFrame(b, floor, top, doorTop);
   else standardFrame(b, shell, floor, top, doorTop, hearth, plan);
+  if (plan.wing) drawWing(b, plan.wing, floor, top);
   b.use('wood');
   // The thickness of the wall in the doorway: both reveals, the soffit and the threshold.
   const reveal = front + 0.08;
@@ -300,7 +306,10 @@ export function addHouse(b, building, shell, props, layout = null, mood = undefi
  * (`[x0, x1, z0, z1, height]`): the pieces of its plan too big to walk through.
  */
 export function roomSolids(building, shell) {
-  return planRoom(building, shell, roomHeight(building)).pieces.filter(({ solid }) => solid).map(({ solid }) => solid);
+  const plan = planRoom(building, shell, roomHeight(building));
+  const solids = plan.pieces.filter(({ solid }) => solid).map(({ solid }) => solid);
+  if (plan.wing) solids.push(plan.wing);
+  return solids;
 }
 
 /**

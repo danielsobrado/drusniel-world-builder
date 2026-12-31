@@ -589,8 +589,8 @@ export class InventoryStore {
       if (!definition.equipmentSlots.includes(to.slot)) {
         return failResult('incompatible_equipment', `Item cannot equip in slot "${to.slot}".`);
       }
-      if (fromRef.entry.quantity !== 1) {
-        return failResult('invalid_quantity', 'Only single items can be equipped.');
+      if (fromRef.entry.quantity > 1 && fromRef.entry.instanceId != null) {
+        return failResult('invalid_quantity', 'Cannot split an individually identified stack.');
       }
     }
 
@@ -610,7 +610,13 @@ export class InventoryStore {
     }
 
     // Free the source first so displaced gear can reuse that bag slot.
-    const moving = this.takeFromLocation(next, from);
+    let moving = this.takeFromLocation(next, from);
+    const split = isEquipmentLocation(to) && moving.quantity > 1;
+    if (split) {
+      const stackLimit = this.catalog.stackLimit(moving.itemKey);
+      this.writeLocation(next, from, createInventoryEntry({ ...moving, quantity: moving.quantity - 1, stackLimit }));
+      moving = createInventoryEntry({ ...moving, quantity: 1, stackLimit });
+    }
 
     if (to.kind === 'weapon' && to.slot === 'mainHand' && this.catalog.isTwoHanded(moving.itemKey)) {
       const setKey = weaponSetKey(to.set);
@@ -655,6 +661,10 @@ export class InventoryStore {
           }));
         }
       }
+    } else if (split && destRef.entry) {
+      const placed = this.placeInBag(next, destRef.entry);
+      if (!placed.ok) return placed;
+      this.writeLocation(next, to, moving);
     } else if (destRef.entry) {
       if (isEquipmentLocation(from) && !this.catalog.canEquipInSlot(destRef.entry.itemKey, from.slot)) {
         return failResult(
@@ -692,6 +702,15 @@ export class InventoryStore {
       }
       state.bagSlots[preferredIndex] = entry;
       return okResult();
+    }
+    if (entry.quantity === 1 && entry.instanceId == null) {
+      const stackLimit = this.catalog.stackLimit(entry.itemKey);
+      const index = state.bagSlots.findIndex(slot => slot && slot.instanceId == null
+        && slot.quantity < stackLimit && canMergeEntries(slot, entry));
+      if (index >= 0) {
+        state.bagSlots[index] = createInventoryEntry({ ...entry, quantity: state.bagSlots[index].quantity + 1, stackLimit });
+        return okResult({ index });
+      }
     }
     const emptyIndex = state.bagSlots.findIndex((slot) => slot == null);
     if (emptyIndex < 0) {

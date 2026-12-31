@@ -1,3 +1,4 @@
+import { bedWing } from './RoomWing.js';
 import { bindWorktops } from './Worktops.js';
 import { hearthOrnament } from './HearthLayout.js';
 import { OPENING } from './OpeningBake.js';
@@ -304,5 +305,8 @@ export function planRoom(building, shell, ceiling = 2.7, tops = null) {
     if (box[0] < room.x0 - 0.01 || box[1] > room.x1 + 0.01 || box[2] < room.back - 0.01 || box[3] > room.inner + 0.01) return false;
     return box[1] <= clear[0] || box[0] >= clear[1] || box[3] <= clear[2];
   });
-  return { pieces, lights: lightsOf(room, pieces, ceiling), windows: room.depth >= WINDOW.depth };
+  const plan = { pieces, lights: lightsOf(room, pieces, ceiling), windows: room.depth >= WINDOW.depth };
+  const wing = bedWing(room, pieces, floorFootprint);
+  if (wing) plan.wing = wing;
+  return plan;
 }

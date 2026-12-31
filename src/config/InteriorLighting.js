@@ -16,6 +16,8 @@ export function registerInteriorLighting(config, search) {
   const t = config.transport;
   const triple = a => Array.isArray(a) && a.length === 3 && a.every(Number.isFinite);
   if (t && (!triple(t.grid) || !t.grid.every(n => Number.isInteger(n) && n >= 2 && n <= 8)
+    || !Number.isInteger(t.shadowSide) || t.shadowSide < 32 || t.shadowSide > 256
+    || !(t.bias > 0 && t.bias < t.softness)
     || !triple(t.hand) || !triple(t.colour) || !t.colour.every(v => v >= 0 && v <= 1)
     || ![t.range, t.power, t.softness, t.threshold, t.edge, t.indirect].every(v => Number.isFinite(v) && v > 0))) {
     throw new Error('Invalid room transport profile');

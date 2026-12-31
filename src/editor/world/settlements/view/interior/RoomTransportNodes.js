@@ -14,7 +14,7 @@ function incident(delta, normal, settings) {
 }
 
 /** Adjacent half-float fields keep the room's existing bounce off its static receivers. */
-export function gatherRoom({ settings, input, output, source, emitters }) {
+export function gatherRoom({ settings, input, output, source, emitters, visibility }) {
   const [nx, ny, nz] = settings.grid;
   return Fn(() => {
     const row = int(instanceIndex);
@@ -27,8 +27,11 @@ export function gatherRoom({ settings, input, output, source, emitters }) {
     If(source.w.greaterThan(0), () => {
       for (let i = 0; i < DIRECTIONS; i++) {
         const col = 2 + i * 3;
-        const delta = source.xyz.sub(read(col).xyz);
-        sum.addAssign(read(col + 2).rgb.mul(incident(delta, read(col + 1).xyz, settings)));
+        const hit = read(col).xyz;
+        const delta = source.xyz.sub(hit);
+        const clear = visibility.clearPath(source.xyz, hit, visibility.count);
+        const energy = incident(delta, read(col + 1).xyz, settings);
+        sum.addAssign(read(col + 2).rgb.mul(clear.select(energy, 0)));
       }
     });
     const bounce = sum.mul(settings.indirect / DIRECTIONS).mul(hearth.a);
@@ -36,14 +39,34 @@ export function gatherRoom({ settings, input, output, source, emitters }) {
   })().compute(nx * ny * nz, [64]).setName('room-light-gather');
 }
 
-function lookup({ settings, output }, uvw, moving) {
+function lookup({ settings, output, visibility, frame, extent }, point, uvw, actor) {
   const [nx, ny, nz] = settings.grid;
   const size = vec3(nx, ny, nz);
   const p = uvw.mul(size).sub(0.5).clamp(vec3(0), size.sub(1)).toVar();
-  const z = p.z.floor();
-  const slice = layer => texture(output, vec2(p.x.add(moving ? nx : 0), p.y.add(layer.mul(ny)))
-    .add(0.5).div(vec2(nx * 2, ny * nz))).level(0);
-  return mix(slice(z), slice(z.add(1).min(nz - 1)), p.z.sub(z)).toVar();
+  const moving = vec4(0).toVar();
+  const ambient = actor ? vec4(0).toVar() : null;
+  If(visibility.walls.equal(0), () => {
+    const z = p.z.floor();
+    const slice = (layer, offset) => texture(output, vec2(p.x.add(offset), p.y.add(layer.mul(ny)))
+      .add(0.5).div(vec2(nx * 2, ny * nz))).level(0);
+    const sample = offset => mix(slice(z, offset), slice(z.add(1).min(nz - 1), offset), p.z.sub(z));
+    moving.assign(sample(nx));
+    if (actor) ambient.assign(sample(0));
+  }).Else(() => {
+    const base = p.floor(), frac = p.sub(base);
+    for (let i = 0; i < 8; i++) {
+      const corner = vec3(i & 1, (i >> 1) & 1, (i >> 2) & 1);
+      const cell = base.add(corner).min(size.sub(1));
+      const centre = cell.add(0.5).div(size).mul(extent).add(vec3(frame.z, 0, frame.w));
+      const w = mix(frac.oneMinus(), frac, corner);
+      const clear = visibility.clearPath(point, centre);
+      const weight = clear.select(w.x.mul(w.y).mul(w.z), 0).toVar();
+      const row = cell.y.add(cell.z.mul(ny));
+      moving.addAssign(textureLoad(output, ivec2(cell.x.add(nx), row)).mul(weight));
+      if (actor) ambient.addAssign(textureLoad(output, ivec2(cell.x, row)).mul(weight));
+    }
+  });
+  return { moving, ambient };
 }
 
 export function sampleRoom(field, actor) {
@@ -59,17 +82,20 @@ export function sampleRoom(field, actor) {
       const uvw = local.div(extent).toVar();
       const margin = actor ? 0 : SHELL_TOLERANCE;
       If(local.greaterThanEqual(vec3(-margin)).all().and(local.lessThanEqual(extent.add(margin)).all()), () => {
-        const moving = lookup(field, uvw, true);
+        const receiver = actor ? point : point.add(normal.mul(SHELL_TOLERANCE));
+        const { moving, ambient } = lookup(field, receiver, uvw, actor);
         const weight = moving.a.max(0.5);
         let fade = 1;
         if (actor) {
-          const ambient = lookup(field, uvw, false);
           const edge = uvw.min(uvw.oneMinus()).mul(extent).div(settings.edge);
           fade = edge.x.min(edge.z).clamp(0, 1);
           result.assign(ambient.rgb.mul(roomFireGain).add(openingFill.mul(ambient.a)).div(weight).mul(fade));
         }
-        const direct = incident(source.xyz.sub(point), normal, settings);
-        result.addAssign(moving.rgb.div(weight).add(direct).mul(vec3(...settings.colour)).mul(source.w).mul(fade));
+        If(source.w.greaterThan(0), () => {
+          const direct = incident(source.xyz.sub(point), normal, settings);
+          const visible = field.visibility.visibility(source.xyz, point);
+          result.addAssign(moving.rgb.div(weight).add(direct.mul(visible)).mul(vec3(...settings.colour)).mul(source.w).mul(fade));
+        });
       });
     });
     return result.mul(enabled);

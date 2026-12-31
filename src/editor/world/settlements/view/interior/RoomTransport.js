@@ -1,6 +1,7 @@
 import { DataTexture, FloatType, HalfFloatType, LinearFilter, StorageTexture, Vector2, Vector3, Vector4 } from 'three/webgpu';
 import { diffuseColor, materialEmissive, uniform } from 'three/tsl';
 import { canSubmitSynchronousCompute, submitSynchronousCompute } from '../../../../../render/preparation/SynchronousComputeSubmission.js';
+import { RoomVisibility } from './RoomVisibility.js';
 import { ROW } from './RoomTransportBake.js';
 import { gatherRoom, sampleRoom } from './RoomTransportNodes.js';
 
@@ -25,6 +26,7 @@ export class RoomTransport {
     this.bound = new WeakSet();
     this.dispatches = 0;
     this.actors = 0;
+    this.visibility = new RoomVisibility(settings, this.source);
     this.kernel = gatherRoom(this);
   }
 
@@ -32,12 +34,14 @@ export class RoomTransport {
     this.room = null;
     this.enabled.value = 0;
     this.source.value.w = 0;
+    this.visibility.count.value = this.visibility.walls.value = 0;
   }
 
-  install(room, values, floor, height) {
+  install(room, values, floor, height, visibility) {
     if (!(values instanceof Float32Array) || values.length !== this.input.image.data.length) {
       throw new Error('Invalid transport grid');
     }
+    this.visibility.install(visibility);
     this.input.image.data.set(values);
     this.input.needsUpdate = true;
     this.room = room;
@@ -57,10 +61,11 @@ export class RoomTransport {
     origin.x += building.x;
     origin.y += this.floor;
     origin.z -= building.z;
-    const { point, settings, socket } = this;
+    const { point, settings } = this;
+    const socket = this.held ?? this.socket;
     const source = this.source.value;
     let power = 0;
-    if (this.torch && (socket || camera)) {
+    if ((this.held || this.torch) && (socket || camera)) {
       const anchor = socket ?? camera;
       anchor.updateWorldMatrix(true, false);
       if (socket) point.setFromMatrixPosition(socket.matrixWorld);
@@ -76,6 +81,7 @@ export class RoomTransport {
       if (power > 0) this.last.copy(point);
       source.set(this.last.x, this.last.y, this.last.z, power);
       try {
+        if (power > 0) submitSynchronousCompute(renderer, this.visibility.kernel);
         submitSynchronousCompute(renderer, this.kernel);
       } catch (error) {
         this.clear();
@@ -111,6 +117,7 @@ export class RoomTransport {
 
   dispose() {
     this.clear();
+    this.visibility.dispose();
     this.kernel.dispose();
     this.input.dispose();
     this.output.dispose();

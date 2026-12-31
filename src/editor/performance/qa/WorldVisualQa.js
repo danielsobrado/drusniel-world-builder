@@ -174,6 +174,9 @@ export class WorldVisualQa {
     const room = state?.room;
     return {
       scope: interiorResidency.profile?.mode ?? (interiorResidency.settings.lightOnly ? 'lighting' : 'nearby'),
+      heldLight: Boolean(interiorResidency.atlas?.transport?.held),
+      shadowBoxes: interiorResidency.atlas?.transport?.visibility.count.value ?? 0,
+      dividerBoxes: interiorResidency.atlas?.transport?.visibility.walls.value ?? 0,
       transportWeight: interiorResidency.atlas?.transport?.enabled.value ?? 0,
       transportDispatches: interiorResidency.atlas?.transport?.dispatches ?? 0,
       transportMaterials: interiorResidency.atlas?.transport?.actors ?? 0,

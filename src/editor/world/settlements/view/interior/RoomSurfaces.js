@@ -18,6 +18,11 @@ export class RoomSurfaces extends InteriorBuilder {
     this.means = means;
   }
 
+  box(x0, x1, z0, z1, bottom, top, color, options) {
+    this.boxes?.push([Math.min(x0, x1), Math.max(x0, x1), Math.min(z0, z1), Math.max(z0, z1), bottom, top]);
+    super.box(x0, x1, z0, z1, bottom, top, color, options);
+  }
+
   reserveVertices() {
     this.mean = this.means ? this.means[this.materialKey] : 0;
     this.group = { indices: this.mean === undefined ? DISCARD : this.indices };

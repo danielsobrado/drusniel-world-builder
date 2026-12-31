@@ -1,0 +1,10 @@
+tag: light
+grip: [-0.22, -0.31, -0.48]
+shaft: 0.46
+radius: 0.024
+flame: 0.14
+wood: '#604231'
+wrap: '#321e17'
+fire: '#ffab45'
+pulse: 0.09
+frequency: 0.015

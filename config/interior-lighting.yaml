@@ -12,6 +12,8 @@ transport:
   softness: 0.58
   indirect: 0.75
   threshold: 0.035
+  shadowSide: 96
+  bias: 0.025
   edge: 0.32
   hand: [0.25, -0.32, -0.38]
 landmarks:

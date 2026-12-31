@@ -179,6 +179,8 @@ items:
     category: misc
     icon: /assets/items/torch.webp
     stackLimit: 20
+    equipmentSlots: [offHand]
+    hands: 1
     value: 2
     weight: 0.3
     rarity: common
