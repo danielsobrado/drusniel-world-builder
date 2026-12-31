@@ -17,6 +17,7 @@ tile and its flattened pads. `SettlementView` now draws it.
 | `paving/SettlementPavingGeometry.js` | Ribbons along streets and a disc for the square, draped on the terrain. Pure. |
 | `paving/PavingLift.js` | How far that paving lies above the ground, noted as it is laid; residents stand on it (`SettlementResidents.footing`). |
 | `paving/SettlementPavingMaterial.js` | The paving material, with a border that frays stone by stone. |
+| `SettlementPlanting.js`, `view/SettlementPlantingMesh.js` | Bushes and vines against walls, by [spawn rules](town-plants-2026-12-31.md), and their meshes. |
 | `SettlementStones.js` | Loose stone — guard stones, quarry blocks, field clearance — planned as props. Pure. |
 | `view/SettlementStoneMesh.js`, `SettlementStoneMaterial.js` | A `@drusniel/procedural-stone` shape in the colours of the town's stone, made in the settlement worker, and what it is drawn with. |
 | `surfaces/SettlementDressing.js` | Which CC0 texture sets each settlement wears. Pure. |
@@ -458,7 +459,7 @@ Adding a style or a pooled house regenerates the doors
 A town is built round the roads the map already lays. Its main streets are those roads, its gates stand where they
 cross the wall, and nothing else may stand on them. It is built on what the finished map calls land, and bog pools
 end at its edge. The rules, and the command that checks them over the whole map, are in
-[placement rules](placement-rules-2026-12-26.md).
+[placement rules](placement-rules-2026-12-31.md).
 
 ## Gate approaches
 

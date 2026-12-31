@@ -15,8 +15,9 @@ import { createSettlementTerrainHeightSampler, settlementFoundationJob } from '.
 import { gradeTownMaterial } from '../../../../render/materials/townGrade.js';
 import { settlementDoorwayJob, settlementInteriorJob } from './SettlementInteriorGeometry.js';
 import { buildingCharacter } from '../../../stylized/surfaceCharacter/characterRule.js';
-import { townBuildingCharacter, townSnow } from './SettlementClimate.js';
+import { biomeSampler, townBuildingCharacter, townSnow } from './SettlementClimate.js';
 import { anyRoomSeen, roomDoorways } from './interior/RoomDoorways.js';
+import { growsIn } from '../SettlementPlanting.js';
 import { settlementPlacementsJob } from './SettlementPlacements.js';
 import { prepareSurfaceJob } from './SettlementPreparationJobs.js';
 import { createSettlementHaze, createSettlementSmoke } from './SettlementSmoke.js';
@@ -74,7 +75,7 @@ const WAIT_FOR_ROOMS = 'wait-for-rooms';
  * because each needs terrain height samples.
  */
 export class SettlementSite {
-  constructor({ entry, plan, generator, tileSize, library, review = null, construction = null, residency = null, cellStreamer = null, getDrawPreparation = () => null, snowGroundByTile = [], buildingCharacterByTile = null }) {
+  constructor({ entry, plan, generator, tileSize, library, review = null, construction = null, residency = null, cellStreamer = null, getDrawPreparation = () => null, snowGroundByTile = [], buildingCharacterByTile = null, townPlants = true }) {
     this.getDrawPreparation = getDrawPreparation;
     this.id = entry.settlement.id;
     this.settlement = entry.settlement;
@@ -109,6 +110,7 @@ export class SettlementSite {
     this.centre = { x: entry.settlement.cellX * tileSize, z: -entry.settlement.cellZ * tileSize };
     /** The snow lying on this town (SettlementSnow) and what its biomes grow on walls. */
     this.snow = townSnow(generator, entry.settlement, snowGroundByTile);
+    this.townPlants = townPlants;
     this.buildingBiome = townBuildingCharacter(generator, entry.settlement, buildingCharacterByTile);
     this.placements = null;
     this.smithies = [];
@@ -123,7 +125,9 @@ export class SettlementSite {
 
   *prepare(generator, tileSize, construction) {
     const heightAt = terrainHeightSampler(generator, this.settlement, tileSize);
-    const placements = yield* settlementPlacementsJob(this.settlement, this.plan, tileSize, heightAt);
+    const biomeAt = biomeSampler(generator, this.settlement, tileSize);
+    const placements = yield* settlementPlacementsJob(this.settlement, this.plan, tileSize, heightAt,
+      (kind, x, z) => this.townPlants && growsIn(kind, biomeAt(x, z)));
     const position = new THREE.Vector3();
     const rotation = new THREE.Quaternion();
     const scale = new THREE.Vector3();

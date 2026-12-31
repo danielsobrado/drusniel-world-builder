@@ -31,7 +31,7 @@ details. The following is a recommended order of work, not a second status track
 
 | Priority | Workstream and reference |
 | --- | --- |
-| P0 | Fix known world/save, player entry, placement, asset and streaming defects; [known defects](docs/status.md#known-defects), [placement rules](docs/guides/settlements/placement-rules-2026-12-26.md). |
+| P0 | Fix known world/save, player entry, placement, asset and streaming defects; [known defects](docs/status.md#known-defects), [placement rules](docs/guides/settlements/placement-rules-2026-12-31.md). |
 | P0 | Reduce cold loading, frame-time spikes, coast CPU cost and movement memory retention; [performance plan](docs/plans/performance/performance-plan-2026-12-25.md), [memory plan](docs/plans/memory-optimization/movement-memory-retention-plan-2026-12-02.md). |
 | P1 | Close foliage quality and terrain/material integration; [close-foliage plan](docs/plans/vegetation/close-foliage-geometry-and-lighting-2026-12-19.md), [visual realism programme](docs/plans/visual-realism/00-start-2026-12-20.md). |
 | P1 | Finish generic interior lighting, town craftsmanship and regional architecture; [interior tracker](docs/plans/interior-hybrid-gi/implementation-tracker-2026-12-19.md), [settlement visual-quality plan](docs/plans/settlements/aaa-settlement-visual-quality-plan-2026-12-03.md). |

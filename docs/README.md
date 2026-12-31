@@ -45,7 +45,7 @@ Single plans are filed by area. A plan in several parts has a folder of its own:
 | Wall builder | [README](plans/tiny-glade-wall-builder/README.md) |
 | Ponlai rendering, PR A to I | [PR A](plans/ponlai/ponlai-pr-a-render-foundation-2026-11-20.md) |
 | Rust and Bevy migration | [Roadmap](plans/rust-bevy/rust-bevy-incremental-migration-2026-11-22.md) |
-| Lab libraries (stones, houses, textures, valleys, NPCs, population simulator) | [Integration plan](plans/libraries/lab-integration-plan-2026-12-30.md), with one file for the shared parts, one for each lab, and one for [house styles and faster towns](plans/libraries/lab-integration-house-styles-and-towns-2026-12-31.md), plus [visual cohesion](plans/libraries/lab-integration-visual-cohesion-2026-12-30.md) and the [blind comparison prompts](plans/libraries/lab-integration-visual-gauntlet-2026-12-30.md) |
+| Lab libraries (stones, houses, textures, valleys, NPCs, population simulator) | [Integration plan](plans/libraries/lab-integration-plan-2026-12-30.md), with one file for the shared parts, one for each lab, and one for [house styles and faster towns](plans/libraries/lab-integration-house-styles-and-towns-2026-12-31.md), plus [visual cohesion](plans/libraries/lab-integration-visual-cohesion-2026-12-31.md) and the [blind comparison prompts](plans/libraries/lab-integration-visual-gauntlet-2026-12-30.md) |
 
 The World Simulator keeps its own documents in [world-simulator/docs](../world-simulator/docs).
 

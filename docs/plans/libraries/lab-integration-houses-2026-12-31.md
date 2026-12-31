@@ -105,7 +105,7 @@ change generators in the library first.**
 
 ## PR 11: library houses in towns (world builder)
 
-The follow-up [visual phase](lab-integration-visual-cohesion-2026-12-30.md) covers the workmanship, relief, windows, planting and
+The follow-up [visual phase](lab-integration-visual-cohesion-2026-12-31.md) covers the workmanship, relief, windows, planting and
 distance comparisons. Keep the PR 11 generator comparison separate from the finish comparison.
 
 **Done on 2026-12-30,** except the acceptance on the PC (item 95 of the [queue](../../queue/long-run-queue-2026-12-31.md)). It differs from the text below: the switch is `townHouses: library` in `config/labs.yaml`, on, with `?townHouses=workshop` for a comparison;

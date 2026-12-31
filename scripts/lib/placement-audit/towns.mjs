@@ -1,11 +1,15 @@
 import { buildingEaves, buildingEntry, buildingOpeningZones, SETTLEMENT_BUILDINGS } from '../../../src/editor/world/settlements/SettlementBuildingCatalog.js';
 import { SettlementOccupancy } from '../../../src/editor/world/settlements/SettlementOccupancy.js';
+import { PLANTING_KINDS } from '../../../src/editor/world/settlements/SettlementPlanting.js';
+import { TOWN_PLANTING } from '../../../src/editor/world/settlements/TownPlanting.generated.js';
 import { PlanGrid, rect, rectCorners, rectsOverlap } from '../../../src/editor/world/settlements/SettlementGeometry.js';
 
 /** Metres between the points asked about under a footprint: a stream or a pool can lie between two dry corners. */
 const STEP = 2;
 /** Share of a footprint that may not stand on painted road: plans leave its very corners to the eaves. */
 const SOLE = 0.8;
+/** Metres by which a plant may touch the strip before an opening: they often share an edge. */
+const TOUCH = 0.01;
 /** Road cover from which ground is painted as road. */
 const ROAD = 0.5;
 const WATER = [null, 'the sea', 'a lake', 'a river'];
@@ -14,11 +18,27 @@ const GATES = new Set(['gatehouse', 'gateBanner']);
 /** Authored yard props (SettlementYardProps) are counted apart; a wharf stands in water by design. */
 const YARD_LABELS = Object.freeze({ haystack: 'town yard prop', woodpile: 'town yard prop', farmCart: 'town yard prop', wharf: 'town wharf' });
 
+/** A plant against a wall (SettlementPlanting) as the box it fills, its variant's height with it; null for anything else. */
+function wallPlant(prop) {
+  if (!PLANTING_KINDS.includes(prop.kind)) return null;
+  const { form, sizes } = TOWN_PLANTING.plants[prop.kind], [width, height] = sizes[prop.variant];
+  // A bush is round and turned at will, so it fills the square inside its circle.
+  if (form !== 'vine') return { ...prop, width: width * Math.SQRT1_2, depth: width * Math.SQRT1_2, height };
+  // A vine is posed on the wall itself and grows out from it.
+  const { depth } = TOWN_PLANTING.vine;
+  return { ...prop, x: prop.x + Math.sin(prop.yaw) * depth / 2, z: prop.z + Math.cos(prop.yaw) * depth / 2, width, depth, height };
+}
+
 /** Walls stand on a footprint far deeper than they are thick. */
 const THIN = new Set(['wall']);
 
 /** Doors and windows of a town with another building straight before them. */
-function auditOpenings({ buildings, profile }, tally, name) {
+function auditOpenings({ buildings, profile, props }, tally, name) {
+  const growing = new PlanGrid(16);
+  for (const plant of props.map(wallPlant).filter(Boolean)) {
+    const box = rect(plant.x, plant.z, plant.width, plant.depth, plant.yaw);
+    growing.insert({ plant, box }, box.x, box.z, box.radius);
+  }
   const grid = new PlanGrid(16), standing = buildings.map(building => ({ building, box: rect(building.x, building.z, building.width, building.depth, building.yaw) }));
   for (const entry of standing) if (!THIN.has(entry.building.kind)) grid.insert(entry, entry.box.x, entry.box.z, entry.box.radius);
   for (const { building, box } of standing) {
@@ -28,6 +48,9 @@ function auditOpenings({ buildings, profile }, tally, name) {
         if (other.building === building || buildingEaves(other.building.kind, other.building.variant) <= strip.sill || !rectsOverlap(strip, other.box, 0)) continue;
         tally.add(`town ${strip.kind} · shut by a building`, name);
         break;
+      }
+      for (const { plant, box: other } of growing.near(strip.x, strip.z, strip.radius)) {
+        if (plant.height > strip.sill && rectsOverlap(strip, other, -TOUCH)) tally.add('wall plant · before an opening', name);
       }
     }
   }
@@ -62,6 +85,8 @@ export function auditTowns({ generator, field, tileSize }, tally, [part, parts] 
     auditOpenings(plan, tally, name);
     for (const plot of plan.fields) inspect('town field', plot);
     for (const prop of plan.props) {
+      const plant = wallPlant(prop);
+      if (plant) inspect('wall plant', plant);
       if (!Object.hasOwn(SETTLEMENT_BUILDINGS, prop.kind)) continue;
       const [width, depth] = buildingEntry(prop.kind, prop.variant).footprint;
       inspect(YARD_LABELS[prop.kind] ?? 'town furniture', { ...prop, width, depth });

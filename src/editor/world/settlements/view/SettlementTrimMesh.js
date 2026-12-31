@@ -1,10 +1,12 @@
 import * as THREE from 'three/webgpu';
-import { attribute, mx_noise_float, positionLocal, sin, smoothstep, time, uv, vec3, vertexColor } from 'three/tsl';
+import { attribute, mx_noise_float, normalViewGeometry, positionLocal, sin, smoothstep, time, uv, vec3, vertexColor } from 'three/tsl';
 import { getForgedIronPbrMaps, getWovenCanvasPbrMaps } from '../../../assets/detailPbrMaps.js';
 import { STONE_PALETTES } from '../../../workshop/ProceduralWorkshopMaterials.js';
 import { projectedUvAt } from '../../../workshop/WorkshopProjectedUv.js';
+import { PLANTING_KINDS } from '../SettlementPlanting.js';
 import { WALL_STAIR } from '../SettlementTrim.js';
 import { gradeSettlementMaterial } from './SettlementGrade.js';
+import { wallPlant } from './SettlementPlantingMesh.js';
 import { buildAwningParts, buildShopSignParts } from './SettlementTrimDetails.js';
 
 const WOOD = [0.2, 0.12, 0.07];
@@ -434,7 +436,8 @@ function weedTuft(builder, variant) {
   }
 }
 
-const BUILDERS = Object.freeze({ ivyPatch, sheep, hen, gateBanner, spearRack, hitchPost, wallButtress, wallShoring, wallRepair, wallSpout, weedTuft });
+const BUILDERS = Object.freeze({ ivyPatch, sheep, hen, gateBanner, spearRack, hitchPost, wallButtress, wallShoring, wallRepair, wallSpout, weedTuft,
+  ...Object.fromEntries(PLANTING_KINDS.map((kind) => [kind, (builder, variant) => wallPlant(builder, kind, variant, seeded(variant + 131))])) });
 
 /** How far an animal ambles from where it was put, how fast, and how high its step lifts it. */
 const GAIT = Object.freeze({ sheep: [1.6, 0.11, 0.03], hen: [0.9, 0.5, 0.05] });
@@ -517,8 +520,10 @@ export function createSettlementTrimParts(entry) {
     roughness: set ? 1 : 0.9,
     metalness: 0,
     // Cloth and leaves are single sheets, seen from both sides.
-    side: ['awning', 'ivyPatch', 'weedTuft', 'gateBanner', 'spearRack', 'wallShoring'].includes(entry.kind) ? THREE.DoubleSide : THREE.FrontSide,
+    side: ['awning', 'ivyPatch', 'weedTuft', ...PLANTING_KINDS, 'gateBanner', 'spearRack', 'wallShoring'].includes(entry.kind) ? THREE.DoubleSide : THREE.FrontSide,
   });
+  // A leaf is lit as part of its plant's mass, whichever of its faces is seen.
+  if (PLANTING_KINDS.includes(entry.kind)) material.normalNode = normalViewGeometry;
   if (GAIT[entry.kind]) material.positionNode = amble(GAIT[entry.kind]);
   material.userData.workshopSlot = masonry ? 'stone' : 'wood';
   // The wall's own stone must take the wall's own grade, or it reads as a patch of another colour.

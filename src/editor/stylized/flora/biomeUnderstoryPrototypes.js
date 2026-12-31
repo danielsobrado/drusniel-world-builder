@@ -42,6 +42,7 @@ import { sampleWorldSurfaceContextVarying } from '../worldSurfaceContext/WorldSu
 import { applyWorldSurfaceContact } from '../worldSurfaceContext/WorldSurfaceContactNodes.js';
 import { COLD_ALPINE_BIOME_FLORA } from './biomeFloraColdAlpine.js';
 import { COASTAL_ARID_BIOME_FLORA } from './biomeFloraCoastalArid.js';
+import { MEADOW_FLOWERS } from './meadowFlowers.js';
 import { SAVANNA_BADLANDS_BIOME_FLORA } from './biomeFloraSavannaBadlands.js';
 import { TEMPERATE_ROAD_FARM_BIOME_FLORA } from './biomeFloraTemperateRoadFarm.js';
 import { TROPICAL_BIOME_FLORA } from './biomeFloraTropical.js';
@@ -55,7 +56,15 @@ export const BIOME_FLORA_CATALOG = Object.freeze([
   ...TROPICAL_BIOME_FLORA,
   ...WETLAND_RAINFOREST_BIOME_FLORA,
   ...COLD_ALPINE_BIOME_FLORA,
+  ...MEADOW_FLOWERS,
 ]);
+
+/** The plants a world draws. Meadow flowers stand only in `meadowFlowerBiomes`, where that is given. */
+function floraOf({ meadowFlowerBiomes }) {
+  if (!meadowFlowerBiomes) return BIOME_FLORA_CATALOG;
+  return BIOME_FLORA_CATALOG.map(entry => (MEADOW_FLOWERS.includes(entry)
+    ? { ...entry, tileIds: entry.tileIds.filter(tile => meadowFlowerBiomes.includes(tile)) } : entry)).filter(({ tileIds }) => tileIds.length);
+}
 
 function triplanarSample(map, point, weights) {
   const planes = [point.yz, point.zx, point.xy];
@@ -213,6 +222,7 @@ export function createBiomeUnderstoryPrototypeStepper(config = {}, environment =
     }
     return barkByProfile.get(profile);
   };
+  const catalog = floraOf(config);
   let index = 0;
 
   function buildEntry(entry) {
@@ -260,12 +270,12 @@ export function createBiomeUnderstoryPrototypeStepper(config = {}, environment =
   }
 
   return {
-    get remaining() { return BIOME_FLORA_CATALOG.length - index; },
+    get remaining() { return catalog.length - index; },
     step(budgetMs = 4) {
       const batch = [];
       const started = Number.isFinite(budgetMs) ? performance.now() : 0;
-      while (index < BIOME_FLORA_CATALOG.length) {
-        batch.push(buildEntry(BIOME_FLORA_CATALOG[index++]));
+      while (index < catalog.length) {
+        batch.push(buildEntry(catalog[index++]));
         if (Number.isFinite(budgetMs) && performance.now() - started >= budgetMs) break;
       }
       return batch;

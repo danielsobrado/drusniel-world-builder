@@ -42,6 +42,8 @@
     "build:mock-people": "node scripts/build-mock-people.mjs",
     "generate:sounds": "node scripts/generate-sounds.mjs",
     "generate:region-peoples": "node scripts/generate-region-peoples.mjs",
+    "generate:settlement-wall-spots": "node scripts/generate-settlement-wall-spots.mjs",
+    "generate:town-planting": "node scripts/generate-town-planting.mjs",
     "generate:opening-rules": "node scripts/generate-opening-rules.mjs",
     "generate:workshop-version": "node scripts/generate-workshop-version.mjs",
     "generate:settlement-gates": "node scripts/generate-settlement-gates.mjs",

@@ -114,7 +114,7 @@ function restingHeight(box, stones, sampleHeight) {
  * @param {() => number} options.random
  * @param {(x: number, z: number) => number} options.sampleHeight
  * @param {(x: number, z: number) => boolean} options.isBuildable
- * @returns {{ squares, streets, buildings, props, rocks }} parts of a settlement plan
+ * @returns {{ occupancy, squares, streets, buildings, props, rocks }} parts of a settlement plan
  */
 export function planGatePost({ profile, roads, routeBearings, random, sampleHeight, isBuildable }) {
   const landmark = profile.recipe.mandatoryLandmarks.find(({ assetId }) => assetId === profile.gatePost);
@@ -165,6 +165,7 @@ export function planGatePost({ profile, roads, routeBearings, random, sampleHeig
     furniture.push({ kind: item, variant: 0, x: box.x, z: box.z, yaw: box.yaw });
   }
   return {
+    occupancy,
     squares,
     streets: [way],
     // Level with its court, so a walker goes straight in and the hill is cut behind.

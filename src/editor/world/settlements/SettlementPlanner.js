@@ -24,6 +24,7 @@ import { planOutpost } from './SettlementOutpostPlan.js';
 import { planTerrace, terraceFootprints, terraceHeight } from './SettlementTerraces.js';
 import { planTrim } from './SettlementTrim.js';
 import { planWallDressing } from './SettlementWallDressing.js';
+import { planPlanting } from './SettlementPlanting.js';
 import { planYardProps } from './SettlementYardProps.js';
 import { planRandom, planStreets } from './SettlementStreets.js';
 
@@ -45,12 +46,14 @@ const RNG_TAGS = Object.freeze({
   trimWeeds: 0xfeed,
   gates: 0x6a7e,
   yards: 0x9a2d,
+  planting: 0x9b57,
 });
 
 const NO_FOUNDATIONS = Object.freeze({ plinths: Object.freeze([]), steps: Object.freeze([]), unresolvedEntrances: Object.freeze([]) });
 
 /** The plan of a place nobody lives in: a gate (planGatePost), an outpost (planOutpost) or a lair (LAIR_PLANS), as `parts`. */
-function barePlan({ settlement, profile, signature, parts, grammarRandom, architectureGrammar }) {
+function barePlan({ settlement, profile, signature, parts: { occupancy, ...parts }, grammarRandom, plantRandom, architectureGrammar }) {
+  const planting = planPlanting({ styleKey: profile.style.key, buildings: parts.buildings, occupancy, random: plantRandom });
   return Object.freeze({
     version: SETTLEMENT_PLAN_VERSION,
     id: settlement.id,
@@ -61,6 +64,7 @@ function barePlan({ settlement, profile, signature, parts, grammarRandom, archit
     signature,
     squareRadius: parts.squares[0]?.radius ?? 0,
     ...parts,
+    props: [...parts.props, ...planting],
     buildings: parts.buildings.map((building) => ({ ...building, grammar: resolveBuildingGrammar(building, profile, grammarRandom, architectureGrammar) })),
     courtyards: [],
     unresolvedAccessRoutes: [],
@@ -103,7 +107,8 @@ export function planSettlement({
   const partsOf = profile.gatePost ? planGatePost : LAIR_PLANS[profile.outpost] ?? (profile.outpost ? planOutpost : null);
   if (partsOf) {
     const parts = partsOf({ profile, roads, routeBearings, random, sampleHeight, isBuildable });
-    return barePlan({ settlement, profile, signature, parts, grammarRandom: planRandom(hashInts(worldSeed, settlement.id, RNG_TAGS.grammar)), architectureGrammar });
+    const [grammarRandom, plantRandom] = [RNG_TAGS.grammar, RNG_TAGS.planting].map((tag) => planRandom(hashInts(worldSeed, settlement.id, tag)));
+    return barePlan({ settlement, profile, signature, parts, grammarRandom, plantRandom, architectureGrammar });
   }
   const { streets: rawStreets, squareRadius, bearings, quayBearing } = planStreets({ profile, signature, routeBearings: bearingsOut, ways, random, isBuildable });
   const stream = (tag) => planRandom(hashInts(worldSeed, settlement.id, tag));
@@ -213,9 +218,10 @@ export function planSettlement({
   const gateProfile = gateProfileFor(profile);
   const gateways = planGateApproaches({ streets, defences: resolvedDefences, occupancy, gateProfile, random: gateSeed });
   const wallDressing = planWallDressing({ defences: resolvedDefences, wall: gateProfile.wall, occupancy, random: gateSeed });
-  // Last, from their own stream: haystacks, carts, woodpiles and wharves move nothing planned before them.
+  // After everything above, from their own stream: haystacks, carts, woodpiles and wharves move nothing planned before them.
   const yards = planYardProps({ profile, occupancy, buildings: [...resolvedBuildings, ...resolvedFarms],
     random: stream(RNG_TAGS.yards), quayBearing, isBuildable, sampleHeight: gradedHeight });
+  const planting = planPlanting({ styleKey, occupancy, buildings: [...resolvedBuildings, ...resolvedFarms], random: stream(RNG_TAGS.planting) });
   return Object.freeze({
     version: SETTLEMENT_PLAN_VERSION,
     id: settlement.id,
@@ -232,7 +238,7 @@ export function planSettlement({
     unresolvedAccessRoutes: entranceAccess.unresolved,
     buildings: allBuildings,
     foundationPlan,
-    props: [...props, ...stones, ...trim, ...gateways.props, ...wallDressing, ...yards],
+    props: [...props, ...stones, ...trim, ...gateways.props, ...wallDressing, ...yards, ...planting],
     // Worn ground in front of each gate: { points, halfWidths }, gate first.
     approaches: gateways.approaches,
     fields,

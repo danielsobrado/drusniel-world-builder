@@ -6,7 +6,7 @@ This plan details PRs 23, 24 and 28 of the [lab integration plan](lab-integratio
 
 **How to read it.** `houses:` and `textures:` start a path in those labs. Other paths are in the world builder. *(new)* marks a file that does not exist yet. A "PR" is a landing unit: a short series of commits on `main`. "Counted here" means Node 22 on 30 Dec 2026 with the world builder at `e00a97d` and the House Lab at `53d4007`. "Estimate" shows its arithmetic. "To measure" has no number yet.
 
-[Visual cohesion](lab-integration-visual-cohesion-2026-12-30.md) builds on these decisions. The finish uses the same
+[Visual cohesion](lab-integration-visual-cohesion-2026-12-31.md) builds on these decisions. The finish uses the same
 recipes and cache. Keep the regional dressings even when the colour or surface relief changes.
 
 ## What the check found

@@ -1,6 +1,6 @@
 # Visual gauntlet for Drusniel
 
-[Visual cohesion](lab-integration-visual-cohesion-2026-12-30.md) · [Integration plan](lab-integration-plan-2026-12-30.md) · [Native run queue](../../queue/long-run-queue-2026-12-31.md)
+[Visual cohesion](lab-integration-visual-cohesion-2026-12-31.md) · [Integration plan](lab-integration-plan-2026-12-30.md) · [Native run queue](../../queue/long-run-queue-2026-12-31.md)
 
 Use this for PRs 32–40. It adapts Matt Shumer's [original prompt](https://github.com/mshumer/Claude-of-Duty/blob/main/prompt.md)
 and [Gauntlet Loop guide](https://somethingbig.ai/gauntlet-loop). The independent reviews against a real reference
@@ -154,7 +154,7 @@ from a snow scene cannot win it. Choose a visible subject for every target and r
 Use the queue's exact poses for its historic checks. These four-view trials are additional experiments.
 
 **Combined milestone only.** Run the existing 24-pose vegetation release set from item 68, then fill gaps in the
-[nine-realm and fallback table](lab-integration-visual-cohesion-2026-12-30.md). Include both Grukmar cultures,
+[nine-realm and fallback table](lab-integration-visual-cohesion-2026-12-31.md). Include both Grukmar cultures,
 at least one region border and a custom biome. Map actual Azgaar IDs 0–12 and affected custom IDs independently
 of realm. Use marine, barren and underground scenes as negative controls where appropriate. Keep one second
 seed and one previously unseen approach per affected realm out of tuning. Verify both finishes on the same route.
