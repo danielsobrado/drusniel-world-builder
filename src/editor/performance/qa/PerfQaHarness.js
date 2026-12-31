@@ -560,6 +560,7 @@ export class PerfQaHarness {
     }
     this.report.samplingMisses = [...this.samplingMisses];
     this.report.gpuRender = this.gpuProfiler.report();
+    if (this.terrainView?.transferAudit) this.report.transferAudit = this.terrainView.transferAudit.snapshot();
     if (this.config.lodSubmissionDiagnostics) {
       this.report.lodTransitionEvidence = buildLodTransitionEvidence(this.profiler.getFrames(),
         this.report.gpuRender?.frames ?? []);

@@ -1,3 +1,4 @@
+import { gpuTransferAudit } from '../render/diagnostics/GpuTransferAudit.js';
 import { TerrainResidentLayers } from './materials/TerrainResidentLayers.js';
 import { gpuTimingRequested } from '../config/GpuTimingPolicy.js';
 import { frame as frameArchitecture } from '../config/FrameArchitecture.js';
@@ -436,6 +437,7 @@ export class InfiniteTerrainView {
     // The workshop preview renderer already requests high-performance.
     // Filled from the adapter just before `init()` requests the device (deviceLimits.js).
     this.requiredLimits = {};
+    this.transferAudit = gpuTransferAudit();
     this.renderer = new THREE.WebGPURenderer({
       antialias: rendererConfig.antialias,
       forceWebGL: rendererConfig.forceWebGL,
@@ -1602,6 +1604,7 @@ export class InfiniteTerrainView {
     this.geometry.dispose();
     this.godRays.dispose();
     this.occlusion?.dispose();
+    this.transferAudit?.dispose();
     this.renderer.dispose();
     this.renderer.domElement.remove();
   }
