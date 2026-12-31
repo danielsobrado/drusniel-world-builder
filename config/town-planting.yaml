@@ -1,0 +1,37 @@
+# Spawn rules of the plants that grow against buildings, the same for every town, outpost and ruin of any map.
+# `townPlants` in config/labs.yaml draws them. `npm run generate:town-planting` compiles this for workers and tests.
+# Metres and shares. A plant is a row:
+#   form       bush (stands at the foot of a wall) or vine (climbs it)
+#   buildings  kinds of building it grows against, wherever they stand (SettlementBuildingCatalog)
+#   biomes     terrain ids where it grows, asked at its own place
+#   lands      the same for the biomes a map brings of its own, by the class it is given on import (plains, forest, swamp, desert, snow)
+#   share      buildings that have any; most: to a building
+#   sizes      width and height of each variant; a vine takes the highest that its wall has room for
+# It stands only where a wall is clear and flat (SettlementWallSpots.generated.js), and SettlementOccupancy keeps doors,
+# windows, paths, streets and water clear of it. After a change of `buildings` or `spots`: npm run generate:settlement-wall-spots.
+planting:
+  plants:
+    wallVine:
+      form: vine
+      buildings: [house, townhouse, farmhouse, shop, tavern, bakery, smithy, warehouse, barn, chapel, hall, keep, canopyHome, rootWorkshop, watchTower, brokenTower, fallenHall, buriedArch, sealedStair]
+      biomes: [4, 5, 6, 7, 8, 12]
+      lands: [plains, forest, swamp]
+      share: 0.4
+      most: 1
+      sizes: [[1.0, 2.3], [1.15, 3.0], [1.3, 4.2]]
+    wallBush:
+      form: bush
+      buildings: [house, townhouse, farmhouse, shop, tavern, bakery, smithy, warehouse, barn, chapel, hall, keep, tower, canopyHome, rootWorkshop, watchTower, brokenTower, fallenHall, buriedArch, sealedStair]
+      biomes: [3, 4, 5, 6, 7, 8, 12]
+      lands: [plains, forest, swamp]
+      share: 0.6
+      most: 3
+      sizes: [[0.8, 0.6], [0.95, 0.75], [1.1, 0.85]]
+  # Wall left bare over a vine, and how far it stands out.
+  vine: { belowTop: 0.2, depth: 0.3 }
+  # Open ground kept between a plant and somebody else's wall, and between a plant and a street.
+  clearance: 0.1
+  streetClearance: 0.35
+  # How spots are looked for: the width that has to be flat and by how much its stones may stand out, up to which height,
+  # the lowest of use, the distance between two and the most to a building.
+  spots: { width: 1.3, relief: 0.2, height: 5, lowest: 0.9, apart: 1.4, most: 8, cell: 0.1 }

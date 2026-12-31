@@ -1,6 +1,7 @@
 import { wallFeet } from './SettlementTerraces.js';
 import { FORMED_KINDS } from './formed/FormedKinds.js';
 import { rect, rectsOverlap } from './SettlementGeometry.js';
+import { TOWN_PLANTING } from './TownPlanting.generated.js';
 
 /**
  * The small made things that tell one building from the next and put life in
@@ -26,6 +27,8 @@ export const SETTLEMENT_TRIM = Object.freeze({
   wallSpout: Object.freeze({ variants: 1 }),
   // Wall-foot and foundation-corner wild herbs/grass tufts (settlement vegetation).
   weedTuft: Object.freeze({ variants: 3 }),
+  // Against the walls of buildings (SettlementPlanting).
+  ...Object.fromEntries(Object.entries(TOWN_PLANTING.plants).map(([kind, { sizes }]) => [kind, Object.freeze({ variants: sizes.length })])),
 });
 
 /** The wall-walk stair: a straight flight inside the wall, as the mesh and the collider both build it. */

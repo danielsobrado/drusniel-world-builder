@@ -1,6 +1,7 @@
 import { districtKey } from './SettlementDistrictLod.js';
 import { architecturePoolSuffix, generatedHouseArchitecture, poolKey } from '../SettlementBuildingCatalog.js';
 import { isCraftedKind } from '../SettlementCraftedKinds.js';
+import { PLANTING_KINDS } from '../SettlementPlanting.js';
 import { drainJob } from '../SettlementArrayJobs.js';
 
 /**
@@ -32,10 +33,11 @@ export function planToWorld(settlement, tileSize, x, z) {
  * @param {object} plan its settlement plan
  * @param {number} tileSize metres per cell
  * @param {(x: number, z: number) => number} heightAt ground height at plan (x, z)
+ * @param {(kind: string, x: number, z: number) => boolean} [grows] whether a wall plant (SettlementPlanting) grows at plan (x, z)
  * @returns {Array<{ key: string, kind: string, variant: number, small: boolean,
  *   x: number, y: number, z: number, rotationY: number, scale: number, seed: number }>}
  */
-export function* settlementPlacementsJob(settlement, plan, tileSize, heightAt) {
+export function* settlementPlacementsJob(settlement, plan, tileSize, heightAt, grows = () => true) {
   const styleKey = plan.profile.style.key;
   const place = (item, index, y, small) => {
     const world = planToWorld(settlement, tileSize, item.x, item.z);
@@ -64,6 +66,7 @@ export function* settlementPlacementsJob(settlement, plan, tileSize, heightAt) {
     if (index % 16 === 15) yield;
   }
   for (const [index, prop] of plan.props.entries()) {
+    if (PLANTING_KINDS.includes(prop.kind) && !grows(prop.kind, prop.x, prop.z)) continue;
     result.push(place(prop, plan.buildings.length + index, heightAt(prop.x, prop.z) - (prop.sink ?? 0), isSmallKind(prop.kind)));
     if (index % 16 === 15) yield;
   }

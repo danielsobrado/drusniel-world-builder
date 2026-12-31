@@ -2076,7 +2076,7 @@ were trimmed and levelled offline but not heard in game.
 
 - Added 2026-12-16. Not approved to run. Same preconditions and snapshot server as item 56, at a SHA that contains
   `src/editor/world/settlements/SettlementRoads.js`. What changed and why:
-  [placement rules](../guides/settlements/placement-rules-2026-12-26.md).
+  [placement rules](../guides/settlements/placement-rules-2026-12-31.md).
 - Walk into Persfordbu, Todtlin and Shiz along the map's road: it has to run open through the gate to the square, with
   houses fronting it. Look at Thenarienor (was mostly in the sea), Jalfa (lake) and Vorkila (bog) from the water's edge.
 - At a farm belt, check that fields, fences and their margins are free of trees, bushes and rocks, and that the clear
@@ -3277,6 +3277,28 @@ were trimmed and levelled offline but not heard in game.
   `npm run qa:perf -- --headed --qa chunk-cross --pose core-deciduous --warmup 10 --settle --gpuTimings 1 --url "http://localhost:5173/?groveTrees=0"`,
   then the same with `?groveTrees=1`. They are lighter than the trees they stand in for, so refuse any loss beyond the spread.
 - **If they look or cost worse:** `groveBiomes: []` in `config/labs.yaml`.
+
+### 107. House Lab undergrowth · looks and cost
+
+- **What:** bushes and vines against walls by the rules of `config/town-planting.yaml` ([guide](../guides/settlements/town-plants-2026-12-31.md)),
+  and two flowers among the ground plants of `meadowFlowerBiomes`. A bush has up to 1,056 triangles and a vine up to 1,302, each
+  kind and variant one instanced draw, drawn only near by like street furniture.
+- **Server:** as item 104.
+- **Looks:** Hatleham and one ruin at noon and dusk, with `?townPlants=0` and without; a meadow with `?meadowFlowers=0` and without.
+  Refuse vines that float off a wall, plants before a door or window, and flowers that read as litter.
+- **Cost, 3 pairs in turn each:**
+  - Town: `npm run qa:perf -- --headed --settle --qa settlement-approach --burg 21 --warmup 10 --gpuTimings 1 --url "http://localhost:5173/?townPlants=0"`, then `?townPlants=1`. Refuse more than 0.3 ms of GPU time.
+  - Meadow: `npm run qa:perf -- --headed --qa chunk-cross --warmup 8 --duration 20 --settle --gpuTimings 1 --url "http://localhost:5173/?meadowFlowers=0"`, then `?meadowFlowers=1`. Refuse more than 0.2 ms.
+- **If it looks or costs worse:** `townPlants: false` or `meadowFlowerBiomes: []` in `config/labs.yaml`.
+
+### 108. All lab plants and the walking view together · cost
+
+- **Why:** each part may pass alone while their sum does not. Run after items 103 to 107.
+- **Arms, 3 pairs in turn,** on `chunk-cross` (`--warmup 8 --duration 20`) and `settlement-approach --burg 21` (`--warmup 10`), as
+  `npm run qa:perf -- --headed --settle --gpuTimings 1 --qa <route> <options> --url "<address>"`:
+  - A, without: `http://localhost:5173/?labGrass=0&groveTrees=0&townPlants=0&meadowFlowers=0&groundRelief=0&softBackground=0&treeHiding=0`
+  - B, all: `http://localhost:5173/`
+- **Refuse** more than 1.5 ms of GPU time at the median or a longer p95 frame than A's spread. Then turn off the part whose own item cost the most.
 
 ## Findings waiting for the 0B report
 

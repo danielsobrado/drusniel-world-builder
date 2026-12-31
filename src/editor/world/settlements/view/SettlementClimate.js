@@ -28,3 +28,17 @@ export function townBuildingCharacter(generator, settlement, characterByTile) {
     ? NEUTRAL_CHARACTER.map((neutral, i) => mean(tiles.map((tile) => characterByTile[tile * 3 + i] ?? neutral)))
     : NEUTRAL_CHARACTER;
 }
+
+/**
+ * The biome under any place of a settlement, by its plan coordinates: what may grow there is asked at the spot itself,
+ * so a town on a border keeps to both sides of it.
+ *
+ * @returns {(x: number, z: number) => { tileId: ?number, land: ?string }} its terrain id and class of land
+ */
+export function biomeSampler(generator, settlement, tileSize) {
+  const sampler = typeof generator?.sampleBiome === 'function' ? 'sampleBiome' : 'sampleTile';
+  return (x, z) => {
+    const tileId = generator?.[sampler]?.(Math.floor(settlement.cellX + x / tileSize), Math.floor(settlement.cellZ + z / tileSize)) ?? null;
+    return { tileId, land: generator?.tileDefinitionById?.get(tileId)?.terrainClass ?? null };
+  };
+}

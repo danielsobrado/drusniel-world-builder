@@ -1,4 +1,4 @@
-const CUSTOM_TILE_ID_START = 32;
+export const CUSTOM_TILE_ID_START = 32;
 const CUSTOM_TILE_ID_END = 254;
 const MAX_SOURCE_BIOME_ID = 255;
 

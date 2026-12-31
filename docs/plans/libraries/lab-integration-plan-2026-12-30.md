@@ -15,7 +15,7 @@ Status of the work belongs in [status.md](../../status.md), not here.
 | [Population Simulator](lab-integration-population-simulator-2026-12-30.md) | PRs 14, 15, 16, 25 |
 | [Valleys](lab-integration-valleys-2026-12-30.md) | PRs 19, 20, 21 |
 | [House styles and faster towns](lab-integration-house-styles-and-towns-2026-12-31.md) | PRs 23, 24 and 28 in detail, and 29 to 31. Governs town recipes and caching |
-| [Visual cohesion](lab-integration-visual-cohesion-2026-12-30.md) | PRs 32–40. What crosses the lab boundary, where to integrate it and which looks to compare |
+| [Visual cohesion](lab-integration-visual-cohesion-2026-12-31.md) | PRs 32–40. What crosses the lab boundary, where to integrate it and which looks to compare |
 | [Visual gauntlet and blind critic prompts](lab-integration-visual-gauntlet-2026-12-30.md) | Control scenes, native timing, independent votes and promotion rules |
 
 **How to read it.** `houses:src/library/index.ts` is a path in the House Lab's repository; the prefixes are `stones:`,
@@ -42,7 +42,7 @@ independent of the old generator, which PR 13 removes.
 
 The sections on the initial audit, delivery options and original waves below explain the first 28 units. For later
 decisions use [house styles and faster towns](lab-integration-house-styles-and-towns-2026-12-31.md) and
-[visual cohesion](lab-integration-visual-cohesion-2026-12-30.md). The main rules carry through.
+[visual cohesion](lab-integration-visual-cohesion-2026-12-31.md). The main rules carry through.
 
 1. Let labs generate data. Use our workers or bake offline, as the Valleys tree pipeline does.
 2. Keep one derived cache and one owner for materials, weather, light, streaming and visibility.
@@ -228,7 +228,7 @@ flowchart TD
 
 ## Visual cohesion phase
 
-Run [32–40](lab-integration-visual-cohesion-2026-12-30.md) alongside the original programme. Capture the existing house and tree
+Run [32–40](lab-integration-visual-cohesion-2026-12-31.md) alongside the original programme. Capture the existing house and tree
 comparisons first (queue items 95 and 97). After 32, try **36 and 37 separately** while 33–35 establish the street.
 Compare 38 against the existing town tiers, then run 39 with the winning combination both sharp and softened.
 Rejected experiments count as decisions. PR 21 can expand a tree family only where its comparison passes.
@@ -337,7 +337,7 @@ game without a model. Decide again when the game needs live dialogue.
 
 EZ-Tree is not one of the things to replace: it never reached the game.
 **Decision.** Keep PR 20 about trees. Compare Valleys plant and grass data and House Lab's blade shapes through
-our existing renderer in [35–37](lab-integration-visual-cohesion-2026-12-30.md). Judge coverage, motion and measured cost per biome.
+our existing renderer in [35–37](lab-integration-visual-cohesion-2026-12-31.md). Judge coverage, motion and measured cost per biome.
 Keep wind, snow, trampling and origin handling in the game. A successful crown experiment does not imply a grass switch.
 
 ### 5. The two private predecessor repositories

@@ -270,9 +270,12 @@ stay where the form puts them, and moss and snow stay with their coats.
 ## Placement
 
 What may stand where is a rule asked at placement, never an offset tuned by eye or a clean-up after — see
-[placement rules](docs/guides/settlements/placement-rules-2026-12-26.md). Towns ask `SettlementOccupancy`, cavern cities `CavernFloor`,
+[placement rules](docs/guides/settlements/placement-rules-2026-12-31.md). Towns ask `SettlementOccupancy`, cavern cities `CavernFloor`,
 and trees, bushes, rocks and undergrowth the one keep-clear field (`createPathClearanceField`). Give a new kind of
 thing to the rule that covers it, and run `npm run audit:placement` after changing any of them.
+
+Bushes and vines against walls follow the spawn rules of `config/town-planting.yaml`, by building kind and biome and never by
+place — see [plants against walls](docs/guides/settlements/town-plants-2026-12-31.md).
 
 ## Doors and windows
 

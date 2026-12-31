@@ -158,6 +158,7 @@ export function loadEditorConfig() {
   }
   config.labs = resolveLabsConfig(structuredClone(labsConfigSource), { search: runtimeSearch(), cores: globalThis.navigator?.hardwareConcurrency, derivedCache: config.derivedCache });
   config.stylizedSurface.grownTreeBiomes = config.labs.grownTreeBiomes;
+  config.stylizedSurface.meadowFlowerBiomes = config.labs.meadowFlowerBiomes;
   config.weatherEffects = resolveWeatherEffects(structuredClone(weatherEffectsConfigSource));
   config.weatherEffects.snowField = resolveSnowFieldConfig(structuredClone(weatherEffectsConfigSource?.snowField), runtimeSearch());
   registerSnowFieldConfig(config.weatherEffects.snowField);

@@ -54,7 +54,7 @@ class Pitch {
     this.props.push(stone);
   }
 
-  parts() { return { squares: [], streets: [], buildings: this.buildings, props: this.props, rocks: [] }; }
+  parts() { return { occupancy: this.occupancy, squares: [], streets: [], buildings: this.buildings, props: this.props, rocks: [] }; }
 }
 
 /** A cave of beasts, its mouth to the most level ground, and the rock that came down round it. */

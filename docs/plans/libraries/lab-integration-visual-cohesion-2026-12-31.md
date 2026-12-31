@@ -105,6 +105,9 @@ attribute names. Once merged, different relief treatments cannot reliably be rec
 
 ## 35 · Connect walls, plants and paths
 
+**31 December:** shrubs, climbing vines and flowers are in and on, planted by [spawn rules](../../guides/settlements/town-plants-2026-12-31.md).
+The apron, damp and moss across wall feet are open.
+
 Start at [townGroundContact](../../../src/render/materials/townGroundContact.js). Extend the existing World Surface
 Context foundation mask and worn apron into the path tread. Sample local soil and shade once. Blend stone feet and
 soil with shared damp and moss coverage. Check the WSC edge on a slope.
@@ -116,6 +119,8 @@ substrates. Attach climbers to valid supports. Thin growth with exposure, snow a
 `npm run bake:detail-levels` after geometry changes. Check the bare-ground control before adding planting.
 
 ## 36 · Grass performance and appearance
+
+**31 December:** the House meadow's tips, glow and calmer normals are in and on (`grass.lab`), queue item 104. G1, G2 and G4 are open.
 
 The [House meadow](https://github.com/danielsobrado/drusniel-procedural-houses/blob/554f0cbd1d41bf4d86f8103d0b428f8347496006/src/engine/Grass.ts) uses 20/7/3 blades per tuft with 3/2/1 segments.
 Those numbers describe the reference. Copying the closest tuft across open country could increase both overdraw

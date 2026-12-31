@@ -15,6 +15,7 @@ Doors and windows have [rules of their own](opening-rules-2026-12-17.md), and th
 | Placing | Asks | Keeps off |
 | --- | --- | --- |
 | Houses, walls, farms, fields and furniture of a town | [`SettlementOccupancy`](../../../src/editor/world/settlements/SettlementOccupancy.js) | the map's roads, streets, squares, doorways, water, steep ground, one another |
+| Bushes and vines against walls | their [spawn rules](town-plants-2026-12-31.md), then the same | doors, windows and the ways to them, streets, water, other biomes |
 | Gates of underground towns, with their rock | the same | the same |
 | Ruins and towers above underground regions | `placeOutposts`, then the same | Dry, level, on a rise, clear of roads, towns and one another |
 | Trees, bushes, boulders, beach stones, undergrowth | the keep-clear field (`createPathClearanceField`) | roads and natural trails, and what a town has standing or sown, with a margin |

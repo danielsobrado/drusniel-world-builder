@@ -45,6 +45,12 @@ test('all biome flora geometries are valid, finite, richly tessellated (>=15k tr
   }
 });
 
+test('meadow flowers stand only in the biomes the settings name', () => {
+  const flowers = config => createBiomeUnderstoryPrototypes(config).filter(({ id }) => id.startsWith('biome-flora/meadow_')).map(({ tileIds }) => tileIds);
+  assert.deepEqual(flowers({ meadowFlowerBiomes: [4] }), [[4], [4]]);
+  assert.deepEqual(flowers({ meadowFlowerBiomes: [] }), []);
+});
+
 test('headless Blender biome flora manifest exports >= 15k tris PBR GLBs for every biome & trunk', async () => {
   const manifest = JSON.parse(await fs.readFile('assets/runtime-sources/ground/biomes/manifest.json', 'utf8'));
   const entries = manifest.assets ?? [];

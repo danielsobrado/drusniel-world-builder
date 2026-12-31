@@ -28,7 +28,7 @@ const pickOf = (rows, random) => {
  * What stands at a lone ruin or a kept tower (SettlementOutposts): one to three pieces on a rise, loose rock round
  * them, and at a tower what its wardens need. No street leads there and nobody lives there.
  *
- * @returns {{ squares, streets, buildings, props, rocks }} parts of a settlement plan
+ * @returns {{ occupancy, squares, streets, buildings, props, rocks }} parts of a settlement plan
  */
 export function planOutpost({ profile, roads = [], random, sampleHeight, isBuildable }) {
   const occupancy = new SettlementOccupancy({ streets: [], roads, isBuildable, sampleHeight, maxPadFall: PAD_FALL, within: profile.radius }), styleKey = profile.style.key;
@@ -81,5 +81,5 @@ export function planOutpost({ profile, roads = [], random, sampleHeight, isBuild
     occupancy.claim(box);
     props.push(stone);
   }
-  return { squares: [], streets: [], buildings, props, rocks };
+  return { occupancy, squares: [], streets: [], buildings, props, rocks };
 }

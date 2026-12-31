@@ -98,10 +98,12 @@ export class SettlementView {
     bakedSurfaces = undefined,
     townHouses = undefined,
     rockPacks = undefined,
+    townPlants = true,
   }) {
     this.sunlightProvider = sunlightProvider;
     this.snowGroundByTile = snowGroundByTile;
     this.buildingCharacterByTile = buildingCharacterByTile;
+    this.townPlants = townPlants;
     this.terrainView = terrainView;
     this.duskProvider = duskProvider;
     this.enabled = enabled;
@@ -242,7 +244,7 @@ export class SettlementView {
         cellStreamer: this.terrainView.interiorReview ? null : this.terrainView.interiorCells,
         generator: this.generator, tileSize,
         library: this.library, getDrawPreparation: () => this.terrainView.drawPreparation,
-        snowGroundByTile: this.snowGroundByTile, buildingCharacterByTile: this.buildingCharacterByTile });
+        snowGroundByTile: this.snowGroundByTile, buildingCharacterByTile: this.buildingCharacterByTile, townPlants: this.townPlants });
       this.pavingRoot.add(site.paving);
       this.sites.set(id, site);
       this.cancelSelection();
