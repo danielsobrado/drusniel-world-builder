@@ -13,8 +13,16 @@ export function registerInteriorLighting(config, search) {
     || l.probeGrid.length !== 3 || !l.probeGrid.every(n => Number.isInteger(n) && n >= 2 && n <= 8)) {
     throw new Error('Invalid interior lighting profile');
   }
+  const t = config.transport;
+  const triple = a => Array.isArray(a) && a.length === 3 && a.every(Number.isFinite);
+  if (t && (!triple(t.grid) || !t.grid.every(n => Number.isInteger(n) && n >= 2 && n <= 8)
+    || !triple(t.hand) || !triple(t.colour) || !t.colour.every(v => v >= 0 && v <= 1)
+    || ![t.range, t.power, t.softness, t.threshold, t.edge, t.indirect].every(v => Number.isFinite(v) && v > 0))) {
+    throw new Error('Invalid room transport profile');
+  }
   settings = ['base', 'nearby', 'landmark'].includes(mode)
-    ? { ...config, mode, gpu: search.get('interiorFade') !== 'cpu' } : null;
+    ? { ...config, mode, torch: search.get('interiorTorch') === '1',
+      transport: search.get('interiorTransport') === '0' ? null : t, gpu: search.get('interiorFade') !== 'cpu' } : null;
 }
 
 export function interiorLighting() {

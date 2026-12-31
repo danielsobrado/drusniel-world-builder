@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { bakeTransport, ROW } from '../src/editor/world/settlements/view/interior/RoomTransportBake.js';
 import { RoomBounce } from '../src/editor/world/settlements/view/interior/RoomBounce.js';
 import { bakeRoomProbes } from '../src/editor/world/settlements/view/interior/RoomProbeBake.js';
 import { markLightLayers, writeLightRun } from '../src/editor/world/settlements/view/interior/RoomLightPacking.js';
@@ -95,4 +96,39 @@ test('a probe buried on one side records only valid hemisphere energy', () => {
   } };
   const probes = bakeRoomProbes(bounce, { x0: -1, x1: 1, back: -1, inner: 1 }, { floor: 0, height: 2 });
   assert.deepEqual([...probes], [1, 1, 1, 0.5]);
+});
+
+test('room field stores visible faces and ambient response in floor-relative coordinates', () => {
+  const room = trace(null);
+  const data = bakeTransport(room, { x0: -2, x1: 2, back: -2, inner: 2 }, { floor: 0, height: 2 }, [4, 2, 4]);
+  assert.equal(data.byteLength, 10240);
+  assert.ok(data.every(Number.isFinite));
+  for (let i = 0; i < data.length; i += ROW * 4) {
+    assert.ok(data[i] > data[i + 1] && data[i + 1] > data[i + 2]);
+    assert.ok(data[i + 3] > 0);
+    assert.equal(data[i + 7], 1);
+    assert.equal(data[i + 8 + 8], 0);
+    const ceiling = i + 8 + 2 * 12;
+    const ground = ceiling + 12;
+    assert.equal(data[ceiling + 1], 2);
+    assert.equal(data[ceiling + 5], -1);
+    assert.equal(data[ground + 1], 0);
+    assert.equal(data[ground + 5], 1);
+    assert.ok(Math.abs(data[ground + 8] - 0.8) < 1e-6);
+  }
+});
+
+test('buried probes carry no transport and split hearth coefficients stay independent', () => {
+  const room = trace(null);
+  room.splitFire = true;
+  room.gather = (_, n) => {
+    room.confidence = n[1] > 0 ? 1 : 0;
+    return [1, 1, 1, 0, 0, 1, 0.5, 0.25, 0];
+  };
+  const bake = () => bakeTransport(room, { x0: -1, x1: 1, back: -1, inner: 1 }, { floor: 0.5, height: 1 }, [2, 2, 2]);
+  const data = bake();
+  assert.deepEqual([...data.slice(0, 8)], [0.5, 0.5, 0.5, 0.5, 0.25, 0.125, 0, 0.5]);
+  assert.equal(data[8 + 2 * 12 + 1], 1.5);
+  room.gather = () => { room.confidence = 0; return Array(9).fill(1); };
+  assert.ok(bake().every(v => v === 0));
 });

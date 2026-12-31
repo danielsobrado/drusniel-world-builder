@@ -24,12 +24,16 @@ export class SettlementResidents {
     Object.assign(this, { terrainView, settings, populationProvider, standIns });
     this.people = people ?? (worldSim ? new WorldSimRoster({ baseUrl, settings: worldSim, live: simulator }) : null);
     const assets = new ResidentAssets({ renderer: terrainView.renderer, roster, baseUrl, loader });
-    this.made = libraryPeople?.enabled && standIns ? new MadePeople({ settings: libraryPeople, wardrobe: standIns.wardrobe, renderer: terrainView.renderer, onInstalled, shop: bodies,
+    const install = root => {
+      terrainView.settlementView?.playableRooms?.atlas?.transport?.bindActors(root);
+      onInstalled?.(root);
+    };
+    this.made = libraryPeople?.enabled && standIns ? new MadePeople({ settings: libraryPeople, wardrobe: standIns.wardrobe, renderer: terrainView.renderer, onInstalled: install, shop: bodies,
       heightAt: (x, z) => {
         const point = terrainView.floatingOrigin.toCanonical(x, z);
         return this.footing(point.x, point.z) ?? terrainView.getCanonicalHeight(point.x, point.z);
       } }) : null;
-    this.npcs = new NpcSystem({ scene, terrainView, assets, people: standIns, made: this.made, onInstalled, combat,
+    this.npcs = new NpcSystem({ scene, terrainView, assets, people: standIns, made: this.made, onInstalled: install, combat,
       canStand: (x, z) => this.canStand(x, z), footing: (x, z) => this.footing(x, z) });
     this.manifests = new Map(); this.generator = null; this.nextRefresh = 0;
     this.sampling = new SettlementSamplingPreparation(terrainView.worldStore);

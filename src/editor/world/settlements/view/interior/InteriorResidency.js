@@ -137,6 +137,7 @@ export class InteriorResidency {
 
   update(view, focus, camera, now, shouldYield) {
     const room = this.advance(view, focus, camera, now, shouldYield);
+    this.atlas?.transport?.update(view.terrainView.renderer, camera, this.atlas.weight.value);
     this.pending = Boolean(room && !room.failed && !this.state?.patch);
   }
 

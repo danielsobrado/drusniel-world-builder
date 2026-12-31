@@ -155,6 +155,11 @@ export class WorldVisualQa {
       fallbacks: PerfCounters.get('interiorCellFallbacks'),
     };
   }
+  setInteriorTorch(enabled) {
+    const field = this.editor.terrainView.settlementView?.playableRooms?.atlas?.transport;
+    if (!field || typeof enabled !== 'boolean') throw new Error('Expected a boolean and active WebGPU room transport');
+    field.torch = enabled;
+  }
   setInteriorEmitters(hearth, candles) {
     const { interiorResidency, interiorCells, settlementView } = this.editor.terrainView;
     const owner = interiorResidency ?? settlementView?.playableRooms;
@@ -169,6 +174,10 @@ export class WorldVisualQa {
     const room = state?.room;
     return {
       scope: interiorResidency.profile?.mode ?? (interiorResidency.settings.lightOnly ? 'lighting' : 'nearby'),
+      transportWeight: interiorResidency.atlas?.transport?.enabled.value ?? 0,
+      transportDispatches: interiorResidency.atlas?.transport?.dispatches ?? 0,
+      transportMaterials: interiorResidency.atlas?.transport?.actors ?? 0,
+      torchPower: interiorResidency.atlas?.transport?.source.value.w ?? 0,
       atlasTexels: interiorResidency.atlas?.used ?? 0,
       atlasLastUploadBytes: interiorResidency.atlas?.uploadBytes ?? 0,
       atlasBytes: interiorResidency.atlas?.data.byteLength ?? 0,

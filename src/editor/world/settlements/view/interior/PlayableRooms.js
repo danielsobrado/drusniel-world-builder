@@ -1,5 +1,6 @@
 import { interiorLighting } from '../../../../../config/InteriorLighting.js';
 import { InteriorResidency } from './InteriorResidency.js';
+import { RoomTransport } from './RoomTransport.js';
 import { RoomLightAtlas } from './RoomLightAtlas.js';
 import { roomMood, validateMoods } from './RoomMood.js';
 import { validateBounce } from './RoomBounce.js';
@@ -16,6 +17,10 @@ export function playableRooms(view) {
   owner.profile = profile;
   const transfer = { ...profile.bounce, highlights: Boolean(profile.highlightGain && profile.gpu) };
   if (profile.gpu && profile.mode !== 'base' && view.renderer.isWebGPURenderer && !view.renderer.backend?.isWebGLBackend) owner.atlas = new RoomLightAtlas(profile.atlasSide, profile.landmarks.probeGrid, profile.atlasRowsPerLayer);
+  if (owner.atlas && profile.transport) {
+    transfer.transportGrid = profile.transport.grid;
+    owner.atlas.transport = new RoomTransport(profile.transport, owner.atlas.emitters, profile.torch);
+  }
   owner.decorate = site => {
     const region = site.plan.profile;
     const realm = region?.hasRegionalIdentity ? region.identity?.loreRealm : null;

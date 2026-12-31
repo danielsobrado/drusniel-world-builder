@@ -4,6 +4,16 @@ baseFill: 0.72
 highlightGain: 1.35
 atlasSide: 256
 atlasRowsPerLayer: 16
+transport:
+  grid: [4, 2, 4]
+  colour: [1, 0.52, 0.22]
+  power: 1.25
+  range: 4.5
+  softness: 0.58
+  indirect: 0.75
+  threshold: 0.035
+  edge: 0.32
+  hand: [0.25, -0.32, -0.38]
 landmarks:
   kinds: [chapel, markethall]
   maxVertices: 18000

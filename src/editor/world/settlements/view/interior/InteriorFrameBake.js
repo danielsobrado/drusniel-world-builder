@@ -1,3 +1,4 @@
+import { bakeTransport } from './RoomTransportBake.js';
 import { usesOpeningBake } from './OpeningBake.js';
 import { drainJob } from '../../SettlementArrayJobs.js';
 import { bakeRoomProbes } from './RoomProbeBake.js';
@@ -25,9 +26,10 @@ export function bakeRoomUpdate({ building, recipe, limits, lighting, lightOnly, 
   addRoom(builder, building, shell, props, layout || null, lighting?.moods[0]);
   const groups = lightOnly ? [] : drainJob(builder.batches.arraysJob(frameRole));
   const channels = refine ? lightChannels(drainJob(builder.batches.arraysJob(key => lightOnly || !frameRole(key)))) : [];
-  if (groups.length && builder.bounce?.landmark && !builder.partition) {
+  if (groups.length && builder.bounce && !builder.partition && (builder.bounce.landmark || bounce.transportGrid)) {
     const levels = roomLevels(building);
-    groups[0].probes = bakeRoomProbes(builder.bounce, shell, levels);
+    if (bounce.transportGrid) groups[0].transport = bakeTransport(builder.bounce, shell, levels, bounce.transportGrid);
+    if (builder.bounce.landmark) groups[0].probes = bakeRoomProbes(builder.bounce, shell, levels);
     groups[0].probeFloor = levels.floor;
     groups[0].probeHeight = levels.height;
   }

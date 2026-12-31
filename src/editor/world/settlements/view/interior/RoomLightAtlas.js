@@ -24,6 +24,7 @@ export class RoomLightAtlas {
   }
 
   clear() {
+    this.transport?.clear();
     this.probes.enabled.value = 0;
     this.emitters.value.set(1, 1);
     this.weight.value = 0;
@@ -108,6 +109,7 @@ export class RoomLightAtlas {
 
   dispose() {
     this.clear();
+    this.transport?.dispose();
     this.texture.dispose();
     this.probes.texture.dispose();
   }
