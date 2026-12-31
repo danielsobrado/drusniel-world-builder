@@ -1,6 +1,6 @@
 # Lab integration: Population Simulator
 
-Part of the [lab integration plan](lab-integration-plan-2026-12-30.md). PRs 14, 15, 16 and 25. Version 0.1.0-beta.0, pinned here at its
+Part of the [lab integration plan](lab-integration-plan-2026-12-31.md). PRs 14, 15, 16 and 25. Version 0.1.0-beta.0, pinned here at its
 head `bee5130`. All four are done (30 December); item 94 of the [queue](../../queue/long-run-queue-2026-12-31.md) checks a night on the desktop.
 
 ## What happens today
@@ -145,7 +145,7 @@ interface StoredScenario {
 
 Write the new save and move the old one to `:previous` in one transaction. If a save does not load, try the previous one, then make a new scenario and say so. This is not a cache: it must not go into the derived data cache, and clearing that cache must not touch it.
 
-**Migration.** None from Python ([decision 2](lab-integration-plan-2026-12-30.md#2-resetting-world-below)). The first local night makes a new scenario and hands over everybody slain and met, from `drusniel.worldSim.slain.v1` in local storage and the resident memory.
+**Migration.** None from Python ([decision 2](lab-integration-plan-2026-12-31.md#2-resetting-world-below)). The first local night makes a new scenario and hands over everybody slain and met, from `drusniel.worldSim.slain.v1` in local storage and the resident memory.
 
 **Hidden coupling.**
 
@@ -177,7 +177,7 @@ to measure.
 | `config/sleep.yaml` | `backend: local` |
 | `scripts/export-world-sim.mjs` *(new)* | Writes `public/world-sim/` with the library, in Node. With `--check` it fails when the files are out of date |
 | `vite.config.js` | The simulator proxy only when `backend: http` |
-| `docs/guides/gameplay/sleep-and-simulation-2026-12-31.md`, `docs/guides/gameplay/world-sim-residents-2026-12-18.md` | How it works now |
+| `docs/guides/gameplay/sleep-and-simulation-2026-12-31.md`, `docs/guides/gameplay/world-sim-residents-2026-12-31.md` | How it works now |
 
 **The export changes who has an introduction** and the look of checksums. The 1,699 ids stay. Compare before and after and look at a few residents by hand.
 

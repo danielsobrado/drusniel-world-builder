@@ -14,6 +14,7 @@ import {
   setMasterVolume,
   setMusicVolume,
 } from '../audio/index.js';
+import { TalkSettings } from '../talk/TalkSettings.js';
 import { NATURAL_EDITOR_UI_CONFIG } from './NaturalEditorUiConfig.generated.js';
 
 function readStoredBoolean(key) {
@@ -230,6 +231,7 @@ class NaturalPlayerSettings {
     this.difficulty = this.host.querySelector('[data-natural-setting="difficulty"]');
     this.difficultyAbout = this.host.querySelector('[data-natural-difficulty-about]');
     this.autoHide = this.host.querySelector('[data-natural-setting="hud-auto-hide"]');
+    this.difficulty.closest('.natural-player-setting').after(...new TalkSettings().element.children);
     this.bind();
   }
 

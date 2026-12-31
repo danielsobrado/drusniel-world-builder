@@ -1,0 +1,104 @@
+.talk-panel {
+  position: absolute;
+  right: 0;
+  bottom: var(--ds-edge-y, 24px);
+  left: 0;
+  z-index: 30;
+  display: grid;
+  gap: var(--ds-space-3, 12px);
+  width: min(560px, calc(100vw - 32px));
+  margin: 0 auto;
+  padding: var(--ds-space-4, 16px);
+  border: 1px solid var(--ds-border-gold, rgb(184 161 118 / 34%));
+  border-radius: var(--ds-radius-md, 6px);
+  background: var(--ds-surface-obsidian-strong, rgb(16 21 25 / 94%));
+  box-shadow: var(--ds-shadow-card);
+  color: var(--ds-parchment, #e5dcc8);
+  font: 400 14px/1.45 var(--ds-font-ui, Inter, sans-serif);
+  pointer-events: auto;
+}
+
+.talk-panel [hidden],
+.talk-panel[hidden] {
+  display: none;
+}
+
+.talk-panel__head {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+}
+
+.talk-panel__head .talk-panel__button {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+}
+
+.talk-panel__name {
+  font: 600 16px/1.2 var(--ds-font-display, Georgia, serif);
+}
+
+.talk-panel__trade,
+.talk-panel__plain {
+  color: var(--ds-muted-silver, #a6adb0);
+  font-size: 12px;
+}
+
+.talk-panel__log {
+  display: grid;
+  gap: var(--ds-space-2, 8px);
+  max-height: 32vh;
+  overflow-y: auto;
+}
+
+.talk-panel__line,
+.talk-panel__notice {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.talk-panel__line--assistant {
+  font-family: var(--ds-font-lore, Georgia, serif);
+}
+
+.talk-panel__line--user {
+  justify-self: end;
+  color: var(--ds-antique-gold, #b8a176);
+}
+
+.talk-panel__progress {
+  width: 100%;
+  accent-color: var(--ds-antique-gold, #b8a176);
+}
+
+.talk-panel__form {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--ds-space-2, 8px);
+}
+
+.talk-panel__input,
+.talk-panel__button {
+  padding: 8px 12px;
+  border: 1px solid var(--ds-border-gold, rgb(184 161 118 / 34%));
+  border-radius: var(--ds-radius-sm, 4px);
+  background: var(--ds-surface-slate, rgb(48 58 64 / 76%));
+  color: inherit;
+  font: inherit;
+}
+
+.talk-panel__button {
+  justify-self: start;
+  cursor: pointer;
+}
+
+.talk-panel__button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.talk-panel__input:focus-visible,
+.talk-panel__button:focus-visible {
+  outline: 2px solid var(--ds-antique-gold, #b8a176);
+  outline-offset: 1px;
+}

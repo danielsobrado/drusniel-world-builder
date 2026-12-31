@@ -1,6 +1,6 @@
 # Lab integration: Stones
 
-Part of the [lab integration plan](lab-integration-plan-2026-12-30.md). PRs 5, 6 and 17. Library head `696a4f0`, version 0.1.0-beta.2; pinned
+Part of the [lab integration plan](lab-integration-plan-2026-12-31.md). PRs 5, 6 and 17. Library head `696a4f0`, version 0.1.0-beta.2; pinned
 here at `94a51a3`, version 0.1.0-beta.1, 411 commits behind.
 
 ## What we use, and what the check showed

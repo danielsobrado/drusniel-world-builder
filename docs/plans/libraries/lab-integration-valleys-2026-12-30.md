@@ -1,6 +1,6 @@
 # Lab integration: Valleys
 
-Part of the [lab integration plan](lab-integration-plan-2026-12-30.md). PRs 19, 20 and 21. Library `d13698f`, pinned as a tool of the build: the game itself does not import it.
+Part of the [lab integration plan](lab-integration-plan-2026-12-31.md). PRs 19, 20 and 21. Library `d13698f`, pinned as a tool of the build: the game itself does not import it.
 
 [Visual cohesion](lab-integration-visual-cohesion-2026-12-31.md) extends this track. PR 20 tests the existing deciduous variants.
 PRs 35–37 separately compare planted edges, grass cost and House grove crowns across regions.

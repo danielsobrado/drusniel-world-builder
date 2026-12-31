@@ -2,7 +2,7 @@
 
 Three pieces of work, nine PRs. The House library learns the game's stone corners and trim, so a later swap keeps the towns as they are. Built town meshes are kept on disk and shared between towns. The eight surfaces that towns bake at run time become files.
 
-This plan details PRs 23, 24 and 28 of the [lab integration plan](lab-integration-plan-2026-12-30.md) and corrects them where the code says otherwise. It keeps that plan's numbers and adds 29 to 31.
+This plan details PRs 23, 24 and 28 of the [lab integration plan](lab-integration-plan-2026-12-31.md) and corrects them where the code says otherwise. It keeps that plan's numbers and adds 29 to 31.
 
 **How to read it.** `houses:` and `textures:` start a path in those labs. Other paths are in the world builder. *(new)* marks a file that does not exist yet. A "PR" is a landing unit: a short series of commits on `main`. "Counted here" means Node 22 on 30 Dec 2026 with the world builder at `e00a97d` and the House Lab at `53d4007`. "Estimate" shows its arithmetic. "To measure" has no number yet.
 

@@ -324,8 +324,10 @@ The switch to local simulation has landed. See [sleep and the World Simulator](.
 | Stay in Python | Works today, with its settings and tests; the game does not use it | Needs the Python service for that feature |
 | Move to TypeScript | One engine | A browser cannot hold a provider key safely, so it needs a small server again |
 
-**Recommendation: keep it in Python** as an authoring tool. The library's own templates (`tell`, `reply`, `ask`) can serve the
-game without a model. Decide again when the game needs live dialogue.
+**Decision (2026-12-31): narration stays in Python** as an authoring tool. **Live dialogue is tried in the game**, with a small
+model in the player's own browser, so neither a server nor a key is needed. It is a player's setting, off at first, and only talks: see
+[talking to townspeople](../../guides/gameplay/townsperson-talk-2026-12-31.md). The library's own templates (`tell`, `reply`,
+`ask`) remain what serves the game without a model.
 
 ### 4. What Valleys replaces
 

@@ -53,6 +53,8 @@ have heard: "You must be the traveller my sister Ana Vale spoke of." The family 
 against them for good, met or not, and the plate says so, but only if they know: see
 [what a killing leads to](combat-2026-12-30.md#what-a-killing-leads-to).
 
+**They can be talked to,** where the player has turned it on in Settings: see [talking to townspeople](townsperson-talk-2026-12-31.md).
+
 **After sleep.** While the player sleeps the simulator runs, and the town takes its people as they are in the morning: see
 [sleep and the World Simulator](sleep-and-simulation-2026-12-31.md).
 
@@ -76,7 +78,6 @@ pilot).
 ## Not yet
 
 - Friends of somebody the player has met do not hear of it.
-- There is no conversation in the game.
 - Simulated homes are not matched to the game's houses.
 - Residents above ground do not follow a time of day. Those in cities and holds below do.
 - Outlaws are in the bandit camps, not in town: see [bandits with a name](wildlife-and-bandits-2026-12-31.md#bandits-with-a-name).

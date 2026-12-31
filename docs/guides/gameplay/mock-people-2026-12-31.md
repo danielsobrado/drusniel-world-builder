@@ -23,7 +23,7 @@ switched off.
 | --- | --- |
 | Races, outfits, everyday wear, bandits | [`config/mock-people.yaml`](../../../config/mock-people.yaml) |
 | Which races a town has | `towns` in [`config/region-peoples.yaml`](../../../config/region-peoples.yaml) |
-| Who is the simulator's, with a race of their own | [World Simulator residents](world-sim-residents-2026-12-18.md) |
+| Who is the simulator's, with a race of their own | [World Simulator residents](world-sim-residents-2026-12-31.md) |
 | How many people a place has | `people` of its archetype in `config/instanced-locations.yaml`; `residents` in `config/exploration.yaml` for towns |
 | Where they walk below ground, and what they do at which hour | [`locations/residents/`](../../../src/editor/locations/residents/LocationResidents.js) |
 | Drawing | [`Crowd`](../../../src/editor/people/Crowd.js): one draw call for all of one look |

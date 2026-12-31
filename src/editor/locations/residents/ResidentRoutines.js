@@ -89,7 +89,18 @@ export class ResidentRoutines {
     }
   }
 
+  #turn(person, heading, seconds) {
+    const turn = heading - person.yaw;
+    person.yaw += Math.atan2(Math.sin(turn), Math.cos(turn)) * Math.min(1, TURN * seconds);
+  }
+
   #advance(person, seconds, hour) {
+    if (person.listening) {
+      this.#turn(person, Math.atan2(person.listening.x - person.x, person.listening.z - person.z), seconds);
+      person.stride = towards(person.stride, 0, EASE * seconds);
+      person.working = false;
+      return;
+    }
     const { walks } = this, { record } = person, abroad = this.#abroad(person, hour), standing = person.here === person.next;
     if (standing) {
       person.stay -= seconds;
@@ -122,8 +133,7 @@ export class ResidentRoutines {
       }
     } else if (record.work && person.here === record.work.point) person.heading = record.work.yaw;
     else if (person.company) person.heading = Math.atan2(person.company.x - person.x, person.company.z - person.z);
-    const turn = (person.heading ?? person.yaw) - person.yaw;
-    person.yaw += Math.atan2(Math.sin(turn), Math.cos(turn)) * Math.min(1, TURN * seconds);
+    this.#turn(person, person.heading ?? person.yaw, seconds);
     person.stride = towards(person.stride, Number(walking), EASE * seconds);
     // Off the streets there is no room to pass, so one keeps to the middle.
     person.aside = towards(person.aside, Number(walking && person.passing && !walks.narrow.has(person.here) && !walks.narrow.has(person.next)), EASE * 0.5 * seconds);

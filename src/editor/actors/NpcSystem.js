@@ -247,6 +247,12 @@ export class NpcSystem {
       const dx = entry.target.x - entry.x, dz = entry.target.z - entry.z, distance = Math.hypot(dx, dz);
       const from = { x: entry.x, z: entry.z }, roused = this.confront(entry, stranger, step);
       if (roused) this.fade(entry, entry.definition.clips.walk);
+      else if (entry.listening) {
+        this.fade(entry, 'idle');
+        const mover = { yaw: entry.root.rotation.y };
+        turnTo(mover, Math.atan2(entry.listening.x - entry.x, entry.listening.z - entry.z), step);
+        entry.root.rotation.y = mover.yaw;
+      }
       else if (distance <= (entry.target.meeting ? 0 : ARRIVE_DISTANCE)) {
         entry.wait -= step; this.fade(entry, 'idle');
         if (entry.wait <= 0) { entry.target = this.pickTarget(entry); entry.wait = (entry.walker?.stopSeconds ?? 1) + entry.random() * 3; }

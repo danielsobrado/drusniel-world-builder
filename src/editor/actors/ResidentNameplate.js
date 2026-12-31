@@ -29,6 +29,50 @@ export class ResidentNameplate {
     parent?.append(this.element);
     this.current = null;
     this.before = null;
+    this.offer = null;
+    this.engaged = null;
+  }
+  /** Who stands beside the player and can be spoken to; null for nobody and for those who mean harm. */
+  get partner() {
+    const { entry, person } = this.current ?? {};
+    return person && !entry.record.hostile ? { person, trade: entry.record.professionTitle } : null;
+  }
+  /**
+   * What can be done with whoever stands there, or a remark on why not.
+   * @param {?{ action?: string, key?: string, note?: string }} offer
+   */
+  setOffer(offer) {
+    this.offer = offer;
+    if (this.current && !this.engaged) this.show(this.current.entry);
+  }
+  /**
+   * Keeps whoever stands there with the player, who faces them, until released.
+   * @param {() => void} onParted they are no longer there
+   * @returns {() => void} releases them
+   */
+  engage(onParted) {
+    const { entry, id } = this.current;
+    this.engaged = { entry, id, onParted };
+    hudInteractionBus.clear(this.sourceId);
+    return () => {
+      if (!this.engaged) return;
+      this.engaged.entry.listening = null;
+      this.engaged = null;
+      if (this.current) this.show(this.current.entry);
+    };
+  }
+  /** Those who listen stand still and face whom they listen to. */
+  #hold(entries, focus) {
+    const { engaged } = this;
+    if (focus) for (const entry of entries) {
+      if (entry.record.id !== engaged.id) continue;
+      if (entry.vigour?.slain || Math.hypot(entry.x - focus.x, entry.z - focus.z) > this.settings.nameplateMeters * 2) break;
+      entry.listening = focus;
+      engaged.entry = entry;
+      return true;
+    }
+    engaged.onParted();
+    return false;
   }
   nearest(entries, focus) {
     let best = null, bestDistance = this.settings.nameplateMeters;
@@ -40,12 +84,13 @@ export class ResidentNameplate {
     return best;
   }
   update(entries, focus) {
+    if (this.engaged && this.#hold(entries, focus)) return;
     const entry = focus ? this.nearest(entries, focus) : null;
     const person = entry?.record.person ?? null;
     // The same person in a newer export, as after sleeping beside them, is shown anew but not met again.
     if (person === (this.current?.person ?? null)) return;
     const still = person && entry.record.id === this.current?.id;
-    this.current = person && { id: entry.record.id, person };
+    this.current = person && { id: entry.record.id, person, entry };
     if (!entry) {
       hudInteractionBus.clear(this.sourceId);
       this.element.hidden = true;
@@ -53,11 +98,15 @@ export class ResidentNameplate {
       return;
     }
     if (!still) this.before = this.memory.remember(entry.record.id);
-    const { before } = this, { greeting, regard } = person, known = before || regard === 'met' || regard === 'grudge';
+    this.show(entry);
+  }
+  show(entry) {
+    const { person } = entry.record, { before } = this, { greeting, regard } = person, known = before || regard === 'met' || regard === 'grudge';
     const subtitle = [entry.record.professionTitle, person.workplace].filter(Boolean).join(' · ');
     const said = known ? line(person.hooks?.[0]) || `Seems ${person.mood}.` : line(person.introduction);
     const snippet = [greeting, said].filter(Boolean).join(' ');
-    const footnote = regard === 'grudge' ? 'Holds a grudge against you' : before ? `Met ${before.times + 1} times` : known ? 'Met before' : 'First meeting';
+    const offer = entry.record.hostile ? null : this.offer;
+    const remark = regard === 'grudge' ? 'Holds a grudge against you' : before ? `Met ${before.times + 1} times` : known ? 'Met before' : 'First meeting', footnote = [remark, offer?.note].filter(Boolean).join(' · ');
 
     if (hudInteractionBus.hasConsumers) {
       this.element.hidden = true;
@@ -65,6 +114,8 @@ export class ResidentNameplate {
         kind: 'npc',
         target: person.name,
         subtitle,
+        action: offer?.action,
+        key: offer?.key,
         snippet,
         footnote,
       });

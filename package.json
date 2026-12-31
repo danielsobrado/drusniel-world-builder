@@ -168,6 +168,7 @@
     "@drusniel/procedural-stone": "github:danielsobrado/drusniel-procedural-stones#459848e6eba1e1926b028c14a5380008c6970546",
     "@drusniel/procedural-valleys": "github:danielsobrado/drusniel-procedural-valleys#d13698fce3bbcbef838fba404b19616e59214e98",
     "@elevenlabs/elevenlabs-js": "^2.86.0",
+    "@mlc-ai/web-llm": "0.2.89",
     "@xyflow/react": "^13.0.3",
     "js-yaml": "4.3.3",
     "meshoptimizer": "^1.2.0",

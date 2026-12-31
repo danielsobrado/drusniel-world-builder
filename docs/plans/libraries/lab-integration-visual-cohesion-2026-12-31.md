@@ -1,6 +1,6 @@
 # Visual cohesion across Houses, Valleys and World Builder
 
-[Integration plan](lab-integration-plan-2026-12-30.md) · [Gauntlet loop and critic prompts](lab-integration-visual-gauntlet-2026-12-30.md) · [Project status](../../status.md)
+[Integration plan](lab-integration-plan-2026-12-31.md) · [Gauntlet loop and critic prompts](lab-integration-visual-gauntlet-2026-12-30.md) · [Project status](../../status.md)
 
 **The first scene is a walk from a meadow to a lit workshop.** At a distance the workshop needs a readable roof and
 a break in the trees where the road enters town. At the wall the grass should thin into worn soil. From the street,

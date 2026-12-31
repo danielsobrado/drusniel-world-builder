@@ -250,7 +250,7 @@ asynchronously compiled passes; add only presets that generate in seconds.
 
 Residents are the World Simulator's named people wherever its export in
 `public/world-sim/` covers a town, in its streets and in its city below, loaded on approach — see
-[world-sim residents](docs/guides/gameplay/world-sim-residents-2026-12-18.md). They keep the
+[world-sim residents](docs/guides/gameplay/world-sim-residents-2026-12-31.md). They keep the
 simulator's person ids; towns the export does not cover keep cosmetic residents.
 
 ## Grown buildings
@@ -329,6 +329,13 @@ scenario from the game, and go through `WorldSimulatorClient`. Before each night
 (`ResidentMemory`).
 Its rules are the Population Simulator's, in that library's repository: change them there, move the pin and run `npm run export:world-sim`.
 The rules of the Python one in `world-simulator/` are frozen since 2026-12-30; it stays for narration, its workbench and old scenarios.
+
+## Talking to townspeople
+
+A player's setting, off at first, has a language model in the browser speak for the simulator's people — see
+[talking to townspeople](docs/guides/gameplay/townsperson-talk-2026-12-31.md). It only talks: its words never reach the simulator, a save or a
+command. It is told only the fields `personFacts` names, never a whole record, which can hold secrets. Nothing of it loads before
+the player agrees, and closing the panel frees it. Keep `src/editor/talk/core/` free of the game, three.js and the page's elements.
 
 ## Asset registry
 

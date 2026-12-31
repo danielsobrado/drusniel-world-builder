@@ -1,6 +1,6 @@
 # Lab integration: NPCs
 
-Part of the [lab integration plan](lab-integration-plan-2026-12-30.md). PRs 7, 8 and 22. Library head `43b5674`, version 0.1.0-beta.1; pinned here at
+Part of the [lab integration plan](lab-integration-plan-2026-12-31.md). PRs 7, 8 and 22. Library head `43b5674`, version 0.1.0-beta.1; pinned here at
 `35ae819`, one commit behind. That commit changes only the licence.
 
 ## What we use, and what the check showed

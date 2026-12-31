@@ -103,6 +103,7 @@ import { SKY_PRESETS } from './editor/stylized/sky/SkyPresets.js';
 import { DayNightCycle, TIME_PRESET_ANCHORS } from './editor/stylized/sky/dayNightCycle.js';
 import mockPeopleConfig from '../config/mock-people.yaml?compiled';
 import sleepConfig from '../config/sleep.yaml?compiled';
+import talkConfig from '../config/talk.yaml?compiled';
 import combatConfig from '../config/combat.yaml?compiled';
 import musicConfig from '../config/music.yaml?compiled';
 import wildlifeConfig from '../config/wildlife.yaml?compiled';
@@ -112,6 +113,9 @@ import { PeopleLibrary } from './editor/people/PeopleLibrary.js';
 import { Sleep } from './editor/sleep/Sleep.js';
 import { SleepCurtain } from './editor/sleep/SleepCurtain.js';
 import { ResidentMemory } from './editor/actors/ResidentMemory.js';
+import { TownspersonTalk } from './editor/talk/TownspersonTalk.js';
+import { TalkPanel } from './editor/talk/TalkPanel.js';
+import { TalkStore } from './editor/talk/core/TalkStore.js';
 import { createSimulatorBackend } from './editor/sleep/createSimulatorBackend.js';
 import { contentLibraryUrl } from './editor/ui/panels/contentLibrary.js';
 import { WorldSimulatorClient } from './editor/sleep/WorldSimulatorClient.js';
@@ -904,7 +908,8 @@ const kitTowns = kitTownsEnabled();
     atmosphericBudget: terrainView.stylizedConfig?.enhancements?.atmosphericPassAdmission ? terrainView.stylizedConfig.enhancements.atmosphericPassBudget : null,
   });
   resources.own(locations);
-  locationKeyHandler = (event) => locations.handleKey(event);
+  let talk = null;
+  locationKeyHandler = (event) => talk?.handleKey(event) || locations.handleKey(event);
 
   controller = new TerrainAwareEditorController({
     tileMap,
@@ -2028,6 +2033,10 @@ const settlementGroundBounce = new SettlementGroundBounce(
   });
   if (worldMusic) resources.own(worldMusic);
   simulated = { roster: exploration.residents.people, nameplate: exploration.nameplate };
+  if (exploration.nameplate) {
+    talk = resources.own(new TownspersonTalk({ config: talkConfig, parent: ui.viewport, overlays: gameplayOverlayController,
+      nameplate: exploration.nameplate, store: new TalkStore({ config: talkConfig }), createPanel: (options) => new TalkPanel(options) }));
+  }
   const sleepCurtain = new SleepCurtain({ parent: ui.viewport, overlays: gameplayOverlayController });
   resources.own(sleepCurtain);
   sleep = new Sleep({

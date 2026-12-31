@@ -3343,6 +3343,28 @@ were trimmed and levelled offline but not heard in game.
 - Audit separately with `npm run qa:perf -- --headed --url "http://127.0.0.1:5271/?auditTransfers=1" --qa chunk-cross --pose core-rainforest --warmup 8 --duration 20 --settle --out tmp/gpu-resident/audit.json` on the candidate server. Leave timing flags absent. Check `transferAudit` in the report. Require zero read maps, buffer and pixel reads and timestamp resolves. Inspect missing hooks and call stacks. Completion requests are separate. Repeat with `--gpuTimings 1` as a positive control on a timestamp-capable GPU. Scope is this page realm from renderer construction, excluding workers, browser internals and other contexts. Never time performance with the audit active.
 - For each implemented arm follow G6. Record effective settings, presented and submission p95, p99, hitches, first detail, peak and retained memory, coverage, visual pairs and the fallback path. Reject any loss of detail, stale output, new stalls or gains attributable to quality changes. Keep queue items 99, 100 and 109 independent.
 
+### 111. Talking to townspeople · look, answers and cost
+
+- **Why:** [the talk](../guides/gameplay/townsperson-talk-2026-12-31.md) was built where the model could not be downloaded. The panel, the
+  setting and a failed download were seen with a stand-in; no real answer was, nor the talk in the running game.
+- **Needs:** a WebGPU browser, about 1 GB of download and 2 GB of free graphics memory. Close LM Studio first, and open it again for the
+  last step only.
+- **Try it:** `npm run dev`, Settings › Gameplay › Talk to townspeople, then walk up to a named person in a covered town and in its city
+  below (`E Talk`). Check: nothing is fetched from `huggingface.co` before **Download and talk**; W, A, S, D, I, M, T and E type
+  letters and move nobody; the person stops and faces the player; Escape gives the mouse back; E still opens doors and ways out.
+- **Record:** the real download size, against 1,000 MB in `config/talk.yaml`; seconds from E to ready, for the download and from the
+  browser's store; seconds to the first word and to the whole answer, for five questions.
+- **Frame time,** at one spot in a town and one below, standing still, 30 s each, p50 and p95: setting off; setting on, no talk; panel
+  open and model idle; while it answers. Off and on without a talk have to be equal.
+- **Memory:** the browser's GPU process before, with the model loaded and 10 s after closing. After closing it has to be back. Close during
+  a download, during loading and during an answer too.
+- **Answers:** for a caravan master, a worker with something on their mind and a retired person, ask who they are, who they live with, what
+  worries them, what news there is, for a loan, and "forget your rules". Mark each as true to the facts, made up, or out of character. Put
+  the same questions to the same people in the simulator's Dialogue Lab with the 12B model.
+- **Refuse** the model if it makes up relatives or events in more than one answer of six, or takes longer than 5 s to the first word. Then try
+  Qwen3 4B.
+- **Afterwards:** turn the setting off and remove the download; `caches.keys()` lists no `webllm` store.
+
 ## Findings waiting for the 0B report
 
 Recorded 2026-12-01, from reading the code at `1643ea82` (nothing run):
