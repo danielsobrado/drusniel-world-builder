@@ -48,6 +48,7 @@ export class InteriorResidency {
     const state = this.state;
     if (!state || (site && state.room.site !== site)) return;
     this.state = null;
+    this.air?.clear();
     this.atlas?.clear();
     releaseFrame(state);
     if (state.waiting) this.stopWorker();
@@ -69,6 +70,7 @@ export class InteriorResidency {
 
   reset() {
     this.release();
+    this.air?.reset();
     this.stopWorker();
     this.pending = false;
   }
@@ -138,6 +140,7 @@ export class InteriorResidency {
   update(view, focus, camera, now, shouldYield) {
     const room = this.advance(view, focus, camera, now, shouldYield);
     this.atlas?.transport?.update(view.terrainView.renderer, camera, this.atlas.weight.value);
+    this.air?.update(this.state, view.terrainView.renderer, camera, now);
     this.pending = Boolean(room && !room.failed && !this.state?.patch);
   }
 

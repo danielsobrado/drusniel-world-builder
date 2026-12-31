@@ -26,6 +26,20 @@ function nearest(field, from, direction, count, limit) {
   return depth;
 }
 
+export function blockerDepth(field, origin, dir, range, plane = vec3(0).toVar()) {
+  const boxes = () => nearest(field, origin, dir, field.count, range);
+  const depth = float(range).toVar();
+  if (field.tree) {
+    If(field.tree.end.greaterThan(0), () => {
+      const mesh = field.tree.trace(origin, dir, range, boxes, plane);
+      const wall = nearest(field, origin, dir, field.walls, range);
+      depth.assign(mesh.min(wall));
+      If(wall.lessThan(mesh), () => { plane.assign(vec3(0)); });
+    }).Else(() => { depth.assign(boxes()); });
+  } else depth.assign(boxes());
+  return depth;
+}
+
 function shadowKernel(field, source) {
   const { side, range } = field;
   return Fn(() => {
@@ -34,17 +48,8 @@ function shadowKernel(field, source) {
     const p = vec2(pixel).add(0.5).mul(2 / side).sub(1);
     const z = float(1).sub(p.x.abs()).sub(p.y.abs());
     const dir = vec3(z.lessThan(0).select(fold(p), p), z).normalize();
-    const boxes = () => nearest(field, source.xyz, dir, field.count, range);
-    const depth = float(range).toVar();
     const plane = vec3(0).toVar();
-    if (field.tree) {
-      If(field.tree.end.greaterThan(0), () => {
-        const mesh = field.tree.trace(source.xyz, dir, range, boxes, plane);
-        const wall = nearest(field, source.xyz, dir, field.walls, range);
-        depth.assign(mesh.min(wall));
-        If(wall.lessThan(mesh), () => { plane.assign(vec3(0)); });
-      }).Else(() => { depth.assign(boxes()); });
-    } else depth.assign(boxes());
+    const depth = blockerDepth(field, source.xyz, dir, range, plane);
     textureStore(field.shadow, pixel, vec4(depth, plane));
   })().compute(side * side, [64]).setName('held-light-shadow');
 }

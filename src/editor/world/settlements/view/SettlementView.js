@@ -422,6 +422,7 @@ export class SettlementView {
     this.pavingRoot.visible = this.enabled;
     this.skyline.root.visible = this.enabled;
     if (!this.enabled) {
+      this.playableRooms?.air?.reset();
       this.terrainView.interiorResidency?.reset();
       if (this.selectionJob) this.cancelSelection();
       return;
@@ -533,7 +534,7 @@ export class SettlementView {
     if (this.playableRooms && this.playableRooms.profile.mode !== 'base' && !view.interiorResidency &&
         !view.interiorReview && !view.interiorConstruction && !view.interiorCells) {
       this.playableRooms.update(this, focus, camera, timestamp, shouldYield);
-    }
+    } else this.playableRooms?.air?.reset();
     placeSettlementRows(this);
     this.pool.groups.update(camera, view.scene);
     PerfCounters.inc('settlementViewCpuMs', performance.now() - started);
@@ -543,6 +544,7 @@ export class SettlementView {
     this.disposed = true;
     this.unsubscribePreparation();
     this.reset();
+    this.playableRooms?.air?.shaft.pane.dispose();
     this.playableRooms?.atlas?.dispose();
     this.pool.dispose();
     this.skyline.dispose();

@@ -27,8 +27,23 @@ export function registerInteriorLighting(config, search) {
     || ![t.range, t.power, t.softness, t.threshold, t.edge, t.indirect].every(v => Number.isFinite(v) && v > 0))) {
     throw new Error('Invalid room transport profile');
   }
+  const a = config.atmosphere;
+  const bounded = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
+  const positive = v => Number.isFinite(v) && v > 0;
+  if (a && (!bounded(a.depthSide, 16, 128) || !bounded(a.samples, 2, 12) || !bounded(a.dustLayers, 0, 5)
+    || !(a.anisotropy >= 0 && a.anisotropy <= 0.75) || !(a.torchFill >= 0 && a.torchFill <= 1)
+    || ![a.sunStep, a.entranceFade, a.referenceDaylight].every(positive))) throw new Error('Invalid room atmosphere');
+  for (const m of Object.values(config.microdetail ?? {})) {
+    if (!Array.isArray(m.scale) || m.scale.length !== 2 || !m.scale.every(positive)
+      || ![m.relief, m.variation, m.contrast].every(v => Number.isFinite(v) && v >= 0 && v <= 0.5)) {
+      throw new Error('Invalid room microdetail');
+    }
+  }
   settings = ['base', 'nearby', 'landmark'].includes(mode)
-    ? { ...config, mode, torch: search.get('interiorTorch') === '1',
+    ? { ...config, mode,
+      atmosphere: search.get('interiorAir') === '0' ? null : a,
+      microdetail: search.get('interiorDetail') === '0' ? null : config.microdetail,
+      torch: search.get('interiorTorch') === '1',
       transport: search.get('interiorTransport') === '0' ? null : t && { ...t,
         meshShadows: t.meshShadows && search.get('interiorMeshShadows') !== '0' }, gpu: search.get('interiorFade') !== 'cpu' } : null;
 }

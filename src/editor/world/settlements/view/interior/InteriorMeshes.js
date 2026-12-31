@@ -1,10 +1,11 @@
 import * as THREE from 'three/webgpu';
-import { attribute, float, mix, sin, smoothstep, texture, uv, vec3 } from 'three/tsl';
+import { attribute, float, fwidth, mix, sin, smoothstep, texture, uv, vec3 } from 'three/tsl';
 import { WORLD_NOISE_LAYERS } from '../../../../stylized/worldNoiseLayout.js';
 import { worldNoiseField } from '../../../../stylized/worldNoise.js';
 import { getForgedIronPbrMaps } from '../../../../assets/detailPbrMaps.js';
 import { gradeTownMaterial } from '../../../../../render/materials/townGrade.js';
 import { openingLight, openingNight, paneLight, roomFireGain } from './OpeningLight.js';
+import { materialDetail } from './RoomMicrodetail.js';
 import { plainFinish, roomSurface } from './RoomSurface.js';
 import { glassAfterglow } from './PatchGlow.js';
 import { sourceFlicker, emberMaterial, flameMaterial, flicker, FIRE_MEAN, sparkMaterial } from './FireMaterials.js';
@@ -58,12 +59,15 @@ function relief(arm, normal) {
 const CONTRAST = Object.freeze({ plaster: 0.3 });
 
 export function litMaterial(set, contrast = 1, glow = null, response = null, key = null, wareFinishes = false) {
-  const spec = response?.materials[key];
+  const role = key === 'furnishings' && response?.microdetail ? 'props' : key;
+  const spec = response?.materials[role];
   const arm = set?.arm && texture(set.arm, uv());
   const normal = set?.normal && texture(set.normal, uv()).rgb.mul(2).sub(1);
-  const surface = spec && roomSurface(spec, arm, normal);
+  const original = spec && roomSurface(spec, arm, normal);
+  const detail = response?.microdetail?.[role];
+  const surface = original && detail ? materialDetail(original, key, detail) : original;
   const material = new THREE.MeshBasicNodeMaterial();
-  const tint = attribute('color', 'vec4').rgb;
+  const tint = attribute('color', 'vec4').rgb.mul(surface?.tint ?? 1);
   if (wareFinishes && surface) {
     const finish = plainFinish(surface, uv(), tint);
     material.colorNode = lit(tint.mul(finish.metal.oneMinus()), glow, response, finish);
@@ -87,7 +91,10 @@ export function litMaterial(set, contrast = 1, glow = null, response = null, key
 function clothMaterial(glow, response) {
   const material = new THREE.MeshBasicNodeMaterial();
   const grit = worldNoiseField(WORLD_NOISE_LAYERS.micro)(uv().mul(1.7)).r;
-  const weave = sin(uv().x.mul(260)).mul(sin(uv().y.mul(260))).mul(0.06).add(0.97);
+  const thread = uv().mul(260);
+  const footprint = fwidth(thread);
+  const resolved = smoothstep(1, Math.PI, footprint.x.max(footprint.y)).oneMinus();
+  const weave = sin(thread.x).mul(sin(thread.y)).mul(resolved).mul(0.06).add(0.97);
   material.colorNode = lit(attribute('color', 'vec4').rgb.mul(grit.mul(0.5).add(0.75)).mul(weave), glow, response);
   return material;
 }

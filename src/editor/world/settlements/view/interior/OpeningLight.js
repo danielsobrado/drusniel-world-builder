@@ -62,21 +62,21 @@ export function openingLight(glow = null, surface = null, shade = light => light
   const sky = openingFill.mul(dot(weights, vec3(1)));
   const diffuse = varying((sample ? max(vec3(0), sky.add(openingFill.mul(sample.tint))) : sky).add(direct).add(bounced));
   const mask = detail.mod(4);
-  const patch = windowProjection(settlementSunlight.direction, side, forward, mask, surface?.normal);
+  const env = surface?.environment;
+  let active = float(1);
+  if (env) {
+    const offset = positionWorld.xz.sub(env.frame.xy);
+    const p = vec2(dot(offset, env.frame.zw), dot(offset, vec2(env.frame.w, env.frame.z.negate())));
+    const inside = step(abs(p), env.extent);
+    active = inside.x.mul(inside.y);
+  }
+  const patch = windowProjection(settlementSunlight.direction, side, forward, mask, surface?.normal, surface?.shaft, active);
   const key = openingKey.mul(windowGain);
   if (!glow && !surface) return shade(diffuse.add(key.mul(patch)));
   const local = attribute('windowFrame', 'vec4').sub(0.5).mul(FRAME_SPAN);
   const finish = light => {
     if (!surface) return shade(light);
     const frame = varying(vec4(right, mask.mod(2), floor(mask.mul(0.5))));
-    const env = surface.environment;
-    let active = float(1);
-    if (env) {
-      const offset = positionWorld.xz.sub(env.frame.xy);
-      const p = vec2(dot(offset, env.frame.zw), dot(offset, vec2(env.frame.w, env.frame.z.negate())));
-      const inside = step(abs(p), env.extent);
-      active = inside.x.mul(inside.y);
-    }
     const lit = surface.gain ? shade(light).add(roomReflection(surface, local, frame, settlementSunlight.direction,
       openingFill, openingKey, diffuse, active)) : shade(light);
     if (!surface.shaft) return lit;

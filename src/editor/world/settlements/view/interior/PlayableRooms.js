@@ -1,5 +1,6 @@
 import { interiorLighting } from '../../../../../config/InteriorLighting.js';
 import { InteriorResidency } from './InteriorResidency.js';
+import { RoomAtmosphere } from './RoomAtmosphere.js';
 import { RoomTransport } from './RoomTransport.js';
 import { RoomLightAtlas } from './RoomLightAtlas.js';
 import { roomMood, validateMoods } from './RoomMood.js';
@@ -22,10 +23,14 @@ export function playableRooms(view) {
     transfer.meshShadows = profile.transport.meshShadows;
     owner.atlas.transport = new RoomTransport(profile.transport, owner.atlas.emitters, profile.torch);
   }
+  if (owner.atlas?.transport && profile.atmosphere && profile.indoor) {
+    owner.air = new RoomAtmosphere(profile, owner.atlas.transport);
+  }
   owner.decorate = site => {
     const region = site.plan.profile;
     const realm = region?.hasRegionalIdentity ? region.identity?.loreRealm : null;
-    site.interiorResponse = { ...profile.response, atlas: owner.atlas, highlightGain: profile.highlightGain };
+    site.interiorResponse = { ...profile.response, atlas: owner.atlas, highlightGain: profile.highlightGain,
+      shaft: owner.air?.shaft, environment: owner.air?.environment, microdetail: profile.microdetail };
     site.interiorGlow = townGlow(profile.patchGlow, realm) ?? sunlightReturn(profile.sunReturn);
     site.lightingFor = building => {
       const landmark = profile.mode === 'landmark' || profile.landmarks.kinds.includes(building.kind);

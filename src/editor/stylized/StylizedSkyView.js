@@ -492,7 +492,12 @@ export class StylizedSkyView {
     // graph owns the output it reads the scale itself and the renderer stays
     // at its neutral 1, so only write the renderer when it tone-maps.
     writeLookGrade(look);
-    this.applyExposure(this.terrainView.interiorCells?.budget?.adaptation.scale ?? 1);
+    this.applyExposure(this.roomAdaptation()?.scale ?? 1);
+  }
+
+  roomAdaptation() {
+    const view = this.terrainView;
+    return view.interiorCells?.budget?.adaptation ?? view.settlementView?.playableRooms?.air?.adaptation;
   }
 
   applyExposure(indoorScale) {
@@ -543,8 +548,9 @@ export class StylizedSkyView {
           || (this.sunHazeFog && this.terrainView.scene.fog !== this.sunHazeFog.skyFog));
       this.terrainView.godRays.forestGain = this.forestAir.shafts;
     }
-    if (budget || this.indoorExposure) this.applyExposure(budget?.adaptation.scale ?? 1);
-    this.indoorExposure = Boolean(budget);
+    const scale = this.roomAdaptation()?.scale ?? 1;
+    if (scale !== 1 || this.indoorExposure) this.applyExposure(scale);
+    this.indoorExposure = scale !== 1;
     if (this.cloudNoiseCache && !covered) {
       const projected = cloudShadowUniforms.sunProjected.value;
       const wrapped = this.cameraWorldPosition.value;

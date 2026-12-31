@@ -43,7 +43,7 @@ response:
     props: { roughness: 0.52, gain: 0.55 }
     plain: { roughness: 0.68, gain: 0.32 }
 
-# Active only in nearby sunlight review with indoor enabled. Distances in metres.
+# Shared by playable WebGPU rooms and indoor streaming review. Distances in metres.
 indoor:
   exitLead: 1.6
   portalMargin: 0.28

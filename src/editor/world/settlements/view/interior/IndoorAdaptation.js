@@ -9,6 +9,12 @@ export class IndoorAdaptation {
     Object.assign(this, { stops, enterSeconds, leaveSeconds, maxStepMs });
   }
 
+  reset() {
+    this.current = 0;
+    this.scale = 1;
+    this.last = undefined;
+  }
+
   update(now, amount) {
     const elapsed = Math.min(this.maxStepMs, Math.max(0, now - (this.last ?? now)));
     this.last = now;
