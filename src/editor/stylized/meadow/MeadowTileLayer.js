@@ -1,3 +1,5 @@
+import { frame } from '../../../config/FrameArchitecture.js';
+import { MeadowRankCache } from './MeadowRankCache.js';
 import { PerfCounters } from '../../performance/qa/PerfCounters.js';
 import { createCompaction } from './meadowGrassCompaction.js';
 import { MeadowGrassBatches } from './MeadowGrassBatches.js';
@@ -72,6 +74,10 @@ export class MeadowTileLayer {
     this.batches = new MeadowGrassBatches({ scene, templates, material, name, renderOrder, boundsPadding, getDrawPreparation, lazyPages });
     this.tiles = new Map();
     this.pools = new Map(Object.keys(templates).map((band) => [band, []]));
+    this.ranks = frame.grassCache && this.stablePrefixes
+      ? new MeadowRankCache((band, output) => this.release(band, output)) : null;
+    this.nextRecovery = Infinity;
+    this.generation = 0;
     this.buildSerial = 0;
     this.frameSerial = 0;
     this.updateSerial = 0;
@@ -116,6 +122,22 @@ export class MeadowTileLayer {
 
   update(camera, origin, deadline, time = performance.now() / 1000, viewCone = null, buildEnabled = true, frameId = null) {
     this.time = time;
+    const store = this.ground.terrainView?.worldStore;
+    if (this.store !== store || this.generator !== store?.generator || this.baseRevision !== store?.baseTerrainRevision
+        || this.worldEpoch !== store?.worldStateEpoch) {
+      this.store = store;
+      this.generator = store?.generator;
+      this.baseRevision = store?.baseTerrainRevision;
+      this.worldEpoch = store?.worldStateEpoch;
+      this.generation++;
+      for (const [key, tile] of this.tiles) this.retire(key, tile);
+      this.ranks?.clear();
+      this.nextRecovery = Infinity;
+      this.layoutState.fill(NaN);
+      this.batchDirty = true;
+      this.batches.begin();
+      this.batches.commit(this.batchBudget);
+    }
     if (frameId === null) {
       this.publicationBytes = 0; this.publications = 0; this.batchBudget.reset(this.publicationByteLimit);
     }
@@ -149,6 +171,21 @@ export class MeadowTileLayer {
         );
       }
       this.sortStaleTiles();
+    }
+    if (!this.staleTiles.length) this.nextRecovery = Infinity;
+    else if (this.nextRecovery === Infinity) this.nextRecovery = performance.now() + frame.meadow.recoveryMs;
+    const recovery = frame.grassRecovery && !buildEnabled && this.reserveRecovery && this.staleTiles.length
+      && performance.now() >= this.nextRecovery;
+    if (recovery) {
+      this.nextRecovery = performance.now() + frame.meadow.recoveryMs;
+      this.preparer?.checkProgress?.(performance.now());
+      const recover = () => {
+        const started = performance.now();
+        this.buildTiles(this.staleTiles, started + frame.meadow.sliceMs, true);
+        PerfCounters.inc('meadowRecoveryMs', performance.now() - started);
+      };
+      if (this.workRunner) this.workRunner(recover);
+      else recover();
     }
     if (buildEnabled) {
       // Cached prefixes are cheap on the CPU but still upload full GPU attributes
@@ -203,6 +240,11 @@ export class MeadowTileLayer {
     const size = this.tileSize;
     const reach = this.reach + size;
     const frameSerial = ++this.frameSerial;
+    this.cutting = Math.hypot(camera.x - this.layoutCamera.x, camera.z - this.layoutCamera.z) > reach;
+    if (this.cutting) {
+      PerfCounters.inc('meadowWindowCuts');
+      PerfCounters.inc('meadowCutBacklog', this.staleTiles.length);
+    }
     this.layoutCamera.x = camera.x;
     this.layoutCamera.z = camera.z;
     this.boundaryCells.length = 0;
@@ -217,6 +259,7 @@ export class MeadowTileLayer {
     for (const [key, tile] of this.tiles) {
       if (tile.seenFrame !== frameSerial) this.retire(key, tile);
     }
+    this.cutting = false;
     this.rebuildStaleTiles();
   }
 
@@ -232,11 +275,11 @@ export class MeadowTileLayer {
       const tx = cells[index], tz = cells[index + 1];
       const key = `${tx}:${tz}`;
       const before = this.tiles.get(key);
-      const previousBand = before?.band, previousPreparationBand = before?.preparationBand;
+      const previousBand = before?.band, previousPreparationBand = before?.preparationBand, previousRevision = before?.revision;
       const { nearest, farthest } = this.measureCell(tx, tz, camera);
       const tile = this.refreshCell(tx, tz, nearest, farthest, camera, origin, viewCone);
       if (!tile && before) this.retire(key, before);
-      changed ||= tile !== (before ?? null) || tile?.band !== previousBand
+      changed ||= tile?.revision !== previousRevision || tile !== (before ?? null) || tile?.band !== previousBand
         || tile?.preparationBand !== previousPreparationBand;
     }
     if (changed) { this.rebuildStaleTiles(); return; }
@@ -313,14 +356,30 @@ export class MeadowTileLayer {
         || previousRenderZ !== tile.renderZ) {
       this.batchDirty = true;
     }
-    tile.revision = this.ground.revisionAt(centerX, centerZ, this.tileSize / 2);
+    const revision = this.ground.revisionAt(centerX, centerZ, this.tileSize / 2);
+    if (tile.revision !== revision || previousBand !== band) {
+      tile.requestedAt = performance.now();
+      tile.firstVisibleAt = null;
+      this.batchDirty = true;
+    }
+    tile.revision = revision;
+    if (revision !== null && !tile.prepared && this.ranks?.entries.size) {
+      tile.prepared = this.ranks.take(key, revision);
+      if (tile.prepared) {
+        tile.compactedRevision = revision;
+        PerfCounters.inc('meadowCachedRanks', tile.prepared.capacity);
+      }
+    }
     return tile;
   }
 
   retire(key, tile) {
     if (tile.output) this.batchDirty = true;
-    this.release(tile.prepared?.band ?? tile.builtBand, tile.prepared?.output ?? tile.output);
+    if (tile.job && this.cutting) PerfCounters.inc('meadowCutJobs');
+    if (tile.job) PerfCounters.inc('meadowRetiredRanks', tile.job.compaction.processedCount);
     this.releaseJob(tile);
+    if (this.ranks && tile.prepared && tile.prepared.revision === tile.revision) this.ranks.put(key, tile.prepared);
+    else this.release(tile.prepared?.band ?? tile.builtBand, tile.prepared?.output ?? tile.output);
     this.tiles.delete(key);
   }
 
@@ -352,7 +411,9 @@ export class MeadowTileLayer {
   }
 
   sortStaleTiles() {
-    this.staleTiles.sort((a, b) => Number(!a.inView) - Number(!b.inView)
+    this.staleTiles.sort((a, b) => (frame.grassRecovery
+      ? Number(a.band === null || !!a.output) - Number(b.band === null || !!b.output) : 0)
+      || Number(!a.inView) - Number(!b.inView)
       || a.distanceSquared - b.distanceSquared);
   }
 
@@ -390,7 +451,7 @@ export class MeadowTileLayer {
     else this.stats.building = 0;
   }
 
-  buildTiles(stale, deadline) {
+  buildTiles(stale, deadline, recovery = false) {
     PerfCounters.inc('meadowBuildTurns');
     let compacted = 0;
     let write = 0;
@@ -400,7 +461,7 @@ export class MeadowTileLayer {
         this.releaseJob(tile);
         continue;
       }
-      if (performance.now() >= deadline) {
+      if ((!recovery || read > 0) && performance.now() >= deadline) {
         let ready = 0;
         for (let remaining = read; remaining < stale.length; remaining += 1) {
           const pending = stale[remaining];
@@ -423,7 +484,8 @@ export class MeadowTileLayer {
           continue;
         }
         const ground = this.ground.forTile(tile.centerX, tile.centerZ, this.tileSize / 2);
-        if (!ground) {
+        if (!ground || ground.revision !== tile.revision) {
+          if (ground) this.layoutState[4] = NaN;
           stale[write++] = tile;
           continue;
         }
@@ -435,7 +497,7 @@ export class MeadowTileLayer {
         };
         tile.job = {
           band: tile.preparationBand,
-          revision: ground.revision,
+          generation: this.generation, revision: ground.revision,
           compaction: this.preparer && ground.snapshot && !this.preparer.failed
             ? this.preparer.create({ ...options, snapshot: ground.snapshot,
               recycle: (output, template) => this.release(Object.keys(this.templates)
@@ -447,12 +509,19 @@ export class MeadowTileLayer {
       const total = this.templates[tile.job.band].instanceCount;
       const before = compaction.progress;
       if (compaction.asynchronous) compaction.advance(SLICE_STEMS);
+      else if (recovery && !compaction.done) compaction.advance(SLICE_STEMS);
       else while (!compaction.done && performance.now() < deadline) compaction.advance(SLICE_STEMS);
       compacted += Math.round((compaction.progress - before) * total);
       if (!compaction.done) {
         stale[write++] = tile;
         continue;
       }
+      if (tile.job.generation !== this.generation || tile.job.revision !== tile.revision) {
+        this.releaseJob(tile);
+        stale[write++] = tile;
+        continue;
+      }
+      tile.compactedRevision = tile.job.revision;
       if (!compaction.output) {
         // Done from its `previous` prefix alone: the prepared ranks already
         // cover this band, so nothing new was compacted and the compaction
@@ -492,6 +561,7 @@ export class MeadowTileLayer {
     }
     stale.length = write;
     this.stats.building = stale.length;
+    if (compacted && !recovery) this.nextRecovery = performance.now() + frame.meadow.recoveryMs;
     PerfCounters.inc('meadowStemsCompacted', compacted);
   }
 
@@ -578,7 +648,19 @@ export class MeadowTileLayer {
     PerfCounters.inc('meadowBatchCommitMs', performance.now() - uploadStartedAt);
     for (const tile of this.tiles.values()) {
       if (tile.band !== null && tile.revision !== null) {
-        if (!tile.output || tile.output.count > 0 && !this.batches.isPublished(tile)) {
+        const current = tile.output && tile.builtRevision === tile.revision && tile.builtBand === tile.band;
+        const uploaded = tile.output && (!tile.output.count || this.batches.isPublished(tile));
+        if (uploaded) tile.uploadedRevision = tile.builtRevision;
+        const visible = uploaded && (!tile.output.count || this.batches.isVisible(tile));
+        if (current && visible && tile.firstVisibleAt === null) {
+          tile.firstVisibleAt = performance.now();
+          tile.visibleRevision = tile.revision;
+          if (tile.output.count) {
+            PerfCounters.inc('meadowTilesVisible');
+            PerfCounters.inc('meadowFirstVisibleMs', tile.firstVisibleAt - tile.requestedAt);
+          }
+        }
+        if (!visible || tile.builtRevision !== tile.revision) {
           visibleMissing++;
           if (tile.inView) inViewMissing++;
         } else if (this.templates[tile.builtBand].instanceCount < this.templates[tile.band].instanceCount) {
@@ -609,6 +691,7 @@ export class MeadowTileLayer {
       pendingPages: this.batches.pending,
       bands: { ...this.stats.bands },
       resident: this.tiles.size,
+      cachedRankBytes: this.ranks?.bytes ?? 0,
     };
   }
 
@@ -616,6 +699,8 @@ export class MeadowTileLayer {
     for (const tile of this.tiles.values()) this.releaseJob(tile);
     this.batches.dispose();
     this.tiles.clear();
+    this.ranks?.clear();
+    this.staleTiles.length = 0;
     this.pools.clear();
   }
 }

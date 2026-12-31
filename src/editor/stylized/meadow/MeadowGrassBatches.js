@@ -207,6 +207,10 @@ export class MeadowGrassBatches {
     return pending;
   }
 
+  isVisible(tile) {
+    return this.batches.get(tile.builtBand)?.slots.get(tile)?.mesh.visible === true;
+  }
+
   isPublished(tile) {
     const batch = this.batches.get(tile.builtBand), slot = batch?.slots.get(tile)?.slots.get(tile);
     return Boolean(slot && slot.source === (tile.prepared ?? tile.buildId)

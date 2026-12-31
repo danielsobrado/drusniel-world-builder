@@ -15,10 +15,10 @@ const DATABASE = 'drusniel-lab-meshes';
  * @param {number} settings.maxRecordBytes of one record before it is packed
  */
 export function createLabMeshStore({ databaseName = DATABASE, maxBytes, highWatermark, lowWatermark, maxRecordBytes, compression },
-  { indexedDB = globalThis.indexedDB, storage = globalThis.navigator?.storage ?? null } = {}) {
+  { indexedDB = globalThis.indexedDB, storage = globalThis.navigator?.storage ?? null, touchDelayMs = 0 } = {}) {
   if (!indexedDB) return null;
   // Without a list of keys: another lane may have stored what this one looks for.
-  const persistentStore = new IndexedDbDerivedCacheStore({ indexedDB, storage, databaseName, maxBytes, highWatermark, lowWatermark, indexKeys: false });
+  const persistentStore = new IndexedDbDerivedCacheStore({ indexedDB, storage, databaseName, maxBytes, highWatermark, lowWatermark, indexKeys: false, touchDelayMs });
   const cache = new DerivedCache({ persistentStore, maxRecordBytes, compression });
   return {
     read: (key) => cache.get(key, LabMeshCodec),

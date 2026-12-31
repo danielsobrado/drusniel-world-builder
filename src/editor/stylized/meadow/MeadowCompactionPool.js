@@ -1,3 +1,4 @@
+import { frame } from '../../../config/FrameArchitecture.js';
 import { PerfCounters } from '../../performance/qa/PerfCounters.js';
 import { MeadowWorkerCompaction } from './MeadowWorkerCompaction.js';
 import { MeadowSharedGroundInputs } from './MeadowSharedGroundInputs.js';
@@ -86,6 +87,16 @@ export class MeadowCompactionPool {
           || (worker.meadowJobs === best.meadowJobs && worker === home)) best = worker;
     }
     return best;
+  }
+
+  checkProgress(now) {
+    for (const job of this.pending.values()) {
+      if (now - job.started > frame.meadow.workerTimeoutMs) {
+        PerfCounters.inc('meadowWorkerTimeouts');
+        this.fail();
+        break;
+      }
+    }
   }
 
   hasCapacity(template) {

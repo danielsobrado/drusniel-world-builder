@@ -1,3 +1,6 @@
+import { frame } from '../../config/FrameArchitecture.js';
+import { SurfaceExitStage } from './SurfaceExitStage.js';
+import { SettlementSamplingPreparation } from '../world/settlements/SettlementSamplingPreparation.js';
 import locationsSource from '../../../config/instanced-locations.yaml?compiled';
 import mineTimberSource from '../../../config/mine-timber.yaml?compiled';
 import { resolveAssetUrl } from '../assets/assetUrl.js';
@@ -45,6 +48,10 @@ export function createLocationRuntime({
     readSky, people, bodies, simulated, abandonWorldEntry, catalog, generators: LOCATION_GENERATORS, renderer, loading, playerController, viewModeController,
     cameraCutCoordinator, floatingOrigin, prompt, baseUrl, walkMode, storage, decorationBudget, structureBudget, atmosphericBudget, surfaceResidency,
   });
+  if (surface?.terrainView && frame.stagedExit && !loadsSurfaceBehind(search)
+      && new URLSearchParams(search).get('surfaceLoad') !== '0') {
+    runtime.exitStage = new SurfaceExitStage(surface.terrainView, store => new SettlementSamplingPreparation(store));
+  }
   const menu = new LocationDevMenu({
     sites: catalog.showcaseSites().map((site) => ({ id: site.id, title: site.title, subtitle: site.subtitle })),
     onEnter: (siteId) => runtime.enter(siteId),

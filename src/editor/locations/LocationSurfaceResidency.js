@@ -131,11 +131,11 @@ export class LocationSurfaceResidency {
     this.nextSample = now + this.settings.surfaceIdleMs;
   }
 
-  update(now = performance.now(), location = null, feet = null) {
+  update(now = performance.now(), location = null, feet = null, allowWarmup = true) {
     if (this.phase !== 'inside' || this.renderer._isDeviceLost) return;
     if (this.exitWarmup.approaching(location, feet)) {
       this.nextSample = now + this.settings.surfaceIdleMs;
-      this.prefetchExit(now);
+      if (allowWarmup) this.prefetchExit(now);
       return;
     }
     if (now < this.nextSample) return;

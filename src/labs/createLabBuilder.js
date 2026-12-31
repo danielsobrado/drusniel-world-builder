@@ -1,3 +1,4 @@
+import { frame } from '../config/FrameArchitecture.js';
 import { serializeCanonicalRecipe } from '../cache/DerivedCacheKey.js';
 import { PerfCounters } from '../editor/performance/qa/PerfCounters.js';
 import { WorkerPriorityQueue } from '../editor/world/WorkerPriorityQueue.js';
@@ -104,6 +105,7 @@ class LabBuilder {
       if (!lane) break;
       const job = this.#queue.shift();
       lane.jobs.set(job.id, job);
+      job.sentAt = performance.now();
       try {
         lane.worker.postMessage({ type: 'build', id: job.id, ...job.order });
       } catch (error) {
@@ -135,15 +137,19 @@ class LabBuilder {
     worker.addEventListener('message', ({ data }) => this.#receive(lane, data));
     worker.addEventListener('error', (event) => this.#bury(lane, event.message || 'A lab worker failed.'));
     worker.addEventListener('messageerror', () => this.#bury(lane, 'An answer of a lab worker could not be read.'));
-    worker.postMessage({ type: 'open', cache: this.#cache });
+    worker.postMessage({ type: 'open', cache: this.#cache, touchDelayMs: frame.labBatchTouches ? frame.lab.touchDelayMs : 0 });
     this.#lanes.push(lane);
     return lane;
   }
 
-  #receive(lane, { id, meshes, error, hit, readMs = 0, buildMs = 0 }) {
+  #receive(lane, { id, meshes, error, hit, readMs = 0, buildMs = 0, lookupMs = 0, decodeMs = 0, laneWaitMs = 0 }) {
     const job = lane.jobs.get(id);
     if (!job) return;
     lane.jobs.delete(id);
+    PerfCounters.inc('labMainQueueMs', Math.max(0, job.sentAt - job.since));
+    PerfCounters.inc('labWorkerQueueMs', laneWaitMs);
+    PerfCounters.inc('labStoreLookupMs', lookupMs);
+    PerfCounters.inc('labMeshDecodeMs', decodeMs);
     if (error) this.#settle(job, 'reject', new LabError(error.code ?? 'generation_failed', error.lab ?? job.order.lab, error.message));
     else this.#deliver(job, { meshes, hit, readMs, buildMs });
     this.#dispatch();

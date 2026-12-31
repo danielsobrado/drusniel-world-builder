@@ -30,7 +30,13 @@ export class LabMeshWriter {
     }
     const size = LabMeshCodec.estimateBytes(meshes);
     this.#waiting += size;
-    this.#worker.postMessage({ type: 'write', key, meshes, generateMs, size });
+    try {
+      this.#worker.postMessage({ type: 'write', key, meshes, generateMs, size });
+    } catch {
+      this.#lose();
+      await this.#store.write(key, structuredClone(meshes), generateMs);
+      return;
+    }
     while (this.#waiting > MOST_WAITING) await new Promise((resolve) => { this.#room.push(resolve); });
   }
 
@@ -40,6 +46,7 @@ export class LabMeshWriter {
       this.#worker = this.#createWorker();
       this.#worker.addEventListener('message', ({ data: { size } }) => this.#free(size));
       this.#worker.addEventListener('error', () => this.#lose());
+      this.#worker.addEventListener('messageerror', () => this.#lose());
       this.#worker.postMessage({ type: 'open', cache: this.#settings });
     } catch {
       this.#lose();

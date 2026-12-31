@@ -47,6 +47,7 @@ export class IndexedDbDerivedCacheStore {
     lowWatermark = 0.75,
     storageHeadroomRatio = DEFAULT_STORAGE_HEADROOM_RATIO,
     touchIntervalMs = DEFAULT_TOUCH_INTERVAL_MS,
+    touchDelayMs = 0,
     indexKeys = true,
   } = {}) {
     this.indexedDB = indexedDB ?? null;
@@ -58,6 +59,9 @@ export class IndexedDbDerivedCacheStore {
     this.lowWatermark = lowWatermark;
     this.storageHeadroomRatio = storageHeadroomRatio;
     this.touchIntervalMs = Math.max(0, Math.floor(touchIntervalMs));
+    this.touchDelayMs = touchDelayMs;
+    this.touches = new Set();
+    this.touchTimer = null;
     this.database = null;
     this.opening = null;
     this.disposed = false;
@@ -277,7 +281,8 @@ export class IndexedDbDerivedCacheStore {
     if (!entry) return null;
 
     if (!this.disposed && Date.now() - entry.lastUsed >= this.touchIntervalMs) {
-      void this.touch(key).catch(() => {});
+      if (this.touchDelayMs > 0) this.queueTouch(key);
+      else void this.touch(key).catch(() => {});
     }
 
     return {
@@ -288,20 +293,38 @@ export class IndexedDbDerivedCacheStore {
     };
   }
 
-  async touch(key) {
+  /** Delay only advisory LRU metadata. Each transaction reads current records so evictions stay final. */
+  queueTouch(key) {
+    this.touches.add(key);
+    this.touchTimer ??= setTimeout(() => {
+      const keys = [...this.touches];
+      this.cancelTouches();
+      void this.touchMany(keys).catch(() => {});
+    }, this.touchDelayMs);
+  }
+
+  cancelTouches() {
+    if (this.touchTimer !== null) clearTimeout(this.touchTimer);
+    this.touchTimer = null;
+    this.touches.clear();
+  }
+
+  touch(key) {
+    return this.touchMany([key]);
+  }
+
+  async touchMany(keys) {
     if (this.disposed) return;
     await this.transact([META_STORE_NAME], 'readwrite', (tx) => {
       const metaStore = tx.objectStore(META_STORE_NAME);
-      const req = metaStore.get(key);
-      req.onsuccess = () => {
-        const meta = req.result;
-        if (!meta) return;
-        metaStore.put({
-          ...meta,
-          lastUsed: Date.now(),
-          hitCount: (meta.hitCount ?? 0) + 1,
-        });
-      };
+      for (const key of keys) {
+        const req = metaStore.get(key);
+        req.onsuccess = () => {
+          const meta = req.result;
+          if (!meta) return;
+          metaStore.put({ ...meta, lastUsed: Date.now(), hitCount: (meta.hitCount ?? 0) + 1 });
+        };
+      }
     });
   }
 
@@ -426,6 +449,7 @@ export class IndexedDbDerivedCacheStore {
   }
 
   async delete(key) {
+    this.touches.delete(key);
     const totalBytes = await this.transact([META_STORE_NAME, BLOB_STORE_NAME], 'readwrite', (tx, done) => {
       const metaStore = tx.objectStore(META_STORE_NAME);
       const blobStore = tx.objectStore(BLOB_STORE_NAME);
@@ -452,6 +476,7 @@ export class IndexedDbDerivedCacheStore {
   }
 
   async clear() {
+    this.cancelTouches();
     for (const tx of this.activeWriteTransactions) {
       try {
         tx.abort();
@@ -478,6 +503,7 @@ export class IndexedDbDerivedCacheStore {
   }
 
   dispose() {
+    this.cancelTouches();
     this.disposed = true;
     if (this.database) {
       this.database.close();
