@@ -4,7 +4,7 @@ import { IndirectStorageBufferAttribute, Vector2 } from 'three/webgpu';
 /** indexCount, instanceCount, firstIndex, baseVertex, firstInstance. */
 const ARGS = 5;
 /** A coarser level must be this much better than allowed, so that a standing camera's plants do not flicker. */
-const HYSTERESIS = 0.85;
+export const HYSTERESIS = 0.85;
 const scratchSize = new Vector2();
 
 function supportsFirstInstance(renderer) {
@@ -66,7 +66,7 @@ export class DetailLevelSelector {
 
   /** @param {number[]} counts rows of each level, in the order the mesh holds them */
   draw(mesh, counts) {
-    const { geometry } = mesh, ranges = geometry.userData.detailLevels;
+    const { geometry } = mesh, ranges = geometry.userData.detailLevels ?? [{ start: 0, count: geometry.index.count }];
     if (!geometry.indirect) {
       const indirect = new IndirectStorageBufferAttribute(new Uint32Array(ranges.length * ARGS), ARGS);
       geometry.setIndirect(indirect, []);

@@ -1,0 +1,112 @@
+import { AttributeType } from 'three/src/renderers/common/Constants.js';
+
+const WIDTH = 64;
+const WORD = Uint32Array.BYTES_PER_ELEMENT;
+const COMMAND = 5;
+const HEADER = 12;
+
+function streams(mesh) {
+  return [mesh.instanceMatrix, ...Object.values(mesh.geometry.attributes).filter(a => a.isInstancedBufferAttribute)];
+}
+
+export function layoutFor(owner, prototype, rows, parts) {
+  if (!rows.length || !parts?.length) return null;
+  const errors = owner.levels.errorsOf(owner.view.prototypes[prototype]);
+  if (!errors.length || errors.length > 4 || !errors.every(Number.isFinite)) return null;
+  const attributes = new Set();
+  for (const mesh of parts) {
+    const g = mesh.geometry;
+    if (!g.index || mesh.material.transparent || mesh.castShadow || (g.userData.detailLevels?.length ?? 1) !== errors.length
+        || !mesh.instanceMatrix.isStorageInstancedBufferAttribute) return null;
+    for (const a of streams(mesh)) {
+      if (!(a.array instanceof Float32Array) || a.isInterleavedBufferAttribute || a.meshPerAttribute > 1) return null;
+      attributes.add(a);
+    }
+  }
+  const n = rows.length, blocks = Math.ceil(n / WIDTH);
+  const bounds = HEADER + attributes.size * 2;
+  const args = Math.max(bounds + n * 5, 3 * n + blocks * 4);
+  let words = args + parts.length * errors.length * COMMAND;
+  for (const a of attributes) words += n * a.itemSize;
+  return { n, blocks, errors, bounds, args, words };
+}
+
+export class DetailPage {
+  constructor(device, layout, viewBuffer, owner, prototype, rows, parts, spec) {
+    const { n, blocks, errors, bounds, args, words } = spec;
+    this.blocks = blocks;
+    this.targets = [];
+    const packed = new Uint32Array(words);
+    const floats = new Float32Array(packed.buffer);
+    const attributes = new Set(parts.flatMap(streams));
+    packed.set([n, errors.length, blocks, attributes.size, bounds, parts.length, args]);
+    floats.set(errors, 8);
+    const anchor = owner.view.instanceAnchor;
+    for (let i = 0; i < n; i++) {
+      const { center, radius } = owner.sphereFor(prototype, rows[i]);
+      const start = bounds + i * 5;
+      floats[start] = center.x - anchor.x;
+      floats[start+1] = center.y;
+      floats[start+2] = center.z - anchor.z;
+      floats[start+3] = radius;
+      floats[start+4] = rows[i].matrix.getMaxScaleOnAxis();
+    }
+    let offset = args;
+    for (const mesh of parts) {
+      const { geometry } = mesh;
+      if (mesh.count !== n || !geometry.indirect || geometry.indirect.array.length !== COMMAND * errors.length) {
+        throw new Error('Incomplete detail draw range');
+      }
+      packed.set(geometry.indirect.array, offset);
+      this.addTarget(geometry.indirect, AttributeType.INDIRECT, offset, geometry.indirect.array.length);
+      geometry.indirectOffset = errors.map((_, i) => i * COMMAND * WORD);
+      offset += geometry.indirect.array.length;
+    }
+    let field = HEADER;
+    for (const a of attributes) {
+      const length = n * a.itemSize;
+      packed[field++] = offset;
+      packed[field++] = a.itemSize;
+      floats.set(a.array.subarray(0, length), offset);
+      this.addTarget(a, a.isStorageInstancedBufferAttribute ? AttributeType.STORAGE : AttributeType.VERTEX, offset, length);
+      offset += length;
+    }
+    try {
+      const flags = GPUBufferUsage;
+      this.source = device.createBuffer({ size: packed.byteLength, usage: flags.STORAGE | flags.COPY_DST });
+      this.result = device.createBuffer({ size: packed.byteLength, usage: flags.STORAGE | flags.COPY_SRC });
+      device.queue.writeBuffer(this.source, 0, packed);
+      this.group = device.createBindGroup({ layout, entries: [viewBuffer, this.source, this.result]
+        .map((buffer, binding) => ({ binding, resource: { buffer } })) });
+    } catch (error) {
+      this.dispose();
+      throw error;
+    }
+  }
+
+  addTarget(attribute, type, offset, length) {
+    this.targets.push({ attribute, type, offset: offset * WORD, bytes: length * WORD, version: attribute.version });
+  }
+
+  copy(renderer, encoder) {
+    for (const { attribute, type, offset, bytes, version } of this.targets) {
+      if (version !== attribute.version) throw new Error('Detail stream changed outside publication');
+      renderer._attributes.update(attribute, type);
+      const { buffer, _paddedItemSize } = renderer.backend.get(attribute);
+      if (!buffer || !(buffer.usage & GPUBufferUsage.COPY_DST) || buffer.size < bytes || _paddedItemSize !== undefined) {
+        throw new Error('Unsupported detail target');
+      }
+      encoder.copyBufferToBuffer(this.result, offset, buffer, 0, bytes);
+    }
+  }
+
+  dispose() {
+    this.source?.destroy();
+    this.result?.destroy();
+    for (const { attribute } of this.targets) {
+      attribute.clearUpdateRanges();
+      attribute.needsUpdate = true;
+      attribute.addUpdateRange(0, attribute.array.length);
+    }
+  }
+}

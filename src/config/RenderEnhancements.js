@@ -46,9 +46,11 @@ export const RENDER_ENHANCEMENT_DEFAULTS = Object.freeze({
   initialInstanceUploadBudget: Object.freeze({ sliceBytes: 262144, maxDetachedBytes: 33554432, maxAllocationsPerFrame: 2, maxRestarts: 3, handoffTimeoutMs: 2000 }),
   instanceSliceBudget: Object.freeze({ sliceBytes: 262144, maxStagingBytes: 16777216, maxCopyRanges: 8192, maxWritesPerSlice: 64 }),
   renderLayerIsolation: false,
+  gpuDetailRows: false,
+  gpuDetailBudget: Object.freeze({ minRows: 128, maxBlocks: 1024, maxMiB: 24, marginMeters: 0.002 }),
   gpuComputeAdmission: false,
   gpuComputeBudget: Object.freeze({ frameCredits: 32, mandatoryReserveCredits: 8, maxFrameGapMs: 250,
-    credits: Object.freeze({ fft: 1, snow: 3, occlusion: 8, impostor: 1, ripple: 2, swash: 2, deformation: 2 }),
+    credits: Object.freeze({ detail: 0.015625, fft: 1, snow: 3, occlusion: 8, impostor: 1, ripple: 2, swash: 2, deformation: 2 }),
     maxDeferralMs: Object.freeze({ fft: 34, snow: 34, occlusion: 100 }) }),
   farShadowAdmission: false,
   reflectionAdmission: false,
@@ -129,6 +131,15 @@ export function resolveRenderEnhancements(source = {}, search = '', { mobile = f
     surfaceAnisotropy: { ...RENDER_ENHANCEMENT_DEFAULTS.surfaceAnisotropy, ...source.surfaceAnisotropy },
     waterReflections: { ...RENDER_ENHANCEMENT_DEFAULTS.waterReflections, ...source.waterReflections } };
   const params = new URLSearchParams(search);
+  if (params.has('gpuDetailRows')) value.gpuDetailRows = params.get('gpuDetailRows') === '1';
+  if (typeof value.gpuDetailRows !== 'boolean') throw new TypeError('gpuDetailRows must be a boolean.');
+  const detail = value.gpuDetailBudget;
+  if (!Number.isSafeInteger(detail?.minRows) || detail.minRows < 1 ||
+      !Number.isSafeInteger(detail.maxBlocks) || detail.maxBlocks < 1 || detail.maxBlocks > 4096 ||
+      !Number.isFinite(detail.maxMiB) || detail.maxMiB <= 0 || detail.maxMiB > 128 ||
+      !Number.isFinite(detail.marginMeters) || detail.marginMeters < 0 || detail.marginMeters > 1) {
+    throw new RangeError('Invalid GPU detail budget.');
+  }
   if (source.r187 !== undefined && (!source.r187 || typeof source.r187 !== 'object' || Array.isArray(source.r187))) {
     throw new TypeError('r187 must be an object.');
   }

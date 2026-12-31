@@ -8,6 +8,12 @@
 # Ground plants, debris, shore and water plants outside the view are not submitted. It uses no
 # Hi-Z. On ahead of its native run (queue item 83); ?detailVisibility=0 is the control.
 detailVisibility: true
+gpuDetailRows: true
+gpuDetailBudget:
+  minRows: 128
+  maxBlocks: 1024
+  maxMiB: 24
+  marginMeters: 0.002
 # Those plants are drawn in the simplest baked version whose error is under detailMaxErrorPixels
 # (npm run bake:detail-levels). Needs detailVisibility. On ahead of queue item 84; ?detailLevels=0 is the control.
 detailLevels: true
@@ -158,6 +164,7 @@ gpuComputeBudget:
     fft: 1
     snow: 3
     occlusion: 8
+    detail: 0.015625
     impostor: 1
     ripple: 2
     swash: 2

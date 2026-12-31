@@ -1,3 +1,4 @@
+import { GpuDetailRows } from './GpuDetailRows.js';
 import { Sphere } from 'three/webgpu';
 import { TurnEnvelopeFrustum } from '../../../../render/visibility/TurnEnvelopeFrustum.js';
 import { PerfCounters } from '../../../performance/qa/PerfCounters.js';
@@ -43,6 +44,7 @@ export class DetailVisibility {
     const enhancements = view.config?.enhancements;
     this.levels = enhancements?.detailLevels
       ? new DetailLevelSelector(view.terrainView.renderer, enhancements.detailMaxErrorPixels) : null;
+    this.gpu = enhancements?.gpuDetailRows && this.levels ? new GpuDetailRows(this) : null;
     this.viewportHeight = 0;
     this.auxiliary = new AuxiliaryDetailMeshes(view);
     this.leases = new DetailPreparationLeases();
@@ -133,8 +135,14 @@ export class DetailVisibility {
 
   *select(instances, pose, frustum, origin, lens) {
     const selected = new Array(instances.length), counts = [], scratch = [];
+    const plan = this.gpu?.plan(instances, lens);
     let visits = 0;
     for (const [prototype, rows] of instances.entries()) {
+      if (plan?.pages.has(prototype)) {
+        selected[prototype] = rows;
+        counts[prototype] = [rows.length];
+        continue;
+      }
       const errors = lens ? this.levels.errorsOf(this.view.prototypes[prototype]) : FULL_ONLY;
       const visible = selected[prototype] = [];
       const sizes = counts[prototype] = new Array(errors.length);
@@ -155,7 +163,14 @@ export class DetailVisibility {
     const growth = this.view.poolGrowth();
     try {
       yield* growth.prepare(selected.map(rows => rows.length));
-      this.publish(selected, counts, growth);
+      const reuse = this.gpu?.reuse(plan, this.view.terrainView.floatingOrigin.getState());
+      if (!reuse) this.gpu?.clear();
+      this.publish(selected, counts, growth, reuse ? plan.pages : null, plan?.pages);
+      if (plan && !this.gpu.run(plan, frustum, origin, lens)) {
+        this.publishedRows = null;
+        this.selectionPose = null;
+        return;
+      }
     } finally {
       growth.cancel();
     }
@@ -164,27 +179,29 @@ export class DetailVisibility {
   }
 
   /** One synchronous step: anchor, rows, counts and grown meshes change together. */
-  publish(selected, counts, growth) {
+  publish(selected, counts, growth, reused, gpuPages) {
     const { view } = this;
     const uploadedBefore = PerfCounters.get('attributeBytesUploaded');
     const origin = view.terrainView.floatingOrigin.getState();
     view.instanceAnchor.follow(origin);
-    const submitted = writeInstances(growth.renderers, selected, view.instanceAnchor);
+    const targets = reused ? growth.renderers.map((parts, i) => reused.has(i) ? null : parts) : growth.renderers;
+    const submitted = writeInstances(targets, selected, view.instanceAnchor);
     for (const prototype of growth.replacements.keys()) this.auxiliary.drop(prototype);
     growth.commit();
-    this.drawLevels(counts);
+    this.drawLevels(counts, reused, gpuPages);
     view.instanceAnchor.place(view.root, origin);
     PerfCounters.inc(this.counter('UploadBytes'), PerfCounters.get('attributeBytesUploaded') - uploadedBefore);
     PerfCounters.set(this.counter('Submitted'), submitted);
   }
 
-  drawLevels(counts) {
+  drawLevels(counts, reused, gpuPages) {
     let triangles = 0;
     for (const [prototype, parts] of this.view.meshes.entries()) {
+      if (reused?.has(prototype)) continue;
       const levels = counts[prototype] ?? [0];
       for (const mesh of parts) {
         // A mesh keeps its indirect draw once it has one, also while every plant is full.
-        if (levels.length > 1 || mesh.geometry.indirect) this.levels.draw(mesh, levels);
+        if (gpuPages?.has(prototype) || levels.length > 1 || mesh.geometry.indirect) this.levels.draw(mesh, levels);
         for (const [level, count] of levels.entries()) triangles += count * levelTriangles(mesh, level);
       }
     }
@@ -273,6 +290,7 @@ export class DetailVisibility {
   /** Before the view's meshes are disposed or replaced as a whole. */
   reset() {
     this.cancelJob();
+    this.gpu?.clear();
     this.auxiliary.dispose();
     this.leases.dispose();
     this.instances = null;
