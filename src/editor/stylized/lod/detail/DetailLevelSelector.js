@@ -1,3 +1,4 @@
+import { frame } from '../../../../config/FrameArchitecture.js';
 import { IndirectStorageBufferAttribute, Vector2 } from 'three/webgpu';
 
 /** indexCount, instanceCount, firstIndex, baseVertex, firstInstance. */
@@ -71,16 +72,35 @@ export class DetailLevelSelector {
       geometry.setIndirect(indirect, []);
       geometry.addEventListener('dispose', () => indirect.dispose?.());
     }
-    const args = geometry.indirect.array, offsets = [];
+    const args = geometry.indirect.array;
+    const previous = geometry.indirectOffset;
+    let offsets = frame.reuseDraws && Array.isArray(previous) ? previous : [];
+    let drawn = 0, changed = !frame.reuseDraws;
     let first = 0;
     for (const [level, { start, count }] of ranges.entries()) {
       const instances = counts[level] ?? 0;
-      args.set([count, instances, start, 0, first], level * ARGS);
-      if (instances > 0) offsets.push(level * ARGS * Uint32Array.BYTES_PER_ELEMENT);
+      const at = level * ARGS;
+      if (args[at] !== count || args[at + 1] !== instances || args[at + 2] !== start || args[at + 4] !== first) {
+        args[at] = count;
+        args[at + 1] = instances;
+        args[at + 2] = start;
+        args[at + 3] = 0;
+        args[at + 4] = first;
+        changed = true;
+      }
+      if (instances > 0) {
+        const offset = at * Uint32Array.BYTES_PER_ELEMENT;
+        if (offsets[drawn] !== offset) {
+          if (offsets === previous) offsets = previous.slice(0, drawn);
+          offsets.push(offset);
+        }
+        drawn++;
+      }
       first += instances;
     }
-    geometry.indirect.needsUpdate = true;
-    geometry.indirectOffset = offsets;
+    if (changed) geometry.indirect.needsUpdate = true;
+    if (offsets.length !== drawn) offsets = offsets.slice(0, drawn);
+    if (previous !== offsets) geometry.indirectOffset = offsets;
   }
 }
 

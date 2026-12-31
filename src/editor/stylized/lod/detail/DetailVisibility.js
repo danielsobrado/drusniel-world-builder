@@ -132,19 +132,25 @@ export class DetailVisibility {
   }
 
   *select(instances, pose, frustum, origin, lens) {
-    const selected = instances.map(() => []), counts = [];
+    const selected = new Array(instances.length), counts = [], scratch = [];
     let visits = 0;
     for (const [prototype, rows] of instances.entries()) {
       const errors = lens ? this.levels.errorsOf(this.view.prototypes[prototype]) : FULL_ONLY;
-      const byLevel = errors.map(() => []);
+      const visible = selected[prototype] = [];
+      const sizes = counts[prototype] = new Array(errors.length);
+      for (let i = 1; i < errors.length; i++) (scratch[i] ??= []).length = 0;
       for (const row of rows) {
         if (++visits % ROWS_PER_STEP === 0) yield;
         const sphere = this.sphereFor(prototype, row);
         if (frustum && !this.inView(frustum, sphere, origin)) continue;
-        byLevel[errors.length > 1 ? this.levelOf(errors, row, sphere, lens) : 0].push(row);
+        const level = errors.length > 1 ? this.levelOf(errors, row, sphere, lens) : 0;
+        (level ? scratch[level] : visible).push(row);
       }
-      selected[prototype] = byLevel.length > 1 ? byLevel.flat() : byLevel[0];
-      counts[prototype] = byLevel.map(list => list.length);
+      sizes[0] = visible.length;
+      for (let i = 1; i < errors.length; i++) {
+        sizes[i] = scratch[i].length;
+        for (const row of scratch[i]) visible.push(row);
+      }
     }
     const growth = this.view.poolGrowth();
     try {

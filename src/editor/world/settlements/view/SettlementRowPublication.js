@@ -23,7 +23,7 @@ export function* publishSettlementRows(view, key, changes, budget = null) {
   const sliced = Boolean(budget?.settings?.enabled && budget.slicedInstanceUploads);
   const selections = [];
   for (const band of ['near', 'far']) {
-    if (band === 'far' && !entry.far) continue;
+    if (!entry[band]) continue;
     const instances = plan.buckets[band];
     const tier = view.pool.tier(entry, band, instances.length, sliced);
     const previous = rows.published[band];

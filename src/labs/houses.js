@@ -1,3 +1,5 @@
+import { solidFaces } from './solidFaces.js';
+import { frame } from '../config/FrameArchitecture.js';
 import { town } from '../config/VisualFinish.js';
 import { GENERATOR_VERSION, generateHouseLevels, normalizeHouseRecipe } from '@drusniel/procedural-house';
 import { LabError } from './LabError.js';
@@ -15,7 +17,7 @@ const PLAIN_DRESSING = 'timber';
  */
 export const houses = Object.freeze({
   id: 'houses',
-  generatorVersion: `${GENERATOR_VERSION}:relief2:${town.maxStreetTriangles}:${town.controlDetail}`,
+  generatorVersion: `${GENERATOR_VERSION}:faces1:${frame.street.minArea}:${frame.street.facesPerPart}:relief2:${town.maxStreetTriangles}:${town.controlDetail}`,
   tiers: Object.freeze({ near: 'street', middle: 'middle', far: 'middle' }),
 
   /** @param {object} recipe a finished one (`buildingRecipe`) */
@@ -40,6 +42,6 @@ export const houses = Object.freeze({
     const meshes = [...wanted.values()].map((level, index) => createLabMesh(level, houseParts(built[index], options?.panes)));
     const near = meshes.find(({ level }) => level === 'near'), far = meshes.find(({ level }) => level !== 'near');
     const houseLod = near && far ? { accepted: true, nearTriangles: near.triangles, farTriangles: far.triangles } : null;
-    return meshes.map((mesh) => (mesh === near ? { ...mesh, meta: { archetype: recipe.archetype, houseLod } } : mesh));
+    return meshes.map((mesh) => (mesh === near ? { ...mesh, meta: { archetype: recipe.archetype, houseLod, streetFaces: options?.streetCull ? mesh.parts.map(solidFaces) : null } } : mesh));
   },
 });

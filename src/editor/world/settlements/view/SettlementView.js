@@ -1,3 +1,4 @@
+import { frame } from '../../../../config/FrameArchitecture.js';
 import { SettlementWorkTurns } from './SettlementWorkTurns.js';
 import { doorwayEye } from './interior/RoomDoorways.js';
 import { getSettlementVisualQualityConfig } from '../../../../config/SettlementVisualQualityConfig.js';
@@ -149,7 +150,7 @@ export class SettlementView {
     this.nextRefresh = 0;
     this.residencyNeedsRecheck = false;
     this.lastTimestamp = null;
-    this.predictor = new ApproachPredictor({ lookaheadSeconds: 8, maxLookaheadMetres: 140 });
+    this.predictor = new ApproachPredictor({ lookaheadSeconds: frame.town.lookaheadSeconds, maxLookaheadMetres: frame.town.lookaheadMetres });
     this.predictedFocus = null;
     this.selected = { x: Infinity, z: Infinity };
     /** Where the towns in reach were last looked for; null before the first look. */
@@ -283,7 +284,7 @@ export class SettlementView {
       this.pool.request(placement.key, {
         style: site.plan.profile.style, kind: placement.kind, variant: placement.variant,
         surfaces: site.surfaces, architecture: placement.architecture,
-      }, distance, settlementKeyCount(site, placement.key));
+      }, distance, settlementKeyCount(site, placement.key), distance <= SETTLEMENT_VIEW.nearOut + frame.town.approachMargin);
     });
   }
 
@@ -458,7 +459,10 @@ export class SettlementView {
 
     const started = performance.now();
     setTimedFadeTime(timestamp);
-    this.pool.reveal(budget?.warmup ? SETTLEMENT_VIEW.loadingRevealsPerFrame : SETTLEMENT_VIEW.revealsPerFrame, camera, view.scene);
+    if (this.pool.reveal(budget?.warmup ? SETTLEMENT_VIEW.loadingRevealsPerFrame : SETTLEMENT_VIEW.revealsPerFrame, camera, view.scene)) {
+      this.dirty = true;
+      this.fullSelectionNeeded = true;
+    }
     this.advanceWork(shouldYield, Boolean(budget?.warmup));
     if (this.residencyNeedsRecheck && [...this.sites.values()].every(site => site.placements)) {
       this.cancelSelection();

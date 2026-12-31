@@ -1,3 +1,5 @@
+import { frame } from '../../../../config/FrameArchitecture.js';
+import { approachDistance, demandPriority } from './TownDemand.js';
 import { InstanceLodRows } from '../../../stylized/lod/InstanceLodRows.js';
 import { InstanceAnchor } from '../../../stylized/lod/InstanceAnchor.js';
 import { publishSettlementRows } from './SettlementRowPublication.js';
@@ -75,6 +77,9 @@ export function settlementDistrictDrawn(view, site, key) {
 export function* settlementSelectionJob(view, focus, timestamp, settings, budget = null, options = {}) {
   // Rows remember the pass that last saw each id: a per-pass set of ids was garbage on every placement.
   const pass = ++passes, pending = new Map(), pendingSents = new Map();
+  const ahead = frame.townPredict ? view.predictedFocus : null;
+  const speed = ahead ? Math.hypot(ahead.x - focus.x, ahead.z - focus.z) / frame.town.lookaheadSeconds : 0;
+  const lead = Math.min(frame.town.approachMargin, speed * (view.pool.streetWait?.p95 ?? 0) / 1000);
   const camera = view.cameraMatrix?.clone() ?? null;
   const forceFull = options.fullPass !== false;
   const farRefreshMetres = settings.farCellRefreshMetres ?? FAR_CELL_REFRESH_METRES;
@@ -136,14 +141,18 @@ export function* settlementSelectionJob(view, focus, timestamp, settings, budget
           if ((!proxy && distance <= range + 20) || placement.shown > 0) {
             source.kind = placement.kind; source.variant = placement.variant;
             source.architecture = placement.architecture;
-            entry = view.pool.request(placement.key, source, distance, settlementKeyCount(site, placement.key));
+            const predicted = frame.townPredict ? approachDistance(placement, focus, ahead, distance) : distance;
+            const priority = demandPriority(distance, predicted, inView, settings.nearOut, lead);
+            entry = view.pool.request(placement.key, source, priority, settlementKeyCount(site, placement.key),
+              predicted <= settings.nearOut + frame.town.approachMargin + lead, pass);
           }
           if (entry?.state === 'ready') {
             // Each band fades on the GPU's clock from when its target last changed
             // (timedFade.js), so a pass spanning many frames cannot skip a fade.
             const seconds = settings.fadeSeconds, inRange = distance < range;
+            if (!entry.near && placement.nearClock?.target) placement.nearClock = null;
             const prevWantsNear = placement.wantsNear;
-            const wantNear = !entry.far || distance < (placement.wantsNear ? settings.nearOut : settings.nearIn);
+            const wantNear = !entry.far || (Boolean(entry.near) && distance < (placement.wantsNear ? settings.nearOut : settings.nearIn));
             placement.wantsNear = wantNear;
             const prevNearTarget = placement.nearClock?.target ?? 0;
             const prevFarTarget = placement.farClock?.target ?? 0;

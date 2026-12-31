@@ -1,3 +1,5 @@
+import { frame } from '../../config/FrameArchitecture.js';
+import { DrawCostHistory } from './DrawCostHistory.js';
 import { withDrawPreparation, withPreparationFrame } from './DrawPreparation.js';
 import { collectRenderPipelines } from './AsyncRenderPipelines.js';
 import { PerfCounters } from '../../editor/performance/qa/PerfCounters.js';
@@ -65,6 +67,7 @@ export class StreamedDrawPreparation {
     this.hierarchy = null;
     this.hierarchyLease = null;
     this.preparationCostMs = null;
+    this.drawCosts = new DrawCostHistory();
     this.compileLimit = MAX_COMPILING_DRAWS;
     // Boot is a load: nothing is playable until the first scenery is drawn.
     this.beginLoading();
@@ -364,9 +367,12 @@ export class StreamedDrawPreparation {
     // cost, while retaining the one-job progress guarantee.
     const warming = Boolean(budget?.warmup);
     const slackMs = budget?.slack?.strictAvailable?.() ?? Infinity;
+    const costKeys = [];
+    let predictedCost = 0;
     const targetLimit = warming
       ? Math.max(1, Math.min(this.admission(budget), this.compileLimit - this.activeCompilingDraws))
       : this.preparationCostMs === null ? 1
+        : frame.drawCosts ? Math.min(this.admission(budget), this.compileLimit - this.activeCompilingDraws)
         : Math.min(this.admission(budget), this.compileLimit - this.activeCompilingDraws,
           Math.max(1, Math.floor(slackMs / this.preparationCostMs)));
     const uploadStarted = performance.now();
@@ -379,8 +385,8 @@ export class StreamedDrawPreparation {
       const order = fifo ? this.pending : this.priority.ordered(this.pending, pinned, mesh => this.priorityOf(mesh));
       // Gate expensive render work before removing jobs from the FIFO. Upload
       // preparation may still progress, but an aged reservation owns the next draw.
-      const canDraw = () => warming || fifo || !budget?.settings?.enabled || this.preparationCostMs === null
-        || budget.slack.strictAvailable() >= this.preparationCostMs * (targets.length + 1);
+      const canDraw = estimate => warming || fifo || !budget?.settings?.enabled || this.preparationCostMs === null
+        || budget.slack.strictAvailable() >= estimate;
       for (const mesh of order) {
         if (this.compiling.has(mesh)) continue;
         if (shouldYield?.() || inspected++ >= 64) break;
@@ -421,10 +427,14 @@ export class StreamedDrawPreparation {
           if (uploadBytes + bytes > byteLimit && (targets.length || budgetedBytes > 0
               || (budget ? !budget.canPublish(uploadBytes + bytes) : byteLimit < this.uploadSliceBytes))) break;
           if (budget && bytes > budget.maxUploadBytes) PerfCounters.inc('streamedOversizedPublicationBytes', bytes);
-          if (!canDraw()) { PerfCounters.inc('streamedDrawCostDeferredFrames'); break; }
+          const key = frame.drawCosts ? this.drawCosts.classify(this.stagedMaterials.get(mesh) ?? mesh.material, bytes) : 0;
+          const cost = frame.drawCosts ? this.drawCosts.estimate(key, this.preparationCostMs) : this.preparationCostMs;
+          if (!canDraw(predictedCost + cost)) { PerfCounters.inc('streamedDrawCostDeferredFrames'); break; }
           for (const buffer of estimate.buffers) plannedBuffers.add(buffer);
           this.pending.delete(mesh);
           uploadBytes += bytes;
+          predictedCost += cost;
+          costKeys.push(key);
           targets.push(mesh);
           // In play a draw with staged buffers takes its own pass, so one frame adopts one. A load
           // batches them: alone, nearly every draw cost a whole pass.
@@ -503,6 +513,9 @@ export class StreamedDrawPreparation {
         PerfCounters.inc('streamedDrawAtomicOverrunMs', elapsed - slackMs);
       }
       const sample = Math.max(0.01, (preparedAt - prepareStarted) / targets.length);
+      if (frame.drawCosts && prepared && !warming) {
+        targets.forEach((mesh, i) => this.drawCosts.record(costKeys[i], mesh.material, sample));
+      }
       this.preparationCostMs = this.preparationCostMs === null ? sample
         : Math.max(sample, this.preparationCostMs * 0.75 + sample * 0.25);
       PerfCounters.set('streamedDrawPreparationEstimatedMeshMs', this.preparationCostMs);

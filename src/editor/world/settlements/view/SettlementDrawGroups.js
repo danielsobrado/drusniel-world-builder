@@ -1,3 +1,5 @@
+import { frame } from '../../../../config/FrameArchitecture.js';
+import { StreetOcclusion } from './StreetOcclusion.js';
 import { Group } from 'three/webgpu';
 import { GpuOnlyAttributes } from '../../../../render/geometry/GpuOnlyAttributes.js';
 import { SettlementDrawGroup, vertexAttributes } from './SettlementDrawGroup.js';
@@ -39,6 +41,7 @@ export class SettlementDrawGroups {
     this.container.name = 'settlement-draw-groups';
     this.vertexStore = new GpuOnlyAttributes(renderer);
     this.groups = new Map();
+    this.street = frame.streetCull ? new StreetOcclusion() : null;
     /** Claimed or not, the group each admitted mesh belongs to. */
     this.groupOf = new WeakMap();
     /** Registered, waiting to be published: mesh → group key and source. */
@@ -82,6 +85,7 @@ export class SettlementDrawGroups {
       group.admit(mesh, camera, scene);
     }
     for (const [key, group] of this.groups) if (group.sync(this.root, camera, scene)) this.groups.delete(key);
+    this.street?.update(this.groups, camera);
   }
 
   /** Meshes drawn this frame by the groups: their draw calls, and the members they stand for. */

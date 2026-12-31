@@ -1,3 +1,7 @@
+import { frame } from '../../../../config/FrameArchitecture.js';
+import { GeometryWindow } from './TownDemand.js';
+import { serializeCanonicalRecipe } from '../../../../cache/DerivedCacheKey.js';
+import { PerfCounters } from '../../../performance/qa/PerfCounters.js';
 import { paneLayout } from './SettlementPaneLayout.js';
 import { finish, town } from '../../../../config/VisualFinish.js';
 import { createLabBuilder } from '../../../../labs/createLabBuilder.js';
@@ -21,6 +25,51 @@ export class SettlementMeshWorkerClient {
   #houses;
   #rockPacks;
   #refused = new Set();
+  #window = new GeometryWindow();
+  #epoch = 0;
+
+  clearGeometry() {
+    this.#epoch++;
+    this.#window.clear();
+  }
+
+  canSplit(kind, variant) {
+    return frame.townTiers && this.available && this.#houses === 'library'
+      && isStoneKind(kind) === false && buildingEntry(kind, variant).archetype === 'house';
+  }
+
+  async #house(offer, request) {
+    if (frame.streetCull || frame.townTiers) {
+      request = { ...request, options: { ...request.options, streetCull: frame.streetCull, independentTiers: frame.townTiers } };
+    }
+    if (!frame.townTiers) return this.#builder.build(...offer, request);
+    const epoch = this.#epoch;
+    const key = serializeCanonicalRecipe([offer[1], request.options?.panes ?? null]);
+    const result = new Map(), missing = [];
+    for (const level of request.levels) {
+      const mesh = this.#window.get(level + key);
+      if (mesh) {
+        result.set(level, mesh);
+        PerfCounters.inc('townGeometryWarmHits');
+      } else missing.push(level);
+    }
+    if (missing.length) {
+      const started = performance.now();
+      const meshes = await this.#builder.build(...offer, { ...request, levels: missing });
+      PerfCounters.inc('townTierWaitMs', performance.now() - started);
+      for (const mesh of meshes) {
+        result.set(mesh.level, mesh);
+        if (epoch === this.#epoch) this.#window.put(mesh.level + key, mesh, mesh.bytes);
+      }
+    }
+    PerfCounters.set('townGeometryWarmBytes', this.#window.bytes);
+    const near = result.get('near'), far = result.get('far');
+    if (near && far) {
+      const houseLod = { accepted: true, nearTriangles: near.triangles, farTriangles: far.triangles };
+      result.set('near', { ...near, meta: { ...near.meta, houseLod } });
+    }
+    return request.levels.map(level => result.get(level)).filter(Boolean);
+  }
 
   /**
    * @param {object} options
@@ -64,9 +113,10 @@ export class SettlementMeshWorkerClient {
           if (windows.length) {
             // Options are part of both the in-flight and persistent mesh keys.
             const panes = { version: 1, windows, kind, seed: offer[1].seed };
-            return await this.#builder.build(...offer, { ...request, options: { panes } });
+            return await this.#house(offer, { ...request, options: { panes } });
           }
         }
+        if (offer[0] === 'houses') return await this.#house(offer, request);
         return await this.#builder.build(...offer, request);
       } catch (error) {
         if (!REFUSALS.has(error.code)) throw error;
@@ -74,23 +124,27 @@ export class SettlementMeshWorkerClient {
         this.#refused.add(offer[0]);
       }
     }
-    return this.#builder.build('workshop', { style, kind, variant, architecture }, request);
+    return this.#builder.build('workshop', { style, kind, variant, architecture }, { ...request, levels: LEVELS });
   }
 
   /** Resolves to the mesh data of one pooled variant (see SettlementMeshData). The nearest, by `priority`, is built first. */
-  async build(style, kind, variant, architecture = null, { priority = 0 } = {}) {
+  async build(style, kind, variant, architecture = null, { priority = 0, tier = null } = {}) {
     if (!this.available) throw new Error('Settlement mesh workers are unavailable.');
     this.#inFlight += 1;
     try {
-      const meshes = await this.#meshes(style, kind, variant, architecture, { levels: LEVELS, priority });
+      const meshes = await this.#meshes(style, kind, variant, architecture, { levels: tier ? [tier] : LEVELS, priority });
       const near = meshes.find(({ level }) => level === 'near'), far = meshes.find(({ level }) => level === 'far');
-      return { ...near.meta, near: near.parts, far: far?.parts ?? null };
+      if (!near && !far) throw new Error('Settlement builder returned no tier.');
+      const data = { ...near?.meta, near: near?.parts ?? [], far: far?.parts ?? null };
+      if (tier === 'near') data.far = null;
+      return data;
     } finally {
       this.#inFlight -= 1;
     }
   }
 
   dispose() {
+    this.clearGeometry();
     if (this.#own) this.#builder.dispose();
   }
 }

@@ -1,3 +1,4 @@
+import { frame } from '../../../../config/FrameArchitecture.js';
 import * as THREE from 'three/webgpu';
 import { stagedDrawPublication } from '../../../../render/preparation/StagedDrawPublication.js';
 
@@ -11,7 +12,6 @@ export const GROUPED_LAYER = 31;
 const INDEXED_ARGS = 5, LIST_ARGS = 4;
 const IDENTITY_TRANSLATION = 12;
 const sphere = new THREE.Sphere();
-const EMPTY = new Uint32Array(INDEXED_ARGS);
 /** Most vertices, or indices, a rebuilt buffer leaves spare (12 MB of the widest layout): a city's spare room was 370 MB when it was a share. */
 const MAX_SPARE = 2 ** 18;
 
@@ -84,6 +84,7 @@ export class SettlementDrawGroup {
 
   /** Appends `member`: drawn by the group from the next frame, or once a rebuild compiles. */
   admit(member, camera, scene) {
+    if (member.userData?.streetFaces?.length) this.hasStreetFaces = true;
     const slot = { mesh: member, placedIn: null, placement: null, claimed: false, versions: null, matrix: null, count: -1, copied: -1, alive: true };
     if (this.fits(member)) {
       slot.placement = this.placeInto(slot, this.mesh, this);
@@ -269,6 +270,7 @@ export class SettlementDrawGroup {
         slot.alive = false;
         this.dead += slot.placement?.drawCount ?? 0;
         this.deadInstances += slot.placement?.capacity ?? 0;
+        slot.streams = null;
         slot.mesh = null;
         slot.matrix = null;
         slot.versions = null;
@@ -281,7 +283,8 @@ export class SettlementDrawGroup {
     const mesh = this.mesh;
     if (!mesh) return false;
     const args = mesh.geometry.indirect.array;
-    const drawn = [];
+    const drawn = frame.reuseDraws ? (this.scratchOffsets ??= []) : [];
+    drawn.length = 0;
     let argsChanged = false;
     this.members.forEach((slot, index) => {
       const offset = index * this.stride;
@@ -294,11 +297,17 @@ export class SettlementDrawGroup {
         this.copyInstances(slot, mesh);
         drawn.push(offset * 4);
       }
-      const row = !placed ? EMPTY.subarray(0, this.stride) : this.indexed
-        ? [placement.drawCount, count, placement.indexStart, placement.vertexStart, placement.instanceStart]
-        : [placement.drawCount, count, placement.vertexStart, placement.instanceStart];
-      if (row.some((value, at) => args[offset + at] !== value)) {
-        args.set(row, offset);
+      const size = placement?.drawCount ?? 0;
+      const start = (this.indexed ? placement?.indexStart : placement?.vertexStart) ?? 0;
+      const base = placement?.instanceStart ?? 0;
+      const vertex = placement?.vertexStart ?? 0;
+      if (args[offset] !== size || args[offset + 1] !== count || args[offset + 2] !== start
+          || (this.indexed && args[offset + 3] !== vertex) || args[offset + this.stride - 1] !== base) {
+        args[offset] = size;
+        args[offset + 1] = count;
+        args[offset + 2] = start;
+        if (this.indexed) args[offset + 3] = vertex;
+        args[offset + this.stride - 1] = base;
         argsChanged = true;
       }
       if (slot.count !== count) { slot.count = count; this.boundsDirty = true; }
@@ -308,6 +317,7 @@ export class SettlementDrawGroup {
     const offsets = mesh.geometry.indirectOffset;
     if (offsets.length !== drawn.length || drawn.some((offset, index) => offset !== offsets[index])) {
       mesh.geometry.indirectOffset = drawn;
+      if (frame.reuseDraws) this.scratchOffsets = offsets;
     }
     if (this.boundsDirty) this.updateBounds(mesh);
     return false;
@@ -316,23 +326,40 @@ export class SettlementDrawGroup {
   copyInstances(slot, mesh) {
     const member = slot.mesh;
     const { instanceStart } = slot.placement;
-    const attributes = instanceAttributes(member);
-    const versions = attributes.map(([, attribute]) => attribute.version);
+    const attributes = frame.reuseDraws ? (slot.streams ??= instanceAttributes(member)) : instanceAttributes(member);
     const groupRevision = member.userData?.groupRevision ?? 0;
     const moved = !slot.matrix || !slot.matrix.equals(member.matrix);
-    if (!moved && slot.versions && slot.groupRevision === groupRevision
-        && versions.every((version, index) => version === slot.versions[index]) && slot.copied === member.count) return;
     const count = member.count;
-    for (const [name, attribute] of attributes) {
-      const into = name === 'instanceMatrix' ? mesh.instanceMatrix : mesh.geometry.attributes[name];
+    const reset = !slot.versions || slot.groupRevision !== groupRevision || slot.copied !== count;
+    let copied = false;
+    for (let i = 0; i < attributes.length; i++) {
+      const [name, original] = attributes[i];
+      const matrix = name === 'instanceMatrix';
+      const attribute = matrix ? member.instanceMatrix : member.geometry.attributes[name];
+      const replaced = attribute !== original;
+      if (replaced) attributes[i][1] = attribute;
+      const changed = reset || replaced || slot.versions[i] !== attribute.version;
+      if (!changed && !(matrix && moved)) continue;
+      const into = matrix ? mesh.instanceMatrix : mesh.geometry.attributes[name];
       const size = attribute.itemSize;
-      into.array.set(attribute.array.subarray(0, count * size), instanceStart * size);
-      if (name === 'instanceMatrix') this.transform(into.array, instanceStart, count, member.matrix);
-      markRange(into, instanceStart, count);
-      // The member is never drawn, so nothing else consumes the ranges its writers marked.
+      let first = 0, end = count;
+      if (frame.reuseDraws && !reset && !replaced && !moved && attribute.updateRanges?.length) {
+        first = count;
+        end = 0;
+        for (const range of attribute.updateRanges) {
+          first = Math.min(first, Math.floor(range.start / size));
+          end = Math.max(end, Math.ceil((range.start + range.count) / size));
+        }
+        if (end <= first || end > count) { first = 0; end = count; }
+      }
+      into.array.set(attribute.array.subarray(first * size, end * size), (instanceStart + first) * size);
+      if (matrix) this.transform(into.array, instanceStart + first, end - first, member.matrix);
+      markRange(into, instanceStart + first, end - first);
       attribute.clearUpdateRanges();
+      (slot.versions ??= [])[i] = attribute.version;
+      copied = true;
     }
-    slot.versions = versions;
+    if (!copied) return;
     slot.groupRevision = groupRevision;
     slot.copied = count;
     (slot.matrix ??= new THREE.Matrix4()).copy(member.matrix);

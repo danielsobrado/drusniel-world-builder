@@ -21,6 +21,10 @@ export async function runLabJob({ lab, input, levels, options, ground }, { store
   try {
     const generator = await generatorOf(lab, generators), recipe = generator.normalize(input);
     const lasting = store && generator.keeps?.(recipe) !== false, started = now();
+    if (lasting && generator.id === 'houses' && options?.independentTiers && levels.length === 2
+        && levels.includes('near') && levels.includes('far')) {
+      return await pairedTiers(generator, recipe, levels, options, ground, store, started, now);
+    }
     const key = lasting ? await labCacheKey(generator, recipe, { levels, options, ground }) : null;
     const found = key && await store.read(key), read = now();
     if (found) return { meshes: found, hit: true, readMs: read - started, buildMs: 0, keep: async () => {} };
@@ -29,4 +33,29 @@ export async function runLabJob({ lab, input, levels, options, ground }, { store
   } catch (error) {
     throw asLabError(lab, error);
   }
+}
+
+/** One generation for cold pairs. Single-tier arrivals read exactly the same records. */
+async function pairedTiers(generator, recipe, levels, options, ground, store, started, now) {
+  const entries = await Promise.all(levels.map(async level => {
+    const key = await labCacheKey(generator, recipe, { levels: [level], options, ground });
+    const cached = await store.read(key);
+    return { key, level, mesh: cached?.find(mesh => mesh.level === level) };
+  }));
+  const read = now(), missing = entries.filter(entry => !entry.mesh);
+  if (missing.length) {
+    const fresh = await generator.generate(recipe, { levels: missing.map(entry => entry.level), options, ground });
+    for (const entry of missing) {
+      const mesh = fresh.find(item => item.level === entry.level);
+      if (!mesh) throw new Error('Incomplete house tiers');
+      entry.mesh = mesh.level === 'near' ? { ...mesh, meta: { ...mesh.meta, houseLod: null } } : mesh;
+    }
+  }
+  const buildMs = missing.length ? now() - read : 0;
+  return {
+    meshes: entries.map(entry => entry.mesh), hit: !missing.length, readMs: read - started, buildMs,
+    keep: async () => {
+      await Promise.allSettled(missing.map(async ({ key, mesh }) => store.write(key, [mesh], buildMs / missing.length)));
+    },
+  };
 }

@@ -1,3 +1,5 @@
+import { frame } from '../../../../config/FrameArchitecture.js';
+import { StreetWait } from './TownDemand.js';
 import { paneLayout } from './SettlementPaneLayout.js';
 import { finish } from '../../../../config/VisualFinish.js';
 import { paneFrames } from '../../../../labs/paneFrames.js';
@@ -76,6 +78,8 @@ export class SettlementPrototypePool {
     this.worker = worker;
     this.entries = new Map();
     this.queue = [];
+    this.promoting = new Set();
+    this.streetWait = new StreetWait();
     this.queueSortDirty = false;
     /** Generated, not yet installed: `{ entry, data }`. */
     this.built = [];
@@ -91,19 +95,41 @@ export class SettlementPrototypePool {
    * nearest requests are built first.
    */
   /** `count`: placements that will draw this variant, so its tiers start that big. */
-  request(key, { style, kind, variant, surfaces, architecture = null }, priority, count = 0) {
+  request(key, { style, kind, variant, surfaces, architecture = null }, priority, count = 0, needNear = true, pass = null) {
     let entry = this.entries.get(key);
     if (!entry) {
       entry = { key, style, kind, variant, surfaces, architecture, priority, state: 'queued', near: null, far: null, failed: null };
+      entry.queuedAt = performance.now();
+      entry.needNear = needNear;
+      entry.pass = pass;
       this.entries.set(key, entry);
       this.queue.push(entry);
       this.queueSortDirty = true;
-    } else if (priority < entry.priority) {
+    } else if (priority < entry.priority || (frame.townPredict && pass !== null && entry.pass !== pass)) {
+      entry.pass = pass;
       entry.priority = priority;
       if (entry.state === 'queued') this.queueSortDirty = true;
     }
     if (count > (entry.capacity ?? 0)) entry.capacity = count;
+    if (needNear) entry.needNear = true;
+    this.requestStreet(entry);
+    if (entry.street && count > (entry.street.capacity ?? 0)) entry.street.capacity = count;
+    if (entry.street?.state === 'queued' && entry.priority !== entry.street.priority) {
+      entry.street.priority = entry.priority;
+      this.queueSortDirty = true;
+    }
     return entry;
+  }
+
+  requestStreet(entry) {
+    if (!entry.needNear || entry.state !== 'ready' || entry.near || !entry.far || entry.street) return;
+    const { key, style, kind, variant, surfaces, architecture, priority, capacity } = entry;
+    const street = { key, style, kind, variant, surfaces, architecture, priority, capacity, owner: entry, state: 'queued', near: null, far: null,
+      ownedMaterials: null, queuedAt: performance.now() };
+    entry.street = street;
+    this.queue.push(street);
+    this.queueSortDirty = true;
+    PerfCounters.inc('townStreetRequests');
   }
 
   loadStones() {
@@ -124,11 +150,11 @@ export class SettlementPrototypePool {
 
   /** Variants asked for and not yet drawable. */
   get pending() {
-    return this.queue.length + this.worker.inFlight + this.built.length + this.authored.pending;
+    return this.queue.length + this.worker.inFlight + this.built.length + this.authored.pending + this.promoting.size;
   }
 
   isLive(entry) {
-    return this.entries.get(entry.key) === entry;
+    return this.entries.get(entry.key) === (entry.owner ?? entry);
   }
 
   fail(entry, error) {
@@ -141,6 +167,15 @@ export class SettlementPrototypePool {
 
   /** The nearest queued entry `accept` takes, removed from the queue. */
   take(accept) {
+    if (frame.townPredict && this.queue.length) {
+      const cutoff = performance.now() - frame.town.ageMs;
+      let oldest = null;
+      for (const candidate of this.queue) {
+        if (candidate.queuedAt < cutoff && (!oldest || candidate.queuedAt < oldest.queuedAt)
+            && this.isLive(candidate) && accept(candidate)) oldest = candidate;
+      }
+      if (oldest) return this.queue.splice(this.queue.indexOf(oldest), 1)[0];
+    }
     if (this.queueSortDirty) {
       this.queue.sort((left, right) => right.priority - left.priority);
       this.queueSortDirty = false;
@@ -159,7 +194,10 @@ export class SettlementPrototypePool {
       const entry = this.take((candidate) => !isTrimKind(candidate.kind) && !isAuthoredKind(candidate.kind));
       if (!entry) return;
       entry.state = 'building';
-      this.worker.build(entry.style, entry.kind, entry.variant, entry.architecture, { priority: entry.priority }).then(
+      PerfCounters.inc('townVariantQueueMs', performance.now() - entry.queuedAt);
+      const tier = entry.owner ? 'near' : !entry.needNear && this.worker.canSplit?.(entry.kind, entry.variant) ? 'far' : null;
+      if (tier === 'far') PerfCounters.inc('townShellRequests');
+      this.worker.build(entry.style, entry.kind, entry.variant, entry.architecture, { priority: entry.priority, tier }).then(
         (data) => {
           if (!this.isLive(entry)) return;
           const bytes = packedMeshBytes(data);
@@ -215,6 +253,8 @@ export class SettlementPrototypePool {
     try {
       build();
       entry.state = 'ready';
+      if (entry.owner) this.promoting.add(entry);
+      else this.requestStreet(entry);
       return true;
     } catch (error) {
       this.fail(entry, error);
@@ -279,14 +319,28 @@ export class SettlementPrototypePool {
       return { slot: packed.slot, geometry, material: materials[packed.slot] ?? materials.stone };
     };
     const near = data.near.map(part);
-    const far = data.far ? data.far.map(part) : null;
+    if (frame.streetCull && data.streetFaces) {
+      for (const [index, item] of near.entries()) {
+        const material = item.material;
+        // An unknown texture alpha or a cutout must never be treated as a solid wall.
+        if (!material.map && !material.alphaMap && !material.opacityNode && !material.transparent
+            && material.opacity === 1 && !material.maskNode && !material.positionNode) {
+          item.streetFaces = data.streetFaces[index];
+        }
+      }
+    }
+    let far = data.far ? data.far.map(part) : null;
+    if (entry.owner && far) {
+      for (const { geometry } of far) geometry.dispose();
+      far = null;
+    }
     entry.houseLod = data.houseLod ?? null;
     if (entry.houseLod) {
       PerfCounters.inc(entry.houseLod.accepted ? 'settlementHouseLodAccepted' : 'settlementHouseLodRejected');
       if (entry.houseLod.accepted) PerfCounters.inc('settlementHouseLodTrianglesSaved', entry.houseLod.nearTriangles - entry.houseLod.farTriangles);
     }
     try {
-      entry.near = this.createTier(entry, 'near', near, true, true);
+      entry.near = near.length ? this.createTier(entry, 'near', near, true, true) : null;
       // Far buildings sit past nearOut (84 m) and have ground-contact AO shading;
       // skipping shadow casting avoids redrawing distant cities into every cascade.
       entry.far = far ? this.createTier(entry, 'far', far, false, true) : null;
@@ -365,7 +419,10 @@ export class SettlementPrototypePool {
       timedFade: true,
     });
     const result = { meshes, capacity, castShadow, name, grouped, materials: parts.map(({ material }) => material) };
-    if (grouped) for (const mesh of meshes) this.groups.add(mesh);
+    if (grouped) for (const [index, mesh] of meshes.entries()) {
+      if (parts[index].streetFaces?.length) mesh.userData.streetFaces = parts[index].streetFaces;
+      this.groups.add(mesh);
+    }
     if (!this.publications.stage(result)) this.stage(meshes);
     return result;
   }
@@ -412,6 +469,7 @@ export class SettlementPrototypePool {
     });
     const result = { ...tier, meshes, capacity, publication: null };
     if (tier.grouped) for (const [index, mesh] of meshes.entries()) {
+      mesh.userData.streetFaces = tier.meshes[index].userData.streetFaces;
       this.groups.returnGeometry(tier.meshes[index], mesh);
       this.groups.add(mesh);
     }
@@ -488,6 +546,18 @@ export class SettlementPrototypePool {
       mesh.userData.published = true;
       shown += 1;
     }
+    let changed = false;
+    for (const street of this.promoting) {
+      if (!street.near || street.near.publication || !street.near.meshes.every(mesh => mesh.userData.published)) continue;
+      this.streetWait.record(performance.now() - street.queuedAt);
+      PerfCounters.set('townStreetReadyP95Ms', this.streetWait.p95);
+      street.owner.near = street.near;
+      street.near = null;
+      this.promoting.delete(street);
+      changed = true;
+      PerfCounters.inc('townStreetPromotions');
+    }
+    return changed;
   }
 
   releaseMaterials(entry) {
@@ -508,6 +578,11 @@ export class SettlementPrototypePool {
   release(entry) {
     if (!this.isLive(entry)) return;
     for (const tier of [entry.near, entry.far]) if (tier) this.publications.release(tier);
+    if (entry.street) {
+      this.promoting.delete(entry.street);
+      if (!entry.near && entry.street.near) this.publications.release(entry.street.near);
+      this.releaseMaterials(entry.street);
+    }
     entry.near = null;
     entry.far = null;
     this.releaseMaterials(entry);
@@ -529,6 +604,8 @@ export class SettlementPrototypePool {
   /** Forget every variant. The worker stays: the pool is reused across worlds. */
   clear() {
     this.prune(() => false);
+    this.worker.clearGeometry?.();
+    this.streetWait = new StreetWait();
     this.canon.clear();
     this.groups.clear();
   }
