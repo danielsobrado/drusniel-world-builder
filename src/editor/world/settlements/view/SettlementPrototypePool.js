@@ -1,4 +1,5 @@
 import { frame } from '../../../../config/FrameArchitecture.js';
+import { DRAW_PRIORITY } from '../../../../render/preparation/DrawPreparationPriority.js';
 import { StreetWait } from './TownDemand.js';
 import { paneLayout } from './SettlementPaneLayout.js';
 import { finish } from '../../../../config/VisualFinish.js';
@@ -423,7 +424,9 @@ export class SettlementPrototypePool {
       if (parts[index].streetFaces?.length) mesh.userData.streetFaces = parts[index].streetFaces;
       this.groups.add(mesh);
     }
-    if (!this.publications.stage(result)) this.stage(meshes);
+    // A street tier replaces the shell on screen; behind ordinary streaming it waited seconds after it was built.
+    const priority = entry.owner ? DRAW_PRIORITY.CRITICAL : undefined;
+    if (!this.publications.stage(result, null, false, priority)) this.stage(meshes);
     return result;
   }
 

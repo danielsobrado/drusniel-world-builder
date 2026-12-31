@@ -3189,6 +3189,13 @@ were trimmed and levelled offline but not heard in game.
 - **Speed:** `npm run qa:construction:perf` on both arms, order A B B A, level within the noise.
 - **If it is worse:** `walls: workshop` in `config/labs.yaml`.
 
+### 99. Street tiers of houses first in the draw queue · Hatleham arrival
+
+- Added 2026-12-31. Preconditions as item 82. A is the commit before "Prepare street-level houses before ordinary streaming", B is that commit. Cold browser profile for each run.
+- **Run:** `npm run qa:perf -- --headed --qa settlement-approach --burg 21 --warmup 10 --duration 12 --settle --gpuTimings 1 --out tmp/street-tier/<arm>-<n>.json`, order A B B A.
+- **Passes if** `townStreetReadyP95Ms` falls (3.9–6.0 s when last measured), with frame p95 and `streamedDrawAtomicOverrunMs` level within the spread of the two A runs. No house is missing or drawn twice while it changes.
+- **If it is worse:** drop the priority in `SettlementPrototypePool.createTier`.
+
 ## Findings waiting for the 0B report
 
 Recorded 2026-12-01, from reading the code at `1643ea82` (nothing run):

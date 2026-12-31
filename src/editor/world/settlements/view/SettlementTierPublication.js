@@ -7,11 +7,12 @@ export class SettlementTierPublication {
     this.pending = new Set();
   }
 
-  stage(tier, previous = null, holdRows = false) {
+  /** `priority`: how soon the draw-preparation queue takes it (DRAW_PRIORITY). */
+  stage(tier, previous = null, holdRows = false, priority = undefined) {
     const preparation = this.getPreparation();
     if (!preparation?.settings.enabled || preparation.disposed) return false;
     if (previous?.publication) previous = this.cancel(previous);
-    const job = stagedDrawPublication(this.root, tier.meshes, preparation);
+    const job = stagedDrawPublication(this.root, tier.meshes, preparation, { priority });
     const publication = { tier, previous, job, prepared: false, rowsReady: !holdRows };
     tier.publication = publication;
     this.pending.add(publication);

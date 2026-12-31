@@ -3,6 +3,7 @@ import test from 'node:test';
 import { BoxGeometry, Group, Mesh, MeshBasicMaterial, Scene } from 'three/webgpu';
 import { SettlementTierPublication } from '../src/editor/world/settlements/view/SettlementTierPublication.js';
 import { StreamedDrawPreparation } from '../src/render/preparation/StreamedDrawPreparation.js';
+import { DRAW_PRIORITY } from '../src/render/preparation/DrawPreparationPriority.js';
 
 test('settlement tier growth keeps the complete old tier until every replacement draw is warm', () => {
   const scene = new Scene(), root = new Group(); scene.add(root);
@@ -77,5 +78,22 @@ test('capacity replacement waits for both prepared draws and committed rows', ()
     assert.equal(next.meshes[0].parent, root);
     assert.deepEqual(disposed, old.meshes);
     publications.release(next);
+  } finally { preparation.dispose(); geometry.dispose(); material.dispose(); }
+});
+
+test('a street tier that replaces the shell on screen is prepared before ordinary streaming', () => {
+  const scene = new Scene(), root = new Group(); scene.add(root);
+  const geometry = new BoxGeometry(), material = new MeshBasicMaterial();
+  const preparation = new StreamedDrawPreparation({ scene, renderer: {},
+    settings: { enabled: true, meshesPerFrame: 1 }, render: () => {} });
+  const publications = new SettlementTierPublication(root, () => preparation, () => {});
+  const ordinary = Array.from({ length: 3 }, () => ({ meshes: [new Mesh(geometry, material)] }));
+  const street = { meshes: [new Mesh(geometry, material)] };
+  try {
+    for (const tier of ordinary) publications.stage(tier);
+    publications.stage(street, null, false, DRAW_PRIORITY.CRITICAL);
+    preparation.flush({}); publications.advance(4);
+    assert.equal(street.publication, undefined);
+    assert.ok(ordinary.every(tier => tier.publication));
   } finally { preparation.dispose(); geometry.dispose(); material.dispose(); }
 });

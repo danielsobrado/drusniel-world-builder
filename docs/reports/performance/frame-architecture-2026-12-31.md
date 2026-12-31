@@ -123,3 +123,25 @@ Code review (`src/labs/solidFaces.js`, `src/editor/world/settlements/view/Settle
   4. To actually cull buildings behind walls in a pooled town, cull at the **instance** or **spatial block** level (e.g., GPU-side or per-block indirect ranges) rather than requiring every instance of a shared variant across the whole town to be hidden simultaneously.
 
 TODO Complete Goriedbad/held-out town, A–B–A warm return, `finish=realistic`, and blind visual gauntlet checks. Disable `streetCull` in `config/frame-architecture.yaml` if not immediately reworking the five issues above.
+
+## What limits each feature now
+
+Read from the raw captures above (`tmp/frame-arch/`) and the code. No new native run.
+
+- **Hatleham on the RTX 4080 waits for the processor.** CPU p50 is 13.7 ms against 4.2 ms on the GPU. A median frame issues 414 draws, almost all with
+  a full material refresh, and submitting them takes 6.3 ms. three refreshes every node material fully. Street culling as designed shortens lists inside
+  a draw, so it removes about 30 cheap commands a frame and no refresh. Expect its gain on GPU-bound machines. The whole main colour pass is 3.8 ms here,
+  so the 2 ms gate needs more than half of it gone.
+- **Street culling, what would make it effective.** Near houses hold 37–114 thousand triangles and their wall cores are plain rectangles, many of 20–60 m²,
+  so blockers exist once triangles are joined. In order of value: draw only the visible *instances* of a design (indirect records for runs of
+  visible rows, used by the main camera alone); leave a group out of the main pass when nothing of it is visible, which saves its refresh;
+  take the nearest blockers first; test boxes, not spheres.
+- **Bounds of a sphere on screen.** The near edge of the sphere may divide only the side that points away from the centre of view. Dividing both sides by the
+  near depth drops visible houses at the screen's edges: 864 of 2,870 off-screen rejections were wrong in a sampled check of a working draft, and none
+  with the far depth used for the inward side. Any new version needs such a check against sampled points.
+- **House tiers.** A street mesh was generated in at most 0.4 s, yet the p95 from request to publication was 3.9–6.0 s: it stood in the draw-preparation queue behind ordinary
+  streaming. It now enters as `CRITICAL`, the class for replacing something on screen. The warm geometry window is also full (31.7 of 32 MiB), so a return
+  visit may miss. Raise it only with a return-visit measurement. Settling is held by vegetation, not by houses.
+- **Draw reuse on the coast.** Lists and uploads are already reused. The remaining 3.0 ms is 192 draws with a full refresh, so only fewer draws would help.
+
+TODO Time the street-tier priority: [queue item 99](../../queue/long-run-queue-2026-12-31.md).
