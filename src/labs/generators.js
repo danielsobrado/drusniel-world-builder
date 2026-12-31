@@ -6,5 +6,6 @@
 export const GENERATORS = Object.freeze({
   workshop: () => import('../editor/world/settlements/view/settlementGenerator.js').then(({ settlementGenerator }) => settlementGenerator),
   houses: () => import('./houses.js').then(({ houses }) => houses),
+  castles: () => import('./castles.js').then(({ castles }) => castles),
   stones: () => import('./stones.js').then(({ stones }) => stones),
 });

@@ -61,7 +61,7 @@ export const GROWTH_VERSION: string;                    // __GROWTH_VERSION__, s
 then work without a change, nothing is grown on the player's PC, and there is no adapter, worker job or cache. So `src/labs/valleys.js`, `TreeLodAssembler.js` and the `grown: { species, seed, age }` rows below were not needed.
 
 - **Cost:** 3,900 to 6,500 triangles near by, where a meadow tree has about 4,700. The three files add 1.2 MB.
-- **Where they stand:** variants marked `grown: true` in `editor.config.yaml` stand only in the biomes of `valleysBiomes` in `config/labs.yaml`. `?valleys=0` compares. The impostors cover both, so the switch needs no bake.
+- **Where they stand:** variants marked `grown: valleys` in `editor.config.yaml` stand only in the biomes of `valleysBiomes` in `config/labs.yaml`. `?valleys=0` compares. The impostors cover both, so the switch needs no bake.
 - **Placement:** species ids and spacing are the old ones, so no tree moves.
 - **After changing a tree:** `npm run bake:valleys-trees`, `npm run optimize:runtime-assets -- --available-only`, `npm run generate:tree-atlas-colors`, `npm run bake:impostors`, `npm run assets:registry`, `npm run assets:stage`.
 

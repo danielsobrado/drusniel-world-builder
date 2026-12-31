@@ -3088,9 +3088,21 @@ were trimmed and levelled offline but not heard in game.
 - **Older than the mended crowd (item 87), both arms:** the runner marks these runs invalid for the vertex buffer error, and nobody nearer than 45 m has a body. That is the same on A and B, so they compare.
 - **Look:** boulders, field stones and guard stones at Hatleham are where they were and as they were. Their numbers are equal bit for bit in Node, in every palette.
 
-### 91. People kept between visits · item 86 again — timed 2026-12-30, leave/return open
+### 91. People kept between visits · item 86 again — timed 2026-12-30, memory limit open
 
-- **Result (2026-12-30, `252a67060`, desktop RTX 4080, A = `cacheMiB: 0` vs B = `32`, order A B B A, `--warmup 10 --settle --gpuTimings 1`, 0 browser errors):** Hatleham approach perf and looks match within noise: frame p50 `15.1, 15.3 ms` (A) vs `15.4, 15.5 ms` (B), p95 `33.1, 33.6 ms` vs `33.7, 34.2 ms`, GPU p50 `4.60, 4.67 ms` vs `4.69, 4.58 ms`, max `67.7, 68.3 ms` vs `67.0, 61.9 ms`. Evidence: `docs/qa/lab-integration-2026-12-30/item91-*.png`, raw JSON in `tmp/pr8/`. Not done yet: leaving Hatleham by 500 m and returning twice to verify instant body reuse and ≤32 MiB memory growth.
+- **Result (2026-12-30, `252a67060`, desktop RTX 4080, A = `cacheMiB: 0` vs B = `32`, order A B B A, `--warmup 10 --settle --gpuTimings 1`, 0 browser errors):** Hatleham approach perf and looks match within noise: frame p50 `15.1, 15.3 ms` (A) vs `15.4, 15.5 ms` (B), p95 `33.1, 33.6 ms` vs `33.7, 34.2 ms`, GPU p50 `4.60, 4.67 ms` vs `4.69, 4.58 ms`, max `67.7, 68.3 ms` vs `67.0, 61.9 ms`. Evidence: `docs/qa/lab-integration-2026-12-30/item91-*.png`, raw JSON in `tmp/pr8/`. Leaving and returning is in the next entry.
+- **Leaving and returning (an earlier run of 2026-12-30, `main` at `b561aebd`, desktop RTX 4080, A = `cacheMiB: 0`, B as is; copied from that session's report, valid by the runner):**
+
+  | | A | B |
+  |---|---|---|
+  | People back after returning, s | 0.78 to 1.02 | 0.10 to 0.57 |
+  | Extra memory on B after Hatleham alone, MiB | | 8 to 37 |
+  | Extra memory on B after two towns, MiB | | 24, 30, 34, 51 |
+  | Square, frame p50, ms | 11.5, 11.8 | 11.6, 11.6 |
+
+  Noon views match. Raw files are in `tmp/queue-87-92` on that PC, which git ignores.
+- **Not passed yet:** two of the four memory readings are over the limit of 32 MiB, so that criterion is not met reliably. Also open: dusk, item 86's views of one person at set distances, and its timing with and
+  without people.
 
 - Added 2026-12-30 with PR 8 of the [lab integration](../plans/libraries/lab-integration-npcs-2026-12-31.md#pr-8-one-mapping-and-bodies-kept-between-visits-world-builder). Preconditions as item 82. Both
   arms serve the commit that mended the crowd (item 87) or a later one, or there are no bodies to compare. A has `cacheMiB: 0`, B is as it is.
@@ -3149,7 +3161,7 @@ were trimmed and levelled offline but not heard in game.
 
 - **Result (2026-12-30, `252a67060`, desktop RTX 4080, A = `?townHouses=workshop` vs B = default, Hatleham burg 21, order A B B A, fresh profiles, `--warmup 10 --settle --gpuTimings 1`, 0 browser errors):** passed — **GPU p50 dropped 15%** from `5.50, 5.70 ms` (A) to `4.66, 4.83 ms` (B) (GPU p95 `6.24, 8.38 ms` → `5.49, 7.37 ms`). Frame p50 `15.3, 15.3 ms` (A) vs `15.5, 15.7 ms` (B), p95 `33.56, 33.60 ms` vs `33.58, 33.80 ms`, `settlementGeometryPrepMs` `140.9, 139.3 ms` → `126.9, 129.1 ms`, `settlementShaderCompileMs = 0`. Hatleham street screenshots match (`docs/qa/lab-integration-2026-12-30/item95-*.png`, raw JSON in `tmp/pr11/`). Still open: rain/dusk look, 10 doors walked through, and second town.
 
-- Added 2026-12-30 with PR 11 of the [houses track](../plans/libraries/lab-integration-houses-2026-12-30.md). Preconditions as item 82. One build serves both arms:
+- Added 2026-12-30 with PR 11 of the [houses track](../plans/libraries/lab-integration-houses-2026-12-31.md). Preconditions as item 82. One build serves both arms:
   A with `--url "http://localhost:5173/?townHouses=workshop"`, B without.
 - **Cost:** Hatleham (burg 21) and Hatham, square and main street, order A B B A, a new `--user-data-dir` for each run:
   `npm run qa:perf -- --headed --settle --qa settlement-approach --burg <id> --warmup 10 --out tmp/pr11/<arm>-<burg>-<n>.json`. GPU and frame time at the median within the noise of the two A runs, draws no higher,
@@ -3186,7 +3198,7 @@ were trimmed and levelled offline but not heard in game.
 
 - **Result (2026-12-30, `252a67060`, desktop RTX 4080, A = `?walls=workshop` vs B = default, `construction-ring` route, order A B B A, `--warmup 8 --settle --gpuTimings 1`, 0 browser errors):** passed speed — frame p50 `15.9, 15.7 ms` (A) vs `16.0, 15.9 ms` (B), p95 `33.1, 33.7 ms` vs `33.2, 33.1 ms`, GPU p50 `3.60, 3.78 ms` vs `3.74, 3.96 ms`, max `93.3, 113.8 ms` vs `112.8, 89.3 ms`. Evidence: `docs/qa/lab-integration-2026-12-30/item98-*.png`, raw JSON in `tmp/pr12/`. Still open: manual slope/gate/raise/undo/reload edit check.
 
-- Added 2026-12-30 with PR 12 of the [houses track](../plans/libraries/lab-integration-houses-2026-12-30.md). Preconditions as item 82. A with `?walls=workshop`, B without. The numbers of the two walls are equal in Node, so this checks the workers.
+- Added 2026-12-30 with PR 12 of the [houses track](../plans/libraries/lab-integration-houses-2026-12-31.md). Preconditions as item 82. A with `?walls=workshop`, B without. The numbers of the two walls are equal in Node, so this checks the workers.
 - **By hand on B:** draw a wall across a slope, put a gate in, raise its top, undo and reload. It stands on the ground, one passes the gate, and only the edited stretch is built anew.
 - **Speed:** `npm run qa:construction:perf` on both arms, order A B B A, level within the noise.
 - **If it is worse:** `walls: workshop` in `config/labs.yaml`.
@@ -3231,13 +3243,63 @@ were trimmed and levelled offline but not heard in game.
 ### 103. Walking view · ground relief, soft background and tree hiding: looks and cost
 
 - Added 2026-12-31 with the [walking view](../guides/rendering/walking-view-2026-12-31.md). Preconditions as item 82. A is `?groundRelief=0&softBackground=0&treeHiding=0`, B is the default.
-- **Looks:** walk with `npm run dev` at `http://localhost:5173/` and the switches above, one at a time and all together: a street of Cyvazin, the road into it, the rock face near it
-  (`x 73294, z -73065`) and a forest with the camera behind trees. Relief must not swim, step or shimmer while walking and must fade out unseen; people, enemies and signs within 25 m stay sharp, and
+- **Looks:** walk with `npm run dev` at `http://localhost:5173/` and the switches above, one at a time and all together: a street of Cyvazin, the road into it, a rocky slope
+  (`x 81701, z -59882`) and a forest with the camera behind trees. Relief is seen here for the first time in the world:
+  the [software pictures](../qa/walking-view-2026-12-31/README.md) show it on a bench only. It must not swim, step or shimmer while walking and must fade out unseen; people, enemies and signs within 25 m stay sharp, and
   no outline glows; the focus does not pump when the view swings from ground to sky; trunks open and close without flicker and keep their shadow.
 - **Cost:** `npm run qa:perf -- --headed --url "http://localhost:5173/<switches>" --warmup 10 --duration 12 --settle --gpuTimings 1 --out tmp/walking-view/<arm>-<n>.json` on the default route and with
   `--qa settlement-approach --burg 21`, order A B B A. Then one run for each switch alone, to name what each part costs.
 - **Passes if** GPU p50 on B is not above A by more than 0.6 ms at either place, frame p95 stays within the spread of the A runs, and there are no new pipeline misses.
 - **If a part fails:** its `enabled: false` in `config/walking-view.yaml`.
+
+### 104. House Lab grass · looks and cost
+
+- **What:** golden tips, light through the blades and calmer normals from afar, on the game's own meadow (`grass.lab` in
+  `config/visual-finish.yaml`). No blade, texture or varying more. Seen in software only.
+- **Server:** `npm run dev` on `main`, any commit from this item's on. Chrome in front, other programs closed.
+- **Looks:** a meadow at 10:00 and 18:30 with `?labGrass=0` and without. Refuse neon or orange blades, a colour step where near
+  blades hand over to cards, and tips that glow in shade.
+- **Cost, 3 pairs in turn:**
+  `npm run qa:perf -- --headed --qa chunk-cross --warmup 8 --duration 20 --settle --gpuTimings 1 --url "http://localhost:5173/?labGrass=0"`,
+  then the same with `?labGrass=1`. Refuse more than 0.2 ms of GPU time.
+- **If it looks or costs worse:** `grass.lab.enabled: false`, then `node scripts/generate-visual-finish.mjs`.
+
+### 105. House Lab trees · looks and cost
+
+- **What:** three round leafy trees of about 1,700 triangles (`config/grove-trees.yaml`) among the broadleaf trees of the biomes in
+  `groveBiomes` (`config/labs.yaml`). They take the places of trees that stood there already. The far images of all 49 trees were
+  baked anew in software, so far trees are baked pictures again.
+- **Server:** as item 104.
+- **Looks:** grassland, temperate deciduous forest, temperate rainforest and tropical seasonal forest at noon and dusk, with
+  `?groveTrees=0` and without; then walk 200 m towards a group. Refuse a jump between near, middle and picture, and dark or
+  hollow crowns. Look once at a taiga from afar, for the new pictures.
+- **Cost, 3 pairs in turn:**
+  `npm run qa:perf -- --headed --qa chunk-cross --pose core-deciduous --warmup 10 --settle --gpuTimings 1 --url "http://localhost:5173/?groveTrees=0"`,
+  then the same with `?groveTrees=1`. They are lighter than the trees they stand in for, so refuse any loss beyond the spread.
+- **If they look or cost worse:** `groveBiomes: []` in `config/labs.yaml`.
+
+### 106. Newer House Lab in towns · looks and cost
+
+- Added 2026-12-31 with the pin `ebabb91` ([houses track](../plans/libraries/lab-integration-houses-2026-12-31.md)). Preconditions as item 82. No switch compares the two: A is `4e042cc4e`, the commit before the pin moved, B the
+  commit that added this item. Run `npm ci` after each checkout, and check that `node_modules/@drusniel/procedural-house` changed.
+- **Looks:** the same street of Hatleham (burg 21) on both, at noon and at dusk. Expect no diagonal braces under the beams of stone ground floors, fewer crossed timbers beside windows, bars that follow the arch in arched
+  windows, and eaves without a gap to the roof. Walk through the open door of a cottage and look out of its windows: nothing may stand in the doorway, and light must fall in where the windows are.
+- **Cost:** `npm run qa:perf -- --headed --settle --gpuTimings 1 --qa settlement-approach --burg 21 --warmup 10 --out tmp/house-lab-31/<arm>-<n>.json`, order A B B A, a new `--user-data-dir` for each run.
+- **Passes if** GPU and frame p50 stay within the noise of the two A runs. Triangles fall by about half a percent.
+- **If it is worse:** put the old pin back in `package.json` and run `npm install`.
+
+### 107. Castles of the House Lab in a capital · looks and cost
+
+- Added 2026-12-31 with PR 27 of the [houses track](../plans/libraries/lab-integration-houses-2026-12-31.md). Preconditions as item 82. One build serves both arms: A as it is, B with `--url "http://localhost:5173/?townCastles=library"`.
+  Run `npm ci` first if `node_modules/@drusniel/procedural-house` is older than the pin `ebabb91`.
+- **Cost:** Pewald (burg 10), a capital with a keep, 4 gates, 53 towers and 211 pieces of wall: `npm run qa:perf -- --headed --settle --gpuTimings 1 --qa settlement-approach --burg 10 --warmup 10 --out tmp/pr27/<arm>-<n>.json`,
+  order A B B A, a new `--user-data-dir` for each run.
+- **Passes if** GPU and frame p50 of B are no worse than the noise between the two A runs, no pipeline compiles while walking, and memory after leaving is no higher. Expect fewer triangles from 84 m on: all castles of Pewald in
+  their far tier are 51,549 instead of 2,298,824.
+- **Looks:** the same places on both arms at noon, in rain and at dusk. Up close they should look alike. Walk away from a gate, a tower and a wall and watch the change at 70 to 84 m: the stone must keep its colour and show no grey swirls,
+  and walls with stones must not turn plain too early. Flags disappear there. Then walk through a gate, and along a wall-walk.
+- **If the far stone looks wrong:** file it as `mortar` in `src/labs/castles.js`, as our own shells do, and look again.
+- **If it passes:** `townCastles: library` in `config/labs.yaml`. **If not:** nothing to undo, it is off.
 
 ## Findings waiting for the 0B report
 

@@ -416,7 +416,7 @@ export class StylizedTreeView {
         prototypeGroups: definition.prototypeGroups,
         sourceLabel: `Tree variant ${definition.scene}`,
         pivot: definition.pivot,
-        bakedRoots: definition.grown && this.config.trees.grownRootFlutes,
+        bakedRoots: definition.grown === 'valleys' && this.config.trees.grownRootFlutes,
         rootProfile: rootProfileForSpecies(definition.species),
         species: definition.species,
         opticalProfile: definition.opticalProfile,
@@ -436,11 +436,11 @@ export class StylizedTreeView {
         count,
       );
       if (definition.tileIds) {
-        const tiles = new Set(grownTreeTiles(definition, definition.tileIds, this.config.valleysBiomes));
+        const tiles = new Set(grownTreeTiles(definition, definition.tileIds, this.config.grownTreeBiomes));
         for (const index of indices) prototypeTileIds.set(index, tiles);
       }
       if (definition.preferredTileIds) {
-        const tiles = new Set(grownTreeTiles(definition, definition.preferredTileIds, this.config.valleysBiomes));
+        const tiles = new Set(grownTreeTiles(definition, definition.preferredTileIds, this.config.grownTreeBiomes));
         for (const index of indices) prototypePreferredTileIds.set(index, tiles);
       }
       if (definition.ageClasses) {

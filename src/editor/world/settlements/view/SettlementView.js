@@ -97,6 +97,7 @@ export class SettlementView {
     labBuilder = null,
     bakedSurfaces = undefined,
     townHouses = undefined,
+    townCastles = undefined,
     rockPacks = undefined,
   }) {
     this.sunlightProvider = sunlightProvider;
@@ -115,7 +116,7 @@ export class SettlementView {
     terrainView.scene.add(this.root, this.pavingRoot);
     this.prototypeBudget = getSettlementVisualQualityConfig().prototypes;
     this.pool = new SettlementPrototypePool({ budget: this.prototypeBudget, root: this.root, renderer: terrainView.renderer, baseUrl,
-      worker: new SettlementMeshWorkerClient({ builder: labBuilder, townHouses, rockPacks }),
+      worker: new SettlementMeshWorkerClient({ builder: labBuilder, townHouses, townCastles, rockPacks }),
       getDrawPreparation: () => terrainView.drawPreparation });
     const rawDistrictLod = getSettlementVisualQualityConfig().districtLod;
     const settlementHlod = hlodConfig?.enabled !== false && hlodConfig?.settlements?.enabled !== false

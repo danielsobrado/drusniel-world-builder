@@ -1,3 +1,4 @@
+import { finish, grass } from '../../../config/VisualFinish.js';
 import { seasonalPigment, meadowBloom } from './meadowSeasons.js';
 import { cameraPosition, color, dot, float, fract, mix, pow, smoothstep, uv, vec2, vec3, vec4 } from 'three/tsl';
 
@@ -122,6 +123,8 @@ export function meadowPigment({ uniforms, tuning, config, blade, marks = false, 
   const wscTipTarget = wsc.albedo.mul(ENV_TIP_LIFT).clamp(0, 1);
   root = mix(root, wsc.albedo, envShare).mul(contactAo);
   tip = mix(tip, wscTipTarget, envShare.mul(ENV_TIP_RATIO)).mul(mix(float(1), contactAo, float(0.5)));
+  // Sunlit tips lift toward gold near the viewer and join the field's own value where stems melt together.
+  if (finish.meadow && !melted) tip = tip.mul(mix(vec3(...grass.lab.tip), vec3(1), melt));
   // A storm's snow settles on the blades as it does on the ground and crowns (SnowCover):
   // tips whiten first, roots keep a little green. After the terrain coupling, whose
   // albedo has no snow and pulled a blizzard's meadow back to green (core-taiga-snow-12).

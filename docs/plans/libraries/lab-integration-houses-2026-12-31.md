@@ -171,9 +171,38 @@ Baselines: town GPU p50 20.4 ms on that laptop since 25 Dec 2026 ([performance p
 
 **Out of scope.** Towers, gates, castles and props (27), walls (12), interiors. **Size** L. **Risk** high. **Depends on** 2, 10, 23, 24, and on street occlusion being finished.
 
+## The House Lab of 31 December (world builder)
+
+**Done on 2026-12-31:** the pin moved from `d621c03` to `ebabb91`, 25 commits. The look on the PC is item 106 of the [queue](../../queue/long-run-queue-2026-12-31.md).
+
+- **Houses:** all 154 designs change a little. Stone ground floors lose the diagonal braces under the beam, fewer X-braces stand beside windows, the bars of arched windows follow the arch, and the eaves boards sit closer to the
+  roof. Recipes and dressings read the same. No door or window is lost, none moves more than 3.5 cm, and no footprint more than 3 cm, so `SettlementDoors.generated.js` and its neighbours still fit.
+- **Triangles, all designs together:** near 9,521,551 to 9,465,939, far 3,921,096 to 3,890,876.
+- **Drawn walls** are equal to the last bit, also where openings overlap: the library pushes openings aside only in its own editing functions, which we do not call.
+- **A fault mended in the library first (`ebabb91`):** its headroom rule lifted doors as well, which left a sill of stones across the open doorway of every cottage. `test/town-houses.test.js` now looks through the door of each.
+- **Cache:** the mesh key holds the generator version, so houses are built anew once.
+
 ## PR 27: the other buildings, and on by default (world builder)
 
 **Measured on 2026-12-30: nothing to gain yet.** The library's castles and walls are the same near by as ours, and far away its towers and keeps have 32 to 97 times the triangles of our far shells. They stay ours until the library has shells like them.
+
+**Ready since 2026-12-31:** the pinned library has the level `shell` for castles: 346 triangles for a tower, 316 for a keep and 760 for a gate, against our 404, 240 and about 48,000 (we have no light gate). The adapter has to ask for
+
+- **near:** level `street` with `stonework: 'hewn'` in the recipe. The library's `near` castles have about three times our triangles; `street` and hewn have the same number.
+- **far:** level `shell`. It puts the walls in the slot `stone`, where our shells use `mortar`; look at its stone on a GPU, since the stone set once looked like grey swirls on our own far shells.
+
+**Castles done on 2026-12-31, off by default:** `townCastles: workshop` in `config/labs.yaml`, `?townCastles=library` for a comparison. The adapter is `src/labs/castles.js`, with the two levels above. Town walls, towers, gates,
+keeps and halls go through it; a recipe the library refuses is built by ours, with one warning. Measured in Node over all 42 designs (six in seven styles):
+
+- **Near:** the same number of triangles in every material and the same outline within 2 cm. Single stones differ, by 8 mm at the mean, and the baked shade in gates and halls is a little darker (0.39 to 0.35 and 0.76 to 0.71).
+- **Far:** gate 760 triangles against about 48,000, wall 122 against about 9,600, hall 457 against 2,652, tower 346 against 404, keep 316 against 240. Towers and keeps gain their battlements, doors and windows; gates lose their flags,
+  arch stones and portcullis. In Pewald, the capital with the longest walls, all castles in their far tier are 51,549 triangles instead of 2,298,824.
+- **Gates:** the way through is as wide as in ours near by, within 10 cm at any height, and nothing stands in it at either level. Far away its arch is 0.6 m higher.
+- **Collision** is boxes from the catalogue (`SettlementCollisionProvider.js`) and does not follow the switch.
+- **Threads:** as for houses, a far castle is built without its near mesh. A shell takes 2 to 51 ms, against 0.14 to 1.4 s for both of our tiers.
+- **Skylines need no new key.** The district boxes come from the catalogue and our own tower sizes (`SettlementSkylineFortifications.js`), not from a mesh of the library, so the library's version would only throw good records away.
+
+**Left:** the look and cost of a capital (item 107 of the [queue](../../queue/long-run-queue-2026-12-31.md)), then `townCastles: library` and a week of ordinary play; props; dwarven holds (`dwarvenMasonry.js`).
 
 **Goal.** Everything `SettlementBuildingCatalog.js` names comes from the library, except the grown and formed buildings, which are ours alone (`src/editor/world/settlements/formed/`).
 

@@ -13,7 +13,7 @@ groundRelief:
   refinements: 3
   # From the lowest point of the scan to its highest, how much of its slopes the light sees, and over what distance a
   # slope is read: a shorter one shows the grain of the height map.
-  path: { depthMeters: 0.05, shading: 1.2, slopeMeters: 0.02 }
+  path: { depthMeters: 0.05, shading: 1.1, slopeMeters: 0.02 }
   rock: { depthMeters: 0.4, shading: 1.6, slopeMeters: 0.06 }
 
 # Depth of field after the House Lab: what the eye rests on and all before it stay sharp, the land behind softens.

@@ -11136,6 +11136,194 @@
       }
     },
     {
+      "scene": "/assets/trees/groves/grove.glb",
+      "source": "assets/runtime-sources/trees/groves/grove.glb",
+      "output": "public/assets/trees/groves/grove.glb",
+      "profile": "alphaCritical",
+      "optimizerArgs": [
+        "-cc",
+        "-kn",
+        "-km",
+        "-ke",
+        "-vpf",
+        "-tq",
+        "8",
+        "-tl",
+        "color,normal",
+        "1024",
+        "-tl",
+        "attrib",
+        "512",
+        "-tj",
+        "1",
+        "-tc",
+        "attrib",
+        "-tu",
+        "color,normal"
+      ],
+      "cacheKey": "27e1a7575c55269e92f25dbce17bcb1aa0a3756ebd9df40555e4939ae0034e51",
+      "sourceSha256": "a4b2d71d680d499428f387d4ab01f258694ddb4ffdce73d144d62364999e58f4",
+      "outputSha256": "ec21bcf167a7d2c5c6457fb6e3815cf894267015b9b244eb14354abf32fac4e6",
+      "sourceBytes": 730832,
+      "outputBytes": 549904,
+      "gzipBytes": 517148,
+      "brotliBytes": 514729,
+      "sourceStats": {
+        "scenes": 1,
+        "nodes": 9,
+        "meshes": 6,
+        "materials": 2,
+        "textures": 2,
+        "images": 2,
+        "skins": 0,
+        "animations": 0,
+        "triangles": 4772,
+        "renderedTriangles": 4772,
+        "drawParts": 6,
+        "materialTriangleCounts": {
+          "Grove bark": 492,
+          "Grove leaves": 4280
+        },
+        "sceneBounds": {
+          "min": [
+            -4.241719722747803,
+            -0.02474195510149002,
+            -4.149280071258545
+          ],
+          "max": [
+            4.197099685668945,
+            11.11648178100586,
+            4.273125171661377
+          ]
+        },
+        "bufferBytes": 725544,
+        "logicalAccessorBytes": 315512,
+        "logicalVertexBytes": 286880,
+        "logicalIndexBytes": 28632,
+        "geometryBufferBytes": 315512,
+        "imageBufferBytes": 410023,
+        "nodeNames": [
+          "grove-01",
+          "grove-01-Bark",
+          "grove-01-Leaves",
+          "grove-02",
+          "grove-02-Bark",
+          "grove-02-Leaves",
+          "grove-03",
+          "grove-03-Bark",
+          "grove-03-Leaves"
+        ],
+        "materialNames": [
+          "Grove bark",
+          "Grove leaves"
+        ],
+        "animationNames": [],
+        "extensionsUsed": [],
+        "extensionsRequired": []
+      },
+      "outputStats": {
+        "scenes": 1,
+        "nodes": 9,
+        "meshes": 6,
+        "materials": 2,
+        "textures": 2,
+        "images": 2,
+        "skins": 0,
+        "animations": 0,
+        "triangles": 4772,
+        "renderedTriangles": 4772,
+        "drawParts": 6,
+        "materialTriangleCounts": {
+          "Grove bark": 492,
+          "Grove leaves": 4280
+        },
+        "sceneBounds": {
+          "min": [
+            -4.24169922,
+            -0.0247421265,
+            -4.14916992
+          ],
+          "max": [
+            4.19702148,
+            11.1166992,
+            4.27319336
+          ]
+        },
+        "bufferBytes": 751844,
+        "logicalAccessorBytes": 198967,
+        "logicalVertexBytes": 170335,
+        "logicalIndexBytes": 28632,
+        "geometryBufferBytes": 207932,
+        "imageBufferBytes": 450780,
+        "nodeNames": [
+          "grove-01",
+          "grove-01-Bark",
+          "grove-01-Leaves",
+          "grove-02",
+          "grove-02-Bark",
+          "grove-02-Leaves",
+          "grove-03",
+          "grove-03-Bark",
+          "grove-03-Leaves"
+        ],
+        "materialNames": [
+          "Grove bark",
+          "Grove leaves"
+        ],
+        "animationNames": [],
+        "extensionsUsed": [
+          "EXT_meshopt_compression",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu",
+          "KHR_texture_transform"
+        ],
+        "extensionsRequired": [
+          "EXT_meshopt_compression",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ]
+      },
+      "officialValidation": {
+        "validatorVersion": "2.0.0-dev.3.10",
+        "errors": 0,
+        "warnings": 0,
+        "knownKtx2Limitations": 4,
+        "inheritedWarnings": 0,
+        "inheritedWarningCodes": [],
+        "infos": 4,
+        "hints": 0,
+        "drawCalls": 6,
+        "vertices": 8965,
+        "triangles": 4772
+      },
+      "report": {
+        "generator": "gltfpack 1.2",
+        "scene": {
+          "nodeCount": 9,
+          "meshCount": 6,
+          "materialCount": 2,
+          "textureCount": 2,
+          "animationCount": 0
+        },
+        "render": {
+          "drawCount": 6,
+          "instanceCount": 6,
+          "triangleCount": 4772
+        },
+        "data": {
+          "json": 5846,
+          "binary": 543912,
+          "buffers": {
+            "vertex": 88308,
+            "index": 4815,
+            "animation": 0,
+            "transform": 0,
+            "image": 450780
+          }
+        }
+      }
+    },
+    {
       "scene": "/assets/ground/stylized-grass/clump-01.glb",
       "source": "assets/extracted/ground/stylized-grass/clump-01.glb",
       "output": "public/assets/ground/stylized-grass/clump-01.glb",
@@ -27421,15 +27609,15 @@
     }
   ],
   "totals": {
-    "sourceBytes": 212707040,
-    "outputBytes": 56202012,
-    "gzipBytes": 52551313,
-    "brotliBytes": 52377487,
-    "logicalSourceVertexBytes": 51852548,
-    "logicalOutputVertexBytes": 25134555,
-    "logicalSourceIndexBytes": 7716252,
-    "logicalOutputIndexBytes": 7300620,
-    "savedBytes": 156505028,
-    "reductionRatio": 0.735777
+    "sourceBytes": 213437872,
+    "outputBytes": 56751916,
+    "gzipBytes": 53068461,
+    "brotliBytes": 52892216,
+    "logicalSourceVertexBytes": 52139428,
+    "logicalOutputVertexBytes": 25304890,
+    "logicalSourceIndexBytes": 7744884,
+    "logicalOutputIndexBytes": 7329252,
+    "savedBytes": 156685956,
+    "reductionRatio": 0.734106
   }
 }

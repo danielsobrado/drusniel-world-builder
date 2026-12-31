@@ -23,7 +23,7 @@ for (const id of new Set([...Object.values(regions), ...Object.values(climate)])
 for (const [key, pair] of Object.entries({ distance: crown.distance, fade: town.fade, windowFade: town.windowFade })) {
   check(Array.isArray(pair) && pair.length === 2 && pair.every(positive) && pair[1] > pair[0], key);
 }
-for (const [key, value] of Object.entries({ tint: grass.tint, joint: town.joint })) {
+for (const [key, value] of Object.entries({ tint: grass.tint, labTip: grass.lab.tip, labGlow: grass.lab.glow, joint: town.joint })) {
   check(Array.isArray(value) && value.length === 3 && value.every(positive), key);
 }
 check([1, 2, 4, 8, 16].includes(crown.filter), 'crown.filter');
@@ -31,6 +31,7 @@ check([crown.up, crown.blend, crown.mass, crown.boughShare, crown.softness].ever
 check(grass.groups.includes(1) && grass.groups.every(n => Number.isInteger(n) && n >= 1 && n <= 16), 'grass.groups');
 check(Number.isInteger(grass.detail) && grass.detail >= 1 && grass.detail <= MAX_GRASS_DETAIL, 'grass.detail');
 check(positive(grass.curve) && positive(grass.fade), 'grass.curve or grass.fade');
+check(typeof grass.lab.enabled === 'boolean' && unit(grass.lab.calm) && positive(grass.lab.calmFrom) && grass.lab.calmTo > grass.lab.calmFrom, 'grass.lab');
 check([town.grade, town.relief, town.timber, town.wear, town.bounce, town.shaft].every(unit), 'town strengths');
 check(positive(town.roomDepth) && [town.day, town.night].every(n => Number.isFinite(n) && n >= 0), 'room lighting');
 check([town.controlDetail, town.detail, town.maxStreetTriangles].every(n => Number.isInteger(n) && n > 0)

@@ -767,8 +767,8 @@ function validateStylizedSurface(config) {
     if (variant.canopyGrade !== undefined && typeof variant.canopyGrade !== 'boolean') {
       throw new Error(`Invalid editor configuration: ${path}.canopyGrade must be boolean.`);
     }
-    if (variant.grown !== undefined && (variant.grown !== true || !Array.isArray(variant.tileIds))) {
-      throw new Error(`Invalid editor configuration: ${path}.grown must be true, with tileIds beside it.`);
+    if (variant.grown !== undefined && (!['valleys', 'groves'].includes(variant.grown) || !Array.isArray(variant.tileIds))) {
+      throw new Error(`Invalid editor configuration: ${path}.grown must be valleys or groves, with tileIds beside it.`);
     }
     if (variant.barkSeed !== undefined && !Number.isSafeInteger(variant.barkSeed)) {
       throw new Error(`Invalid editor configuration: ${path}.barkSeed must be a safe integer.`);

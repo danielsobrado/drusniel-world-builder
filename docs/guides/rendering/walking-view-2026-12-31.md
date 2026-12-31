@@ -22,6 +22,7 @@ the dirt from its pebbles, the rock by integrating its normal map.
   projections take the same shift.
 - Every tap keeps the gradients of the unshifted coordinates. Taken from the shifted ones they turn to noise.
 - The light sees the slopes at the point the eye strikes, as a last lean on the terrain's normal.
+- It needs the baked ground, so the WebGL fallback (`terrainRendererProfile`) draws none. Judge it on WebGPU.
 - Outside `farMeters`, on other ground and under snow nothing is marched.
 
 The mountain horizon, bark and ice have parallax of their own, which this leaves alone.

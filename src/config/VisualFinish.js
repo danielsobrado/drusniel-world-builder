@@ -9,10 +9,12 @@ export function resolveFinish(search) {
   const choice = params.get('finish');
   const enabled = (['realistic', 'drusniel'].includes(choice) ? choice : defaultFinish) === 'drusniel';
   const flag = key => ['0', '1'].includes(params.get(key)) ? params.get(key) === '1' : enabled;
+  const labGrass = params.get('labGrass');
   const group = Number(params.get('grassGroup'));
   return Object.freeze({
     enabled, crowns: flag('crowns'), edges: flag('crownFilter'), woodland: flag('woodland'), blades: flag('blades'),
     transitions: flag('grassFade'), segments: flag('grassDetail'), envelope: flag('envelope'),
+    meadow: labGrass === null ? grass.lab.enabled : labGrass !== '0',
     group: grass.groups.includes(group) ? group : null,
     air: flag('finishAir'), palette: flag('palette'), craft: flag('craft'), panes: flag('panes'), rooms: flag('rooms'),
   });

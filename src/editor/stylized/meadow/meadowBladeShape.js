@@ -36,7 +36,7 @@ import { meadowBladeArc, meadowBladeDetail, meadowBladeSeeds, meadowRibbonRotati
 import { meadowSectionFade, meadowSectionOffset, meadowFan } from './meadowSectionNodes.js';
 import { meadowBloom } from './meadowSeasons.js';
 import { meadowGrowthNodes } from './meadowGrowthNodes.js';
-import { meadowBentNormalNode, meadowBladeWorldNormal } from './meadowBladeNormals.js';
+import { meadowBentNormalNode, meadowBladeWorldNormal, meadowCalmNormal } from './meadowBladeNormals.js';
 import { meadowTipFlutterNode, meadowWindFrontNodes } from './meadowWindNodes.js';
 import { sampleGroundContactAt } from '../groundContact/GroundContactState.js';
 import { vegetationResponseEnabled } from '../forest/vegetationResponse.js';
@@ -442,10 +442,10 @@ export function createMeadowBladePosition({
         const baseline = meadowBladeWorldNormal(
           rotation, section.side, r, groundContact.normal,
         );
-        normalOutput.assign(meadowBentNormalNode({
+        normalOutput.assign(meadowCalmNormal(meadowBentNormalNode({
           baseline, centerline: local.sub(ribbon), ratio: r,
           height, distance, settings: uniforms.normals,
-        }));
+        }), groundContact.normal, distance));
       }
 
       const slopeSink = groundContact.inside.mul(float(0.015).add(groundContact.normal.y.oneMinus().mul(0.06)));

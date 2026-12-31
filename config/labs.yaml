@@ -10,9 +10,12 @@ maxRecordMiB: 16
 # Town surfaces made from Texture Lab presets: files (npm run bake:settlement-surfaces) or runtime, which
 # bakes them on the way into a town. ?surfaces=runtime for a comparison.
 bakedSurfaces: files
-# Houses of the towns: library (House Lab) or workshop, our own generator, which still makes the castles and props.
+# Houses of the towns: library (House Lab) or workshop, our own generator, which still makes the props.
 # ?townHouses=workshop for a comparison.
 townHouses: library
+# Town walls, towers, gates, keeps and halls: the same choice. workshop until a capital was looked at on the PC
+# (item 107 of the long-run queue). ?townCastles=library for a comparison.
+townCastles: workshop
 # Drawn walls: library (House Lab) or workshop, our own copy of the same code. ?walls=workshop for a comparison.
 walls: library
 # Large rocks in the towns as rock packs of the Stone Lab, in place of enlarged boulders. ?rockPacks=0 for a comparison.
@@ -20,6 +23,8 @@ rockPacks: true
 # Terrain ids of the biomes whose trees are grown by the Valleys Lab (`grown` rows of assets.treeVariants in
 # editor.config.yaml). A biome that is not named keeps its authored trees. ?valleys=0 for a comparison.
 valleysBiomes: [6]
+# The same for the round leafy trees of the House Lab. ?groveTrees=0 for a comparison.
+groveBiomes: [4, 5, 6, 8]
 # Wild boulders and stones: lab (Stone Lab, a kind to each sort of land) or authored, the painted ones. They are the two
 # sets of assets.rockVariants in editor.config.yaml. ?wildRocks=authored for a comparison.
 wildRocks: lab

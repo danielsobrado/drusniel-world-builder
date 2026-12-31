@@ -39,7 +39,7 @@ export function barkPicture({ bark, palette }, { size, look }) {
 const png = ({ data, size }) => sharp(data, { raw: { width: size, height: size, channels: 4 } }).png().toBuffer();
 
 /** Only what the game's own materials read: its canopy light, tint and wind take the place of the lab's. */
-function addPart(document, buffer, node, name, mesh, material) {
+export function addTreePart(document, buffer, node, name, mesh, material) {
   const accessor = (type, array) => document.createAccessor().setType(type).setArray(array).setBuffer(buffer);
   const primitive = document.createPrimitive().setMaterial(material)
     .setIndices(accessor('SCALAR', mesh.indices))
@@ -71,8 +71,8 @@ export async function valleysTreeDocument(speciesId, { turned, shape, trees }, {
     const { min, max } = tree.metrics[0].foliage, [width, , depth] = max.map((value, axis) => value - min[axis]);
     if (Math.max(width, depth) > max[1]) throw new Error(`${name} is wider than it is high; choose another seed in config/valleys-trees.yaml.`);
     const root = document.createNode(name);
-    addPart(document, buffer, root, `${name}-Bark`, wood, bark);
-    addPart(document, buffer, root, `${name}-Leaves`, foliage, leaves);
+    addTreePart(document, buffer, root, `${name}-Bark`, wood, bark);
+    addTreePart(document, buffer, root, `${name}-Leaves`, foliage, leaves);
     scene.addChild(root);
   }
   document.getRoot().setDefaultScene(scene);

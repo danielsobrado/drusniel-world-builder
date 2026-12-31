@@ -1174,9 +1174,9 @@ stylizedSurface:
         pivot: trunk
       # Grown by the Valleys Lab (config/valleys-trees.yaml, npm run bake:valleys-trees): the temperate deciduous
       # forest's oaks, beeches and maples, half turned, 3 900-6 300 triangles. `grown` rows stand only in the biomes
-      # of `valleysBiomes` (config/labs.yaml); elsewhere, and with ?valleys=0, the authored trees draw.
+      # config/labs.yaml names for them; elsewhere, and with ?valleys=0, the authored trees draw.
       - scene: /assets/trees/valleys/oak.glb
-        grown: true
+        grown: valleys
         trunkMaterial: Valleys bark
         leafMaterial: Valleys leaves
         species: [broadleaf_round, broadleaf_tall]
@@ -1189,7 +1189,7 @@ stylizedSurface:
         prototypeGroups: [[oak-01], [oak-02]]
         pivot: trunk
       - scene: /assets/trees/valleys/beech.glb
-        grown: true
+        grown: valleys
         trunkMaterial: Valleys bark
         leafMaterial: Valleys leaves
         species: broadleaf_tall
@@ -1203,7 +1203,7 @@ stylizedSurface:
         prototypeGroups: [[beech-01], [beech-02]]
         pivot: trunk
       - scene: /assets/trees/valleys/maple.glb
-        grown: true
+        grown: valleys
         trunkMaterial: Valleys bark
         leafMaterial: Valleys leaves
         species: broadleaf_round
@@ -1214,6 +1214,22 @@ stylizedSurface:
         tileIds: [6]
         preferredTileIds: [6]
         prototypeGroups: [[maple-01], [maple-02]]
+        pivot: trunk
+      # The round leafy tree of the House Lab (config/grove-trees.yaml, npm run bake:grove-trees), 1 700 triangles, among
+      # the broadleaf trees of `groveBiomes` (config/labs.yaml). ?groveTrees=0 leaves it out.
+      - scene: /assets/trees/groves/grove.glb
+        grown: groves
+        trunkMaterial: Grove bark
+        leafMaterial: Grove leaves
+        species: [broadleaf_round, broadleaf_tall]
+        crownProfile: broadleaf
+        barkProfile: pine
+        barkScale: 0.9
+        barkSeed: 541
+        scale: 1.4
+        tileIds: [4, 5, 6, 8]
+        preferredTileIds: [6]
+        prototypeGroups: [[grove-01], [grove-02], [grove-03]]
         pivot: trunk
     # Sparse recognisable plants layered over the shared procedural blade carpet.
     # Each prototype group becomes one instanced object with all of its authored
