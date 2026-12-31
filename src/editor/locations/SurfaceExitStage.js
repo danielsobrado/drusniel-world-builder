@@ -40,6 +40,7 @@ export class SurfaceExitStage {
     this.visit = null;
   }
 
+  /** @returns {boolean} whether the GPU warmup may use this frame: it waits for terrain staging, not for a faster device */
   update(timestamp, location, feet) {
     const visit = this.visit;
     if (!visit) return true;
@@ -55,7 +56,7 @@ export class SurfaceExitStage {
     const slack = limits.frameMs - Math.max(0, started - timestamp) - limits.slackMs;
     if (!(elapsed > 0 && elapsed <= limits.frameMs && slack >= limits.budgetMs)) {
       PerfCounters.inc('locationSurface.pressureSkips');
-      return false;
+      return true;
     }
     if (started < visit.next || visit.pending) return false;
     const near = nearSurfaceExit(location, feet, limits.approachMeters);

@@ -96,9 +96,9 @@ test('surface preparation pauses under pressure, warms the anchor first and igno
   const tick = (ms = 16) => stage.update(now += ms, location, feet);
   stage.begin({ x: -1, z: 17 });
   tick(frame.exit.delayMs + 1);
-  tick(80);
+  for (let i = 0; i < 12; i++) assert.equal(tick(80), true, 'a slow frame leaves the GPU warmup to its own limits');
   assert.equal(calls.length, 0);
-  for (let i = 0; i < 12; i++) tick();
+  for (let i = 0; i < 12; i++) assert.equal(tick(), false, 'the GPU warmup waits for terrain');
   assert.deepEqual(calls, [[-1, -2]]);
   release();
   await Promise.resolve();

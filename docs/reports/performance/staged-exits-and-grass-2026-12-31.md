@@ -37,9 +37,9 @@ The near layer gets a recovery turn after 100 ms without compaction progress, ta
 
 ### Exits
 
-The location runtime targets one surface anchor. A quiet frame after the initial delay can prepare nearby settlement plans and one cached terrain request at a time. Only an unlinked surface exit within 24 m admits the surrounding ring. Indoor frames above 20 ms, inadequate remaining time and an outstanding request defer speculation. A stale visit drops its plans and ignores late results. Shared requests can finish into the world cache. Existing memory, distance and byte caps still govern GPU warmup.
+The location runtime targets one surface anchor. A quiet frame after the initial delay can prepare nearby settlement plans and one cached terrain request at a time. Only an unlinked surface exit within 24 m admits the surrounding ring. Indoor frames above 20 ms, inadequate remaining time and an outstanding request defer speculation. A stale visit drops its plans and ignores late results. Shared requests can finish into the world cache. Existing memory, distance and byte caps still govern GPU warmup, which waits for this preparation on quiet frames and carries on during slow ones.
 
-Walking exits limit terrain selection to the destination ring during the cut. Collision and a published destination mesh must both be ready before movement resumes, including with partition streaming off. Normal streaming resumes after the gate. The ordinary restore path still handles evicted resources. Slow devices may skip speculative loading entirely. Fly-mode returns retain their original path.
+Walking exits limit terrain selection to the destination ring during the cut. Collision and a published destination mesh must both be ready before movement resumes, including with partition streaming off. Normal streaming resumes after the gate. The ordinary restore path still handles evicted resources. Slow devices may skip speculative terrain loading entirely, but still warm GPU resources near an exit. Fly-mode returns retain their original path.
 
 ## Local acceptance
 
