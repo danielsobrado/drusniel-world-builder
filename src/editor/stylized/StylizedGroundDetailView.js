@@ -1,4 +1,4 @@
-import { livingAtSlot, fernGate } from './forest/LivingForest.js';
+import { livingAtSlot, fernGate, debrisGate } from './forest/LivingForest.js';
 import { identityOf } from './meadow/MeadowSharedGroundInputs.js';
 import { applyJungleMist } from './ambient/jungleMistOutput.js';
 import { valueNoise } from '../world/valueNoise2d.js';
@@ -442,6 +442,7 @@ export class StylizedGroundDetailView {
         this.prototypeScanSyncHooks.push(definition.syncScannedBark);
       }
       this.prototypeBiomeRules.push({
+        kind: definition.kind,
         communityKey: `${definition.id}:0`,
         tileIds: definition.tileIds ?? null,
         paletteTileId: definition.paletteTileId ?? definition.tileIds?.[0],
@@ -591,8 +592,14 @@ export class StylizedGroundDetailView {
     return placements;
   }
 
+  usesLivingTiles() {
+    const settings = this.config.trees?.forestFloor?.living;
+    return settings?.enabled && ((this.layerName === 'groundDetail' && settings.scatter)
+      || (this.layerName === 'forestDebris' && settings.substrate?.debris));
+  }
+
   livingTiles(chunkX, chunkZ) {
-    if (this.layerName !== 'groundDetail' || !this.config.trees?.forestFloor?.living?.scatter) return null;
+    if (!this.usesLivingTiles()) return null;
     const tiles = new Map();
     for (const slot of this.terrainView.slots) {
       const tile = livingAtSlot(slot);
@@ -748,6 +755,9 @@ export class StylizedGroundDetailView {
         const bankBoost = micro.water;
         const baseScale = candidate.scale ?? 1;
         if (this.layerName === 'forestDebris') {
+          const tile = living?.get(`${candidate.ownerChunkX}:${candidate.ownerChunkZ}`);
+          if (tile && candidate.priority >= debrisGate(tile, candidate, biomeRule?.kind, habitat,
+            this.config.trees.forestFloor.living.substrate)) return null;
           // Concentrate fungi clusters & damp leaf litter near tree bases, water, and dense shade.
           const isFungi = biomeRule?.affinity?.shade >= 1.5;
           const microScore = Math.max(micro.treeBase, micro.water, micro.shade * 0.75);
@@ -900,7 +910,7 @@ export class StylizedGroundDetailView {
     const updateKey = `${focus.chunkX}:${focus.chunkZ}:${revisionSignature}:${
       this.biomeAssetPalette?.revision ?? 0
     }:o${obstacleVersion}:p${this.prototypeRevision}`
-      + (this.layerName === 'groundDetail' && this.config.trees?.forestFloor?.living?.scatter
+      + (this.usesLivingTiles()
         ? ':f' + (this.terrainView.stylizedSurface?.livingForest?.epoch ?? 0) : '');
     if (updateKey === this.lastUpdateKey && !this.pendingRebuild) return;
     if (this.pendingRebuild?.updateKey === updateKey) return;

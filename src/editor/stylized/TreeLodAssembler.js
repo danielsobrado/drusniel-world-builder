@@ -36,13 +36,14 @@ function createMatrix({
   rotationX = 0,
   rotationY = 0,
   rotationZ = 0,
+  rotationOrder = 'XYZ',
   scaleX = 1,
   scaleY = scaleX,
   scaleZ = scaleX,
 }) {
   return new THREE.Matrix4().compose(
     scratchPosition.set(x, y, z),
-    scratchQuaternion.setFromEuler(scratchEuler.set(rotationX, rotationY, rotationZ)),
+    scratchQuaternion.setFromEuler(scratchEuler.set(rotationX, rotationY, rotationZ, rotationOrder)),
     scratchScale.set(scaleX, scaleY, scaleZ),
   );
 }
@@ -57,8 +58,10 @@ function treeMatrix(placement) {
     y: placement.height + (placement.rootFit?.sink ?? 0),
     z: placement.z,
     rotationX: lean.rotationX,
-    rotationY: placement.rotationY,
+    rotationY: placement.crownYaw ?? placement.rotationY,
     rotationZ: lean.rotationZ,
+    // Apply yaw first so a world-space gap still draws the leader toward it.
+    rotationOrder: placement.competitionLean ? 'ZXY' : 'XYZ',
     scaleX: heightScale,
     scaleY: heightScale,
     scaleZ: heightScale,
@@ -157,7 +160,7 @@ function impostorRecord(placement, atlas, fade, ditherDirection, leaf) {
     z: placement.z,
     scale: heightScale,
     radius: atlas.radius * heightScale * Math.max(1, appearance.morphology[0]),
-    yaw: placement.rotationY,
+    yaw: placement.crownYaw ?? placement.rotationY,
     fade: fade * ditherDirection,
     seed,
     appearance: appearance.impostorAppearance,

@@ -17,6 +17,12 @@ const outputs = [];
 for (const [id, definition] of Object.entries(species)) {
   if (process.argv.includes('--roots')) Object.assign(definition.shape, settings.roots);
   if (process.argv.includes('--silhouettes')) Object.assign(definition.shape, settings.silhouettes[id]);
+  if (process.argv.includes('--stand')) {
+    definition.trees = definition.trees.map((tree, index) => {
+      const variant = settings.standVariants[index % settings.standVariants.length];
+      return { ...tree, age: variant.age, shape: variant.shape };
+    });
+  }
   const file = path.join(output, `${id}.glb`), bytes = await io.writeBinary(await valleysTreeDocument(id, definition, settings));
   outputs.push({ file, bytes, count: definition.trees.length });
 }

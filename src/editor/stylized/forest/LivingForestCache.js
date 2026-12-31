@@ -1,6 +1,6 @@
 import { identityOf } from '../meadow/MeadowSharedGroundInputs.js';
 import { FOREST_FLOOR_CANOPY_SAMPLES as samples } from '../forestFloorTexture.js';
-import { livingAtSlot, paintSky } from './LivingForest.js';
+import { livingAtSlot, paintSky, paintDeposits } from './LivingForest.js';
 
 function snapshot(view, descriptor, lists, settings, groveSpacingFactor) {
   const { chunkX, chunkZ } = descriptor;
@@ -42,6 +42,7 @@ export class LivingForestCache {
         settings.occlusion, settings.bounce, ...['recovery', 'thinning', 'roots', 'flowers', 'ferns'].map(key => settings.distribution?.[key])].every(x => Number.isFinite(x) && x >= 0 && x <= 1)) {
       throw new Error('Invalid trees.forestFloor.living settings');
     }
+    validateExperiments(settings);
     this.settings = settings;
     this.groveSpacingFactor = groveSpacingFactor;
     this.scan = new Map();
@@ -123,6 +124,9 @@ export class LivingForestCache {
   }
 
   paint(slot, tile) {
+    if (tile && this.settings.substrate?.enabled) {
+      paintDeposits(slot.forestFloorPixels, slot.forestFloorSize, tile, this.settings.substrate.deposit);
+    }
     if (tile && this.settings.lighting) paintSky(slot.forestFloorPixels, slot.forestFloorSize, tile);
   }
 
@@ -131,5 +135,33 @@ export class LivingForestCache {
     this.pending = null;
     this.lists.length = 0;
     this.scan.clear();
+  }
+}
+
+function validateExperiments({ substrate, competition, atmosphere }) {
+  function unit(settings, keys) {
+    for (const key of keys) {
+      const value = settings[key];
+      if (!Number.isFinite(value) || value < 0 || value > 1) throw new Error(`Invalid living forest ${key}`);
+    }
+  }
+  function range(pair) {
+    if (!Array.isArray(pair) || pair.length !== 2 || !pair.every(Number.isFinite)
+        || pair[0] < 0 || pair[0] >= pair[1]) throw new Error('Invalid living forest fade');
+  }
+  if (substrate?.enabled) {
+    unit(substrate, ['strength', 'deposit', 'roughness', 'relief']);
+    range(substrate.fade);
+    if (!Array.isArray(substrate.needleTiles) || !substrate.needleTiles.every(Number.isInteger)) throw new Error('Invalid living forest needle tiles');
+  }
+  if (substrate?.debris) unit(substrate, ['deadwoodOpen', 'slopeLimit']);
+  if (competition?.enabled) {
+    unit(competition, ['lean', 'asymmetry', 'wind']);
+    if (!(competition.radius > 0)) throw new Error('Invalid living forest competition radius');
+  }
+  if (atmosphere?.enabled) {
+    unit(atmosphere, ['haze', 'shafts', 'pollen']);
+    range(atmosphere.heightFade);
+    if (!(atmosphere.cutDistance > 0 && atmosphere.responseSeconds > 0)) throw new Error('Invalid forest atmosphere response');
   }
 }

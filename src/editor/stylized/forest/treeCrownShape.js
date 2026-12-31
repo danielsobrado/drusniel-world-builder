@@ -1,7 +1,6 @@
 import { cos, mix, sin, smoothstep, vec2, vec3 } from 'three/tsl';
-import { TREE_SHAPE_FIELDS, TREE_SHAPE_SPAN } from './treeShapeCode.js';
+import { CROWN_SEED_ANGLE, TREE_SHAPE_FIELDS, TREE_SHAPE_SPAN } from './treeShapeCode.js';
 
-const TWO_PI = Math.PI * 2;
 /** Share of the crown's height its top shifts toward the light at full asymmetry. */
 const CROWN_SHEAR = 0.25;
 /** A low-crowned tree's bole thickening still fades out over this share of its height. */
@@ -47,7 +46,7 @@ export function shapeTreePosition(position, { kind, center, band, morphology, se
   const shape = treeShapeNodes(morphology.z);
   const offset = vec2(position.x.sub(center.x), position.z.sub(center.z));
   const t = position.y.sub(crownMin).mul(1 / height).clamp(0, 1);
-  const angle = seed.mul(TWO_PI * 5);
+  const angle = seed.mul(CROWN_SEED_ANGLE);
   const light = vec2(cos(angle), sin(angle));
   const facing = offset.div(offset.length().max(1e-4)).dot(light).mul(0.5).add(0.5);
   const crown = shape.taper.mul(t.mul(-2).add(1)).add(1)
