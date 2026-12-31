@@ -131,4 +131,25 @@ Read from the raw captures above (`tmp/frame-arch/`) and the code. No new native
   visit may miss. Raise it only with a return-visit measurement. Settling is held by vegetation, not by houses.
 - **Draw reuse on the coast.** Lists and uploads are already reused. The remaining 3.0 ms is 192 draws with a full refresh, so only fewer draws would help.
 
+## Follow-up fix & re-measurement on `768b4fec0` (`StreetCoverage` + `StreetOcclusion`, 2026-12-31)
+
+`768b4fec0` replaced single-triangle cones with `StreetCoverage` and per-instance indirect run splitting, but two issues remained on Hatleham:
+1. `SettlementPrototypePool.js:328` still checked `!(material.alphaTest > 0)`, which rejected every dithered settlement wall (`StylizedDitheredMaterial` sets `material.alphaTest = cut` on all of them), keeping `streetVisibleBlockers = 0`.
+2. `StreetCoverage` allocated a `96×54` `Float64Array` (41 KB) and `StreetOcclusion` checked deadlines only every 8 draws / 32 instances, burning `907–908 ms` CPU (`51.6–55.4 FPS`).
+
+**Fixes applied (`105a53d85`):**
+- Removed `!(material.alphaTest > 0)` in `SettlementPrototypePool.js` (`solidFaces()` already excludes `foliage`/`recess` and `StreetOcclusion.collect()` enforces `instanceDither.x === 1`).
+- Shrunk `StreetCoverage` default grid to `48×27` `Float32Array` (5 KB, L1-resident) with an `empty` fast path in `hides()`.
+- Tightened deadline checks in `StreetOcclusion.js` (every 4 draws / 8 instances).
+
+**Re-measured on Hatleham (`burg 21`, RTX 4080, 1280×720, `--headed --settle --gpuTimings 1`, A1 B1 B2 A2, 0 browser errors):**
+
+| Arm | Avg FPS | Frame p50 / p95 (ms) | GPU p50 / p95 (ms) | CPU p50 / Sub p50 (ms) | `streetCull` counters |
+|---|---:|---:|---:|---:|---|
+| A (`?streetCull=0`) | 61.7, 64.1 | 14.8, 14.4 / 32.8, 32.6 | 4.27, 4.21 / 5.89, 5.48 | 14.2, 13.8 / 8.3, 8.1 | off (`cullMs = 0`) |
+| B (fixed default) | 63.4, 61.7 | 14.6, 14.9 / 32.5, 32.8 | 4.24, 4.27 / **4.95, 5.43** | 13.9, 14.2 / 8.0, 8.2 | `blockers = 989 / 1,071`, `hiddenHouses = 72,470 / 72,771`, `skippedGroups = 375 / 408`, `cullMs = 456 / 411 ms` |
+
+- Blockers are now active (`989–1,071`), hiding **`72,470–72,771`** individual house instances and skipping **`375–408`** draw groups with zero visual defects (`docs/qa/frame-architecture-2026-12-31/exp1-v3-{A-off,B-on}.png`).
+- `streetCullCpuMs` dropped by >2× (`908 ms` → `411–456 ms`), eliminating the FPS/CPU regression (`61.7–63.4 FPS` vs `61.7–64.1 FPS`) and improving GPU p95 by ~0.50 ms (`5.89, 5.48 ms` → `4.95, 5.43 ms`).
+
 TODO Time the street-tier priority: [queue item 99](../../queue/long-run-queue-2026-12-31.md).
