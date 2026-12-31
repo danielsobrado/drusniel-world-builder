@@ -15,6 +15,7 @@ import {
 } from 'three/tsl';
 
 import { slotTexture } from './TerrainSlotBindings.js';
+import { decodeFarNormal } from './TerrainMaterialBakeGpu.js';
 import { createTerrainMacroNormal } from './TerrainMaterialSurfaceGradientNodes.js';
 import { forestFloorUv } from '../stylized/forestFloorTexture.js';
 import { groundAirEmission, groundFillLight } from '../stylized/forest/foliageLight.js';
@@ -70,7 +71,7 @@ export function createTerrainMediumMaterial({
     const fallback = select((bakeGpuState.provisional ?? float(0)).greaterThan(0.5), farColor, tileColor);
     baseColor = select(ready, mix(fallback, farColor, blend), fallback);
 
-    const farNormalSample = bakeGpuState.sampleTexture('farNormal', bakeUv);
+    const farNormalSample = decodeFarNormal(bakeGpuState.sampleTexture('farNormal', bakeUv));
     const macroNormal = createTerrainMacroNormal(farNormalSample);
     material.normalNode = select(ready, macroNormal, normalViewGeometry.mul(faceDirection));
 

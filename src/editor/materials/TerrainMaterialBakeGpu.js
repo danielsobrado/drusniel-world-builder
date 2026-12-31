@@ -1,8 +1,11 @@
 import * as THREE from 'three/webgpu';
-import { uniform } from 'three/tsl';
+import { uniform, vec4 } from 'three/tsl';
 import { createTerrainMaterialAnalysisTexture,writeTerrainMaterialAnalysisTexture } from './TerrainMaterialAnalysisTexture.js';
 
 const MATERIAL_BAKE_GPU_KEY = 'terrainMaterialBakeGpu';
+
+/** A signed byte is stored this much higher: only cards with an optional feature take a signed texture that is also drawable. */
+const SIGNED_BIAS = 127;
 
 const CHANNEL_LAYOUTS = Object.freeze({
   macroTint: Object.freeze({
@@ -47,8 +50,10 @@ const CHANNEL_LAYOUTS = Object.freeze({
   farNormal: Object.freeze({
     components: 2,
     ArrayType: Int8Array,
+    StoredType: Uint8Array,
+    bias: SIGNED_BIAS,
     format: THREE.RGFormat,
-    type: THREE.ByteType,
+    type: THREE.UnsignedByteType,
     colorSpace: THREE.NoColorSpace,
   }),
   canopyWater: Object.freeze({
@@ -60,8 +65,18 @@ const CHANNEL_LAYOUTS = Object.freeze({
   }),
 });
 
+/** The signed values of a sampled `farNormal`, exact at the texels. */
+export function decodeFarNormal(stored) {
+  return vec4(stored.rg.mul(255).sub(SIGNED_BIAS).div(SIGNED_BIAS), 0, 1);
+}
+
+/** What the texture holds for signed values, for a stand-in of it. */
+export function encodeFarNormal(signed) {
+  return signed.mul(SIGNED_BIAS).add(SIGNED_BIAS).div(255);
+}
+
 function createTexture(layout, resolution) {
-  const pixels = new layout.ArrayType(resolution * resolution * layout.components);
+  const pixels = new (layout.StoredType ?? layout.ArrayType)(resolution * resolution * layout.components).fill(layout.bias ?? 0);
   const texture = new THREE.DataTexture(
     pixels,
     resolution,
@@ -157,7 +172,9 @@ export function uploadTerrainMaterialBakeGpu(material, page, { stale = false } =
     for (const [name, texture] of Object.entries(state.textures)) {
       if(name==='wetnessShoreline'||name==='canopyWater')continue;
       const source = page.channels[name];
-      texture.image.data.set(source);
+      const { bias } = CHANNEL_LAYOUTS[name], { data } = texture.image;
+      if (bias) for (let index = 0; index < source.length; index += 1) data[index] = source[index] + bias;
+      else data.set(source);
       texture.needsUpdate = true;
       uploadedBytes += source.byteLength;
     }

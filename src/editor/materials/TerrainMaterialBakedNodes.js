@@ -1,6 +1,7 @@
 import { applyBakedSoilPigment, shadedSoil } from './TerrainBakedSoilPigment.js';
 import { createTerrainSubstrateNodes } from './TerrainSubstrateNodes.js';
 import * as THREE from 'three/webgpu';
+import { decodeFarNormal } from './TerrainMaterialBakeGpu.js';
 import { terrainMaterialAnalysisChannels } from './TerrainMaterialAnalysisTexture.js';
 import {
   Fn,
@@ -81,7 +82,7 @@ function sampleBakeTextures(gpuState, chunkUv) {
     materialWeights: load('materialWeights'),
     wetnessShoreline: load('wetnessShoreline'),
     farColor: sample('farColor'),
-    farNormal: sample('farNormal'),
+    farNormal: decodeFarNormal(sample('farNormal')),
     canopyWater: load('canopyWater'),
   };
 }

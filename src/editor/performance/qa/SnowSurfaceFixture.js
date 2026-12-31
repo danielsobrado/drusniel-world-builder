@@ -1,4 +1,5 @@
 import * as THREE from 'three/webgpu';
+import { encodeFarNormal } from '../../materials/TerrainMaterialBakeGpu.js';
 import { cameraPosition, color, float, mix, normalView, normalWorldGeometry, positionWorld, smoothstep, normalize, uniform, uv, vec2, vec4 } from 'three/tsl';
 import bakeSource from '../../../../config/terrain-material-bake.yaml?compiled';
 import { createTerrainMaterialBakeConfig } from '../../materials/TerrainMaterialBakeConfig.js';
@@ -49,7 +50,7 @@ try {
   const sampleBake = name => {
     if (name === 'materialWeights') return vec4(0, 0, 0, 1);
     if (name === 'macroTint') return vec4(0.5);
-    if (name === 'farNormal') return vec4(geometryWorld.x.div(octDenominator), geometryWorld.z.div(octDenominator), 0, 1);
+    if (name === 'farNormal') return vec4(encodeFarNormal(geometryWorld.xz.div(octDenominator)), 0, 1);
     if (name === 'farColor') return vec4(color('#e8eef2'), 1);
     return vec4(0);
   };

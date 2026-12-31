@@ -66,8 +66,9 @@ test('GPU state preserves packed channel formats and uploads one page without re
   assert.equal(state.textures.farColor.colorSpace, THREE.SRGBColorSpace);
   assert.equal(state.textures.macroTint.colorSpace, THREE.NoColorSpace);
   assert.equal(state.textures.terrainShape.type, THREE.HalfFloatType);
-  assert.equal(state.textures.farNormal.type, THREE.ByteType);
-  assert.deepEqual(state.textures.farNormal.image.data, baked.channels.farNormal);
+  // Signed formats are not renderable without texture-formats-tier1, and three asks for every texture to be.
+  for (const texture of Object.values(state.textures)) assert.notEqual(texture.type, THREE.ByteType);
+  assert.deepEqual(Array.from(state.textures.farNormal.image.data, (stored) => stored - 127), Array.from(baked.channels.farNormal));
   assert.strictEqual(state.textures.wetnessShoreline,state.textures.canopyWater);
   assert.deepEqual(Array.from(state.textures.wetnessShoreline.image.data.slice(0,4)),[32,32,48,48]);
   assert.equal([...new Set(Object.values(state.textures))].reduce((n,t)=>n+t.image.data.byteLength,0),uploaded);

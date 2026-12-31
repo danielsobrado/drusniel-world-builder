@@ -238,7 +238,7 @@ export class EditorUi {
   renderTileButtons() {
     this.palette.innerHTML = this.tileCatalog.map((tile) => `
       <button class="tile-button" type="button" data-tile-id="${tile.id}" title="${escapeHtml(tile.label)}">
-        <span class="tile-button__swatch" style="background:${tile.color}"></span>
+        <span class="tile-button__swatch" style="background:${escapeHtml(tile.color)}"></span>
         <span class="tile-button__label">${escapeHtml(tile.icon)} ${escapeHtml(tile.label)}</span>
         <span class="tile-button__shortcut">${escapeHtml(tile.shortcut)}</span>
       </button>

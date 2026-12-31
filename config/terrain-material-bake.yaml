@@ -25,7 +25,7 @@ channels:
   farColor:
     format: rgba8unorm-srgb
   farNormal:
-    # Octahedral XY normal encoding.
+    # Octahedral XY normal encoding. The graphics card holds it as rg8unorm (TerrainMaterialBakeGpu.js).
     format: rg8snorm
   canopyWater:
     # R = canopy coverage, G = water coverage.
