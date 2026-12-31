@@ -12,7 +12,7 @@ export class TerrainResidentLayers {
 
   publish(slot) {
     const { renderer, slots } = this;
-    const device = renderer.backend?.device;
+    const device = renderer?.backend?.device;
     if (this.failed || !device || !renderer.backend.isWebGPUBackend || !renderer._textures?.has ||
         !renderer.initTexture || !slots.length || slots.length > device.limits.maxTextureArrayLayers ||
         slots[slot.slotIndex] !== slot) return null;

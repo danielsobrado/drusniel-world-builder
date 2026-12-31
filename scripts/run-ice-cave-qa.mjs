@@ -159,7 +159,7 @@ try {
 
     const overlayHidden = 'document.querySelector(".loading-overlay")?.hidden === true || !document.querySelector(".loading-overlay")';
     const t0 = Date.now();
-    const targetUrl = `${args.url}/?location=${spec.id}&locationQuality=${args.quality}&gpuTimings=1`;
+    const targetUrl = `${args.url}/?qaVisual=1&location=${spec.id}&locationQuality=${args.quality}&gpuTimings=1`;
     await page.goto(targetUrl, { waitUntil: 'commit', timeout: 180000 });
     await page.waitForFunction(
       `(window.__editor?.locations?.state === 'inside' && (${overlayHidden})) || Boolean(document.querySelector('.loading-overlay [data-role=error]')?.textContent?.trim())`,
