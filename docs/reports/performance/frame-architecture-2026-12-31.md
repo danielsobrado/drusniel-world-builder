@@ -6,7 +6,7 @@ No density, view distance, shadows, weather or finish settings need changing.
 
 ## What changes
 
-- Street visibility uses exact worker triangles from solid house parts. It rejects uncertain alpha, mapped surfaces, moving blockers and active fades. At most 24 nearby triangles form camera-relative volumes. Test each instance sphere against the frustum and those volumes. Shorten a member list only after testing every offset in the group. A partial group stays intact. The 0.45 ms target is cooperative. No mask survives the next update. The rendering hook checks the exact camera, projection and pose and restores the original list after submission. Secondary cameras keep full lists. Only compatible WebGPU groups participate. A town with textured walls may benefit mostly from frustum rejection.
+- Street culling leaves out of the main view the houses that are off the screen or behind solid walls, one by one. The worker gives the flat, upright wall faces of each House Lab house (3 m² and more, two triangles joined into one quad). Each frame the 64 that fill most of the view, within 48 m, go into a 96 × 54 tile grid (`StreetCoverage`): a tile counts only where one wall covers all of it, at that wall's farthest depth there. A house is hidden where every tile its box touches is covered in front of it. A design with some of its houses in view is drawn as runs of visible rows, from spare indirect records behind the group's own. Gaps under 15 thousand triangles are drawn along, and designs smaller than that are never tested. Walls in a fade, cutouts and transparent materials hide nothing. Shadows, reflections and any other camera keep the full lists. Work stops at 0.45 ms and the rest is drawn whole.
 - Town scheduling measures distance along the existing approach segment, protects demand around the camera, ages queued work and uses the rolling p95 of up to 32 street promotions to advance requests. Speed is estimated from the lookahead. The nearest request for a shared variant wins within a selection pass. This is a priority estimate. It cannot guarantee a deadline on a cold town.
 - Library houses beyond the approach ring ask for the middle shell first. Close spawns request both levels together. The worker persists separate tier records, generates paired misses together and checks recipe, version and pane layout. A per-client warm cache retains up to 24 entries and 32 MiB of geometry array buffers, separate from active allocations, metadata, GPU buffers and staging. Materials retain their own dressing and ownership. A ready shell survives until the near meshes publish, then the ordinary fade takes over. An unsuccessful promotion leaves the shell available. Check logs for this even if silhouettes look complete.
 - Draw preparation learns CPU time by material identity and version, split at 256 KiB of estimated uploads. A batch supplies its mean cost. This approximates pipeline reuse. The existing preparation scheduler still controls bytes, concurrency and aged work.
@@ -56,7 +56,7 @@ npm run qa:perf -- --headed --url "http://localhost:5173/?frameArchitecture=0&re
 
 1. Run A, B, B, A with cooldowns and distinct output names per row. Repeat separately with `finish=realistic`. Keep cold approach, warm return and A–B–A travel separate. Check Hatleham, Goriedbad and one held-out town. Reverse before settling, teleport, rebase, edit and leave repeatedly. Check doors, collision, shell handoff, missing pieces and retained memory. For the coast repeat queue item 83 including `--pose core-rainforest` as a control. Record stationary, straight and hard turns separately.
 2. Collect presented p50/p95/p99, worst frame, counts over 33/50 ms, CPU submission and selection, per-pass GPU times, actual commands, uploaded bytes and memory after leaving. Record first playable, first complete visible street and final settle separately. Capture the approach itself, since settled samples omit early stalls.
-3. Inspect PerfCounters in the QA capture or debugger. Compare streetVisibleBlockers, streetCandidateDraws, streetRejectedDraws, streetRemovedOffsets and streetCullCpuMs. Probe must remove zero offsets. Rejected includes offscreen draws. Removed counts hook selections, so confirm backend commands in a GPU capture. Compare townVariantQueueMs, townTierWaitMs, townShellRequests, townStreetRequests, townStreetPromotions, townStreetReadyP95Ms, townGeometryWarmHits and townGeometryWarmBytes. Wait counters sum concurrent work. Promotion p95 ends at mesh publication, before first presented pixels. Compare streamedDrawCostDeferredFrames, streamedDrawAtomicOverrunMs and attributeBytesUploaded.
+3. Inspect PerfCounters in the QA capture or debugger. Compare streetVisibleBlockers, streetCandidateDraws, streetRejectedDraws, streetHiddenInstances, streetSkippedGroups and streetCullCpuMs. They say what one update found, hidden by walls or off the screen; the probe counts and hides nothing. Compare townVariantQueueMs, townTierWaitMs, townShellRequests, townStreetRequests, townStreetPromotions, townStreetReadyP95Ms, townGeometryWarmHits and townGeometryWarmBytes. Wait counters sum concurrent work. Promotion p95 ends at mesh publication, before first presented pixels. Compare streamedDrawCostDeferredFrames, streamedDrawAtomicOverrunMs and attributeBytesUploaded.
 4. Replay identical poses with full and filtered object IDs. Check alleys both ways, doorways, gates, rooftops, low sun, rain, reflections, cuts, FOV changes and moving shadows. Exercise unsupported first-instance and WebGL fallback. Reject any wrong exclusion, late silhouette, persistent blank, duplicate fade, changed interaction or resource growth.
 
 ## Gauntlet Loop and blind critics
@@ -91,54 +91,41 @@ Measured on desktop Windows 11, NVIDIA GeForce RTX 4080 (driver `32.0.16.1714`),
 
 1. **Predictive house tiers & residency (`townPredict` + `townTiers`) — clear win:** +5.8 FPS (+10.1%), −1.25 ms frame p50, −1.5 ms frame p95, −0.40 ms GPU p50, −1.2 ms CPU p50, −0.8 ms submission CPU p50, and −3.3 s cold settle time on Hatleham. No visual regressions in `exp2-tiers`.
 2. **Persistent indirect draw lists & draw cost history (`reuseDraws` + `drawCosts`) — small win on coast:** +2.6 FPS (+1.9%), −0.15 ms frame p50, −0.4 ms frame p95, −0.1 ms CPU p50, identical GPU p50 and coverage.
-3. **Pass-safe street culling (`streetCull`) — missed gate on Hatleham:** `streetVisibleBlockers` stayed `0` (mapped/textured walls were excluded as blockers), so it performed frustum-only rejection (`21k–23k` offsets removed) at `177–185 ms` total CPU cost; GPU p50 was +0.20 ms slower and FPS −1.25 lower. Keep flagged for either disabling `streetCull` in `config/frame-architecture.yaml` or fixing the five root causes below before re-testing.
+3. **Pass-safe street culling (`streetCull`) — missed gate on Hatleham:** `streetVisibleBlockers` stayed `0` (mapped/textured walls were excluded as blockers), so it performed frustum-only rejection (`21k–23k` offsets removed) at `177–185 ms` total CPU cost; GPU p50 was +0.20 ms slower and FPS −1.25 lower. Rewritten since; see below.
 
-## Root-cause analysis: why `streetCull` did not improve Hatleham
+## Why the first street culling gained nothing
 
-Code review (`src/labs/solidFaces.js`, `src/editor/world/settlements/view/SettlementPrototypePool.js`, `src/editor/world/settlements/view/StreetOcclusion.js`) and a direct probe of House Lab meshes (`8×6 m`, 2-story `detail=1` and `detail=2` recipes) identify five compounding causes:
+The runs above measured the first version. It dropped every textured wall, so nothing ever blocked the view; it took floor slabs for walls; it asked one triangle
+to hide a whole house; and it could leave out a design only when all its houses in the town were hidden. The version described under "What changes" replaced it.
 
-1. **`!material.map` discards 100% of town blockers (`streetVisibleBlockers = 0`).**
-   In `SettlementPrototypePool.js:326`, `streetFaces` is only attached when `!material.map && !material.alphaMap && !material.opacityNode && !material.transparent && material.opacity === 1 && !material.maskNode && !material.positionNode`. Every town wall/roof/wood/mortar material is a textured PBR material (`material.map` is set), even though it is fully opaque (`transparent === false`, `alphaTest === 0`, `alphaMap === null`). As a result, `solidFaces()` generates 18 triangles per house in the worker, and `SettlementPrototypePool` throws every one of them away on the main thread — `group.hasStreetFaces` is always `false` and zero occlusion cones are ever built.
-2. **`solidFaces()` selects horizontal floor slabs and small half-wall triangles, and `collect()` does not sort by distance.**
-   Measuring `solidFaces()` on a real `8×6 m` 2-story House Lab mesh (`detail=1`):
-   - `wood` (6/6 faces): all **horizontal** floor/ceiling slabs (`24.7 m²` × 4, `5.1 m²` × 2, `|ny| > 0.7`) — edge-on from street eye level, occluding nothing while consuming 6 of the 24 global `maxBlockers` slots.
-   - `mortar` (6/6 faces): vertical wall half-triangles (`11.6 m²` each).
-   - `stone` (6/6 faces): small vertical wall triangles (`3.4–4.9 m²` each).
-   - `roof` (0 faces): subdivided roof tiles are all below `minArea = 3 m²`.
-   Furthermore, `StreetOcclusion.collect()` walks `groups.values()` in map insertion order without sorting by distance or screen coverage, so 2–4 arbitrary houses within 48 m fill all 24 slots.
-3. **Single-triangle `StreetCone` vs whole-building bounding sphere cannot cull buildings.**
-   `StreetCone.hides(center, radius)` requires the target's entire bounding sphere (`radius ~ 4–10 m`) to lie strictly inside the 3-plane shadow cone of a **single** triangle. Because a rectangular wall is split along its diagonal into two triangles, a house centered behind the wall straddles the diagonal and fails both cones independently. The design plan (`visibility-residency-and-frame-cost-2026-12-31.md`) called for coarse screen-tile depth coverage so adjacent triangles and walls combine across tiles.
-4. **Variant-level (`indirectOffset`) culling cannot skip individual hidden instances.**
-   Each `indirectOffset` in `SettlementDrawGroup` draws all `slot.count` instances of a pooled variant across the town. `StreetOcclusion.hidden()` only removes an offset when **every** instance of that variant is hidden (`if (!hidden) return false`). For shared town variants, even 1 visible instance keeps all other instances drawn. Only ~7% of candidate draws (`21k–23k` of `302k–311k`) were removed, and all of them were 100% offscreen variants that the GPU vertex/clipping stage already rejects with zero fragment cost.
-5. **CPU and `onBeforeRender` overhead with zero occlusion gain explains the +0.20 ms GPU / −1.25 FPS regression.**
-   Even with `this.count === 0` (`streetVisibleBlockers = 0`), `StreetOcclusion.update()` still runs the full `O(groups × offsets × instances)` frustum loop every frame (`177–185 ms` over 12 s ≈ `0.24 ms/frame`). `bindList()` also wraps `onBeforeRender`/`onAfterRender` on every filtered group (running matrix/camera equality checks on main, shadow, and reflection passes) and swaps `geometry.indirectOffset` every frame, adding submission overhead without saving fragment work.
+## The rewrite, checked in Hatleham
 
-### Recommended next steps for `streetCull`
+House Lab houses, main street, 14 views from two places, in the desktop app's browser on the RTX 4080. Each view was drawn with culling on and off in the same frame:
 
-- **Short term:** disable `streetCull: false` in `config/frame-architecture.yaml` (and regenerate `FrameArchitecture.generated.js`) until the blocker path is reworked, so `main` keeps the +5.8 FPS win from `townPredict`/`townTiers` and +2.6 FPS win from `reuseDraws`/`drawCosts` without the `streetCull` drag.
-- **If reworking `streetCull`:**
-  1. Replace `!material.map` with an explicit opacity check (`!material.transparent && !(material.alphaTest > 0) && !material.alphaMap && !material.opacityNode && !material.maskNode && material.opacity === 1 && material.depthWrite && material.colorWrite`).
-  2. Filter `solidFaces()` to **vertical** wall faces (`|ny| < 0.35`) and merge coplanar wall quads (or project them into a coarse screen-tile min-depth buffer, as originally planned) sorted front-to-back by distance/projected area.
-  3. Early-out of `StreetOcclusion.update()` when `this.count === 0` (do not run CPU frustum filtering when no blockers exist).
-  4. To actually cull buildings behind walls in a pooled town, cull at the **instance** or **spatial block** level (e.g., GPU-side or per-block indirect ranges) rather than requiring every instance of a shared variant across the whole town to be hidden simultaneously.
+| Check | Result |
+|---|---|
+| Pixels that differ, on against off | 0 of 230,400 in all 14 views; hiding the whole town as a control changes 40–69 thousand |
+| Triangles of the town's draw groups | 3.5–8.2 M → 2.0–5.9 M, 19–61% less |
+| Of that, by walls and not by the edge of the screen | 3.27 → 2.71 M in the one view where it was separated |
+| CPU for one update | p50 0.1–0.3 ms, p95 0.2–0.4 ms |
 
-TODO Complete Goriedbad/held-out town, A–B–A warm return, `finish=realistic`, and blind visual gauntlet checks. Disable `streetCull` in `config/frame-architecture.yaml` if not immediately reworking the five issues above.
+Frame rate is **not** proven. A native run of an unfinished state (`tmp/frame-arch/exp1-v2/`, walls did not block yet, one run shared the card with a preview)
+gave GPU p50 3.46 and 3.35 ms on, 3.53 ms off, and 51.6 and 55.4 FPS on, 56.8 off, with culling at about 1.4 ms a frame. Its cost has since fallen, as above.
+Nothing in Hatleham was left with a whole group out of view, so the number of draws, which limits this machine, stays the same.
+
+`test/frame-architecture.test.js` holds the guard: 6,000 random views, and no sampled point that can be seen may lie in a hidden box.
+
+TODO Time it: [queue item 100](../../queue/long-run-queue-2026-12-31.md). Turn `streetCull` off in `config/frame-architecture.yaml` if it is slower there.
+TODO Complete Goriedbad/held-out town, A–B–A warm return, `finish=realistic`, and blind visual gauntlet checks.
 
 ## What limits each feature now
 
 Read from the raw captures above (`tmp/frame-arch/`) and the code. No new native run.
 
 - **Hatleham on the RTX 4080 waits for the processor.** CPU p50 is 13.7 ms against 4.2 ms on the GPU. A median frame issues 414 draws, almost all with
-  a full material refresh, and submitting them takes 6.3 ms. three refreshes every node material fully. Street culling as designed shortens lists inside
-  a draw, so it removes about 30 cheap commands a frame and no refresh. Expect its gain on GPU-bound machines. The whole main colour pass is 3.8 ms here,
+  a full material refresh, and submitting them takes 6.3 ms. three refreshes every node material fully. Street culling shortens lists inside
+  a draw and saves no refresh unless a whole group is out of view. Expect its gain on GPU-bound machines. The whole main colour pass is 3.8 ms here,
   so the 2 ms gate needs more than half of it gone.
-- **Street culling, what would make it effective.** Near houses hold 37–114 thousand triangles and their wall cores are plain rectangles, many of 20–60 m²,
-  so blockers exist once triangles are joined. In order of value: draw only the visible *instances* of a design (indirect records for runs of
-  visible rows, used by the main camera alone); leave a group out of the main pass when nothing of it is visible, which saves its refresh;
-  take the nearest blockers first; test boxes, not spheres.
-- **Bounds of a sphere on screen.** The near edge of the sphere may divide only the side that points away from the centre of view. Dividing both sides by the
-  near depth drops visible houses at the screen's edges: 864 of 2,870 off-screen rejections were wrong in a sampled check of a working draft, and none
-  with the far depth used for the inward side. Any new version needs such a check against sampled points.
 - **House tiers.** A street mesh was generated in at most 0.4 s, yet the p95 from request to publication was 3.9–6.0 s: it stood in the draw-preparation queue behind ordinary
   streaming. It now enters as `CRITICAL`, the class for replacing something on screen. The warm geometry window is also full (31.7 of 32 MiB), so a return
   visit may miss. Raise it only with a return-visit measurement. Settling is held by vegetation, not by houses.

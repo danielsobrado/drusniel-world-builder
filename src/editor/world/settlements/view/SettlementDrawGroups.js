@@ -85,7 +85,7 @@ export class SettlementDrawGroups {
       group.admit(mesh, camera, scene);
     }
     for (const [key, group] of this.groups) if (group.sync(this.root, camera, scene)) this.groups.delete(key);
-    this.street?.update(this.groups, camera);
+    this.street?.update(this.groups, camera, this.renderer.clippingPlanes?.length > 0);
   }
 
   /** Meshes drawn this frame by the groups: their draw calls, and the members they stand for. */

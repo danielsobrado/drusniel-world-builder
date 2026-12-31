@@ -3196,6 +3196,14 @@ were trimmed and levelled offline but not heard in game.
 - **Passes if** `townStreetReadyP95Ms` falls (3.9–6.0 s when last measured), with frame p95 and `streamedDrawAtomicOverrunMs` level within the spread of the two A runs. No house is missing or drawn twice while it changes.
 - **If it is worse:** drop the priority in `SettlementPrototypePool.createTier`.
 
+### 100. Street culling house by house · Hatleham
+
+- Added 2026-12-31. Preconditions as item 82. Commit "Hide town houses one by one behind solid walls"; A is `?streetCull=0`, B is the default. Nothing else may use the graphics card.
+- **Run:** `npm run qa:perf -- --headed --url "http://localhost:5173/?streetCull=0" --qa settlement-approach --burg 21 --warmup 10 --duration 12 --settle --gpuTimings 1 --out tmp/street-cull/<arm>-<n>.json`, order A B B A.
+- **Check first** that B has `streetVisibleBlockers` above 0. Zero means that the walls are refused again and the run says nothing.
+- **Passes if** GPU p50 falls, CPU p50 and frame p95 stay within the spread of the two A runs, and `streetCullCpuMs` per frame stays under 0.5. No house is missing on screen, in a shadow or in a reflection. The report's goal of 2 ms less GPU is out of reach on this card, where the whole main pass is 3.8 ms.
+- **If it is slower:** `streetCull: false` in `config/frame-architecture.yaml`, then `node scripts/generate-frame-architecture.mjs`.
+
 ## Findings waiting for the 0B report
 
 Recorded 2026-12-01, from reading the code at `1643ea82` (nothing run):

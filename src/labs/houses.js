@@ -17,7 +17,7 @@ const PLAIN_DRESSING = 'timber';
  */
 export const houses = Object.freeze({
   id: 'houses',
-  generatorVersion: `${GENERATOR_VERSION}:faces1:${frame.street.minArea}:${frame.street.facesPerPart}:relief2:${town.maxStreetTriangles}:${town.controlDetail}`,
+  generatorVersion: `${GENERATOR_VERSION}:faces3:${frame.street.minArea}:${frame.street.facesPerPart}:relief2:${town.maxStreetTriangles}:${town.controlDetail}`,
   tiers: Object.freeze({ near: 'street', middle: 'middle', far: 'middle' }),
 
   /** @param {object} recipe a finished one (`buildingRecipe`) */
