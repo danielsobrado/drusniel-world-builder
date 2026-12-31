@@ -20,14 +20,14 @@ export const CROWN_SHADOW_SHAPE = Object.freeze({
   verticalFill: 0.78,
   /**
    * Light-facing range over which the rim thins, as |N·L| of the shape's surface:
-   * below `rimStart` nothing casts, above `rimEnd` everything does. 0.75 leaves
-   * about the outer third of the shadow's radius as a soft fade.
+   * below `rimStart` nothing casts, above `rimEnd` everything does. 0.88 feathers
+   * nearly the outer half of the oval's radius into a soft blurred penumbra.
    */
-  rimStart: 0.04,
-  rimEnd: 0.75,
+  rimStart: 0.06,
+  rimEnd: 0.88,
 });
 
-const SEGMENTS = Object.freeze({ width: 14, height: 9 });
+const SEGMENTS = Object.freeze({ width: 8, height: 6 });
 
 /** Leaf bounds of a prototype in its own space, or null if it has no leaves. */
 export function crownLeafBounds(parts) {

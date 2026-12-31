@@ -3352,18 +3352,13 @@ stylizedSurface:
       interiorSunFloor: 0.56
       # Leaves are not opaque occluders (2026-12-01 sweep C2).
       leafShadowTransmittance: 0.15
-      # Crown gaps under a closed canopy reach the floor as sunflecks (2026-12-04).
-      leafSunFleck: 1
-      # Wide crown-gap patches over about a third of a closed floor, and the crowns' own
-      # shade deeper between them than a wall's (global shadowIntensity): the closed
-      # deciduous stand reaches the look bible's lit-to-shade 45 with its shaded mean
-      # still above 35 (2026-12-05 matched-site sweep, queue item 26).
+      # Soft crown-gap modulation inside the blurred oval shadow (2026-12-31 soft-oval pass).
+      leafSunFleck: 0.35
       leafSunFleckScale: 0.9
       leafSunFleckThreshold: 0.5
-      leafShadeDepth: 2.2
-      # Crown shadow rims break into leaf clusters instead of PCF's smooth round edge
-      # (2026-12-05): the lookup wanders this many metres under a known canopy.
-      leafShadowEdge: 0.3
+      leafShadeDepth: 1.35
+      # Keep the ellipsoid shadow's smooth soft oval rim without high-frequency leaf-edge jitter.
+      leafShadowEdge: 0
       # Two-sided foliage (2026-12-03): once back-facing cards stopped flipping the
       # crown normal, a crown's shaded face went flat dark green; light through the
       # leaves and more sky fill (crowns and understory alike) make it glow soft green.
@@ -3854,13 +3849,12 @@ stylizedSurface:
     directionalIntensity: 3.0
     lightDistance: 220
     shadows: true
-    shadowMapSize: 2048
+    shadowMapSize: 1024
     shadowDistance: 120
     shadowBias: -0.0002
     shadowNormalBias: 0.02
-    # Softens the sun's contact shadows to match the workshop preview stage.
-    # Hard shadow edges fight the baked crevice occlusion on masonry.
-    shadowRadius: 2.4
+    # Softens and blurs sun shadows (simplified soft-oval canopies + gentler masonry contact).
+    shadowRadius: 4.0
     # Share of the sun a shadow removes. At 1 grass in crown shade drew near-black
     # over ground that stayed green; 0.7 keeps shaded blades green and the shade
     # still clearly reads (2026-11-12 live A/B at the taiga pose). 0.6 (2026-12-03): canopy

@@ -55,7 +55,16 @@ Three fresh, isolated blind critics reviewed anonymized, caption-stripped, count
 
 *Remaining blockers unanimous across all 3 T1b critics:* (1) unblended horizontal branch cylinder & detached flat-capped faceted branch joins (**Round T2**), and (2) smooth conical bell-skirt trunk base with protruding flat-capped hexagonal root stub (**Round T3**). Note: tree impostor signature shifted (`tree-impostor-v10-ddbbc1f7`); impostor rebake is deferred to Round T5 after geometry changes land so we only rebake once.
 
-## 2C. T2 branch candidate · awaiting local review
+## 2C. Round T6 Results (Simplified & Softer Blurred Oval Shadows — Executed Early)
+
+Executed ahead of T2 after inspecting `core-deciduous-off-12.png`, where `leafSunFleck: 1` (with a hard `0.06` smoothstep band), `leafShadeDepth: 2.2`, and `leafShadowEdge: 0.3` broke the ellipsoid caster's smooth oval into harsh, jagged, high-frequency patches:
+
+- **`src/editor/stylized/forest/crownShadowCaster.js`:** Simplified ellipsoid geometry from `14×9` → `8×6` segments (~3.15× fewer shadow-pass triangles/tree) and widened rim feathering (`rimStart: 0.06`, `rimEnd: 0.88`).
+- **`src/editor/stylized/forest/understoryShadowTransmittance.js`:** Softened `sunFleckField` smoothstep band from `[cutoff, cutoff + 0.06]` → `[cutoff - 0.14, cutoff + 0.18]`.
+- **`editor.config.yaml`:** Set `leafShadowEdge: 0`, `leafSunFleck: 0.35`, `leafShadeDepth: 1.35`, `shadowMapSize: 1024` (4× fewer shadow texels), and `shadowRadius: 4.0` (wider PCF blur).
+- **Verification (`docs/qa/valleys-trunks-round-6-shadows/`):** All jagged cutout patches replaced by smooth, softly blurred woodland oval shadows; `chunk-cross --speed walk` held `77.47 FPS`, `hitchCount: 9` (down from 12), `dt p99: 33.07 ms` (down from `34.47 ms`), `0` browser errors.
+
+## 2D. T2 branch candidate · awaiting local review
 
 Run sequentially in the same main checkout at one revision. Archive the control captures and asset signatures before the candidate bake. Keep the same crown recipe, seeds, lighting, weather and camera paths. Run `node --test test/valleys-branches.test.js` first. In the control run `npm run bake:valleys-trees`. In the candidate run `npm run bake:valleys-trees -- --branches`. Append `--groves` to **both** only for a separate grove comparison. Follow the asset optimization, atlas and registry steps below in each worktree. Keep near meshes in view. Defer the final headed impostor bake to T5 and exclude distant transitions from this verdict.
 
