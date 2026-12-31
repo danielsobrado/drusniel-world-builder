@@ -85,7 +85,7 @@ export class GpuDetailRows {
         for (const [i, spec] of plan.pages) {
           this.pages.set(i, new DetailPage(device, programs.layout, this.buffer, owner, i, instances[i], owner.view.meshes[i], spec));
         }
-        PerfCounters.inc('gpuDetailSourceBytes', plan.bytes / 2);
+        for (const page of this.pages.values()) PerfCounters.inc('gpuDetailSourceBytes', page.sourceBytes);
       }
       const anchor = owner.view.instanceAnchor;
       for (const [i, plane] of frustum.planes.entries()) {

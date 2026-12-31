@@ -31,6 +31,13 @@ export function layoutFor(owner, prototype, rows, parts) {
   return { n, blocks, errors, bounds, args, words };
 }
 
+function sameWords(packed, start, data) {
+  for (let i = 0; i < data.length; i++) {
+    if (packed[start + i] !== data[i]) return false;
+  }
+  return true;
+}
+
 export class DetailPage {
   constructor(device, layout, viewBuffer, owner, prototype, rows, parts, spec) {
     const { n, blocks, errors, bounds, args, words } = spec;
@@ -62,20 +69,31 @@ export class DetailPage {
       geometry.indirectOffset = errors.map((_, i) => i * COMMAND * WORD);
       offset += geometry.indirect.array.length;
     }
+    // Compare once on publication. Each mesh keeps its own destination and version.
+    const fields = [];
     let field = HEADER;
     for (const a of attributes) {
       const length = n * a.itemSize;
-      packed[field++] = offset;
-      packed[field++] = a.itemSize;
-      floats.set(a.array.subarray(0, length), offset);
-      this.addTarget(a, a.isStorageInstancedBufferAttribute ? AttributeType.STORAGE : AttributeType.VERTEX, offset, length);
-      offset += length;
+      if (a.array.length < length) throw new Error('Incomplete detail stream');
+      const data = new Uint32Array(a.array.buffer, a.array.byteOffset, length);
+      const match = fields.find(item => item.length === length && sameWords(packed, item.start, data));
+      const start = match?.start ?? offset;
+      if (!match) {
+        fields.push({ start, length });
+        packed[field++] = start;
+        packed[field++] = a.itemSize;
+        packed.set(data, start);
+        offset += length;
+      }
+      this.addTarget(a, a.isStorageInstancedBufferAttribute ? AttributeType.STORAGE : AttributeType.VERTEX, start, length);
     }
+    packed[3] = fields.length;
+    this.sourceBytes = offset * WORD;
     try {
       const flags = GPUBufferUsage;
-      this.source = device.createBuffer({ size: packed.byteLength, usage: flags.STORAGE | flags.COPY_DST });
-      this.result = device.createBuffer({ size: packed.byteLength, usage: flags.STORAGE | flags.COPY_SRC });
-      device.queue.writeBuffer(this.source, 0, packed);
+      this.source = device.createBuffer({ size: this.sourceBytes, usage: flags.STORAGE | flags.COPY_DST });
+      this.result = device.createBuffer({ size: this.sourceBytes, usage: flags.STORAGE | flags.COPY_SRC });
+      device.queue.writeBuffer(this.source, 0, packed.subarray(0, offset));
       this.group = device.createBindGroup({ layout, entries: [viewBuffer, this.source, this.result]
         .map((buffer, binding) => ({ binding, resource: { buffer } })) });
     } catch (error) {
