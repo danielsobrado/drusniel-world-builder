@@ -18,7 +18,7 @@ Once the setting is off again, a button there removes the download.
 
 - **It only talks.** The model gets the facts below, the rules and this conversation. Its words are shown as plain text and go nowhere
   else: not to the simulator, a save, the player's memory of people or a command. The conversation is gone when the panel closes.
-- **Allowed facts only.** `personFacts` names each field it reads: name, age, sex, people, town, trade, workplace, household, mood, what
+- **Allowed facts only.** The library's `personFacts` names each field it reads: name, age, sex, people, town, trade, workplace, household, mood, what
   is on their mind, introduction, greeting and what the player is to them. Records can hold secrets, such as a plot, so never pass a
   record on whole. A new fact is a line there, and has to be something the person would tell.
 - **Nothing loads unasked.** The library comes with the worker, and the worker starts only for a conversation the player has agreed to.
@@ -32,13 +32,14 @@ Once the setting is off again, a button there removes the download.
 
 | Piece | Role |
 |---|---|
-| [`config/talk.yaml`](../../../config/talk.yaml) | Model, sizes, limits, key and every word of the prompt but the facts |
-| `src/editor/talk/core/` | The talk itself. It knows nothing of the game, three.js or the page's elements, so a lab can use it as it is |
-| `core/TalkSession.js` | One conversation: consent, loading, answers, failure, end |
-| `core/talkPrompt.js`, `core/tidyReply.js` | A person's facts and the messages; an answer without its thinking, ended at a whole sentence |
-| `core/createTalkEngine.js`, `core/talk.worker.js` | The model in its worker |
-| `core/TalkStore.js`, `core/talkSupport.js` | The setting and the download; whether this computer can |
-| `TownspersonTalk.js`, `TalkPanel.js`, `TalkSettings.js` | The game's side: nameplate, key and overlay; the panel; the row in Settings |
+| `@drusniel/population-simulator/talk` | The talk itself, shared with that library's lab: `TALK_CONFIG` (model, sizes, limits, prompt and words), `TalkSession` (one conversation), `talkMessages` and `personFacts` (the prompt), `TalkStore` (the setting and the download) |
+| `@drusniel/population-simulator/talk-worker` | The model in its worker, the only place that names `@mlc-ai/web-llm` |
+| [`config/talk.yaml`](../../../config/talk.yaml) | The key |
+| `src/labs/talk.js`, `talk.worker.js` | The way to both from the game; starts that worker |
+| `src/editor/talk/TownspersonTalk.js`, `TalkPanel.js`, `TalkSettings.js` | The game's side: nameplate, key and overlay; the panel; the row in Settings |
+
+To change the talk itself, change it in the library's repository and move the pin in `package.json`. `@mlc-ai/web-llm` has to stay at the
+version the library asks for.
 
 `NpcSystem` and `ResidentRoutines` keep an entry with `listening` where it stands, turned to that point.
 
@@ -55,7 +56,7 @@ and the library can turn its thinking off.
 | Qwen3 4B | 3,432 MB | The next to try if answers are poor |
 | Gemma 2 2B | 1,895 MB | Google's own terms instead of an open licence |
 
-To try another, change `model` in `config/talk.yaml`. The download's size, about 1 GB, is worked out from the number of weights and has not
+To try another, change `model` in the library's `config/talk.yaml`. The download's size, about 1 GB, is worked out from the number of weights and has not
 been measured. The library fetches the model from Hugging Face and its program from GitHub, at the newest version of each: neither is
 pinned.
 

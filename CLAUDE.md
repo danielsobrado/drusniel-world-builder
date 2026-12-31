@@ -335,7 +335,8 @@ The rules of the Python one in `world-simulator/` are frozen since 2026-12-30; i
 A player's setting, off at first, has a language model in the browser speak for the simulator's people — see
 [talking to townspeople](docs/guides/gameplay/townsperson-talk-2026-12-31.md). It only talks: its words never reach the simulator, a save or a
 command. It is told only the fields `personFacts` names, never a whole record, which can hold secrets. Nothing of it loads before
-the player agrees, and closing the panel frees it. Keep `src/editor/talk/core/` free of the game, three.js and the page's elements.
+the player agrees, and closing the panel frees it. The talk itself, its
+model, prompt and words are the Population Simulator's (`/talk` and `/talk-worker` of that library): change them there and move the pin.
 
 ## Asset registry
 

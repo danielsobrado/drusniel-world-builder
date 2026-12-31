@@ -3352,7 +3352,7 @@ were trimmed and levelled offline but not heard in game.
 - **Try it:** `npm run dev`, Settings › Gameplay › Talk to townspeople, then walk up to a named person in a covered town and in its city
   below (`E Talk`). Check: nothing is fetched from `huggingface.co` before **Download and talk**; W, A, S, D, I, M, T and E type
   letters and move nobody; the person stops and faces the player; Escape gives the mouse back; E still opens doors and ways out.
-- **Record:** the real download size, against 1,000 MB in `config/talk.yaml`; seconds from E to ready, for the download and from the
+- **Record:** the real download size, against 1,000 MB in the Population Simulator's `config/talk.yaml`; seconds from E to ready, for the download and from the
   browser's store; seconds to the first word and to the whole answer, for five questions.
 - **Frame time,** at one spot in a town and one below, standing still, 30 s each, p50 and p95: setting off; setting on, no talk; panel
   open and model idle; while it answers. Off and on without a talk have to be equal.

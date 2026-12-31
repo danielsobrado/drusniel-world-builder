@@ -81,7 +81,7 @@ Re-read the pins at capture time. A change on a Lab's main branch does not enter
 | drusniel-procedural-textures | `procedural-texture-lab` | `44fbb2b` | Shipped town surfaces and procedural recipes |
 | drusniel-npcs | `@drusniel/procedural-npc` | `c56e56b` | Residents |
 | drusniel-procedural-houses | `@drusniel/procedural-house` | `d621c03` | Town houses and drawn walls |
-| drusniel-population-simulator | `@drusniel/population-simulator` | `bee5130` | Local sleep simulation |
+| drusniel-population-simulator | `@drusniel/population-simulator` | `19d9bdd` | Local sleep simulation, talking to townspeople |
 | drusniel-procedural-valleys | `@drusniel/procedural-valleys` | `d13698f` | Build-time tree generation |
 
 Left out, from the first review and not opened again (**unverified**): `procedural-stone-lab-private` and
