@@ -3088,9 +3088,21 @@ were trimmed and levelled offline but not heard in game.
 - **Older than the mended crowd (item 87), both arms:** the runner marks these runs invalid for the vertex buffer error, and nobody nearer than 45 m has a body. That is the same on A and B, so they compare.
 - **Look:** boulders, field stones and guard stones at Hatleham are where they were and as they were. Their numbers are equal bit for bit in Node, in every palette.
 
-### 91. People kept between visits · item 86 again — timed 2026-12-30, leave/return open
+### 91. People kept between visits · item 86 again — timed 2026-12-30, memory limit open
 
-- **Result (2026-12-30, `252a67060`, desktop RTX 4080, A = `cacheMiB: 0` vs B = `32`, order A B B A, `--warmup 10 --settle --gpuTimings 1`, 0 browser errors):** Hatleham approach perf and looks match within noise: frame p50 `15.1, 15.3 ms` (A) vs `15.4, 15.5 ms` (B), p95 `33.1, 33.6 ms` vs `33.7, 34.2 ms`, GPU p50 `4.60, 4.67 ms` vs `4.69, 4.58 ms`, max `67.7, 68.3 ms` vs `67.0, 61.9 ms`. Evidence: `docs/qa/lab-integration-2026-12-30/item91-*.png`, raw JSON in `tmp/pr8/`. Not done yet: leaving Hatleham by 500 m and returning twice to verify instant body reuse and ≤32 MiB memory growth.
+- **Result (2026-12-30, `252a67060`, desktop RTX 4080, A = `cacheMiB: 0` vs B = `32`, order A B B A, `--warmup 10 --settle --gpuTimings 1`, 0 browser errors):** Hatleham approach perf and looks match within noise: frame p50 `15.1, 15.3 ms` (A) vs `15.4, 15.5 ms` (B), p95 `33.1, 33.6 ms` vs `33.7, 34.2 ms`, GPU p50 `4.60, 4.67 ms` vs `4.69, 4.58 ms`, max `67.7, 68.3 ms` vs `67.0, 61.9 ms`. Evidence: `docs/qa/lab-integration-2026-12-30/item91-*.png`, raw JSON in `tmp/pr8/`. Leaving and returning is in the next entry.
+- **Leaving and returning (an earlier run of 2026-12-30, `main` at `b561aebd`, desktop RTX 4080, A = `cacheMiB: 0`, B as is; copied from that session's report, valid by the runner):**
+
+  | | A | B |
+  |---|---|---|
+  | People back after returning, s | 0.78 to 1.02 | 0.10 to 0.57 |
+  | Extra memory on B after Hatleham alone, MiB | | 8 to 37 |
+  | Extra memory on B after two towns, MiB | | 24, 30, 34, 51 |
+  | Square, frame p50, ms | 11.5, 11.8 | 11.6, 11.6 |
+
+  Noon views match. Raw files are in `tmp/queue-87-92` on that PC, which git ignores.
+- **Not passed yet:** two of the four memory readings are over the limit of 32 MiB, so that criterion is not met reliably. Also open: dusk, item 86's views of one person at set distances, and its timing with and
+  without people.
 
 - Added 2026-12-30 with PR 8 of the [lab integration](../plans/libraries/lab-integration-npcs-2026-12-31.md#pr-8-one-mapping-and-bodies-kept-between-visits-world-builder). Preconditions as item 82. Both
   arms serve the commit that mended the crowd (item 87) or a later one, or there are no bodies to compare. A has `cacheMiB: 0`, B is as it is.
