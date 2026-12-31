@@ -215,6 +215,7 @@ export class LocationRuntime {
       this.#write();
       this.state = INSIDE;
       this.surfaceResidency?.begin(anchor);
+      this.exitStage?.begin(anchor);
     } catch (error) {
       failed = error;
       if (preparation.signal.aborted) {
@@ -240,6 +241,7 @@ export class LocationRuntime {
     if (this.disposed || this.state !== INSIDE || !this.current || !this.anchor) return false;
     this.state = TRANSITION;
     this.surfaceLoad?.stop();
+    this.exitStage?.stop();
     const player = this.playerController, anchor = this.anchor, leaving = this.current;
     player.cutBlocked = true;
     player.resetInput();
@@ -276,7 +278,8 @@ export class LocationRuntime {
       this.surfaceReturnHold = false;
       session.start('return');
       if (anchor.mode === this.walkMode) {
-        await this.cameraCutCoordinator.cut({ x: anchor.x, z: anchor.z, yaw: anchor.yaw, pitch: anchor.pitch, mode: 'player' });
+        await this.cameraCutCoordinator.cut({ x: anchor.x, z: anchor.z, yaw: anchor.yaw, pitch: anchor.pitch, mode: 'player',
+          ...(this.exitStage ? { stagedExit: true } : {}) });
       } else {
         this.viewModeController.setMode(anchor.mode);
       }
@@ -350,7 +353,10 @@ export class LocationRuntime {
     if (this.state !== INSIDE) return;
     const feet = this.playerController.state;
     // Nothing is given back while the surface is still being loaded for the way out.
-    if (!this.surfaceLoad?.active) this.surfaceResidency?.update(undefined, this.current, feet);
+    if (!this.surfaceLoad?.active) {
+      const allowWarmup = this.exitStage?.update(timestamp, this.current, feet) ?? true;
+      this.surfaceResidency?.update(undefined, this.current, feet, allowWarmup);
+    }
     this.#followPeople(feet);
     const exit = this.current.exitNear(feet.x, feet.footY ?? feet.y, feet.z);
     this.nearExit = exit;
@@ -425,6 +431,7 @@ export class LocationRuntime {
     this.preparation?.abort();
     this.surfaceReturnHold = false;
     this.surfaceLoad?.stop();
+    this.exitStage?.stop();
     this.surfaceResidency?.dispose();
     this.current?.dispose();
     this.current = null;

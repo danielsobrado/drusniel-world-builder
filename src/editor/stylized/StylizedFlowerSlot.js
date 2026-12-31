@@ -7,6 +7,7 @@ import { markAttributeRangeUpdated } from './attributeUpload.js';
 import { createFlowerClumpGeometry, setFlowerGeometryBounds } from './StylizedFlowerGeometry.js';
 import { createStylizedFlowerMaterial, flowerWindPadding } from './StylizedFlowerMaterial.js';
 import { buildFlowerScatter } from './vegetationScatter.js';
+import { livingAtSlot } from './forest/LivingForest.js';
 import { filterScatterByForest } from './forest/ForestFloor.js';
 
 function densityForDistance(distance, radius, farDensity) {
@@ -44,6 +45,7 @@ export class StylizedFlowerSlot {
     this.mesh.name = `stylized-flowers-${terrainSlot.slotIndex}`;
     terrainView.scene.add(this.mesh);
     this.readyKey = null;
+    this.readyLiving = null;
     this.readyRevision = -1;
     this.readyPage = null;
     this.readySampleLimit = 0;
@@ -72,20 +74,22 @@ export class StylizedFlowerSlot {
     const farDensity = this.config.flowers.outerRingDensity ?? 0.5;
     const density = densityForDistance(distance, this.config.flowers.residentRadius, farDensity);
     const sampleLimit = Math.max(1, Math.round(this.config.flowers.perChunk * density));
-    const needsBuild = this.readyKey !== descriptor.key
+    const living = this.config.trees.forestFloor?.living?.scatter ? livingAtSlot(this.terrainSlot) : null;
+    const needsBuild = this.readyLiving !== living || this.readyKey !== descriptor.key
       || this.readyPage !== this.terrainSlot.page
       || this.readyRevision !== this.terrainSlot.pageRevision
       || this.readySampleLimit !== sampleLimit;
     if (!needsBuild) return;
 
     const signature = `${descriptor.key}:${this.terrainSlot.pageRevision}:${sampleLimit}`;
-    if (this.pendingRebuild?.signature === signature && this.pendingRebuild.page === this.terrainSlot.page) return;
+    if (this.pendingRebuild?.signature === signature && this.pendingRebuild.living === living && this.pendingRebuild.page === this.terrainSlot.page) return;
     this.pendingRebuild = {
       key: `flower:${this.terrainSlot.slotIndex}`,
       page: this.terrainSlot.page,
       descriptor,
       revision: this.terrainSlot.pageRevision,
       sampleLimit,
+      living,
       signature,
     };
   }
@@ -94,13 +98,14 @@ export class StylizedFlowerSlot {
     if (!this.pendingRebuild) return false;
     if (shouldYield?.()) return false;
     const job = this.pendingRebuild;
-    if (!isCurrentScatterJob(this.terrainSlot, job)) {
+    if (!isCurrentScatterJob(this.terrainSlot, job) || (this.config.trees.forestFloor?.living?.scatter && job.living !== livingAtSlot(this.terrainSlot))) {
       this.pendingRebuild = null;
       return false;
     }
     const prepared = this.terrainView?.preparedPlacement;
     if (prepared && !prepared.ensureChunk(job.descriptor.chunkX, job.descriptor.chunkZ, 1)) return false;
     this.pendingRebuild = null;
+    this.readyLiving = job.living;
     this.rebuild(job.page, job.descriptor, job.sampleLimit);
     this.readyKey = job.descriptor.key;
     this.readyRevision = job.revision;
@@ -148,6 +153,7 @@ export class StylizedFlowerSlot {
       descriptor,
       field: this.forestFieldProvider?.(),
       kind: 'flower',
+      living: this.readyLiving,
       config: this.config.trees.forestFloor,
       chunkWorldSize: this.chunkWorldSize,
     });

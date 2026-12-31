@@ -1,0 +1,135 @@
+import { identityOf } from '../meadow/MeadowSharedGroundInputs.js';
+import { FOREST_FLOOR_CANOPY_SAMPLES as samples } from '../forestFloorTexture.js';
+import { livingAtSlot, paintSky } from './LivingForest.js';
+
+function snapshot(view, descriptor, lists, settings, groveSpacingFactor) {
+  const { chunkX, chunkZ } = descriptor;
+  const span = view.chunkWorldSize;
+  const field = view.treeView.manifestStore.forestField;
+  const climate = new Float32Array(samples * samples * 3);
+  const store = view.terrainView.worldStore;
+  const road = view.config.path?.tileId;
+  for (let j = 0; j < samples; j++) for (let i = 0; i < samples; i++) {
+    const x = (chunkX + i / (samples - 1)) * span, z = -(chunkZ + j / (samples - 1)) * span;
+    const h = field.sample(x, z);
+    const offset = (j * samples + i) * 3;
+    climate[offset] = h.moisture ?? (Number.isFinite(h.waterDistance)
+      ? Math.max(settings.dryMoisture, 1 - h.waterDistance / settings.bankReach) : settings.dryMoisture);
+    climate[offset + 1] = Math.min(1, Math.max(0, h.slope ?? 0));
+    climate[offset + 2] = (road != null && h.tileId === road)
+      || store.generator?.keepsClear?.(Math.floor(x / store.tileSize), Math.floor(-z / store.tileSize)) ? 1 : 0;
+  }
+  const trees = [];
+  for (const list of lists) for (const t of list) {
+    const scale = t.heightScale ?? t.scale ?? 1;
+    const crown = t.ageClass === 'dead' ? 0 : (t.spacingRadius ?? 0) / groveSpacingFactor(t.x, t.z);
+    const root = settings.rootReach * scale;
+    const reach = Math.max(crown, root) + settings.skyReach + span / (settings.size - 1);
+    if (Math.abs(t.x - descriptor.centerWorldX) > span / 2 + reach
+      || Math.abs(t.z - descriptor.centerWorldZ) > span / 2 + reach) continue;
+    if (reach > span) throw new RangeError('Living forest influence exceeds the tree manifest halo');
+    trees.push({ x: t.x, z: t.z, crown, root, maturity: Math.min(1, scale / settings.matureScale) });
+  }
+  return { chunkX, chunkZ, span, trees, climate, samples, settings };
+}
+
+// One in-flight tile, one published pair per resident terrain slot. Never request trees from scatter.
+export class LivingForestCache {
+  constructor(settings, groveSpacingFactor) {
+    if (![64, 128].includes(settings.size) || !Number.isInteger(settings.schema)
+      || ![settings.skyReach, settings.bankReach, settings.rootReach, settings.matureScale].every(x => Number.isFinite(x) && x > 0)
+      || ![settings.opacity, settings.skyMix, settings.slopeShelter, settings.windShelter, settings.dryMoisture,
+        settings.occlusion, settings.bounce, ...['recovery', 'thinning', 'roots', 'flowers', 'ferns'].map(key => settings.distribution?.[key])].every(x => Number.isFinite(x) && x >= 0 && x <= 1)) {
+      throw new Error('Invalid trees.forestFloor.living settings');
+    }
+    this.settings = settings;
+    this.groveSpacingFactor = groveSpacingFactor;
+    this.scan = new Map();
+    this.epoch = 0;
+    this.lists = [];
+    console.info('Living forest', { schema: settings.schema, size: settings.size, profile: settings.profile });
+  }
+
+  beginScan() {
+    this.scan.clear();
+    if (this.pending?.tile && !this.pending.slot.descriptor) this.pending = null;
+  }
+
+  release(slot) {
+    if (!slot.livingForest) return;
+    slot.livingForest = null;
+    this.epoch++;
+  }
+
+  fail(error) {
+    console.error('Living forest worker unavailable, using habitat fallback', error);
+    this.worker?.terminate();
+    this.pending = null;
+    this.failed = true;
+  }
+
+  request(view, slot, signature) {
+    const { descriptor, page, pageRevision } = slot;
+    if (this.pending || this.failed || !page || slot.loading) return;
+    if (view.preparedPlacement && !view.preparedPlacement.ensureChunk(descriptor.chunkX, descriptor.chunkZ, 1, 0)) return;
+    try {
+      if (!this.worker) {
+        this.worker = new Worker(new URL('./livingForest.worker.js', import.meta.url), { type: 'module' });
+        this.worker.onmessage = ({ data }) => { if (this.pending) this.pending.tile = data; };
+        this.worker.onerror = event => this.fail(event.message);
+        this.worker.onmessageerror = event => this.fail(event);
+      }
+      const input = snapshot(view, descriptor, this.lists, this.settings, this.groveSpacingFactor);
+      this.pending = { slot, page, revision: pageRevision, signature, key: descriptor.key };
+      this.worker.postMessage(input, [input.climate.buffer]);
+    } catch (error) {
+      this.fail(error);
+    }
+  }
+
+  update(view, slot, field) {
+    const { descriptor, page, pageRevision } = slot;
+    const store = view.treeView.manifestStore;
+    const { chunkX, chunkZ } = descriptor;
+    const job = this.pending;
+    this.lists.length = 0;
+    let signature = null;
+    if (!this.failed && page && !slot.loading && store.peek(chunkX, chunkZ)) {
+      for (let z = chunkZ - 1; z <= chunkZ + 1; z++) for (let x = chunkX - 1; x <= chunkX + 1; x++) {
+        const key = `${x}:${z}`;
+        if (!this.scan.has(key)) this.scan.set(key, store.get(x, z, view.rockView, false));
+        const list = this.scan.get(key);
+        if (list) this.lists.push(list);
+      }
+      if (this.lists.length === 9) {
+        signature = [this.settings.schema, this.settings.size, this.settings.profile, descriptor.key,
+          pageRevision, identityOf(page), identityOf(field),
+          view.revisionTracker.signature(chunkX, chunkZ, 1), ...this.lists.map(identityOf)].join('|');
+      }
+    }
+    if (job?.slot === slot && job.tile) {
+      this.pending = null;
+      if (signature && job.signature === signature) {
+        const { tile, key, revision } = job;
+        slot.livingForest = { tile, key, revision, page, signature };
+        this.epoch++;
+      }
+    }
+    if (slot.livingForest && slot.livingForest.signature !== signature) {
+      this.release(slot);
+    }
+    if (signature && !slot.livingForest) this.request(view, slot, signature);
+    return livingAtSlot(slot);
+  }
+
+  paint(slot, tile) {
+    if (tile && this.settings.lighting) paintSky(slot.forestFloorPixels, slot.forestFloorSize, tile);
+  }
+
+  dispose() {
+    this.worker?.terminate();
+    this.pending = null;
+    this.lists.length = 0;
+    this.scan.clear();
+  }
+}

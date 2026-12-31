@@ -416,6 +416,7 @@ export class StylizedTreeView {
         prototypeGroups: definition.prototypeGroups,
         sourceLabel: `Tree variant ${definition.scene}`,
         pivot: definition.pivot,
+        bakedRoots: definition.grown && this.config.trees.grownRootFlutes,
         rootProfile: rootProfileForSpecies(definition.species),
         species: definition.species,
         opticalProfile: definition.opticalProfile,
@@ -506,6 +507,7 @@ export class StylizedTreeView {
       prototypeGroups = null,
       sourceLabel = 'Tree prototype',
       pivot = 'bounds',
+      bakedRoots = false,
       rootProfile = 'broadleaf',
       species = rootProfile,
       opticalProfile = undefined,
@@ -535,7 +537,7 @@ export class StylizedTreeView {
           }
         }
         if (pivot === 'trunk') pivotOnTrunkBase(baked);
-        attachTreeRoots(baked, `${sourceLabel}:${this.prototypes.length}`, rootProfile);
+        if (!bakedRoots) attachTreeRoots(baked, `${sourceLabel}:${this.prototypes.length}`, rootProfile);
         if (this.config.trees.foliageLighting?.enabled) bakeCanopyVisibility(baked, this.config.trees);
         const crownBox = new THREE.Box3();
         for (const part of baked) {

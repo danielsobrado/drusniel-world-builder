@@ -15,11 +15,12 @@ export class CameraCutCoordinator {
     this.recoveryDestinationKey = null;
   }
 
-  async cut({ x, z, yaw = 0, pitch = 0, mode = 'player', heightAboveGround = 1.7 }) {
+  async cut({ x, z, yaw = 0, pitch = 0, mode = 'player', heightAboveGround = 1.7, stagedExit = false }) {
     if (![x, z, yaw, pitch, heightAboveGround].every(Number.isFinite)
         || heightAboveGround <= 0 || !['player', 'fly'].includes(mode)
         || (mode === 'player' && heightAboveGround !== 1.7)) throw new Error('Invalid camera cut pose.');
     if (this.disposed) throw new Error('Camera cut coordinator is disposed.');
+    this.terrainView.endExitRing?.(this.generation);
     const generation = ++this.generation;
     const startedAt = this.now();
     const player = this.playerController;
@@ -48,6 +49,8 @@ export class CameraCutCoordinator {
       }
       // No await until the new resident descriptors, origin and camera agree.
       this.recoveryPending = 'retry';
+      const gated = stagedExit && mode === 'player';
+      if (gated) this.terrainView.beginExitRing?.(generation);
       this.terrainView.cutToCanonical({ x, z }, startedAt);
       const origin = this.terrainView.floatingOrigin;
       const shift = this.terrainView.updateFloatingOrigin(origin.toRender(x, z));
@@ -74,7 +77,7 @@ export class CameraCutCoordinator {
       this.refreshObjects();
       this.notifyCut();
       this.recoveryPending = mode === 'player' ? 'collision' : null;
-      this.recoveryDestinationKey = mode === 'player' ? partitionDestinationKey(this.terrainView, { x, z }) : null;
+      this.recoveryDestinationKey = mode === 'player' ? partitionDestinationKey(this.terrainView, { x, z }, gated) : null;
       while (mode === 'player' && (!player.getStatus().collision.ready
           || !destinationTerrainPublished(this.terrainView, this.recoveryDestinationKey))) {
         if (generation !== this.generation || this.disposed) return { cancelled: true };
@@ -89,6 +92,7 @@ export class CameraCutCoordinator {
       this.recoveryDestinationKey = null;
       return { cancelled: false, generation };
     } finally {
+      if (stagedExit) this.terrainView.endExitRing?.(generation);
       teleportSource?.release?.();
       sampling?.dispose();
       if (generation === this.generation) {
@@ -110,6 +114,7 @@ export class CameraCutCoordinator {
 
   dispose() {
     this.disposed = true;
+    this.terrainView.endExitRing?.(this.generation);
     this.generation += 1;
     this.recoveryPending = null;
     this.recoveryDestinationKey = null;

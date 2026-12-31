@@ -3,6 +3,7 @@ import { acceptsMeadowHabitat } from './meadowHabitat.js';
 import { sampleHeight } from '../scatterMath.js';
 import { hash2d } from './meadowGrassGeometry.js';
 import { createMeadowPathSampler } from './MeadowPathSampler.js';
+import { grassFloor } from '../forest/LivingForest.js';
 import { forestDensitySamplerFromGrid } from '../forest/ForestFloor.js';
 import { BIOME_BLUR_CELLS } from '../../world/BiomeFieldBlur.js';
 import {
@@ -80,8 +81,9 @@ export function createMeadowGroundSample(snapshot, { forest = null, paths = null
       strength *= 1 - 0.45 * pathSample.shoulder;
     }
     // Canopy grass gathers into its own islands instead of an even speckle.
-    if (forest) {
-      const floor = forest(x - descriptor.centerWorldX, z - descriptor.centerWorldZ);
+    if (forest || snapshot.living) {
+      let floor = forest?.(x - descriptor.centerWorldX, z - descriptor.centerWorldZ) ?? 1;
+      if (snapshot.living) floor = grassFloor(snapshot.living, x, z, floor);
       shade = 1 - floor;
       if (floor < 1) {
         const keep = canopyFloorCover(x / tileSize, -z / tileSize, floor, worldSeed ^ CANOPY_FLOOR_PATCH_SALT)

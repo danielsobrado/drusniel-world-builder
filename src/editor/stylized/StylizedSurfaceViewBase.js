@@ -57,6 +57,9 @@ import {
   writeForestFloorCanopy,
   writeForestFloorLitter,
 } from './forestFloorTexture.js';
+import { groveSpacingFactor } from './forest/ForestSpeciesRegistry.js';
+import { LivingForestCache } from './forest/LivingForestCache.js';
+import { grassFloor as livingGrassFloor } from './forest/LivingForest.js';
 import { forestFloorDensity } from './forest/ForestFloor.js';
 import { bilinearSample } from './forest/bilinearGrid.js';
 import { CANOPY_FLOOR_PATCH_SALT, canopyFloorCover } from '../world/GrassPatchiness.js';
@@ -137,6 +140,8 @@ export class StylizedSurfaceView {
     this.contactShadeSettings = resolveContactShade(config);
     this.enabled = Boolean(config?.enabled);
     this.impostorBakeMode = isTreeImpostorBakeMode();
+    const living = config.trees?.forestFloor?.living;
+    this.livingForest = this.enabled && !this.impostorBakeMode && living?.enabled ? new LivingForestCache(living, groveSpacingFactor) : null;
     this.sceneAssets = this.enabled
       ? new StylizedSceneAssetCache({ renderer: terrainView.renderer, baseUrl, requests: config.enhancements?.r187 })
       : null;
@@ -1331,11 +1336,16 @@ export class StylizedSurfaceView {
   updateForestGroundTextures() {
     const field = this.treeView?.manifestStore?.forestField;
     if (!field || this.shouldYieldWork?.()) return;
+    this.livingForest?.beginScan();
     for (const terrainSlot of this.terrainView.slots) {
       const descriptor = terrainSlot.descriptor;
-      if (!descriptor) continue;
+      if (!descriptor) {
+        this.livingForest?.release(terrainSlot);
+        continue;
+      }
+      const living = this.livingForest?.update(this, terrainSlot, field);
       const contactKey = this.contactShadeKey(descriptor);
-      const key = `${descriptor.key}:${terrainSlot.pageRevision}:${field.signature}:${contactKey}`;
+      const key = `${descriptor.key}:${terrainSlot.pageRevision}:${field.signature}:${contactKey}` + (living ? `:${terrainSlot.livingForest.signature}` : '');
       if (terrainSlot.forestFloorKey === key) continue;
       if (this.preparedPlacement && !this.preparedPlacement.ensureChunk(descriptor.chunkX, descriptor.chunkZ, 1, 0)) continue;
       const samples = FOREST_FLOOR_CANOPY_SAMPLES;
@@ -1358,7 +1368,11 @@ export class StylizedSurfaceView {
             descriptor.centerWorldX - half + x / (samples - 1) * this.chunkWorldSize,
             descriptor.centerWorldZ + half - z / (samples - 1) * this.chunkWorldSize,
           );
-          const floor = forestFloorDensity(habitat, 'grass', floorConfig);
+          let floor = forestFloorDensity(habitat, 'grass', floorConfig);
+          if (living && floorConfig.living.scatter) {
+            floor = livingGrassFloor(living, descriptor.centerWorldX - half + x / (samples - 1) * this.chunkWorldSize,
+              descriptor.centerWorldZ + half - z / (samples - 1) * this.chunkWorldSize, floor);
+          }
           grassFloor[z * samples + x] = floor;
           if (floor < 1) thinned = true;
           return habitat.patchCoverage * habitat.suitability * 1.35;
@@ -1366,6 +1380,7 @@ export class StylizedSurfaceView {
       });
       if (thinned) this.paintForestLitter(terrainSlot, descriptor, grassFloor, samples);
       this.paintContactShade(terrainSlot, descriptor);
+      this.livingForest?.paint(terrainSlot, living);
       terrainSlot.forestFloorTexture.needsUpdate = true;
       terrainSlot.forestFloorKey = key;
       PerfCounters.inc('forestFloorTextureUploads');
@@ -1499,6 +1514,8 @@ export class StylizedSurfaceView {
     this.foliageDetail?.dispose();
     this.regionalSpatial?.dispose();
     this.spatialDiagnostics?.dispose();
+    this.livingForest?.dispose();
+    if (this.livingForest) for (const slot of this.terrainView.slots) slot.livingForest = null;
     this.preparedPlacement?.dispose();
     this.terrainView.preparedPlacement = null;
     this.terrainView.stylizedSurface = null;

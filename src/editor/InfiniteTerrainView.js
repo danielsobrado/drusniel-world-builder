@@ -1,3 +1,4 @@
+import { frame as frameArchitecture } from '../config/FrameArchitecture.js';
 import { pruneRegionalMaterials } from './performance/RegionalMaterialCache.js';
 import { DRAW_PRIORITY } from '../render/preparation/DrawPreparationPriority.js';
 import { FULL_TERRAIN_FEATURES, terrainSlotRegionalProfile } from './materials/TerrainRegionalFeatures.js';
@@ -237,6 +238,7 @@ function createSlot({ slotIndex, scene, geometry, worldStore, stylizedConfig, sh
   // the same fetch (forestFloorTexture.js).
   const forestFloorSize = FOREST_FLOOR_SIZE;
   const forestFloorPixels = new Uint8Array(forestFloorSize * forestFloorSize * 4);
+  for (let i = 3; i < forestFloorPixels.length; i += 4) forestFloorPixels[i] = 255;
   const tileTexture = new THREE.DataTexture(
     texturePixels,
     chunkSize,
@@ -764,6 +766,16 @@ export class InfiniteTerrainView {
     });
   }
 
+  beginExitRing(generation) {
+    this.exitRing = generation;
+  }
+
+  endExitRing(generation) {
+    if (this.exitRing !== generation) return;
+    this.exitRing = null;
+    this.streamingChunkState?.fill(Infinity);
+  }
+
   cutToCanonical({ x, z }, timestamp = performance.now()) {
     if (![x, z, timestamp].every(Number.isFinite)) throw new Error('Camera cut coordinates and timestamp must be finite.');
     this.preparationGeneration = (this.preparationGeneration ?? 0) + 1;
@@ -796,7 +808,8 @@ export class InfiniteTerrainView {
       : Boolean(this.streamingBackpressure?.active);
     const partition = this.worldPartition?.config?.enabled ? this.worldPartition : null;
     // Partition prediction owns speculative terrain targets; retain local horizon coverage.
-    const prefetchSeconds = prefetchPaused || partition ? 0 : this.streamingConfig.prefetchSeconds;
+    const ring = this.exitRing != null;
+    const prefetchSeconds = ring || prefetchPaused || partition ? 0 : this.streamingConfig.prefetchSeconds;
     const currentChunk = writeTerrainChunk(
       focusWorld.x,
       focusWorld.z,
@@ -815,7 +828,7 @@ export class InfiniteTerrainView {
       ? (partitionDesired === undefined ? partition.lastDesired : partitionDesired) : null;
     const focusCandidate = desired?.byKey.get(partitionCellKey(currentChunk.chunkX, currentChunk.chunkZ));
     // Camera cuts and startup may run before the partition has evaluated the new focus.
-    const partitionTargets = !prefetchPaused && focusCandidate?.tier === PRIORITY_TIER.CRITICAL
+    const partitionTargets = !ring && !prefetchPaused && focusCandidate?.tier === PRIORITY_TIER.CRITICAL
       ? desired.candidates : null;
     const partitionTargetsChanged = this.lastPartitionTerrainTargets !== partitionTargets;
     if (!this.streamingChunkState) {
@@ -852,13 +865,14 @@ export class InfiniteTerrainView {
       Math.abs(chunkZ - currentChunk.chunkZ),
     ));
 
+    const radius = ring ? Math.min(this.streamingConfig.loadRadius, frameArchitecture.exit.radius) : this.streamingConfig.loadRadius;
     const selection = selectTerrainResidentDescriptors({
       focusWorld,
       velocity,
       tileSize,
       chunkSize: this.chunkSize,
-      loadRadius: this.streamingConfig.loadRadius,
-      unloadRadius: this.streamingConfig.unloadRadius,
+      loadRadius: radius,
+      unloadRadius: ring ? radius : this.streamingConfig.unloadRadius,
       prefetchSeconds,
       slotCount: this.slots.length,
     });

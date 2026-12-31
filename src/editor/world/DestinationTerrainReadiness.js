@@ -1,8 +1,8 @@
 import { chunkKey, writeWorldToChunk } from './WorldCoordinates.js';
 
 /** A camera cut must not wait for offscreen speculative GPU uploads. */
-export function partitionDestinationKey(view, position = null) {
-  if (!view?.worldPartition?.config?.enabled) return null;
+export function partitionDestinationKey(view, position = null, required = false) {
+  if (!required && !view?.worldPartition?.config?.enabled) return null;
   const chunk = position
     ? writeWorldToChunk(position.x, position.z, view.worldStore.tileSize, view.worldStore.chunkSize, {})
     : view.focusChunk;

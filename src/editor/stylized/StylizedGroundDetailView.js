@@ -1,3 +1,5 @@
+import { livingAtSlot, fernGate } from './forest/LivingForest.js';
+import { identityOf } from './meadow/MeadowSharedGroundInputs.js';
 import { applyJungleMist } from './ambient/jungleMistOutput.js';
 import { valueNoise } from '../world/valueNoise2d.js';
 import { completeIterator, ITERATOR_PENDING } from './ResumableIterator.js';
@@ -551,7 +553,9 @@ export class StylizedGroundDetailView {
     this.pathClearance ??= this.terrainView.tileMap
       ? createPathClearanceField(this.terrainView, this.config)
       : null;
+    const living = this.livingTiles(chunkX, chunkZ);
     const key = [
+      living ? [...living].map(([id, tile]) => id + '=' + identityOf(tile)).join(',') : '',
       this.revisionTracker.signature(chunkX, chunkZ, 1),
       this.prototypeRevision,
       this.pathClearance?.signature ?? 'nopath',
@@ -571,7 +575,7 @@ export class StylizedGroundDetailView {
     const prepared = this.terrainView.preparedPlacement;
     if (prepared && !prepared.ensureChunk(chunkX, chunkZ, 2, 1)) return null;
     if (!state.builder) {
-      state.options = this.manifestOptions(chunkX, chunkZ, forestField, input);
+      state.options = this.manifestOptions(chunkX, chunkZ, forestField, input, living);
       state.builder = createStableChunkManifestBuilder(state.options);
     }
     const before = state.builder.progress;
@@ -587,7 +591,19 @@ export class StylizedGroundDetailView {
     return placements;
   }
 
-  manifestOptions(chunkX, chunkZ, forestField, { obstacles, nurseLogs, treeBases }) {
+  livingTiles(chunkX, chunkZ) {
+    if (this.layerName !== 'groundDetail' || !this.config.trees?.forestFloor?.living?.scatter) return null;
+    const tiles = new Map();
+    for (const slot of this.terrainView.slots) {
+      const tile = livingAtSlot(slot);
+      if (!tile) continue;
+      const { chunkX: x, chunkZ: z } = slot.descriptor;
+      if (Math.abs(x - chunkX) <= 1 && Math.abs(z - chunkZ) <= 1) tiles.set(`${x}:${z}`, tile);
+    }
+    return tiles;
+  }
+
+  manifestOptions(chunkX, chunkZ, forestField, { obstacles, nurseLogs, treeBases }, living = null) {
     const microScratch = {};
     // Only the owner chunk's boulders, so a halo candidate picks the same species in every manifest
     // that evaluates it. shortcut: a boulder near a chunk border steers flora on its own side only;
@@ -766,6 +782,10 @@ export class StylizedGroundDetailView {
             else colonyGate *= 0.65;
           }
         }
+        if (living && isColonialDetail && detailMotion === 'fern-frond') {
+          const tile = living.get(`${candidate.ownerChunkX}:${candidate.ownerChunkZ}`);
+          if (tile) colonyGate = fernGate(tile, candidate.x, candidate.z, colonyGate);
+        }
         const perchHeight = onNurseLog
           ? { waterPlacementHeight: candidate.height + 0.19, scale: detailScale * 0.78 }
           : { scale: detailScale };
@@ -879,7 +899,9 @@ export class StylizedGroundDetailView {
     const obstacleVersion = this.obstacleVersionProvider?.() ?? 0;
     const updateKey = `${focus.chunkX}:${focus.chunkZ}:${revisionSignature}:${
       this.biomeAssetPalette?.revision ?? 0
-    }:o${obstacleVersion}:p${this.prototypeRevision}`;
+    }:o${obstacleVersion}:p${this.prototypeRevision}`
+      + (this.layerName === 'groundDetail' && this.config.trees?.forestFloor?.living?.scatter
+        ? ':f' + (this.terrainView.stylizedSurface?.livingForest?.epoch ?? 0) : '');
     if (updateKey === this.lastUpdateKey && !this.pendingRebuild) return;
     if (this.pendingRebuild?.updateKey === updateKey) return;
     retainPendingScatterWindow(this.pendingManifests, focus, radius);

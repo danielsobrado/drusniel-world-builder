@@ -293,13 +293,13 @@ export class TreeManifestStore {
     return context;
   }
 
-  get(chunkX, chunkZ, rockSource) {
+  get(chunkX, chunkZ, rockSource, touch = true) {
     const key = `${chunkX}:${chunkZ}`;
     const cached = this.cache.get(key);
     if (!cached) return null;
     const context = this.context(chunkX, chunkZ, rockSource);
     if (!context || cached.signature !== context.signature) return null;
-    cached.used = ++this.clock;
+    if (touch) cached.used = ++this.clock;
     return cached.placements;
   }
 

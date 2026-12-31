@@ -89,11 +89,17 @@ export const FOREST_FLOOR_FILL = 0.62;
  * town `lighting.groundShade` (SettlementGroundBounce), whose houses' shadows otherwise lie navy on the soil.
  */
 export const townGroundShade = uniform(0);
-/**
- * The fill light the ground itself takes at a point, `albedo · sky · FOREST_FLOOR_FILL · canopy`:
- * the terrain, meadow blades and cards, and every object's foot inside its WSC contact band
- * (`applyWorldSurfaceContact().groundLight`), so a join is lit as one surface.
- */
+/** Terrain uses the existing sky fill and the hemisphere ground colour. */
+export function forestSkyFill(material, albedo, floor, family, settings) {
+  const fill = groundFillLight(albedo, floor.r, { family });
+  if (!settings?.enabled || !settings.lighting) return fill;
+  const shade = floor.a.oneMinus();
+  const transmission = shade.mul(settings.occlusion).oneMinus();
+  material.aoNode = material.aoNode ? material.aoNode.mul(transmission) : transmission;
+  const bounce = albedo.mul(foliageLight.groundColor).mul(foliageLight.fill).mul(shade).mul(settings.bounce);
+  return fill.mul(transmission).add(bounce);
+}
+
 export function groundFillLight(albedo, canopy, { family = 'ground', tint = canopySkyTint(foliageLight, { canopy, family }) } = {}) {
   // V01: the floor's fill takes the canopy colour it lies under (null, unchanged, while off).
   return foliageSkyFill(albedo, FOREST_FLOOR_FILL, tint).mul(float(canopy).max(townGroundShade));

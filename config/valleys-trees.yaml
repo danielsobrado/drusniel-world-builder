@@ -6,6 +6,14 @@ output: assets/runtime-sources/trees/valleys
 level: 1
 # The most triangles of one tree, wood and leaves together: a meadow tree has 4,700.
 maxTriangles: 6500
+# Offline bough smoothing. Use --branches for the T2 candidate.
+branches: {enabled: false, sides: 9, collarAt: 0.36, flare: 0.18, sweep: 0.28, tipClearance: 0.6}
+# Independent geometry trials. Use grownRootFlutes in the editor with --roots.
+roots: {flutes: 3, flareHeight: 1.28, fluteDepth: 0.95}
+silhouettes:
+  oak: {gnarl: 0.68, sweep: 0.55, forkHeight: 0.28}
+  beech: {gnarl: 0.37, sweep: 0.43, forkHeight: 0.35}
+  maple: {gnarl: 0.51, sweep: 0.60, forkHeight: 0.31}
 leafPixels: 512
 barkPixels: 512
 materials: {bark: Valleys bark, leaves: Valleys leaves}

@@ -79,7 +79,7 @@ import { applyMeadowGroundDetail } from './stylized/meadow/meadowGroundDetail.js
 import { periodicFbm2 } from './stylized/PeriodicNoiseNodes.js';
 import { applyCloudShadow } from './stylized/CloudShadow.js';
 import { applyCanopyGatedLeafShadowTransmittance } from './stylized/forest/understoryShadowTransmittance.js';
-import { groundAirEmission, groundFillLight } from './stylized/forest/foliageLight.js';
+import { groundAirEmission, forestSkyFill } from './stylized/forest/foliageLight.js';
 import { forestFloorUv } from './stylized/forestFloorTexture.js';
 import { spellLightIrradiance, spellWorldEnabled } from './vfx/render/SpellWorldLight.js';
 import { createRainWetnessShading } from './stylized/RainWetnessShading.js';
@@ -788,7 +788,7 @@ export function createTerrainMaterial({
       material.emissiveNode = material.emissiveNode ? material.emissiveNode.add(spellLight) : spellLight;
     }
     // The props' air in-scatter on the ground under them, so both fade into one haze.
-    const floorFill = groundFillLight(material.colorNode, forestFloor, { family: 'terrain' })
+    const floorFill = forestSkyFill(material, material.colorNode, forestFloorSample, 'terrain', stylizedConfig.trees?.forestFloor?.living)
       .add(groundAirEmission(stylizedConfig.sky?.groundAir ?? 1));
     material.emissiveNode = material.emissiveNode ? material.emissiveNode.add(floorFill) : floorFill;
     if (puddles) material.emissiveNode = material.emissiveNode ? material.emissiveNode.add(puddles.reflection) : puddles.reflection;

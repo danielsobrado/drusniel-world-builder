@@ -6,7 +6,7 @@
  * flat snapshot `createMeadowGroundSample` reads.
  */
 export const SHARED_GROUND_FIELDS = Object.freeze([
-  'page', 'chunkSize', 'tileSize', 'eligible', 'shapeTable', 'growth', 'worldSeed', 'pathConfig', 'forest',
+  'page', 'chunkSize', 'tileSize', 'eligible', 'shapeTable', 'growth', 'worldSeed', 'pathConfig', 'forest', 'living',
 ]);
 const SHARED = new Set(SHARED_GROUND_FIELDS);
 /** Per worker. A long route revisits few pages; the bytes bound protects large chunks. */

@@ -1,3 +1,4 @@
+import { frame } from '../../../config/FrameArchitecture.js';
 import * as THREE from 'three/webgpu';
 import { markAttributeSubrangeUpdated } from '../attributeUpload.js';
 import { PerfCounters } from '../../performance/qa/PerfCounters.js';
@@ -152,6 +153,14 @@ export class MeadowBandBatch {
     }
     const preparation = this.getDrawPreparation();
     const ready = !preparation || preparation.isMaterialReady(this.mesh, this.mesh.material);
+    if (frame.grassRecovery && plan.count && !ready && preparation.pending && !preparation.pending.has(this.mesh)
+        && !preparation.compiling?.has(this.mesh) && !preparation.disposed) {
+      if (preparation.prepared?.has(this.mesh)) preparation.requestMaterial?.(this.mesh, this.mesh.material);
+      else preparation.register(this.mesh, { uploadBytes: this.slotCapacity * this.stride * 14 * 4,
+        uploadAttributes: [...INSTANCE_ATTRIBUTES.map(([name]) => this.geometry.getAttribute(name)),
+          this.geometry.getAttribute('instanceTile')] });
+      PerfCounters.inc('meadowRequeuedPages');
+    }
     this.mesh.visible = plan.count > 0 && ready;
     this.pending = plan.count > 0 && !ready;
     if (changed) this.bounds?.update(this.order);

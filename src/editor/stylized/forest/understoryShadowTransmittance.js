@@ -41,7 +41,7 @@ export function sunFleckField(xz, { noise = null, scale = foliageCalibration.lea
   const wrapped = wrapXZ(xz);
   const cutoff = foliageCalibration.leafSunFleckThreshold;
   const value = noise ? noise(wrapped.mul(scale.div(DAPPLE_FEATURES))).r : stylizedFbm2(wrapped.mul(scale));
-  return smoothstep(cutoff, cutoff.add(0.06), value);
+  return smoothstep(cutoff.sub(0.14), cutoff.add(0.18), value);
 }
 
 /**

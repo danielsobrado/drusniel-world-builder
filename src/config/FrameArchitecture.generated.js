@@ -28,5 +28,29 @@ export default {
   "draw": {
     "largeBytes": 262144,
     "history": 0.75
+  },
+  "labBatchTouches": true,
+  "lab": {
+    "touchDelayMs": 120
+  },
+  "grassRecovery": true,
+  "grassCache": true,
+  "stagedExit": true,
+  "meadow": {
+    "cacheMiB": 12,
+    "cacheEntries": 64,
+    "recoveryMs": 100,
+    "sliceMs": 0.35,
+    "workerTimeoutMs": 12000
+  },
+  "exit": {
+    "approachMeters": 24,
+    "delayMs": 800,
+    "frameMs": 20,
+    "slackMs": 1.5,
+    "budgetMs": 0.8,
+    "intervalMs": 60,
+    "restFactor": 6,
+    "radius": 1
   }
 };

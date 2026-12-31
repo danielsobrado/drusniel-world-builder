@@ -342,6 +342,8 @@ export class MeadowGrassField {
     this.spellGround?.update(body ?? camera.position, { stamp: false,dtSeconds });
     // While no spell has ink in the map the blades skip reading it altogether.
     if (this.uniforms.spellGround) this.uniforms.spellGround.active.value = this.spellGround.hasMarksOrPress() ? 1 : 0;
+    this.blades.reserveRecovery = true;
+    this.blades.workRunner = this.workRunner;
     this.ground.beginFrame();
     const noBuildDeadline = performance.now();
     this.blades.update(canonical, origin, noBuildDeadline, visualTime, viewCone, false, timestamp);
@@ -349,6 +351,8 @@ export class MeadowGrassField {
     this.frameInputs ??= {};
     const focus=this.terrainView.focusChunk;
     const frame = this.frameInputs;
+    frame.epoch = this.terrainView.worldStore?.worldStateEpoch;
+    frame.baseRevision = this.terrainView.worldStore?.baseTerrainRevision;
     frame.canonical = canonical;
     frame.origin = origin;
     frame.timestamp = timestamp;
@@ -363,7 +367,9 @@ export class MeadowGrassField {
     const focus = this.terrainView.focusChunk;
     // A following camera and predictive streaming can legitimately occupy
     // different chunks. Reject only inputs from a superseded terrain focus.
-    if ((focus?.chunkX??null)!==this.frameInputs.focusX
+    if (this.frameInputs.epoch !== this.terrainView.worldStore?.worldStateEpoch
+      || this.frameInputs.baseRevision !== this.terrainView.worldStore?.baseTerrainRevision
+      || (focus?.chunkX??null)!==this.frameInputs.focusX
       || (focus?.chunkZ??null)!==this.frameInputs.focusZ) return;
     const startedAt = performance.now();
     const deadline = shouldYield?.() ? startedAt : startedAt + this.settings.buildBudgetMs;

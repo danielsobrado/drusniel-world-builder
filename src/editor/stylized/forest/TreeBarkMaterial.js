@@ -25,6 +25,18 @@ const PROFILE_ALBEDO_SHARE = 0.72;
 const PROFILE_HEIGHT_SHADE = [0.45, 0.68];
 const FALLBACK_PROFILE_COLOR = '#6b4a30';
 
+function profileBaseColor(source, sourceMap = null) {
+  const color = source?.color;
+  if (!color) return FALLBACK_PROFILE_COLOR;
+  // A textured glTF bark leaves baseColorFactor at white (#ffffff) as a map multiplier;
+  // mixing 28% pure white into a bark profile lifts dark crevices to chalky grey.
+  if (sourceMap || source?.map) {
+    const resolved = color.isColor ? color : new THREE.Color(color);
+    if (resolved.r >= 0.95 && resolved.g >= 0.95 && resolved.b >= 0.95) return FALLBACK_PROFILE_COLOR;
+  }
+  return color;
+}
+
 /**
  * The near trunk's mean colour before its grade, for its proxy: the profile pair's
  * measured mean (BARK_PROFILE_COLORS) dressed as the shader dresses it, else the
@@ -35,7 +47,7 @@ export function authoredBarkMean({ source, sourceMap = null, barkTextures, atlas
     const stats = profileColors?.[barkTextures.profile];
     if (!stats) return null;
     const shade = stats.height * PROFILE_HEIGHT_SHADE[0] + PROFILE_HEIGHT_SHADE[1];
-    return new THREE.Color(source?.color ?? FALLBACK_PROFILE_COLOR)
+    return new THREE.Color(profileBaseColor(source, sourceMap))
       .lerp(new THREE.Color().fromArray(stats.decoded).multiplyScalar(PROFILE_ALBEDO_GAIN), PROFILE_ALBEDO_SHARE)
       .multiplyScalar(shade);
   }
@@ -178,7 +190,7 @@ export function createAuthoredTrunkMaterial({
     const normalRoughness = projection.sample(barkTextures.normalRoughness);
     const decodedAlbedo = albedoHeight.rgb.mul(albedoHeight.rgb);
     material = new (foliageMaterialClass(THREE.MeshStandardNodeMaterial))({ side: source?.side ?? THREE.FrontSide });
-    material.colorNode = mix(colorNode(source?.color ?? FALLBACK_PROFILE_COLOR), decodedAlbedo.mul(PROFILE_ALBEDO_GAIN), PROFILE_ALBEDO_SHARE)
+    material.colorNode = mix(colorNode(profileBaseColor(source, sourceMap)), decodedAlbedo.mul(PROFILE_ALBEDO_GAIN), PROFILE_ALBEDO_SHARE)
       .mul(albedoHeight.a.mul(PROFILE_HEIGHT_SHADE[0]).add(PROFILE_HEIGHT_SHADE[1]));
     const samples = projection.samples(barkTextures.normalRoughness).map((packed, i) => barkPackedNormal(packed, projection.coordinates[i]));
     const packedNormal = samples[0].mul(projection.weights.x).add(samples[1].mul(projection.weights.y)).add(samples[2].mul(projection.weights.z));

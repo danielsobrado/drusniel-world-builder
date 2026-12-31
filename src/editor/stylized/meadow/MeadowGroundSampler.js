@@ -1,6 +1,8 @@
+import { frame } from '../../../config/FrameArchitecture.js';
 import { meadowPageGrowthKey } from './MeadowGrowthUpdates.js';
 import { createMeadowPathSampler } from './MeadowPathSampler.js';
 import { rockSignatureForChunk, rocksInfluencingChunk } from '../chunkRockSignature.js';
+import { livingAtSlot } from '../forest/LivingForest.js';
 import { createForestDensitySampler } from '../forest/ForestFloor.js';
 import { collectDebrisGrassZones } from '../UnderstoryClearance.js';
 import { footprintPhase, footprintShape } from '../groundContact/ecologicalFootprint.js';
@@ -10,6 +12,7 @@ import { identityOf } from './MeadowSharedGroundInputs.js';
 export { MIN_GRASS_STRENGTH } from './MeadowGroundSample.js';
 
 /** A tree's root zone scales with its size, within these bounds. */
+const EMPTY_ROCKS = Object.freeze([]);
 const ROOT_SCALE_MIN = 0.5;
 const ROOT_SCALE_MAX = 2;
 
@@ -49,6 +52,7 @@ export class MeadowGroundSampler {
       ? { radius: rootZone.radius, falloff: rootZone.falloff, maxReach: (rootZone.radius + rootZone.falloff) * ROOT_SCALE_MAX }
       : null;
     this.terrainView = terrainView;
+    this.eligibility = new WeakMap();
     this.eligible = new Uint8Array(256);
     for (const id of tileIds) this.eligible[id] = 1;
     this.shapeTable = shapeTable;
@@ -95,7 +99,13 @@ export class MeadowGroundSampler {
 
   /** Indexes the resident slots by chunk; call once a frame before `forTile`. */
   beginFrame() {
-    const rockPlacements = this.rocks ? (this.rockPlacementsProvider?.() ?? []) : [];
+    const rockPlacements = this.rocks ? (this.rockPlacementsProvider?.() ?? EMPTY_ROCKS) : EMPTY_ROCKS;
+    const forest = this.forestFieldProvider?.() ?? null;
+    if (forest !== this.forest) {
+      this.forest = forest;
+      this.forestSamplers.clear();
+      this.revision++;
+    }
     const terrainRevision = this.terrainView.contentRevision ?? 0;
     const focusChunkKey = this.terrainView.focusChunkKey ?? null;
     if (terrainRevision !== this.lastTerrainRevision
@@ -131,9 +141,24 @@ export class MeadowGroundSampler {
     const x1 = Math.min(size - 1, Math.floor((centerX + half) / scale - originCellX));
     const z0 = Math.max(0, Math.floor(-(centerZ + half) / scale - originCellZ));
     const z1 = Math.min(size - 1, Math.floor(-(centerZ - half) / scale - originCellZ));
-    for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++) {
-      if (this.eligible[slot.page.tiles[z * size + x]]) return true;
+    let cache, key;
+    if (frame.grassCache) {
+      cache = this.eligibility.get(slot.page);
+      if (!cache || cache.revision !== slot.pageRevision || cache.tiles !== slot.page.tiles) {
+        cache = { revision: slot.pageRevision, tiles: slot.page.tiles, regions: new Map() };
+        this.eligibility.set(slot.page, cache);
+      }
+      key = ((z0 * size + x0) * size + z1) * size + x1;
+      const known = cache.regions.get(key);
+      if (known !== undefined) return known;
     }
+    for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++) {
+      if (this.eligible[slot.page.tiles[z * size + x]]) {
+        cache?.regions.set(key, true);
+        return true;
+      }
+    }
+    cache?.regions.set(key, false);
     return false;
   }
 
@@ -145,7 +170,13 @@ export class MeadowGroundSampler {
   revisionAt(centerX, centerZ, tileHalf = 4) {
     const slot = this.slotFor(...this.chunkOf(centerX, centerZ));
     if (!slot) return null;
-    return `${slot.descriptor.key}:${slot.pageRevision}:${this.rockSignature(slot.descriptor)}${this.growthKey(slot)}${this.paths.signature}${this.rootSignature(centerX, centerZ, tileHalf)}`;
+    return this.tileRevision(slot, centerX, centerZ, tileHalf);
+  }
+
+  tileRevision(slot, centerX, centerZ, half) {
+    const ecology = this.forestFloorConfig?.living?.scatter ? identityOf(livingAtSlot(slot)) : '';
+    const forest = this.forest ? identityOf(this.forest) : '-';
+    return `${slot.descriptor.key}:${slot.pageRevision}:${forest}:${ecology}:${this.rockSignature(slot.descriptor)}${this.growthKey(slot)}${this.paths.signature}${this.rootSignature(centerX, centerZ, half)}`;
   }
 
   /** Tree placement lists, one per chunk a trunk's root zone could reach this tile from. */
@@ -323,16 +354,17 @@ export class MeadowGroundSampler {
     const snapshot = {
       page: { tiles: page.tiles, heights: page.heights, surfaceMaskPixels: mask },
       descriptor, chunkSize, tileSize, eligible, shapeTable, growth, worldSeed, rocks, flatten, roots,
+      living: this.forestFloorConfig?.living?.scatter ? livingAtSlot(slot) : null,
       pathConfig: this.pathConfig, forest: forest?.snapshot ?? null,
     };
     // Every input a worker may cache, by identity: a replaced page, canopy grid
     // or settings object, or a page revision, gets a new key.
-    snapshot.sharedKey = [identityOf(page), slot.pageRevision, identityOf(snapshot.forest), identityOf(growth),
+    snapshot.sharedKey = [identityOf(page), slot.pageRevision, identityOf(snapshot.forest), identityOf(snapshot.living), identityOf(growth),
       identityOf(shapeTable), identityOf(eligible), identityOf(this.pathConfig), worldSeed, chunkSize, tileSize].join(':');
     const sample = createMeadowGroundSample(snapshot, { forest, paths: this.paths });
     // The same key `revisionAt` gives the tile, rocks included: a job whose
     // revision differs from its tile's is abandoned, so a mismatch here would
     // restart every build every frame.
-    return { sample, snapshot, revision: `${descriptor.key}:${slot.pageRevision}:${this.rockSignature(descriptor)}${this.growthKey(slot)}${this.paths.signature}${this.rootSignature(centerX, centerZ, tileHalf)}` };
+    return { sample, snapshot, revision: this.tileRevision(slot, centerX, centerZ, tileHalf) };
   }
 }

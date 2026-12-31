@@ -1,9 +1,10 @@
 /**
  * The per-chunk forest-floor texture: R the forest canopy's shading of the
  * ground, G the contact shade under trunks and stones (contactShade.js), B the
- * bare litter between the canopy's grass islands (writeForestFloorLitter).
+ * bare litter between the canopy's grass islands (writeForestFloorLitter),
+ * A the optional living forest's sky exposure (open sky on a miss).
  *
- * 64 texels over a 128 m chunk, two metres each, so the donor's contact shade
+ * 128 texels over a 128 m chunk, about a metre each, so the donor's contact shade
  * can sit at trunk scale — a 4 m patch round a trunk, 2–3 m round a stone. At
  * the former 16 texels (8 m) a trunk-sized patch was a fraction of a texel and
  * the shade had to be canopy-sized instead.

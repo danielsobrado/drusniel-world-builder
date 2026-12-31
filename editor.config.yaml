@@ -1174,7 +1174,9 @@ stylizedSurface:
         trunkMaterial: Valleys bark
         leafMaterial: Valleys leaves
         species: [broadleaf_round, broadleaf_tall]
-        barkScale: 0.8
+        barkProfile: pine
+        barkScale: 0.9
+        barkSeed: 503
         scale: 1.25
         tileIds: [6]
         preferredTileIds: [6]
@@ -1186,7 +1188,9 @@ stylizedSurface:
         leafMaterial: Valleys leaves
         species: broadleaf_tall
         crownProfile: broadleaf
-        barkScale: 0.8
+        barkProfile: beech
+        barkScale: 0.85
+        barkSeed: 509
         scale: 1.2
         tileIds: [6]
         preferredTileIds: [6]
@@ -1197,7 +1201,9 @@ stylizedSurface:
         trunkMaterial: Valleys bark
         leafMaterial: Valleys leaves
         species: broadleaf_round
-        barkScale: 0.8
+        barkProfile: pine
+        barkScale: 0.85
+        barkSeed: 521
         scale: 1.15
         tileIds: [6]
         preferredTileIds: [6]
@@ -3326,6 +3332,7 @@ stylizedSurface:
     cards: {forest: 0.80, fog: 0.65, town: 0.85, enclosed: 0.50, enterSeconds: 1.0, restoreSeconds: 0.25, transitionSeconds: 0.75}
     history: {movingBoost: 0.10, stillReduction: 0.05, slowPixels: 0.5, fastPixels: 4, maxReactive: 0.85}
   trees:
+    grownRootFlutes: false
     # Per-prototype sky visibility; no per-instance CPU or screen-space pass.
     canopyOcclusion: { resolution: 16, density: 0.65 }
     # Foliage lighting calibration the QA multipliers cannot express (live uniforms read
@@ -3346,18 +3353,13 @@ stylizedSurface:
       interiorSunFloor: 0.56
       # Leaves are not opaque occluders (2026-12-01 sweep C2).
       leafShadowTransmittance: 0.15
-      # Crown gaps under a closed canopy reach the floor as sunflecks (2026-12-04).
-      leafSunFleck: 1
-      # Wide crown-gap patches over about a third of a closed floor, and the crowns' own
-      # shade deeper between them than a wall's (global shadowIntensity): the closed
-      # deciduous stand reaches the look bible's lit-to-shade 45 with its shaded mean
-      # still above 35 (2026-12-05 matched-site sweep, queue item 26).
+      # Soft crown-gap modulation inside the blurred oval shadow (2026-12-31 soft-oval pass).
+      leafSunFleck: 0.35
       leafSunFleckScale: 0.9
       leafSunFleckThreshold: 0.5
-      leafShadeDepth: 2.2
-      # Crown shadow rims break into leaf clusters instead of PCF's smooth round edge
-      # (2026-12-05): the lookup wanders this many metres under a known canopy.
-      leafShadowEdge: 0.3
+      leafShadeDepth: 1.35
+      # Keep the ellipsoid shadow's smooth soft oval rim without high-frequency leaf-edge jitter.
+      leafShadowEdge: 0
       # Two-sided foliage (2026-12-03): once back-facing cards stopped flipping the
       # crown normal, a crown's shaded face went flat dark green; light through the
       # leaves and more sky fill (crowns and understory alike) make it glow soft green.
@@ -3471,6 +3473,7 @@ stylizedSurface:
     # rather than invented.
     weathering:
       enabled: true
+      creviceMoss: false
       moss: 0.75
       wet: 0.8
       snow: 0.8
@@ -3519,6 +3522,25 @@ stylizedSurface:
         12: { density: 0.9, elevationMax: 300, elevationFade: 60, waterMaximum: 100000, maximumSlope: 0.9,
           patchRadiusMin: 0.62, patchRadiusMax: 0.96, patchEdgeWidth: 0.2, regionalForestFloor: 0.75 }
     forestFloor:
+      living:
+        enabled: false
+        lighting: false
+        scatter: false
+        schema: 1
+        profile: regional-habitat
+        size: 128
+        opacity: 0.83
+        rootReach: 3.2
+        matureScale: 1.25
+        skyReach: 4
+        skyMix: 0.32
+        slopeShelter: 0.12
+        windShelter: 0.42
+        dryMoisture: 0.28
+        bankReach: 18
+        occlusion: 0.24
+        bounce: 0.08
+        distribution: {recovery: 0.30, thinning: 0.58, roots: 0.60, flowers: 0.40, ferns: 0.48}
       # Restrained woodland grass yields to soil/litter/moss (level 1), colonial scanned
       # ferns/herbs (level 2), and interior shrubs/saplings (level 3). Open meadows retain full growth.
       byTileId:
@@ -3848,13 +3870,12 @@ stylizedSurface:
     directionalIntensity: 3.0
     lightDistance: 220
     shadows: true
-    shadowMapSize: 2048
+    shadowMapSize: 1024
     shadowDistance: 120
     shadowBias: -0.0002
     shadowNormalBias: 0.02
-    # Softens the sun's contact shadows to match the workshop preview stage.
-    # Hard shadow edges fight the baked crevice occlusion on masonry.
-    shadowRadius: 2.4
+    # Softens and blurs sun shadows (simplified soft-oval canopies + gentler masonry contact).
+    shadowRadius: 4.0
     # Share of the sun a shadow removes. At 1 grass in crown shade drew near-black
     # over ground that stayed green; 0.7 keeps shaded blades green and the shade
     # still clearly reads (2026-11-12 live A/B at the taiga pose). 0.6 (2026-12-03): canopy

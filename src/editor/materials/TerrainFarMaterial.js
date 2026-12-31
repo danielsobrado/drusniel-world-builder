@@ -3,7 +3,7 @@ import { float, mix, positionLocal, select, uv, vec3 } from 'three/tsl';
 
 import { slotTexture } from './TerrainSlotBindings.js';
 import { forestFloorUv } from '../stylized/forestFloorTexture.js';
-import { groundAirEmission, groundFillLight } from '../stylized/forest/foliageLight.js';
+import { groundAirEmission, forestSkyFill } from '../stylized/forest/foliageLight.js';
 import { withRingStormSnow } from './TerrainRingStormSnow.js';
 import { environmentSurface } from '../environment/EnvironmentLookNodes.js';
 import { applyCloudShadow } from '../stylized/CloudShadow.js';
@@ -56,8 +56,8 @@ export function createTerrainFarMaterial({
   material.colorNode = finalColor;
   material.roughnessNode = authored.roughness;
   if (forestFloorTexture) {
-    const forestFloor = slotTexture('forestFloorTexture', forestFloorTexture, forestFloorUv(terrainUv)).r;
-    material.emissiveNode = groundFillLight(finalColor, forestFloor, { family: 'terrainFar' });
+    const forestFloor = slotTexture('forestFloorTexture', forestFloorTexture, forestFloorUv(terrainUv));
+    material.emissiveNode = forestSkyFill(material, finalColor, forestFloor, 'terrainFar', stylizedConfig?.trees?.forestFloor?.living);
   }
   // The near terrain's and the macro backdrop's air in-scatter, so the ring between them does not step.
   const air = groundAirEmission(stylizedConfig?.sky?.groundAir ?? 1);
