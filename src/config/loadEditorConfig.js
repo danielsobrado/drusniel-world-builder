@@ -146,9 +146,11 @@ export function loadEditorConfig() {
     overrides: parseVisualOverrides(runtimeSearch(), { mobile: typeof window !== 'undefined' && window.innerWidth < 768 }),
   });
   config.exploration = resolveExplorationConfig(structuredClone(explorationConfigSource));
-  // `?libraryPeople=1|0` toggles @drusniel/procedural-npc for towns selected in config/exploration.yaml.
-  const libraryPeople = new URLSearchParams(runtimeSearch()).get('libraryPeople');
-  if (libraryPeople === '1' || libraryPeople === '0') config.exploration.libraryPeople.enabled = libraryPeople === '1';
+  // `=1|0` toggles @drusniel/procedural-npc as config/exploration.yaml says: all of it, those who can be fought, and the places below.
+  for (const [flag, key] of [['libraryPeople', 'enabled'], ['libraryFighters', 'fighters'], ['libraryPlaces', 'places']]) {
+    const asked = new URLSearchParams(runtimeSearch()).get(flag);
+    if (asked === '1' || asked === '0') config.exploration.libraryPeople[key] = asked === '1';
+  }
   config.labs = resolveLabsConfig(structuredClone(labsConfigSource), { search: runtimeSearch(), cores: globalThis.navigator?.hardwareConcurrency, derivedCache: config.derivedCache });
   config.stylizedSurface.valleysBiomes = config.labs.valleysBiomes;
   config.weatherEffects = resolveWeatherEffects(structuredClone(weatherEffectsConfigSource));

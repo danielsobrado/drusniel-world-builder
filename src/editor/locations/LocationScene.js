@@ -40,8 +40,9 @@ export class LocationScene {
    * @param {(stepId: string) => Promise<void>} options.progress marks a loading step and yields a frame
    * @param {number} [options.hour] the hour outside, by which people are up or abed
    * @param {?import('../people/PeopleLibrary.js').PeopleLibrary} [options.people] without it nobody is seen
+   * @param {?import('../people/made/BodyShop.js').BodyShop} [options.bodies] makes better bodies for them
    */
-  static async prepare({ site, generator, quality, baseUrl, renderer, camera, progress, hour = NOON, people = null, decorationBudget = null, structureBudget = null, atmosphericBudget = null, signal }) {
+  static async prepare({ site, generator, quality, baseUrl, renderer, camera, progress, hour = NOON, people = null, bodies = null, decorationBudget = null, structureBudget = null, atmosphericBudget = null, signal }) {
     const location = new LocationScene(site);
     const isIceSite = site.materials?.terrain?.kind === 'ice';
     const isStoneholdSite = Boolean(site.archetypeKey?.startsWith('stonehold') || site.id?.includes('stonehold'));
@@ -158,6 +159,8 @@ export class LocationScene {
       if (cast && builder.residents) {
         location.residents = new LocationResidents({ builder, lighting: site.lighting, people: cast, hour, rules: site.params.people, named: site.named ?? null });
         location.scene.add(location.residents.group);
+        if (bodies) await location.residents.embody(bodies);
+        signal?.throwIfAborted();
       }
       location.skyAbove = (point) => builder.skyAbove(point.x, point.y, point.z);
       location.nav = builder.nav;
@@ -241,7 +244,7 @@ export class LocationScene {
     lamp.y -= 0.35;
     const nowMs = typeof performance !== 'undefined' ? performance.now() : Date.now();
     const seconds = (nowMs - this.clockStartMs) * 0.001;
-    this.residents?.update(seconds - this.lastSeconds, outside?.hour ?? NOON, this.daylight?.weights);
+    this.residents?.update(seconds - this.lastSeconds, outside?.hour ?? NOON, this.daylight?.weights, camera);
     this.lastSeconds = seconds;
     this.lightPool?.update(camera.position, seconds);
     this.breath?.update(camera, seconds);

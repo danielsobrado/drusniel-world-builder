@@ -10,7 +10,7 @@ const DEFAULTS = {
   residents: { enabled: true, radiusMeters: 220, maxResidents: 24, maxPerSettlement: 8,
     wanderRadius: 18, refreshSeconds: 0.5 },
   // Procedural town residents (MadePeople).
-  libraryPeople: { enabled: false, towns: [], anatomy: [], realismRaces: [], dialogueEnabled: false, materialMode: 'procedural', stopSeconds: 12, meetingMeters: 1.5, jobs: {}, bodies: 12, simplerMeters: 13, pictureMeters: 45, cacheMiB: 0 },
+  libraryPeople: { enabled: false, fighters: false, places: false, towns: [], anatomy: [], realismRaces: [], dialogueEnabled: false, materialMode: 'procedural', stopSeconds: 12, meetingMeters: 1.5, jobs: {}, bodies: 12, simplerMeters: 13, pictureMeters: 45, cacheMiB: 0 },
   // The World Simulator's game export: named people as residents (world-simulator/docs/09).
   worldSim: { enabled: true, path: 'world-sim', nameplateMeters: 4 },
   serpents: { enabled: true, maxResident: 2, regionSize: 256, loadRadius: 180,

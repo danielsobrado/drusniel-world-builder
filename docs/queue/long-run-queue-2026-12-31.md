@@ -2268,8 +2268,8 @@ were trimmed and levelled offline but not heard in game.
   Their animals and bandits were not looked at.
 
 - Added 2026-12-17. Not approved to run. Same preconditions and snapshot server as item 56, at a SHA that contains
-  `src/editor/creatures/`. What they are: [stand-in people](../guides/gameplay/mock-people-2026-12-18.md),
-  [wildlife and bandits](../guides/gameplay/wildlife-and-bandits-2026-12-30.md), [skylit holds](../guides/settlements/skylit-holds-2026-12-17.md).
+  `src/editor/creatures/`. What they are: [stand-in people](../guides/gameplay/mock-people-2026-12-31.md),
+  [wildlife and bandits](../guides/gameplay/wildlife-and-bandits-2026-12-31.md), [skylit holds](../guides/settlements/skylit-holds-2026-12-17.md).
 - Holds: `?location=showcase-stonehold-crown` at 7, 12, 17 and 23 h. The sun's edge must move without steps or seams; noon
   must look as in item 66. Watch the people on stairs, at the forge and going in at doors.
 - Towns: one of each region. Look at scale beside doors, at skin and cloth in sun and shade, and at feet on slopes.
@@ -3008,7 +3008,7 @@ were trimmed and levelled offline but not heard in game.
   shoulder strap goes and the shadows of the face get coarser. Feet sank up to 9.5 cm into the paving; since fixed (`PavingLift.js`), 15 of 15 within 0.5 cm of it.
 - Not done: a walk by eye for sliding feet, and a town with named or with 36 people.
 
-- Added 2026-12-26, [guide](../guides/gameplay/library-people-2026-12-30.md). Preconditions as item 82. Serve the commit that added this item. A is `?libraryPeople=0`, B is
+- Added 2026-12-26, [guide](../guides/gameplay/library-people-2026-12-31.md). Preconditions as item 82. Serve the commit that added this item. A is `?libraryPeople=0`, B is
   `?libraryPeople=1`. Seen once in the browser pane that day, with the town still loading: they stand, walk, take the light and turn into pictures.
 - **Perf:** in Hatleham (burg 21, `ilondar`), standing in the square and then along the main street, same `--warmup`, order A B B A. Frame p50 and p95 on B may not exceed A by more than A
   varies from itself. Read draw calls and triangles too: B may add at most 25 draws to a pass, and shadows draw bodies once more for each cascade.
@@ -3091,7 +3091,7 @@ were trimmed and levelled offline but not heard in game.
 
 - **Result (2026-12-30, `252a67060`, desktop RTX 4080, A = `cacheMiB: 0` vs B = `32`, order A B B A, `--warmup 10 --settle --gpuTimings 1`, 0 browser errors):** Hatleham approach perf and looks match within noise: frame p50 `15.1, 15.3 ms` (A) vs `15.4, 15.5 ms` (B), p95 `33.1, 33.6 ms` vs `33.7, 34.2 ms`, GPU p50 `4.60, 4.67 ms` vs `4.69, 4.58 ms`, max `67.7, 68.3 ms` vs `67.0, 61.9 ms`. Evidence: `docs/qa/lab-integration-2026-12-30/item91-*.png`, raw JSON in `tmp/pr8/`. Not done yet: leaving Hatleham by 500 m and returning twice to verify instant body reuse and ≤32 MiB memory growth.
 
-- Added 2026-12-30 with PR 8 of the [lab integration](../plans/libraries/lab-integration-npcs-2026-12-30.md#pr-8-one-mapping-and-bodies-kept-between-visits-world-builder). Preconditions as item 82. Both
+- Added 2026-12-30 with PR 8 of the [lab integration](../plans/libraries/lab-integration-npcs-2026-12-31.md#pr-8-one-mapping-and-bodies-kept-between-visits-world-builder). Preconditions as item 82. Both
   arms serve the commit that mended the crowd (item 87) or a later one, or there are no bodies to compare. A has `cacheMiB: 0`, B is as it is.
 - **Run:** the scenes of item 86 in Hatleham (burg 21), order A B B A, then on B leave the town by 500 m and come back, twice.
 - **Passes when** the pictures are the same, frame times differ by no more than A varies from itself, people stand again at once on the second visit, and main-thread memory grows by 32 MiB at most over the
@@ -3215,6 +3215,17 @@ were trimmed and levelled offline but not heard in game.
 - **Looks:** `core-deciduous-off-12`, `core-taiga-snow-12`, `edge-deciduous-grassland-off-12` and a desert pose on both arms, then a walk past a tor in a desert, on grassland and in the tundra, along a river bank and a beach. Stones sit in the ground, no tall ones stand alone on open land, nothing jumps between near and far, and one meets no wall of air on a pile.
 - **Cost:** `npm run qa:perf -- --headed --warmup 10 --settle --gpuTimings 1 --out tmp/wild-rocks/<arm>-<n>.json` on the forest route, where the new stones have the most triangles for the old ones, order A B B A. GPU p50 on B is not above A by more than the two A runs differ, and no new pipeline misses named `rock`.
 - **If they look or cost worse:** `wildRocks: authored` in `config/labs.yaml`.
+
+### 102. Bandits and hold people of the NPC library · looks, fights and cost
+
+- Added 2026-12-31. Preconditions as item 82. A is `?libraryFighters=0&libraryPlaces=0`, B is the default.
+- **A fight:** walk to the same camp on both arms and let the band come. On B every blow that costs life is seen to land, a hit jolts them, and the slain fall on their back, lie on the ground with
+  what they held and sink away. They are gone on return and after a reload. Then slay one with a spell from beyond 45 m, where people are pictures: it falls too.
+- **A hold and a city:** enter `?location=showcase-stonehold-crown` and `?location=showcase-umbrakor-cavern` on both arms. People are as bright as the stand-ins on A beside the same lamp, walk without sliding,
+  and stand on the floor. Gnomes stay stand-ins. Note the seconds from the gate to standing inside on both arms, first and second visit.
+- **Cost:** stand still in the camp and in the Umbra'kor city, order A B B A, and note GPU and CPU p50, draws and triangles.
+- **Passes if** nobody is missing or doubled, the console names no failed pipeline, and frame p50 on B is not above A by more than 0.5 ms in either place.
+- **If one half fails:** `fighters: false` or `places: false` under `libraryPeople` in `config/exploration.yaml`.
 
 ## Findings waiting for the 0B report
 

@@ -1,10 +1,7 @@
 import * as THREE from 'three/webgpu';
-import { planTownBodies } from './planTownBodies.js';
-
-/** Metres past which nobody is drawn; residents are let go sooner than that. */
-const GONE = 400;
-/** What people do where they stand, by the gesture of their trade. There is no anvil in the street. */
-const AT_WORK = Object.freeze({ hammer: 'inspect', tend: 'tend', pray: 'pray', watch: 'guard' });
+import { BodyShop } from './BodyShop.js';
+import { FightingBody } from './FightingBody.js';
+import { activityOf } from './activity.js';
 
 /**
  * `@drusniel/procedural-npc` for town residents (`libraryPeople` in config/exploration.yaml),
@@ -14,20 +11,19 @@ const AT_WORK = Object.freeze({ hammer: 'inspect', tend: 'tend', pray: 'pray', w
 export class MadePeople {
   #towns = new Map();
   #activities = new WeakMap();
-  #library = undefined;
-  #builder = null;
   #detail = null;
 
   /**
    * @param {object} options
-   * @param {{ towns: string[], anatomy?: string[], realismRaces?: string[], dialogueEnabled?: boolean, materialMode?: string, jobs: object, tools: object, meetingMeters: number, stopSeconds: number, bodies: number, simplerMeters: number, pictureMeters: number, cacheMiB?: number }} options.settings
+   * @param {{ towns: string[], anatomy?: string[], realismRaces?: string[], dialogueEnabled?: boolean, materialMode?: string, jobs: object, tools: object, meetingMeters: number, stopSeconds: number, bodies: number, simplerMeters: number, pictureMeters: number, cacheMiB?: number, fighters?: boolean }} options.settings
    * @param {import('../Wardrobe.js').Wardrobe} options.wardrobe
    * @param {THREE.WebGPURenderer} options.renderer
    * @param {(x:number,z:number)=>number} [options.heightAt]
    * @param {(mesh: THREE.Object3D) => void} [options.onInstalled]
    * @param {() => Promise<object>} [options.open] gives what `npcLibrary.js` exports
+   * @param {BodyShop} [options.shop] where bodies come from; whoever hands one in disposes of it
    */
-  constructor({ settings, wardrobe, renderer, heightAt, onInstalled = () => {}, open = () => import('./npcLibrary.js') }) {
+  constructor({ settings, wardrobe, renderer, heightAt, onInstalled = () => {}, open, shop = null }) {
     if (heightAt && settings.dialogueEnabled) this.ground = (x, z) => {
       const height = heightAt(x, z);
       const dx = heightAt(x - 0.04, z) - heightAt(x + 0.04, z);
@@ -35,33 +31,25 @@ export class MadePeople {
       const size = Math.hypot(dx, 0.08, dz);
       return { height, normal: [dx / size, 0.08 / size, dz / size] };
     };
-    Object.assign(this, { settings, wardrobe, renderer, onInstalled, open });
+    Object.assign(this, { settings, renderer, onInstalled, shop: shop ?? new BodyShop({ settings, wardrobe, renderer, open }), ownsShop: !shop });
     this.group = new THREE.Group();
     this.group.name = 'made-people';
     this.disposed = false;
   }
 
-  /** Whether a town uses generated people. */
+  /** Whether a town uses generated people, or a camp of those who can be fought. */
   covers({ name, outpost }) {
-    return !outpost && (this.settings.towns.includes('*') || this.settings.towns.includes(name));
+    return (!outpost || (outpost === 'camp' && this.settings.fighters === true)) && (this.settings.towns.includes('*') || this.settings.towns.includes(name));
   }
 
   /** Whether it is known by now who can be drawn; asks for the library the first time. */
   ready() {
-    if (this.#library === undefined) {
-      this.#library = null;
-      this.open().then((library) => { this.#library = library; }).catch((error) => {
-        console.warn('The people library could not be loaded; the stand-ins stay.', error);
-        this.#library = false;
-      });
-    }
-    return this.#library !== null;
+    return this.shop.ready();
   }
 
   /** Records of a town, those the library can draw marked as its own. `key` changes with who lives there. */
-  cast(records, { key, culture }) {
-    if (!this.#library) return records;
-    return planTownBodies(records, { key, culture, anatomy: this.settings.anatomy, realismRaces: this.settings.realismRaces, tools: this.settings.tools, bodies: this.settings.bodies, wardrobe: this.wardrobe, library: this.#library });
+  cast(records, town) {
+    return this.shop.cast(records, town);
   }
 
   /** What is needed to draw somebody whom `cast` has marked: the people of their town. */
@@ -78,34 +66,27 @@ export class MadePeople {
   }
 
   async #build(plan) {
-    const { createBuilder, createNpcCrowd, normalizeNpcRecipe, resolveNpc } = this.#library;
-    // Bodies it keeps are shared between towns. A crowd only uploads them, and frees no more than its own copy on the graphics card.
-    this.#builder ??= createBuilder({ cacheBytes: (this.settings.cacheMiB ?? 0) * 2 ** 20 });
-    const looks = await Promise.all(plan.bodies.map((recipe) => this.#builder.look(recipe)));
-    if (this.disposed) throw new Error('The people library was closed.');
-    const { simplerMeters: simpler, pictureMeters: flat } = this.settings;
+    const { library } = this.shop, built = await this.shop.build(plan), { crowd } = built;
+    if (this.disposed) { crowd.dispose(); throw new Error('The town has gone.'); }
     if (this.settings.dialogueEnabled) {
-      this.#detail ??= new this.#library.ResidentDetail(this.#builder, { materialOwner: this.renderer, materialMode: this.settings.materialMode });
+      this.#detail ??= new library.ResidentDetail(this.shop.builder, { materialOwner: this.renderer, materialMode: this.settings.materialMode });
     }
-    const palettes = plan.people.map((recipe) => resolveNpc(normalizeNpcRecipe(recipe)));
-    const crowd = createNpcCrowd(looks, { materialMode: this.settings.materialMode, materialOwner: this.renderer, copies: plan.people.length, palettes, simpler, flat, gone: GONE });
-    this.#activities.set(crowd, new this.#library.TownActivities());
+    this.#activities.set(crowd, new library.TownActivities());
     this.group.add(crowd);
     this.onInstalled(crowd);
     // Until they are painted, and if they cannot be, everybody keeps a body.
     crowd.paint(this.renderer).catch((error) => { if (crowd.parent) console.warn('The people cannot be drawn as pictures.', error); });
-    return { crowd, looks, bodies: plan.bodies, palettes };
+    return built;
   }
 
   /** Somebody of a town, for `move` and `remove`. */
-  add({ made: { body, colours, gesture }, seed, profession, trade, sector, role }, { standIn: { crowd, looks, bodies, palettes } }) {
-    const figure = crowd.join(body, colours + 1, (seed >>> 0) % 997 / 997);
-    this.#detail?.watch({ member: figure, ground: this.ground, id: String(seed) + '-' + colours, parent: crowd, recipe: bodies[body], palette: palettes[colours] });
-    const { wear, body: shape } = looks[body].dna;
-    const { jobs = {}, stopSeconds, meetingMeters } = this.settings;
-    const job = [profession, trade, sector, role].find(key => Object.hasOwn(jobs, key));
-    const still = (job && jobs[job]) ?? AT_WORK[gesture] ?? (seed % 2 ? 'buy' : 'greet');
-    return { figure, crowd, height: shape.height, still, wear, stopSeconds, meetingMeters };
+  add(record, { standIn: { crowd, looks, bodies, palettes } }) {
+    const { made: { body, colours, gesture }, seed, hostile } = record, figure = crowd.join(body, colours + 1, (seed >>> 0) % 997 / 997);
+    // Whoever fights keeps to the crowd: their detail knows nothing of blows.
+    if (!hostile) this.#detail?.watch({ member: figure, ground: this.ground, id: String(seed) + '-' + colours, parent: crowd, recipe: bodies[body], palette: palettes[colours] });
+    const { wear, body: { height } } = looks[body].dna, { jobs, stopSeconds, meetingMeters } = this.settings;
+    const fighting = hostile ? new FightingBody(figure, height, this.shop.library.BLOW) : null;
+    return { figure, crowd, height, still: activityOf(record, gesture, jobs), wear, stopSeconds, meetingMeters, fighting };
   }
 
   remove({ figure, crowd }) {
@@ -114,14 +95,20 @@ export class MadePeople {
     crowd.leave(figure);
   }
 
-  move({ figure, crowd, still, wear }, { position: { x, y, z }, yaw }, walked, seconds, { leg = 0 } = {}) {
-    const walking = walked > 0 && seconds > 0;
+  /** @param {{ leg?: number, swing?: ?number, struck?: number, fallen?: number, shown?: number }} [doing] the leg of their route, and what `FightingBody` shows */
+  move({ figure, crowd, still, wear, fighting }, { position: { x, y, z }, yaw }, walked, seconds, { leg = 0, swing = null, struck = Infinity, fallen = 0, shown = 1 } = {}) {
+    const walking = walked > 0 && seconds > 0, activities = this.#activities.get(crowd);
     Object.assign(figure, { x, y, z });
+    if (fighting?.show({ swing, struck, fallen, shown }, walking)) {
+      activities.remove(figure);
+      figure.yaw = yaw;
+      return;
+    }
     if (walking || figure.doing === 'walk') figure.yaw = yaw;
     figure.speed = walking ? walked / seconds : undefined;
     const run = walking && figure.motion?.locomotion && figure.speed > figure.motion.pace * (figure.doing === 'run' ? 1.38 : 1.62);
     const travel = run ? 'run' : 'walk';
-    this.#activities.get(crowd).set(figure, walking ? travel : leg ? 'buy' : still, wear);
+    activities.set(figure, walking ? travel : leg ? 'buy' : still, wear);
   }
 
   /** Once a frame, after everybody has moved. */
@@ -147,7 +134,7 @@ export class MadePeople {
     this.disposed = true;
     this.#detail?.dispose();
     this.retain([]);
-    this.#builder?.dispose();
+    if (this.ownsShop) this.shop.dispose();
     this.group.removeFromParent();
   }
 }

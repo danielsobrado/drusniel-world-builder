@@ -1,8 +1,8 @@
-/** The life of a beast or bandit: what is left of it, whether a hit has roused it, and how long it has lain slain. */
+/** The life of a beast or bandit: what is left of it, whether a hit has roused it and how long ago that was, and how long it has lain slain. */
 export class Vigour {
   /** @param {number} most points of life @param {{ provoked: number, heals: number }} rules `foes` of config/combat.yaml */
   constructor(most, rules) {
-    Object.assign(this, { most, left: most, rules, provoked: 0, fallen: 0 });
+    Object.assign(this, { most, left: most, rules, provoked: 0, struck: Infinity, fallen: 0 });
   }
 
   get slain() {
@@ -14,12 +14,14 @@ export class Vigour {
     if (this.slain || !(harm > 0)) return false;
     this.left = Math.max(0, this.left - harm);
     this.provoked = this.rules.provoked;
+    this.struck = 0;
     return this.slain;
   }
 
   /** Time goes by: wounds close once it has calmed down, a body lies on. */
   pass(seconds) {
     if (this.slain) { this.fallen += seconds; return; }
+    this.struck += seconds;
     this.provoked = Math.max(0, this.provoked - seconds);
     if (this.provoked === 0) this.left = Math.min(this.most, this.left + this.most * this.rules.heals * seconds);
   }

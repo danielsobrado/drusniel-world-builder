@@ -13,6 +13,7 @@ import { MADE, planTownBodies } from '../src/editor/people/made/planTownBodies.j
 import { createBuilder } from '../src/labs/npcs.js';
 import { settle } from './helpers/async.js';
 import { buildShader } from './helpers/buildShader.js';
+import { openNpcLibrary as open } from './helpers/npcLibrary.js';
 import { parts, wardrobe } from './helpers/people.js';
 
 const settings = { towns: ['Town'], bodies: 12, simplerMeters: 13, pictureMeters: 45 };
@@ -67,17 +68,6 @@ test('the settings are checked, and the trial is off', () => {
   assert.throws(() => resolveExplorationConfig({ libraryPeople: { pictureMeters: 5 } }));
 });
 
-/** The library with bodies built here, for there are no workers in Node. */
-const open = async () => ({
-  ...library, TownActivities, createNpcCrowd,
-  createBuilder: () => ({
-    look: async (recipe) => {
-      const dna = library.resolveNpc(library.normalizeNpcRecipe(recipe));
-      return { dna, middle: library.buildMesh(dna, 'far'), far: library.buildMesh(dna, 'far'), motion: library.bakeMotion(dna) };
-    },
-    dispose() {},
-  }),
-});
 const quiet = async (work) => { const { warn } = console; console.warn = () => {}; try { return await work(); } finally { console.warn = warn; } };
 
 test('the town system walks people of the library, lets them go and has them back', () => quiet(async () => {

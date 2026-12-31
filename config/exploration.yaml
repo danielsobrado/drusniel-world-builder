@@ -46,6 +46,8 @@ residents:
   refreshSeconds: 0.5
 libraryPeople:             # residents made by @drusniel/procedural-npc in place of the stand-ins; ?libraryPeople=0 turns it off
   enabled: true
+  fighters: true           # bandits in their camps and avengers too; ?libraryFighters=0 keeps their stand-ins
+  places: true             # and the people of cities and holds below; ?libraryPlaces=0 keeps theirs
   towns: ['*']             # or a list of settlement names
   materialMode: procedural
   realismRaces: []

@@ -260,7 +260,7 @@ export class NpcSystem {
       }
       this.place(entry);
       if (entry.walker) {
-        entry.crowd.move(entry.walker, { position: entry.root.position, yaw: entry.root.rotation.y }, Math.hypot(entry.x - from.x, entry.z - from.z), step, { leg: entry.leg, swing: entry.mood === MOOD.menace ? entry.swing : null });
+        entry.crowd.move(entry.walker, { position: entry.root.position, yaw: entry.root.rotation.y }, Math.hypot(entry.x - from.x, entry.z - from.z), step, { leg: entry.leg, swing: entry.mood === MOOD.menace ? entry.swing : null, struck: entry.vigour?.struck });
         continue;
       }
       const range = camera.position.distanceTo(entry.root.position);

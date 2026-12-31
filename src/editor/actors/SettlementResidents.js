@@ -20,11 +20,11 @@ import { SettlementSamplingPreparation } from '../world/settlements/SettlementSa
  */
 export class SettlementResidents {
   constructor({ scene, terrainView, roster, settings, baseUrl, loader = null, onInstalled, populationProvider = null,
-    worldSim = null, people = null, standIns = null, combat = null, simulator = null, libraryPeople = null }) {
+    worldSim = null, people = null, standIns = null, combat = null, simulator = null, libraryPeople = null, bodies = null }) {
     Object.assign(this, { terrainView, settings, populationProvider, standIns });
     this.people = people ?? (worldSim ? new WorldSimRoster({ baseUrl, settings: worldSim, live: simulator }) : null);
     const assets = new ResidentAssets({ renderer: terrainView.renderer, roster, baseUrl, loader });
-    this.made = libraryPeople?.enabled && standIns ? new MadePeople({ settings: libraryPeople, wardrobe: standIns.wardrobe, renderer: terrainView.renderer, onInstalled,
+    this.made = libraryPeople?.enabled && standIns ? new MadePeople({ settings: libraryPeople, wardrobe: standIns.wardrobe, renderer: terrainView.renderer, onInstalled, shop: bodies,
       heightAt: (x, z) => {
         const point = terrainView.floatingOrigin.toCanonical(x, z);
         return this.footing(point.x, point.z) ?? terrainView.getCanonicalHeight(point.x, point.z);
@@ -97,10 +97,13 @@ export class SettlementResidents {
           : residentManifest(settlement, { tileSize: this.terrainView.worldStore.tileSize,
           worldSeed: this.generator.worldSeed ?? this.generator.seed ?? 1, settings: this.settings, population, spots, named,
           wardens: plan?.profile.wardens ?? null, wardrobe: this.standIns?.wardrobe ?? null, standInsOnly: generated });
-        if (generated) manifest = this.made.cast(manifest, { key, culture: resolvePlaceIdentity(settlement).loreRealm });
+        const { loreRealm: culture } = resolvePlaceIdentity(settlement);
+        if (generated) manifest = this.made.cast(manifest, { key, culture });
         if (!camp) {
-          manifest.unshift(...ambush(settlement, { named, wardrobe: this.standIns?.wardrobe ?? null, reach: (entry?.reachCells ?? 0) * field.tileSize,
-            centre: { x: settlement.cellX * field.tileSize, z: -settlement.cellZ * field.tileSize }, standsOn: (x, z) => this.npcs.standsOn(x, z) }));
+          const avengers = ambush(settlement, { named, wardrobe: this.standIns?.wardrobe ?? null, reach: (entry?.reachCells ?? 0) * field.tileSize,
+            centre: { x: settlement.cellX * field.tileSize, z: -settlement.cellZ * field.tileSize }, standsOn: (x, z) => this.npcs.standsOn(x, z) });
+          // Apart from the town, whose bodies they would take.
+          manifest.unshift(...(generated ? this.made.cast(avengers, { key: `${key}:ambush`, culture }) : avengers));
         }
         for (const record of manifest) {
           // The middle of a camp is its fire: whoever has no room is not there.

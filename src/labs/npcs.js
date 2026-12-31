@@ -4,7 +4,7 @@
  */
 import { createNpcBuilder } from '@drusniel/procedural-npc/three';
 
-export { CULTURE_IDS, PROFESSIONS, RACE_IDS, normalizeNpcRecipe, recipeOfResident, resolveNpc } from '@drusniel/procedural-npc';
+export { BLOW, CULTURE_IDS, PROFESSIONS, RACE_IDS, normalizeNpcRecipe, recipeOfResident, resolveNpc } from '@drusniel/procedural-npc';
 export { ResidentDetail, TownActivities, createNpcCrowd } from '@drusniel/procedural-npc/three';
 
 /**

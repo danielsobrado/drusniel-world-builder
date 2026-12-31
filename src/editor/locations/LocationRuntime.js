@@ -54,6 +54,7 @@ export class LocationRuntime {
    * @param {?import('./SettlementEntrances.js').SettlementEntrances} [deps.entrances] ways down from towns
    * @param {() => ?object} [deps.readSky] the sky over the world now (SkyClock.read)
    * @param {?import('../people/PeopleLibrary.js').PeopleLibrary} [deps.people] who is seen in a location
+   * @param {?import('../people/made/BodyShop.js').BodyShop} [deps.bodies] makes better bodies for them
    * @param {() => { roster?: import('../actors/WorldSimRoster.js').WorldSimRoster, nameplate?: import('../actors/ResidentNameplate.js').ResidentNameplate }} [deps.simulated]
    *   the World Simulator's people, and the plate with the name of who stands near
    * @param {() => void} [deps.abandonWorldEntry] ends a pending entry into the world (PlayerEntryTransition)
@@ -181,7 +182,7 @@ export class LocationRuntime {
       const next = await LocationScene.prepare({
         site: await this.#furnished(site), generator, quality: this.catalog.quality, baseUrl: this.baseUrl, renderer: this.renderer,
         camera: player.camera, decorationBudget: this.decorationBudget, structureBudget: this.structureBudget, atmosphericBudget: this.atmosphericBudget,
-        signal: preparation.signal, hour: this.readSky()?.hour, people: this.people,
+        signal: preparation.signal, hour: this.readSky()?.hour, people: this.people, bodies: this.bodies,
         progress: async (stepId) => { preparation.signal.throwIfAborted(); session.start(stepId); await nextPaint(); },
       });
       if (preparation.signal.aborted) {

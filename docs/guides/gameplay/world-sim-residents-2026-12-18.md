@@ -29,7 +29,7 @@ When every fitting spot is taken, people share the least used one. Children are 
 until there is a child model. The first guard of a capital wears the radiant armour, as
 before.
 
-**How they look.** Most are [stand-ins](mock-people-2026-12-18.md) of their own race, which the simulator knows
+**How they look.** Most are [stand-ins](mock-people-2026-12-31.md) of their own race, which the simulator knows
 (`identity.ancestryId`), in the clothes of their trade or country. An export without races leaves them to the shares of
 their region.
 
@@ -79,6 +79,6 @@ pilot).
 - There is no conversation in the game.
 - Simulated homes are not matched to the game's houses.
 - Residents above ground do not follow a time of day. Those in cities and holds below do.
-- Outlaws are in the bandit camps, not in town: see [bandits with a name](wildlife-and-bandits-2026-12-30.md#bandits-with-a-name).
+- Outlaws are in the bandit camps, not in town: see [bandits with a name](wildlife-and-bandits-2026-12-31.md#bandits-with-a-name).
 - People are named in the 79 towns with a city or a hold below: all 62 of Umbra'kor and the 17 dwarven ones of Stonehold.
   The other 423 keep cosmetic residents. `scope` of the scenario in `config/sleep.yaml` says which towns are covered.

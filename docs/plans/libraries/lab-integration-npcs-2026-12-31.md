@@ -86,7 +86,7 @@ their noise.
 **Before it can start.**
 
 1. The native check of residents across towns, open in [status.md](../../status.md), including the `reduced` and `hybrid` materials and the revision 3 heads.
-2. Somebody for every case that still has a stand-in: gnome, giant, rakhnid and serpent people, outlaws and others who fight, holds, caverns, animals.
+2. Somebody for every case that still has a stand-in: gnome, giant, rakhnid and serpent people, and animals. Outlaws, others who fight, holds and caverns are done since 2026-12-31.
 
 The library has six races and eleven kinds of creature, so the four peoples need new work in the lab or a decision to keep a stand-in. That decides whether this PR is possible at all.
 
@@ -101,7 +101,7 @@ The library has six races and eleven kinds of creature, so the four peoples need
 
 `Wardrobe.js` and `simulatedPerson.js` stay: the library path uses the first and the casting uses the second. Check each file's importers again at the time.
 
-**Fighting needs more than a body.** Outlaws need hit zones, attack and death motion and collision at walking speed. The library has movements for residents; whether they serve a fight is **unverified**.
+**Fighting** uses the library's `strike`, `hurt` and `fall` since 2026-12-31, tested in code; the native look and cost are item 102 of the [queue](../../queue/long-run-queue-2026-12-31.md). Hits are still found by a radius and a height for each body, as before.
 
 **Saves.** Slain and met people are stored by id, so they are not affected. **Rollback:** by commit.
 

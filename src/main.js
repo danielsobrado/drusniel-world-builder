@@ -106,6 +106,7 @@ import combatConfig from '../config/combat.yaml?compiled';
 import musicConfig from '../config/music.yaml?compiled';
 import wildlifeConfig from '../config/wildlife.yaml?compiled';
 import { resolveAssetUrl } from './editor/assets/assetUrl.js';
+import { BodyShop } from './editor/people/made/BodyShop.js';
 import { PeopleLibrary } from './editor/people/PeopleLibrary.js';
 import { Sleep } from './editor/sleep/Sleep.js';
 import { SleepCurtain } from './editor/sleep/SleepCurtain.js';
@@ -883,9 +884,12 @@ const kitTowns = kitTownsEnabled();
   temporalUnsubscribers.push(watchPlayerEntry({ viewModeController, playerEntry, walkMode: PLAYER_MODE_WALK }));
 
   const people = new PeopleLibrary({ config: mockPeopleConfig, urlOf: (path) => resolveAssetUrl(import.meta.env.BASE_URL, path) });
+  const { libraryPeople } = config.exploration;
+  const bodies = libraryPeople.enabled ? new BodyShop({ settings: libraryPeople, wardrobe: people.wardrobe, renderer: terrainView.renderer }) : null;
+  if (bodies) resources.own(bodies);
   let simulated = {};
   const locations = createLocationRuntime({
-    people, simulated: () => simulated,
+    people, bodies: libraryPeople.places ? bodies : null, simulated: () => simulated,
     abandonWorldEntry: () => playerEntry.abandon(),
     surface: stylizedSurface, surfaceBudget: terrainView.stylizedConfig?.enhancements?.locationStructureBudget,
     renderer: terrainView.renderer, loading, playerController, viewModeController, cameraCutCoordinator,
@@ -2000,7 +2004,7 @@ const settlementGroundBounce = new SettlementGroundBounce(
   const exploration = new ExplorationRuntime({ config, terrainView, viewModeController, container: ui.viewport,
     sceneLoader: stylizedSurface.sceneAssets?.loader,
     grass: () => stylizedSurface.meadowGrass ?? null,
-    hud: viewModeUi.hud, standIns: people, wildlife: wildlifeConfig, combat, simulator, met: metPeople, onSleep: () => void sleep?.begin(), isNight: () => dayNightCycle?.night ?? false,
+    hud: viewModeUi.hud, standIns: people, bodies, wildlife: wildlifeConfig, combat, simulator, met: metPeople, onSleep: () => void sleep?.begin(), isNight: () => dayNightCycle?.night ?? false,
     onInstalled: (root) => drawPreparation.register(root),
     invalidateHistory: () => postProcessingController.invalidate(POST_PROCESSING_RESET_REASONS.ACTIVE_CAMERA_REPLACED) });
   resources.own(exploration);

@@ -7,6 +7,12 @@ function turned(vector, angle, high, forward) {
   return vec3(vector.x, y.mul(c).sub(z.mul(s)).add(high), y.mul(s).add(z.mul(c)).add(forward));
 }
 
+/** 1 where a speck of somebody is still to be seen while they come or go, `share` of them being there. */
+export function speckled(share) {
+  const speck = floor(varying(positionGeometry).mul(90));
+  return step(fract(sin(dot(speck, vec3(12.99, 78.23, 37.72))).mul(43758.55)), share.sub(0.001));
+}
+
 /**
  * What every material of a person or an animal shares: where a vertex is, which way it faces, its colour, and whether a speck of
  * somebody who is going in at a door is still to be seen. Read from the buffers of `Crowd`.
@@ -23,12 +29,11 @@ export function personNodes({ topples = false } = {}) {
   const takes = (role) => clamp(tint.w.sub(role).abs().oneMinus(), 0, 1);
   const dye = vec3(takes(ROLE.own)).add(cloth.rgb.mul(takes(ROLE.cloth))).add(attribute('trim', 'vec4').rgb.mul(takes(ROLE.trim)))
     .add(attribute('hair', 'vec4').rgb.mul(takes(ROLE.hair))).add(attribute('skin', 'vec4').rgb.mul(takes(ROLE.skin)));
-  const speck = floor(varying(positionGeometry).mul(90));
   return {
     position: facing(over(turned(positionGeometry, angle, limb.w, attribute('hinge', 'float')))).mul(cloth.w).add(place.xyz),
     normal: normalize(varying(facing(over(turned(attribute('normal', 'vec3'), angle, float(0), float(0)))))),
     albedo: varying(tint.rgb.mul(dye)),
-    shown: step(fract(sin(dot(speck, vec3(12.99, 78.23, 37.72))).mul(43758.55)), varying(pose.w).sub(0.001)),
+    shown: speckled(varying(pose.w)),
     /** Folds and the space between the legs are dark. */
     hollow: mix(0.7, 1, clamp(varying(positionGeometry.y).mul(1.4), 0, 1)),
   };

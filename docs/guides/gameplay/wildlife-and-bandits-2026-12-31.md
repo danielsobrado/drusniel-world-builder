@@ -26,6 +26,8 @@ They bite and strike, spells hurt them, and the difficulty in the settings decid
 
 Some have family in town, who worry about them and may [avenge them](combat-2026-12-30.md#what-a-killing-leads-to).
 
+Bandits of the six races the NPC library knows are drawn by it ([those who fight](library-people-2026-12-31.md#those-who-fight)), others as stand-ins.
+
 Thirty of the 191 camps lie in the country of a town the World Simulator covers (Umbra'kor and the dwarven towns). Those are
 kept by its outlaws: people of that town, each with a name, a race and a past. The plate tells who stands before one, and the
 bar in a fight bears their name. The other 161 camps keep their nameless bands.
@@ -62,7 +64,7 @@ To add an animal, add a row to `species` and name it under `herds`, `towns` or `
 
 The animals are made in code ([`beastGeometry`](../../../src/editor/creatures/beastGeometry.js)) from a few measures: no files, 600 to
 1,900 triangles each, all of a kind in one draw call. No CC0 animal pack could be reached from where this was built.
-They are drawn by the same `Crowd` as the [stand-in people](mock-people-2026-12-18.md).
+They are drawn by the same `Crowd` as the [stand-in people](mock-people-2026-12-31.md).
 
 ## Checked
 
