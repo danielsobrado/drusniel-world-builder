@@ -10,6 +10,7 @@ import { DEFAULT_WEATHER_EFFECTS } from './WeatherEffectsConfig.js';
 import { evaluateLevels, PRECIP_LEVEL_KEYS } from './storm/stormCurves.js';
 import { interleaveLayers, layerAllocation, precipitationDensity, scalePrecipitationDensity } from './storm/precipitationLayers.js';
 import { skyLightUniforms } from '../stylized/sky/skyLight.js';
+import { outdoorsNode } from '../stylized/ambient/indoorShelter.js';
 
 /** Streak width on screen, in radians: ~1–3 px at 1600 px / 60° (storm plan §3.1). */
 export const RAIN_MIN_ANGULAR_WIDTH = 0.0008;
@@ -60,7 +61,7 @@ export function createCinematicRainField(settings = DEFAULT_WEATHER_EFFECTS.rain
   const index = instanceIndex.toFloat().add((seed >>> 0) % 65536);
   const random = offset => hash(index.add(offset));
   // Culled drops collapse to zero area: four vertices, no fragments.
-  const alive = select(placement.y.lessThan(densities.element(placement.x.toUint())), float(1), float(0));
+  const ranked = select(placement.y.lessThan(densities.element(placement.x.toUint())), float(1), float(0));
   const area = placement.z;
   const range = shape.x;
   const speedScale = mix(0.7, 1.35, random(71.91));
@@ -72,6 +73,7 @@ export function createCinematicRainField(settings = DEFAULT_WEATHER_EFFECTS.rain
   const turbulence = settings.turbulence;
   const dropX = center.x.add(offset.x).add(phase.sin().mul(turbulence));
   const dropZ = center.z.add(offset.y).add(phase.cos().mul(turbulence));
+  const alive = ranked.mul(outdoorsNode(vec3(dropX, center.y.add(y), dropZ)));
   const toCamera = cameraPosition.sub(vec3(dropX, center.y.add(y), dropZ));
   const horizontal = toCamera.xz.length().max(0.001);
   const distance = toCamera.length().max(0.001);

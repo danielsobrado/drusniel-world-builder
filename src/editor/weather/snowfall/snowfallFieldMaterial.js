@@ -20,6 +20,7 @@ import {
   vec3,
 } from 'three/tsl';
 import { DEFAULT_WEATHER_EFFECTS } from '../WeatherEffectsConfig.js';
+import { outdoorsNode } from '../../stylized/ambient/indoorShelter.js';
 import { skyLightUniforms } from '../../stylized/sky/skyLight.js';
 
 const TAU = Math.PI * 2;
@@ -66,7 +67,7 @@ export function createSnowfallMaterial(uniforms, settings = DEFAULT_WEATHER_EFFE
   const lens = smoothstep(fadeStart, fadeStart.mul(3), distance);
   // Density is count, not opacity: a flake ranked above its population's live
   // share collapses to nothing (four vertices, no fragments).
-  const alive = select(seed.w.lessThan(uniforms.densities.element(layer)), float(1), float(0));
+  const alive = select(seed.w.lessThan(uniforms.densities.element(layer)), float(1), float(0)).mul(outdoorsNode(flake));
   // Cap the angular size: a world-sized flake a metre from the eye otherwise
   // fills a fifth of the screen as a white blob, and its quad dominates overdraw.
   const size = shape.z.min(distance.mul(SNOWFLAKE_MAX_ANGULAR_SIZE));

@@ -13,6 +13,7 @@ import { advanceBlownStreaks, blownStreakUniforms } from './BlownStreaks.js';
 import { frostUniforms } from './FrostShading.js';
 import { grassGustSheenUniforms } from './GrassGustSheen.js';
 import { heatShimmerUniforms } from './HeatShimmer.js';
+import { indoorShelter } from './indoorShelter.js';
 import { jungleMistUniforms } from './JungleMist.js';
 import { LocalGroundHeight } from './LocalGroundHeight.js';
 
@@ -66,8 +67,7 @@ export class AmbientEffectsSystem {
     this.getGroundHeight = getGroundHeight;
     this.ground = new LocalGroundHeight({ getHeight: getGroundHeight, prepareBounds: prepareGround, getRevision: getGroundRevision, patchCache });
     this.levels = { sea: frameUniform(0), lake: frameUniform(-1e5), desert: frameUniform(0) };
-    // The building round the viewer (collectLeafShelters); a negative half width is none.
-    this.indoors = { placement: frameUniform(new THREE.Vector4(0, 0, 1, 0)), extent: frameUniform(new THREE.Vector4(-1, -1, 0, 0)) };
+    this.indoors = indoorShelter;
     this.light = { sun: frameUniform(new THREE.Color(1, 1, 1)), sky: frameUniform(new THREE.Color(0.5, 0.6, 0.7)) };
     this.sun = sunDirection ?? vec3(0.35, 0.85, 0.25).normalize();
     this.puffTexture = createSprayPuffTexture();
