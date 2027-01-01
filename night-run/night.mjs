@@ -7,12 +7,13 @@ import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { correctScripts } from './corrections.mjs';
+import { createGpuWatch } from './gpuWatch.mjs';
 import { nightPlan, trialPlan } from './plan.mjs';
 import { createServer, endProcess, freePort, url } from './server.mjs';
 import { compare, judge } from './verdict.mjs';
 
 const STOP_AT = process.env.NIGHT_RUN_STOP ?? '2027-01-02T04:15:00Z';
-const RECORD_SECONDS = 20, RUN_MINUTES = 10, MISSES_SHOWN = 10, FAULTS_SHOWN = 20, FAULT_LETTERS = 200, REST_SECONDS = 5, TRIES = 2;
+const RECORD_SECONDS = 20, RUN_MINUTES = 10, MISSES_SHOWN = 10, FAULTS_SHOWN = 20, FAULT_LETTERS = 200, REST_SECONDS = 2, TRIES = 2;
 const [sha, mode] = process.argv.slice(2);
 if (!/^[0-9a-f]{40}$/.test(sha ?? '')) throw new Error('Give the full commit id first.');
 /** Through a file: on Windows a script that ends at once can lose what it wrote to a pipe. */
@@ -94,10 +95,12 @@ function summarise(note) {
   const verdicts = jobs.map((job) => [job, ...judge(job, runsOf(job), folderOf(job))]);
   const done = jobs.reduce((sum, job) => sum + runsOf(job).length, 0), cell = (text) => `${text}`.replaceAll('|', '/').replaceAll('\n', ' ');
   const count = (word) => verdicts.filter(([, verdict]) => verdict === word).length;
+  const shared = jobs.flatMap((job) => runsOf(job).filter((entry) => entry.shared).map((entry) => `${job.id} ${entry.index}`));
   const lines = [
     `# ${trial ? 'Trial' : 'Night run'}, game at ${sha.slice(0, 8)}`, '',
     `${note} Written ${clock()} in Dubai, ${done} of ${total} runs.`, '',
     `**${count('PASS')} pass, ${count('FAIL')} fail, ${count('CHECK')} to look at, ${count('SAYS NOTHING')} say nothing, ${count('NOT RUN')} not run.**`, '',
+    ...(shared.length ? [`**Something else used the graphics card during ${shared.length} runs, so distrust them:** ${shared.slice(0, FAULTS_SHOWN).join(', ')}.`, ''] : []),
     'PASS: keep it on. FAIL: turn it off until mended. CHECK: no harm proven, no gain either, or one number to look at.',
     'SAYS NOTHING: the runs vary too much, failed, or the switch was not at work. "off" is without the switch, "on" the game as it is;',
     '"noise" is how far runs of the same kind lie apart, and a smaller difference proves nothing.',
@@ -126,15 +129,20 @@ function summarise(note) {
 }
 if (mode === '--summary') { summarise('Written again.'); process.exit(); }
 
+const card = createGpuWatch({ say: (line) => console.log(line) });
 async function oneRun(job, index, again) {
   const arm = ordersOf(job)[index], file = `${out}/${job.id}-${index}${arm}${again ? '-again' : ''}`;
-  if (job.args) return { code: await run(job.args, trial ? job.minutes : Math.min(job.minutes, (end - Date.now()) / 60_000), `${file}.log`) };
+  let shared = await card.untilFree();
+  if (job.args) return { code: await run(job.args, trial ? job.minutes : Math.min(job.minutes, (end - Date.now()) / 60_000), `${file}.log`), shared: await card.busy() || shared };
   const query = arm === 'A' ? job.a : job.b, args = ['scripts/run-perf-qa.mjs', '--headed', '--settle', '--duration', `${RECORD_SECONDS}`,
     '--url', `${url}?${query}`, '--out', `${file}.json`, '--qa', ...job.route.split(' '), ...(job.extra ?? [])];
   if (job.gpu) args.push('--gpuTimings', '1', '--gpuTimingBurst', `${job.gpu}`);
   if (job.keep) args.push('--user-data-dir', `${out}/profile-${job.id}-${job.keep === 'pair' ? index >> 1 : arm}`);
   const code = await run(args, RUN_MINUTES, `${file}.log`), report = readJson(`${file}.json`);
-  return { code, ...(report?.summary ? measure(report) : { bad: 'no report, see its log' }) };
+  shared = await card.busy() || shared;
+  const result = { code, shared, ...(report?.summary ? measure(report) : { bad: 'no report, see its log' }) };
+  // Left out while there is time to do it again; later it counts, and the summary says so.
+  return shared && card.patient && !result.bad ? { ...result, bad: 'something else used the graphics card' } : result;
 }
 
 async function main() {

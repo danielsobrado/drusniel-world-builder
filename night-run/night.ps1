@@ -12,6 +12,7 @@
     $env:NIGHT_RUN = ''
     $windows = $env:OS -eq 'Windows_NT'
     $npm = if ($windows) { 'npm.cmd' } else { 'npm' }
+    $nodeFile = if ($windows) { 'node.exe' } else { 'node' }
     $script:log = $null
 
     function Say([string]$text) {
@@ -20,6 +21,11 @@
         if ($script:log) { Add-Content -LiteralPath $script:log -Value $line -Encoding UTF8 }
     }
     function Need([string]$what) { if ($LASTEXITCODE -ne 0) { throw $what } }
+    function NodeServes([string]$program) {
+        if (-not (Get-Command $program -ErrorAction SilentlyContinue)) { return $false }
+        $version = [version]((& $program --version).TrimStart('v') -replace '-.*$', '')
+        return $version.Major -ge 24 -or ($version.Major -eq 22 -and $version.Minor -ge 13)
+    }
     function FetchGame {
         git -C $game fetch --quiet origin '+refs/heads/main:refs/remotes/origin/main' "+refs/heads/${branch}:refs/remotes/origin/$branch"
         Need 'Could not fetch from GitHub.'
@@ -45,8 +51,16 @@
         $game = git rev-parse --show-toplevel
         Need 'This is not the game''s folder. Go to drusniel-world-builder first.'
         if ((git -C $game remote get-url origin) -notmatch 'drusniel-world-builder') { throw 'This is not the game''s folder. Go to drusniel-world-builder first.' }
-        $node = [version]((node --version).TrimStart('v') -replace '-.*$', '')
-        if ($node.Major -lt 22 -or $node.Major -eq 23 -or ($node.Major -eq 22 -and $node.Minor -lt 13)) { throw "The game needs Node 22.13, or 24 and newer. This is $node." }
+        if (-not (NodeServes 'node')) {
+            # Another installed Node serves this window alone; the one on the path stays as it is.
+            $folders = @($env:NVM_HOME, $(if ($env:APPDATA) { Join-Path $env:APPDATA 'nvm' }), $(if ($env:LOCALAPPDATA) { Join-Path $env:LOCALAPPDATA 'nvm' })) | Where-Object { $_ -and (Test-Path -LiteralPath $_) }
+            $candidates = @($folders | ForEach-Object { Get-ChildItem -LiteralPath $_ -Directory } | ForEach-Object { $_.FullName })
+            if ($env:ProgramFiles) { $candidates += Join-Path $env:ProgramFiles 'nodejs' }
+            $better = $candidates | Where-Object { NodeServes (Join-Path $_ $nodeFile) } | Select-Object -Last 1
+            if (-not $better) { throw "The game needs Node 22.13, or 24 and newer. This is $(node --version), and no other was found." }
+            $env:PATH = $better + [IO.Path]::PathSeparator + $env:PATH
+            Say "Using Node $(node --version) from $better in this window."
+        }
 
         $game = (Resolve-Path -LiteralPath $game).Path
         $copy = Join-Path (Split-Path -Parent $game) 'dwb-night'
