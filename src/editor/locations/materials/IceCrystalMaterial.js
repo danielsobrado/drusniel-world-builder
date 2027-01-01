@@ -37,6 +37,8 @@ import { NOISE, locationNoise } from './locationNoise.js';
  *    crystal shader with zero `viewport*Texture` nodes compiled in.
  */
 
+/** Share of its full body colour the thinnest ice shows, and how fast that grows with thickness, per metre. */
+const THIN_BODY = 0.3, BODY_RATE = 2.2;
 const DISPERSION_R = 1.0 - 0.14;
 const DISPERSION_G = 1.0;
 const DISPERSION_B = 1.0 + 0.16;
@@ -141,7 +143,7 @@ export function createIceCrystalMaterial(name, {
   let transmitted = vec3(0);
   const path = icePath(bakedThickness, normal, into);
   // The body's own colour deepens with the whole crystal; only the view through it takes the refracted path.
-  let bodyThickness = bakedThickness.mul(mix(float(1.45), float(0.75), ndv));
+  const bodyThickness = bakedThickness.mul(mix(float(1.45), float(0.75), ndv));
   let effectiveThickness = spectralIce ? path : bodyThickness;
   let transmissionShare = float(0);
 
@@ -171,8 +173,6 @@ export function createIceCrystalMaterial(name, {
     const safeUvB = mix(baseUv, uvB, behindValid);
 
     const opticalDelta = clamp(mix(baseBehindDist, refrBehindDist, behindValid).sub(surfaceDist), 0.06, 6.0);
-    // Combine real behind-surface depth with baked thickness so thin icicles stay translucent and thick ice deepens.
-    bodyThickness = clamp(opticalDelta.mul(0.38).add(bakedThickness.mul(0.72)), 0.08, 3.6);
     // A thick crystal keeps its blue however short the refracted way out is.
     effectiveThickness = spectralIce ? path.min(opticalDelta.max(0.08)).max(bodyThickness) : bodyThickness;
 
@@ -191,7 +191,8 @@ export function createIceCrystalMaterial(name, {
     // Blend refracted scene with luminous glacial body scatter; thin crystal tips stay crisp glass-aqua.
     const clarity = clamp(float(profile.transmission ?? 0.84).mul(scatter.mul(0.65).oneMinus()).mul(tir.oneMinus()), 0.14, 0.92);
     transmitted = refractedScene.mul(beer).mul(fresnel.oneMinus())
-      .add(bodyDepth.mul(vec3(1).sub(beer)).mul(0.46));
+      // By one share for all colours: weighed by what each loses, ice would give back the red it swallows.
+      .add(bodyDepth.mul(beer.g.oneMinus()).mul(0.46));
     transmissionShare = clarity;
   } else {
     // Low-tier opaque crystal fallback (zero viewport texture copy).
@@ -222,7 +223,9 @@ export function createIceCrystalMaterial(name, {
 
   // Scale diffuse contribution down where the crystal is glass-clear so refracted background dominates cleanly,
   // while keeping specular, clearcoat, internal fractures, SSS, and Fresnel reflections at full physical strength.
-  const surfaceWeight = transmissionShare.mul(0.74).oneMinus();
+  // Thin ice holds little to scatter light: an icicle mostly shows what is behind it.
+  const body = exp(bodyThickness.mul(-BODY_RATE)).oneMinus().mul(1 - THIN_BODY).add(THIN_BODY);
+  const surfaceWeight = transmissionShare.mul(0.74).oneMinus().mul(body);
   const shadedSurface = shadeIceSurface({
     albedo: surfaceAlbedo.mul(surfaceWeight),
     normal,
@@ -234,7 +237,7 @@ export function createIceCrystalMaterial(name, {
     thickness: bodyThickness,
     scatter,
     absorption,
-    sssStrength: float(profile.translucency ?? 1.4).mul(0.36),
+    sssStrength: body.mul((profile.translucency ?? 1.4) * 0.36),
     iridescence: float(iridescenceStrength * 0.45),
     iridescencePhase: iridPhase,
     emissive: mirrored.mul(0.75).add(rimGlow.mul(0.65)).add(iridRim.mul(0.30)).add(sparkleGlow),

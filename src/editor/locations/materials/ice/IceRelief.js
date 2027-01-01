@@ -4,12 +4,12 @@ import { NOISE, locationNoise } from '../locationNoise.js';
 
 /** What the ripple map's slope reads where the ice is flat. */
 const FLAT = 0.498;
-/** Finer cups on the large ones: metres a tile of the map spans, their share of its slope, and whether only seen near. */
+/** Finer cups on the large ones: metres a tile of the map spans, their share of its slope, and whether only seen near (those are never worn: a wall at arm's length needs them). */
 const FINER = [{ tile: 3.4, share: 0.36, near: false }, { tile: 0.9, share: 0.2, near: true }];
 /** Cups run longer along the flow than up the wall. */
 const STRETCH = vec3(0.72, 1, 0.72);
 /** Least and most of its cups a stretch of wall keeps: melt has washed some of it smooth. */
-const WORN = [0.35, 1.2];
+const WORN = [0.55, 1.2];
 /** How strongly a cup's side is lit or shaded by the way it faces, and the darkest and brightest that gets. */
 const CONTRAST = 1.5, DARKEST = 0.3, BRIGHTEST = 1.85;
 /** Light in the bottom of a cup, where only what the ice itself lets through arrives. */
@@ -44,12 +44,12 @@ function cups(ripple, p, weights) {
  */
 export function iceRelief({ ripple, point, weights, scallop, smooth, near, fine = true }) {
   const bent = iceBend(point), large = cups(ripple, bent.mul(STRETCH).div(scallop.size), weights);
-  const worn = mix(float(WORN[0]), float(WORN[1]), smoothstep(-0.12, 0.16, locationNoise(NOISE.broad, point.mul(0.3))));
+  const worn = mix(float(WORN[0]), float(WORN[1]), smoothstep(-0.12, 0.16, locationNoise(NOISE.broad, point.mul(0.17))));
   let push = large.push.mul(worn), high = large.high;
   for (const { tile, share, near: onlyNear } of FINER) {
     if (onlyNear && !fine) continue;
     const small = cups(ripple, point.add(tile).div(tile), weights);
-    push = push.add(small.push.mul(onlyNear ? near.mul(share) : float(share)));
+    push = push.add(small.push.mul(onlyNear ? near.mul(share) : worn.mul(share)));
     if (!onlyNear) high = high.mul(0.75).add(small.high.mul(0.25));
   }
   const kept = smooth.mul(-0.75).add(1);

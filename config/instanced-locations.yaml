@@ -637,7 +637,7 @@ instancedLocations:
       crust: 0
       snowfall: 0
       snowSlope: [0.45, 0.8]
-      snowEdge: { gather: 0.35, breakup: 1, lip: 0.07, shadow: 0.3 }
+      snowEdge: { gather: 0.35, breakup: 1, lip: 0.16, shadow: 0.5 }
       wind: [0.6, 0.8]
       drift: 0
       driftSpeed: 3
@@ -668,7 +668,7 @@ instancedLocations:
       transmission: 0.86
       refractionStrength: 0.056
       facetSharpness: 0.48
-      iridescence: 0.22
+      iridescence: 0.04
       absorption: [0.64, 0.14, 0.05]
       roughness: 0.055
       gloss: 0.52
