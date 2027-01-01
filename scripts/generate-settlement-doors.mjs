@@ -62,6 +62,37 @@ function stoneFace(parts, door) {
   return face;
 }
 
+/** How far into the floor a wall's face may stand unseen by its corners, and what the room keeps from it, in metres. */
+const INTRUSION = 0.12, ROOM_CLEAR = 0.01;
+
+/**
+ * Draws the room's sides in from wall faces that stand just inside them. A long
+ * plank or log has its corners outside the room, so the search by corners passes it.
+ */
+function standClear(parts, room) {
+  const sides = [...room];
+  for (const part of parts) {
+    const position = part.geometry.getAttribute('position');
+    const index = part.geometry.getIndex();
+    const count = index ? index.count : position.count;
+    for (let corner = 0; corner < count; corner += 3) {
+      const face = [0, 1, 2].map((offset) => (index ? index.getX(corner + offset) : corner + offset));
+      const reach = (read) => { const values = face.map((vertex) => position[read](vertex)); return [Math.min(...values), Math.max(...values)]; };
+      const [low, high] = reach('getY');
+      if (high < 0.25 || low > 2.3) continue;
+      const spans = [reach('getX'), reach('getZ')];
+      for (const axis of [0, 1]) {
+        const [from, to] = spans[axis], across = spans[1 - axis];
+        const [least, most] = [room[axis * 2], room[axis * 2 + 1]];
+        if (across[1] < room[2 - axis * 2] + INTRUSION || across[0] > room[3 - axis * 2] - INTRUSION) continue;
+        if (to > least - ROOM_CLEAR && to < least + INTRUSION) sides[axis * 2] = Math.max(sides[axis * 2], to + ROOM_CLEAR);
+        if (from < most + ROOM_CLEAR && from > most - INTRUSION) sides[axis * 2 + 1] = Math.min(sides[axis * 2 + 1], from - ROOM_CLEAR);
+      }
+    }
+  }
+  room.splice(0, 4, ...sides);
+}
+
 /** Least room worth walking into, in metres a side. */
 const MIN_ROOM = 2.2;
 
@@ -105,6 +136,7 @@ function clearRoom(parts, door) {
     if (blocked()) break;
   }
   room[3] -= 0.05;
+  standClear(parts, room);
   return room[1] - room[0] >= MIN_ROOM && room[3] - room[2] >= MIN_ROOM ? room : null;
 }
 

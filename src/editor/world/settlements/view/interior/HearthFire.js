@@ -9,6 +9,8 @@
 /** Charred wood: the ember material adds the heat in its cracks. */
 const CHAR = [0.085, 0.068, 0.056];
 const ASH = [0.2, 0.19, 0.18];
+/** Height of the ash bed over the floor: above the hearth's flags, under the coals. */
+const ASH_TOP = 0.018;
 /** How bright a flame card burns (its vertex colour). */
 const HEARTH_FLAME = [1.25, 1.25, 1.25];
 const CANDLE_FLAME = [1, 1, 1];
@@ -61,7 +63,7 @@ function log(b, a, c, radius, sides = 14) {
 export function hearthFire(b, x, z, floor) {
   b.use('ember');
   b.slab(x - 0.4, x + 0.4, z + 0.06, z + 0.52, floor + 0.025, true, CHAR, 2.5);
-  b.use('plain').slab(x - 0.46, x + 0.46, z + 0.04, z + 0.58, floor + 0.012, true, ASH, 1);
+  b.use('plain').slab(x - 0.46, x + 0.46, z + 0.04, z + 0.58, floor + ASH_TOP, true, ASH, 1);
   for (let lump = 0; lump < 7; lump += 1) {
     const cx = x - 0.3 + hash(x, z, lump) * 0.6;
     const cz = z + 0.12 + hash(z, x, lump) * 0.34;

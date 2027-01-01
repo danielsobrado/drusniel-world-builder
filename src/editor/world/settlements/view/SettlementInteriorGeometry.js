@@ -59,6 +59,8 @@ const BASE_STONE = [0.36, 0.34, 0.31];
 const HEARTH_FLAGS = [0.3, 0.29, 0.27];
 /** Leaded glass seen from the room. */
 const GLASS = [0.4, 0.5, 0.46];
+/** Metres by which each bar of a window laps the one it crosses. */
+const BAR_LAP = 0.0015;
 /** Height of the stone base course round the room, and spacing of posts and joists. */
 const FRAME = Object.freeze({ base: 0.85, posts: 1.9, joists: 0.95 });
 
@@ -150,17 +152,18 @@ function sideWindow(b, x, facing, shell, sill, fitted = false) {
   b.use('sky').wall(inset, middle - SIDE_PANE.halfWidth, inset, middle + SIDE_PANE.halfWidth, sill, sill + SIDE_PANE.height, [facing, 0], GLASS);
   b.use('wood');
   const frame = inset + facing * 0.015;
-  for (const [z0, z1, bottom, top] of [[-0.55, -0.44, -0.09, 0.89], [0.44, 0.55, -0.09, 0.89], [-0.62, 0.62, 0.8, 0.92], [-0.03, 0.03, 0, 0.8], [-0.45, 0.45, 0.37, 0.43]]) {
+  const layer = (index) => frame + facing * BAR_LAP * index;
+  for (const [lap, z0, z1, bottom, top] of [[1, -0.55, -0.44, -0.09, 0.89], [1, 0.44, 0.55, -0.09, 0.89], [2, -0.62, 0.62, 0.8, 0.92], [0, -0.03, 0.03, 0, 0.8], [3, -0.45, 0.45, 0.37, 0.43]]) {
     if (fitted && (bottom < 0 || bottom >= SIDE_PANE.height)) continue;
-    b.wall(frame, middle + z0, frame, middle + z1, sill + bottom, sill + top, [facing, 0], BEAM, 0.9);
+    b.wall(layer(lap), middle + z0, layer(lap), middle + z1, sill + bottom, sill + top, [facing, 0], BEAM, 0.9);
   }
   // Diamond-lattice diagonal muntin bars inside the window opening.
-  for (const [zA, yA, zB, yB] of [[-0.44, 0.02, 0, 0.78], [0, 0.02, 0.44, 0.78], [-0.44, 0.78, 0, 0.02], [0, 0.78, 0.44, 0.02]]) {
+  for (const [lap, zA, yA, zB, yB] of [[4, -0.44, 0.02, 0, 0.78], [4, 0, 0.02, 0.44, 0.78], [5, -0.44, 0.78, 0, 0.02], [5, 0, 0.78, 0.44, 0.02]]) {
     b.quad(
-      [frame, sill + yA, middle + zA],
-      [frame, sill + yA + 0.04, middle + zA],
-      [frame, sill + yB + 0.04, middle + zB],
-      [frame, sill + yB, middle + zB],
+      [layer(lap), sill + yA, middle + zA],
+      [layer(lap), sill + yA + 0.04, middle + zA],
+      [layer(lap), sill + yB + 0.04, middle + zB],
+      [layer(lap), sill + yB, middle + zB],
       [facing, 0, 0],
       BEAM,
       0.9,

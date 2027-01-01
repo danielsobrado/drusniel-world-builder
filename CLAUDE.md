@@ -240,7 +240,7 @@ style, never through realm branches in code.
 ## Settlements
 
 Towns are drawn by `SettlementView` from derived plans — see
-[settlement rendering](docs/guides/settlements/settlement-rendering-2026-12-31.md). Surface textures are
+[settlement rendering](docs/guides/settlements/settlement-rendering-2027-01-01.md). Surface textures are
 per-settlement dressings loaded on approach through `SettlementSurfaceLibrary`;
 do not load them at startup, and keep tintable sets (plaster, stone, roof,
 timber) neutral, because the workshop's vertex colours already carry the hue.

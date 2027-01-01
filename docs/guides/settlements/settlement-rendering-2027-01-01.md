@@ -725,6 +725,15 @@ of the house over it (`ceiling`) — by face, not vertex: an upper floor is one
 slab whose corners all lie outside the room. The room the view draws and the
 collider's walls are both that box, so a room fits inside its shell instead of
 having the shell's stones standing in it or its upper floor hiding the beams.
+A wall face whose corners all lie outside the room still pushes its side in
+(`standClear`).
+
+No two surfaces that look different may share a plane: the depth test cannot
+order them, and they flicker as the eye moves. Leave 5 mm where the player sees
+them from across a street, 1.5 mm inside a room. The doorstep, the leaf's
+battens, the ash in the hearth and the bars of the windows each had one until
+2027-01-01; `test/settlement-door-surfaces.test.js` looks for new ones at the
+doors and the hearth.
 
 ### What a room is
 

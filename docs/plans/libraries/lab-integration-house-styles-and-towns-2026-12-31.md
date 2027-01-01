@@ -490,5 +490,5 @@ All three were settled on 30 Dec 2026.
 
 - **Run here, in Node:** the settlement planner for all 1,043 places on the Ilondar map (438 towns, 62 gates, 543 outposts), the recipe checks of both repositories for 308 pooled designs, and the dice for 49 generated houses.
 - **Not run:** mesh generation, a bake, a browser, a graphics card and both test suites. Building a mesh needs the projects' packages, which were not installed. So mesh sizes are estimates and PR 29 comes first.
-- **Quoted, not measured:** 0.1 s a design, 15,000 to 48,000 triangles, 22 to 32 s to arrive and the triangle costs of hewn stone come from the [settlement guide](../../guides/settlements/settlement-rendering-2026-12-31.md) and the [status page](../../status.md). The library's triangle counts come from its own `docs/library.md`.
+- **Quoted, not measured:** 0.1 s a design, 15,000 to 48,000 triangles, 22 to 32 s to arrive and the triangle costs of hewn stone come from the [settlement guide](../../guides/settlements/settlement-rendering-2027-01-01.md) and the [status page](../../status.md). The library's triangle counts come from its own `docs/library.md`.
 - **No code was changed** for this plan.

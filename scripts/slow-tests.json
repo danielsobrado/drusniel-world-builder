@@ -37,6 +37,7 @@
     "test/room-wall-contacts.test.js",
     "test/scatter-pool-growth.test.js",
     "test/settlement-collision.test.js",
+    "test/settlement-door-surfaces.test.js",
     "test/settlement-entrances.test.js",
     "test/settlement-gate-approach.test.js",
     "test/settlement-gate-post.test.js",

@@ -16,9 +16,13 @@ const DOOR = authoredProps.interior.door;
 const TIMBER_FRAME = [0.44, 0.34, 0.25];
 const TIMBER_PLANK = [0.54, 0.42, 0.3];
 const TIMBER_BATTEN = [0.38, 0.29, 0.21];
+/** Metres a hinge's knuckle reaches onto the leaf. */
+const KNUCKLE = 0.025;
 const IRON = [0.16, 0.16, 0.18];
 const IRON_BRIGHT = [0.24, 0.24, 0.27];
 const STONE_STEP = [0.68, 0.65, 0.6];
+/** Height of the threshold's upper slab over the floor: clear of the house's own doorstep, which ends 0.05 over it. */
+const THRESHOLD_TOP = 0.068;
 
 function shade(color, factor) {
   return [color[0] * factor, color[1] * factor, color[2] * factor];
@@ -107,10 +111,10 @@ function buildOpenDoorLeaf(b, hingeX, zStart, length, bottom, top) {
     const pz1 = zStart + (i + 1) * step - seam * 0.5;
     const tone = 0.88 + ((i * 7 + 3) % 5) * 0.055;
     const proud = (i % 2) * 0.005;
-    b.box(x0 - proud, x1 + proud, pz0, pz1, bottom, top, shade(TIMBER_PLANK, tone), { underside: true, density: 0.95 });
+    b.box(x0 - proud, x1 + proud, pz0, pz1, bottom + 0.004, top - 0.004, shade(TIMBER_PLANK, tone), { underside: true, density: 0.95 });
   }
   // Recessed dark core behind plank seams so gaps never show sky.
-  b.box(x0 + 0.014, x1 - 0.014, zStart, zStart + length, bottom + 0.005, top - 0.005, shade(TIMBER_BATTEN, 0.55), { underside: true, density: 0.9 });
+  b.box(x0 + 0.016, x1 - 0.016, zStart + 0.01, zStart + length - 0.01, bottom + 0.01, top - 0.01, shade(TIMBER_BATTEN, 0.55), { underside: true, density: 0.9 });
 
   // Outer perimeter stiles & rails framing the planks (heavy Skyrim door silhouette).
   const stile = 0.085;
@@ -118,12 +122,12 @@ function buildOpenDoorLeaf(b, hingeX, zStart, length, bottom, top) {
   b.box(x0 - battenProud, x1 + battenProud, zStart, zStart + stile, bottom, top, TIMBER_BATTEN, { underside: true, density: 1.0 });
   b.box(x0 - battenProud, x1 + battenProud, zStart + length - stile, zStart + length, bottom, top, TIMBER_BATTEN, { underside: true, density: 1.0 });
 
-  // Bottom, middle, and top horizontal cross-battens.
+  // Bottom, middle, and top horizontal cross-battens, let in between the stiles.
   for (const [ratio, h] of [[0.06, 0.13], [0.5, 0.11], [0.94, 0.13]]) {
     const cy = bottom + height * ratio;
     const y0 = Math.max(bottom, cy - h / 2);
     const y1 = Math.min(top, cy + h / 2);
-    b.box(x0 - battenProud, x1 + battenProud, zStart + 0.01, zStart + length - 0.01, y0, y1, shade(TIMBER_BATTEN, 0.95), { underside: true, density: 1.0 });
+    b.box(x0 - battenProud, x1 + battenProud, zStart + stile, zStart + length - stile, y0, y1, shade(TIMBER_BATTEN, 0.95), { underside: true, density: 1.0 });
   }
 
   // True smooth diagonal Z-brace beam between bottom and top battens on the inner face.
@@ -157,9 +161,9 @@ function buildOpenDoorLeaf(b, hingeX, zStart, length, bottom, top) {
   for (const ratio of [0.22, 0.78]) {
     const hy = bottom + height * ratio;
     // Heavy hinge pintle knuckle at pivot edge.
-    b.box(x0 - ironOut, x1 + ironOut, zStart - 0.032, zStart + 0.025, hy - 0.055, hy + 0.055, IRON_BRIGHT, { underside: true });
-    // Tapered strap hinges across both door faces.
-    ironStrapHinge(b, x0 - ironOut, x1 + ironOut, hy, zStart, zStart + length * 0.74);
+    b.box(x0 - ironOut, x1 + ironOut, zStart - 0.032, zStart + KNUCKLE, hy - 0.055, hy + 0.055, IRON_BRIGHT, { underside: true });
+    // Tapered strap hinges across both door faces, from the knuckle on.
+    ironStrapHinge(b, x0 - ironOut, x1 + ironOut, hy, zStart + KNUCKLE, zStart + length * 0.74);
   }
   // Iron corner reinforcement L-bands at outer corners.
   for (const cy of [bottom + 0.055, top - 0.055]) {
@@ -187,7 +191,7 @@ export function buildExteriorDoorway(b, building, shell, floor, doorTop, openEnt
   // Dressed stone threshold step protruding onto the street.
   b.use('exteriorStone');
   b.box(doorLeft - 0.22, doorRight + 0.22, proud - 0.06, proud + 0.34, building.pad - 0.06, floor + 0.015, STONE_STEP, { density: 0.65 });
-  b.box(doorLeft - 0.16, doorRight + 0.16, proud - 0.02, proud + 0.26, floor + 0.015, floor + 0.05, shade(STONE_STEP, 0.92), { density: 0.65 });
+  b.box(doorLeft - 0.16, doorRight + 0.16, proud - 0.02, proud + 0.26, floor + 0.015, floor + THRESHOLD_TOP, shade(STONE_STEP, 0.92), { density: 0.65 });
 
   // Heavy 3D timber doorway jambs, plinth bases, overhanging eared lintel, and knee corbels.
   b.use('exteriorWood');
@@ -200,7 +204,7 @@ export function buildExteriorDoorway(b, building, shell, floor, doorTop, openEnt
     // Stepped jamb base plinth.
     b.box(x0 - 0.025, x1 + 0.025, zBack, zFront + 0.025, building.pad - 0.02, building.pad + 0.28, shade(TIMBER_FRAME, 0.85), { underside: true, density: 0.95 });
     // Main vertical jamb post.
-    b.box(x0, x1, zBack, zFront, building.pad + 0.28, doorTop + 0.02, TIMBER_FRAME, { underside: true, density: 0.95 });
+    b.box(x0, x1, zBack, zFront, building.pad + 0.28, doorTop, TIMBER_FRAME, { underside: true, density: 0.95 });
   }
 
   // Overhanging eared lintel beam + stepped top drip cap.

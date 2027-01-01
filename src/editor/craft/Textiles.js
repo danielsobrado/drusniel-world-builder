@@ -6,6 +6,8 @@ import { drape } from './Fabric.js';
 
 const spec = craft.fabric;
 const up = () => [0,1,0];
+// Metres a rug's pile and a banner's embroidery stand over the cloth: enough to tell apart across a room or a street.
+const NAP = 0.005, STITCH = 0.003;
 
 export function rug(part, { seed, fur }) {
   const shape = (u,v) => {
@@ -22,7 +24,7 @@ export function rug(part, { seed, fur }) {
   if (!fur) {
     const panel = (u,v) => {
       const [x,y,z] = shape(u,v);
-      return [x,y+0.002,z];
+      return [x,y+NAP,z];
     };
     // Use the same grid at the border so the weave follows the worn nap.
     part('cloth','dye').grid(spec.columns-2,spec.rows-2,(u,v) =>
@@ -48,7 +50,7 @@ export function banner(part,{ seed }) {
     if (j !== spec.rows-1 && Math.abs(i+0.5-spec.columns/2)+Math.abs(j+0.5-spec.rows/2) > 2) continue;
     const patch = [[i,j],[i+1,j],[i+1,j+1],[i,j+1]].map(([x,y]) => {
       const p = at(x/spec.columns,y/spec.rows);
-      p[2] += 0.001;
+      p[2] += STITCH;
       return p;
     });
     trim.face(patch,front());

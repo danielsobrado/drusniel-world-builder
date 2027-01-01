@@ -3377,6 +3377,18 @@ were trimmed and levelled offline but not heard in game.
 - **Refuse** it if p95 rises by more than 2 ms or a room drops below 60 FPS, if shadows crawl or jump, or if any shader fails to compile. Then set
   `shellMap` to `null` until fixed.
 
+### 113. Doors and rooms without flicker · look
+
+- Added 2027-01-01. Not approved to run. Same preconditions as item 56, at a SHA with `test/settlement-door-surfaces.test.js`.
+- **Why:** the user saw flickering textures and a little z-fighting at the doors of town houses. The surfaces that shared a plane are
+  apart now, measured on the geometry and in a software depth buffer, not in the game.
+- **Look at:** ten houses of two towns. Walk from 30 m to the door, stop on the doorstep, go in to the hearth and come out, by day and by
+  firelight. Then stand still for 5 s at 10 m, at the doorstep and in the room.
+- **If anything still flickers:** note the town, the house and the surface, record 5 s of video while walking and 5 s standing still, and
+  reload the same spot with `?townHouses=workshop`, then `?interiorGI=off`, then `?interiorShadows=0`. Flicker that stays while standing
+  still is light or shading, not planes.
+- **Known rest:** mortar and stones share a plane in the sides of the doorway itself, in the House Lab's own meshes.
+
 ## Findings waiting for the 0B report
 
 Recorded 2026-12-01, from reading the code at `1643ea82` (nothing run):
