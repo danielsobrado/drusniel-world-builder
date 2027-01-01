@@ -5,7 +5,7 @@ folder, on the branch `claude/project-thread-1izmuw`, which is never merged into
 
 ## Start
 
-In PowerShell, in the game's folder, in the evening:
+In a PowerShell window (5.1 or 7), in the game's folder, in the evening:
 
 ```powershell
 git fetch origin claude/project-thread-1izmuw; git show FETCH_HEAD:night-run/start.ps1 | Out-String | Invoke-Expression
@@ -22,8 +22,8 @@ For a trial of one short run of each kind, at any hour: `$env:NIGHT_RUN = 'trial
 
 ## Results
 
-`dwb-night/tmp/pc-run/<commit>/summary.md`, written again after every run: pass, fail, "check" or "says nothing" for each comparison, with the reason, then every number.
-Beside it lie a report and a log for each run, and the pictures. `dwb-night/tmp/night.log` says what ran when.
+`dwb-night/tmp/pc-run/<commit>/summary.md`, written again after every run: pass, fail, "check" or "says nothing" for each comparison, with the reason. It is the one file to send,
+and the last line in the window is its full path. `numbers.md` beside it holds every number, and there are a report and a log for each run, and the pictures. `dwb-night/tmp/night.log` says what ran when.
 
 ## Order
 

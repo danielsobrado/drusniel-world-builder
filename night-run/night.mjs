@@ -5,12 +5,13 @@
  */
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
+import path from 'node:path';
 import { nightPlan, trialPlan } from './plan.mjs';
 import { createServer, endProcess, freePort, url } from './server.mjs';
 import { compare, judge } from './verdict.mjs';
 
 const STOP_AT = process.env.NIGHT_RUN_STOP ?? '2027-01-02T04:15:00Z';
-const RECORD_SECONDS = 20, RUN_MINUTES = 10, REST_SECONDS = 5, TRIES = 2;
+const RECORD_SECONDS = 20, RUN_MINUTES = 10, MISSES_SHOWN = 10, FAULTS_SHOWN = 20, FAULT_LETTERS = 200, REST_SECONDS = 5, TRIES = 2;
 const [sha, mode] = process.argv.slice(2);
 if (!/^[0-9a-f]{40}$/.test(sha ?? '')) throw new Error('Give the full commit id first.');
 const trial = mode === '--trial', out = `tmp/pc-run/${sha.slice(0, 8)}${trial ? '-trial' : ''}`;
@@ -85,23 +86,25 @@ function summarise(note) {
     '"noise" is how far runs of the same kind lie apart, and a smaller difference proves nothing.',
     'Item 107 alone compares the castles as they are (off) with the library\'s (on), which are not in the game yet.', '',
     '| Item | Comparison | Verdict | Why |', '|---|---|---|---|',
-    ...verdicts.map(([job, verdict, why]) => `| ${job.item ?? ''} | ${job.id} | ${verdict} | ${cell(why)} |`), '',
+    ...verdicts.filter(([job]) => job.judge !== 'none').map(([job, verdict, why]) => `| ${job.item ?? ''} | ${job.id} | ${verdict} | ${cell(why)} |`), '',
   ];
   const misses = new Map();
   for (const job of jobs) for (const entry of runsOf(job)) for (const [key, value] of entry.misses ?? []) if (entry.arm === 'B') misses.set(key, Math.max(misses.get(key) ?? 0, value));
-  if (misses.size) lines.push('## Shaders compiled while playing (item 42), most in one run', '', ...[...misses].sort((x, y) => y[1] - x[1]).slice(0, 30).map(([key, value]) => `- ${key}: ${value}`), '');
-  lines.push('## Every number', '', '| Comparison | Measure | Off | On | Difference | Noise |', '|---|---|---|---|---|---|');
+  if (misses.size) lines.push('## Shaders compiled while playing (item 42), most in one run', '', ...[...misses].sort((x, y) => y[1] - x[1]).slice(0, MISSES_SHOWN).map(([key, value]) => `- ${key}: ${value}`), '');
+  const numbers = ['# Every number', ''];
+  numbers.push('| Comparison | Measure | Off | On | Difference | Noise |', '|---|---|---|---|---|---|');
   const short = (value) => (Number.isFinite(value) ? +value.toFixed(2) : '-');
   for (const job of jobs.filter((each) => !each.args)) {
     const good = runsOf(job).filter((entry) => !entry.bad && entry.measures);
     for (const key of new Set(good.flatMap((entry) => Object.keys(entry.measures)))) {
       const { a, b, change, noise } = compare(good, key);
-      lines.push(`| ${job.id} | ${key} | ${[a, b, change, noise].map(short).join(' | ')} |`);
+      numbers.push(`| ${job.id} | ${key} | ${[a, b, change, noise].map(short).join(' | ')} |`);
     }
   }
   const faults = jobs.flatMap((job) => runsOf(job).filter((entry) => entry.code || entry.bad || entry.errors)
-    .map((entry) => `- ${job.id} run ${entry.index} (${entry.arm}): exit ${entry.code}. ${cell([entry.bad, entry.errors].filter(Boolean).join('. '))}`));
-  if (faults.length) lines.push('', '## Runs with a fault', '', ...faults);
+    .map((entry) => `- ${job.id} run ${entry.index} (${entry.arm}): exit ${entry.code}. ${cell([entry.bad, entry.errors].filter(Boolean).join('. ')).slice(0, FAULT_LETTERS)}`));
+  if (faults.length) lines.push(`## Runs with a fault: ${faults.length}`, '', ...faults.slice(0, FAULTS_SHOWN));
+  fs.writeFileSync(`${out}/numbers.md`, `${numbers.join('\n')}\n`);
   fs.writeFileSync(`${out}/summary.md`, `${lines.join('\n')}\n`);
 }
 if (mode === '--summary') { summarise('Written again.'); process.exit(); }
@@ -144,4 +147,5 @@ let note = 'Stopped by a fault.';
 for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => { stop(current); server.stop(); process.exit(1); });
 try { note = await main(); } catch (error) { note = `Stopped: ${error.message}.`; process.exitCode = 1; } finally { server.stop(); }
 summarise(note);
-console.log(`${note} Results: ${out}/summary.md`);
+console.log(`${note} The one file to send:`);
+console.log(path.resolve(out, 'summary.md'));
