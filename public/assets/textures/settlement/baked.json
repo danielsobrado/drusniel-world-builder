@@ -1,6 +1,6 @@
 {
   "roof-plain-tile": {
-    "key": "9246db0cd41b84d3d8840b1c59b5c4903e67872ef427af61eb439d3d09007692",
+    "key": "0bb08d4446b47f5f2d89b1ad91eb1908317b3b50208c005ef45a6070f9f8644b",
     "files": {
       "color": "337d4cd19729ff68c377c605ec331c79ee9bffe23a7bf0d0886642aa7a751529",
       "normal": "34e98d8d6a043a695adfe7be29144e22a49a626981df65d70f17db683581219a",
@@ -8,7 +8,7 @@
     }
   },
   "roof-shingle": {
-    "key": "3102b0d70d68927deed22fee53fd1e33a3faafe20bd0a159a5d8dc0dd55cbec7",
+    "key": "7b7d0e49a212356350b9aff1a9caea18b855b2a2339660821bed674f8d001de3",
     "files": {
       "color": "7612ca62b8646fae801f640f112111ff5ae34d631a5850ab7ff6c4611c38588f",
       "normal": "66c776295f69be70051d1a3b7aaba9a98f74466cb771ebeec35a0c67fcc145c4",
@@ -16,7 +16,7 @@
     }
   },
   "cobble-cut": {
-    "key": "c3eb0115cd3a2c6172fe034c4d68bd2c35b2795f20f5bbf145625be886909514",
+    "key": "640fb2c3a1ce88cfe21dc1e28e8647de4abe5c33d91a5f95cf468d09d6cb5720",
     "files": {
       "color": "e670e487cbb9e91848c100b8af94f04325ebf8069af0526b8c46c05a8f10f039",
       "normal": "e146b884f6b7a32395a54dfc53ab23eb24033d8a68ddd4d4b801bbbd8b7bab77",
@@ -24,7 +24,7 @@
     }
   },
   "earth-gravel": {
-    "key": "d1bce5cbe5a3f89f53f1fe318958b096c5c6aba9b9e8d9329c4bb271dc45115d",
+    "key": "0c65bcde347d734f2d9f5d868a9d89eb0e03e73286cf2bc243dd0d7ff674b3a8",
     "files": {
       "color": "52b17284c4b8baf9c40e947c43f6e3753e510d125d8304e03eb80c17ed753dc8",
       "normal": "193ded0cbb31cc304d9830c10c51efb9f42e45bf19d2f08f731e44608c40a8e2",
@@ -32,7 +32,7 @@
     }
   },
   "brick-english": {
-    "key": "e4acc01a4bf2b7e22f123845fbb360aad78c24cfc2692abdab84daee661b70cc",
+    "key": "5f9d48422a55d2019f64dbb78482ac2e6dc1a828d2c4b85630f0998cfc0cb866",
     "files": {
       "color": "383ad52bf5cf87ce480c1c869c209d43887a39cf0322284de993b39bcc53d4be",
       "normal": "367c1e0317765af40a0741de810acbcb32a521b4825b069ff52b729ed1cd8f3e",
@@ -40,7 +40,7 @@
     }
   },
   "brick-flemish": {
-    "key": "26ec4e304e5dff98d1b65ccda2b431741d0fde5afcb40013d3e6d6b267c9df1c",
+    "key": "a6bb35a5ba001932c864131bc68a20b768150e82be23c31ac6d69401dfdb2be2",
     "files": {
       "color": "e3f922ef9a00f5db6944b3f431febbc56695a3776af646907585514e65312b6b",
       "normal": "9dbf05bd254947317264b158eefc05b1193fda5100321146e912f0ee7d4a9507",
@@ -48,7 +48,7 @@
     }
   },
   "flag-elven": {
-    "key": "4951ffc7d0f0a1205e0c3070695e435a163475f52875bab9c2fea036c8e25da7",
+    "key": "19ebdeb28b35a52780b0611188eba584e0316feabe92476b0dfccef3862e330f",
     "files": {
       "color": "62865daa3218f2c933b84de0b69d67cc27be0d7a32f3305b2ae9c6a66abbdc63",
       "normal": "8a5af4a5113af24aa1b121d072514078bbcf45ded3084c93fb792f62a3d3795b",
@@ -56,7 +56,7 @@
     }
   },
   "flag-basalt": {
-    "key": "e26cbae66c4c70e9325d95a14ca4f0eabefebfed369cecc5170cce1f99d10f17",
+    "key": "0206bb3179b9ab7b85822f5885a044ee2409b913bd440e2f007b4b0549a5d8ca",
     "files": {
       "color": "e516906404b8a1fdac3aca45534622329ec3d66df4eda23a96e2089c68907b7e",
       "normal": "e6f69242d2b2ac11614b319299e1db53d55a3cfbc493ba44005f4dcfa2d510a2",
