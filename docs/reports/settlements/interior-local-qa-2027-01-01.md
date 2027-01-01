@@ -27,6 +27,8 @@ on the way. Pictures are in [the evidence folder](../../qa/interior-local-qa-202
 | A brown band across all snow country | Ground drawn before its bake left out snow | `TerrainProvisionalFarColor.js`, at no cost (3.7 to 4.0 ms a tile, 3.8 before) |
 | A farm window in Dudgeford behind a town wall's tower | Towers claimed one square metre of ground | They claim their whole footprint |
 | Draws of nothing, warned about by the browser | Batches emptied by culling were still submitted | `skipEmptyDraws.js` |
+| Soil and gravel showing through a town's paving | 106 of Marlne's 14,329 flagstone pieces dipped up to 27 cm under ground that steps sharply | Such pieces are cut finer and follow it (`followGround`); none dips now |
+| Wall stones with half a face beside dressed arches | Trimming round the arch left slivers in its joints, which the bevel folded over the stone | `withoutTongues` takes them off |
 
 ## Streets and halls beside the Texture Lab
 
@@ -57,6 +59,30 @@ Every fault both of them named in the two town pictures was traced, and these we
 | Fine ribs on stone seen at a low angle | The normal map bent the light as strongly edge-on as face-on | Relief fades with the viewing angle (`GRAZED` in `LocationShading.js`) |
 | Cavern ground that reads as snow | Its tint was paler than the rock | A darker tint for `umbra_basalt` |
 | An empty avenue | Nothing stood on it | Carts and casks at the kerbs, 5.5 m of roadway free |
+
+Two other judges saw the next set: twelve pictures of the game and the labs, in mixed order. Their scores are not strictly comparable with the
+first two's, and partly from other views.
+
+| Scene | Game | Earlier | Nearest lab scene |
+|---|---|---|---|
+| Street at night | 3.5, 3.4 | | House Lab's night village: 3.2, 3.1 |
+| Dwarven hall | 3.3, 3.2 | 2.9, 2.9 | Great hall: 4.3, 4.3 |
+| Street by day | 2.8, 2.5 | 2.4, 2.6 (at dusk) | House Lab's street: 3.1, 3.5 |
+| Forest | 2.7, 2.6 | | |
+| House room | 2.4, 2.3 | | House Lab's room: 2.3, 2.6 |
+| Snow town | 2.3, 1.9 | 1.6, 1.9 | |
+
+They called the new stones cushions of clay. Two more judges then saw the hall before and after the cure, unlabelled: both preferred the new
+stones in both views, slightly to clearly (3.2 and 3.5 against 2.8 and 3.0 for the whole picture).
+
+| Named | Cause | Mended by |
+|---|---|---|
+| Stones like cushions | One shading normal leant over each whole face | Broad faces are flat; only worn edges turn |
+| Corduroy on slabs and posts | The dressed stone texture had 64 even ribs a tile, 4 cm apart | Filtered out by `scripts/remove-texture-ribs.py`; its scan finds no other plain texture with ribs |
+| A wedge in the hall's parapet | The base stones of every coursed wall narrowed along the wall as well as leaning in | They lean through the wall's thickness alone (`inCourse`) |
+
+The last two were mended after that round and looked at, but not judged. The same judges gave townspeople 1.5 to 1.8 and the squares they stand
+in 3.0 to 3.2; the NPC Lab's own street scene got 2.3 and 2.5 for its people.
 
 ## Blind judges
 
@@ -153,10 +179,15 @@ cannot be set beside older ones.
 6. **Once each, not seen again:** a faint dark square in the air of the ice passage, and "Async render pipeline creation failed" for a
    basic material without a depth format.
 7. **House Lab:** grass and snow grow through the floor in its goblin and Frostgard rooms.
-8. **People**, wishes for their library: fingers instead of mittens, cloth that looks less like plastic, calmer drow skin and gold.
+8. **People**, the weakest part of every town picture, all for their library: fingers instead of mittens, hands that hold the basket they carry,
+   folds in the cloth, faces less dark and blotched, calmer drow skin and gold.
+9. **Towns by day:** the judges want ground with more on it (ruts, litter, grass), clearer daylight, narrower and busier streets. A pale blank
+   panel stands beside some barn doors, and stall fronts have stretched grain.
+10. **Snow towns:** bright blue patches of ice, a hard seam in the snow, and bridge decks without snow.
 
 ## Next
 
 1. On an idle PC: items 56–58, 110 and 112, with the house first (frames over 50 ms).
 2. Light and water of the ice halls (open 1), then snow's edge (open 2).
-3. More prepared mountain regions, with their cost.
+3. Hands, cloth and faces of the townspeople (open 8), then the towns' ground by day (open 9).
+4. More prepared mountain regions, with their cost.

@@ -30,6 +30,7 @@ export function hashCoords(x, y, z, salt = 0) {
 function buildChamferedPrism(width, height, depth, {
   bevel = 0.04,
   batter = 0,
+  inCourse = false,
   irregular = 0,
   seed = 1,
 } = {}) {
@@ -40,19 +41,21 @@ function buildChamferedPrism(width, height, depth, {
   const hd = Math.max(0.01, depth * 0.5);
   const topScale = Math.max(0.5, 1 - batter);
   const botScale = 1 + batter * 0.35;
+  // A stone laid in a course leans with its wall, through the thickness alone: its ends stay upright against the next stone.
+  const topWide = inCourse ? 1 : topScale, botWide = inCourse ? 1 : botScale;
 
   const jit = (amt) => (irregular > 0 ? (rng() - 0.5) * 2 * amt * irregular : 0);
 
   // Inner core corners (before bevel expansion) for 8 corners: bottom 4, top 4.
   const pts = [
-    [-hw * botScale + jit(hw * 0.14), -hh + jit(hh * 0.08), -hd * botScale + jit(hd * 0.14)],
-    [hw * botScale + jit(hw * 0.14), -hh + jit(hh * 0.08), -hd * botScale + jit(hd * 0.14)],
-    [hw * botScale + jit(hw * 0.14), -hh + jit(hh * 0.08), hd * botScale + jit(hd * 0.14)],
-    [-hw * botScale + jit(hw * 0.14), -hh + jit(hh * 0.08), hd * botScale + jit(hd * 0.14)],
-    [-hw * topScale + jit(hw * 0.14), hh + jit(hh * 0.08), -hd * topScale + jit(hd * 0.14)],
-    [hw * topScale + jit(hw * 0.14), hh + jit(hh * 0.08), -hd * topScale + jit(hd * 0.14)],
-    [hw * topScale + jit(hw * 0.14), hh + jit(hh * 0.08), hd * topScale + jit(hd * 0.14)],
-    [-hw * topScale + jit(hw * 0.14), hh + jit(hh * 0.08), hd * topScale + jit(hd * 0.14)],
+    [-hw * botWide + jit(hw * 0.14), -hh + jit(hh * 0.08), -hd * botScale + jit(hd * 0.14)],
+    [hw * botWide + jit(hw * 0.14), -hh + jit(hh * 0.08), -hd * botScale + jit(hd * 0.14)],
+    [hw * botWide + jit(hw * 0.14), -hh + jit(hh * 0.08), hd * botScale + jit(hd * 0.14)],
+    [-hw * botWide + jit(hw * 0.14), -hh + jit(hh * 0.08), hd * botScale + jit(hd * 0.14)],
+    [-hw * topWide + jit(hw * 0.14), hh + jit(hh * 0.08), -hd * topScale + jit(hd * 0.14)],
+    [hw * topWide + jit(hw * 0.14), hh + jit(hh * 0.08), -hd * topScale + jit(hd * 0.14)],
+    [hw * topWide + jit(hw * 0.14), hh + jit(hh * 0.08), hd * topScale + jit(hd * 0.14)],
+    [-hw * topWide + jit(hw * 0.14), hh + jit(hh * 0.08), hd * topScale + jit(hd * 0.14)],
   ];
 
   // If bevel is negligible, emit a subdivided box with perturbed corners.
@@ -63,8 +66,7 @@ function buildChamferedPrism(width, height, depth, {
       for (let i = 0; i < pos.count; i += 1) {
         const px = pos.getX(i), py = pos.getY(i), pz = pos.getZ(i);
         const t = (py + hh) / Math.max(0.01, height);
-        const s = botScale * (1 - t) + topScale * t;
-        pos.setXYZ(i, px * s, py, pz * s);
+        pos.setXYZ(i, px * (botWide * (1 - t) + topWide * t), py, pz * (botScale * (1 - t) + topScale * t));
       }
       geo.computeVertexNormals();
     }
@@ -124,10 +126,11 @@ export function stoneBox(width, height, depth, at, {
   yaw = 0,
   bevel = Math.min(0.055, Math.min(width, height, depth) * 0.16),
   batter = 0,
+  inCourse = false,
   irregular = 0.35,
   seed = hashCoords(at.x, at.y, at.z, 17),
 } = {}) {
-  const geometry = buildChamferedPrism(width, height, depth, { bevel, batter, irregular, seed });
+  const geometry = buildChamferedPrism(width, height, depth, { bevel, batter, inCourse, irregular, seed });
   if (yaw) geometry.rotateY(yaw);
   return geometry.translate(at.x, at.y, at.z);
 }
@@ -377,6 +380,7 @@ export function coursedWall(a, b, height, thickness, {
         yaw,
         bevel: Math.min(bevel, sw * 0.15, ch * 0.15),
         batter: row === 0 ? 0.12 : 0,
+        inCourse: true,
         irregular: isQuoin ? irregular * 0.65 : irregular,
         seed: seed + row * 197 + col * 37,
       }));

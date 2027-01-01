@@ -8,7 +8,7 @@ import { createRng } from '../locations/gen/noise.js';
  */
 
 /** What a corner loses along each of its edges, as shares of the stone's least side, and the most of it in metres. */
-const WORN = Object.freeze([0, 0.055]), LOST = Object.freeze([0.16, 0.34]), LOST_SHARE = 0.13, MOST = 0.13;
+const WORN = Object.freeze([0, 0.055]), LOST = Object.freeze([0.12, 0.22]), LOST_SHARE = 0.13, MOST = 0.07;
 /** The share of an edge's flat run that one corner may take. */
 const FLAT = 0.36;
 /** The share of its least side a bevel may take. */

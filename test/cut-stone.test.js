@@ -5,7 +5,7 @@ import { BridgeMeshBuilder } from '../src/editor/stylized/path/bridgeMeshBuilder
 import { GrownMesh } from '../src/editor/world/settlements/grown/GrownMesh.js';
 import { withoutTongues } from '../src/editor/locations/gen/masonryDressingClip.js';
 import { cutStone } from '../src/editor/locations/gen/cutStone.js';
-import { hewnBeam, quadStone, stoneBlock } from '../src/editor/locations/gen/propKit.js';
+import { coursedWall, hewnBeam, quadStone, stoneBlock } from '../src/editor/locations/gen/propKit.js';
 
 const AT = { x: 3, y: 1, z: -2 };
 const block = (seed, size = [0.7, 0.3, 0.38]) => stoneBlock(...size, AT, { yaw: 0.4, seed });
@@ -100,4 +100,11 @@ test('a wall stone keeps its notches but not the slivers in the joints of a dres
   assert.deepEqual(withoutTongues(ring), [[-1, -0.5], [1, -0.5], [1, 0.5], [-1, 0.5]]);
   const notched = [[-1, -0.5], [1, -0.5], [1, 0], [0.5, 0], [0.5, 0.5], [-1, 0.5]];
   assert.deepEqual(withoutTongues(notched), notched);
+});
+
+test('the base stones of a wall lean with it but stand upright against each other', () => {
+  const [stone] = coursedWall({ x: 0, y: 0, z: 0 }, { x: 0.5, y: 0, z: 0 }, 0.4, 0.4, { irregular: 0 }), { position } = stone.attributes;
+  const reach = (axis, high) => Math.max(...Array.from({ length: position.count }, (_, i) => i)
+    .filter((i) => (position.getY(i) > 0.2) === high).map((i) => position.getComponent(i, axis)));
+  assert.ok(Math.abs(reach(0, true) - reach(0, false)) < 1e-6 && reach(2, true) < reach(2, false) - 0.02);
 });
