@@ -2,6 +2,7 @@ import { AdditiveBlending, BackSide, BoxGeometry, Mesh, MeshBasicNodeMaterial } 
 import { Fn, Loop, cameraPosition, float, mix, modelWorldMatrixInverse, positionLocal,
   sin, smoothstep, time, vec2, vec3, vec4 } from 'three/tsl';
 import settings from '../../../config/held-light.yaml?compiled';
+import { flamePulse } from './FlamePulse.js';
 
 const { volume } = settings;
 if (!Number.isInteger(volume.samples) || volume.samples < 2 || volume.samples > 32
@@ -10,12 +11,6 @@ if (!Number.isInteger(volume.samples) || volume.samples < 2 || volume.samples > 
   || ![volume.core, volume.edge].every(rgb => Array.isArray(rgb) && rgb.length === 3
     && rgb.every(n => Number.isFinite(n) && n >= 0))) {
   throw new Error('Invalid held flame profile');
-}
-
-export function flamePulse() {
-  const t = time.mul(volume.frequency);
-  return sin(t).mul(0.5).add(sin(t.mul(1.73)).mul(0.32)).add(sin(t.mul(0.47)).mul(0.18))
-    .mul(volume.pulse).add(1);
 }
 
 // March from the far face to the eye in a unit box. The hot core and tip share one volume.
@@ -28,7 +23,7 @@ function radiance() {
     const p = positionLocal.add(ray.mul(step.mul(0.5))).toVar();
     const total = vec3(0).toVar();
     const clock = time.mul(volume.frequency).toVar();
-    const pulse = flamePulse().toVar();
+    const pulse = flamePulse(volume).toVar();
     Loop(volume.samples, () => {
       const h = p.y.add(0.5).div(pulse).toVar();
       const phase = h.mul(10).sub(clock);

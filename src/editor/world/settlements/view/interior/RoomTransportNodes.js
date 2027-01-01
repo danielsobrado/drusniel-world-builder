@@ -1,6 +1,6 @@
 import { Fn, If, cameraPosition, dot, float, int, instanceIndex, ivec2, mix, normalLocal, normalWorld, positionWorld,
   texture, textureLoad, textureStore, vec2, vec3, vec4 } from 'three/tsl';
-import { flamePulse } from '../../../../inventory/TorchFlame.js';
+import { flamePulse } from '../../../../inventory/FlamePulse.js';
 import { openingFill, roomFireGain } from './OpeningLight.js';
 import { AXES, DIRECTIONS } from './RoomTransportBake.js';
 
@@ -131,7 +131,7 @@ export function sampleRoom(field, actor, surface = null, base = null) {
         }
         If(source.w.greaterThan(0), () => {
           const delta = source.xyz.sub(point);
-          const pulse = mix(1, flamePulse(), field.equipped);
+          const pulse = mix(1, flamePulse(settings.flame), field.equipped);
           const colour = vec3(...settings.colour).mul(source.w).mul(pulse).mul(fade);
           const bounceTint = surface?.metal ? albedo.add(f0.mul(surface.metal).mul(roughness)) : albedo;
           const alignment = dot(normal, moment.xyz).div(moment.w.max(0.0001)).clamp(-1, 1);

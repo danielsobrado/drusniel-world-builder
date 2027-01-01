@@ -44,7 +44,7 @@ export function registerInteriorLighting(config, search) {
       atmosphere: search.get('interiorAir') === '0' ? null : a,
       microdetail: search.get('interiorDetail') === '0' ? null : config.microdetail,
       torch: search.get('interiorTorch') === '1',
-      transport: search.get('interiorTransport') === '0' ? null : t && { ...t,
+      transport: search.get('interiorTransport') === '0' ? null : t && { ...t, flame: config.flame,
         meshShadows: t.meshShadows && search.get('interiorMeshShadows') !== '0' }, gpu: search.get('interiorFade') !== 'cpu' } : null;
 }
 

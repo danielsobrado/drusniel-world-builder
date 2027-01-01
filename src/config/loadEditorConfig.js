@@ -27,6 +27,7 @@ import walkingViewConfigSource from '../../config/walking-view.yaml?compiled';
 import wscContactConfigSource from '../../config/wsc-contact.yaml?compiled';
 import { registerInteriorLighting } from './InteriorLighting.js';
 import lightingProfile from '../../config/interior-lighting.yaml?compiled';
+import heldLight from '../../config/held-light.yaml?compiled';
 import roomConstruction from '../../config/interior-construction.yaml?compiled';
 import roomJoinery from '../../config/qa/marlne-joinery.yaml?compiled';
 import roomResidency from '../../config/qa/interior-residency.yaml?compiled';
@@ -203,7 +204,7 @@ export function loadEditorConfig() {
   registerWorldSurfaceContactConfig(config.stylizedSurface.worldSurfaceContact.contact);
   const settlementVisualRaw = structuredClone(settlementVisualQualitySource);
   const searchParams = new URLSearchParams(runtimeSearch());
-  registerInteriorLighting({ ...lightingProfile, ...roomBounce, ...roomMoods,
+  registerInteriorLighting({ ...lightingProfile, flame: heldLight.volume, ...roomBounce, ...roomMoods,
     detail: { ...roomConstruction, ...roomResidency, timber: roomJoinery.timber } }, searchParams);
   const districtLodParam = searchParams.get('districtLod');
   const hlodOverride = searchParams.get('hlod');
