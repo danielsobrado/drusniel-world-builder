@@ -15,7 +15,7 @@ import { openScenePage, sceneKind, scenePages, sceneQuery, TAKE_SCENE } from './
 import { guideOf, versionFolder } from './lib/reference-screenshots.mjs';
 
 /** Nothing but the view belongs in the picture. */
-const HIDE_INTERFACE = 'body *:not(canvas):not(:has(canvas)) { visibility: hidden !important; }';
+const HIDE_INTERFACE = 'body *:not(canvas):not(:has(canvas)), [class*=minimap], [class*=minimap] * { visibility: hidden !important; }';
 const { values: args } = parseArgs({ options: { url: { type: 'string', default: 'http://localhost:5173/' }, only: { type: 'string' } } });
 const table = yaml.load(readFileSync('config/screenshots.yaml', 'utf8'));
 const poses = yaml.load(readFileSync('config/qa/location-light.yaml', 'utf8')).sites;

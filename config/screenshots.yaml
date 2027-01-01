@@ -24,8 +24,9 @@ scenes:
   glacier: { world: ilondar, at: [-153268, -64676], yaw: 6, pitch: 0.04, shows: Glacier of Frostgard at eye height }
   stonehold-mountains: { world: ilondar, at: [-90198, -12038], yaw: 0.39, pitch: 0.06, hour: 10, shows: Bare mountains of Stonehold }
   # Towns and their people
-  town-day: { world: ilondar, burg: 18, along: 0.35, pitch: 0.08, shows: "Main street at noon; houses, paving and residents" }
-  town-night: { world: ilondar, burg: 18, along: 0.35, pitch: 0.08, hour: 21, shows: "The same street at night; lamps and windows" }
+  town-day: { world: ilondar, burg: 136, along: 0.45, pitch: 0.02, shows: "Main street at noon; houses, hand-cut stones, paving and lamps" }
+  town-night: { world: ilondar, burg: 136, along: 0.45, pitch: 0.02, hour: 21, shows: "The same street at night; lamps and windows" }
+  town-snow: { world: ilondar, burg: 81, along: 0.35, pitch: 0.02, shows: "A town in glacier country; snow on its roofs and land, and a bridge" }
   town-rain: { world: ilondar, burg: 11, along: 0.35, pitch: 0.08, hour: 17, weather: rain, shows: A town street in rain }
   town-from-above: { world: ilondar, burg: 11, along: 1, mode: fly, heightAboveGround: 45, pitch: -0.45, shows: A whole town and its land }
   # Rooms
