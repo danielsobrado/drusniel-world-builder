@@ -24,7 +24,7 @@ The `libraryPeople` section of [`config/exploration.yaml`](../../../config/explo
 - `jobs` maps profession, trade, sector or role to a stop activity in that order. `tools` assigns a right-hand tool by profession.
 - `stopSeconds` sets the minimum pause after a walk. `meetingMeters` sets the approach distance for shoppers and sparring partners.
 - `bodies`: how many different bodies a town has at most, or one for each race and sex in it where that is more. Each costs up to two draw calls;
-- `cacheMiB`: main-thread memory for finished bodies, so that a town entered again builds nobody. 32 holds about 20, more than one town. 0 builds everybody anew on every visit;
+- `cacheMiB`: main-thread memory for finished bodies, so that a town entered again builds nobody. 32 holds about 20, more than one town. 0, or `?peopleCache=0` in the address, builds everybody anew on every visit;
 - `simplerMeters` and `pictureMeters`: where a body gets simpler, and where people become pictures.
 
 ## How it works

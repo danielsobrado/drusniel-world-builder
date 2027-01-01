@@ -47,6 +47,8 @@ After the Texture Lab's scenes (`src/scenes/atmosphere.ts` there), whose formula
 - It goes through thin walls and casts no shadow; its reach is short for that reason.
 - Mist lies from the ground under the player up, in banks that stay where they are in the world. Wind takes it away.
 - All of it grows with dusk and is skipped by day. The time of day after sundown is the `afterglow` sky (20:00).
+- A performance route runs at an hour of the day with `?hour=20`, and in a weather with `&weather=storm`; without an hour
+  both stay as the game starts.
 - A town gives its lamps through `SettlementView.lamps()`. Another source of light joins by giving points in the world.
 
 ## Tree hiding
