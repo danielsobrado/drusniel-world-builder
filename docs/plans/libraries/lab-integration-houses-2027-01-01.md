@@ -182,6 +182,9 @@ Baselines: town GPU p50 20.4 ms on that laptop since 25 Dec 2026 ([performance p
 - **A fault mended in the library first (`ebabb91`):** its headroom rule lifted doors as well, which left a sill of stones across the open doorway of every cottage. `test/town-houses.test.js` now looks through the door of each.
 - **Cache:** the mesh key holds the generator version, so houses are built anew once.
 
+**Moved again on 2027-01-01,** to `436d1d4`: a wall's mortar ends a joint's depth short of its openings and free ends, and a gable's infill stands 6 mm behind the wall it laps. Mortar and stones no longer share a plane in the sides of a
+doorway, which show their stones instead of a slab. Measured over the designs of the towns, stone surfaces that share a plane near doors fell from 52 to 13 m². Recipes, doors and windows are as they were. The look is item 113.
+
 ## PR 27: the other buildings, and on by default (world builder)
 
 **Measured on 2026-12-30: nothing to gain yet.** The library's castles and walls are the same near by as ours, and far away its towers and keeps have 32 to 97 times the triangles of our far shells. They stay ours until the library has shells like them.

@@ -11,7 +11,7 @@ Status of the work belongs in [status.md](../../status.md), not here.
 | [Stones](lab-integration-stones-2026-12-31.md) | PRs 5, 6, 17 |
 | [Textures](lab-integration-textures-2026-12-30.md) | PRs 3, 4, 18, 28 |
 | [NPCs](lab-integration-npcs-2027-01-01.md) | PRs 7, 8, 22 |
-| [Houses](lab-integration-houses-2026-12-31.md) | PRs 9 to 13, 24, 27 |
+| [Houses](lab-integration-houses-2027-01-01.md) | PRs 9 to 13, 24, 27 |
 | [Population Simulator](lab-integration-population-simulator-2026-12-30.md) | PRs 14, 15, 16, 25 |
 | [Valleys](lab-integration-valleys-2026-12-30.md) | PRs 19, 20, 21 |
 | [House styles and faster towns](lab-integration-house-styles-and-towns-2026-12-31.md) | PRs 23, 24 and 28 in detail, and 29 to 31. Governs town recipes and caching |
