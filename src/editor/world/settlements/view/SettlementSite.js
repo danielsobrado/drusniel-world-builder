@@ -53,6 +53,8 @@ function pavingMesh(arrays, material) {
   geometry.boundingSphere = arrays.boundingSphere;
   const mesh = new THREE.Mesh(geometry, material);
   mesh.name = `settlement-paving-${arrays.kind}`;
+  // Its corners move only towards the eye (layOverGround), so its bounds still tell what hides it.
+  mesh.userData.occlusionPadding = 0;
   // Not for the streamed draw-preparation queue: it hides what it has not reached.
   mesh.userData.skipWarmup = true;
   mesh.receiveShadow = true;

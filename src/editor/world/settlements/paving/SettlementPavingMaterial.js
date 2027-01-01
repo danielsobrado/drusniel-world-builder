@@ -1,5 +1,6 @@
 import * as THREE from 'three/webgpu';
 import { attribute, color, float, mix, normalMap, normalWorld, normalWorldGeometry, positionWorld, smoothstep, step, uniform, uv, vec2, vec3 } from 'three/tsl';
+import { layOverGround } from './layOverGround.js';
 import { lampGlint } from '../../../stylized/air/lampGlint.js';
 import { NOISE, planarNoise } from '../../../locations/materials/locationNoise.js';
 import { untiledPavingSamples } from './pavingUntiling.js';
@@ -20,10 +21,6 @@ const STONE_TINT = Object.freeze({
   // Warm enough to belong to its town, short of turning grey flags orange.
   sandstone: '#f8e8d4',
 });
-/**
- * Polygon offset per layer, on top of its geometric lift: distant paving
- * shares depth precision with the terrain a few centimetres beneath it.
- */
 /** The earth photograph is darker than the tone it is tinted to; this brings the product back to it. */
 const EARTH_LIFT = 1.75;
 /**
@@ -44,7 +41,11 @@ const SOIL_TONE = 0.46;
 const SOIL_COVER = 0.85;
 /** How much of the stones a drift of soil hides out in the open. */
 const DRIFT_COVER = 0.6;
-const DEPTH_BIAS = Object.freeze({ earth: -2, cobble: -3, flagstone: -4 });
+/**
+ * How far each layer is drawn before the ground (layOverGround), on top of its geometric lift: distant paving shares
+ * depth precision with the terrain a few centimetres beneath it.
+ */
+const OVER_GROUND = Object.freeze({ earth: 2, cobble: 3, flagstone: 4, shade: 5 });
 
 /**
  * The occlusion layer's material: black, laid over the ground by how much sky a
@@ -55,13 +56,10 @@ export function createShadeMaterial() {
     color: '#0d0b09',
     transparent: true,
     depthWrite: false,
-    polygonOffset: true,
-    polygonOffsetFactor: -5,
-    polygonOffsetUnits: -10,
   });
   material.opacityNode = attribute('pavingEdge', 'float').oneMinus().pow(2.2).mul(getSettlementVisualQualityConfig().lighting.groundShadeOpacity);
   material.name = 'settlement-ground-shade';
-  return material;
+  return layOverGround(material, OVER_GROUND.shade);
 }
 
 /**
@@ -93,9 +91,6 @@ export function createPavingMaterial(layer, set, stoneStyle, townSnow = 0) {
     metalness: 0,
     vertexColors: true,
     envMapIntensity: 0.6,
-    polygonOffset: true,
-    polygonOffsetFactor: DEPTH_BIAS[layer],
-    polygonOffsetUnits: DEPTH_BIAS[layer] * 2,
   });
   // The border breaks up stone by stone: toward the edge only texels standing
   // proud survive — the occlusion map is dark in the joints, so those go first.
@@ -158,6 +153,7 @@ export function createPavingMaterial(layer, set, stoneStyle, townSnow = 0) {
   // Stones proud of their joints, polished by feet, take the evening's damp; soil does not shine.
   material.emissiveNode = layer === 'earth' ? shade
     : shade.add(lampGlint(normalWorld, smoothstep(0.35, 0.85, surface.arm.r).mul(spread(NOISE.patch, 0.35).mul(0.8).add(0.2)).mul(lying.oneMinus())));
+  layOverGround(material, OVER_GROUND[layer]);
   material.name = `settlement-paving-${layer}-${set.name}`;
   return material;
 }

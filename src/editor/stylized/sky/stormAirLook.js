@@ -52,7 +52,12 @@ const NIGHT_RAIN_OPENING = 0.4;
 /** Night scale of the storm fog colours, linear (≈ ×0.35 in sRGB): a storm at night stays dark. */
 const NIGHT_FOG = 0.1;
 
+/** How much brighter than the look's own far air a storm's may be. */
+const AIR_OVER_SKY = 1.25;
+
+const luminance = ({ r, g, b }) => Math.max(1e-4, 0.2126 * r + 0.7152 * g + 0.0722 * b);
 const clamp01 = (value) => Math.max(0, Math.min(1, value));
+const mixed = (a, b, t) => a + (b - a) * t;
 const smoothstep = (edge0, edge1, x) => {
   const t = clamp01((x - edge0) / (edge1 - edge0));
   return t * t * (3 - 2 * t);
@@ -91,11 +96,13 @@ export function stormAirLook(look, { storm = 0, snowShare = 0, squall = 0 } = {}
   const nightness = clamp01(look.nightness ?? (look.night ? 1 : 0));
   const night = 1 - (1 - NIGHT_FOG) * nightness;
   fogB.set(RAIN_FOG).lerp(fogA.set(SNOW_FOG), share).multiplyScalar(night);
+  // Flakes are lit by the sky behind them: at dusk, air paler than its sky cut every far house out in grey.
+  fogB.multiplyScalar(Math.min(1, luminance(fogA.set(look.fogColor)) * AIR_OVER_SKY / luminance(fogB)));
   result.fogColor = `#${fogA.set(look.fogColor).lerp(fogB, 0.85 * smoothstep(0.2, 1, s)).getHexString()}`;
   // The dome sinks into the murk with the far trees, or the horizon draws a seam.
   const whiteout = stormWhiteout(s, share);
-  // Rain keeps its cloud deck in view (0.45); only snow sinks the dome into the air.
-  result.skyFog = Math.max(look.skyFog ?? 0, (0.45 + 0.25 * share) * smoothstep(0.4, 1, s), whiteout);
+  // Rain keeps its cloud deck in view (0.45); snow sinks the dome into the air, and sooner.
+  result.skyFog = Math.max(look.skyFog ?? 0, mixed(0.45 * smoothstep(0.4, 1, s), 0.7 * smoothstep(0.1, 0.7, s), share), whiteout);
   result.whiteout = Math.max(look.whiteout ?? 0, whiteout);
   // Snow light comes from everywhere: the white air lifts the ambient the cloud took.
   result.ambientIntensity = look.ambientIntensity * (1 + 0.1 * share * s);

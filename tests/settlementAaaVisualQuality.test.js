@@ -180,6 +180,21 @@ test('5b. Goods stand before the fronts of trades, clear of street and door, and
   }
 });
 
+test('5c. Goods stand along an avenue, and its roadway and a plain road stay free', () => {
+  const plan = (avenue) => {
+    const streets = [{ kind: 'main', width: 9, avenue, points: [[0, -150], [0, 150]] }];
+    return planDecor({
+      profile: { rank: 2, radius: 160, market: false }, streets, squareRadius: 12, squares: [], buildings: [], fields: [], random: () => 0.5,
+      occupancy: new SettlementOccupancy({ streets, squares: [], isBuildable: () => true, sampleHeight: () => 10 }),
+    }).props.filter(({ kind, x }) => ['cart', 'barrels'].includes(kind) && Math.abs(x) < 4.5);
+  };
+  const goods = plan(true);
+  assert.ok(goods.some(({ x }) => x > 0) && goods.some(({ x }) => x < 0));
+  const inner = (sign) => Math.min(4.5, ...goods.filter(({ x }) => x * sign > 0).map(({ x }) => Math.abs(x) - 1));
+  assert.ok(Math.max(inner(1), inner(-1)) + 4.5 >= 5.5);
+  assert.equal(plan(false).length, 0);
+});
+
 test('6. Rendering & collision parity + outward normals across rotations and per-vertex footHeight', () => {
   const rotations = [0, Math.PI / 4, Math.PI / 2, Math.PI, -Math.PI / 2, 1.23];
   const settlement = { id: 18, cellX: 10, cellZ: 20 };
@@ -349,7 +364,7 @@ test('11. Large-city foundation planning yields incrementally and caches results
 
 test('Determinism, plan version, no reversed smoothstep, and weedTuft geometry', () => {
   // The layout number, then a key of the building shares in config/region-peoples.yaml.
-  assert.match(SETTLEMENT_PLAN_VERSION, /^38:[0-9a-f]{8}:[0-9a-f]{8}:[0-9a-f]{8}$/);
+  assert.match(SETTLEMENT_PLAN_VERSION, /^39:[0-9a-f]{8}:[0-9a-f]{8}:[0-9a-f]{8}$/);
   const settlement = { id: 18, name: 'Cyvazin', cellX: 100, cellZ: 200, population: 1200, capital: 0, port: 0, citadel: 0, walls: 1, plaza: 1, temple: 0, shanty: 0, culture: 1 };
   const planA = planSettlement({ settlement, worldSeed: 918273, routeBearings: [0.3, 3.4], sampleHeight: () => 14, isBuildable: () => true });
   const planB = planSettlement({ settlement, worldSeed: 918273, routeBearings: [0.3, 3.4], sampleHeight: () => 14, isBuildable: () => true });

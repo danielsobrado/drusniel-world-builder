@@ -2,7 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three/webgpu';
 import { UNTILE_FRAMES, untileFrameOffset } from '../src/editor/world/settlements/paving/pavingUntiling.js';
-import { createPavingMaterial } from '../src/editor/world/settlements/paving/SettlementPavingMaterial.js';
+import { createPavingMaterial, createShadeMaterial } from '../src/editor/world/settlements/paving/SettlementPavingMaterial.js';
+import { createDoorGlowMaterial } from '../src/editor/world/settlements/paving/DoorGlowMaterial.js';
+import { buildShader } from './helpers/buildShader.js';
 
 const wrap = (v) => v - Math.floor(v);
 const torusDistance = (a, b) => Math.hypot(...a.map((v, i) => {
@@ -29,4 +31,14 @@ test('paving takes colour, relief and occlusion from the untiled frames', () => 
     assert.ok(material.aoNode, `${layer} has no untiled occlusion`);
     assert.ok(material.colorNode && material.opacityNode && material.roughnessNode);
   }
+});
+
+test('layers are kept over the ground at their corners, never triangle by triangle, and their vertices generate for WebGPU', () => {
+  const set = { name: 'probe', color: new THREE.Texture(), normal: new THREE.Texture(), arm: new THREE.Texture() };
+  for (const material of [createPavingMaterial('cobble', set, 'granite'), createShadeMaterial(), createDoorGlowMaterial()]) {
+    assert.ok(material.vertexNode && !material.polygonOffset, material.name);
+  }
+  const geometry = new THREE.PlaneGeometry();
+  geometry.setAttribute('pavingEdge', new THREE.Float32BufferAttribute(new Float32Array(4), 1));
+  assert.match(buildShader(new THREE.Mesh(geometry, createShadeMaterial())).vertexShader, /@location\( *\d+ *\) normal/);
 });

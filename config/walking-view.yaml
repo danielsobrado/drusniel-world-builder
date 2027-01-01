@@ -56,6 +56,9 @@ streetAir:
     density: 0.022
     heightMeters: 1.1
     farMeters: 160
+    # It lies on level ground and in hollows: none where the ground within `ringMeters` falls `dropMeters` below the feet.
+    ringMeters: 60
+    dropMeters: 6
     most: 0.7
     bankScale: 1.4
     driftMetersPerSecond: 0.25

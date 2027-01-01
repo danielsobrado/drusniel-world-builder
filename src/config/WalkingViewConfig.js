@@ -14,7 +14,7 @@ const RANGES = Object.freeze({
       haloCoreMeters: [0.05, 2], haloReachMeters: [0.1, 10], halo: [0, 2], colour: 'colour',
     },
     mist: {
-      density: [0, 0.5], heightMeters: [0.2, 20], farMeters: [5, 1000], most: [0, 1], bankScale: [0.1, 10],
+      density: [0, 0.5], heightMeters: [0.2, 20], farMeters: [5, 1000], ringMeters: [5, 300], dropMeters: [0.5, 100], most: [0, 1], bankScale: [0.1, 10],
       driftMetersPerSecond: [0, 5], colour: 'colour', ownColour: [0, 1],
     },
   },

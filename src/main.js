@@ -2747,6 +2747,7 @@ const settlementGroundBounce = new SettlementGroundBounce(
       walking: viewModeController.mode === PLAYER_MODE_WALK,
       dusk: duskFromSky(stylizedSurface.skyView),
       ground: framePlayerStatus?.footY ?? framePlayerStatus?.position?.y ?? null,
+      heightAt: (x, z) => terrainView.getCanonicalHeight(x, z),
       fog: terrainView.scene.fog.color,
       stillness: 1 - Math.min(1, stormFrame().wind ?? 0),
       lamps: () => settlementView.lamps(),

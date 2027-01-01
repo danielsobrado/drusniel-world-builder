@@ -107,6 +107,27 @@ function avenuePlanters({ signature, occupancy, streets, props }) {
   }
 }
 
+/** What stands at the kerbs of an avenue, every so many metres by turns left and right, and the roadway always left free. */
+const KERB_GOODS = Object.freeze({ every: 26, drift: 12, from: 14, gap: 0.35, roadway: 5.5, carts: 0.6 });
+
+/** Carts and casks along an avenue: one is twice as wide as its traffic needs, and stood empty from wall to wall. */
+function avenueKerbs({ occupancy, streets, props, random }) {
+  for (const street of streets) {
+    if (!street.avenue || street.market) continue;
+    const length = polylineLength(street.points);
+    let side = random() < 0.5 ? -1 : 1;
+    for (let s = KERB_GOODS.from; s < length; s += KERB_GOODS.every + random() * KERB_GOODS.drift) {
+      const kind = random() < KERB_GOODS.carts ? 'cart' : 'barrels', turn = (random() - 0.5) * 0.16;
+      const width = buildingEntry(kind, 0).footprint[0], across = street.width / 2 - width / 2 - KERB_GOODS.gap;
+      side = -side;
+      const at = pointAlong(street.points, s);
+      if (!at || across - width / 2 + street.width / 2 < KERB_GOODS.roadway) continue;
+      placeProp(occupancy, props, kind, 0, at.x + Math.cos(at.along) * side * across, at.z - Math.sin(at.along) * side * across,
+        at.along + turn, { ignoreStreets: true });
+    }
+  }
+}
+
 /** A short paved walk from each house door to its street, and a planter by some doors. */
 function doorWalks({ signature, buildings, occupancy, props, walks, random, access }) {
   const planters = hasTrait(signature, 'flower-town') ? 0.75 : 0.4;
@@ -473,5 +494,6 @@ export function planDecor({ profile, signature = null, occupancy, streets, squar
   fieldFences({ fields, props });
   regionalOverlayProps({ profile, occupancy, streets, squareRadius, props, random });
   streetVignettes({ buildings, occupancy, props, random: vignetteRandom });
+  avenueKerbs({ occupancy, streets, props, random: vignetteRandom });
   return { props, walks };
 }

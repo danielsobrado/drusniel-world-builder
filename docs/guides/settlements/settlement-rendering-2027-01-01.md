@@ -215,7 +215,10 @@ The terrain can only say "road tile" on a 2 m grid. Paving is separate geometry
 lifted a few centimetres over it: setts on streets, flags on the square and door
 walks, earth on country lanes and in hamlets. Heights are the generator's vertex
 heights bilinearly blended — the surface the terrain mesh actually has. Layers
-overlap at every junction, so each rides its own lift and polygon offset.
+overlap at every junction, so each rides its own lift and is drawn a little
+nearer to the eye (`paving/layOverGround.js`). Its corners move, not its
+triangles: a polygon offset parts slabs in depth on a slope, and contact shade
+and lamplight draw those gaps as dotted dark seams.
 
 A photographed set repeats every 1.6–3.2 m, and down a long street the repeat
 read as stripes. `paving/pavingUntiling.js` lays it stochastically (Quilez's
@@ -283,6 +286,8 @@ of Elenoria and Umbra'kor, and the plain-tile and shingle roofs are made this wa
 - **Tune in the row or the preset.** `shape` and `weather` on a set override the preset's own; a look other games could use
   is a preset in the Lab's `config/surface-presets.yaml`.
 - Where the ground would poke through a street, the paving there is raised clear of it, up to 0.6 m (`paving/pavingClearance.js`).
+- Carts and casks stand at the kerbs of an avenue by turns left and right (`avenueKerbs`, `KERB_GOODS` in
+  `SettlementDecor.js`), and 5.5 m of roadway always stay free.
 - Snow, moss and wetness stay with the game's coats: the Lab reports where they would settle and never bakes them in.
 
 A realm's own dressing (`elven-grove`, `umbral-depth`) is worn by all its towns and no others.

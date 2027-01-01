@@ -1,6 +1,7 @@
 import * as THREE from 'three/webgpu';
 import { attribute, color } from 'three/tsl';
 import { settlementDusk } from '../view/SettlementDusk.js';
+import { layOverGround } from './layOverGround.js';
 
 const FIRELIGHT = color('#ffc46a');
 /** How many times brighter than the night the ground is on the threshold. */
@@ -14,7 +15,6 @@ const GAIN = 11;
 export function createDoorGlowMaterial() {
   const material = new THREE.MeshBasicNodeMaterial({
     transparent: true, depthWrite: false, fog: false, toneMapped: false,
-    polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -12,
   });
   material.colorNode = FIRELIGHT.mul(attribute('pavingEdge', 'float').oneMinus().mul(settlementDusk).mul(GAIN));
   material.blending = THREE.CustomBlending;
@@ -23,5 +23,5 @@ export function createDoorGlowMaterial() {
   material.blendSrcAlpha = THREE.ZeroFactor;
   material.blendDstAlpha = THREE.OneFactor;
   material.name = 'settlement-door-glow';
-  return material;
+  return layOverGround(material, 6);
 }

@@ -45,7 +45,10 @@ After the Texture Lab's scenes (`src/scenes/atmosphere.ts` there), whose formula
 - Up to twelve street lamps nearest the eye light walls and paving, glow in the haze and glint on the setts
   (`lampGlint.js`). No scene light: the light is laid over the frame from its depth, and only the glint is in a material.
 - It goes through thin walls and casts no shadow; its reach is short for that reason.
-- Mist lies from the ground under the player up, in banks that stay where they are in the world. Wind takes it away.
+- Mist lies from the ground under the player up, in banks that stay where they are in the world. Wind takes it away, and it
+  lies only on level ground and in hollows (`ringMeters`, `dropMeters`): on a slope it would hang over the valley as a band.
+- Which way a surface faces is read from the nearer of its neighbours in depth, never from screen derivatives, which cut lit
+  edges into teeth. Gentle ground counts as level, so that its facets do not show.
 - All of it grows with dusk and is skipped by day. The time of day after sundown is the `afterglow` sky (20:00).
 - A performance route runs at an hour of the day with `?hour=20`, and in a weather with `&weather=storm`; without an hour
   both stay as the game starts.

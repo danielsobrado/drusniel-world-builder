@@ -208,7 +208,8 @@ export const PLASTER_PALETTES = Object.freeze({
   // Lime and grit in the joints of a stone base that no render covers: a log house's.
   bedding: Object.freeze({ base: [142, 133, 114], shadow: [104, 97, 83] }),
   masonry: Object.freeze({ base: [134, 132, 121], shadow: [96, 99, 91] }),
-  ochre: Object.freeze({ base: [218, 161, 61], shadow: [173, 112, 39] }),
+  // Earth in limewash, not paint: a purer yellow turned whole streets orange by lamplight.
+  ochre: Object.freeze({ base: [206, 170, 110], shadow: [160, 124, 76] }),
   limewash: Object.freeze({ base: [218, 209, 177], shadow: [166, 157, 130] }),
   rose: Object.freeze({ base: [190, 116, 99], shadow: [145, 78, 70] }),
 });

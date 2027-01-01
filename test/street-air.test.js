@@ -26,7 +26,7 @@ test('the evening air generates for WebGPU, and a wrong colour is refused by nam
   material.fragmentNode = streetAirNode({
     colour: scenePass.getTextureNode('output').rgb, depth: scenePass.getTextureNode('depth'), air: new StreetAir(settings).uniforms, settings,
   });
-  assert.match(buildShader(new THREE.Mesh(new THREE.PlaneGeometry(), material)).fragmentShader, /dpdx/);
+  assert.match(buildShader(new THREE.Mesh(new THREE.PlaneGeometry(), material)).fragmentShader, /textureDimensions/);
   const wrong = source();
   wrong.streetAir.lamp.colour = 'orange';
   assert.throws(() => resolveWalkingView(wrong), /streetAir\.lamp\.colour/);
@@ -55,6 +55,19 @@ test('the air is clear by day and outside the walk, and lamps stay where they ar
     air.update(state(off));
     assert.equal(lampCount.value + mistDensity.value, 0);
   }
+});
+
+test('mist lies on level ground and in hollows, and not where the ground falls away', () => {
+  const density = (heightAt) => {
+    const air = new StreetAir(settings);
+    air.update(state({ heightAt }));
+    return air.uniforms.mistDensity.value;
+  };
+  const { mist } = settings, slope = mist.dropMeters / mist.ringMeters * 2;
+  const level = density(() => -1.7);
+  assert.ok(level > 0);
+  assert.equal(density((x, z) => -1.7 + Math.hypot(x, z) * slope), level);
+  assert.equal(density((x) => -1.7 - x * slope), 0);
 });
 
 test('a lantern burns where its glass is, whichever way it is turned', () => {
