@@ -2236,7 +2236,7 @@ were trimmed and levelled offline but not heard in game.
 - **Finding, cause fixed 2026-12-25:** six runs ended in a page crash, at least the last two beside another session's browsers. The PC runs out of memory: in Kilarar, alone on the PC, the page holds 5.7 GB and the browser's graphics process 6.2, and Windows had 1.4 GB left to promise.
   After forced collection 2.4 GB of the page is live, 0.9 GB of it copies of static town meshes that are on the graphics card already.
   The graphics process held 2.2 GB of parsed shaders that nothing needed any more. Both are gone: merged town geometry lives on the card
-  alone, and [shader modules are let go after use](../guides/rendering/pipeline-precache-2026-12-25.md#shader-modules-are-let-go-after-use).
+  alone, and [shader modules are let go after use](../guides/rendering/pipeline-precache-2027-01-01.md#shader-modules-are-let-go-after-use).
   Each town entered and left by its gate, `e360ba17` against the same commit with the change, one run a side,
   1280×720, `laptop-rtx5050`; private MB, and what Windows had left to promise after leaving:
 

@@ -99,7 +99,7 @@ to the new date and update this link.
 
 ## Shared GPU environmental optimization
 
-Follow the [phased environmental GPU plan](docs/plans/rendering/shared-gpu-environment-optimization-2026-12-13.md) and
+Follow the [phased environmental GPU plan](docs/plans/rendering/shared-gpu-environment-optimization-2027-01-01.md) and
 [native acceptance TODO](docs/queue/shared-gpu-environment-acceptance-todo-2027-01-01.md) when working on vegetation,
 weather, snow, sand, particles or shared GPU preparation. Use existing owners. Since 2026-12-19 the user wants every
 candidate on in `main` ahead of its native acceptance; the runs decide whether one stays on. Keep off only what a

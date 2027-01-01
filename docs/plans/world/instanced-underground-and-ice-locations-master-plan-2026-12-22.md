@@ -40,7 +40,7 @@ Existing source guides:
 - docs/guides/settlements/towns-2026-10-21.md
 - docs/reports/settlements/stonehold-art-pass-2026-11-04.md
 - docs/guides/qa/perf-qa-2027-01-01.md
-- docs/guides/assets/gltf-asset-optimization-decision-2026-10-16.md
+- docs/guides/assets/gltf-asset-optimization-decision-2027-01-01.md
 
 ## 3. World and scene separation
 

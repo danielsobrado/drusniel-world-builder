@@ -1,6 +1,6 @@
 # Shared GPU environmental optimization — engineering programme
 
-**Updated:** 2026-12-13  
+**Updated:** 2027-01-01  
 **Status:** proposed roadmap; implementation and hardware acceptance tracked separately.  
 **Reviewed main:** `c905c30749d249bde77458b34aea2b64a605c6b9`  
 **Reference platform:** Three.js r187 WebGPU, RTX 4080, 1440p; lower-tier and WebGL fallback must remain functional.  
@@ -44,7 +44,7 @@ strict validation, appropriate logging and bounded resource ownership.
   [environmental fragment admission](../../reports/frame-budget/environmental-fragment-admission-2026-11-26.md),
   [atmospheric admission](../../reports/frame-budget/atmospheric-pass-admission-2026-11-26.md),
   [auxiliary admission](../../reports/frame-budget/auxiliary-pass-admission-2026-11-26.md).
-- [Pipeline precache](../../guides/rendering/pipeline-precache-2026-12-25.md).
+- [Pipeline precache](../../guides/rendering/pipeline-precache-2027-01-01.md).
 - [Surface coatings](../../guides/rendering/surface-coatings-2027-01-01.md).
 - [Long-run queue](../../queue/long-run-queue-2027-01-01.md): native runs require explicit
   user permission for this run, quiet GPU and no other checkout edits.
@@ -1877,18 +1877,10 @@ named pass contexts. No new shader, resolution change, targets or GPU copies.
 A real shared-memory filter remains blocked until measured repeat reads and
 native acceptance establish a need.
 
-P10.3: resident NPCs are individual skinned meshes with four geometry LODs;
-GPU compaction is not applicable without redesigning skinning/batching.
-?residentAnimationTelemetry=1 adds mixer time/update counters, eligible
-cosmetic far resident gauge and held frame counter. Independent opt-in
-?residentFarAnimationLod=1 samples only unnamed, non-route cosmetic villagers
-at LOD3 and >=70 m; stagger by existing seed on four-frame cadence, flush at
-0.1 s accumulated time or on near approach, flush old clip before transition
-and keep full-rate updates through crossfade. Does not alter CPU wandering,
-path checks, named people, paladins, IDs or placement. Pose hold is not
-interpolation; shadow/foot sliding/camera-cut acceptance is required.
-Five exact-source isolated JS tests pass (cadence, accumulated time, fade,
-near return and eligibility). Default off; integration and native pending.
+P10.3: retired 2027-01-01, never accepted natively. It animated far cosmetic
+villagers at a lower rate behind residentFarAnimationLod, measured with
+residentAnimationTelemetry. `b3c44d1a7` replaced those residents with the NPC
+library's people and removed both switches and their test.
 
 P10.4: existing regional morphology baker already uses deterministic D8
 receivers, stream-power, talus, pins and derived masks. Add optional

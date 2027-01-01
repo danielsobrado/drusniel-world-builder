@@ -22,7 +22,7 @@ and repeated in CI.
 
 This is a better fit than selecting a tool only for its smallest output file.
 The game renders many instances of authored natural assets through a
-Three.js r186, WebGPU-first renderer. Vertex layout and fetch efficiency matter
+Three.js r188, WebGPU-first renderer. Vertex layout and fetch efficiency matter
 after an asset has loaded; download-only compression does not address that.
 
 ## Current project baseline

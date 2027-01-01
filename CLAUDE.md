@@ -48,7 +48,7 @@ is to not build those nodes into the material — keep them behind a build-time 
 anything that does not need them (`docs/reports/performance/perf-investigation-2026-07-28.md`).
 
 A pipeline a visible frame compiles synchronously is a precache miss; perf QA counts each by pass, family and reason — see
-[pipeline precache](docs/guides/rendering/pipeline-precache-2026-12-25.md). Fix a miss through `StreamedDrawPreparation`,
+[pipeline precache](docs/guides/rendering/pipeline-precache-2027-01-01.md). Fix a miss through `StreamedDrawPreparation`,
 not with startup warmup of every variant.
 
 A baked terrain PVS was measured and rejected: terrain hides almost nothing inside the ranges where scatter is drawn — see

@@ -101,7 +101,7 @@ than the prop set.
 
 ### 4. Scatter textures are half size
 
-See [glTF asset optimization decision](gltf-asset-optimization-decision-2026-10-16.md) —
+See [glTF asset optimization decision](gltf-asset-optimization-decision-2027-01-01.md) —
 "Texture tiers". Scatter props encode colour and normal maps at 512 instead of
 1024; trees and the shared scene keep the full dimension.
 

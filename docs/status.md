@@ -80,7 +80,7 @@ Built and switched on. The run decides whether each stays on.
 | Mountain road cuttings and far terrain colour | 54, 55 | [Queue](queue/long-run-queue-2027-01-01.md) |
 | Fix for the instanced morph crash | 74 | [Queue](queue/long-run-queue-2027-01-01.md) |
 | Ocean P3 and P4 (P0–P2 passed on the RTX 5050; all candidates on cost nothing at the coast, 2026-12-25) | Own queue | [Ocean TODO](queue/ocean-gpu-acceptance-todo-2026-12-25.md) |
-| Shared environment GPU work, P3 onwards | Own queue | All candidates on against off, 2026-12-25: a third faster in a town, equal at the coast. P0 and P1 passed on the CPU. P2, impostor compaction, was correct but 15–25% slower, so it was rejected. [TODO](queue/shared-gpu-environment-acceptance-todo-2027-01-01.md), [run order](queue/shared-gpu-environment-run-queue-2027-01-01.md), [plan](plans/rendering/shared-gpu-environment-optimization-2026-12-13.md) |
+| Shared environment GPU work, P3 onwards | Own queue | All candidates on against off, 2026-12-25: a third faster in a town, equal at the coast. P0 and P1 passed on the CPU. P2, impostor compaction, was correct but 15–25% slower, so it was rejected. [TODO](queue/shared-gpu-environment-acceptance-todo-2027-01-01.md), [run order](queue/shared-gpu-environment-run-queue-2027-01-01.md), [plan](plans/rendering/shared-gpu-environment-optimization-2027-01-01.md) |
 | Particle orientation, settlement materials, shared air motion | Own report | [Tranche 12](reports/critical-path/critical-path-review-tranche-12-p0-2026-12-14.md) |
 | Settlement work of December 3 and 4 | None yet | [Integration](reports/settlements/settlement-integration-2026-12-03.md), [skyline](reports/settlements/settlement-skyline-architecture-2026-12-04.md), [trades](reports/settlements/settlement-trade-architecture-2026-12-03.md) |
 
@@ -142,7 +142,7 @@ The guide says how each one works now. A plan is linked only where it is still t
 | World | Animal calls and ambient sound by biome and weather, in turns (not yet listened to in the game) | [Guide](guides/world/biome-calls-2026-12-24.md) |
 | Weather | Storms, snow, sand and wetness | [Storms](plans/weather/storm-weather-plan-2026-12-22.md), [snow](plans/weather/storm-snow-field-2026-11-21.md), [sand](plans/weather/desert-sand-field-2026-11-22.md), [wetness](plans/weather/wetness-field-2026-11-22.md) |
 | Water | Offshore FFT ocean, breakers and caustics | [Ocean](guides/water/offshore-fft-ocean-2026-11-22.md), [water domains](guides/water/water-domain-contract-2026-10-17.md) |
-| Rendering | Lighting, coats, post-processing, precache | [Lighting](guides/rendering/lighting-atmosphere-2026-11-01.md), [coats](guides/rendering/surface-coatings-2027-01-01.md), [baked ground and snow](guides/rendering/terrain-surface-bake-2026-12-22.md), [post-processing](guides/rendering/post-processing-2026-12-31.md), [precache](guides/rendering/pipeline-precache-2026-12-25.md) |
+| Rendering | Lighting, coats, post-processing, precache | [Lighting](guides/rendering/lighting-atmosphere-2026-11-01.md), [coats](guides/rendering/surface-coatings-2027-01-01.md), [baked ground and snow](guides/rendering/terrain-surface-bake-2026-12-22.md), [post-processing](guides/rendering/post-processing-2026-12-31.md), [precache](guides/rendering/pipeline-precache-2027-01-01.md) |
 | Rendering | Frame budgets and admission | [Reports](reports/frame-budget) |
 | Rendering | Derived data cache | [Plan](plans/performance/derived-data-cache-plan-2026-12-08.md) |
 | Vegetation | Foliage lighting | [Guide](guides/vegetation/foliage-lighting-2026-12-01.md) |

@@ -15,10 +15,11 @@ lives, what was added, and what was deliberately not built.
 | Bounded concurrency | `MAX_COMPILING_DRAWS`, shared frame budget, upload slices |
 | Invalidate on device loss | recovery disposes the runtime and rebuilds it, prepared state included |
 
-Shadow pipelines: r187 `compileAsync` does not prepare them (three.js #35086),
-but this path does not use it — the preparation render runs the real shadow
-pass, which is why `withDrawPreparation` re-flags shadows afterwards. The miss
-counters below are what proves it.
+Shadow pipelines: r188 `compileAsync` does not prepare them (three.js #35086;
+`ShadowBaseNode.updateBefore` returns early during precompilation), but this
+path does not use it — the preparation render runs the real shadow pass, which
+is why `withDrawPreparation` re-flags shadows afterwards. The miss counters
+below are what proves it.
 
 ## Miss counters (perf QA only)
 
