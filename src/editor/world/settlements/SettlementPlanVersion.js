@@ -7,4 +7,4 @@ import { REGION_BUILDINGS_KEY } from '../../../worldIdentity/RegionBuildings.gen
  * plans, and the ground and plants laid out round them. The regions' building shares and the
  * rules for doors, windows and planting are part of it.
  */
-export const SETTLEMENT_PLAN_VERSION = `36:${REGION_BUILDINGS_KEY}:${OPENING_RULES_KEY}:${TOWN_PLANTING_KEY}`;
+export const SETTLEMENT_PLAN_VERSION = `37:${REGION_BUILDINGS_KEY}:${OPENING_RULES_KEY}:${TOWN_PLANTING_KEY}`;

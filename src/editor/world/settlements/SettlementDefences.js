@@ -1,4 +1,4 @@
-import { buildingEntry } from './SettlementBuildingCatalog.js';
+import { buildingEaves, buildingEntry } from './SettlementBuildingCatalog.js';
 import { rect } from './SettlementGeometry.js';
 
 const WALL_OFFSET = 7;
@@ -69,6 +69,7 @@ export function planDefences({ profile, occupancy, streets, roads = [], random }
   const gateReach = gateFootprint[0] / 2 + segment * 0.4;
   const gates = [];
   const pieces = [];
+  const towers = [];
   for (const [crossX, crossZ] of crossings) {
     // The gate passage faces out along the road.
     const angle = Math.atan2(crossX, crossZ), [x, z] = point(angle), box = rect(x, z, ...gateFootprint, angle);
@@ -98,11 +99,13 @@ export function planDefences({ profile, occupancy, streets, roads = [], random }
     if (index % TOWER_EVERY === 0) {
       const joint = Math.atan2(ax, az);
       const tower = rect(ax, az, ...buildingEntry('tower', 0).footprint, joint);
-      // A tower stands in the wall's own line, so only the ground can refuse it.
-      if (!occupancy.isDry(tower) || occupancy.onRoad(tower)) continue;
-      occupancy.claim(rect(tower.x, tower.z, 1, 1, joint), { soft: true });
+      // A tower stands in the wall's own line, so only the ground and the openings of a house by it can refuse it.
+      if (!occupancy.isDry(tower) || occupancy.onRoad(tower) || occupancy.shuts(tower)) continue;
+      towers.push(tower);
       pieces.push(piece('tower', tower.x, tower.z, joint));
     }
   }
+  // Only now that the ring is closed: the wall runs through its towers, what is planned after it may not.
+  for (const tower of towers) occupancy.claim(tower, { top: buildingEaves('tower', 0) });
   return pieces;
 }
