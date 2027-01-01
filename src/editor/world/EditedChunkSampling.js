@@ -29,7 +29,9 @@ export function createEditedChunkSampling(generator, chunkSize, overrides) {
     return out;
   };
   const store = { generator, getTile: sampleTile, sampleHeight, tileOverrides, heightOverrides };
-  return { sampleTile, sampleHeight: vertex, sampleEnvironmentClimate,
+  // What lies beneath a road, painted ones too.
+  const sampleBiome = (x, z) => generator.sampleBiome?.(x, z) ?? generator.sampleTile(x, z);
+  return { sampleTile, sampleHeight: vertex, sampleEnvironmentClimate, sampleBiome,
     sampleWater: (x, z) => sampleWorldStoreWater(store, x, z),
     sampleWaterSurface: (x, z) => sampleWorldStoreWaterSurface(store, x, z) };
 }

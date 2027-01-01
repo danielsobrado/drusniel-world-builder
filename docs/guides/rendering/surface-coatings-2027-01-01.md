@@ -128,6 +128,10 @@ carry a blanket with depth, rounded at the eaves (`settlements/snow/roofSnowBlan
 `src/labs/houses.js`), which folds to nothing where there is no snow. Roof snow and blanket get the sky's light as the
 street does; without it they looked cream beside white ground. Castles and workshop buildings have no blanket yet.
 
+The ground of a town, and a trail, is road tile, which has no snow of its own. The terrain reads its snow from the biome
+beneath the road (`sampleBiome`, into `page.snowBiomeCover`), so earth that rises beside the paving is as white as the
+country round it. Footsteps and trees read it the same way (`GroundSnowSampler`). Tundra keeps its bare gaps between drifts.
+
 Snow comes after moss, so snow covers it without moving the moss beneath.
 On towns, a thinner snowfall raises the hold threshold: fewer faces are
 covered, each fully, instead of every face in a grey film.

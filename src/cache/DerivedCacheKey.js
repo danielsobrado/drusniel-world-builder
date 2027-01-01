@@ -9,7 +9,7 @@ export const CACHE_DOMAINS = Object.freeze({
 });
 
 export const CACHE_SCHEMA = Object.freeze({
-  TERRAIN_PAGE: 2,
+  TERRAIN_PAGE: 3,
   VEGETATION: 1,
   SETTLEMENT: 1,
   HLOD_CLUSTER: 1,

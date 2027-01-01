@@ -102,3 +102,41 @@ test('a road lies under the snow of the country it crosses', () => {
   // Without the road id it still counts as snowless ground.
   assert.ok(snowBiomeCoverField(halo, size, { 11: 1 })[10 * size + 10] < 0.9);
 });
+
+test('a town whose ground is all road keeps the snow of the biome beneath it', async () => {
+  const { buildSurfaceMaskPixels } = await import('../src/editor/world/ChunkRenderPixels.js');
+  const { resolveEnvironmentalFieldConfig } = await import('../src/editor/world/EnvironmentalFieldConfig.js');
+  const { createGroundSnowSampler } = await import('../src/editor/materials/GroundSnowSampler.js');
+  const { createEditedChunkSampling } = await import('../src/editor/world/EditedChunkSampling.js');
+  const chunkSize = 4;
+  const road = 13;
+  const cover = (biome, environment) => {
+    const snowCoverOut = new Uint8Array(chunkSize ** 2);
+    const tiles = new Uint8Array(chunkSize ** 2).fill(road);
+    const before = [...tiles];
+    buildSurfaceMaskPixels({
+      tiles, originX: 0, originZ: 0, chunkSize, snowCoverOut,
+      heights: new Float32Array((chunkSize + 1) ** 2).fill(80),
+      sampleTile: () => road, sampleHeight: () => 80, sampleBiome: () => biome,
+      maskConfig: {
+        blendCells: 2.5, roadTileId: road, waterTileId: 0, grassTileIds: [6], worldSeed: 7, environment,
+        snow: { classification, seedOffset: 2401, tileSize: 2 },
+      },
+    });
+    assert.deepEqual([...tiles], before, 'the ground stays road for all who ask its tile');
+    return Math.min(...snowCoverOut) / 255;
+  };
+  for (const environment of [null, resolveEnvironmentalFieldConfig({ enabled: true })]) {
+    assert.ok(cover(11, environment) > 0.98, 'glacier');
+    assert.ok(cover(10, environment) >= 0.34, 'tundra');
+    assert.equal(cover(6, environment), 0, 'temperate');
+  }
+  const snowAt = (getBiome) => createGroundSnowSampler({
+    bake: { macro: { seedOffset: 2401 }, classification }, tileSize: 2, getTile: () => road, getSeed: () => 7, getBiome,
+  })(0, 0, 80);
+  assert.ok(snowAt(() => 11) > 0.7, 'a footstep there sounds on snow');
+  assert.equal(snowAt(() => 6), 0);
+  const edited = createEditedChunkSampling({ sampleTile: () => 11, sampleHeight: () => 80 }, chunkSize, { tiles: [[0, 0, road]] });
+  assert.equal(edited.sampleTile(0, 0), road);
+  assert.equal(edited.sampleBiome(0, 0), 11, 'a painted road too');
+});

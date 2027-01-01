@@ -198,6 +198,8 @@ function buildHaloTopography({
  */
 export function buildChunkEnvironmentalField({
   halo,
+  // The halo with roads as the biome beneath them, for the snow alone.
+  snowHalo = halo,
   haloSize,
   searchRadius,
   chunkSize,
@@ -265,7 +267,7 @@ export function buildChunkEnvironmentalField({
   const snowRead = (t) => (snowCoverByTile ? (snowCoverByTile[t] ?? 0) : 0);
   const hasSnowBiome = snowCoverByTile && Object.keys(snowCoverByTile).length > 0;
   const snowPriors = hasSnowBiome
-    ? weightedBlurPair(halo, haloSize, (t) => t !== roadTileId, snowRead, ecotone.minRadiusCells, ecotone.maxRadiusCells, null, scratch)
+    ? weightedBlurPair(snowHalo, haloSize, (t) => t !== roadTileId, snowRead, ecotone.minRadiusCells, ecotone.maxRadiusCells, null, scratch)
     : null;
   const coldPriors = weightedBlurPair(
     halo,

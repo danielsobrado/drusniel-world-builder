@@ -63,7 +63,7 @@ Built and switched on. The run decides whether each stays on.
 | Leaf litter and calmer moss on woodland floors | 81 | [Guide](guides/rendering/terrain-surface-bake-2026-12-22.md) |
 | Baked ground detail and snow grain | 79 | [Guide](guides/rendering/terrain-surface-bake-2026-12-22.md) |
 | Visual realism: town materials (cost measured 2026-12-24: none; look not seen) | 75 | [Ledger](reports/world/visual-realism-2026-12-20.md) |
-| Snow in towns: roofs with a blanket of it, white streets, storm snow that settles there | None yet | On ([guide](guides/rendering/surface-coatings-2027-01-01.md)). Castles and workshop buildings have no blanket yet; cost not timed |
+| Snow in towns: roofs with a blanket of it, white streets, storm snow that settles there, ground as white as its biome | None yet | On ([guide](guides/rendering/surface-coatings-2027-01-01.md)). Castles and workshop buildings have no blanket yet; cost not timed |
 | Stonehold hall lit by what one can see: cold wells, warm fires | None yet | On. Seen in one hall in software; other halls and mines keep their light |
 | Flagstone decks on every bridge of holds and cavern cities, goods before town fronts, coursed stone outside stairs | None yet | On. Seen in the Stonehold hall and one temperate town; cavern cities not seen yet |
 | Parallax mountain horizon | Local QA pending | [P0–P4](plans/rendering/parallax-mountain-lighting-2026-12-30.md) implemented. High selected for local evaluation, original and balanced available. Check fog, origin blends, snow, cloud shade, reflection alignment and native cost on both backends. [Comparison and switches](guides/rendering/parallax-horizon-2026-12-30.md) |

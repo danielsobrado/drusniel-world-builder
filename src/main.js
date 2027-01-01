@@ -647,6 +647,7 @@ async function initializeEditor(restoreState, resources, startup, launch = null)
     bake: config.stylizedSurface.materialBake,
     tileSize: config.map.tileSize,
     getTile: (x, z) => worldStore.getTile(x, z),
+    getBiome: (x, z) => worldStore.generator?.sampleBiome?.(x, z),
     getSeed: () => worldStore.generator?.toMetadata?.().seed,
     roadTileId: config.stylizedSurface.path?.tileId ?? 13,
   };

@@ -266,6 +266,14 @@ function buildHaloTiles({
   return { halo, haloSize };
 }
 
+/** The halo with each road cell as the biome beneath it: the snow of the country lies on a town's ground too. */
+function haloBeneathRoads(halo, haloSize, originX, originZ, roadTileId, sampleBiome) {
+  if (!sampleBiome || !halo.includes(roadTileId)) return halo;
+  return halo.map((tileId, index) => (tileId === roadTileId
+    ? sampleBiome(originX + index % haloSize, originZ + Math.floor(index / haloSize)) ?? tileId
+    : tileId));
+}
+
 export function buildSurfaceMaskPixels({
   tiles,
   heights = null,
@@ -278,6 +286,7 @@ export function buildSurfaceMaskPixels({
   sampleHeight = null,
   sampleWater = null,
   sampleEnvironmentClimate = null,
+  sampleBiome = null,
   snowCoverOut = null,
   tilePixelsOut = null,
   tileColor = null,
@@ -308,6 +317,7 @@ export function buildSurfaceMaskPixels({
     searchRadius,
     sampleTile,
   });
+  const snowHalo = haloBeneathRoads(halo, haloSize, originX - searchRadius, originZ - searchRadius, roadTileId, sampleBiome);
   const distances = computeRoadDistanceField(halo, haloSize, haloSize, roadTileId);
   const mask = new Uint8Array(chunkSize * chunkSize * 4);
   const wetness = vertexWetness(chunkSize, originX, originZ, usableWaterField, sampleWater, waterlineDepth);
@@ -321,6 +331,7 @@ export function buildSurfaceMaskPixels({
     });
     envResult = buildChunkEnvironmentalField({
       halo,
+      snowHalo,
       haloSize,
       searchRadius,
       chunkSize,
@@ -349,7 +360,7 @@ export function buildSurfaceMaskPixels({
     snowCover = envResult.haloSnowCover;
   } else {
     snowCover = maskConfig.snow
-      ? snowBiomeCoverField(halo, haloSize, maskConfig.snow.classification.snowBiomeCover, roadTileId)
+      ? snowBiomeCoverField(snowHalo, haloSize, maskConfig.snow.classification.snowBiomeCover, roadTileId)
       : null;
   }
   const habitat = prepareGrassHabitatHalo({
@@ -523,6 +534,7 @@ export function enrichPageRenderPixels(page, sampleTile, maskConfig, tileDefinit
     sampleHeight: sampling.sampleHeight ? (x,z)=>sampling.sampleHeight(x,z) : null,
     sampleWater: sampling.sampleWater ? (x,z)=>sampling.sampleWater(x,z) : null,
     sampleEnvironmentClimate: sampling.sampleEnvironmentClimate ? (x,z,out)=>sampling.sampleEnvironmentClimate(x,z,out) : null,
+    sampleBiome: sampling.sampleBiome ? (x,z)=>sampling.sampleBiome(x,z) : null,
     envOut: page.envField,
     aridOut: page.aridEcotone,
     onHasAridEcotone: (flag) => { page.hasAridEcotone = flag; },
