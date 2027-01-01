@@ -6,6 +6,7 @@
 import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { correctScripts } from './corrections.mjs';
 import { nightPlan, trialPlan } from './plan.mjs';
 import { createServer, endProcess, freePort, url } from './server.mjs';
 import { compare, judge } from './verdict.mjs';
@@ -79,6 +80,7 @@ function measure(report) {
     audit: transferAudit && { ...transferAudit, callers: undefined },
     misses: Object.entries(counters).filter(([key]) => key.startsWith('renderPipelineMiss:')),
     errors: problems?.count ? `${problems.count} times ${Object.keys(problems.byMessage)[0]}`.slice(0, 300) : '',
+    messages: Object.keys(problems?.byMessage ?? {}),
     bad: capture?.focus?.passed === false ? 'another window had the focus' : scenario?.settle?.settled === false ? 'the world did not finish loading' : '',
   };
 }
@@ -133,6 +135,7 @@ async function oneRun(job, index, again) {
 
 async function main() {
   let count = 0;
+  for (const line of correctScripts()) console.log(line);
   if (!await freePort()) return 'Stopped: another game server uses the port.';
   for (const job of jobs) {
     for (let index = 0; index < ordersOf(job).length; index++) {

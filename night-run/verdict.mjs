@@ -18,11 +18,19 @@ export function compare(runs, key) {
 const slower = ({ change, noise }) => change > noise;
 const say = (name, { a, b, change, noise }) => `${name} ${ms(a)} off, ${ms(b)} on (${change >= 0 ? '+' : ''}${ms(change)}, noise ${ms(noise)})`;
 
+/** A browser that refuses the page its live link to the local server. It says nothing about the game. */
+const LINK_REFUSED = /websocket|address space|local network/i;
+/** Messages without what differs from run to run: addresses, tokens and numbers. */
+const plain = (run) => [...new Set((run.messages ?? []).map((text) => text.replace(/\w+:\/\/\S+/g, 'an address').replace(/\d+/g, '#')))];
+const faultsOf = (run) => plain(run).filter((text) => !LINK_REFUSED.test(text));
+const crashed = (run) => run.code && !(run.code === 1 && run.messages?.length && !faultsOf(run).length);
+
 /** Faults that decide before any timing is read. */
 function groundwork(job, runs) {
   const [a, b] = ['A', 'B'].map((arm) => runs.filter((run) => run.arm === arm));
   if (a.length < 2 || b.length < 2) return [NOTHING, `only ${a.length} and ${b.length} good runs`];
-  if (b.every((run) => run.errors) && a.every((run) => !run.errors)) return [FAIL, `browser errors only with it on: ${b[0].errors}`];
+  const known = new Set(a.flatMap(plain)), fresh = plain(b[0]).filter((text) => !known.has(text) && b.every((run) => plain(run).includes(text)));
+  if (fresh.length) return [FAIL, `browser errors only with it on: ${fresh[0].slice(0, 300)}`];
   const idle = (job.working ?? []).filter((key) => !(median(b.map((run) => run.measures[key] ?? 0)) > 0));
   if (idle.length) return [NOTHING, `it was not at work: ${idle.join(', ')} stayed 0`];
   const fell = (job.zero ?? []).filter((key) => median(b.map((run) => run.measures[key] ?? 0)) > 0);
@@ -32,8 +40,8 @@ function groundwork(job, runs) {
 
 const JUDGES = {
   works(job, runs) {
-    const [{ code, errors, measures = {} }] = runs, idle = (job.working ?? []).filter((key) => !(measures[key] > 0));
-    if (code || errors) return [FAIL, `exit ${code}. ${errors ?? ''}`];
+    const [run] = runs, { code, errors, measures = {} } = run, idle = (job.working ?? []).filter((key) => !(measures[key] > 0));
+    if (crashed(run) || faultsOf(run).length) return [FAIL, `exit ${code}. ${errors ?? ''}`];
     if (job.gpu && !measures.gpu50) return [FAIL, 'no times from the graphics card'];
     return idle.length ? [CHECK, `ran, but these stayed 0: ${idle.join(', ')}`] : [PASS, 'this kind of run works'];
   },
@@ -100,7 +108,7 @@ const JUDGES = {
     return b.cacheHits > a.cacheHits && b.cacheGenerateMs < a.cacheGenerateMs ? [PASS, words] : [CHECK, words];
   },
   birds(job, runs) {
-    const crash = runs.find((run) => /UniformArrayNode/.test(run.errors ?? '')), birds = Math.max(0, ...runs.map((run) => run.measures.distantBirdFlockSpawns ?? 0));
+    const crash = runs.find((run) => (run.messages ?? []).some((text) => /UniformArrayNode/.test(text))), birds = Math.max(0, ...runs.map((run) => run.measures.distantBirdFlockSpawns ?? 0));
     if (crash) return [FAIL, `the crash came back: ${crash.errors}`];
     return runs.length >= 12 && birds > 0 ? [PASS, `12 runs without it, ${birds} flocks at most`] : [NOTHING, `${runs.length} good runs, ${birds} flocks`];
   },
