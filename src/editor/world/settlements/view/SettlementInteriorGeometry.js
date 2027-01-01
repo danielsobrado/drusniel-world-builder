@@ -230,6 +230,7 @@ export function addRoom(b, building, shell, props, layout = null, mood = NEUTRAL
     b.partition = new RoomTracer(divider.positions, divider.indices);
   }
   if (b.bounceSettings) {
+    if (layout && b.bounceSettings.shellMap) b.shellMap = { shell, floor, height, settings: b.bounceSettings.shellMap };
     b.splitFire = Boolean(b.bounceSettings.splitFire && lights.some(light => !light.sky));
     const surfaces = new RoomSurfaces(b.bounceSettings.reflectance);
     if (b.bounceSettings.transportGrid) surfaces.boxes = [];

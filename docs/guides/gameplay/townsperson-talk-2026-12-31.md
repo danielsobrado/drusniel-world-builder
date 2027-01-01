@@ -63,7 +63,7 @@ pinned.
 ## Not yet
 
 - No real answer has been seen: the model could not be downloaded where this was built. That is
-  [item 111](../../queue/long-run-queue-2026-12-31.md).
+  [item 111](../../queue/long-run-queue-2027-01-01.md).
 - People forget a conversation when it ends, and the simulator never hears of it.
 - Nothing checks an answer against the facts. The simulator's
   [Dialogue Lab](../../../world-simulator/docs/07-narration-and-dialogue-2026-12-18.md) does, with a larger model on a local server.

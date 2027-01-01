@@ -27,6 +27,7 @@ bounce:
     cloth: 1
     ember: 0.3
     props: 0.2
+    furnishings: 0.2
     sky: 0
 
 # Local surface response for generated and streamed rooms. Roughness is the fallback without an ARM map.

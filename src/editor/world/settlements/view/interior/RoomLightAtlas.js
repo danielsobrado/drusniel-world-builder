@@ -100,11 +100,12 @@ export class RoomLightAtlas {
     const sky = vec4(mix(baseSky.rgb, target, factor), baseSky.w);
     const share = split.rgb.div(BYTE).floor().div(SHARE_MAX);
     const gain = range.w.equal(SPLIT).select(mix(vec3(emitters.y), vec3(emitters.x), share), vec3(1));
-    const fire = varying(mix(baseFire, result.rgb.mul(gain), factor));
+    const fire = mix(baseFire, result.rgb.mul(gain), factor);
     const strength = split.w.lessThan(0).select(emitters.x, emitters.y).mul(split.w.abs());
     const direction = split.rgb.mod(BYTE).sub(HEARTH_BIT).div(POWER_MASK);
     const highlight = varying(vec4(direction.mul(strength), strength));
-    return { fire, sky, tint: range.w.equal(TINT).select(result.rgb, vec3(0)), highlight };
+    const hearth = range.w.equal(SPLIT).select(share.x, 0).mul(factor);
+    return { fire, hearth, sky, tint: range.w.equal(TINT).select(result.rgb, vec3(0)), highlight };
   }
 
   dispose() {

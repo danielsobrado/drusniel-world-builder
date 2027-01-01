@@ -37,6 +37,7 @@ export class RoomTransport {
     this.enabled.value = 0;
     this.source.value.w = 0;
     this.wear?.clear();
+    this.shellMap?.clear();
     this.visibility.tree?.clear();
     this.visibility.count.value = this.visibility.walls.value = 0;
   }
@@ -131,6 +132,7 @@ export class RoomTransport {
   dispose() {
     this.clear();
     this.wear?.dispose();
+    this.shellMap?.dispose();
     this.visibility.dispose();
     this.kernel.dispose();
     this.input.dispose();

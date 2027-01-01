@@ -10,6 +10,7 @@ import { InteriorBuilder } from './InteriorBuilder.js';
 import { worktopHeights } from './Worktops.js';
 import { fittedLayout } from './InteriorConstruction.js';
 import { frameRole } from './InteriorRoomIndex.js';
+import { bakeShell } from './RoomShellBake.js';
 import { lightChannels } from './InteriorLightRanges.js';
 
 /** Trace once against the geometry that will be visible at the end of the dissolve. */
@@ -43,6 +44,12 @@ export function bakeRoomUpdate({ building, recipe, limits, lighting, lightOnly, 
         if (bounce.meshShadows) {
           const tree = packShadowTree(builder.bounce.tracer, builder.firstFurnitureTriangle, levels.floor);
           if (tree) groups[0].shadowTree = tree;
+        }
+        if (builder.shellMap) {
+          groups[0].shellMap = bakeShell(builder, shell, levels, bounce.shellMap);
+          // The wide pool before the fire, not the flames behind the jambs, models what stands in the room.
+          const [x, y, z] = builder.lights.filter(light => light.hearth).at(-1)?.at ?? [];
+          if (z !== undefined) groups[0].hearthAt = [x, y - levels.floor, z];
         }
         groups[0].transport = bakeTransport(builder.bounce, shell, levels, bounce.transportGrid);
       }

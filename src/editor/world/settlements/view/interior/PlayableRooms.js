@@ -1,5 +1,6 @@
 import { interiorLighting } from '../../../../../config/InteriorLighting.js';
 import { InteriorResidency } from './InteriorResidency.js';
+import { RoomShellMap } from './RoomShellMap.js';
 import { RoomWearField } from './RoomWearField.js';
 import { RoomAtmosphere } from './RoomAtmosphere.js';
 import { RoomTransport } from './RoomTransport.js';
@@ -23,6 +24,10 @@ export function playableRooms(view) {
     transfer.transportGrid = profile.transport.grid;
     transfer.meshShadows = profile.transport.meshShadows;
     owner.atlas.transport = new RoomTransport(profile.transport, owner.atlas.emitters, profile.torch);
+    if (profile.shellMap) {
+      transfer.shellMap = profile.shellMap.bake;
+      owner.atlas.transport.shellMap = new RoomShellMap(owner.atlas.transport, owner.atlas.weight, profile.shellMap);
+    }
     if (profile.ageing) {
       const { cell, clearance, chipRate, chipSize } = profile.ageing;
       transfer.ageing = { cell, clearance, chipRate, chipSize };

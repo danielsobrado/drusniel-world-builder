@@ -5,7 +5,7 @@ highlightGain: 1.35
 atlasSide: 256
 atlasRowsPerLayer: 16
 # Most bytes one refined room may hold. A larger one keeps its standard look.
-updateBytes: 3145728
+updateBytes: 4194304
 transport:
   grid: [4, 2, 4]
   colour: [1, 0.52, 0.22]
@@ -24,6 +24,29 @@ transport:
   specularGain: 0.48
   edge: 0.32
   hand: [0.25, -0.32, -0.38]
+# The light on a room's floor, walls and ceiling, traced into one texture so that furniture and timber
+# throw soft shadows there. Lengths in metres.
+shellMap:
+  bake:
+    side: 208
+    texel: 0.065
+    # Surfaces this close to the shell, and this square to it, take their light from the map.
+    floorReach: 0.05
+    wallReach: 0.16
+    facing: 0.9
+    # Rays to each light, and the radius of a candle's and a hearth's flame.
+    samples: 16
+    flame: 0.035
+    hearthFlame: 0.17
+    bounceRays: 40
+    bounceSpacing: 0.42
+    openness: { rays: 14, reach: 1.1, strength: 0.85 }
+  # Daylight in the refined room comes from its windows and door, less from nowhere.
+  daylight: { openings: 2.1, ambient: 0.32 }
+  # Firelight glancing off worn boards and dressed stone. Spread stands for the width of the flames.
+  sheen: { strength: 1.6, spread: 0.06 }
+  # How far the grain and joints of a surface turn it to the light. Wrap is the light from no one direction.
+  relief: { strength: 2, wrap: 0.35, range: [0.35, 1.9] }
 ageing:
   side: 128
   cell: 0.24

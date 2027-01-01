@@ -28,14 +28,14 @@ export function flicker(spread = 0, point = positionLocal, clock = time) {
   return sin(clock.mul(7.3).add(slow)).mul(sin(clock.mul(11.9).add(fast))).mul(0.09).add(FIRE_MEAN);
 }
 
-/** Evaluate both clocks in the vertex stage. Each pair is the sum of the incident source vectors. */
+/** Both clocks, for the vertex stage. Each pair is the sum of the incident source vectors. */
 export function sourceFlicker(settings, packed = attribute('firePhase', 'vec4'), clock = time) {
   const { hearth, candle, drift, amplitude } = settings;
   const h = clock.mul(hearth).add(sin(clock.mul(drift)));
   const c = clock.mul(candle).sub(sin(clock.mul(drift)));
   const waves = vec4(sin(h), cos(h), sin(c), cos(c));
   const weights = packed.mul(255).sub(CENTER).div(SCALE);
-  return varying(clamp(dot(waves, weights), -1, 1).mul(amplitude).add(FIRE_MEAN));
+  return clamp(dot(waves, weights), -1, 1).mul(amplitude).add(FIRE_MEAN);
 }
 
 const additive = () => new THREE.MeshBasicNodeMaterial({
@@ -52,7 +52,7 @@ const additive = () => new THREE.MeshBasicNodeMaterial({
  * its ragged edge. The vertex colour scales its brightness.
  */
 export function flameMaterial(spread = 0, emitters = null) {
-  const motion = emitters ? sourceFlicker(emitters) : flicker(spread);
+  const motion = emitters ? varying(sourceFlicker(emitters)) : flicker(spread);
   const noise = worldNoiseField(WORLD_NOISE_LAYERS.sky);
   const material = additive();
   // Wider candle cards carry the warm fringe around the wick in the same draw.

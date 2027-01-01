@@ -64,6 +64,7 @@ export function* stageFrame(state, groups, maxBytes, handoff) {
   }
   const { probes, probeFloor, probeHeight } = groups[0];
   if (groups[0].transport) state.atlas?.transport?.install(room, groups[0].transport, probeFloor, probeHeight, groups[0].visibility, useTree ? tree : null);
+  state.atlas?.transport?.shellMap?.install(room, groups[0].shellMap, probeHeight, groups[0].hearthAt);
   state.atlas?.transport?.wear?.install(useAge ? age : null);
   if (probes) state.atlas?.probes.install(room, probes, probeFloor, probeHeight);
   state.patch = excludeRoom(room.meshes, room.ranges);

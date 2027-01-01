@@ -3365,6 +3365,18 @@ were trimmed and levelled offline but not heard in game.
   Qwen3 4B.
 - **Afterwards:** turn the setting off and remove the download; `caches.keys()` lists no `webllm` store.
 
+### 112. Shadows on room floors and walls · look and cost
+
+- Added 2027-01-01. Not approved to run. Same preconditions as item 56, at a SHA with `shellMap` in `config/interior-lighting.yaml`.
+- **Why:** [the shadow texture](../plans/interior-hybrid-gi/local-qa-2027-01-01.md#shadows-on-floors-and-walls) is on by default and was seen only on
+  a software GPU, one room at a time and outside the game.
+- **Compare** `?qaVisual=1&interiorGI=nearby` with the same address and `&interiorShadows=0`, at noon, dusk and night, in a tavern, a house, a
+  shop and a chapel of Marlne, then a house in Contia. Follow the four steps of that section.
+- **Record:** GPU p50 and p95 standing in the middle of each room, 30 s each; the worst frame on entry; seconds from approach to the refined room, cold
+  and warm; GPU memory; every console error.
+- **Refuse** it if p95 rises by more than 2 ms or a room drops below 60 FPS, if shadows crawl or jump, or if any shader fails to compile. Then set
+  `shellMap` to `null` until fixed.
+
 ## Findings waiting for the 0B report
 
 Recorded 2026-12-01, from reading the code at `1643ea82` (nothing run):

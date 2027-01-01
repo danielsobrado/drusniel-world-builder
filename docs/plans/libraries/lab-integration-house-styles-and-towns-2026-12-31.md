@@ -261,7 +261,7 @@ Burg 21 wears `old-market`, with two baked sets. Take one `black-setts` town wit
 ### PR 30: one key for all towns, small records, a limit that fits (world builder)
 
 **Largely done with PR 23.** The key follows the finished recipe, lab meshes may take 192 MiB in a database of their own beside the 256 of everything else (2026-12-31; before, both shared one of 448), and records are packed. They are packed without loss, so a kept mesh is the built one bit for bit and the table below was not needed.
-Open: step 4, more reads at once, only if item 92 of the [queue](../../queue/long-run-queue-2026-12-31.md) shows that reads hold a second visit up.
+Open: step 4, more reads at once, only if item 92 of the [queue](../../queue/long-run-queue-2027-01-01.md) shows that reads hold a second visit up.
 
 **Goal.** Any design is built once on a PC, and a region's designs fit on disk.
 

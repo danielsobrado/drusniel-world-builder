@@ -1,10 +1,11 @@
 import * as THREE from 'three/webgpu';
-import { attribute, float, fwidth, mix, sin, smoothstep, texture, uv, vec3 } from 'three/tsl';
+import { attribute, float, fwidth, mix, normalLocal, sin, smoothstep, texture, uv, varying, vec2, vec3, vec4 } from 'three/tsl';
 import { WORLD_NOISE_LAYERS } from '../../../../stylized/worldNoiseLayout.js';
 import { worldNoiseField } from '../../../../stylized/worldNoise.js';
 import { getForgedIronPbrMaps } from '../../../../assets/detailPbrMaps.js';
 import { gradeTownMaterial } from '../../../../../render/materials/townGrade.js';
 import { openingLight, openingNight, paneLight, roomFireGain } from './OpeningLight.js';
+import { fireSheen, reliefGain } from './RoomShellMap.js';
 import { weatherSurface } from './RoomWeathering.js';
 import { materialDetail } from './RoomMicrodetail.js';
 import { plainFinish, roomSurface } from './RoomSurface.js';
@@ -18,18 +19,33 @@ const RELIEF = 0.75;
 /** Which of a town's surface sets each textured interior material wears. */
 const SURFACE_ROLE = Object.freeze({ wood: 'timber', plaster: 'plaster', stone: 'stone', props: 'props', furnishings: 'furnishings' });
 
+/** What lies against a room's floor and walls and takes its light from their map. Small ware keeps its vertices', and its interpolators. */
+const MAPPED = new Set(['wood', 'plaster', 'stone', 'cloth', 'props', 'furnishings']);
+
 /**
  * A room surface. Unlit by the scene — the sun does not reach indoors — and lit
  * instead by what was baked into its vertices (InteriorBuilder): the fire and
  * candles, and the daylight of its openings, which goes with the day.
  */
-function lit(base, glow, response, surface) {
+function lit(base, glow, response, surface, key = null) {
   const baseFire = attribute('fire', 'vec3');
   const sample = response?.atlas?.sample(baseFire, attribute('sky', 'vec4'));
-  const fire = sample?.fire ?? baseFire;
-  const motion = response?.emitters ? sourceFlicker(response.emitters) : flicker(response?.fireSpread);
+  const map = response?.atlas?.transport?.shellMap;
+  if (map) sample.daylight = map.daylight(map.inside());
+  const shell = map && MAPPED.has(key) ? { ...map.sample(), relief: map.relief, daylight: map.daylight(1) } : null;
+  // WebGPU gives a material sixteen interpolators, so each scalar rides with a colour or another scalar.
+  const baked = sample ? varying(vec4(sample.fire, shell ? shell.mask : 0)) : vec4(baseFire, 0);
+  const beat = response?.emitters && varying(vec2(sourceFlicker(response.emitters), shell ? sample.hearth : 0));
+  const covered = baked.w.clamp(0, 1);
+  if (shell) sample.shell = Object.assign(shell, { covered });
+  const arriving = shell ? mix(baked.rgb, shell.fire, covered) : baked.rgb;
+  const turned = shell && surface?.normal && !surface.metal;
+  const hearth = beat ? beat.y.clamp(0, 1) : 0;
+  const lean = turned && mix(map.hearthLean().mul(hearth), shell.lean, covered);
+  const fire = turned ? arriving.mul(reliefGain(surface.normal, normalLocal.normalize(), lean, map.relief)) : arriving;
+  const motion = beat ? beat.x : flicker(response?.fireSpread);
   const modulation = response ? mix(FIRE_MEAN, motion, smoothstep(0, response.fireThreshold, fire.r)) : flicker();
-  const local = AMBIENT.add(fire.mul(modulation)).mul(roomFireGain);
+  const local = AMBIENT.mul(shell ? mix(1, shell.open, covered) : 1).add(fire.mul(modulation)).mul(roomFireGain);
   const transport = response?.atlas?.transport;
   const atlas = surface?.metal && response?.atlas;
   const probe = atlas ? atlas.probes.sample(atlas.range.w.greaterThan(0)).mul(atlas.weight) : null;
@@ -38,7 +54,9 @@ function lit(base, glow, response, surface) {
   const receiver = response?.shaft || surface?.metal
     ? { ...surface, shaft: response.shaft, environment: response.environment, local, probe, highlight, radiance } : surface;
   const room = openingLight(glow, receiver, light => base.mul(local.add(light)), sample);
-  return transport ? room.add(transport.sample(surface, base)) : room;
+  const sheen = turned ? fireSheen(surface, lean, arriving.mul(modulation).mul(roomFireGain), map.sheen) : null;
+  const shown = sheen ? room.add(sheen) : room;
+  return transport ? shown.add(transport.sample(surface, base)) : shown;
 }
 
 /**
@@ -73,17 +91,17 @@ export function litMaterial(set, contrast = 1, glow = null, response = null, key
   const tint = attribute('color', 'vec4').rgb.mul(surface?.tint ?? 1);
   if (wareFinishes && surface) {
     const finish = plainFinish(surface, uv(), tint);
-    material.colorNode = lit(tint.mul(finish.metal.oneMinus()), glow, response, finish);
+    material.colorNode = lit(tint.mul(finish.metal.oneMinus()), glow, response, finish, key);
     return material;
   }
   if (!set) {
-    material.colorNode = lit(tint, glow, response, surface);
+    material.colorNode = lit(tint, glow, response, surface, key);
     return material;
   }
   const print = texture(set.color, uv()).rgb;
   // The set's own mean, from its smallest mip, so calming it keeps its tone.
   const calm = contrast < 1 ? mix(texture(set.color, uv()).level(12).rgb, print, contrast) : print;
-  material.colorNode = lit(calm.mul(tint).mul(relief(arm, normal)), glow, response, surface);
+  material.colorNode = lit(calm.mul(tint).mul(relief(arm, normal)), glow, response, surface, key);
   return material;
 }
 
@@ -98,7 +116,7 @@ function clothMaterial(glow, response) {
   const footprint = fwidth(thread);
   const resolved = smoothstep(1, Math.PI, footprint.x.max(footprint.y)).oneMinus();
   const weave = sin(thread.x).mul(sin(thread.y)).mul(resolved).mul(0.06).add(0.97);
-  material.colorNode = lit(attribute('color', 'vec4').rgb.mul(grit.mul(0.5).add(0.75)).mul(weave), glow, response);
+  material.colorNode = lit(attribute('color', 'vec4').rgb.mul(grit.mul(0.5).add(0.75)).mul(weave), glow, response, null, 'cloth');
   return material;
 }
 

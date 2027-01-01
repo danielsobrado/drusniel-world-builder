@@ -1,6 +1,7 @@
 import { InteriorNumericBuffer } from './InteriorNumericBuffer.js';
 import { HEARTH_BIT, POWER_MASK } from './RoomLightPacking.js';
 import { FireTransfer, share } from './FireTransfer.js';
+import { onShell } from './RoomShellLayout.js';
 import { frameRole } from './InteriorRoomIndex.js';
 import { drainJob } from '../../SettlementArrayJobs.js';
 import { writeWindowFrame } from './WindowFrame.js';
@@ -58,9 +59,9 @@ export const INTERIOR_MATERIALS = Object.freeze([
 ]);
 
 // Keep the hot vertex loop uniform across panes, hearths and individual wicks.
-function prepareLight({ at, radius, dir, color, strength, fill, focus, sky, opening, hearth, indirect, gain }) {
+function prepareLight({ at, radius, dir, color, strength, fill, focus, sky, opening, hearth, indirect, gain, wicks }) {
   const limit = radius * RANGE;
-  return { at, radius, dir, color, strength, fill, focus, sky, opening: opening ?? 0, hearth, indirect, gain, limit, limitSquared: limit * limit };
+  return { at, radius, dir, color, strength, fill, focus, sky, opening: opening ?? 0, hearth, indirect, gain, wicks, limit, limitSquared: limit * limit };
 }
 
 export class InteriorBuilder {
@@ -73,6 +74,7 @@ export class InteriorBuilder {
     this.splitFire = false;
     this.wrap = WRAP;
     this.shadowed = SHADOWED;
+    this.shadowFloor = SHADOW_FLOOR;
   }
 
   /**
@@ -83,6 +85,8 @@ export class InteriorBuilder {
   enter(building, lights = [], occlusion = null, shadow = null, windows = null) {
     this.windows = windows;
     this.contacts = null;
+    /** Surfaces lit by the room's own map (RoomShellBake) keep its shade out of their colour. */
+    this.shellMap = null;
     this.panes = 0;
     if (windows) for (const light of lights) if (light.sky && light.opening) this.panes |= light.opening;
     this.bounce = null;
@@ -176,10 +180,10 @@ export class InteriorBuilder {
         if (source.sky && source.opening > 0) this.windowMask &= ~source.opening;
         continue;
       }
-      // Behind furniture only what bounces off the room reaches.
-      const blocked = shadow && reach > SHADOW_FLOOR && shadow(point, n, at);
+      // Behind furniture only what bounces off the room reaches. A soft shadow hides a share of the light.
+      const blocked = shadow && reach > this.shadowFloor ? Number(shadow(point, n, at)) : 0;
       if (blocked) {
-        reach *= shadowed;
+        reach *= 1 - blocked * (1 - shadowed);
         if (source.sky && source.opening > 0) this.windowMask &= ~source.opening;
       }
       // Applied last: which windows a point can see does not depend on the room's mood.
@@ -196,6 +200,12 @@ export class InteriorBuilder {
           sz = dz / distance;
         }
         transfer?.add(index, color[0] * reach);
+        if (this.flux) {
+          const lean = color[0] * reach / distance;
+          this.flux[0] += dx * lean;
+          this.flux[1] += dy * lean;
+          this.flux[2] += dz * lean;
+        }
         if (this.splitFire && source.hearth) {
           light[6] += color[0] * reach;
           light[7] += color[1] * reach;
@@ -219,7 +229,8 @@ export class InteriorBuilder {
     const bounced = this.bounce && this.bounceSettings.reflectance[this.materialKey] ? this.bounce.at(point, n, Boolean(this.nearBases)) : null;
     const light = this.lightAt(point, n);
     // Baked into the colour, so it shades the ambient term as well as the lights.
-    const open = this.occlusion ? this.occlusion(point, n) : 1;
+    const mapped = this.shellMap && frameRole(this.materialKey) && onShell(point, n, this.shellMap, this.shellMap.settings);
+    const open = this.occlusion && !mapped ? this.occlusion(point, n) : 1;
     // Traced light already met whatever stands near, so the occlusion in the colour is taken back out of it.
     if (bounced) {
       const visibility = this.bounceGain ? this.bounce.visibility ?? 1 : 1;
@@ -238,7 +249,7 @@ export class InteriorBuilder {
       const transfer = 1 - n[1] * (1 - this.contacts.shade(point, this.scanBases));
       for (let i = 0; i < light.length; i++) light[i] *= transfer;
     }
-    const contact = this.nearBases ? this.contacts.shade(point, this.nearBases) : 1;
+    const contact = this.nearBases && !mapped ? this.contacts.shade(point, this.nearBases) : 1;
     this.store(point, n, color, open * contact, u, v, light[0], light[1], light[2],
       this.group.windowFrame ? packOpenings(light[3], light[4], light[5], this.angle) : 0);
   }

@@ -1,6 +1,6 @@
 # GPU-resident rendering with no readbacks in normal play
 
-31 December 2026 · Design based on main [2bb53060](https://github.com/danielsobrado/drusniel-world-builder/commit/2bb53060b9e5cfcf2499ee4f349630dd4d605f5a) · [Project status](../../status.md) · [Native queue](../../queue/long-run-queue-2026-12-31.md)
+31 December 2026 · Design based on main [2bb53060](https://github.com/danielsobrado/drusniel-world-builder/commit/2bb53060b9e5cfcf2499ee4f349630dd4d605f5a) · [Project status](../../status.md) · [Native queue](../../queue/long-run-queue-2027-01-01.md)
 
 ## Decision
 
@@ -16,7 +16,7 @@ First vertical slice: one dense ground-plant family on the rainforest and coast 
 |---|---|
 | [Frame architecture report](../../reports/performance/frame-architecture-2026-12-31.md), RTX 4080, 720p, Hatleham at `96a1edb43`. CPU p50 around 14 ms, sampled render GPU p50 around 4.2 ms. The analysis attributes 6.3 ms to submitting 414 draws, almost all full refreshes. Presented p95 around 32 ms. | Target repeated node, binding and submission work, and investigate the slow frames separately. Even removing half of that 6.3 ms would save about 3.15 ms of CPU at the median. It would not explain the entire tail. |
 | Same report, later `105a53d85` street test. Culling works, yet 61.7–64.1 FPS off and 61.7–63.4 on overlap. The earlier 19–61% triangle saving was a pose test. | Keep the existing culler as a control. Do not count hidden instances as saved JS submissions or repeat the rejected general terrain Hi-Z experiment. |
-| Coast at `96a1edb43` with draw reuse and cost history, 6.4–6.5 ms frame p50, GPU 2.25–2.26 ms. [Queue item 101](../../queue/long-run-queue-2026-12-31.md) at `51b3e3d9c`, deciduous route, default rock arm 12.9–13.3 ms frame p50, GPU 3.83–4.00 ms. | Use both. A system that helps only Hatleham can make the coast slower. Recheck at the actual play resolution and on the slower GPU before assuming spare GPU time. |
+| Coast at `96a1edb43` with draw reuse and cost history, 6.4–6.5 ms frame p50, GPU 2.25–2.26 ms. [Queue item 101](../../queue/long-run-queue-2027-01-01.md) at `51b3e3d9c`, deciduous route, default rock arm 12.9–13.3 ms frame p50, GPU 3.83–4.00 ms. | Use both. A system that helps only Hatleham can make the coast slower. Recheck at the actual play resolution and on the slower GPU before assuming spare GPU time. |
 | [r187 batching inventory](../../qa/three-r187/p04-batching-inventory-2026-11-26.md) found no worthwhile generic batch conversion. [Staged exits and grass](../../reports/performance/staged-exits-and-grass-2026-12-31.md) records a repeat town visit with 56 hits, 125 ms generation and 36.3 s to settle. | Measure CPU cost by family again. Separate steady rendering, first draw and arrival. A faster worker or more cached data cannot be credited with an FPS win. |
 
 These are historical samples from different revisions. Render timestamps exclude work such as compute and uploads. CPU and GPU overlap. Subtracting the GPU median from the CPU median does not give a safe compute budget. This extends the [earlier architecture experiments](visibility-residency-and-frame-cost-2026-12-31.md) and [shared GPU work](../rendering/shared-gpu-environment-optimization-2026-12-13.md).

@@ -15,7 +15,7 @@ A shared default must win on appearance and speed. The [comparison protocol](lab
 
 Audit snapshot on 30 December 2026, World Builder `3c03e95`. The [game settings](../../../config/labs.yaml) use
 library houses, baked town surfaces, rock packs and Valleys variants on terrain ID 6. The current visual control
-keeps all of that. The older generator comparisons in [queue](../../queue/long-run-queue-2026-12-31.md) items
+keeps all of that. The older generator comparisons in [queue](../../queue/long-run-queue-2027-01-01.md) items
 93, 95 and 97 answer different questions. Capture them separately. If a failed check changes the control, freeze it again.
 
 | Owner | Reusable output | Where it meets the game |

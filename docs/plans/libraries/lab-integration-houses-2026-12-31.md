@@ -108,7 +108,7 @@ change generators in the library first.**
 The follow-up [visual phase](lab-integration-visual-cohesion-2026-12-31.md) covers the workmanship, relief, windows, planting and
 distance comparisons. Keep the PR 11 generator comparison separate from the finish comparison.
 
-**Done on 2026-12-30,** except the acceptance on the PC (item 95 of the [queue](../../queue/long-run-queue-2026-12-31.md)). It differs from the text below: the switch is `townHouses: library` in `config/labs.yaml`, on, with `?townHouses=workshop` for a comparison;
+**Done on 2026-12-30,** except the acceptance on the PC (item 95 of the [queue](../../queue/long-run-queue-2027-01-01.md)). It differs from the text below: the switch is `townHouses: library` in `config/labs.yaml`, on, with `?townHouses=workshop` for a comparison;
 near is the library's `street` and far its `middle`, since its `far` lost the shape of a house at 84 m; the houses are routed in `SettlementMeshWorkerClient.js`, not in `SettlementMeshData.js`. Against ours, over 154 houses:
 near triangles 1.03 at the median and 1.89 at most, footprint within 8 cm, roof top within 0.71 m.
 
@@ -173,7 +173,7 @@ Baselines: town GPU p50 20.4 ms on that laptop since 25 Dec 2026 ([performance p
 
 ## The House Lab of 31 December (world builder)
 
-**Done on 2026-12-31:** the pin moved from `d621c03` to `ebabb91`, 25 commits. The look on the PC is item 106 of the [queue](../../queue/long-run-queue-2026-12-31.md).
+**Done on 2026-12-31:** the pin moved from `d621c03` to `ebabb91`, 25 commits. The look on the PC is item 106 of the [queue](../../queue/long-run-queue-2027-01-01.md).
 
 - **Houses:** all 154 designs change a little. Stone ground floors lose the diagonal braces under the beam, fewer X-braces stand beside windows, the bars of arched windows follow the arch, and the eaves boards sit closer to the
   roof. Recipes and dressings read the same. No door or window is lost, none moves more than 3.5 cm, and no footprint more than 3 cm, so `SettlementDoors.generated.js` and its neighbours still fit.
@@ -202,7 +202,7 @@ keeps and halls go through it; a recipe the library refuses is built by ours, wi
 - **Threads:** as for houses, a far castle is built without its near mesh. A shell takes 2 to 51 ms, against 0.14 to 1.4 s for both of our tiers.
 - **Skylines need no new key.** The district boxes come from the catalogue and our own tower sizes (`SettlementSkylineFortifications.js`), not from a mesh of the library, so the library's version would only throw good records away.
 
-**Left:** the look and cost of a capital (item 107 of the [queue](../../queue/long-run-queue-2026-12-31.md)), then `townCastles: library` and a week of ordinary play; props; dwarven holds (`dwarvenMasonry.js`).
+**Left:** the look and cost of a capital (item 107 of the [queue](../../queue/long-run-queue-2027-01-01.md)), then `townCastles: library` and a week of ordinary play; props; dwarven holds (`dwarvenMasonry.js`).
 
 **Goal.** Everything `SettlementBuildingCatalog.js` names comes from the library, except the grown and formed buildings, which are ours alone (`src/editor/world/settlements/formed/`).
 
@@ -217,7 +217,7 @@ keeps and halls go through it; a recipe the library refuses is built by ours, wi
 
 ## PR 12: walls (world builder)
 
-**Done on 2026-12-30,** except the look at them on the PC (item 98 of the [queue](../../queue/long-run-queue-2026-12-31.md)). `walls: library` in `config/labs.yaml` is on; `?walls=workshop` compares.
+**Done on 2026-12-30,** except the look at them on the PC (item 98 of the [queue](../../queue/long-run-queue-2027-01-01.md)). `walls: library` in `config/labs.yaml` is on; `?walls=workshop` compares.
 
 - **Where it joins:** the library offers the two halves of `generateWall`, `planWall` and `buildWallPiece`. Our two construction workers call them through `src/labs/walls.js`, so records, edits, collision, levels and streaming are untouched, and `known` was not needed.
 - **The same walls:** after PR 9 both copies hold the same code. `test/lab-walls.test.js` compares all seven styles, with an arch, on uneven ground: equal plans, and vertices within 0.1 mm at every level. A new version of the library that builds another wall fails there.

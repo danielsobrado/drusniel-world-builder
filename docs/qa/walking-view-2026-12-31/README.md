@@ -5,7 +5,7 @@ Ground relief, soft background and tree hiding, each off and on from the same sp
 
 **These are software pictures**: headless Chromium, WebGL fallback on SwiftShader, 960 × 540 a frame, 10 o'clock, in Ilondar. They
 show the look, not the speed, and WebGPU on a graphics card is still to be seen
-([queue item 103](../../queue/long-run-queue-2026-12-31.md)). Clouds, leaves and animals move between two frames. The far trees
+([queue item 103](../../queue/long-run-queue-2027-01-01.md)). Clouds, leaves and animals move between two frames. The far trees
 may still be streaming in.
 
 | Picture | Where |

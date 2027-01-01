@@ -13,7 +13,7 @@ Part of the [lab integration plan](lab-integration-plan-2026-12-31.md). PRs 7, 8
 - **Bodies are built again on every visit.** We pass no `cacheBytes`, and the default keeps nothing.
 
 **Baselines.** Market square of Hatleham, RTX 5050 laptop, 1280 × 720: 14.9 ms with the library against 14.7 without, 15 draw calls each
-([queue item 86](../../queue/long-run-queue-2026-12-31.md)). That run is older than the current library commit. Building the two crowd levels of one body took 86 to 206 ms in a worker-like
+([queue item 86](../../queue/long-run-queue-2027-01-01.md)). That run is older than the current library commit. Building the two crowd levels of one body took 86 to 206 ms in a worker-like
 run (measured here), for 1.4 to 1.6 MB with motion.
 
 ## PR 7: options for the resident mapping (NPCs)
@@ -101,7 +101,7 @@ The library has six races and eleven kinds of creature, so the four peoples need
 
 `Wardrobe.js` and `simulatedPerson.js` stay: the library path uses the first and the casting uses the second. Check each file's importers again at the time.
 
-**Fighting** uses the library's `strike`, `hurt` and `fall` since 2026-12-31, tested in code; the native look and cost are item 102 of the [queue](../../queue/long-run-queue-2026-12-31.md). Hits are still found by a radius and a height for each body, as before.
+**Fighting** uses the library's `strike`, `hurt` and `fall` since 2026-12-31, tested in code; the native look and cost are item 102 of the [queue](../../queue/long-run-queue-2027-01-01.md). Hits are still found by a radius and a height for each body, as before.
 
 **Saves.** Slain and met people are stored by id, so they are not affected. **Rollback:** by commit.
 

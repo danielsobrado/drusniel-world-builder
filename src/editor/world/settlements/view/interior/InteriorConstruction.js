@@ -2,6 +2,7 @@ import { roomHeight, HOUSE_SHELL } from '../SettlementInteriorGeometry.js';
 import { hashInts } from '../../SettlementProfile.js';
 import { planRoom } from './RoomPlan.js';
 import { drawPiece } from './RoomFurnitureMesh.js';
+import { drawFurnishing } from './RoomFurnishings.js';
 import { interiorContext, interiorFinish, validateFinish } from './InteriorFinish.js';
 import { drawInteriorFrame } from './InteriorFrame.js';
 import { drawTrestle } from './TrestleFurniture.js';
@@ -19,7 +20,9 @@ function fits(shell, height, windows, frame, limits) {
     && (!windows || bearing >= SIDE_PANE.sill + SIDE_PANE.height + limits.minWindowWidth);
 }
 
+/** The pack's furnishings are shared with the standard room, so both must draw the same ones. */
 function furnish(b, p, floor, height, props, recipe) {
+  if (drawFurnishing(b, p, floor, props)) return;
   const { timber, seed } = recipe;
   const id = hashInts(seed, Math.round(p.x * 1000), Math.round((p.z ?? p.z0) * 1000));
   if (p.type === 'table' || (p.type === 'bench' && !p.back)) {

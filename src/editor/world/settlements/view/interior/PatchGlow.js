@@ -1,5 +1,5 @@
 import { Color } from 'three/webgpu';
-import { abs, clamp, dot, float, floor, length, max, min, normalLocal, smoothstep, uniform, varying, vec3 } from 'three/tsl';
+import { abs, clamp, dot, float, floor, length, max, min, normalLocal, smoothstep, uniform, vec3 } from 'three/tsl';
 import { SIDE_PANE } from './WindowFrame.js';
 
 const DROP = SIDE_PANE.sill + SIDE_PANE.height / 2;
@@ -51,7 +51,7 @@ function well({ radius, wrap }, to, normal) {
 /**
  * Enchanted light welling up from where the sun through a side window lands, as a
  * share of that sun. An art effect: the real bounce is far too weak to see. One light
- * moves with the sun and is worked out per vertex, so it needs no baked data and no scene light.
+ * moves with the sun and is meant for the vertex stage, so it needs no baked data and no scene light.
  * It is soft enough to pass over furniture, which does not shade it.
  *
  * @param local the vertex in its room: from the left pane, from the right pane, from the middle, above the panes' centre
@@ -75,7 +75,7 @@ export function patchGlow(glow, sun, local, side, forward, right, front, mask = 
   const [leftPane, rightPane] = panes(mask);
   const visible = fromRight.select(rightPane, leftPane);
   const energy = glow.sunlight ? lit.mul(abs(side)) : lit;
-  return varying(glow.colour.mul(well(glow, to, roomNormal(right, front)).mul(energy).mul(visible)));
+  return glow.colour.mul(well(glow, to, roomNormal(right, front)).mul(energy).mul(visible));
 }
 
 /** After dark both panes give back the day they have stored. `night` is 0 by day and 1 at night. */
@@ -85,7 +85,7 @@ export function paneAfterglow(glow, local, right, front, night, mask = float(3))
   const left = vec3(local.x.negate().add(glow.lift), up, along), far = vec3(local.y.sub(glow.lift), up, along);
   const [a, b] = panes(mask);
   const light = well(glow, left, normal).mul(a).add(well(glow, far, normal).mul(b));
-  return varying(glow.afterglow.mul(light.mul(night)));
+  return glow.afterglow.mul(light.mul(night));
 }
 
 /** What the glass itself shows of it. */

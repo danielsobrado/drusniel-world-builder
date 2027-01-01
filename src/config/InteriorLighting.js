@@ -37,6 +37,14 @@ export function registerInteriorLighting(config, search) {
     || ![age.soot, age.grime, age.polish, age.damp, age.chipRate].every(v => Number.isFinite(v) && v >= 0 && v <= 1))) {
     throw new Error('Invalid room ageing profile');
   }
+  const map = config.shellMap;
+  if (map) {
+    const { bake, relief, daylight, sheen } = map;
+    if (!bounded(bake.side, 64, 512) || !bounded(bake.samples, 1, 64) || !bounded(bake.bounceRays, 8, 512) || !bounded(bake.openness.rays, 4, 128)
+      || ![bake.texel, bake.floorReach, bake.wallReach, bake.flame, bake.hearthFlame, bake.bounceSpacing, bake.openness.reach, relief.wrap, daylight.openings, daylight.ambient].every(positive)
+      || !(bake.facing > 0.71 && bake.facing < 1) || !(relief.strength >= 0 && relief.strength <= 4) || !(sheen.strength >= 0 && sheen.strength <= 4) || !(sheen.spread >= 0 && sheen.spread <= 1)
+      || !(relief.range[0] > 0 && relief.range[0] <= 1 && relief.range[1] >= 1 && relief.range[1] <= 4)) throw new Error('Invalid room shell map');
+  }
   if (a && (!bounded(a.depthSide, 16, 128) || !bounded(a.samples, 2, 12) || !bounded(a.dustLayers, 0, 5)
     || !(a.anisotropy >= 0 && a.anisotropy <= 0.75) || !(a.torchFill >= 0 && a.torchFill <= 1)
     || ![a.sunStep, a.entranceFade, a.referenceDaylight].every(positive))) throw new Error('Invalid room atmosphere');
@@ -48,6 +56,7 @@ export function registerInteriorLighting(config, search) {
   }
   settings = ['base', 'nearby', 'landmark'].includes(mode)
     ? { ...config, mode,
+      shellMap: search.get('interiorShadows') === '0' ? null : map,
       ageing: search.get('interiorAgeing') === '0' ? null : age,
       atmosphere: search.get('interiorAir') === '0' ? null : a,
       microdetail: search.get('interiorDetail') === '0' ? null : config.microdetail,
