@@ -1,5 +1,6 @@
 import * as THREE from 'three/webgpu';
-import { attribute, color, float, mix, normalMap, positionWorld, smoothstep, step, uv, vec2 } from 'three/tsl';
+import { attribute, color, float, mix, normalMap, normalWorld, positionWorld, smoothstep, step, uv, vec2 } from 'three/tsl';
+import { lampGlint } from '../../../stylized/air/lampGlint.js';
 import { NOISE, planarNoise } from '../../../locations/materials/locationNoise.js';
 import { untiledPavingSamples } from './pavingUntiling.js';
 import { treadPaving } from '../../../../render/materials/townWeathering.js';
@@ -140,7 +141,10 @@ export function createPavingMaterial(layer, set, stoneStyle) {
   const wet = wetTownSurface(laidColour, surface.arm.g, float(1), family);
   material.colorNode = wet.color;
   material.roughnessNode = wet.roughness;
-  material.emissiveNode = buildingShadeEmission(material.colorNode, { fill: pavingFillGain(), bounce: pavingBounceGain() });
+  const shade = buildingShadeEmission(material.colorNode, { fill: pavingFillGain(), bounce: pavingBounceGain() });
+  // Stones proud of their joints, polished by feet, take the evening's damp; soil does not shine.
+  material.emissiveNode = layer === 'earth' ? shade
+    : shade.add(lampGlint(normalWorld, smoothstep(0.35, 0.85, surface.arm.r).mul(spread(NOISE.patch, 0.35).mul(0.8).add(0.2))));
   material.name = `settlement-paving-${layer}-${set.name}`;
   return material;
 }

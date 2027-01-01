@@ -3244,7 +3244,7 @@ were trimmed and levelled offline but not heard in game.
 
 ### 103. Walking view · ground relief, soft background and tree hiding: looks and cost
 
-- Added 2026-12-31 with the [walking view](../guides/rendering/walking-view-2026-12-31.md). Preconditions as item 82. A is `?groundRelief=0&softBackground=0&treeHiding=0`, B is the default.
+- Added 2026-12-31 with the [walking view](../guides/rendering/walking-view-2027-01-01.md). Preconditions as item 82. A is `?groundRelief=0&softBackground=0&treeHiding=0`, B is the default.
 - **Looks:** walk with `npm run dev` at `http://localhost:5173/` and the switches above, one at a time and all together: a street of Cyvazin, the road into it, a rocky slope
   (`x 81701, z -59882`) and a forest with the camera behind trees. Relief is seen here for the first time in the world:
   the [software pictures](../qa/walking-view-2026-12-31/README.md) show it on a bench only. It must not swim, step or shimmer while walking and must fade out unseen; people, enemies and signs within 25 m stay sharp, and

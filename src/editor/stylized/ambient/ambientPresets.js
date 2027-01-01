@@ -9,6 +9,7 @@ const BY_SKY_PRESET = Object.freeze({
   meadow: 'goldenHour',
   highfield: 'sunny',
   emberfall: 'goldenHour',
+  afterglow: 'goldenHour',
   stillmeadow: 'calm',
   galewind: 'windy',
   lowsway: 'bowed',

@@ -1,7 +1,7 @@
 # Walking view • 31 December 2026
 
 Ground relief, soft background and tree hiding, each off and on from the same spot. How they work is in the
-[guide](../../guides/rendering/walking-view-2026-12-31.md).
+[guide](../../guides/rendering/walking-view-2027-01-01.md).
 
 **These are software pictures**: headless Chromium, WebGL fallback on SwiftShader, 960 × 540 a frame, 10 o'clock, in Ilondar. They
 show the look, not the speed, and WebGPU on a graphics card is still to be seen

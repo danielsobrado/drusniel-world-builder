@@ -54,7 +54,8 @@ compare these pictures between versions, between the game and its labs, and with
 
 The stone, house, NPC, texture and valley labs and the Population Simulator are libraries of this game. What the game needs
 from one is built there, exported for WebGPU and reuse, and brought in by moving its pin; `src/labs/` holds the only
-imports. Never copy lab code here or keep a second version of what a lab does.
+imports. Never keep a second version of a shape, material or scene a lab makes. A small shader formula of a lab's scene that no
+library exports may be copied here, with a comment that names its source.
 
 Everything must fit any place in any world: looks are rows of data, shapes grow from rules and a seed, and things are seated
 by asking the surface or the volume. Nothing is tuned to one place, camera or seed; check a change on other seeds and places

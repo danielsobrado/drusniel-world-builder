@@ -410,6 +410,11 @@ export class SettlementView {
     return true;
   }
 
+  /** Every street lamp of the towns at hand, in world metres. */
+  lamps() {
+    return [...this.sites.values()].flatMap(site => (this.enabled && site.lamps) || []);
+  }
+
   /**
    * @param {{ x: number, z: number }} focus what the view is centred on, in canonical metres
    * @param {number} timestamp frame time in milliseconds

@@ -21,6 +21,7 @@ import { createFinishUniforms } from './cinematicFinish.js';
 import { GodsEndLightShafts } from './GodsEndLightShafts.js';
 import { createContactOcclusion } from './GodRaysContactOcclusion.js';
 import { createSoftBackground } from './softBackground.js';
+import { streetAirNode } from './air/streetAir.js';
 import { AtmosphericPassAdmission, reducedSampleCount, atmosphericLayerBudget } from '../../render/postprocessing/AtmosphericPassAdmission.js';
 import { readGpuFeedback } from '../performance/gpu/GpuPassFeedback.js';
 export {
@@ -155,11 +156,14 @@ export class StylizedGodRaysPostProcess {
     atmosphericBudget = null,
     /** `{ settings, focus }` of the walking view's depth of field (softBackground.js), or null. */
     softBackground = null,
+    /** `{ settings, air }` of the evening air (air/streetAir.js), or null. */
+    streetAir = null,
   }) {
     this.renderer = renderer;
     this.scene = scene;
     this.config = config ?? {};
     this.softBackground = softBackground;
+    this.streetAir = streetAir;
     this.atmosphericAdmission = atmosphericBudget ? new AtmosphericPassAdmission(atmosphericBudget, 'godRays') : null;
     this.activeScreenSamples = this.atmosphericAdmission ? uniform(this.config.samples ?? 16, 'int') : null;
     // The donor's grade and bloom on the walking frame (cinematicFinish.js).
@@ -319,7 +323,8 @@ export class StylizedGodRaysPostProcess {
     this.cinematicBackground = this.softBackground
       ? createSoftBackground({ beauty, depth: this.scenePass.getTextureNode('depth'), ...this.softBackground }) : null;
     const seen = this.cinematicBackground?.colour ?? beauty.rgb;
-    const lit = this.cinematicOcclusion ? seen.mul(this.cinematicOcclusion.factor) : seen;
+    const shaded = this.cinematicOcclusion ? seen.mul(this.cinematicOcclusion.factor) : seen;
+    const lit = this.streetAir ? streetAirNode({ colour: shaded, depth: this.scenePass.getTextureNode('depth'), ...this.streetAir }) : shaded;
     this.cinematicShafts = new GodsEndLightShafts({
       depth: this.scenePass.getTextureNode('depth'),
       sunUv: this.sunUv, intensity: this.cinematicIntensity, adaptiveSamples: Boolean(this.atmosphericAdmission),

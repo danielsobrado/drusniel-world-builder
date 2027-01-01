@@ -1,3 +1,5 @@
+import { releaseSettledRooms } from './interior/InteriorCellStage.js';
+import { settlementLamps } from './SettlementLamps.js';
 import { finish, paletteFor } from '../../../../config/VisualFinish.js';
 import * as THREE from 'three/webgpu';
 import { attribute, vec3 } from 'three/tsl';
@@ -156,6 +158,7 @@ export class SettlementSite {
     if (this.review) placements[this.review.index].standalone = true;
     this.keyCounts = keyCounts;
     this.placements = placements;
+    this.lamps = settlementLamps(placements);
     this.smithies = placements.filter(placement => placement.kind === 'smithy');
     // Smoke needs only the plan; it rides with the paving, which shares its frame.
     const smoke = createSettlementSmoke(this.plan);
@@ -287,7 +290,9 @@ export class SettlementSite {
 
   *publishStaged() {
     if (this.stagedMeshes.length) {
-      yield* stagedDrawPublication(this.paving, this.stagedMeshes, this.getDrawPreparation());
+      const preparation = this.getDrawPreparation();
+      yield* stagedDrawPublication(this.paving, this.stagedMeshes, preparation);
+      releaseSettledRooms(preparation?.renderer, this.stagedMeshes);
       this.paving.add(...this.stagedMeshes);
     }
     this.surfaceResidencyMeshes = [...this.surfaceResidencyMeshes ?? [], ...this.stagedMeshes];

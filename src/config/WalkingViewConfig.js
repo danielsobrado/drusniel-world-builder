@@ -8,6 +8,16 @@ const RANGES = Object.freeze({
     nearestMeters: [1, 500], reachMeters: [10, 2000], fullAt: [1.05, 20], settle: [0.1, 60], lookMs: [0, 2000],
     radiusPixels: [0.5, 16], taps: [6, 48], highlights: [0, 8], resolutionScale: [0.25, 1],
   },
+  streetAir: {
+    lamp: {
+      rangeMeters: [5, 300], lookMs: [0, 2000], reachMeters: [1, 40], coreMeters: [0.1, 10], pool: [0, 100],
+      haloCoreMeters: [0.05, 2], haloReachMeters: [0.1, 10], halo: [0, 2], colour: 'colour',
+    },
+    mist: {
+      density: [0, 0.5], heightMeters: [0.2, 20], farMeters: [5, 1000], most: [0, 1], bankScale: [0.1, 10],
+      driftMetersPerSecond: [0, 5], colour: 'colour', ownColour: [0, 1],
+    },
+  },
   treeHiding: { radiusHeights: [0.2, 4], edge: [0.05, 1] },
 });
 const WHOLE = new Set(['steps', 'refinements', 'taps']);
@@ -16,6 +26,11 @@ function numbers(source, ranges, path) {
   const value = {};
   for (const [key, range] of Object.entries(ranges)) {
     const given = source?.[key], name = `${path}.${key}`;
+    if (range === 'colour') {
+      if (!/^#[0-9a-f]{6}$/i.test(given)) throw new Error(`Invalid walking view: ${name} must be a colour such as '#ffa050'.`);
+      value[key] = given;
+      continue;
+    }
     if (!Array.isArray(range)) { value[key] = numbers(given, range, name); continue; }
     const [least, most] = range;
     if (!Number.isFinite(given) || given < least || given > most || (WHOLE.has(key) && !Number.isInteger(given))) {

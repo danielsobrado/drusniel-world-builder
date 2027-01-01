@@ -1,6 +1,6 @@
-# What the walking view adds to the world: relief on bare rock and paths, a soft background, and trees that
-# open where they stand before the player. Each has a switch in the address: ?groundRelief=, ?softBackground=
-# and ?treeHiding=, with 1 or 0. See docs/guides/rendering/walking-view-2026-12-31.md.
+# What the walking view adds to the world: relief on bare rock and paths, a soft background, evening air, and trees
+# that open where they stand before the player. Each has a switch in the address: ?groundRelief=, ?softBackground=,
+# ?streetAir= and ?treeHiding=, with 1 or 0. See docs/guides/rendering/walking-view-2027-01-01.md.
 
 # Parallax on the ground close to the eye, from public/assets/ground/layers/heights.webp (npm run bake:ground-heights).
 groundRelief:
@@ -33,6 +33,35 @@ softBackground:
   taps: 20
   highlights: 1.5
   resolutionScale: 0.5
+
+# Evening air after the Texture Lab's scenes: street lamps light what stands round them and the haze before them, and
+# mist lies on the ground. It comes with dusk, and wind blows the mist away.
+streetAir:
+  enabled: true
+  lamp:
+    # Lamps this near are lit in the air, at most twelve at once, chosen afresh every `lookMs`.
+    rangeMeters: 90
+    lookMs: 250
+    colour: '#ffae68'
+    # The light on walls and paving: how far it reaches, how soft it is close to the lamp, and how strong.
+    reachMeters: 11
+    coreMeters: 1.2
+    pool: 26
+    # The glow in the air: where it stops growing towards the lamp, how fast it gives out, and how strong.
+    haloCoreMeters: 0.22
+    haloReachMeters: 1.3
+    halo: 0.05
+  mist:
+    # Thickness at the ground by the metre, the height over which it thins to a third, and how much it may hide.
+    density: 0.022
+    heightMeters: 1.1
+    farMeters: 160
+    most: 0.7
+    bankScale: 1.4
+    driftMetersPerSecond: 0.25
+    # Its colour: `ownColour` of this, the rest the distance's.
+    colour: '#6b7088'
+    ownColour: 0.6
 
 # Leaves, boughs and trunks between the third-person camera and the player dissolve; shadows and collisions stay.
 treeHiding:

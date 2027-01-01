@@ -173,6 +173,7 @@ export const TIME_PRESET_ANCHORS = Object.freeze([
   Object.freeze({ preset: 'galewind', hour: 14.5 }), // bright, windy afternoon
   Object.freeze({ preset: 'lowsway', hour: 16.5 }), // low sun
   Object.freeze({ preset: 'emberfall', hour: 19 }), // golden hour
+  Object.freeze({ preset: 'afterglow', hour: 20 }), // after sundown
   Object.freeze({ preset: 'moonrise', hour: 21 }), // nightfall
 ]);
 

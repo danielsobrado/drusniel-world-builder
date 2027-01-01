@@ -2748,6 +2748,15 @@ const settlementGroundBounce = new SettlementGroundBounce(
     skyLooks?.setRegion(skyRegion.update(frameDelta, viewModeController.camera));
     weatherController?.setRegionalSnow(snowCountry.snowfall);
     terrainView.godRays.setShaftAtmosphere(snowCountryWeight);
+    terrainView.streetAir?.update({
+      camera: viewModeController.camera, timestamp: frameTimestamp, origin: frameOrigin,
+      walking: viewModeController.mode === PLAYER_MODE_WALK,
+      dusk: duskFromSky(stylizedSurface.skyView),
+      ground: framePlayerStatus?.footY ?? framePlayerStatus?.position?.y ?? null,
+      fog: terrainView.scene.fog.color,
+      stillness: 1 - Math.min(1, stormFrame().wind ?? 0),
+      lamps: () => settlementView.lamps(),
+    });
     skyClock.advance(frameDelta);
     stylizedSurface.skyView?.setLightningFlash(weatherController?.lightning.flash ?? 0);
     // The gorge mist's local height patch and colours, from the sky the look just

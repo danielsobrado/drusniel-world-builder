@@ -23,6 +23,7 @@ import {
 import { createTerrainMaterial } from './terrainMaterial.js';
 import { raycastTerrainHeightfield } from './spells/spell_terrain_adapter.js';
 import { RestingEye } from './stylized/softBackground.js';
+import { StreetAir } from './stylized/air/streetAir.js';
 import { createTerrainMediumMaterial } from './materials/TerrainMediumMaterial.js';
 import { createTerrainFarMaterial } from './materials/TerrainFarMaterial.js';
 import { createTerrainReflectionMaterial } from './materials/TerrainReflectionMaterial.js';
@@ -476,6 +477,9 @@ export class InfiniteTerrainView {
     const softBackground = stylizedConfig?.walkingView?.softBackground ?? null;
     /** What the walking view keeps sharp; the frame loop moves it. */
     this.restingEye = softBackground ? new RestingEye(softBackground, (camera, reach) => this.groundAhead(camera, reach)) : null;
+    const streetAir = stylizedConfig?.walkingView?.streetAir ?? null;
+    /** Lamplight and ground mist of the walking view's evenings; the frame loop moves it. */
+    this.streetAir = streetAir ? new StreetAir(streetAir) : null;
     this.godRays = new StylizedGodRaysPostProcess({
       renderer: this.renderer,
       scene: this.scene,
@@ -488,6 +492,7 @@ export class InfiniteTerrainView {
       finish: resolveCinematicFinish(stylizedConfig?.cinematicFinish),
       atmosphericBudget: stylizedConfig.enhancements?.atmosphericPassAdmission ? stylizedConfig.enhancements.atmosphericPassBudget : null,
       softBackground: softBackground && { settings: softBackground, focus: this.restingEye.uniforms },
+      streetAir: this.streetAir && { settings: streetAir, air: this.streetAir.uniforms },
     });
     this.geometry = new THREE.PlaneGeometry(
       this.chunkWorldSize,

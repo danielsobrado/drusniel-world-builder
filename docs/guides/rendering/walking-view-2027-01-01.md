@@ -1,15 +1,16 @@
 # Walking view
 
-Three things the view of a walking player adds to the world. The numbers are in `config/walking-view.yaml`; each part
+Four things the view of a walking player adds to the world. The numbers are in `config/walking-view.yaml`; each part
 has `enabled` there and a switch in the address, so one build shows every combination.
 
 | Part | Switch | Code |
 |---|---|---|
 | Relief on bare rock and paths | `?groundRelief=0` or `1` | `src/editor/materials/TerrainGroundRelief.js` |
 | Soft background (depth of field) | `?softBackground=0` or `1` | `src/editor/stylized/softBackground.js` |
+| Evening air: lamplight, halos and ground mist | `?streetAir=0` or `1` | `src/editor/stylized/air/` |
 | Trees that open before the player | `?treeHiding=0` or `1` | `src/editor/character/CharacterOcclusion.js` |
 
-All three are built into the materials and the frame when the world starts. Nothing compiles while walking: distance,
+All are built into the materials and the frame when the world starts. Nothing compiles while walking: distance,
 focus and the player's place are uniforms.
 
 ## Ground relief
@@ -36,6 +37,17 @@ The walking frame is drawn by `StylizedGodRaysPostProcess`, not by the post-proc
   never nearer than `nearestMeters`: whoever is close is sharp, and the interface is drawn after.
 - A tap counts by how far it is out of focus itself, so a sharp outline neither bleeds nor glows.
 - A view that meets no ground within `reachMeters`, the flying and editing views, and rooms and caves stay sharp.
+
+## Evening air
+
+After the Texture Lab's scenes (`src/scenes/atmosphere.ts` there), whose formulas `streetAir.js` carries.
+
+- Up to twelve street lamps nearest the eye light walls and paving, glow in the haze and glint on the setts
+  (`lampGlint.js`). No scene light: the light is laid over the frame from its depth, and only the glint is in a material.
+- It goes through thin walls and casts no shadow; its reach is short for that reason.
+- Mist lies from the ground under the player up, in banks that stay where they are in the world. Wind takes it away.
+- All of it grows with dusk and is skipped by day. The time of day after sundown is the `afterglow` sky (20:00).
+- A town gives its lamps through `SettlementView.lamps()`. Another source of light joins by giving points in the world.
 
 ## Tree hiding
 

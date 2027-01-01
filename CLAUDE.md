@@ -57,8 +57,8 @@ proposing PVS or occlusion work again.
 
 ## Walking view
 
-Ground relief, the soft background and trees that open before the player are `config/walking-view.yaml`, each with a switch
-in the address — see [walking view](docs/guides/rendering/walking-view-2026-12-31.md). The walking frame is drawn by
+Ground relief, the soft background, evening air (lamplight, mist) and trees that open before the player are
+`config/walking-view.yaml`, each with a switch in the address — see [walking view](docs/guides/rendering/walking-view-2027-01-01.md). The walking frame is drawn by
 `StylizedGodRaysPostProcess`: an effect added only to the post-processing graph never shows there.
 
 ## Player entry
