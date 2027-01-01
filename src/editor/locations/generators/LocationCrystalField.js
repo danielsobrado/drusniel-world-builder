@@ -24,6 +24,20 @@ const TEMP_ROLL = new THREE.Quaternion();
 const TEMP_SCALE = new THREE.Vector3();
 const TEMP_MAT = new THREE.Matrix4();
 
+/** Foot radius of the unit cluster and the unit needle, in their own metres. */
+const CLUSTER_FOOT = 0.24;
+const NEEDLE_FOOT = 0.07;
+
+/**
+ * How far along the normal a leaning crystal sinks, so that its raised rim stays in the ice:
+ * on a wall it grows upward, and a fixed depth left half its foot in the air.
+ */
+export function seatDepth(normal, axis, foot, least) {
+  const length = Math.hypot(...axis) || 1;
+  const cosine = (normal[0] * axis[0] + normal[1] * axis[1] + normal[2] * axis[2]) / length;
+  return least + foot * Math.sqrt(Math.max(0, 1 - cosine * cosine));
+}
+
 function buildHoarfrostNeedleUnit(seed = 23) {
   return facetedCrystal(
     { x: 0, y: -0.08, z: 0 },
@@ -188,15 +202,14 @@ export function buildLocationCrystalField({
         const nx = c.nx * 0.72 + (rng() - 0.5) * 0.22;
         const ny = c.ny * 0.72 + 0.34;
         const nz = c.nz * 0.72 + (rng() - 0.5) * 0.22;
+        const roll = rng() * Math.PI * 2;
+        const sx = s * (0.85 + rng() * 0.3), sy = s * (0.85 + rng() * 0.6), sz = s * (0.85 + rng() * 0.3);
+        const sink = seatDepth([c.nx, c.ny, c.nz], [nx, ny, nz], CLUSTER_FOOT * Math.max(sx, sz), 0.14);
         clusters.push({
-          px: c.px - c.nx * 0.14,
-          py: c.py - c.ny * 0.14,
-          pz: c.pz - c.nz * 0.14,
-          nx, ny, nz,
-          roll: rng() * Math.PI * 2,
-          sx: s * (0.85 + rng() * 0.3),
-          sy: s * (0.85 + rng() * 0.6),
-          sz: s * (0.85 + rng() * 0.3),
+          px: c.px - c.nx * sink,
+          py: c.py - c.ny * sink,
+          pz: c.pz - c.nz * sink,
+          nx, ny, nz, roll, sx, sy, sz,
           lr: c.lr, lg: c.lg, lb: c.lb,
           dx: c.dx, dy: c.dy, dz: c.dz,
           ao: c.ao,
@@ -213,17 +226,15 @@ export function buildLocationCrystalField({
       if (!occupiedNeedle.has(key)) {
         occupiedNeedle.add(key);
         const s = (0.52 + bestFalloff * 0.65) * (0.7 + rng() * 0.6);
+        const nx = c.nx * 0.8 + (rng() - 0.5) * 0.36, ny = c.ny * 0.8 + 0.25, nz = c.nz * 0.8 + (rng() - 0.5) * 0.36;
+        const roll = rng() * Math.PI * 2;
+        const sx = s * (0.75 + rng() * 0.4), sy = s * (0.8 + rng() * 0.75), sz = s * (0.75 + rng() * 0.4);
+        const sink = seatDepth([c.nx, c.ny, c.nz], [nx, ny, nz], NEEDLE_FOOT * Math.max(sx, sz), 0.08);
         needles.push({
-          px: c.px - c.nx * 0.08,
-          py: c.py - c.ny * 0.08,
-          pz: c.pz - c.nz * 0.08,
-          nx: c.nx * 0.8 + (rng() - 0.5) * 0.36,
-          ny: c.ny * 0.8 + 0.25,
-          nz: c.nz * 0.8 + (rng() - 0.5) * 0.36,
-          roll: rng() * Math.PI * 2,
-          sx: s * (0.75 + rng() * 0.4),
-          sy: s * (0.8 + rng() * 0.75),
-          sz: s * (0.75 + rng() * 0.4),
+          px: c.px - c.nx * sink,
+          py: c.py - c.ny * sink,
+          pz: c.pz - c.nz * sink,
+          nx, ny, nz, roll, sx, sy, sz,
           lr: c.lr, lg: c.lg, lb: c.lb,
           dx: c.dx, dy: c.dy, dz: c.dz,
           ao: c.ao,

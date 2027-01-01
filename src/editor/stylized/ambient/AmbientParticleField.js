@@ -13,6 +13,7 @@ import { screenLodWeight, selectAmbientScreenLod } from './AmbientScreenLod.js';
 import { createAnalyticParticleMesh, particleDrawCount, setParticleDrawCount } from './AnalyticParticleMesh.js';
 import { particleWaterDepthMask } from './ParticleWaterDepth.js';
 import { stylizedFbm2 } from '../StylizedNoiseNodes.js';
+import { insideShelterNode } from '../leaves/fallingLeavesMaterial.js';
 import { particleBurstNodes } from './ParticleBurst.js';
 import { waterVisualClock } from '../../water/WaterVisualClock.js';
 import { ambientVisualTime } from './ambientClock.js';
@@ -86,7 +87,7 @@ function cornetteShanks(mu) {
  * direction node.
  */
 export class AmbientParticleField {
-  constructor({ name, settings, ground, levels, light, sun, puffTexture = null, clock = null, matrixFree = false, discBillboards = false, screenLod = null }) {
+  constructor({ name, settings, ground, levels, light, sun, puffTexture = null, clock = null, matrixFree = false, discBillboards = false, screenLod = null, indoors = null }) {
     this.name = name;
     this.settings = settings;
     this.clock = clock ?? (settings.burst && settings.waterDepth ? waterVisualClock : ambientVisualTime);
@@ -99,7 +100,7 @@ export class AmbientParticleField {
     this.windAxis = frameUniform(new THREE.Vector3(1, 0, 0));
     this.drift = { x: 0, z: 0 };
     this.screenLod = selectAmbientScreenLod(settings, screenLod);
-    this.material = this.createMaterial({ ground, levels, light, sun, puffTexture });
+    this.material = this.createMaterial({ ground, levels, light, sun, puffTexture, indoors });
     this.discBillboard = usesDiscBillboard(settings.shape, discBillboards);
     this.mesh = createAnalyticParticleMesh(THREE, this.material, settings.count, matrixFree, this.discBillboard);
     this.geometry = this.mesh.geometry;
@@ -118,7 +119,7 @@ export class AmbientParticleField {
     return float(name);
   }
 
-  createMaterial({ ground, levels, light, sun, puffTexture }) {
+  createMaterial({ ground, levels, light, sun, puffTexture, indoors }) {
     const s = this.settings;
     const time = this.clock;
     const index = instanceIndex.toFloat();
@@ -201,6 +202,8 @@ export class AmbientParticleField {
     const center = vec3(x, y, z);
 
     let weight = regionMask(s.regions, groundHeight, levels).mul(edgeFade).mul(verticalFade).mul(this.intensity);
+    // The air outside stays outside the house the viewer stands in.
+    if (indoors) weight = weight.mul(insideShelterNode(center, indoors.placement, indoors.extent).oneMinus());
     if (s.waterDepth) {
       weight = weight.mul(particleWaterDepthMask(this.levelNode(s.base, levels).sub(groundHeight), s.waterDepth));
     }

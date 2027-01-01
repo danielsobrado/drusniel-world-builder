@@ -53,18 +53,20 @@ function rotateAbout(v, axis, angle) {
   return v.mul(c).add(cross(axis, v).mul(s)).add(axis.mul(dot(axis, v)).mul(float(1).sub(c)));
 }
 
-/** 1 when a render-space point is inside any shelter; see insideShelter. */
+/** 1 when a render-space point is inside one shelter; see insideShelter. */
+export function insideShelterNode(point, placement, extent) {
+  const planX = point.x.sub(placement.x);
+  const planZ = placement.y.sub(point.z);
+  const localX = placement.z.mul(planX).sub(placement.w.mul(planZ)).abs();
+  const localZ = placement.w.mul(planX).add(placement.z.mul(planZ)).abs();
+  return step(localX, extent.x).mul(step(localZ, extent.y)).mul(step(point.y, extent.z));
+}
+
+/** 1 when a render-space point is inside any shelter. */
 function shelteredNode(point, { shelterPlacement, shelterSize }) {
   let sheltered = float(0);
   for (let index = 0; index < MAX_LEAF_SHELTERS; index += 1) {
-    const placement = shelterPlacement.element(index);
-    const extent = shelterSize.element(index);
-    const planX = point.x.sub(placement.x);
-    const planZ = placement.y.sub(point.z);
-    const localX = placement.z.mul(planX).sub(placement.w.mul(planZ)).abs();
-    const localZ = placement.w.mul(planX).add(placement.z.mul(planZ)).abs();
-    const inside = step(localX, extent.x).mul(step(localZ, extent.y)).mul(step(point.y, extent.z));
-    sheltered = max(sheltered, inside);
+    sheltered = max(sheltered, insideShelterNode(point, shelterPlacement.element(index), shelterSize.element(index)));
   }
   return sheltered;
 }

@@ -173,7 +173,8 @@ export function createIceCrystalMaterial(name, {
     const opticalDelta = clamp(mix(baseBehindDist, refrBehindDist, behindValid).sub(surfaceDist), 0.06, 6.0);
     // Combine real behind-surface depth with baked thickness so thin icicles stay translucent and thick ice deepens.
     bodyThickness = clamp(opticalDelta.mul(0.38).add(bakedThickness.mul(0.72)), 0.08, 3.6);
-    effectiveThickness = spectralIce ? path.min(opticalDelta.max(0.08)) : bodyThickness;
+    // A thick crystal keeps its blue however short the refracted way out is.
+    effectiveThickness = spectralIce ? path.min(opticalDelta.max(0.08)).max(bodyThickness) : bodyThickness;
 
     const blurMip = clamp(roughness.mul(5.5).add(scatter.mul(2.4)).add(effectiveThickness.mul(0.28)), 0, 5.2);
     const sceneR = viewportOpaqueMipTexture(safeUvR, blurMip).r;

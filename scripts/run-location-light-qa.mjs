@@ -94,9 +94,12 @@ async function walk({ poses, seconds }) {
     playerController.placeAt({ x: a[0] + (b[0] - a[0]) * t, y: a[1] + (b[1] - a[1]) * t, z: a[2] + (b[2] - a[2]) * t, yaw: a[3] + turn * t, pitch: a[4] + (b[4] - a[4]) * t });
     if (last !== null) frames.push(now - last);
     last = now;
-    backend.trackTimestamp = !pending && ++n % 8 === 0;
-    if (!pending && n % 8 === 1 && n > 1) {
+    // Three resolves nothing while tracking is off, so it goes off only after the request.
+    if (pending) continue;
+    if (!backend.trackTimestamp) backend.trackTimestamp = ++n % 8 === 0;
+    else {
       pending = renderer.resolveTimestampsAsync('render').then(ms => { if (ms > 0) gpu.push(ms); }, () => {}).finally(() => { pending = null; });
+      backend.trackTimestamp = false;
     }
   }
   backend.trackTimestamp = false;

@@ -95,7 +95,7 @@ try {
   await setPhase('surface-steady');
   await page.waitForTimeout(5000);
   for (let cycle = 0; cycle < cycles; cycle++) {
-    await page.evaluate(index => Object.assign(window.__ltq, { cycle: index, returning: false, firstReturnFrames: 0, peakAccountedBytes: 0 }), cycle);
+    await page.evaluate(index => { Object.assign(window.__ltq, { cycle: index, returning: false, firstReturnFrames: 0, peakAccountedBytes: 0 }); }, cycle);
     const result = { cycle, before: await snapshot() };
     report.cycleResults.push(result);
     await setPhase('enter');
@@ -106,7 +106,7 @@ try {
     await setPhase('inside');
     await page.waitForTimeout(dwellSeconds * 1000);
     result.inside = await snapshot();
-    await page.evaluate(() => Object.assign(window.__ltq, { phase: 'exit', returning: true }));
+    await page.evaluate(() => { Object.assign(window.__ltq, { phase: 'exit', returning: true }); });
     const exitStarted = Date.now();
     result.exited = await page.evaluate(() => window.__editor.locations.exit());
     result.exitSeconds = (Date.now() - exitStarted) / 1000;

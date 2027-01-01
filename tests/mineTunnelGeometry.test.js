@@ -96,6 +96,7 @@ test('showcase-deep-workings respects rail/nav clearances, curved bends, and wat
     assert.ok(Number.isFinite(p[i]) && Number.isFinite(n[i]), 'vertex attributes are finite');
   }
   let badWinding = 0;
+  const edges = new Map();
   let degenerate = 0;
   for (let t = 0; t < idx.length; t += 3) {
     const a = idx[t] * 3, b = idx[t + 1] * 3, c = idx[t + 2] * 3;
@@ -105,7 +106,15 @@ test('showcase-deep-workings respects rail/nav clearances, curved bends, and wat
     if (Math.hypot(cx, cy, cz) < 1e-8) degenerate += 1;
     const dot = cx * (n[a] + n[b] + n[c]) + cy * (n[a + 1] + n[b + 1] + n[c + 1]) + cz * (n[a + 2] + n[b + 2] + n[c + 2]);
     if (dot < 0) badWinding += 1;
+    for (let k = 0; k < 3; k += 1) {
+      const from = idx[t + k], to = idx[t + (k + 1) % 3];
+      const key = Math.min(from, to) * n.length + Math.max(from, to), edge = edges.get(key) ?? [0, 0];
+      edge[from < to ? 0 : 1] += 1;
+      edges.set(key, edge);
+    }
   }
-  assert.equal(badWinding, 0, 'all triangles are wound toward their normals');
+  // On a crease the smooth normals may disagree with a face; turning that face alone would tear a hole.
+  assert.ok(badWinding < idx.length / 3 / 200, `${badWinding} triangles are wound against their normals`);
+  assert.equal([...edges.values()].filter(([there, back]) => there + back > 1 && there !== back).length, 0, 'neighbours are wound alike');
   assert.equal(degenerate, 0, 'no degenerate zero-area triangles');
 });

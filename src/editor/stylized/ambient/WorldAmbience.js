@@ -5,6 +5,7 @@ import { AlpineSnowShellField } from '../snow/AlpineSnowShellField.js';
 import { GpuSnowComputeField } from '../snow/GpuSnowComputeField.js';
 import { environmentalQaFlag } from '../../performance/EnvironmentalQaFlags.js';
 import { ambientPresetName } from './ambientPresets.js';
+import { collectLeafShelters, insideShelter } from '../leaves/fallingLeafPlaces.js';
 import { SettlementSamplingPreparation } from '../../world/settlements/SettlementSamplingPreparation.js';
 
 /** Height above the orbit target that stands in for a walker's eyes. */
@@ -132,6 +133,7 @@ export class WorldAmbience {
       const ground = this.terrainView.getCanonicalHeight(orbitFocus.x + origin.x, orbitFocus.z + origin.z);
       this.focus.y = (Number.isFinite(ground) ? ground : camera.position.y) + ORBIT_EYE_HEIGHT;
     }
+    this.system.setIndoors(this.shelterAt(this.focus.x + origin.x, this.focus.y, this.focus.z + origin.z, delta), origin);
     const sky = this.skyView;
     if (sky?.directional && sky?.hemisphere) {
       this.system.setLight({
@@ -155,6 +157,18 @@ export class WorldAmbience {
       particles,
     });
     this.system.applyParticleBudget(particles);
+  }
+
+  /** The building round a canonical point. Searched again after half a metre, or a second: a town may be planned late. */
+  shelterAt(x, y, z, delta) {
+    const last = this.shelterSearch;
+    if (last) last.age += delta;
+    if (!last || last.age > 1 || Math.hypot(x - last.x, z - last.z) > 0.5) {
+      const near = collectLeafShelters({ settlementField: this.getGenerator()?.ensureSettlementField?.(), x, z, radius: 0,
+        tileSize: this.terrainView.worldStore.tileSize });
+      this.shelterSearch = { x, z, age: 0, shelter: near.find(shelter => insideShelter(shelter, x, y, z)) ?? null };
+    }
+    return this.shelterSearch.shelter;
   }
 
   /**

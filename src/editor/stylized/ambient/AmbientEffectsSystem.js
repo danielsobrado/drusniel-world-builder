@@ -66,6 +66,8 @@ export class AmbientEffectsSystem {
     this.getGroundHeight = getGroundHeight;
     this.ground = new LocalGroundHeight({ getHeight: getGroundHeight, prepareBounds: prepareGround, getRevision: getGroundRevision, patchCache });
     this.levels = { sea: frameUniform(0), lake: frameUniform(-1e5), desert: frameUniform(0) };
+    // The building round the viewer (collectLeafShelters); a negative half width is none.
+    this.indoors = { placement: frameUniform(new THREE.Vector4(0, 0, 1, 0)), extent: frameUniform(new THREE.Vector4(-1, -1, 0, 0)) };
     this.light = { sun: frameUniform(new THREE.Color(1, 1, 1)), sky: frameUniform(new THREE.Color(0.5, 0.6, 0.7)) };
     this.sun = sunDirection ?? vec3(0.35, 0.85, 0.25).normalize();
     this.puffTexture = createSprayPuffTexture();
@@ -90,6 +92,7 @@ export class AmbientEffectsSystem {
         matrixFree: matrixFreeParticles,
         discBillboards,
         screenLod,
+        indoors: this.indoors,
       });
       this.fields.push(field);
       this.root.add(field.mesh);
@@ -153,6 +156,13 @@ export class AmbientEffectsSystem {
     this.light.sky.value.copy(skyColor).multiplyScalar(skyIntensity / Math.PI);
     jungleMistUniforms.sun.value.copy(this.light.sun.value);
     jungleMistUniforms.fill.value.copy(this.light.sky.value);
+  }
+
+  /** Canonical building the viewer is inside, or null out of doors. */
+  setIndoors(shelter, origin) {
+    if (!shelter) { this.indoors.extent.value.set(-1, -1, 0, 0); return; }
+    this.indoors.placement.value.set(shelter.x - origin.x, shelter.z - origin.z, shelter.cos, shelter.sin);
+    this.indoors.extent.value.set(shelter.halfWidth, shelter.halfDepth, shelter.top, 0);
   }
 
   sampleRegions(focus, origin, snowCountry, seaLevel) {

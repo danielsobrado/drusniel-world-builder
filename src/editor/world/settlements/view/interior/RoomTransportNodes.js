@@ -4,6 +4,7 @@ import { finiteLobe } from '../../../../materials/FiniteLight.js';
 import { lampColumn } from '../../../../materials/IndoorScattering.js';
 import { flamePulse } from '../../../../inventory/FlamePulse.js';
 import { openingFill, roomFireGain } from './OpeningLight.js';
+import { PLANK_FLOOR } from './PlankFloor.js';
 import { AXES, DIRECTIONS } from './RoomTransportBake.js';
 
 // Keep fragments on the shell despite render-space rounding after a rebase.
@@ -108,6 +109,8 @@ export function sampleRoom(field, actor, surface = null, base = null) {
     const active = actor ? enabled : enabled.mul(source.w);
     If(active.greaterThan(0), () => {
       const point = rotate(positionWorld.sub(origin)).toVar();
+      // Boards lie a little sunk or tilted: light them as the floor they belong to, or they fall out of the room.
+      if (!actor) point.y.assign(point.y.lessThan(-PLANK_FLOOR.void).select(point.y, point.y.max(0)));
       const local = point.sub(vec3(frame.z, 0, frame.w));
       const uvw = local.div(extent).toVar();
       const margin = actor ? 0 : SHELL_TOLERANCE;

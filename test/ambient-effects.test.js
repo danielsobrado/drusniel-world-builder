@@ -7,6 +7,7 @@ import * as THREE from 'three/webgpu';
 import { presetWeight, resolveAmbientEffectsConfig, windFactor } from '../src/editor/stylized/ambient/ambientEffectsConfig.js';
 import { ambientPresetName } from '../src/editor/stylized/ambient/ambientPresets.js';
 import { ambientRegionWeights, regionWeight } from '../src/editor/stylized/ambient/ambientRegions.js';
+import { WorldAmbience } from '../src/editor/stylized/ambient/WorldAmbience.js';
 import { AmbientEffectsSystem } from '../src/editor/stylized/ambient/AmbientEffectsSystem.js';
 
 const SETTINGS = resolveAmbientEffectsConfig(
@@ -116,4 +117,29 @@ test('breath shows only in the cold, from a visible hero', async () => {
   }
   assert.equal(breath.mesh.visible, false, 'no breath below the snow line');
   breath.dispose();
+});
+
+test('the building round the viewer is found, kept while standing, and found late when its town is planned late', () => {
+  const entry = { settlement: { cellX: 0, cellZ: 0 }, plan: undefined };
+  const ambience = Object.assign(Object.create(WorldAmbience.prototype), {
+    getGenerator: () => ({ ensureSettlementField: () => ({ entriesNear: () => [{ entry }] }) }),
+    terrainView: { worldStore: { tileSize: 2 } },
+  });
+  assert.equal(ambience.shelterAt(0, 1, 0, 0), null, 'not planned yet');
+  entry.plan = { buildings: [{ x: 0, z: 0, width: 6, depth: 4, yaw: 0, pad: 0, kind: 'house', variant: 0 }] };
+  assert.equal(ambience.shelterAt(0, 1, 0, 0.5), null, 'searched at most once a second');
+  const house = ambience.shelterAt(0, 1, 0, 0.6);
+  assert.ok(house, 'found without moving');
+  assert.equal(ambience.shelterAt(20, 1, 0, 0), null, 'out of doors');
+  const system = new AmbientEffectsSystem({
+    scene: new THREE.Scene(), settings: SETTINGS, getTile: () => 4, getTileSize: () => 2,
+    getWater: () => null, getGroundHeight: () => 0,
+  });
+  assert.ok(system.indoors.extent.value.x < 0);
+  system.setIndoors(house, { x: 100, z: 0 });
+  assert.equal(system.indoors.placement.value.x, house.x - 100, 'render space');
+  assert.equal(system.indoors.extent.value.x, house.halfWidth);
+  system.setIndoors(null, { x: 0, z: 0 });
+  assert.ok(system.indoors.extent.value.x < 0);
+  system.dispose();
 });

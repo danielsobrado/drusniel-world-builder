@@ -1,6 +1,7 @@
 import { terracePavingHeight } from '../SettlementTerraces.js';
 import { DOOR_GLOW_LAYER, addDoorGlow } from './DoorGlow.js';
 import { PavingLift, keepPavingLift } from './PavingLift.js';
+import { cutRooms } from './PavingRooms.js';
 import { typedArrayJob } from '../SettlementArrayJobs.js';
 import { getSettlementVisualQualityConfig } from '../../../../config/SettlementVisualQualityConfig.js';
 /**
@@ -539,6 +540,7 @@ export function* settlementPavingJob(plan, heightAt, tileMetres) {
     addDoorGlow(doorGlow, building, heightAt);
     if (index % 12 === 11) yield;
   }
+  yield* cutRooms([...PAVING_LAYERS, SHADE_LAYER].map((kind) => buffers.get(kind)), plan.buildings);
   const arrays = [];
   for (const buffer of buffers.values()) if (buffer.indices.length > 0) arrays.push(yield* buffer.arraysJob());
   keepPavingLift(plan, lift);

@@ -131,9 +131,12 @@ async function walk({ poses, seconds }) {
       yaw: a.yaw + Math.atan2(Math.sin(b.yaw - a.yaw), Math.cos(b.yaw - a.yaw)) * t, pitch: a.pitch + (b.pitch - a.pitch) * t });
     if (last !== null) frames.push(now - last);
     last = now;
-    backend.trackTimestamp = !pending && ++n % 8 === 0;
-    if (!pending && n % 8 === 1 && n > 1) {
+    // Three resolves nothing while tracking is off, so it goes off only after the request.
+    if (pending) continue;
+    if (!backend.trackTimestamp) backend.trackTimestamp = ++n % 8 === 0;
+    else {
       pending = renderer.resolveTimestampsAsync('render').then(ms => { if (ms > 0) gpu.push(ms); }, () => {}).finally(() => { pending = null; });
+      backend.trackTimestamp = false;
     }
   }
   backend.trackTimestamp = false;

@@ -3,6 +3,9 @@
  * crosses, one quad per grid edge it cuts. Shared vertices and gradient normals
  * make junctions between openings seamless, which stitched tubes never are.
  *
+ * Quads are wound by which side is solid, never by their normals: a crease's normals can disagree with its faces, and
+ * one triangle turned on its own is culled and leaves a hole.
+ *
  * @returns {{ positions: Float32Array, normals: Float32Array, indices: Uint32Array }}
  *   normals point into open air.
  */
@@ -31,8 +34,8 @@ export function* extractSurfaceSteps(grid) {
 
   const quad = (a, b, c, d, flip) => {
     if (a < 0 || b < 0 || c < 0 || d < 0) return;
-    if (flip) indices.push(a, c, b, a, d, c);
-    else indices.push(a, b, c, a, c, d);
+    if (flip) indices.push(a, b, c, a, c, d);
+    else indices.push(a, c, b, a, d, c);
   };
 
   for (let k = 0; k < nz - 1; k += 1) {
@@ -86,7 +89,6 @@ export function* extractSurfaceSteps(grid) {
     if ((v + 1) % VERTEX_BATCH === 0) yield;
   }
   const result = { positions: new Float32Array(positions), normals, indices: new Uint32Array(indices) };
-  yield* faceTowardNormalsSteps(result);
   result.indices = yield* removeDegenerateTriangleSteps(result.positions, result.indices);
   return result;
 }
@@ -181,7 +183,7 @@ export function smoothSurfaceTaubin(surface, grid, {
     step(mu);
   }
 
-  // Re-evaluate smooth SDF gradient normals at the relaxed positions and re-verify triangle winding.
+  // Re-evaluate smooth SDF gradient normals at the relaxed positions.
   const n = { x: 0, y: 0, z: 0 };
   for (let v = 0; v < count; v += 1) {
     const v3 = v * 3;
@@ -190,24 +192,7 @@ export function smoothSurfaceTaubin(surface, grid, {
     normals[v3 + 1] = n.y;
     normals[v3 + 2] = n.z;
   }
-  faceTowardNormals(surface);
   surface.indices = removeDegenerateTriangles(positions, indices);
-}
-
-/** Winds every triangle to agree with its vertices' normals. */
-function faceTowardNormals(surface) { finish(faceTowardNormalsSteps(surface)); }
-
-function* faceTowardNormalsSteps({ positions: p, normals: n, indices }) {
-  for (let t = 0; t < indices.length; t += 3) {
-    if (t > 0 && t % TRIANGLE_BATCH === 0) yield;
-    const a = indices[t] * 3, b = indices[t + 1] * 3, c = indices[t + 2] * 3;
-    const ux = p[b] - p[a], uy = p[b + 1] - p[a + 1], uz = p[b + 2] - p[a + 2];
-    const vx = p[c] - p[a], vy = p[c + 1] - p[a + 1], vz = p[c + 2] - p[a + 2];
-    const facing = (uy * vz - uz * vy) * (n[a] + n[b] + n[c])
-      + (uz * vx - ux * vz) * (n[a + 1] + n[b + 1] + n[c + 1])
-      + (ux * vy - uy * vx) * (n[a + 2] + n[b + 2] + n[c + 2]);
-    if (facing < 0) { const swap = indices[t + 1]; indices[t + 1] = indices[t + 2]; indices[t + 2] = swap; }
-  }
 }
 
 /**

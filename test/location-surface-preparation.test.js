@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { DensityGrid } from '../src/editor/locations/gen/DensityGrid.js';
-import { extractSurface } from '../src/editor/locations/gen/SurfaceNets.js';
+import { extractSurface, smoothSurfaceTaubin } from '../src/editor/locations/gen/SurfaceNets.js';
 import { extractSurfaceCooperatively, prepareLocationSurface } from '../src/editor/locations/gen/LocationSurfacePreparation.js';
 import { resolveRenderEnhancements } from '../src/config/RenderEnhancements.js';
 
@@ -139,4 +139,36 @@ test('already aborted preparation never starts a worker', async () => {
   await assert.rejects(prepareLocationSurface(fixture(), settings, {
     signal: controller.signal, workerFactory: () => assert.fail('worker must not start'),
   }), { name: 'AbortError' });
+});
+
+test('neighbouring triangles of a creased cave are wound alike, so none is culled into a hole', () => {
+  const grid = fixture();
+  // Thin fins: across their edge the normals turn about within one cell.
+  for (let z = 1; z < grid.nz - 1; z++) for (let y = 1; y < grid.ny - 1; y++) for (let x = 1; x < grid.nx - 1; x++) {
+    const at = x + y * grid.sy + z * grid.sz;
+    grid.data[at] = Math.min(grid.data[at], Math.max(Math.abs((x + y * 0.7 + z * 0.4) % 5 - 2.5) - 0.6, y - 9));
+  }
+  const surface = extractSurface(grid);
+  const unmatched = ({ indices }) => {
+    const balance = new Map();
+    for (let t = 0; t < indices.length; t += 3) for (let c = 0; c < 3; c++) {
+      const a = indices[t + c], b = indices[t + (c + 1) % 3], key = `${Math.min(a, b)},${Math.max(a, b)}`;
+      const [there, back] = balance.get(key) ?? [0, 0];
+      balance.set(key, a < b ? [there + 1, back] : [there, back + 1]);
+    }
+    return [...balance.values()].filter(([there, back]) => there + back > 1 && there !== back).length;
+  };
+  assert.ok(surface.indices.length > 600);
+  assert.equal(unmatched(surface), 0);
+  smoothSurfaceTaubin(surface, grid);
+  assert.equal(unmatched(surface), 0, 'nor after smoothing');
+  const { positions: p, normals: n, indices } = surface;
+  let open = 0;
+  for (let t = 0; t < indices.length; t += 3) {
+    const [a, b, c] = [0, 1, 2].map(k => [0, 1, 2].map(axis => p[indices[t + k] * 3 + axis]));
+    const u = b.map((v, axis) => v - a[axis]), w = c.map((v, axis) => v - a[axis]);
+    const face = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
+    open += face.reduce((sum, v, axis) => sum + v * n[indices[t] * 3 + axis], 0) > 0;
+  }
+  assert.ok(open / (indices.length / 3) > 0.8, 'faces look into the open air');
 });
