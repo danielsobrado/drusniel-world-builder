@@ -1,5 +1,8 @@
 # Long-run queue
 
+**The night of January 1, 2027:** the run list is `night-run/run-list.md` on the branch `claude/project-thread-1izmuw`, with the script that runs it beside
+it. Item 110 comes first. The branch is not for `main`.
+
 **Burg 18 changed on 2026-12-16.** It lies in Umbra'kor, whose towns now show only a gate. The QA fixtures build it
 above ground, with 1,006 buildings instead of 983, its main streets on the map's roads. An A/B on it, or on any other
 town, needs both commits on the same side of that change.
@@ -2981,7 +2984,7 @@ were trimmed and levelled offline but not heard in game.
 
 - **Result (2026-12-25, `cf501954`, 32 MiB queue):** forest and coast saved every queued page (162–229 a run) and dropped none. The town dropped 10, 86, 96 and 94 of 309–354. The queue is
   now 64 MiB; two more town runs then saved all 326 and 350 pages, at the same frame rate (40.0 and 39.6 FPS).
-- Not done: the arm with `maxQueuedWriteBytes: 0`, the reload, and the peak of `writeQueue.usedBytes`. The perf script flushes before it reads, so late saves count as saved.
+- Not done: the arm with `maxQueuedWriteBytes: 0` (`?cacheWriteQueue=0` since 2027-01-01), the reload, and the peak of `writeQueue.usedBytes`. The perf script flushes before it reads, so late saves count as saved.
 
 - Added 2026-12-25, [performance plan](../plans/performance/performance-plan-2026-12-25.md) phase 4a. Preconditions as item 82. B is the commit that added this item,
   A the same with `derivedCache.concurrency.maxQueuedWriteBytes: 0`.
@@ -3108,7 +3111,8 @@ were trimmed and levelled offline but not heard in game.
   arms serve the commit that mended the crowd (item 87) or a later one, or there are no bodies to compare. A has `cacheMiB: 0`, B is as it is.
 - **Run:** the scenes of item 86 in Hatleham (burg 21), order A B B A, then on B leave the town by 500 m and come back, twice.
 - **Passes when** the pictures are the same, frame times differ by no more than A varies from itself, people stand again at once on the second visit, and main-thread memory grows by 32 MiB at most over the
-  towns visited. `cacheMiB: 0` under `libraryPeople` in `config/exploration.yaml` is the way back.
+  towns visited. `cacheMiB: 0` under `libraryPeople` in `config/exploration.yaml` is the way back, and `?peopleCache=0` gives arm A since
+  2027-01-01. `?hour=20` runs the route at dusk.
 
 ### 92. Lab queue and mesh cache · first and second visit — measure the second visit again
 
@@ -3161,7 +3165,7 @@ were trimmed and levelled offline but not heard in game.
 
 - **Result (2026-12-30, `252a67060`, desktop RTX 4080, A = `?townHouses=workshop` vs B = default, Hatleham burg 21, order A B B A, fresh profiles, `--warmup 10 --settle --gpuTimings 1`, 0 browser errors):** passed — **GPU p50 dropped 15%** from `5.50, 5.70 ms` (A) to `4.66, 4.83 ms` (B) (GPU p95 `6.24, 8.38 ms` → `5.49, 7.37 ms`). Frame p50 `15.3, 15.3 ms` (A) vs `15.5, 15.7 ms` (B), p95 `33.56, 33.60 ms` vs `33.58, 33.80 ms`, `settlementGeometryPrepMs` `140.9, 139.3 ms` → `126.9, 129.1 ms`, `settlementShaderCompileMs = 0`. Hatleham street screenshots match (`docs/qa/lab-integration-2026-12-30/item95-*.png`, raw JSON in `tmp/pr11/`). Still open: rain/dusk look, 10 doors walked through, and second town.
 
-- Added 2026-12-30 with PR 11 of the [houses track](../plans/libraries/lab-integration-houses-2026-12-31.md). Preconditions as item 82. One build serves both arms:
+- Added 2026-12-30 with PR 11 of the [houses track](../plans/libraries/lab-integration-houses-2027-01-01.md). Preconditions as item 82. One build serves both arms:
   A with `--url "http://localhost:5173/?townHouses=workshop"`, B without.
 - **Cost:** Hatleham (burg 21) and Hatham, square and main street, order A B B A, a new `--user-data-dir` for each run:
   `npm run qa:perf -- --headed --settle --qa settlement-approach --burg <id> --warmup 10 --out tmp/pr11/<arm>-<burg>-<n>.json`. GPU and frame time at the median within the noise of the two A runs, draws no higher,
@@ -3198,7 +3202,7 @@ were trimmed and levelled offline but not heard in game.
 
 - **Result (2026-12-30, `252a67060`, desktop RTX 4080, A = `?walls=workshop` vs B = default, `construction-ring` route, order A B B A, `--warmup 8 --settle --gpuTimings 1`, 0 browser errors):** passed speed — frame p50 `15.9, 15.7 ms` (A) vs `16.0, 15.9 ms` (B), p95 `33.1, 33.7 ms` vs `33.2, 33.1 ms`, GPU p50 `3.60, 3.78 ms` vs `3.74, 3.96 ms`, max `93.3, 113.8 ms` vs `112.8, 89.3 ms`. Evidence: `docs/qa/lab-integration-2026-12-30/item98-*.png`, raw JSON in `tmp/pr12/`. Still open: manual slope/gate/raise/undo/reload edit check.
 
-- Added 2026-12-30 with PR 12 of the [houses track](../plans/libraries/lab-integration-houses-2026-12-31.md). Preconditions as item 82. A with `?walls=workshop`, B without. The numbers of the two walls are equal in Node, so this checks the workers.
+- Added 2026-12-30 with PR 12 of the [houses track](../plans/libraries/lab-integration-houses-2027-01-01.md). Preconditions as item 82. A with `?walls=workshop`, B without. The numbers of the two walls are equal in Node, so this checks the workers.
 - **By hand on B:** draw a wall across a slope, put a gate in, raise its top, undo and reload. It stands on the ground, one passes the gate, and only the edited stretch is built anew.
 - **Speed:** `npm run qa:construction:perf` on both arms, order A B B A, level within the noise.
 - **If it is worse:** `walls: workshop` in `config/labs.yaml`.
@@ -3252,6 +3256,7 @@ were trimmed and levelled offline but not heard in game.
 - **Cost:** `npm run qa:perf -- --headed --url "http://localhost:5173/<switches>" --warmup 10 --duration 12 --settle --gpuTimings 1 --out tmp/walking-view/<arm>-<n>.json` on the default route and with
   `--qa settlement-approach --burg 21`, order A B B A. Then one run for each switch alone, to name what each part costs.
 - **Passes if** GPU p50 on B is not above A by more than 0.6 ms at either place, frame p95 stays within the spread of the A runs, and there are no new pipeline misses.
+- **Evening air (added 2027-01-01):** it is skipped by day, so time it with `?hour=20`, A with `&streetAir=0`, on Hatleham's route, order A B B A. Same limit.
 - **If a part fails:** its `enabled: false` in `config/walking-view.yaml`.
 
 ### 104. House Lab grass · looks and cost
@@ -3282,7 +3287,7 @@ were trimmed and levelled offline but not heard in game.
 
 ### 106. Newer House Lab in towns · looks and cost
 
-- Added 2026-12-31 with the pin `ebabb91` ([houses track](../plans/libraries/lab-integration-houses-2026-12-31.md)). Preconditions as item 82. No switch compares the two: A is `4e042cc4e`, the commit before the pin moved, B the
+- Added 2026-12-31 with the pin `ebabb91` ([houses track](../plans/libraries/lab-integration-houses-2027-01-01.md)). Preconditions as item 82. No switch compares the two: A is `4e042cc4e`, the commit before the pin moved, B the
   commit that added this item. Run `npm ci` after each checkout, and check that `node_modules/@drusniel/procedural-house` changed.
 - **Looks:** the same street of Hatleham (burg 21) on both, at noon and at dusk. Expect no diagonal braces under the beams of stone ground floors, fewer crossed timbers beside windows, bars that follow the arch in arched
   windows, and eaves without a gap to the roof. Walk through the open door of a cottage and look out of its windows: nothing may stand in the doorway, and light must fall in where the windows are.
@@ -3292,7 +3297,7 @@ were trimmed and levelled offline but not heard in game.
 
 ### 107. Castles of the House Lab in a capital · looks and cost
 
-- Added 2026-12-31 with PR 27 of the [houses track](../plans/libraries/lab-integration-houses-2026-12-31.md). Preconditions as item 82. One build serves both arms: A as it is, B with `--url "http://localhost:5173/?townCastles=library"`.
+- Added 2026-12-31 with PR 27 of the [houses track](../plans/libraries/lab-integration-houses-2027-01-01.md). Preconditions as item 82. One build serves both arms: A as it is, B with `--url "http://localhost:5173/?townCastles=library"`.
   Run `npm ci` first if `node_modules/@drusniel/procedural-house` is older than the pin `ebabb91`.
 - **Cost:** Pewald (burg 10), a capital with a keep, 4 gates, 53 towers and 211 pieces of wall: `npm run qa:perf -- --headed --settle --gpuTimings 1 --qa settlement-approach --burg 10 --warmup 10 --out tmp/pr27/<arm>-<n>.json`,
   order A B B A, a new `--user-data-dir` for each run.
@@ -3326,6 +3331,9 @@ were trimmed and levelled offline but not heard in game.
 - **Refuse** more than 1.5 ms of GPU time at the median or a longer p95 frame than A's spread. Then turn off the part whose own item cost the most.
 
 ### 110. GPU-resident rendering and readbacks in normal play
+
+- **Run list for the night of January 1, 2027:** `night-run/run-list.md` on the branch `claude/project-thread-1izmuw`. All switches are compared at one commit.
+  The frozen baseline below is older than three.js 0.188 and the new map, so it no longer isolates this work. `?hour=12&weather=storm` gives the coast a storm.
 
 - For multi-part ground detail compare GPU source bytes and all draws against the previous revision. Confirm shared matrices and distinct tints survive LOD changes, anchor shifts and re-publication.
 
@@ -3382,6 +3390,7 @@ were trimmed and levelled offline but not heard in game.
 ### 113. Doors and rooms without flicker · look
 
 - Added 2027-01-01. Not approved to run. Same preconditions as item 56, at a SHA with `test/settlement-door-surfaces.test.js`.
+  Run `npm ci` after pulling: `npm install` can keep older copies of the labs whose version number did not change.
 - **Why:** the user saw flickering textures and a little z-fighting at the doors of town houses. The surfaces that shared a plane are
   apart now, measured on the geometry and in a software depth buffer, not in the game.
 - **Look at:** ten houses of two towns. Walk from 30 m to the door, stop on the doorstep, go in to the hearth and come out, by day and by
@@ -3389,7 +3398,9 @@ were trimmed and levelled offline but not heard in game.
 - **If anything still flickers:** note the town, the house and the surface, record 5 s of video while walking and 5 s standing still, and
   reload the same spot with `?townHouses=workshop`, then `?interiorGI=off`, then `?interiorShadows=0`. Flicker that stays while standing
   still is light or shading, not planes.
-- **Known rest:** mortar and stones share a plane in the sides of the doorway itself, in the House Lab's own meshes.
+- **Also look at** the sides of stone doorways and at the gables, with the House Lab at `436d1d4` or later: its mortar stands back from the stones
+  there, and no gap may show through a wall.
+- **Known rest:** rough stones of a wall still cross each other here and there.
 
 ### 114. Flicker check over every scene · z-fighting, shimmer, popping
 

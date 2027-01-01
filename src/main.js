@@ -232,6 +232,7 @@ import { createSurfaceMaskConfig } from './editor/world/ChunkRenderPixels.js';
 import { createVegetationScatterConfig } from './editor/stylized/vegetationScatter.js';
 import { WorkerBackedWorldStore } from './editor/world/WorkerBackedWorldStore.js';
 import { createDerivedCache } from './cache/createDerivedCache.js';
+import { applyDerivedCacheSwitches } from './cache/derivedCacheSwitches.js';
 import { createLabBuilder } from './labs/createLabBuilder.js';
 import { WorldChunkWorkerClient } from './editor/world/WorldChunkWorkerClient.js';
 import {
@@ -392,20 +393,7 @@ async function initializeEditor(restoreState, resources, startup, launch = null)
     local: localContent,
     remote: remoteContent,
   });
-  const ddcParam = typeof window !== 'undefined'
-    ? new URLSearchParams(window.location.search).get('ddc')
-    : null;
-  const derivedCacheConfig = config.derivedCache
-    ? {
-      ...config.derivedCache,
-      enabled: ddcParam === '0' || ddcParam === 'false'
-        ? false
-        : ddcParam === '1' || ddcParam === 'true'
-          ? true
-          : config.derivedCache.enabled,
-    }
-    : undefined;
-  const derivedCache = createDerivedCache(derivedCacheConfig);
+  const derivedCache = createDerivedCache(applyDerivedCacheSwitches(config.derivedCache, globalThis.location?.search));
   resources.own(derivedCache);
   if (typeof window !== 'undefined') {
     const derivedCacheHandle = Object.freeze({
@@ -2075,6 +2063,11 @@ const settlementGroundBounce = new SettlementGroundBounce(
   if (perfQaConfig?.scenarioId === 'chunk-cross' && new URLSearchParams(window.location.search).get('qaEnvironmentLooks') === '1') {
     const { prepareEnvironmentLookFixture } = await import('./editor/performance/qa/EnvironmentLookFixture.js');
     prepareEnvironmentLookFixture(controller, perfQaConfig.spawn);
+  }
+  if (import.meta.env.DEV && Number.isFinite(perfQaConfig?.hour)) {
+    const { setReviewLighting } = await import('./editor/performance/qa/ReviewLighting.js');
+    await setReviewLighting({ dayNightCycle, weatherController, skyLooks, weatherSettings, snowCover, stylizedSurface },
+      { hour: perfQaConfig.hour, weather: perfQaConfig.captureWeather ?? 'off' });
   }
   // An explicit `?yaw=` frames a fixture route from another angle (visual captures).
   if (terrainView.settlementQaRoute && new URLSearchParams(window.location.search).has('yaw')) {

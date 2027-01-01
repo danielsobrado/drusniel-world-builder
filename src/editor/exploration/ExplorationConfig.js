@@ -27,7 +27,8 @@ const DEFAULTS = {
     maxSink: 2, bury: 0.05, maxOverhang: 1 },
 };
 
-export function resolveExplorationConfig(source = {}) {
+/** @param {string} [search] `?peopleCache=0` keeps no bodies of people between visits */
+export function resolveExplorationConfig(source = {}, search = '') {
   const result = {};
   for (const [section, defaults] of Object.entries(DEFAULTS)) {
     const incoming = source[section] ?? {};
@@ -57,6 +58,7 @@ export function resolveExplorationConfig(source = {}) {
     || !Number.isSafeInteger(warm.warmLeases)) {
     throw new Error('exploration.drawPreparation.warmFamilies must list family names and warmLeases must be an integer.');
   }
+  if (new URLSearchParams(search).get('peopleCache') === '0') result.libraryPeople.cacheMiB = 0;
   const { simplerMeters, pictureMeters } = result.libraryPeople;
   if (pictureMeters < simplerMeters) {
     throw new Error('exploration.libraryPeople.pictureMeters must not be below simplerMeters.');
