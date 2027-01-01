@@ -1,4 +1,4 @@
-import { block } from '../../gen/propKit.js';
+import { block, hewnBeam, laidPlinth } from '../../gen/propKit.js';
 import { createRng } from '../../gen/noise.js';
 import { crystal } from '../kits.js';
 import { litPrism } from '../glowCrystals.js';
@@ -131,8 +131,10 @@ export class CavernDistricts {
 
   #bed(b, at, range) {
     b.station('bed', at);
-    b.prop('masonry', block(5.6, 0.5, 2.4, at));
-    b.prop('timber', block(5.1, 0.62, 1.9, at), 0x2a211b);
+    b.prop('masonry', laidPlinth(5.6, 0.5, 2.4, at, { thick: 0.3, courseHeight: 0.5 }));
+    const curb = (x0, z0, x1, z1) => hewnBeam(P(at.x + x0, at.y + 0.55, at.z + z0), P(at.x + x1, at.y + 0.55, at.z + z1), 0.13, 0.16);
+    b.prop('timber', [block(4.9, 0.58, 1.7, at),
+      ...[-0.88, 0.88].map((z) => curb(-2.55, z, 2.55, z)), ...[-2.48, 2.48].map((x) => curb(x, -0.82, x, 0.82))], 0x2a211b);
     const seed = Math.round(at.x * 13 + at.z * 7);
     const loam = loamMound(P(at.x, at.y + 0.65, at.z), 2.48, 0.9, 0.13, seed);
     const groundAt = loam.groundAt;

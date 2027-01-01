@@ -19,6 +19,7 @@ import { roomShadow } from './interior/RoomShadow.js';
 import { STANDARD_TOPS } from './interior/Worktops.js';
 import { drawWing } from './interior/RoomWing.js';
 import { planRoom, resolveEmitters } from './interior/RoomPlan.js';
+import { wallStone } from './interior/CutStonework.js';
 import { buildExteriorDoorway } from './interior/SettlementExteriorDoor.js';
 import { drainJob } from '../SettlementArrayJobs.js';
 
@@ -107,6 +108,8 @@ function framedWall(b, ax, az, bx, bz, facing, floor, top, clear = null) {
   };
   // Irregular coursed stone relief blocks along the interior plinth base.
   b.use('stone');
+  const onWall = (along, y, out) => [ax + ux * along + facing[0] * out, y, az + uz * along + facing[1] * out];
+  const relief = (from, to, bottom, upper, depth, color) => wallStone(b, onWall, facing, [from, to], [bottom, upper], depth, color);
   let cursor = 0.04;
   let stoneIdx = 0;
   while (cursor < length - 0.18) {
@@ -114,10 +117,10 @@ function framedWall(b, ax, az, bx, bz, facing, floor, top, clear = null) {
     const split = stoneIdx % 3 === 1;
     if (split) {
       const midY = floor + (base - floor) * (0.46 + ((stoneIdx * 11) % 5) * 0.03);
-      beamBox(cursor, cursor + stoneW - 0.025, floor + 0.01, midY - 0.012, 0.038, shade(BASE_STONE, 0.94 + (stoneIdx % 3) * 0.05));
-      beamBox(cursor, cursor + stoneW - 0.025, midY + 0.012, base - 0.01, 0.034, shade(BASE_STONE, 1.04 - (stoneIdx % 2) * 0.06));
+      relief(cursor, cursor + stoneW - 0.025, floor + 0.01, midY - 0.012, 0.038, shade(BASE_STONE, 0.94 + (stoneIdx % 3) * 0.05));
+      relief(cursor, cursor + stoneW - 0.025, midY + 0.012, base - 0.01, 0.034, shade(BASE_STONE, 1.04 - (stoneIdx % 2) * 0.06));
     } else {
-      beamBox(cursor, cursor + stoneW - 0.025, floor + 0.01, base - 0.01, 0.036, shade(BASE_STONE, 0.96 + (stoneIdx % 3) * 0.04));
+      relief(cursor, cursor + stoneW - 0.025, floor + 0.01, base - 0.01, 0.036, shade(BASE_STONE, 0.96 + (stoneIdx % 3) * 0.04));
     }
     cursor += stoneW;
     stoneIdx += 1;

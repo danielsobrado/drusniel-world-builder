@@ -138,6 +138,9 @@ export function triplanarSample(map, point, weights, scale) {
   return texture(map, p.zy).mul(weights.x).add(texture(map, p.xz).mul(weights.y)).add(texture(map, p.xy).mul(weights.z));
 }
 
+/** Seen along a surface, its dents hide one another: the share of their relief that is left, and how soon it goes. */
+const GRAZED = Object.freeze({ least: 0.15, until: 0.6 });
+
 /** World-space normal from a tangent-space map projected on three axes. */
 export function triplanarNormal(map, point, normal, weights, scale, strength) {
   const p = point.mul(scale);
@@ -145,7 +148,8 @@ export function triplanarNormal(map, point, normal, weights, scale, strength) {
   const ty = texture(map, p.xz).xy.mul(2).sub(1).mul(weights.y);
   const tz = texture(map, p.xy).xy.mul(2).sub(1).mul(weights.z);
   const bend = vec3(ty.x.add(tz.x), tx.y.add(tz.y), tx.x.add(ty.y));
-  return normalize(normal.add(bend.mul(strength)));
+  const seen = smoothstep(0, GRAZED.until, abs(dot(normal, viewDirection))).mul(1 - GRAZED.least).add(GRAZED.least);
+  return normalize(normal.add(bend.mul(strength).mul(seen)));
 }
 
 /** Tilts `normal` by the slope of a procedural `height` field (metres), without a tangent frame. */

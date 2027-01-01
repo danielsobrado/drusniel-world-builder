@@ -1,4 +1,4 @@
-import { block, box, hewnBeam, rod, stoneBlock } from '../gen/propKit.js';
+import { box, hewnBeam, rod, stoneBlock } from '../gen/propKit.js';
 import { sled, woodpile } from './frostgardDressing.js';
 import { DARK, LOG, PALE, STONE, longhall, storehouse, torch } from './frostgardKit.js';
 import { barrel, crate } from './kits.js';
@@ -104,7 +104,7 @@ export function sealedVault(b, at) {
   });
   b.light(L(0, 3, -3), '#8fd0ff', 2.2, 15);
   for (const dx of [-3.4, 3.4]) {
-    b.prop('masonry', block(0.7, 1.5, 0.7, L(dx, 0, -5.6)), 0xb9b4ad);
+    b.prop('masonry', [0, 1, 2].map((course) => stoneBlock(0.7, 0.5, 0.7, L(dx, course * 0.5, -5.6))), 0xb9b4ad);
     b.prop('glow', box(0.3, 0.3, 0.3, L(dx, 1.7, -5.6)), '#9fdcff', 2.5);
     b.light(L(dx, 1.9, -5.6), '#9fdcff', 1.6, 9, { halo: 1.4 });
     b.nav.block(L(dx, 0, -5.6), 0.7, 2);

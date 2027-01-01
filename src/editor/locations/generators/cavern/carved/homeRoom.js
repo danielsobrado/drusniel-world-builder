@@ -10,7 +10,7 @@ const STONE = 0xffffff, IRON = 0x4a4038;
 /** Crumbs of rock off the walls, swept to their feet: how many to a metre of its depth. */
 const CRUMBS = 1.6;
 /** Daylight coming down a well: its colour, its strength and how far it carries. */
-const DAYLIGHT = Object.freeze({ tint: '#e9eefc', intensity: 8.5, range: 17, beam: 0.16 });
+const DAYLIGHT = Object.freeze({ tint: '#e9eefc', intensity: 8.5, range: 17, beam: 0.16, pool: 1.2 });
 
 /**
  * Draws the room behind a door (roomPlan): its walls, the open leaf, its wells and what it is furnished with.
@@ -44,7 +44,7 @@ export function drawRoom({ b, skin, tint, fittings }, home, { ring, depth }) {
   for (const [from, to] of wells) {
     const middle = depth + (from + to) / 2;
     b.light(spot(0, height * 1.05, middle), DAYLIGHT.tint, DAYLIGHT.intensity, DAYLIGHT.range, { flat: true, daylight: true });
-    b.shaft(spot(0, rise, middle), spot(0, 0, middle), to - from, DAYLIGHT.tint, DAYLIGHT.beam, { daylight: true });
+    b.shaft(spot(0, rise, middle), spot(0, 0, middle), to - from, DAYLIGHT.tint, DAYLIGHT.beam, { daylight: true, pool: DAYLIGHT.pool });
   }
 }
 

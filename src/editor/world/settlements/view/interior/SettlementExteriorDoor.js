@@ -8,6 +8,7 @@
  * `exteriorIron` (forged dark metal) and `exteriorStone` (textured town stone).
  */
 
+import { stoneBox } from './CutStonework.js';
 import { authoredProps } from '../../authoredProps.generated.js';
 
 const DARK = [0.032, 0.026, 0.02];
@@ -190,8 +191,8 @@ export function buildExteriorDoorway(b, building, shell, floor, doorTop, openEnt
 
   // Dressed stone threshold step protruding onto the street.
   b.use('exteriorStone');
-  b.box(doorLeft - 0.22, doorRight + 0.22, proud - 0.06, proud + 0.34, building.pad - 0.06, floor + 0.015, STONE_STEP, { density: 0.65 });
-  b.box(doorLeft - 0.16, doorRight + 0.16, proud - 0.02, proud + 0.26, floor + 0.015, floor + THRESHOLD_TOP, shade(STONE_STEP, 0.92), { density: 0.65 });
+  stoneBox(b, doorLeft - 0.22, doorRight + 0.22, proud - 0.06, proud + 0.34, building.pad - 0.06, floor + 0.015, STONE_STEP, { density: 0.65 });
+  stoneBox(b, doorLeft - 0.16, doorRight + 0.16, proud - 0.02, proud + 0.26, floor + 0.015, floor + THRESHOLD_TOP, shade(STONE_STEP, 0.92), { density: 0.65 });
 
   // Heavy 3D timber doorway jambs, plinth bases, overhanging eared lintel, and knee corbels.
   b.use('exteriorWood');

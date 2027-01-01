@@ -1,5 +1,6 @@
 import * as THREE from 'three/webgpu';
 import { quarterTurnUv } from '../ProceduralWorkshopGeometry.js';
+import { addHewnStone } from '../ProceduralWorkshopHewnStone.js';
 import { addStone } from '../ProceduralWorkshopMasonry.js';
 import { applyUnitShading } from '../ProceduralWorkshopMaterials.js';
 import { createRandom, mixSeed } from '../ProceduralRandom.js';
@@ -7,6 +8,8 @@ import { tagStructureGeometry } from '../ProceduralWorkshopSemantics.js';
 
 /** First seed lane handed out; clear of the castle and manor lanes (< 5000). */
 const FIRST_SEED_OFFSET = 6000;
+/** Dressed stones that stand alone (plinths, troughs, copings, bollards): cut by hand, each with an outline of its own. */
+const HEWN = new Set(['ashlar', 'coping']);
 
 /**
  * Build context shared by every village-house and prop builder.
@@ -64,7 +67,11 @@ export class HouseKit {
   stone(params, { category = 'field', heightRatio = 0.5, stableIndex = null } = {}) {
     const target = [];
     const index = stableIndex ?? this.seedOffset() * 10000;
-    addStone(target, this.recipe, params, index, heightRatio, category);
+    if (HEWN.has(category)) {
+      const { width, height, depth, position, rotation } = params, x = width / 2, y = height / 2;
+      addHewnStone(target, this.recipe, { corners: [[-x, -y], [x, -y], [x, y], [-x, y]], depth, position, rotation }, index,
+        { heightRatio, wraps: true, closed: true, category, own: true });
+    } else addStone(target, this.recipe, params, index, heightRatio, category);
     return this.add('stone', target[0]);
   }
 

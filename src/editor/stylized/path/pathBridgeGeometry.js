@@ -57,7 +57,7 @@ function addCoursedPier(builder, bridge, a0, a1, yBot, yTop, halfLat, waterFace,
         const outA0 = waterFace < 0 ? a0 - proud : a0;
         const outA1 = waterFace > 0 ? a1 + proud : a1;
         builder.addBeamSegment(bridge, outA0, y, top - joint, from + joint, next - joint,
-          outA1, y, top - joint, from + joint, next - joint, tinted(STONE_BASE, hash1(hb * 91.7 + course), 0.22));
+          outA1, y, top - joint, from + joint, next - joint, tinted(STONE_BASE, hash1(hb * 91.7 + course), 0.22), true);
       }
       lat = next;
     }
@@ -98,14 +98,14 @@ function addStoneAbutments(builder, bridge) {
           bridge,
           -0.28, footY, deckOuter + 0.28, w2, w3,
           0.62, footY, deckInner + 0.14, w0, w1,
-          STONE_CAP,
+          STONE_CAP, true,
         );
       } else {
         builder.addBeamSegment(
           bridge,
           bridge.length - 0.62, footY, deckInner + 0.14, w0, w1,
           bridge.length + 0.28, footY, deckOuter + 0.28, w2, w3,
-          STONE_CAP,
+          STONE_CAP, true,
         );
       }
     }
@@ -119,7 +119,7 @@ function addStoneAbutments(builder, bridge) {
       bridge,
       apronMinA, yAtMinA - 0.14, yAtMinA + 0.01, -(hw + 0.06), hw + 0.06,
       apronMaxA, yAtMaxA - 0.14, yAtMaxA + 0.01, -(hw + 0.06), hw + 0.06,
-      STONE_CAP,
+      STONE_CAP, true,
     );
   }
 }

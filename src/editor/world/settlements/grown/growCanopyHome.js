@@ -35,7 +35,7 @@ function rootStones(mesh) {
   mesh.use('stone');
   for (let index = 0; index < 18; index += 1) {
     const size = mesh.vary(0.5, 0.35);
-    mesh.box(polar(Math.PI * 2 * (index + mesh.random() * 0.5) / 18, mesh.vary(2.35, 0.14), size * 0.16), [size, size * 0.62, size * 0.8], mesh.random() * 3, mesh.shade(P.stone, 0.18));
+    mesh.stone(polar(Math.PI * 2 * (index + mesh.random() * 0.5) / 18, mesh.vary(2.35, 0.14), size * 0.16), [size, size * 0.62, size * 0.8], mesh.random() * 3, mesh.shade(P.stone, 0.18));
   }
 }
 

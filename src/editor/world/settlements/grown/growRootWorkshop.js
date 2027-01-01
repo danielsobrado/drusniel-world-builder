@@ -119,7 +119,7 @@ function growHearth(mesh) {
   mesh.use('stone');
   for (let index = 0; index < 11; index += 1) {
     const [dx, , dz] = polar(Math.PI * 2 * index / 11, radius + 0.06, 0);
-    mesh.box([x + dx, floor + 0.14, z + dz], [0.52, 0.34, 0.34], Math.PI * 2 * index / 11, mesh.shade(P.stone, 0.18));
+    mesh.stone([x + dx, floor + 0.14, z + dz], [0.52, 0.34, 0.34], Math.PI * 2 * index / 11, mesh.shade(P.stone, 0.18));
   }
   const dome = (u, v) => { const rise = v * Math.PI / 2; return [x + Math.sin(u * Math.PI * 2) * Math.cos(rise * 0.93) * radius, floor + 0.25 + Math.sin(rise) * (height - 0.25), z + Math.cos(u * Math.PI * 2) * Math.cos(rise * 0.93) * radius]; };
   mesh.use('mortar').sheet(dome, around, mesh.fine ? 8 : 4, { color: (_, v) => scaled(P.clay, lerp(0.8, 1.05, v)), size: [radius * 6, height] });

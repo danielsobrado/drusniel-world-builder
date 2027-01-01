@@ -1,4 +1,5 @@
 import * as THREE from 'three/webgpu';
+import { blockPoints, PRISM } from '../../craft/CutStone.js';
 import { createRng } from './noise.js';
 
 /**
@@ -86,53 +87,24 @@ function buildChamferedPrism(width, height, depth, {
     vY.push([px - sx * bi, py, pz - sz * bi]);
     vZ.push([px - sx * bi, py - sy * bi, pz]);
   }
-  const positions = [];
-  const pushTri = (a, bPt, c) => {
-    positions.push(a[0], a[1], a[2], bPt[0], bPt[1], bPt[2], c[0], c[1], c[2]);
-  };
-  const pushQuad = (a, bPt, c, d) => {
-    pushTri(a, bPt, c);
-    pushTri(a, c, d);
-  };
-  // 6 main faces (outward CCW):
-  pushQuad(vY[0], vY[1], vY[2], vY[3]); // -Y bottom
-  pushQuad(vY[7], vY[6], vY[5], vY[4]); // +Y top
-  pushQuad(vZ[3], vZ[2], vZ[6], vZ[7]); // +Z front
-  pushQuad(vZ[1], vZ[0], vZ[4], vZ[5]); // -Z back
-  pushQuad(vX[2], vX[1], vX[5], vX[6]); // +X right
-  pushQuad(vX[0], vX[3], vX[7], vX[4]); // -X left
-
-  // 12 edge chamfers:
-  // Bottom 4 edges (Y=-1):
-  pushQuad(vY[3], vY[2], vZ[2], vZ[3]); // -Y/+Z
-  pushQuad(vY[1], vY[0], vZ[0], vZ[1]); // -Y/-Z
-  pushQuad(vY[2], vY[1], vX[1], vX[2]); // -Y/+X
-  pushQuad(vY[0], vY[3], vX[3], vX[0]); // -Y/-X
-  // Top 4 edges (Y=+1):
-  pushQuad(vZ[7], vZ[6], vY[6], vY[7]); // +Y/+Z
-  pushQuad(vZ[5], vZ[4], vY[4], vY[5]); // +Y/-Z
-  pushQuad(vX[6], vX[5], vY[5], vY[6]); // +Y/+X
-  pushQuad(vX[4], vX[7], vY[7], vY[4]); // +Y/-X
-  // Vertical 4 edges:
-  pushQuad(vZ[2], vX[2], vX[6], vZ[6]); // +X/+Z
-  pushQuad(vX[3], vZ[3], vZ[7], vX[7]); // -X/+Z
-  pushQuad(vX[1], vZ[1], vZ[5], vX[5]); // +X/-Z
-  pushQuad(vZ[0], vX[0], vX[4], vZ[4]); // -X/-Z
-
-  // 8 corner triangles (outward CCW):
-  pushTri(vY[0], vX[0], vZ[0]);
-  pushTri(vY[1], vZ[1], vX[1]);
-  pushTri(vY[2], vX[2], vZ[2]);
-  pushTri(vY[3], vZ[3], vX[3]);
-  pushTri(vY[4], vZ[4], vX[4]);
-  pushTri(vY[5], vX[5], vZ[5]);
-  pushTri(vY[6], vZ[6], vX[6]);
-  pushTri(vY[7], vX[7], vZ[7]);
-
+  const points = [...vX, ...vY, ...vZ];
   const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(PRISM.flatMap((point) => points[point]), 3));
   geo.computeVertexNormals();
+  if (irregular > 0) geo.userData.prism = { seed };
   return geo;
+}
+
+/** A stone of a laid wall: the quad `corners` (anticlockwise from the lower left, about `at`) through `depth`, its edges cut back by `bevel`. */
+export function quadStone(corners, depth, at, { yaw = 0, roll = 0, bevel = 0.026, seed = hashCoords(at.x, at.y, at.z, 29) } = {}) {
+  const points = blockPoints([0, 1, 1, 0, 3, 2, 2, 3].map((quadCorner, corner) => [...corners[quadCorner], (corner % 4 > 1 ? 1 : -1) * depth / 2]), bevel);
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(PRISM.flatMap((point) => points[point]), 3));
+  geometry.computeVertexNormals();
+  geometry.userData.prism = { seed };
+  if (roll) geometry.rotateZ(roll);
+  if (yaw) geometry.rotateY(yaw);
+  return geometry.translate(at.x, at.y, at.z);
 }
 
 /** A box centred at `at`, turned `yaw` about Y. */
@@ -513,4 +485,15 @@ export function angularRock(rx, ry, rz, at, {
   if (yaw) geo.rotateY(yaw);
   geo.computeVertexNormals();
   return geo.translate(at.x, at.y, at.z);
+}
+
+/** A plinth or kerb standing on `at`, its four sides laid in stones `thick` metres deep about a plain core. */
+export function laidPlinth(width, height, depth, at, { thick = 0.34, courseHeight = 0.45, stoneWidth = 1.05 } = {}) {
+  const x = (width - thick) / 2, z = (depth - thick) / 2, options = { courseHeight, stoneWidth };
+  const corner = (dx, dz) => ({ x: at.x + dx, y: at.y, z: at.z + dz });
+  return [
+    block(width - thick, height - 0.05, depth - thick, at),
+    ...[-1, 1].flatMap((side) => coursedWall(corner(-width / 2, side * z), corner(width / 2, side * z), height, thick, options)),
+    ...[-1, 1].flatMap((side) => coursedWall(corner(side * x, thick - depth / 2), corner(side * x, depth / 2 - thick), height, thick, options)),
+  ];
 }

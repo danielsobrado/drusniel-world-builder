@@ -109,8 +109,8 @@ function projectFlat(geometry) {
 }
 
 /** The colour of a dressing stone: its bed's, some darker than others, under what the years did to it. */
-function hewnTone(random, aged) {
-  const bed = BEDS[Math.floor(random() * BEDS.length)], shade = 1 - UNEVEN * random();
+function hewnTone(random, aged, own) {
+  const drawn = BEDS[Math.floor(random() * BEDS.length)], bed = own ? [1, 1, 1] : drawn, shade = 1 - UNEVEN * random();
   return bed.map((channel, index) => channel * shade * (aged ? 1 - SOILED + SOILED * aged.tone[index] : 1));
 }
 
@@ -122,10 +122,11 @@ function hewnTone(random, aged) {
  * @param {{ corners: number[][], depth: number, position: number[], rotation?: number[] }} stone its quad round `position`,
  *   anticlockwise from the lower left, in its own plane
  * @param {number} stableIndex
- * @param {{ heightRatio?: number, wraps?: boolean, closed?: boolean, aged?: ?object, category?: string }} [options]
+ * @param {{ heightRatio?: number, wraps?: boolean, closed?: boolean, aged?: ?object, category?: string, own?: boolean }} [options]
+ *   `own`: of the wall's own stone, not of a paler bed
  */
 export function addHewnStone(target, recipe, { corners, depth, position, rotation = [0, 0, 0] }, stableIndex, {
-  heightRatio = 0.5, wraps = false, closed = false, aged = null, category = 'quoin',
+  heightRatio = 0.5, wraps = false, closed = false, aged = null, category = 'quoin', own = false,
 } = {}) {
   const random = createRandom(mixSeed(recipe.seed ^ SEED, stableIndex));
   if (recipe.detail < 2) {
@@ -133,10 +134,10 @@ export function addHewnStone(target, recipe, { corners, depth, position, rotatio
     const xs = corners.map(([x]) => x), ys = corners.map(([, y]) => y);
     addStone(target, recipe, { width: Math.max(...xs) - Math.min(...xs), height: Math.max(...ys) - Math.min(...ys), depth, corners, position, rotation },
       stableIndex, heightRatio, category);
-    toneStone(target.at(-1), hewnTone(random, aged));
+    toneStone(target.at(-1), hewnTone(random, aged, own));
   } else {
     const geometry = projectFlat(transformGeometry(hewnGeometry(hewnOutline(corners, random), depth, { wraps, closed }), { position, rotation }));
-    target.push(toneStone(applyUnitShading(geometry, recipe, { stableIndex, heightRatio, depth }), hewnTone(random, aged)));
+    target.push(toneStone(applyUnitShading(geometry, recipe, { stableIndex, heightRatio, depth }), hewnTone(random, aged, own)));
   }
   // Its quad was cut to the opening it dresses.
   target.at(-1).userData.clearsOpenings = true;

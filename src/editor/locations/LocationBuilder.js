@@ -3,6 +3,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { AirReach } from './gen/AirReach.js';
 import { BouncePool } from './gen/BouncePool.js';
 import { DensityGrid } from './gen/DensityGrid.js';
+import { cutStone } from './gen/cutStone.js';
 import { createBounceFieldSteps, gatherBounceLightSteps } from './gen/IndirectBounce.js';
 import { peoplePlace } from './residents/peoplePlace.js';
 import { roamWalks } from './residents/roamWalks.js';
@@ -316,7 +317,8 @@ export class LocationBuilder {
     const parts = Array.isArray(geometry) ? geometry : [geometry];
     const tone = GLOWING.has(material) ? this.glowTone : null;
     const linear = new THREE.Color(tone?.tint(tint) ?? tint).multiplyScalar(gain);
-    for (const part of parts) {
+    for (const whole of parts) {
+      const part = cutStone(whole, material);
       const flat = part.index ? part.toNonIndexed() : part;
       const count = flat.attributes.position.count;
       const own = flat.attributes.tint;
@@ -336,9 +338,9 @@ export class LocationBuilder {
     this.anchors[name] = { x: at.x, y: at.y, z: at.z };
   }
 
-  /** A shaft of light through the air from `from` to `to`; one of `daylight` goes with the sky's. */
-  shaft(from, to, width, tint, strength, { daylight = false } = {}) {
-    this.shafts.push({ from, to, width, tint, strength, daylight: daylight && this.day !== null });
+  /** A shaft of light through the air from `from` to `to`; one of `daylight` goes with the sky's, and `pool` lights the floor where it lands. */
+  shaft(from, to, width, tint, strength, { daylight = false, pool = 0 } = {}) {
+    this.shafts.push({ from, to, width, tint, strength, pool, daylight: daylight && this.day !== null });
   }
 
   /** A polished ceremonial floor plane with real-time WebGPU reflections. */

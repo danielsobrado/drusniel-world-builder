@@ -135,7 +135,8 @@ until their native look is accepted. Ruins and towers above underground regions 
 
 Nothing new is drawn clean and regular: give it uneven edges, chips or dents, stains and some variation in tone, made by
 code from its seed. Location props go through `worn` (`src/editor/locations/gen/wear.js`), carved faces through `faceWear`,
-and built stone in towns through `ruins/weathering.js`. Wear only changes looks: solids, doors and walkways stay where the
+and built stone in towns through `ruins/weathering.js`. A block
+of stone is never a plain box: every builder cuts it by `src/editor/craft/CutStone.js`. Wear only changes looks: solids, doors and walkways stay where the
 form puts them, and moss and snow stay with their coats.
 
 ## Placement

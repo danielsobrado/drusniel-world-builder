@@ -55,7 +55,7 @@ function crown(mesh, { wall: { host, length, thickness }, y, count, height }) {
 /** Drums of a column, the top one broken. */
 function raiseColumn(mesh, { x, z, radius, height }) {
   mesh.use('stone');
-  mesh.box([x, 0.02, z], [radius * 2.7, 0.4, radius * 2.7], 0, mesh.shade(P.trim, 0.1));
+  mesh.stone([x, 0.02, z], [radius * 2.7, 0.4, radius * 2.7], 0, mesh.shade(P.trim, 0.1));
   const drums = Math.max(1, Math.round(height / (COURSE * 2)));
   for (let index = 0; index < drums; index += 1) {
     const low = 0.2 + (height - 0.2) * index / drums, high = 0.2 + (height - 0.2) * (index + 1) / drums - 0.02;

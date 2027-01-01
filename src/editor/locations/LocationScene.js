@@ -5,7 +5,7 @@ import { IndoorOptics, exteriorExits } from './IndoorOptics.js';
 import * as THREE from 'three/webgpu';
 import { generateLocation } from './LocationBuilder.js';
 import { prepareLocationSurface } from './gen/LocationSurfacePreparation.js';
-import { createFlameEmbers, createFlames, createHalos, createLightShaft, createParticles } from './LocationEffects.js';
+import { createFlameEmbers, createFlames, createHalos, createLightShaft, createParticles, createShaftPool } from './LocationEffects.js';
 import { createBreath, createEmitters } from './LocationEmitters.js';
 import { LocationPostProcessing } from './LocationPostProcessing.js';
 import { createSky } from './LocationSky.js';
@@ -141,6 +141,7 @@ export class LocationScene {
       }
       for (const shaft of builder.shafts) {
         location.scene.add(createLightShaft({ ...shaft, softDepth: softShaftDepth }));
+        if (shaft.pool > 0) location.scene.add(createShaftPool(shaft));
       }
       for (const profile of site.atmosphere.particles ?? []) {
         const anchor = profile.anchor ? builder.anchors[profile.anchor] : null;

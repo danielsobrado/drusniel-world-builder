@@ -685,6 +685,12 @@ joint shadow do the drawing.
 - **Mortar.** `JOINT_DARKENING` is 0.92: baked crevice occlusion already darkens
   a recessed joint, and at 0.62 joints went near black on any face out of the
   sun, which turned a shaded wall charcoal.
+- **Single stones** are cut by hand, by one rule after the House Lab's dressings: `src/editor/craft/CutStone.js`. Most corners
+  are worn round by amounts of their own, about one in eight has lost a piece, and a stone only ever gets smaller than its
+  place. It works on any eight corners, without three.js, so workers can use it. Halls and holds come to it through `cutStone`
+  for everything of `masonry` or `carved`, and bridges, wall stairs, buttresses, doorsteps, altars, awning feet and the ring
+  stones of grown workshops directly. Lamp plinths, troughs and copings of the workshop are the Lab's own hewn stones
+  (`HouseKit.stone` of `ashlar` or `coping`)
 - **Merlons** wear through `wornMerlon`: most a little short, one in seven broken
   down, each slightly out of true.
 - **Repairs** feather course by course (`wallRepair`) and keep to the wall's own

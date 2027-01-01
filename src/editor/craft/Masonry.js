@@ -16,8 +16,10 @@ export function courses(width, height, finish, face, emit) {
       const right = i === count+(j%2)-1 ? width : pitch*(i+1-0.5*(j%2)+0.23*(sample('split')-0.5));
       const gap = Math.min(wear.joint, (right-left)*0.12, h*0.12);
       const cut = Math.min(h*0.15,(right-left)*0.12,wear.nose*(0.5+sample('chip')*finish.age));
+      // No corner is worn like the next, and one in eight has lost a piece.
+      const cuts = [0,1,2,3].map(k => cut*(sample(`lost${k}`) < 0.13 ? 2.6 : 0.5+sample(`worn${k}`)));
       emit({ left:left+gap/2, right:right-gap/2, bottom:y+gap/2, top:y+h-gap/2,
-        cut, relief:gap*(0.55+0.45*sample('relief')), grain:2*sample('grain')-1, foot:1-y/height });
+        cuts, relief:gap*(0.55+0.45*sample('relief')), grain:2*sample('grain')-1, foot:1-y/height });
       left = right;
     }
   }
@@ -32,11 +34,11 @@ export function plinthSkin(corner, quad, bounds, finish, stone, faces = [0, 1, 2
     const width = Math.hypot(nx-x,nz-z);
     const dx = (nx-x)/width, dz = (nz-z)/width;
     const at = (u,v,d) => corner(x+dx*u+dz*d,base+v,z+dz*u-dx*d);
-    courses(width,top-base,finish,face,({left,right,bottom,top:upper,cut,relief,grain,foot}) => {
+    courses(width,top-base,finish,face,({left,right,bottom,top:upper,cuts:[a,b,c,d],relief,grain,foot}) => {
       const outer = [at(left,bottom,0),at(right,bottom,0),at(right,upper,0),at(left,upper,0)];
       if (outer.every(v => v.fh === 0)) return;
-      const inner = [at(left+cut,bottom+cut,relief),at(right-cut,bottom+cut,relief),
-        at(right-cut,upper-cut,relief),at(left+cut,upper-cut,relief)];
+      const inner = [at(left+a,bottom+a*0.8,relief),at(right-b,bottom+b*0.8,relief),
+        at(right-c,upper-c*0.8,relief),at(left+d,upper-d*0.8,relief)];
       const color = patina(stone,finish,{grain,foot});
       quad(inner,tone(color,0.93),color);
       for (let i=0; i<4; i++) {

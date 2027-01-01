@@ -1,6 +1,6 @@
 import { FaceLedger } from '../../architecture/FaceLedger.js';
 import { icicle } from '../gen/iceKit.js';
-import { beam, block, box, coursedWall, hewnBeam, panel, rod, stoneBlock } from '../gen/propKit.js';
+import { beam, block, box, coursedWall, hewnBeam, laidPlinth, panel, rod, stoneBlock } from '../gen/propKit.js';
 import { lantern } from './kits.js';
 
 /**
@@ -195,7 +195,7 @@ export function torch(b, foot, { height = 1.9, intensity = 4, range = 14 } = {})
 export function longhall(b, at, { length, width, wallHeight, roofRise }, { icicles = false } = {}) {
   const L = (dx, dy, dz) => P(at.x + dx, at.y + dy, at.z + dz);
   const plinth = 0.9, eave = plinth + wallHeight, ridge = eave + roofRise, front = width / 2;
-  b.prop('masonry', block(length + 0.8, plinth, width + 0.8, at), STONE);
+  b.prop('masonry', laidPlinth(length + 0.8, plinth, width + 0.8, at), STONE);
   logWall(b, L(-length / 2, plinth, front), L(length / 2, plinth, front), wallHeight, { gap: { from: length / 2 - 0.9, to: length / 2 + 0.9, height: 2.1 } });
   logWall(b, L(-length / 2, plinth, -front), L(length / 2, plinth, -front), wallHeight);
   for (const end of [-1, 1]) {

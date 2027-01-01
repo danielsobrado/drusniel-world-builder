@@ -33,7 +33,7 @@ const WARM = '#ffb066';
 const NAVE_WELL = Object.freeze({ x: 5.6, halfWidth: 1.5, halfLength: 2.6, intensity: 2.6, range: 27 }), GALLERY_WELL = Object.freeze({ halfWidth: 0.7, halfLength: 1.5, intensity: 2.2, range: 14 });
 /** Light that reaches the nave from nothing one can see: a breath of it, or it drowns the fires and the wells. */
 const UNSEEN = 0.22;
-const DAY = Object.freeze({ tint: '#c4dcff', top: 29, beam: 0.12, pane: 1.5, spread: 4 });
+const DAY = Object.freeze({ tint: '#c4dcff', top: 29, beam: 0.12, pool: 2.2, pane: 1.5, spread: 4 });
 /** The dwellings along the galleries: metres from one to the next, and the size of their fronts. */
 const DWELLING = Object.freeze({ pitch: 6, width: 5.3, height: 4 });
 
@@ -221,7 +221,7 @@ export function generate(b, params) {
   for (const { x, y, z, halfWidth: half, halfLength: long, intensity, range, floor } of wells) {
     b.prop('glow', box(half * 2, 0.1, long * 2, P(x, DAY.top - 0.7, z)), DAY.tint, DAY.pane);
     b.light(P(x, y, z), DAY.tint, intensity, range, { radius: DAY.spread, dynamic: false });
-    b.shaft(P(x, DAY.top - 1, z), P(x, floor, z), half * 2, DAY.tint, DAY.beam);
+    b.shaft(P(x, DAY.top - 1, z), P(x, floor, z), half * 2, DAY.tint, DAY.beam, { pool: DAY.pool });
   }
   new CarvedHomes(b, params).draw(dwellings);
   // A fire at every other pillar, left and right in turn, so that light and dark take turns down the nave.

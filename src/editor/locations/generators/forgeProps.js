@@ -41,9 +41,11 @@ export function anvil(b, at, { yaw = 0, scale = 1, tint = 0x6c7078, faceTint = 0
   b.prop('iron', rod(local(at, yaw, -0.66 * k, 0.846 * k), local(at, yaw, -0.66 * k, 0.858 * k), 0.017 * k, 0.017 * k, 10), 0x151517);
 }
 
+const STACK_STONE = 1.3;
+
 /**
  * A chimney stack laid in courses from `at` (its foot) up `height` metres: each
- * course its own slightly different stone, a projecting string course every few,
+ * course of stones about `STACK_STONE` metres wide, a projecting string course every few,
  * the whole battered in toward the top, and a corbelled cap.
  */
 export function coursedStack(b, material, at, width, height, depth, {
@@ -58,8 +60,11 @@ export function coursedStack(b, material, at, width, height, depth, {
     const band = index > 0 && index % 4 === 0;
     const out = band ? 1.07 : 1;
     const tone = base.clone().multiplyScalar(0.9 + ((index * 0.618) % 1) * 0.16).getHex();
-    b.prop(material, stoneBlock(width * shrink * out, step, depth * shrink * out,
-      P(at.x, at.y + index * step, at.z), { bevel: band ? 0.035 : 0.05, irregular: 0.06 }), tone);
+    const wide = width * shrink * out, stones = Math.max(1, Math.round(wide / STACK_STONE) - (index % 2));
+    for (let stone = 0; stone < stones; stone += 1) {
+      b.prop(material, stoneBlock(wide / stones, step, depth * shrink * out, P(at.x - wide / 2 + wide / stones * (stone + 0.5), at.y + index * step, at.z),
+        { bevel: band ? 0.035 : 0.05, irregular: 0.06 }), tone);
+    }
   }
   if (!cap) return;
   // Corbelled cap: two courses stepping out, then the cap slab.

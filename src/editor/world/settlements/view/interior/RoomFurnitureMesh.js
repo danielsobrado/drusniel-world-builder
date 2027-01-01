@@ -6,6 +6,7 @@
  * HearthFire's.
  */
 
+import { stoneBox } from './CutStonework.js';
 import { CHANDELIER_DROP, chandelierWicks } from './RoomPlan.js';
 import { STANDARD_TOPS, ALTAR_CLOTH } from './Worktops.js';
 import { BOARD_LEVELS, BOARD_THICKNESS, SHELF_HEIGHT, SIDE_THICKNESS } from './RoomShelves.js';
@@ -302,8 +303,8 @@ const DRAW = {
   altar(b, p, floor) {
     const seat = floor + p.solid[4];
     b.use('stone');
-    b.box(p.x - 0.6, p.x + 0.6, p.z - 0.25, p.z + 0.25, floor, floor + 0.92, HEARTH_STONE);
-    b.box(p.x - 0.72, p.x + 0.72, p.z - 0.32, p.z + 0.32, floor + 0.92, seat, shade(HEARTH_STONE, 1.1), { underside: true });
+    stoneBox(b, p.x - 0.6, p.x + 0.6, p.z - 0.25, p.z + 0.25, floor, floor + 0.92, HEARTH_STONE);
+    stoneBox(b, p.x - 0.72, p.x + 0.72, p.z - 0.32, p.z + 0.32, floor + 0.92, seat, shade(HEARTH_STONE, 1.1));
     b.use('plain').box(p.x - 0.5, p.x + 0.5, p.z - 0.33, p.z + 0.33, seat, seat + ALTAR_CLOTH, BANNERS[1]);
   },
   anvil(b, p, floor) {

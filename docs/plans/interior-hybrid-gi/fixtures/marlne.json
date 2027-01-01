@@ -361,17 +361,17 @@
       "solidsSha256": "e3fc652b2756f41de8de41ad87c9b438c5bd941c6949d54f6e8377e6a31775f6",
       "procedural": {
         "groups": 13,
-        "vertices": 20200,
-        "triangles": 13898,
+        "vertices": 20100,
+        "triangles": 13840,
         "scanTriangles": 0,
-        "bytes": 1378776
+        "bytes": 1372080
       },
       "scanned": {
         "groups": 14,
-        "vertices": 19713,
-        "triangles": 13056,
+        "vertices": 19613,
+        "triangles": 12998,
         "scanTriangles": 838,
-        "bytes": 1339452
+        "bytes": 1332756
       }
     },
     {
@@ -489,17 +489,17 @@
       "solidsSha256": "f8d35f08799e2d6609e8f3408ccbd9db86c1335cc62028d896cb2f6f7039b746",
       "procedural": {
         "groups": 11,
-        "vertices": 18154,
-        "triangles": 9080,
+        "vertices": 18110,
+        "triangles": 9042,
         "scanTriangles": 0,
-        "bytes": 1198200
+        "bytes": 1195104
       },
       "scanned": {
         "groups": 11,
-        "vertices": 18154,
-        "triangles": 9080,
+        "vertices": 18110,
+        "triangles": 9042,
         "scanTriangles": 0,
-        "bytes": 1198200
+        "bytes": 1195104
       }
     },
     {
@@ -617,17 +617,17 @@
       "solidsSha256": "3ab6bf72ff649b3f8b4a8c5f239ffb1c451dd941d8cef0ca165147154493b4c5",
       "procedural": {
         "groups": 13,
-        "vertices": 18410,
-        "triangles": 10769,
+        "vertices": 18282,
+        "triangles": 10697,
         "scanTriangles": 0,
-        "bytes": 1233828
+        "bytes": 1225284
       },
       "scanned": {
         "groups": 14,
-        "vertices": 17872,
-        "triangles": 10243,
+        "vertices": 17744,
+        "triangles": 10171,
         "scanTriangles": 918,
-        "bytes": 1195236
+        "bytes": 1186692
       }
     }
   ]

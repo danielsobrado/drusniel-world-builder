@@ -188,8 +188,8 @@ export function buildAwningParts(createBuilder, variant, stoneColor) {
 
   // Dressed stone footing plinths, forged iron shoes, and heavy timber posts.
   for (const px of postXs) {
-    stone.box(px, 0.11, postZ, 0.28, 0.22, 0.28, shade(stoneColor, 0.9));
-    stone.box(px, 0.25, postZ, 0.22, 0.07, 0.22, shade(stoneColor, 1.02));
+    stone.stone(px, 0.11, postZ, 0.28, 0.22, 0.28, shade(stoneColor, 0.9));
+    stone.stone(px, 0.25, postZ, 0.22, 0.07, 0.22, shade(stoneColor, 1.02));
     iron.box(px, 0.34, postZ, 0.142, 0.12, 0.142, IRON);
     wood.box(px, 1.24, postZ, 0.115, 1.92, 0.115, WOOD_FRAME);
     wood.box(px, frontY - 0.04, postZ, 0.15, 0.09, 0.15, WOOD_DARK);

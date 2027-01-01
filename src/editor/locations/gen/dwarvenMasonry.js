@@ -6,7 +6,7 @@ import { packCurvedWall } from '../../construction/masonry/CurvedCoursePacker.js
 import { openingHalfWidthAt, openingVerticalSpan } from '../../construction/masonry/OpeningLayout.js';
 import { mortarCoreDepth } from '../../construction/compile/ConstructionMortarCoreBuilder.js';
 import { mixSeed } from '../../workshop/ProceduralRandom.js';
-import { extrudedProfile, stoneBox } from './propKit.js';
+import { extrudedProfile, quadStone, stoneBox } from './propKit.js';
 import { clipFieldToDressings } from './masonryDressingClip.js';
 
 /** Metres the mortar backing stops short of a wall's ends and top. */
@@ -218,13 +218,9 @@ export function coursedMasonryWall(b, a, c, height, thickness, {
       });
       for (const g of geoms) b.prop(targetMat, g, tint);
     } else if (stone.corners) {
-      const geoms = extrudePolygons([[stone.corners]], stoneDepth, {
-        bevel: bevelBase,
-        at: { x: px, y: py, z: pz },
-        yaw: f.yaw,
-        roll: stone.roll ?? 0,
-      });
-      for (const g of geoms) b.prop(targetMat, g, tint);
+      b.prop(targetMat, quadStone(stone.corners, stoneDepth, { x: px, y: py, z: pz }, {
+        yaw: f.yaw, roll: stone.roll ?? 0, bevel: bevelBase, seed: mixSeed(seed, stone.stableIndex),
+      }), tint);
     } else {
       b.prop(targetMat, stoneBox(stone.width, stone.height, stoneDepth, {
         x: px, y: py, z: pz,

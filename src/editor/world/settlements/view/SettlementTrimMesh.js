@@ -1,6 +1,8 @@
 import * as THREE from 'three/webgpu';
 import { attribute, mx_noise_float, normalViewGeometry, positionLocal, sin, smoothstep, time, uv, vec3, vertexColor } from 'three/tsl';
 import { getForgedIronPbrMaps, getWovenCanvasPbrMaps } from '../../../assets/detailPbrMaps.js';
+import { boxCorners, cutBlock, PRISM } from '../../../craft/CutStone.js';
+import { hashCoords } from '../../../locations/gen/propKit.js';
 import { STONE_PALETTES } from '../../../workshop/ProceduralWorkshopMaterials.js';
 import { projectedUvAt } from '../../../workshop/WorkshopProjectedUv.js';
 import { PLANTING_KINDS } from '../SettlementPlanting.js';
@@ -221,6 +223,17 @@ class TrimBuilder {
     this.quad([x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1], shade(0.6));
   }
 
+  /** A hand-cut stone filling the box centred on (x, y, z); what it loses, it loses inwards. */
+  stone(x, y, z, width, height, depth, color) {
+    const [w, h, d] = [width / 2, height / 2, depth / 2];
+    const { points, normals } = cutBlock(boxCorners(x - w, x + w, y - h, y + h, z - d, z + d), hashCoords(x, y, z, 29));
+    for (const point of PRISM) {
+      this.positions.push(...points[point]);
+      this.normals.push(...normals[point]);
+      this.colors.push(...color);
+    }
+  }
+
   geometry({ uvDensity = 0 } = {}) {
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(this.positions), 3));
@@ -291,9 +304,11 @@ function wallStair(builder, stone) {
   const steps = Math.round(WALL_STAIR.height / WALL_STAIR.rise);
   const length = steps * WALL_STAIR.run;
   for (let step = 0; step < steps; step += 1) {
-    const top = WALL_STAIR.rise * (step + 1);
-    const shade = 0.82 + ((step * 7) % 5) * 0.04;
-    builder.box(-length / 2 + WALL_STAIR.run * (step + 0.5), top / 2, 0, WALL_STAIR.run, top, WALL_STAIR.width, stone.map((channel) => channel * shade));
+    const [x, under] = [-length / 2 + WALL_STAIR.run * (step + 0.5), WALL_STAIR.rise * step];
+    const tone = 0.82 + ((step * 7) % 5) * 0.04;
+    // Each tread is a stone of its own on a plain core, set back so that the stone's worn edges show.
+    if (step > 0) builder.box(x, under / 2, 0, WALL_STAIR.run, under, WALL_STAIR.width - 0.06, shade(stone, tone));
+    builder.stone(x, under + WALL_STAIR.rise / 2, 0, WALL_STAIR.run, WALL_STAIR.rise, WALL_STAIR.width, shade(stone, tone));
   }
 }
 
@@ -362,12 +377,25 @@ function hitchPost(builder, variant) {
 
 const shade = (colour, factor) => colour.map((channel) => channel * factor);
 
+/** A block of masonry standing at `y` against a wall at z = 0, laid in courses of two and one stones over a plain core. */
+function laidBlock(builder, random, { y, width, height, depth }, colour) {
+  const courses = Math.max(1, Math.round(height / 0.42)), rise = height / courses;
+  builder.box(0, y + height / 2, (depth - 0.06) / 2, width - 0.12, height - 0.04, depth - 0.06, shade(colour, 0.6));
+  for (let course = 0; course < courses; course += 1) {
+    const joint = course % 2 ? null : (random() - 0.5) * width * 0.4;
+    for (const [from, to] of joint === null ? [[-width / 2, width / 2]] : [[-width / 2, joint], [joint, width / 2]]) {
+      builder.stone((from + to) / 2, y + rise * (course + 0.5), depth / 2, to - from - 0.012, rise - 0.012, depth, shade(colour, 0.92 + random() * 0.16));
+    }
+  }
+}
+
 /** Stepped masonry against a wall at z = 0: a plinth, a body and a set-back top. */
 function wallButtress(builder, variant, stone) {
   const width = variant === 0 ? 1.5 : 1.9;
-  builder.box(0, 0.3, 0.6, width + 0.3, 0.6, 1.2, shade(stone, 0.86));
-  builder.box(0, 1.9, 0.45, width, 2.6, 0.9, shade(stone, 0.96));
-  builder.box(0, 3.75, 0.28, width - 0.2, 1.1, 0.56, shade(stone, 1.02));
+  const random = seeded(variant + 71);
+  laidBlock(builder, random, { y: 0, width: width + 0.3, height: 0.6, depth: 1.2 }, shade(stone, 0.86));
+  laidBlock(builder, random, { y: 0.6, width, height: 2.6, depth: 0.9 }, shade(stone, 0.96));
+  laidBlock(builder, random, { y: 3.2, width: width - 0.2, height: 1.1, depth: 0.56 }, shade(stone, 1.02));
   builder.quad([-width / 2 + 0.1, 4.3, 0.56], [width / 2 - 0.1, 4.3, 0.56], [width / 2 - 0.1, 4.75, 0.02], [-width / 2 + 0.1, 4.75, 0.02], shade(stone, 1.1));
 }
 
@@ -397,7 +425,7 @@ function wallRepair(builder, variant, stone) {
     let x = -half + (random() - 0.5) * 0.3;
     while (x < half) {
       const length = 0.6 + random() * 0.4;
-      builder.box(x + length / 2, y, 0.02, length - 0.03, 0.33, 0.05, shade(stone, 0.92 + random() * 0.16));
+      builder.stone(x + length / 2, y, 0.02, length - 0.03, 0.33, 0.05, shade(stone, 0.92 + random() * 0.16));
       x += length;
     }
   }
@@ -405,7 +433,7 @@ function wallRepair(builder, variant, stone) {
 
 /** A stone drain at the wall-walk and the stain it has run down a wall at z = 0. */
 function wallSpout(builder, variant, stone) {
-  builder.box(0, 4.7, 0.3, 0.32, 0.22, 0.6, shade(stone, 0.9));
+  builder.stone(0, 4.7, 0.3, 0.32, 0.22, 0.6, shade(stone, 0.9));
   builder.quad([-0.1, 0.8, 0.015], [0.1, 0.8, 0.015], [0.3, 4.6, 0.015], [-0.3, 4.6, 0.015], [0.03, 0.04, 0.03]);
 }
 

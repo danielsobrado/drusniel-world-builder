@@ -323,7 +323,8 @@ instancedLocations:
       surface: basalt
       floorSurface: flagstone
       floorScale: 0.42
-      floorTint: '#7a8298'
+      # The paving scan is far paler than the rock: left so, a cave's ground reads as snow.
+      floorTint: '#4f5566'
       floorRoughness: 0.84
       scale: 0.16
       tint: '#a9b4d2'

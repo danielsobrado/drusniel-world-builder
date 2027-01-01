@@ -389,6 +389,31 @@ export function createParticles(profile) {
   return sprite;
 }
 
+/** A pool is this much wider than its beam, and lies so far over the floor (metres): worn flags stand a few centimetres proud. */
+const SHAFT_POOL = { spread: 1.5, over: 0.07 };
+
+/**
+ * Where a shaft lands: the floor already drawn, made brighter (`floor × (1 + light)`), so flags stay flags. Like a town's
+ * door glow it needs no light of its own.
+ */
+export function createShaftPool({ to, width, tint, pool, daylight }) {
+  const material = new THREE.MeshBasicNodeMaterial({
+    name: 'location-shaft-pool', transparent: true, depthWrite: false, fog: false, toneMapped: false, blending: THREE.CustomBlending,
+  });
+  material.blendSrc = THREE.DstColorFactor;
+  material.blendDst = THREE.OneFactor;
+  material.blendSrcAlpha = THREE.ZeroFactor;
+  material.blendDstAlpha = THREE.OneFactor;
+  const haze = noiseTap(uv().mul(0.6).add(vec2(...SHAFT_HAZE.drift).mul(time)), 'sky').g.mul(0.3).add(0.85);
+  material.colorNode = color(tint).mul(smoothstep(0.12, 0.5, length(uv().sub(0.5))).oneMinus()).mul(haze).mul(pool)
+    .mul(daylight ? locationLight.day.beam : 1);
+  assignMaterialData(material, { roughness: 1, reactive: 1, reflectionClass: REFLECTION_CLASSES.NONE, bloomBoost: 0 });
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(width * SHAFT_POOL.spread, width * SHAFT_POOL.spread).rotateX(-Math.PI / 2), material);
+  mesh.position.set(to.x, to.y + SHAFT_POOL.over, to.z);
+  mesh.renderOrder = 1;
+  return mesh;
+}
+
 /**
  * A shaft of light through hazy air: two crossed additive sheets from `from` to
  * `to`, widening to `width`. Stands in for volumetric light at a cave mouth. Its

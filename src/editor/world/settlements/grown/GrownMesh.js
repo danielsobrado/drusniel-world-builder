@@ -1,3 +1,4 @@
+import { cutBlock, STONE_FACES } from '../../../craft/CutStone.js';
 import { createRandom } from '../../../workshop/ProceduralRandom.js';
 
 /**
@@ -125,6 +126,25 @@ export class GrownMesh {
     const middle = this.vertex(centre, normal, [0, 0], scaled(color, 0.8));
     const rim = ring.map((index) => this.vertex(positions.slice(index * 3, index * 3 + 3), normal, [0.2, 0.2], scaled(color, 0.8)));
     for (let step = 1; step < rim.length; step += 1) indices.push(middle, ...(reversed ? [rim[step], rim[step - 1]] : [rim[step - 1], rim[step]]));
+  }
+
+  /** A hand-cut stone of `[width, height, length]` about `centre`, turned by `yaw`; far off, a plain block. */
+  stone(centre, [width, height, length], yaw, color) {
+    if (!this.fine) return this.box(centre, [width, height, length], yaw, color);
+    const [cos, sin] = [Math.cos(yaw), Math.sin(yaw)];
+    const corners = [-1, 1].flatMap((up) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([right, front]) => {
+      const [x, z] = [right * width / 2, front * length / 2];
+      return add(centre, [cos * x + sin * z, up * height / 2, cos * z - sin * x]);
+    }));
+    const { points, normals } = cutBlock(corners, Math.floor(this.random() * 2 ** 31));
+    for (const face of STONE_FACES) {
+      // Flat across its broadest way: the texture is laid on each face by its own plane.
+      const normal = unit(cross(sub(points[face[1]], points[face[0]]), sub(points[face[2]], points[face[0]]))).map(Math.abs);
+      const axis = normal.indexOf(Math.max(...normal)), [u, v] = [[2, 1], [0, 2], [0, 1]][axis];
+      const ids = face.map((point) => this.vertex(points[point], normals[point], [points[point][u], points[point][v]], scaled(color, 0.9 + 0.1 * normals[point][1])));
+      for (let index = 2; index < ids.length; index += 1) this.slot.indices.push(ids[0], ids[index - 1], ids[index]);
+    }
+    return undefined;
   }
 
   /** A block `[width, height, length]` about `centre`, turned by `yaw`; its grain runs along its length. */
