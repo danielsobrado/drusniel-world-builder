@@ -5,6 +5,7 @@
  *   extra  more arguments of run-perf-qa.mjs
  *   keep   browser profiles kept: 'pair' for each two runs, 'arm' for each arm
  *   trade  a dearer graphics card is the price of the change, so it is no failure by itself
+ *   proof  how proof.mjs sees that a script took the pictures `asked` for
  *   judge  how verdict.mjs reads the results, with its `limit` in milliseconds and the counters that must be above 0 on B
  */
 const off = (...switches) => switches.map((name) => `${name}=0`).join('&');
@@ -33,6 +34,7 @@ const GPU_SWITCHES = [
   ['gpuWaterBatches', 'storm', ['swashComputeSubmissions']],
 ];
 const PLANTS = off('labGrass', 'groveTrees', 'townPlants', 'meadowFlowers');
+const LOOKS = ['core-deciduous-off-12', 'edge-deciduous-grassland-off-12', 'core-rainforest-off-12', 'core-taiga-snow-12'];
 const VIEW = off('groundRelief', 'softBackground', 'treeHiding');
 
 /** @param {{ url: string, out: string, flicker: number }} place `flicker`: how many scenes its script knows @returns {object[]} */
@@ -74,17 +76,17 @@ export function nightPlan({ url, out, flicker }) {
   timed('91-people-evening', 91, ROUTES.town, join(EVENING, off('peopleCache')), EVENING, PAIRS, { extra: ['--revisit'], judge: 'notSlower' });
 
   for (const [burg, rooms] of [[11, 'tavern,house,shop,chapel'], [17, 'house']]) {
-    script(`112-rooms-${burg}`, 112, 60, 'run-room-light-qa', ['--burg', `${burg}`, '--rooms', rooms, '--hours', '12,18.6,0', '--walk', '30', '--headed', '--arms', 'on=;off=interiorShadows=0'], { judge: 'rooms' });
+    script(`112-rooms-${burg}`, 112, 60, 'run-room-light-qa', ['--burg', `${burg}`, '--rooms', rooms, '--hours', '12,18.6,0', '--walk', '30', '--headed', '--arms', 'on=;off=interiorShadows=0'], { judge: 'rooms', proof: 'rooms', asked: rooms.split(',') });
   }
   if (flicker) {
     script('114-flicker-test', 114, 15, 'run-flicker-qa', ['--self-test'], { judge: 'works' });
     script('114-flicker', 114, 120, 'run-flicker-qa', ['--resume'], { judge: 'flicker', scenes: flicker });
   }
   for (const [arm, query] of [['without', PLANTS], ['with', '']]) {
-    script(`104-pictures-${arm}`, '104, 105', 40, 'run-environment-look-qa', ['--url', `${url}?${query}`, '--no-gates', '--only',
-      'core-deciduous-off-12,edge-deciduous-grassland-off-12,core-rainforest-off-12,core-taiga-snow-12'], { judge: 'pictures' });
+    script(`104-pictures-${arm}`, '104, 105', 40, 'run-environment-look-qa', ['--url', `${url}?${query}`, '--no-gates', '--only', LOOKS.join()],
+      { judge: 'pictures', proof: 'looks', asked: LOOKS });
   }
-  script('102-people', 102, 30, 'run-people-qa', ['--races', 'giant,rakhnid', '--camp'], { judge: 'pictures' });
+  script('102-people', 102, 30, 'run-people-qa', ['--races', 'giant,rakhnid', '--camp'], { judge: 'pictures', proof: 'people', asked: 3 });
   for (const part of ['groundRelief', 'softBackground', 'treeHiding']) {
     timed(`103-${part}-town`, 103, ROUTES.town, off(part), '', 'AB', { gpu: 16 });
     timed(`103-${part}-land`, 103, land, off(part), '', 'AB', { gpu: 16 });
@@ -99,9 +101,11 @@ export function trialPlan(place) {
   const short = { order: 'B', judge: 'works' }, all = new Map(nightPlan(place).map((job) => [job.id, job]));
   const timed = ['110-reads-forest', '110-gpu-town', '110-gpuWaterBatches-storm', '103-evening-air', '91-people-evening', '85-writes-coast']
     .map((id) => ({ ...all.get(id), ...short, id: `trial-${id}` }));
-  const script = (id, args) => ({ ...all.get(id), judge: 'works', minutes: 15, id: `trial-${id}`,
+  const script = (id, args, asked) => ({ ...all.get(id), asked, judge: 'works', minutes: 15, id: `trial-${id}`,
     args: [...all.get(id).args.slice(0, 3), '--out', `${place.out}/trial-${id}`, ...args] });
-  return [...timed, script('112-rooms-11', ['--burg', '11', '--rooms', 'house', '--hours', '12', '--walk', '5', '--headed', '--arms', 'on=']),
-    ...(all.has('114-flicker') ? [script('114-flicker', ['--only', 'house-street.11'])] : []),
-    script('104-pictures-with', ['--no-gates', '--only', 'core-deciduous-off-12'])];
+  return [...timed,
+    script('112-rooms-11', ['--burg', '11', '--rooms', 'house', '--hours', '12', '--walk', '10', '--headed', '--arms', 'on='], ['house']),
+    script('102-people', ['--races', 'giant', '--people', '1'], 1),
+    ...(all.has('114-flicker') ? [{ ...script('114-flicker', ['--only', 'house-street.11']), proof: 'flicker' }] : []),
+    script('104-pictures-with', ['--no-gates', '--only', LOOKS[0]], [LOOKS[0]])];
 }

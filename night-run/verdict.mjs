@@ -1,3 +1,5 @@
+import { missingProof } from './proof.mjs';
+
 /** Reads the runs of one comparison and says pass, fail or "says nothing", by the limits of the long-run queue. */
 const finite = (values) => values.filter(Number.isFinite);
 export function median(values) {
@@ -140,14 +142,16 @@ const RUN_BY_SCRIPT = new Set(['rooms', 'flicker', 'pictures']), NO_GROUNDWORK =
 /**
  * @param {object} job a row of plan.mjs
  * @param {object[]} all its runs so far: { arm, index, measures, errors, audit, bad, code }
- * @param {(file: string) => any} read a JSON file of the job's own folder, or null
+ * @param {{ read: (file: string) => any, pictures: () => string[] }} folder the job's own: a JSON file or null, and the names of its pictures
  * @returns {[string, string]} the verdict and its reason
  */
-export function judge(job, all, read = () => null) {
+export function judge(job, all, folder = { read: () => null, pictures: () => [] }) {
   if (!all.length) return ['NOT RUN', ''];
   const runs = all.filter((run) => !run.bad);
-  if (RUN_BY_SCRIPT.has(job.judge) && all[0].code && !read('report.json')) return [NOTHING, `stopped with exit code ${all[0].code}; see its log`];
+  if (RUN_BY_SCRIPT.has(job.judge) && all[0].code && !folder.read('report.json')) return [NOTHING, `stopped with exit code ${all[0].code}; see its log`];
   if (!RUN_BY_SCRIPT.has(job.judge) && !runs.length) return [NOTHING, `no good run: ${all[0].bad}`];
+  const missing = missingProof(job, folder);
+  if (missing) return [FAIL, `it did not do its work: ${missing}; see its log`];
   const early = NO_GROUNDWORK.has(job.judge) ? null : groundwork(job, runs);
-  return early ?? JUDGES[job.judge](job, runs, read);
+  return early ?? JUDGES[job.judge](job, runs, folder.read);
 }

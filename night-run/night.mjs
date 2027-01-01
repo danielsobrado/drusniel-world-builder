@@ -86,8 +86,12 @@ function measure(report) {
 }
 
 const runsOf = (job) => [...ordersOf(job)].map((arm, index) => ({ arm, index, ...state[`${job.id}/${index}`] })).filter((entry) => entry.code !== undefined);
+const folderOf = ({ id }) => ({
+  read: (file) => readJson(`${out}/${id}/${file}`),
+  pictures: () => (fs.existsSync(`${out}/${id}`) ? fs.readdirSync(`${out}/${id}`).filter((file) => /\.(png|jpe?g)$/.test(file)) : []),
+});
 function summarise(note) {
-  const verdicts = jobs.map((job) => [job, ...judge(job, runsOf(job), (file) => readJson(`${out}/${job.id}/${file}`))]);
+  const verdicts = jobs.map((job) => [job, ...judge(job, runsOf(job), folderOf(job))]);
   const done = jobs.reduce((sum, job) => sum + runsOf(job).length, 0), cell = (text) => `${text}`.replaceAll('|', '/').replaceAll('\n', ' ');
   const count = (word) => verdicts.filter(([, verdict]) => verdict === word).length;
   const lines = [
