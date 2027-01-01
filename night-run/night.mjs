@@ -3,7 +3,7 @@
  *   node night-run/night.mjs <full sha> [--trial | --list | --summary]
  * Start it again with the same commit to go on where it stopped. An empty file STOP in the results folder ends it.
  */
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { nightPlan, trialPlan } from './plan.mjs';
@@ -14,8 +14,18 @@ const STOP_AT = process.env.NIGHT_RUN_STOP ?? '2027-01-02T04:15:00Z';
 const RECORD_SECONDS = 20, RUN_MINUTES = 10, MISSES_SHOWN = 10, FAULTS_SHOWN = 20, FAULT_LETTERS = 200, REST_SECONDS = 5, TRIES = 2;
 const [sha, mode] = process.argv.slice(2);
 if (!/^[0-9a-f]{40}$/.test(sha ?? '')) throw new Error('Give the full commit id first.');
+/** Through a file: on Windows a script that ends at once can lose what it wrote to a pipe. */
+function flickerScenes() {
+  const script = 'scripts/run-flicker-qa.mjs', listed = 'tmp/flicker-scenes.txt';
+  if (!fs.existsSync(script)) return 0;
+  fs.mkdirSync('tmp', { recursive: true });
+  const file = fs.openSync(listed, 'w');
+  spawnSync(process.execPath, [script, '--list'], { stdio: ['ignore', file, 'ignore'], windowsHide: true });
+  fs.closeSync(file);
+  return Math.max(1, fs.readFileSync(listed, 'utf8').split(/\r?\n/).filter(Boolean).length);
+}
 const trial = mode === '--trial', out = `tmp/pc-run/${sha.slice(0, 8)}${trial ? '-trial' : ''}`;
-const place = { url, out, flicker: fs.existsSync('scripts/run-flicker-qa.mjs') };
+const place = { url, out, flicker: flickerScenes() };
 const jobs = (trial ? trialPlan : nightPlan)(place);
 const ordersOf = (job) => (job.args ? 'S' : job.order);
 const total = jobs.reduce((sum, job) => sum + ordersOf(job).length, 0);
@@ -27,6 +37,7 @@ if (mode === '--list') {
 }
 
 fs.mkdirSync(out, { recursive: true });
+const end = new Date(STOP_AT);
 const readJson = (file) => { try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return null; } };
 const stateFile = `${out}/state.json`, state = readJson(stateFile) ?? {};
 const sleep = (seconds) => new Promise((resolve) => { setTimeout(resolve, seconds * 1000); });
@@ -111,7 +122,7 @@ if (mode === '--summary') { summarise('Written again.'); process.exit(); }
 
 async function oneRun(job, index, again) {
   const arm = ordersOf(job)[index], file = `${out}/${job.id}-${index}${arm}${again ? '-again' : ''}`;
-  if (job.args) return { code: await run(job.args, job.minutes, `${file}.log`) };
+  if (job.args) return { code: await run(job.args, trial ? job.minutes : Math.min(job.minutes, (end - Date.now()) / 60_000), `${file}.log`) };
   const query = arm === 'A' ? job.a : job.b, args = ['scripts/run-perf-qa.mjs', '--headed', '--settle', '--duration', `${RECORD_SECONDS}`,
     '--url', `${url}?${query}`, '--out', `${file}.json`, '--qa', ...job.route.split(' '), ...(job.extra ?? [])];
   if (job.gpu) args.push('--gpuTimings', '1', '--gpuTimingBurst', `${job.gpu}`);
@@ -121,7 +132,6 @@ async function oneRun(job, index, again) {
 }
 
 async function main() {
-  const end = new Date(STOP_AT);
   let count = 0;
   if (!await freePort()) return 'Stopped: another game server uses the port.';
   for (const job of jobs) {

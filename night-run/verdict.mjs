@@ -123,7 +123,7 @@ const JUDGES = {
     if (!scenes?.length) return [NOTHING, 'no report'];
     const count = (kind) => scenes.filter((scene) => scene.faults?.some((fault) => fault.kind === kind)).length, broken = scenes.filter((scene) => scene.error).length;
     const found = ['zFighting', 'shimmer', 'popping', 'flicker'].map((kind) => `${kind} in ${count(kind)}`).join(', ');
-    return [scenes.some((scene) => scene.faults?.length) ? CHECK : broken ? NOTHING : PASS, `${scenes.length} scenes: ${found}; ${broken} could not be looked at. Open index.html there`];
+    return [scenes.some((scene) => scene.faults?.length) ? CHECK : broken || scenes.length < job.scenes ? NOTHING : PASS, `${scenes.length} of ${job.scenes} scenes checked: ${found}; ${broken} could not be looked at. Open index.html there`];
   },
   pictures: () => [INFO, 'pictures for your eyes'],
 };

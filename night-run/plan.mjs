@@ -35,7 +35,7 @@ const GPU_SWITCHES = [
 const PLANTS = off('labGrass', 'groveTrees', 'townPlants', 'meadowFlowers');
 const VIEW = off('groundRelief', 'softBackground', 'treeHiding');
 
-/** @param {{ url: string, out: string, flicker: boolean }} place @returns {object[]} */
+/** @param {{ url: string, out: string, flicker: number }} place `flicker`: how many scenes its script knows @returns {object[]} */
 export function nightPlan({ url, out, flicker }) {
   const jobs = [];
   const timed = (id, item, route, a, b, order, options = {}) => jobs.push({ id, item, route, a, b, order, judge: 'none', ...options });
@@ -76,7 +76,10 @@ export function nightPlan({ url, out, flicker }) {
   for (const [burg, rooms] of [[11, 'tavern,house,shop,chapel'], [17, 'house']]) {
     script(`112-rooms-${burg}`, 112, 60, 'run-room-light-qa', ['--burg', `${burg}`, '--rooms', rooms, '--hours', '12,18.6,0', '--walk', '30', '--headed', '--arms', 'on=;off=interiorShadows=0'], { judge: 'rooms' });
   }
-  if (flicker) script('113-flicker', 113, 120, 'run-flicker-qa', ['--resume'], { judge: 'flicker' });
+  if (flicker) {
+    script('114-flicker-test', 114, 15, 'run-flicker-qa', ['--self-test'], { judge: 'works' });
+    script('114-flicker', 114, 120, 'run-flicker-qa', ['--resume'], { judge: 'flicker', scenes: flicker });
+  }
   for (const [arm, query] of [['without', PLANTS], ['with', '']]) {
     script(`104-pictures-${arm}`, '104, 105', 40, 'run-environment-look-qa', ['--url', `${url}?${query}`, '--no-gates', '--only',
       'core-deciduous-off-12,edge-deciduous-grassland-off-12,core-rainforest-off-12,core-taiga-snow-12'], { judge: 'pictures' });
@@ -87,6 +90,7 @@ export function nightPlan({ url, out, flicker }) {
     timed(`103-${part}-land`, 103, land, off(part), '', 'AB', { gpu: 16 });
   }
   timed('74-bird-crash', 74, 'chunk-cross --warmup 40 --pose core-rainforest --density dense-forest', '', 'qaEnvironmentLooks=1', 'B'.repeat(12), { gpu: 16, judge: 'birds' });
+  if (flicker) script('114-flicker-rest', 114, 720, 'run-flicker-qa', ['--out', `${out}/114-flicker`, '--resume']);
   return jobs;
 }
 
@@ -98,6 +102,6 @@ export function trialPlan(place) {
   const script = (id, args) => ({ ...all.get(id), judge: 'works', minutes: 15, id: `trial-${id}`,
     args: [...all.get(id).args.slice(0, 3), '--out', `${place.out}/trial-${id}`, ...args] });
   return [...timed, script('112-rooms-11', ['--burg', '11', '--rooms', 'house', '--hours', '12', '--walk', '5', '--headed', '--arms', 'on=']),
-    ...(all.has('113-flicker') ? [script('113-flicker', ['--only', 'town-day'])] : []),
+    ...(all.has('114-flicker') ? [script('114-flicker', ['--only', 'house-street.11'])] : []),
     script('104-pictures-with', ['--no-gates', '--only', 'core-deciduous-off-12'])];
 }

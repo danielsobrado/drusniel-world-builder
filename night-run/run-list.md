@@ -35,7 +35,7 @@ Off is without the switch, on is the game as it is, both at the one commit. `nod
 4. **110**, each switch alone where it acts. Then graphics card and compute times.
 5. **100** hidden streets; **103** walking view, and its evening air at 20:00; **104** grass; **105** trees; **108** plants; **109** all of these.
 6. **107** library castles, which are not in the game yet; **92** the second visit to a town; **85** saving of finished pages, and after a reload; **91** kept people.
-7. **112** lit rooms; **113** the flicker script, if it is on `main`; pictures for **104**, **105** and **102**; **103** part by part; **74** the bird crash, twelve runs.
+7. **112** lit rooms; **114** the flicker check, 120 minutes, and its remaining scenes at the very end if the night has time; pictures for **104**, **105** and **102**; **103** part by part; **74** the bird crash, twelve runs.
 
 ## Limits
 
@@ -53,6 +53,7 @@ Noise is the largest spread within one arm, and at least 1 %. Runs whose window 
 | 92 | the second visit settles sooner, and a mesh from disk takes under 100 ms |
 | 85 | no page lost, more saved, not slower; after a reload more pages from disk and less building |
 | 112 | every room refined, GPU p95 at most 2 ms higher, 60 FPS, no new error |
+| 114 | its own test passes, every scene was checked, and none has a fault. Faults are to look at, in its `index.html` |
 | 74 | no `UniformArrayNode` error in twelve runs, and birds in one of them |
 
 Looks are for Daniel's eyes. A failed comparison has two or three runs to a side: repeat it before a switch goes off for good.
