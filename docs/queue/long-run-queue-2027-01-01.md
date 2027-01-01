@@ -3405,8 +3405,9 @@ were trimmed and levelled offline but not heard in game.
 ### 114. Flicker check over every scene · z-fighting, shimmer, popping
 
 - Added 2027-01-01. Not approved to run. Same preconditions as item 56, at a SHA with `config/qa/flicker.yaml`.
-- **Why:** [the check](../guides/qa/flicker-qa-2027-01-01.md) was proven on its own test stage and run on some locations with a software
-  GPU only. Towns, rooms and open country have not been looked at, and its thresholds have not met a real GPU.
+- **Why:** [the check](../guides/qa/flicker-qa-2027-01-01.md) was proven on its own test stage and on faults planted in the running mine, and run with `--quick`
+  on eleven locations with a software GPU only. Towns, rooms, open country and popping have not been looked at, and its
+  thresholds have not met a real GPU.
 - **Run,** with `npm run dev` serving: `npm run qa:flicker -- --self-test --out tmp/flicker/self-test` first; stop if it fails. Then
   `npm run qa:flicker -- --out tmp/flicker/all`, headless, with `--resume` after a pause at the same commit.
 - **Look at** `tmp/flicker/all/index.html`, worst first. For each kind note how many are real. If thin grass or leaves fill the shimmer list, raise

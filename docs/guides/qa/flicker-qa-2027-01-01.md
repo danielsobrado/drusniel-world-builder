@@ -53,6 +53,7 @@ told again as shimmer.
 - **Rare and slow flicker.** With the clock held, what depends on time, like a light refreshed every second, does not show while
   standing still. On the walk it does only if it changes in one frame.
 - **Places.** It sees what its poses and short walks see. A fault behind the next corner needs a row of its own.
+- **A small picture** makes far boards and bars thinner than a pixel. Look again at 1280x720 before calling a shimmer real.
 - **The short walk of `--quick`** is little more than a metre, so it says next to nothing about popping. Judge popping by a full run.
 - **Streaming pops** depend on the machine: a slower disk or GPU shows more of them.
 
