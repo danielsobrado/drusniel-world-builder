@@ -8,7 +8,7 @@ import { createRng } from '../locations/gen/noise.js';
  */
 
 /** What a corner loses along each of its edges, as shares of the stone's least side, and the most of it in metres. */
-const WORN = Object.freeze([0, 0.1]), LOST = Object.freeze([0.16, 0.34]), LOST_SHARE = 0.13, MOST = 0.13;
+const WORN = Object.freeze([0, 0.055]), LOST = Object.freeze([0.16, 0.34]), LOST_SHARE = 0.13, MOST = 0.13;
 /** The share of an edge's flat run that one corner may take. */
 const FLAT = 0.36;
 /** The share of its least side a bevel may take. */
@@ -74,15 +74,18 @@ export function wornPoints(points, seed, rough = 1) {
   return moved;
 }
 
-/** Soft normals of the 24 points: a broad face keeps its own, and the worn edges turn from one face to the next. */
+/**
+ * Normals of the 24 points. Each broad face stays flat to its rim, and only the worn edge turns from one to the next: a
+ * normal that leans anywhere on a broad face shades the whole stone as a cushion.
+ */
 export function softNormals(points) {
-  const normals = points.map(() => [0, 0, 0]);
-  for (let index = 0; index < PRISM.length; index += 3) {
-    const [a, b, c] = PRISM.slice(index, index + 3), [x, y, z] = between(points[a], points[b]), [u, v, w] = between(points[a], points[c]);
-    const face = [y * w - z * v, z * u - x * w, x * v - y * u];
-    for (const point of [a, b, c]) normals[point] = along(normals[point], face, 1);
+  const normals = [];
+  for (const face of STONE_FACES.slice(0, 6)) {
+    const [a, b, c, d] = face.map((point) => points[point]), [x, y, z] = between(a, c), [u, v, w] = between(b, d);
+    const normal = unit([y * w - z * v, z * u - x * w, x * v - y * u]);
+    for (const point of face) normals[point] = normal;
   }
-  return normals.map(unit);
+  return normals;
 }
 
 /** The eight corners of an upright box, for `cutBlock`. */

@@ -40,11 +40,13 @@ try {
     }, town.id, { timeout: 90_000, polling: 250 }).then((handle) => handle.jsonValue(), () => 0);
     entry.seconds = (Date.now() - arrived) / 1000;
     entry.failed = await page.evaluate(() => window.__editor.exploration.residents.npcs.failed.size);
+    // Houses, paving and ground must be whole before anybody is pictured.
+    await page.evaluate(async () => { await window.__worldVisualQa.settle({ timeoutMs: 60_000 }); await window.__worldVisualQa.settleLighting(); });
     for (let index = 0; index < Number(args.people) && index < entry.count; index += 1) {
       const shot = await page.evaluate(faceOne, { index, race: town.race });
       if (!shot) continue;
       await page.waitForTimeout(3000);
-      await sharp(await page.screenshot()).jpeg({ quality: 88 }).toFile(`${args.out}/${town.id}-${index}.jpg`);
+      await sharp(await page.screenshot({ style: 'body *:not(canvas):not(:has(canvas)), [class*=minimap], [class*=minimap] * { visibility: hidden !important; }' })).jpeg({ quality: 88 }).toFile(`${args.out}/${town.id}-${index}.jpg`);
       entry.shots.push(shot);
     }
     console.log(JSON.stringify(entry));

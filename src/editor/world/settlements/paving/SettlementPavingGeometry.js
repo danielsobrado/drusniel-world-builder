@@ -1,4 +1,4 @@
-import { clearGround } from './pavingClearance.js';
+import { clearGround, followGround } from './pavingClearance.js';
 import { terracePavingHeight } from '../SettlementTerraces.js';
 import { DOOR_GLOW_LAYER, addDoorGlow } from './DoorGlow.js';
 import { PavingLift, keepPavingLift } from './PavingLift.js';
@@ -20,6 +20,8 @@ import { getSettlementVisualQualityConfig } from '../../../../config/SettlementV
 
 /** Metres between cross-sections along a ribbon, and between rings of a disc. */
 const STEP = 1.6;
+/** Metres a slab of earth may float over a dip before it is cut to follow it: more, and it shows through the pavement over it. */
+const FLOAT = 0.03;
 /** Extra half-width, in metres, that the ragged border is allowed to occupy. */
 const BORDER = 0.55;
 /** Metres of earth ribbon, edge to edge, per metre of a gate approach's cleared half-width: the sightline stays far wider than the worn ground. */
@@ -542,6 +544,7 @@ export function* settlementPavingJob(plan, heightAt, tileMetres) {
     if (index % 12 === 11) yield;
   }
   yield* cutRooms([...PAVING_LAYERS, SHADE_LAYER].map((kind) => buffers.get(kind)), plan.buildings);
+  for (const kind of PAVING_LAYERS) yield* followGround(buffers.get(kind), heightAt, { low: LIFT[kind] / 2, high: kind === 'earth' ? LIFT.earth + FLOAT : Infinity });
   for (const kind of ['cobble', 'flagstone']) yield* clearGround(buffers.get(kind), heightAt, LIFT[kind] / 2);
   const arrays = [];
   for (const buffer of buffers.values()) if (buffer.indices.length > 0) arrays.push(yield* buffer.arraysJob());

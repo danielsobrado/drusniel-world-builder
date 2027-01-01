@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { boxCorners, cutBlock, STONE_FACES } from '../src/editor/craft/CutStone.js';
 import { BridgeMeshBuilder } from '../src/editor/stylized/path/bridgeMeshBuilder.js';
 import { GrownMesh } from '../src/editor/world/settlements/grown/GrownMesh.js';
+import { withoutTongues } from '../src/editor/locations/gen/masonryDressingClip.js';
 import { cutStone } from '../src/editor/locations/gen/cutStone.js';
 import { hewnBeam, quadStone, stoneBlock } from '../src/editor/locations/gen/propKit.js';
 
@@ -80,4 +82,22 @@ test('Bridge and grown stones face outwards and lose only a little of their bloc
   for (const [stone, block] of [[laid(true), laid(false)], [grown('stone'), grown('box')]]) {
     assert.ok(stone > block * 0.7 && stone < block, `${stone} of ${block}`);
   }
+});
+
+test('the broad faces of a stone are shaded flat, looking outwards', () => {
+  for (let seed = 1; seed <= 60; seed += 1) {
+    const { points, normals } = cutBlock(boxCorners(-0.4, 0.4, -0.15, 0.15, -0.2, 0.2), seed);
+    for (const face of STONE_FACES.slice(0, 6)) {
+      const [first, ...others] = face.map((point) => normals[point]);
+      for (const other of others) assert.deepEqual(other, first);
+      assert.ok(face.every((point) => points[point].reduce((sum, value, axis) => sum + value * first[axis], 0) > 0.1), `seed ${seed}`);
+    }
+  }
+});
+
+test('a wall stone keeps its notches but not the slivers in the joints of a dressed opening', () => {
+  const ring = [[-1, -0.5], [1, -0.5], [1, 0], [1.2, 0], [1.2, 0.006], [1, 0.006], [1, 0.5], [-1, 0.5]];
+  assert.deepEqual(withoutTongues(ring), [[-1, -0.5], [1, -0.5], [1, 0.5], [-1, 0.5]]);
+  const notched = [[-1, -0.5], [1, -0.5], [1, 0], [0.5, 0], [0.5, 0.5], [-1, 0.5]];
+  assert.deepEqual(withoutTongues(notched), notched);
 });
