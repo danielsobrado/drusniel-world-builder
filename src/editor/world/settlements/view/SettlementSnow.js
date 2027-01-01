@@ -2,10 +2,12 @@ import {
   attribute, clamp, float, materialColor, materialNormal, materialRoughness, mix, mx_noise_float, normalGeometry,
   normalWorldGeometry, positionGeometry, positionWorld, smoothstep, vec3,
 } from 'three/tsl';
+import { buildingShadeEmission, pavingBounceGain, pavingFillGain } from '../../../stylized/forest/foliageLight.js';
 import { blendCoat } from '../../../../render/materials/surfaceLayers/PbrCoatBlend.js';
 import { snowCoat } from '../../../stylized/surfaceCoatings/SnowCoat.js';
 import { surfaceCoatings } from '../../../stylized/surfaceCoatings/SurfaceCoatingConfig.js';
 import { snowLightUniforms } from '../../../stylized/sky/skyLight.js';
+import { stormSnowCoverUniform } from '../../../weather/storm/stormGroundUniforms.js';
 import { publishCoatCoverage } from '../../../stylized/surfaceCoatings/CoatCoverage.js';
 
 /** Families that hold snow: everything solid. Glass and the dark recesses behind openings do not. */
@@ -23,6 +25,12 @@ const HOLD = Object.freeze({ roof: [0.18, 0.42], other: [0.42, 0.68] });
 const THIN_LIFT = 0.45;
 /** Snow's roughness when the snow coat is off. */
 const PLAIN_ROUGHNESS = 0.62;
+
+/** How much snow a town holds, 0..1: what always lies in its biome, or what the last storm laid, whichever is more. */
+export const townSnowAmount = (biomeSnow) => clamp(float(biomeSnow).mul(1.4).max(stormSnowCoverUniform), 0, 1);
+
+/** Snow's own colour before light: bluer and darker where `open` (0..1) is low. */
+export const townSnowColour = (open) => mix(SNOW_SHADE, SNOW, open).mul(snowLightUniforms.brightness.max(0.84));
 
 /**
  * Snow lying on a town in snow country: every face turned up — roofs, ledges,
@@ -42,7 +50,7 @@ const PLAIN_ROUGHNESS = 0.62;
  */
 export function snowSettlementMaterial(material, slot, settings = surfaceCoatings()) {
   if (!SNOWY_SLOTS.has(slot)) return;
-  const amount = clamp(attribute('instanceBiomeLook', 'vec4').w.mul(1.4), 0, 1);
+  const amount = townSnowAmount(attribute('instanceBiomeLook', 'vec4').w);
   // Broken edge: snow thins first where a face tips toward vertical, in drifts.
   const drift = mx_noise_float(positionWorld.mul(0.9)).mul(0.5).add(0.5);
   const fine = mx_noise_float(positionWorld.mul(5.3)).mul(0.5).add(0.5);
@@ -54,9 +62,8 @@ export function snowSettlementMaterial(material, slot, settings = surfaceCoating
   const cover = smoothstep(lift.add(from), lift.add(to), up).mul(smoothstep(0, 0.12, amount)).toVar('settlementSnow');
   const coat = snowCoat(positionGeometry, normalGeometry, cover, settings);
   const shadeFill = mix(snowLightUniforms.shadeTint, vec3(1, 1, 1), smoothstep(from, to + 0.3, facing));
-  const snow = mix(SNOW_SHADE, SNOW, smoothstep(from, to + 0.3, facing).mul(fine.mul(0.25).add(0.75)))
+  const snow = townSnowColour(smoothstep(from, to + 0.3, facing).mul(fine.mul(0.25).add(0.75)))
     .mul(shadeFill)
-    .mul(snowLightUniforms.brightness.max(0.84))
     .mul(coat?.tint ?? vec3(1));
   const snowRoughness = settings.snow.enabled ? float(settings.snow.roughness).add(coat?.roughness ?? 0) : PLAIN_ROUGHNESS;
   const metal = Boolean(material.metalnessNode || material.metalness > 0);
@@ -73,5 +80,8 @@ export function snowSettlementMaterial(material, slot, settings = surfaceCoating
   if (surface.normal !== baseNormal) material.normalNode = surface.normal;
   publishCoatCoverage(material, { snow: cover });
   // Restrain heavy stone/timber sky-fill bounce where bright snow covers roofs and ledges.
-  if (material.emissiveNode) material.emissiveNode = material.emissiveNode.mul(mix(float(1), float(0.28), cover));
+  if (slot === 'roof') {
+    // Snow on a roof has the sky's light, as on the street and on the blanket of a near roof (TownSnowMaterial).
+    material.emissiveNode = mix(material.emissiveNode ?? vec3(0), buildingShadeEmission(snow, { fill: pavingFillGain(), bounce: pavingBounceGain() }), cover);
+  } else if (material.emissiveNode) material.emissiveNode = material.emissiveNode.mul(mix(float(1), float(0.28), cover));
 }

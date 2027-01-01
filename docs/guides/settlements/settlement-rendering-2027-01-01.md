@@ -279,6 +279,7 @@ of Elenoria and Umbra'kor, and the plain-tile and shingle roofs are made this wa
 - **Tiles close exactly.** The noise is periodic, so there is no cross-faded border.
 - **Tune in the row or the preset.** `shape` and `weather` on a set override the preset's own; a look other games could use
   is a preset in the Lab's `config/surface-presets.yaml`.
+- Where the ground would poke through a street, the paving there is raised clear of it, up to 0.6 m (`paving/pavingClearance.js`).
 - Snow, moss and wetness stay with the game's coats: the Lab reports where they would settle and never bakes them in.
 
 A realm's own dressing (`elven-grove`, `umbral-depth`) is worn by all its towns and no others.
@@ -597,7 +598,7 @@ joint shadow do the drawing.
   stone, and vertex colours are folded into the graded colour: three applies
   them after `colorNode`, which would undo the grade.
 - **Each house its own.** Moss, grime and wear are scaled per building from its seed, its wealth and
-  the town's biomes ([character](../rendering/surface-coatings-2026-12-23.md#character-no-two-alike-stylizedsurfacecharacter)).
+  the town's biomes ([character](../rendering/surface-coatings-2027-01-01.md#character-no-two-alike-stylizedsurfacecharacter)).
   `SettlementSite` puts them in `instanceBiomeLook.rgb`, one array for the near and far tiers. The
   skyline keeps the town's average.
 - **Ground from the terrain (WSC PR 7).** A wall's foot meets its ground through

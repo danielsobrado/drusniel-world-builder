@@ -122,6 +122,12 @@ and that is the terrain's own snow at the tree (`GroundSnowSampler.js`: the bake
 with the slope from the height field), so a bare slope or sunny face above the snow line keeps
 bare trees near and far. Footsteps and towns read the same sampler.
 
+A town's snow is one amount, `townSnowAmount` in `SettlementSnow.js`: what its biome holds, or what the storm has laid if
+that is more. It whitens roofs, walls and paving (`streetSnow` in `SettlementPavingMaterial.js`), and near house roofs also
+carry a blanket with depth, rounded at the eaves (`settlements/snow/roofSnowBlanket.js`, made with the house in
+`src/labs/houses.js`), which folds to nothing where there is no snow. Roof snow and blanket get the sky's light as the
+street does; without it they looked cream beside white ground. Castles and workshop buildings have no blanket yet.
+
 Snow comes after moss, so snow covers it without moving the moss beneath.
 On towns, a thinner snowfall raises the hold threshold: fewer faces are
 covered, each fully, instead of every face in a grey film.

@@ -212,7 +212,7 @@ export class SettlementSite {
     this.stagedMeshes = [];
     for (const arrays of this.pavingArrays) {
       const material = OVERLAYS[arrays.kind]?.()
-        ?? createPavingMaterial(arrays.kind, this.surfaces[LAYER_ROLE[arrays.kind]], this.plan.profile.style.style);
+        ?? createPavingMaterial(arrays.kind, this.surfaces[LAYER_ROLE[arrays.kind]], this.plan.profile.style.style, this.snow);
       const mesh = pavingMesh(arrays, material);
       // Occlusion and door light change what is under them; they must not take a shadow of their own.
       if (OVERLAYS[arrays.kind]) mesh.receiveShadow = false;

@@ -2821,7 +2821,7 @@ were trimmed and levelled offline but not heard in game.
 ### 77. Surface character · look loop, impostor rebake and perf A/B — look loop paused, on in `main`
 
 - **What:** trunks, understory, deadwood and town buildings each carry their own moss, lichen, dirt, grime and wear
-  ([character](../guides/rendering/surface-coatings-2026-12-23.md#character-no-two-alike-stylizedsurfacecharacter)).
+  ([character](../guides/rendering/surface-coatings-2027-01-01.md#character-no-two-alike-stylizedsurfacecharacter)).
   First seen on screen 2026-12-22 (step 1).
 - **Preconditions:** the PC is free; native WebGPU adapter; no QA servers or orphaned Playwright processes. Arms from one
   SHA: B as committed, A with `stylizedSurface.surfaceCharacter.enabled: false`.

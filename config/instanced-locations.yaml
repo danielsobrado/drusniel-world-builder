@@ -803,13 +803,13 @@ instancedLocations:
       carried: { color: '#ffeadb', intensity: 1.25, range: 12, sideOffset: 0.28 }
     stonehold_forge:
       background: '#08090c'
-      fog: { color: '#111216', density: 0.0058 }
-      ambientUp: '#4a566c'
-      ambientDown: '#332f30'
+      fog: { color: '#121a26', density: 0.0082 }
+      ambientUp: '#26344a'
+      ambientDown: '#1a1c26'
       carried: { color: '#ffebd2', intensity: 1.0, range: 13, sideOffset: 0.28 }
-      exposure: 1.42
+      exposure: 1.5
       bakeGain: 1.28
-      dynamicGain: 0.30
+      dynamicGain: 0.75
       indirectBounce: { strength: 0.62, cellSize: 1.8, radius: 15.0, wrap: 0.56, maxEnergy: 2.4 }
       propShadows: { resolution: 0.22, minTransmit: 0.14, contactStrength: 0.78 }
       absorption: { rock: [6, 6, 6], ice: [0.55, 0.085, 0.03] }
