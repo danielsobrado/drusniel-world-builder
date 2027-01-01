@@ -18,7 +18,7 @@ git fetch origin claude/project-thread-1izmuw; git show FETCH_HEAD:night-run/sta
 - It ends by itself when all is done, or at 8:15 AM. Stopped or closed, the same line goes on where it was.
 - To end it early: Ctrl+C, or an empty file `STOP` in the results folder.
 
-For a trial of one short run of each kind, at any hour: `$env:NIGHT_RUN = 'trial'`, the line above, and afterwards `$env:NIGHT_RUN = ''`.
+For a trial of one short run of each kind, at any hour: `$env:NIGHT_RUN = 'trial'`, then the line above. The line alone is the night again.
 
 ## Results
 

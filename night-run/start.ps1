@@ -9,6 +9,7 @@
     $begin = [DateTimeOffset]::Parse($(if ($env:NIGHT_RUN_START) { $env:NIGHT_RUN_START } else { '2027-01-01T19:00:00Z' }))
     $stop = [DateTimeOffset]::Parse('2027-01-02T04:15:00Z')
     $trial = $env:NIGHT_RUN -eq 'trial'
+    $env:NIGHT_RUN = ''
     $windows = $env:OS -eq 'Windows_NT'
     $npm = if ($windows) { 'npm.cmd' } else { 'npm' }
     $script:log = $null
