@@ -2,7 +2,7 @@ import { getAzgaarBiomeMetadata } from '../AzgaarBiomeCatalog.js';
 
 /**
  * Regional biomes carved out of an Azgaar map at import: cells of the named
- * states that wear one of `fromBiomes` and get at most `maxPrecipitation` are
+ * states that wear one of `fromBiomes`, get at most `maxPrecipitation` and are no colder than `minTemperature` are
  * moved to a new custom biome, which then flows through the ordinary custom
  * biome path (AzgaarBiomeCatalog.js, terrain ids 32–254). The map file itself is
  * never changed; only the document handed to the importer is.
@@ -35,6 +35,9 @@ export function validateRegionalBiomes(regions, path = 'import.azgaarRegionalBio
     if (region.maxPrecipitation !== undefined
         && (!Number.isFinite(region.maxPrecipitation) || region.maxPrecipitation < 0)) {
       fail(`${at}.maxPrecipitation`, 'must be a number ≥ 0');
+    }
+    if (region.minTemperature !== undefined && !Number.isFinite(region.minTemperature)) {
+      fail(`${at}.minTemperature`, 'must be a number');
     }
     if (region.relief !== undefined && !RELIEFS.includes(region.relief)) {
       fail(`${at}.relief`, `must be one of ${RELIEFS.join(', ')}`);
@@ -95,7 +98,7 @@ function nextSourceId(document) {
 /** The document with each region's cells moved to its own biome; unchanged when none match. */
 export function applyRegionalBiomes(document, regions) {
   let result = document;
-  let precipitation;
+  let climate;
   for (const region of validateRegionalBiomes(regions)) {
     const states = new Set((result.pack?.states ?? [])
       .filter((state) => state && region.states.includes(state.name))
@@ -103,11 +106,13 @@ export function applyRegionalBiomes(document, regions) {
     if (!states.size) continue;
     const from = new Set(region.fromBiomes);
     const maxPrecipitation = region.maxPrecipitation ?? Infinity;
-    precipitation ??= new Map(result.grid.cells.map((cell) => [cell.i, cell.prec]));
+    const minTemperature = region.minTemperature ?? -Infinity;
+    climate ??= new Map(result.grid.cells.map((cell) => [cell.i, cell]));
     let sourceId;
     const cells = (result.pack?.cells ?? []).map((cell) => {
       if (!states.has(cell?.state) || !from.has(cell.biome)
-          || !((precipitation.get(cell.g) ?? 0) <= maxPrecipitation)) return cell;
+          || !((climate.get(cell.g)?.prec ?? 0) <= maxPrecipitation)
+          || (climate.get(cell.g)?.temp ?? 0) < minTemperature) return cell;
       sourceId ??= nextSourceId(result);
       return { ...cell, biome: sourceId };
     });

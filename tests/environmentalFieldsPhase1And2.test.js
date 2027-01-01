@@ -227,6 +227,14 @@ test('EnvironmentalField enforces elevation lapse, solar snow asymmetry, hollow 
   }
   assert.ok(mineralBufferCells > 20, `expected mineral steppe thermal buffer cells between hot desert and tundra, got ${mineralBufferCells}`);
 
+  // Away from the cold a hot desert is sand, all of it.
+  const erg = buildChunkEnvironmentalField({
+    halo: new Uint8Array(haloSize * haloSize).fill(1), haloSize, searchRadius, chunkSize, originX: 0, originZ: 0, tileSize,
+    worldSeed: 77, tileColor: colorOf, aridKinds: { sand: [1], mineral: [2] }, snowCoverByTile: { 10: 0.84, 11: 1 },
+    environmentConfig: env, tilePixelsOut: new Uint8Array(chunkSize * chunkSize * 4), tiles: new Uint8Array(chunkSize * chunkSize).fill(1),
+  });
+  assert.ok(Math.min(...erg.aridEcotone) > 230, `least sand of a desert ${Math.min(...erg.aridEcotone)}`);
+
   // Verify variable ecotone width & warp across rows (crossing x of snow > 0.25 varies across z).
   const snowCrossings = new Set();
   for (let z = 0; z < chunkSize; z += 1) {

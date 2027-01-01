@@ -17,12 +17,12 @@ scenes:
   forest-night: { world: procedural, at: [3135, 7229], yaw: 1.782, hour: 21, shows: Night sky and moonlit forest }
   grassland-morning: { world: procedural, at: [-1869, -4003], yaw: 2.488, hour: 7, shows: "Meadow in morning light; grass and mist" }
   savanna: { world: procedural, at: [-9487, -3067], yaw: -2.356, shows: Savanna }
-  desert: { world: procedural, at: [-5791, -27], yaw: 5.357, hour: 16, shows: "Hot desert; sand and rocks" }
+  desert: { world: ilondar, at: [-136528, -9290], yaw: 0.785, hour: 16, shows: "The hot desert of Stonehold, in the lee of its mountains" }
   wetland-rain: { world: procedural, at: [-4365, -7367], yaw: 2.356, weather: rain, shows: "Wetland in rain; wet ground and water" }
   coast-storm: { world: procedural, at: [-2077, 1731], yaw: 1.571, pitch: -0.03, weather: storm, shows: Sea and shore in a storm }
-  tundra: { world: ilondar, at: [-31381, -10171], yaw: 0.785, shows: Tundra of Ilondar }
-  glacier: { world: ilondar, at: [-96627, -2429], yaw: 2.356, pitch: 0.05, shows: Glacier of Frostgard at eye height }
-  stonehold-mountains: { world: ilondar, at: [-90231, 8069], yaw: 2.604, shows: Mountains of Stonehold }
+  tundra: { world: ilondar, at: [-145430, -61582], yaw: 0.785, shows: Tundra of Frostgard }
+  glacier: { world: ilondar, at: [-153268, -64676], yaw: 6, pitch: 0.04, shows: Glacier of Frostgard at eye height }
+  stonehold-mountains: { world: ilondar, at: [-90198, -12038], yaw: 0.39, pitch: 0.06, hour: 10, shows: Bare mountains of Stonehold }
   # Towns and their people
   town-day: { world: ilondar, burg: 18, along: 0.35, pitch: 0.08, shows: "Main street at noon; houses, paving and residents" }
   town-night: { world: ilondar, burg: 18, along: 0.35, pitch: 0.08, hour: 21, shows: "The same street at night; lamps and windows" }

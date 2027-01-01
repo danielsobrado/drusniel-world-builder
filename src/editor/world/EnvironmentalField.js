@@ -44,8 +44,9 @@ function lerp(left, right, amount) {
   return left + (right - left) * amount;
 }
 
+/** From 0 at `edge0` to 1 at `edge1`, which may be the lower of the two. */
 function smoothstep(edge0, edge1, value) {
-  const t = clamp01((value - edge0) / Math.max(1e-6, edge1 - edge0));
+  const t = clamp01((value - edge0) / (edge1 - edge0 || 1e-6));
   return t * t * (3 - 2 * t);
 }
 
@@ -479,7 +480,7 @@ export function buildChunkEnvironmentalField({
         : 0;
       const coldShare = ecotoneMix(coldPriors);
       const thermalClash = rawSand > 0.005
-        ? clamp01(Math.max(smoothstep(0.24, -0.04, temperature), smoothstep(0.04, 0.36, coldShare)))
+        ? clamp01(Math.max(smoothstep(0.24, -0.04, temperature), smoothstep(0.04, 0.36, coldShare), smoothstep(0, 0.05, snowCover)))
         : 0;
       const sandShare = rawSand * (1 - thermalClash);
       const mineralShare = clamp01(rawMineral + rawSand * thermalClash * 0.85);

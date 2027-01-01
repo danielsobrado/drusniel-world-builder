@@ -19,6 +19,14 @@ remain here for authoring without being deployed. Manifest URLs resolve against
 `manifest.json` itself, so plain relative filenames are preferred over
 root-absolute paths.
 
+## The land of Ilondar by its lore
+
+The climate, heights and biomes of Ilondar are not Azgaar's own: `npm run map:lore` lays the rules of
+`config/map-lore.yaml`, one set for each realm, over the map as Azgaar wrote it (the commit named there as
+`source`) and writes the JSON and the `.map` file here. Coasts, towns, borders and the ways of the rivers stay as
+drawn. Change a rule there, never a cell here, then run `npm run map:lore`, `npm run export:world-sim` and
+`npm run audit:placement`. Add `-- --check` to see whether the files are current.
+
 ## Azgaar version warning (2026-12-20)
 
 The checked-in Ilondar export was made with Azgaar Fantasy Map Generator

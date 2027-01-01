@@ -47,6 +47,16 @@ test('an unbaked chunk takes the bake palette, not the raw map colour', () => {
   assert.notDeepEqual(Array.from(pixels.subarray(0, 3)), [101, 76, 48]);
 });
 
+test('an unbaked chunk of a snow biome is white where the bake will lay snow, and bare on steep rock', () => {
+  const snow = { macroSeed: 7, tileSize: 2, classification: { snowLine: 1e4, snowFade: 100, snowConcavity: 1,
+    snowWindShift: 0.1, snowPatchScale: 60, snowPatchStrength: 0.2, snowSlopeMax: 1 } };
+  const red = (rise) => encodeProvisionalFarColor({ chunkSize: CHUNK, resolution: CHUNK, style, snow, page: { ...page(),
+    originX: 0, originZ: 0, snowBiomeCover: new Uint8Array(CHUNK * CHUNK).fill(255),
+    heights: Float32Array.from({ length: (CHUNK + 1) ** 2 }, (_, i) => i % (CHUNK + 1) * rise) } })[0];
+  assert.ok(red(0) > 200, `flat ${red(0)}`);
+  assert.ok(red(6) < 150, `steep ${red(6)}`);
+});
+
 test('the provisional colour never replaces a published bake, and a bake replaces it', () => {
   const material = new THREE.MeshBasicMaterial();
   const state = createTerrainMaterialBakeGpuState({

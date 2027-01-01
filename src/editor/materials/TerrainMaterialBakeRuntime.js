@@ -14,6 +14,7 @@ import {
   uploadTerrainMaterialProvisionalFarColor,
 } from './TerrainMaterialBakeGpu.js';
 import { encodeProvisionalFarColor } from './TerrainProvisionalFarColor.js';
+import { terrainBakeMacroSeed } from './TerrainBakeNoise.js';
 import { captureTerrainWaterHalo } from './TerrainMaterialWaterHalo.js';
 import { terrainBakeSourceBytes } from './TerrainBakeSourceBytes.js';
 
@@ -496,6 +497,10 @@ export class TerrainMaterialBakeRuntime {
           macro: this.config.macro,
           canopyPixels: hasCanopy ? slot.forestFloorPixels : null,
           canopySize: hasCanopy ? slot.forestFloorSize : 0,
+          snow: {
+            classification: this.config.classification, tileSize: this.terrainView.worldStore.tileSize,
+            macroSeed: terrainBakeMacroSeed(this.config.macro.seedOffset, this.worldSeed()),
+          },
         });
         uploadTerrainMaterialProvisionalFarColor(slot.mesh, pixels);
         this.stateFor(slot).provisionalKey = this.provisionalKey(slot);

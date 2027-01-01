@@ -1,0 +1,98 @@
+# The land of Ilondar as its lore tells it: climate, heights and biomes of each realm of the Azgaar map, by rule.
+# `npm run map:lore` lays them over the map as it came from Azgaar (`source`) and writes the files in maps/.
+# Coasts, towns, borders and the ways of the rivers stay as they were drawn. Lore: docs/asset-bible/.
+map: Ilondar Full 2026-07-23-20-37.json
+azgaar: Ilondar 2026-07-23-20-35.map
+# The commit that holds both files as Azgaar wrote them; the rules always start from those.
+source: a8f5d3bf0
+# The lore's north is cold, so the map lies north of the equator.
+latitudes: { north: 43.3, south: 9.1 }
+# Map pixels over which one realm's land passes into the next.
+blend: 22
+
+# temperature: °C at sea level; height takes from it as in Azgaar. rain: the map's own rain times `times` plus `plus`.
+# heights: land from 0 (shore) to 1 (highest) becomes `times` * land ^ `power`.
+# land: the first row whose ranges [least, most] all hold gives the biome. `inland` counts cells from the coast.
+realms:
+  # Snowy foothills, windswept conifer forest, frozen rivers and fjords under the giants' mountains.
+  Frostgard:
+    temperature: -3
+    rain: { times: 0.8, plus: 4 }
+    heights: { times: 1.35, power: 0.95 }
+    land:
+      - { biome: glacier, temperature: [-99, -10] }
+      - { biome: tundra, temperature: [-99, -6] }
+      - { biome: taiga }
+  # Planned cities, river shelves and kept roads in mild, tended country.
+  Contia:
+    temperature: 13
+    rain: { times: 0.7, plus: 4 }
+    heights: { times: 0.85, power: 1.1 }
+    land:
+      - { biome: grassland, river: true }
+      - { biome: grassland, rain: [0, 14] }
+      - { biome: deciduous forest }
+  # Farmland and highways, forest marches, and the wooded highlands of the Zuraldarr to the east.
+  Lumeshire:
+    temperature: 12
+    rain: { times: 0.8, plus: 4 }
+    heights: { times: 1, power: 1.25 }
+    land:
+      - { biome: tundra, temperature: [-99, -8] }
+      - { biome: taiga, temperature: [-99, 3] }
+      - { biome: grassland, river: true }
+      - { biome: deciduous forest, height: [34, 100] }
+      - { biome: deciduous forest, rain: [17, 100] }
+      - { biome: grassland }
+  # One ancient broadleaf forest over low hills, with clean streams.
+  Elenoria:
+    temperature: 16
+    rain: { times: 0.7, plus: 14 }
+    heights: { times: 0.5, power: 1.1 }
+    land:
+      - { biome: temperate rainforest, rain: [30, 100] }
+      - { biome: deciduous forest }
+  # Bare high rock and steep passes, ice on the peaks. What is dry and warm here the import turns into the Badlands
+  # (azgaarRegionalBiomes in editor.config.yaml).
+  Ironpeak:
+    temperature: 10
+    rain: { times: 0.7, plus: 0 }
+    heights: { times: 1, power: 1 }
+    land:
+      - { biome: hot desert, temperature: [21, 99] }
+      - { biome: savanna, temperature: [15, 99] }
+      - { biome: glacier, temperature: [-99, -17] }
+      - { biome: tundra, temperature: [-99, 0] }
+      - { biome: taiga }
+  # Dark wet forest over escarpments and the guarded ways down.
+  Umbra'kor:
+    temperature: 11
+    rain: { times: 0.9, plus: 6 }
+    heights: { times: 1.2, power: 1.15 }
+    land:
+      - { biome: taiga, temperature: [-99, 3] }
+      - { biome: wetland, height: [0, 25], rain: [30, 100] }
+      - { biome: temperate rainforest }
+  # Southern marsh and bog, grass on the uplands, woods on the fortified ridges.
+  Grukmar:
+    temperature: 18
+    rain: { times: 0.9, plus: 12 }
+    heights: { times: 0.9, power: 1.2 }
+    land:
+      - { biome: wetland, height: [0, 22] }
+      - { biome: grassland, height: [0, 34] }
+      - { biome: deciduous forest }
+  # A stormy coast round a hostile plain of grey crust, with ridges in it.
+  Wyrmreach:
+    temperature: 4
+    rain: { times: 0.7, plus: 0 }
+    heights: { times: 1.1, power: 1.35 }
+    land:
+      - { biome: wetland, inland: [0, 1], height: [0, 23], rain: [18, 100] }
+      - { biome: taiga, inland: [0, 1] }
+      - { biome: tundra, temperature: [-99, -4] }
+      - { biome: cold desert }
+
+# Sunken land. Between the highlands of the Zuraldarr and its own peaks, Stonehold's basin lies low, rainless and hot.
+basins:
+  - { name: The Lee, realm: Ironpeak, at: [782, 590], radius: 95, height: 25, temperature: 29, rain: 2 }

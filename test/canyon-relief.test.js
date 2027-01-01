@@ -59,8 +59,12 @@ test('a map without the state, or with no matching cells, is returned as it was'
   const document = createDocument();
   assert.equal(applyRegionalBiomes(document, [{ ...BADLANDS, states: ['Nowhere'] }]), document);
   assert.equal(applyRegionalBiomes(document, [{ ...BADLANDS, maxPrecipitation: 1 }]), document);
+  document.grid.cells[0].temp = -4;
+  assert.equal(applyRegionalBiomes(document, [{ ...BADLANDS, minTemperature: 2 }]), document, 'too cold');
+  assert.notEqual(applyRegionalBiomes(document, [{ ...BADLANDS, minTemperature: -4 }]), document);
   assert.equal(applyRegionalBiomes(document, undefined), document);
   assert.throws(() => validateRegionalBiomes([{ ...BADLANDS, relief: 'hills' }]), /relief/);
+  assert.throws(() => validateRegionalBiomes([{ ...BADLANDS, minTemperature: 'warm' }]), /minTemperature/);
   assert.throws(() => validateRegionalBiomes([{ ...BADLANDS, color: 'grey' }]), /color/);
 });
 

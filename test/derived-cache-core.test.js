@@ -59,7 +59,7 @@ test('DerivedCacheKey canonicalizes object keys, floats, and signed zero determi
   });
   assert.equal(k1.id, k2.id);
   assert.equal(k1.hashHex, k2.hashHex);
-  assert.match(k1.id, /^ddc\/drusniel\.terrain-page\/v1\/[0-9a-f]{64}$/);
+  assert.match(k1.id, new RegExp(`^ddc/drusniel\\.terrain-page/v${CACHE_SCHEMA.TERRAIN_PAGE}/[0-9a-f]{64}$`));
 
   const bumped = await createDerivedCacheKey({
     domain: CACHE_DOMAINS.TERRAIN_PAGE,

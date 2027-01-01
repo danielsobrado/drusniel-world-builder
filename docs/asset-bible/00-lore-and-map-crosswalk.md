@@ -40,5 +40,6 @@ This document prevents **narrative geography** (the Ilondar setting on drusniel.
 - Save *both* `loreRealmKey` and `azgaarStateId`; never overwrite the map state name just to display Stonehold. Display alias resolution should be an explicitly reviewed mapping.
 - Distinguish `ancestry` (person), `culture` (social practices), `polity` (ruler), `faith` (religion), and `architectureFamily` (asset/art system). Any race can live in many cultures.
 - Region style = local culture × landscape × economy/role × wealth × settlement scale × regime/history. `polity` only affects banners, officials, law and civic monumental assets where applicable.
+- The land of each realm (climate, heights, biomes) follows its lore by the rules of `config/map-lore.yaml`; correct it there.
 - Map roles use actual water/road/elevation/biome data. No harbor in a landlocked burg; no open sky above an underground residence.
 - External religion/ancestry claims do not override a site's ambiguity; put details under `proposal` pending approval.

@@ -2,7 +2,7 @@
  "schema": "drusniel-world-sim-town-needs",
  "version": 1,
  "mapId": "ilondar-2026",
- "sourceFingerprint": "sha256:f60b2837d8f577d7af6a29c2d853033c929a6e88eeed654330396b274ee746d0",
+ "sourceFingerprint": "sha256:879f1cadd5f3c833d14892310c26a32b66278be8bfee2296c762a7bd9e9550d4",
  "date": "1212-01-01",
  "towns": {
   "6": {"name":"Metasadhell","region":"umbrakor","population":36533,"households":13702,"dwellings":{"cottage":1426,"farmstead":713,"tenement":1069,"townhouse":2851},"businesses":{"bakery":109,"carpentry":82,"farm":240,"fishery":320,"garrison":19,"healer":863,"market-stall":959,"merchant-house":320,"mine":32,"quarry":77,"smithy":82,"tailor":109,"tavern":432,"watch-post":64,"workshop":1040}},
