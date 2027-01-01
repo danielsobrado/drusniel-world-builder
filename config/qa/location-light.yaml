@@ -1,0 +1,40 @@
+# Poses of scripts/run-location-light-qa.mjs, in order of the walk: [x, floor y, z, yaw, pitch].
+sites:
+  showcase-deep-workings:
+    entry: [0, 0, 3, 0, 0]
+    drift: [0, -1, -40, 0, 0]
+    fork: [-3, -1, -46, -0.9, 0.1]
+    gallery: [-30, -3, -60, 1.25, 0]
+    brace: [0.25, -0.25, -7.6, 0.51, 0.32]
+    exit8m: [0, -0.3, -8.5, 3.1416, 0.02]
+    exit4m: [0, 0, -3, 3.1416, 0.02]
+  showcase-umbrakor-cavern:
+    entry: [0, 16, -20, 0, -0.05]
+    descent: [0, 12.5, -40, 0, 0.15]
+    temple: [2, 8, -55, 0.1, 0.3]
+    ledge: [-36, 14, -60, -1.5708, -0.1]
+    district: [10, -6, -108, 1.5708, 0.05]
+    market: [38, 2, -70, 1.2, 0.2]
+  showcase-stonehold-hall:
+    entry: [0, 0, 0, 0, 0.1]
+    gateback: [0, 0, -8, 3.1416, 0.05]
+    avenue: [0, 0, -24, 0, 0.25]
+    nave: [0, 0, -62, 0, 0.05]
+    forge: [0, 0, -124, 0, 0.1]
+  showcase-stonehold-throne:
+    entry: [0, 0, 10.5, 0, 0.08]
+    middle: [0, 0, 2.5, 0, 0.12]
+    dais: [0, 0, -4.5, 0, 0.18]
+  showcase-frostgard-refuge:
+    mouth: [0, 4.2, 17, 0, -0.1]
+    tubeback: [0, 0, -2, 3.1416, 0.15]
+    squeeze: [-4.6, -0.8, -15, 0.08, 0]
+    bridge: [-6.75, -2, -39.5, -0.52, 0.2]
+    organ: [-10.5, -2.0, -47.5, 1.5, 0.05]
+    rose: [9.0, -2.0, -49.5, -2.1, -0.05]
+    vault: [6, -3, -87, 0, 0.1]
+  showcase-frostgard-glacier:
+    approach: [0, 3, 24, 0, 0.08]
+    arch: [4, 3, 9, 0, 0.16]
+    cliff: [4, 2, -13, 0.1, 0.3]
+    cavemouth: [-4, 2, -22, 1.25, 0.22]

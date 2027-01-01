@@ -11,7 +11,9 @@ instancedLocations:
     height: 1.65
     tint: '#d1e6ff'
     gain: 0.48
-    haze: 0.034
+    haze: 0.01
+    # How far dust throws the light onward, 0 all round to below 1. As the rooms' dust (atmosphere.anisotropy).
+    anisotropy: 0.36
     samples: 5
     wetCoat: 0.65
   indoorOptics:

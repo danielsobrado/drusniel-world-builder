@@ -5,6 +5,7 @@ export function validateEntranceLight(p) {
   if (![16, 24, 32, 48].includes(p.side) || !Number.isInteger(p.samples) || p.samples < 2 || p.samples > 8
     || ![p.height, p.reach].every(n => Number.isFinite(n) && n > 0)
     || ![p.haze, p.gain, p.wetCoat].every(n => Number.isFinite(n) && n >= 0 && n <= 1)
+    || !(p.anisotropy >= 0 && p.anisotropy <= 0.75)
     || !/^#[a-f0-9]{6}$/i.test(p.tint)) throw new Error('Invalid entrance light profile');
 }
 

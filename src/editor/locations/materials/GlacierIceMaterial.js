@@ -95,8 +95,8 @@ export function createGlacierIceMaterial(name, {
   const path = icePath(thickness, normal, into);
   const reach = spectralIce ? path.mul(profile.depthRate) : thickness.mul(profile.depthRate).mul(mix(float(GRAZE_DEPTH), float(1), gloss.facing))
     .mul(occlusion.oneMinus().mul(CREVICE_DEPTH).add(1));
-  const transmit = spectralIce ? transmission(absorption, path, scatter)
-    : exp(absorption.mul(reach.mul(scatter.oneMinus()).add(MIN_PATH)).negate());
+  // Scattering turns light back out of the ice, it does not swallow it: cloudy ice is pale, and only its view through is lost.
+  const transmit = exp(absorption.mul(reach.mul(scatter.oneMinus()).add(MIN_PATH)).negate());
   const deep = scatter.oneMinus().mul(exp(reach.div(-DARK_DEPTH)).oneMinus());
   let albedo = saturation(mix(color(profile.thinColor).mul(transmit), color(profile.deepColor), deep), profile.saturation)
     .mul(gloss.fresnel.oneMinus());
@@ -154,7 +154,7 @@ export function createGlacierIceMaterial(name, {
   // Thin ice backlit glow + animated refracted glacial caustics + crystalline edge glints.
   const backlight = locationLight.ambientUp.add(locationLight.ambientDown);
   const through = (spectralIce
-    ? backlight.mul(transmit).mul(gloss.fresnel.oneMinus()).mul(scatter.oneMinus())
+    ? backlight.mul(transmission(absorption, reach, scatter)).mul(gloss.fresnel.oneMinus()).mul(exp(thickness.mul(-THIN_FALLOFF)))
     : covered.albedo.mul(backlight).mul(exp(thickness.mul(-THIN_FALLOFF))))
     .mul(covered.bare).mul(profile.translucency);
   const caustics = iceCaustics({

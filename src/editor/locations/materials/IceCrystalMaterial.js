@@ -140,7 +140,9 @@ export function createIceCrystalMaterial(name, {
 
   let transmitted = vec3(0);
   const path = icePath(bakedThickness, normal, into);
-  let effectiveThickness = spectralIce ? path : bakedThickness.mul(mix(float(1.45), float(0.75), ndv));
+  // The body's own colour deepens with the whole crystal; only the view through it takes the refracted path.
+  let bodyThickness = bakedThickness.mul(mix(float(1.45), float(0.75), ndv));
+  let effectiveThickness = spectralIce ? path : bodyThickness;
   let transmissionShare = float(0);
 
   if (transmission) {
@@ -170,8 +172,8 @@ export function createIceCrystalMaterial(name, {
 
     const opticalDelta = clamp(mix(baseBehindDist, refrBehindDist, behindValid).sub(surfaceDist), 0.06, 6.0);
     // Combine real behind-surface depth with baked thickness so thin icicles stay translucent and thick ice deepens.
-    effectiveThickness = spectralIce ? path.min(opticalDelta.max(0.08))
-      : clamp(opticalDelta.mul(0.38).add(bakedThickness.mul(0.72)), 0.08, 3.6);
+    bodyThickness = clamp(opticalDelta.mul(0.38).add(bakedThickness.mul(0.72)), 0.08, 3.6);
+    effectiveThickness = spectralIce ? path.min(opticalDelta.max(0.08)) : bodyThickness;
 
     const blurMip = clamp(roughness.mul(5.5).add(scatter.mul(2.4)).add(effectiveThickness.mul(0.28)), 0, 5.2);
     const sceneR = viewportOpaqueMipTexture(safeUvR, blurMip).r;
@@ -179,11 +181,12 @@ export function createIceCrystalMaterial(name, {
     const sceneB = viewportOpaqueMipTexture(safeUvB, blurMip).b;
     const refractedScene = vec3(sceneR, sceneG, sceneB);
 
+    // `clarity` and the blur already stand for scattering, so only absorption dims the view here.
     // Beer-Lambert extinction + Total Internal Reflection darkening at extreme grazing angles.
-    const beer = spectralIce ? iceTransmission(absorption, effectiveThickness, scatter)
+    const beer = spectralIce ? iceTransmission(absorption, effectiveThickness, 0)
       : exp(absorption.mul(effectiveThickness.mul(1.25)).negate());
     const tir = smoothstep(0.06, 0.38, ndv).oneMinus().mul(0.45);
-    const bodyDepth = mix(thinCol, deepCol, clamp(effectiveThickness.div(2.2), 0, 1));
+    const bodyDepth = mix(thinCol, deepCol, clamp(bodyThickness.div(2.2), 0, 1));
     // Blend refracted scene with luminous glacial body scatter; thin crystal tips stay crisp glass-aqua.
     const clarity = clamp(float(profile.transmission ?? 0.84).mul(scatter.mul(0.65).oneMinus()).mul(tir.oneMinus()), 0.14, 0.92);
     transmitted = refractedScene.mul(beer).mul(fresnel.oneMinus())
@@ -191,14 +194,14 @@ export function createIceCrystalMaterial(name, {
     transmissionShare = clarity;
   } else {
     // Low-tier opaque crystal fallback (zero viewport texture copy).
-    const beer = spectralIce ? iceTransmission(absorption, effectiveThickness, scatter)
+    const beer = spectralIce ? iceTransmission(absorption, effectiveThickness, 0)
       : exp(absorption.mul(effectiveThickness.mul(1.35)).negate());
     transmitted = mix(deepCol, thinCol, beer).mul(locationLight.ambientUp.mul(1.4).add(bakedLight.mul(0.65)));
     transmissionShare = float(0.42);
   }
 
   // Faceted surface diffuse + specular + clearcoat + backlit SSS (kept restrained where clear transmission dominates).
-  const surfaceAlbedo = mix(deepCol, thinCol, exp(effectiveThickness.mul(-0.95)))
+  const surfaceAlbedo = mix(deepCol, thinCol, exp(bodyThickness.mul(-0.95)))
     .add(color(profile.scatterColor ?? '#a8e4f8').mul(interior).mul(1.15));
 
   const smooth = roughness.oneMinus().clamp(0, 1);
@@ -208,7 +211,7 @@ export function createIceCrystalMaterial(name, {
   const rimGlow = pow(ndv.oneMinus(), 3.0)
     .mul(mix(vec3(0.24, 0.72, 1.0), vec3(0.68, 0.94, 1.0), smooth))
     .mul(localLight)
-    .mul(exp(effectiveThickness.mul(-0.65)).mul(0.65).add(0.35));
+    .mul(exp(bodyThickness.mul(-0.65)).mul(0.65).add(0.35));
 
   const iridRim = iceIridescence(ndv, iridPhase, float(iridescenceStrength))
     .mul(localLight.add(0.05));
@@ -227,7 +230,7 @@ export function createIceCrystalMaterial(name, {
     wrap: 0.72,
     clearcoat: float(0.95),
     coatRoughness: 0.038,
-    thickness: effectiveThickness,
+    thickness: bodyThickness,
     scatter,
     absorption,
     sssStrength: float(profile.translucency ?? 1.4).mul(0.36),

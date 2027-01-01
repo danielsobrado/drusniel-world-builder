@@ -18,7 +18,7 @@ import { interiorContext, interiorFinish } from '../src/editor/world/settlements
 const load = name => yaml.load(readFileSync('config/' + name + '.yaml', 'utf8'));
 const { bounce } = load('qa/interior-bounce');
 const { moods } = load('interior-moods');
-const { residency } = load('qa/interior-residency');
+const { updateBytes } = load('interior-lighting');
 const realms = Object.keys(moods.realms);
 const detail = process.argv.includes('--detail');
 const scanned = process.argv.includes('--scanned');
@@ -65,7 +65,7 @@ for (const { key } of SETTLEMENT_STYLES) {
   }
 }
 assert.ok(times.length, 'No matching room. Use --room=style/kind/variant');
-assert.ok(maxBytes <= residency.maxBytes);
+assert.ok(maxBytes <= updateBytes);
 times.sort((a, b) => a - b);
 console.log({ detail, scanned, rooms: times.length, maxBytes, medianMs: times[Math.floor(times.length / 2)], p95Ms: times[Math.ceil(times.length * 0.95) - 1],
   p99Ms: times[Math.ceil(times.length * 0.99) - 1], maxMs: times.at(-1), slowest });
@@ -83,10 +83,10 @@ function measure(building, lighting, key, run) {
   times.push(ms);
   if (!slowest || ms > slowest.ms) slowest = { key, kind, variant, ms };
   for (const { color, fire } of channels) assert.ok((color ?? fire).every(Number.isFinite), [key, kind, variant].join('/'));
-  const patch = lightPatch({ meshes, lightRanges: base.lights[0] }, channels, !detail, residency.maxBytes);
+  const patch = lightPatch({ meshes, lightRanges: base.lights[0] }, channels, !detail, updateBytes);
   let bytes = patch.bytes;
   for (const group of groups) bytes += frameGroupBytes(group);
-  if (bytes > residency.maxBytes) console.error({ key, kind, variant, bytes });
+  if (bytes > updateBytes) console.error({ key, kind, variant, bytes });
   maxBytes = Math.max(maxBytes, bytes);
   if (samples || fingerprint) console.log(JSON.stringify({
     key, kind, variant, run, ms, threadMs: used ? (used.user + used.system) / 1000 : null, bytes,

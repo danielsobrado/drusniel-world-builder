@@ -79,7 +79,7 @@ function session(slowdown) {
   let now = 0, free = 0;
   const streamer = new InteriorCellStreamer(settings, () => ({
     postMessage({ token, buildings }) {
-      const cell = cells.find(({ buildings: own }) => own[0] === buildings[0]);
+      const cell = cells.find(({ buildings: own }) => own[0].x === buildings[0].x && own[0].z === buildings[0].z);
       const { result, ms } = baked.get(cell.key);
       free = Math.max(free, now) + ms * slowdown;
       queue.push({ due: free, worker: this, data: { token, ms, baked: { ...result, groups: result.groups.map(g => ({ ...g })) } } });

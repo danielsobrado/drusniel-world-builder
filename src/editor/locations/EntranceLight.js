@@ -77,7 +77,7 @@ export class EntranceLight {
   }
 
   shade(normal, albedo, wet, view) {
-    const { reach, side, samples, haze } = this.settings;
+    const { reach, side, samples, haze, anisotropy: g } = this.settings;
     return Fn(() => {
       const n = normal.toVar(), base = albedo.toVar(), film = float(wet).toVar();
       const sum = vec3(0).toVar();
@@ -105,7 +105,11 @@ export class EntranceLight {
           const air = float(0).toVar();
           Loop(samples, ({ i }) => {
             const t = float(i).add(0.5).mul(step).add(lo);
-            air.addAssign(this.sample(index, dir.mul(t).sub(start)));
+            const offset = dir.mul(t).sub(start);
+            // Dust throws light onward: bright towards the way out, faint with one's back to it (Henyey-Greenstein).
+            const onward = dot(offset, dir).negate().div(offset.length().max(0.001));
+            const phase = float(1 - g * g).div(onward.mul(-2 * g).add(1 + g * g).pow(1.5));
+            air.addAssign(this.sample(index, offset).mul(phase));
           });
           sum.addAssign(vec3(air.mul(step).mul(haze)));
         });
