@@ -3415,6 +3415,23 @@ were trimmed and levelled offline but not heard in game.
 - **Record:** the adapter, minutes for the whole run, faults by kind and scene, and scenes that failed. It answers item 113's standing and
   walking looks for its doorways too. Real faults go to the status page's known defects.
 
+### 115. Living forests F1–F7 and F9 · look and cost
+
+- Added 2027-01-01. Not approved to run. Same preconditions as item 56, at a SHA with `living.enabled: true` in `editor.config.yaml`.
+- **Why:** every switch under `stylizedSurface.trees.forestFloor.living` is on since 2027-01-01 by the user's decision, ahead of these runs. The
+  combined cost was never timed on a quiet PC. Depth of field (F8) and the tree rebakes (`--branches`, `--roots`, `--silhouettes`, `--stand`) stay off.
+- **Seen so far (RTX 4080, headless, busy PC):** deciduous forest, rainforest at dusk, snowy taiga, forest from above and two towns draw without errors. Frame times
+  were too disturbed to compare. Scenery settled more slowly with B, one run each: taiga after a teleport 11 s (A) and 30 s (B), a town 20 and 41 s, its street 13 and
+  30 s; the first deciduous scene was equal (26 and 27 s). Each published forest tile
+  changes `livingForest.epoch`, which queues all ground detail anew (`StylizedGroundDetailView.update`): look there first if this repeats.
+- **Arms:** A with `living.enabled: false`, B as shipped, one server, restarted between arms.
+- **Cost:** `npm run qa:perf -- --headed --qa chunk-cross --pose core-deciduous --warmup 10 --settle --gpuTimings 1 --out tmp/living-forest/<arm>-<n>.json`,
+  order A B B A, then the same with `--pose core-rainforest`.
+- **Teleport:** seconds to settle after a jump from the deciduous forest to the taiga, A B B A. Refuse B if it is slower by more than the two A runs differ.
+- **Looks:** the comparisons of [F1–F9](../plans/libraries/valleys-trunk-branch-gauntlet-2026-12-31.md#5-living-forests): a walk from a meadow into the wood, dusk, rain,
+  snow, a town edge, a chunk border and a felled tree, and wind in motion.
+- **Refuse** it if B drops below 60 FPS, or if ground or plants pop, flicker or show chunk seams. Then turn off the one switch that causes it.
+
 ## Findings waiting for the 0B report
 
 Recorded 2026-12-01, from reading the code at `1643ea82` (nothing run):

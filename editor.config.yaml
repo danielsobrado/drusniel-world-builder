@@ -3546,12 +3546,12 @@ stylizedSurface:
           patchRadiusMin: 0.62, patchRadiusMax: 0.96, patchEdgeWidth: 0.2, regionalForestFloor: 0.75 }
     forestFloor:
       living:
-        enabled: false
-        lighting: false
-        scatter: false
-        distant: {enabled: false, coarseErrorPixels: 2.5, hysteresis: 0.18, densityShade: 0.10}
+        enabled: true
+        lighting: true
+        scatter: true
+        distant: {enabled: true, coarseErrorPixels: 2.5, hysteresis: 0.18, densityShade: 0.10}
         regions:
-          enabled: false
+          enabled: true
           radius: 1800
           override: null
           # moisture offset, litter gain, wind exposure offset, canopy warmth
@@ -3566,10 +3566,10 @@ stylizedSurface:
             grukmar:   [0.16, 0.08, -0.06, 0.03]
             umbrakor:  [0.14, 0.18, -0.14, -0.07]
             wyrmreach: [-0.12, -0.16, 0.14, 0.10]
-        gusts: {enabled: false, floor: 0.28, shrub: 0.48, crown: 0.86}
+        gusts: {enabled: true, floor: 0.28, shrub: 0.48, crown: 0.86}
         substrate:
-          enabled: false
-          debris: false
+          enabled: true
+          debris: true
           needleTiles: [8, 9]
           needleColor: '#725036'
           pebbleColor: '#86817a'
@@ -3582,13 +3582,13 @@ stylizedSurface:
           deadwoodOpen: 0.18
           fade: [22, 50]
         competition:
-          enabled: false
+          enabled: true
           radius: 14
           lean: 0.045
           asymmetry: 0.19
           wind: 0.11
         atmosphere:
-          enabled: false
+          enabled: true
           haze: 0.12
           shafts: 0.22
           pollen: 0.35
