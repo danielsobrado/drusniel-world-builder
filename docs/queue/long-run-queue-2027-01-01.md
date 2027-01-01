@@ -3257,6 +3257,7 @@ were trimmed and levelled offline but not heard in game.
   `--qa settlement-approach --burg 21`, order A B B A. Then one run for each switch alone, to name what each part costs.
 - **Passes if** GPU p50 on B is not above A by more than 0.6 ms at either place, frame p95 stays within the spread of the A runs, and there are no new pipeline misses.
 - **Evening air (added 2027-01-01):** it is skipped by day, so time it with `?hour=20`, A with `&streetAir=0`, on Hatleham's route, order A B B A. Same limit.
+  Provisional result of 2027-01-01 at `84d9576b5`, other programs open: A 4.01 and 3.99 ms, B 3.87 and 3.90 ms GPU p50. Within the limit.
 - **If a part fails:** its `enabled: false` in `config/walking-view.yaml`.
 
 ### 104. House Lab grass · looks and cost

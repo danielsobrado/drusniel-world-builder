@@ -112,6 +112,20 @@ Provisional: PC in use. "On" has every interior switch on, "off" has the five of
 | Dwarven hall | | | 3.1, 3.3 ms | 3.2, 3.4 ms | |
 | Umbra'kor | | | 2.4, 2.3 ms | 2.3 ms | |
 
+The hall again with hand-cut stones (657,000 triangles, 30 % more), one 15 s walk in a window at `84d9576b5`: GPU p50 1.16, p95 1.55, worst
+7.6 ms; frames p95 3.4, worst 33.1 ms. Its cost does not show.
+
+Towns on the approach route at `84d9576b5`, two runs each, in a window, with other programs open:
+
+| Town | GPU p50 | GPU p95 | Average FPS | Frames over 33 ms in 12 s |
+|---|---|---|---|---|
+| Hatleham, 20:00, evening air on | 3.87, 3.90 ms | 5.06, 4.69 ms | 68, 70 | 14, 10 |
+| Hatleham, 20:00, `streetAir=0` | 4.01, 3.99 ms | 4.78, 4.69 ms | 69, 69 | 16, 15 |
+| Meroya in snow, noon | 6.13, 6.12 ms | 8.20, 8.33 ms | 97, 96 | 5, 4 |
+
+Evening air has no measurable cost. The long frames are not new: 24 earlier runs of this route had 13 to 70 of them and 52 to 72 FPS. They come from
+outside the timed phases and from drawing, not from the GPU.
+
 The house is the one to watch: its GPU time does not rise, but its frames spread more with everything on, and two went over 50 ms.
 
 **Ways in and out**, mine, five rounds: no errors. Entering holds one frame of 1.7 to 1.9 s behind the loading screen, leaving at most
