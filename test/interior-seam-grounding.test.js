@@ -139,7 +139,7 @@ test('interior seam materials, crystal ice, and waterfall compile cleanly to WGS
   // Compile IceCrystalMaterial (opaque + transmission) & WaterfallMaterial & GlacierIceMaterial.
   const glacierSite = catalog.sites.get('showcase-frostgard-glacier');
   const iceEntry = glacierSite.materials.terrain;
-  const iceMaps = { ice: dummyMaps(), cracks: dummyMaps(), snow: dummyMaps(), rock: dummyMaps() };
+  const iceMaps = { ice: dummyMaps(), cracks: dummyMaps(), snow: dummyMaps(), rock: dummyMaps(), structure: new THREE.Texture(), ripple: new THREE.Texture() };
 
   const extras = [
     createGlacierIceMaterial('test-glacier-seam', {

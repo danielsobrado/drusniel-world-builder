@@ -72,8 +72,9 @@ for (const state of ['open', 'closed']) {
     assert.equal(roles.get('polished').material.metalness, settings.metal.metalness);
     assert.equal(roles.get('wet').material.roughness, settings.wet.roughness);
     function blocked(x, y, z, dx, dz) {
-      const from = new Vector3(building.x - x, building.pad + y, -building.z + z);
-      const delta = new Vector3(-dx, 0, dz);
+      const up = new Vector3(0, 1, 0), turn = building.yaw - Math.PI;
+      const from = new Vector3(-x, y, z).applyAxisAngle(up, -turn).add(new Vector3(building.x, building.pad, -building.z));
+      const delta = new Vector3(-dx, 0, dz).applyAxisAngle(up, -turn);
       const ray = new Raycaster(from, delta.clone().normalize(), 0, delta.length());
       return ray.intersectObjects(meshes, false).length > 0;
     }

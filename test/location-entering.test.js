@@ -37,6 +37,16 @@ test('the world is not drawn while a place is prepared, and is again if that fai
   assert.deepEqual(calls, [], 'a pending way into the world still stands');
 });
 
+test('the world is not drawn from the walker who was only placed to step into a place from the editor', async t => {
+  let drawn = null;
+  const { runtime } = fixture(t, async () => scene());
+  const views = runtime.viewModeController;
+  Object.assign(views, { mode: 'edit', setMode(mode) { views.mode = mode; drawn = !runtime.covered; } });
+  assert.equal(await runtime.enter('hold'), true);
+  assert.equal(drawn, false);
+  assert.equal(runtime.covered, false);
+});
+
 test('stepping into a place ends a pending way into the world, whose frames have stopped', async t => {
   const { runtime, player, calls } = fixture(t, async () => scene());
   assert.equal(await runtime.enter('hold'), true);

@@ -24,7 +24,7 @@ test('the material study reuses the real threshold with its UVs, opening weights
   assert.equal(candidate.size, original.size);
   assert.ok(bytes(candidate) < bytes(original));
   assert.equal(candidate.get('stone').indices.length + film.indices.length, stone.indices.length);
-  assert.equal(film.indices.length, 24);
+  assert.equal(film.indices.length, 12);
   for (const [i, y] of film.positions.entries()) {
     if (i % 3 === 1) assert.ok(Math.abs(y - building.pad - HOUSE_SHELL.floorOffset) < 1e-5);
   }

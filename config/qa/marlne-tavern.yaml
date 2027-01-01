@@ -18,7 +18,7 @@ wet: { x: -0.31, z: 2.72, roughness: 0.105, radius: 0.23 }
 storePath: [[0.9, -1.42], [2.41, -1.42], [2.41, 0.36]]
 views:
   street: { feet: [0, 1.65], target: [0.35, 1.24, 5.2] }
-  thresholdOut: { feet: [0, 2.95], target: [-0.95, 1.17, 5.2] }
+  thresholdOut: { feet: [0, 2.7], target: [-0.95, 1.17, 5.2] }
   materials: { feet: [0.9, 1.55], target: [0.82, 0.96, 0.25] }
   samples: { feet: [0.9, -0.24], target: [1.66, 1.28, -0.3] }
   wetStone: { feet: [0, 1.65], target: [-0.31, 0.04, 2.72] }

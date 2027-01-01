@@ -57,8 +57,8 @@ function geometry(building, pack) {
 function reviewRoom(room, { town, plan, settlement, config, capsule, provider, getHeight, fixture }, pack) {
   const source = plan.buildings[room.index];
   checkEntrance(room, source, capsule);
-  const { kind, variant, x, z, pad, yaw, door } = source;
-  const building = { kind, variant, x, z, pad, yaw, door };
+  const { kind, variant, x, z, pad, yaw, door, grammar } = source;
+  const building = { kind, variant, x, z, pad, yaw, door, grammar };
   const frame = { building, settlement, tileSize: town.tileSize };
   const path = room.path.map(point => roomPoint(frame, point));
   const colliders = routeColliders(provider, path);

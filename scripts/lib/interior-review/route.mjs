@@ -20,6 +20,23 @@ export function checkEntrance({ kind, variant, path, views }, building, capsule)
   }
 }
 
+/** A town is planned anew whenever its rules change: a room is found by what it is, never by where it stood. */
+export function enterableIndex(room, buildings, capsule) {
+  let failure = new Error('Missing enterable ' + room.kind);
+  const index = buildings.findIndex(building => {
+    if (building.kind !== room.kind || building.variant !== room.variant) return false;
+    try {
+      checkEntrance(room, building, capsule);
+      return true;
+    } catch (error) {
+      failure = error;
+      return false;
+    }
+  });
+  if (index < 0) throw failure;
+  return index;
+}
+
 // Settlement boxes are owned by their centres. Include neighbours across chunk seams.
 export function routeColliders(provider, path) {
   const chunks = new Map();

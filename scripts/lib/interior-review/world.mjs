@@ -11,6 +11,7 @@ import { resolveMountainProfiles } from '../../../src/editor/world/mountains/Mou
 import { registerArchitectureGrammarConfig } from '../../../src/editor/world/settlements/SettlementArchitectureGrammar.js';
 import { dressingFor } from '../../../src/editor/world/settlements/surfaces/SettlementDressing.js';
 import { planToWorld } from '../../../src/editor/world/settlements/view/SettlementPlacements.js';
+import { enterableIndex } from './route.mjs';
 
 export function reviewWorld() {
   const inputs = [];
@@ -36,6 +37,7 @@ export function reviewWorld() {
   if (entry?.settlement.name !== fixture.name) throw new Error('Review settlement changed');
   const { settlement } = entry;
   const { plan } = field.ensurePlan(entry);
+  for (const room of fixture.rooms) room.index = enterableIndex(room, plan.buildings, capsule);
   const { style, hasRegionalIdentity, recipe } = plan.profile;
   const dressing = dressingFor(settlement, style, hasRegionalIdentity ? recipe?.architecture?.dressingPreference : null);
   const tileSize = field.tileSize;

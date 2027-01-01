@@ -13,16 +13,20 @@ const config = yaml.load(readFileSync('config/qa/marlne-reference.yaml', 'utf8')
 const { building } = control.rooms.find(room => room.building.kind === 'tavern');
 const room = tavernLayout(building, settings, config.store);
 const cameras = referenceCameras(control, settings, building);
+const blenderPoint = (x, y, z) => {
+  const c = Math.cos(building.yaw), s = Math.sin(building.yaw);
+  return new Vector3(c * x + s * z, c * z - s * x, y);
+};
 
 test('Cycles eyes and view targets agree with the footprint after the axis change', () => {
   const approach = new Matrix4().fromArray(cameras.approach.matrix);
   const position = new Vector3().setFromMatrixPosition(approach);
-  assert.ok(position.distanceTo(new Vector3(0, -5.2, 1.7)) < 1e-6);
+  assert.ok(position.distanceTo(blenderPoint(0, 1.7, 5.2)) < 1e-6);
   assert.equal(Object.keys(cameras).length, 13);
   for (const [name, { target: [x, y, z] }] of Object.entries(settings.views)) {
     const camera = new Matrix4().fromArray(cameras[name].matrix);
     assert.ok(Math.abs(camera.determinant() - 1) < 1e-8);
-    const target = new Vector3(-x, -z, y + HOUSE_SHELL.floorOffset).applyMatrix4(camera.invert());
+    const target = blenderPoint(x, y + HOUSE_SHELL.floorOffset, z).applyMatrix4(camera.invert());
     assert.ok(Math.hypot(target.x, target.y) < 1e-6 && target.z < 0, name);
   }
 });
@@ -34,7 +38,7 @@ test('exported practical lights use floor height once and exclude synthetic sky 
   const local = room.lights.filter(source => !source.sky);
   assert.equal(sources.length, local.length);
   for (const [i, { at: [x, y, z] }] of local.entries()) {
-    const expected = new Vector3(-x, -z, HOUSE_SHELL.floorOffset + y);
+    const expected = blenderPoint(x, HOUSE_SHELL.floorOffset + y, z);
     assert.ok(expected.distanceTo(new Vector3(...sources[i].position)) < 1e-6);
   }
 });

@@ -32,9 +32,10 @@ test('Marlne requires the frozen route and normal walking with a settled start',
 
 test('a blocked or discontinuous walk fails without advancing past the obstacle', () => {
   const blocked = new TavernWalk(route, spec);
-  const spawn = route.path[0];
-  blocked.update(spawn, 0, 0);
-  blocked.update(spawn, 0, 2000);
+  const [spawn, next] = route.path;
+  const ahead = Math.atan2(spawn.x - next.x, spawn.z - next.z);
+  blocked.update(spawn, ahead, 0);
+  blocked.update(spawn, ahead, 2000);
   assert.match(blocked.failure, /Stalled/);
   assert.equal(blocked.visits.length, 1);
   const jumped = new TavernWalk(route, spec);

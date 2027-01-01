@@ -44,7 +44,8 @@ for (const [name, id] of Object.entries({ ...town.materials, ...config.surfaces 
 }
 
 function warehouse() {
-  const item = plan.buildings.find(o => o.kind === 'warehouse' && Math.hypot(o.x - config.warehouse.x, o.z - config.warehouse.z) < 1e-4);
+  const gap = o => Math.hypot(o.x - building.x, o.z - building.z);
+  const [item] = plan.buildings.filter(o => o.kind === 'warehouse').sort((a, b) => gap(a) - gap(b));
   if (!item) throw new Error('Missing warehouse across the street');
   const architecture = generatedHouseArchitecture(item.kind, item.variant, item.grammar);
   const recipe = buildingRecipe(plan.profile.style, item.kind, item.variant, { architecture });

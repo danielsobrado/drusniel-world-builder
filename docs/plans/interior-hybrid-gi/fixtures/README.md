@@ -31,15 +31,15 @@ The old wall mount sat 43 cm from the wall while the chimney projected up to 52 
 
 ## Measured CPU controls
 
-The index is zero-based in the frozen plan. Each selected building is variant 0. Counts include the exterior doorway and all generated room batches. Group count is a batching diagnostic. Bytes in the manifest sum typed array payloads and exclude textures, allocation overhead and driver storage.
+The index is zero-based in the present plan. The check finds it itself: the first building of that kind and variant 0 whose doorway lets the player in, so a town that is planned anew moves the index and never fails the check as missing. Counts include the exterior doorway and all generated room batches. Group count is a batching diagnostic. Bytes in the manifest sum typed array payloads and exclude textures, allocation overhead and driver storage.
 
 | Room | Index | Views | Round-trip samples | Triangles fallback → scans | Groups fallback → scans | Triangles in scan batch |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Tavern | 102 | 6 | 174 | 6,995 → 7,675 | 13 → 14 | 838 |
-| Chapel | 18 | 5 | 220 | 6,048 → 6,048 | 11 → 11 | 0 |
-| House | 8 | 5 | 162 | 7,445 → 8,501 | 13 → 14 | 1,466 |
+| Tavern | 9 | 6 | 174 | 13,898 → 13,056 | 13 → 14 | 838 |
+| Chapel | 1 | 5 | 220 | 9,080 → 9,080 | 11 → 11 | 0 |
+| House | 15 | 5 | 154 | 10,769 → 10,243 | 13 → 14 | 918 |
 
-The chapel selects no scanned replacements even with the pack available. Compare the **net** triangle change for the tavern (+680) and house (+1,056). The removed procedural pieces account for the difference from the scan batch size. The pack contained 15 mesh entries. Neither these deltas nor software rendering establish native frame cost.
+The chapel selects no scanned replacements even with the pack available. Compare the **net** triangle change for the tavern (−842) and house (−526). The removed procedural pieces account for the difference from the scan batch size. The pack contained 15 mesh entries. Neither these deltas nor software rendering establish native frame cost.
 
 ## Reproduce the check
 

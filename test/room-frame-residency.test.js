@@ -294,3 +294,31 @@ for (const reason of ['timeout', 'worker error', 'bypass', 'oversize']) {
     assert.equal(residency.state, null);
   });
 }
+
+test('a room that timed out is tried again after a pause, a bounded number of times', t => {
+  t.mock.method(console, 'warn', () => {});
+  const { calls, update } = setup(t);
+  const { timeoutMs, retryMs, retries } = settings.residency;
+  let now = 0;
+  update(focus(first), now);
+  for (let attempt = 1; attempt <= retries; attempt++) {
+    update(focus(first), now += timeoutMs + 1);
+    update(focus(first), now += retryMs * attempt - 1);
+    assert.equal(calls.length, attempt, 'no try before the pause is over');
+    update(focus(first), now += 1);
+    assert.equal(calls.length, attempt + 1);
+  }
+  update(focus(first), now += timeoutMs + 1);
+  for (let i = 0; i < 10; i++) update(focus(first), now += retryMs * (retries + 1));
+  assert.equal(calls.length, retries + 1, 'no more tries once they are spent');
+
+  const late = setup(t);
+  late.update(focus(first), 0);
+  late.update(focus(first), timeoutMs + 1);
+  late.update(focus(first), timeoutMs + 1 + retryMs);
+  late.finish();
+  late.preparation.ready = true;
+  late.update(focus(first), timeoutMs + 2 + retryMs);
+  assert.ok(late.residency.state.patch, 'the second try lands');
+  assert.equal(late.residency.state.room.timeouts, 0);
+});

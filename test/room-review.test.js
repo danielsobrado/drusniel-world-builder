@@ -5,7 +5,7 @@ import yaml from 'js-yaml';
 import { COLLISION_LAYERS } from '../src/editor/collision/CollisionLayers.js';
 import { COLLIDER_TYPE_BOX, createPrimitiveCollider } from '../src/editor/collision/colliders/ColliderRecords.js';
 import { reviewLight } from '../scripts/lib/interior-review/baseline.mjs';
-import { checkEntrance, reviewCamera, roomPoint, walkRoute } from '../scripts/lib/interior-review/route.mjs';
+import { checkEntrance, enterableIndex, reviewCamera, roomPoint, walkRoute } from '../scripts/lib/interior-review/route.mjs';
 
 const config = yaml.load(readFileSync('editor.config.yaml', 'utf8'));
 const capsule = yaml.load(readFileSync('config/collision.yaml', 'utf8')).player;
@@ -51,6 +51,18 @@ test('review requires a real doorway and body clearance', () => {
   building.door.x = 0;
   building.door.height = capsule.bodyHeight - 0.1;
   assert.throws(() => checkEntrance(room, building, capsule), /entrance/);
+});
+
+test('a room is found by its kind and doorway wherever the town puts it', () => {
+  const [room] = fixture.rooms;
+  assert.ok(fixture.rooms.every(({ index }) => index === undefined));
+  const tavern = { kind: room.kind, variant: room.variant, door: { x: 0, z: 3.2, height: 2.1, width: 1.2, room: [-3, 3, -3, 2.3] } };
+  const shut = { ...tavern, door: null }, shop = { ...tavern, kind: 'shop' };
+  const offset = { ...tavern, door: { ...tavern.door, x: 1 } };
+  assert.equal(enterableIndex(room, [shop, shut, offset, tavern, tavern], capsule), 3);
+  assert.throws(() => enterableIndex(room, [shop], capsule), /Missing enterable tavern/);
+  assert.throws(() => enterableIndex(room, [shut], capsule), /Missing enterable tavern/);
+  assert.throws(() => enterableIndex(room, [offset], capsule), /entrance/);
 });
 
 test('camera looks down the rotated room axis and survives an origin change', () => {

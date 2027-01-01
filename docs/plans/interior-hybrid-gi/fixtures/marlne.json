@@ -7,8 +7,8 @@
     "burgId": 11,
     "name": "Marlne",
     "centre": {
-      "x": -173246.7334194,
-      "z": -35990.03590115
+      "x": -173342.29248105,
+      "z": -36156.99583569
     },
     "style": "limestone-slate",
     "dressing": "old-market",
@@ -19,16 +19,16 @@
     }
   },
   "sha256": {
-    "config/qa/interior-review.yaml": "0a1658522a329073a0cccb355b67b0b2f45051b6a128d1c06eae02e59d97336c",
-    "editor.config.yaml": "466a8984f3a5cbad0ce429c0dd07184da820bb03df033a3c084a392ff44a7d73",
+    "config/qa/interior-review.yaml": "7e85173a14e2d9e156a59bbb6e1ea70f56b3db7e93db91cfa03c8a63ce6fd95a",
+    "editor.config.yaml": "4afc64e768320030c170c60b7193ebd954752106ca442d325d6c2322a6eb7bdf",
     "config/collision.yaml": "90749fdd402628631e133cdaae4c8912ac7c8b7097a3c04316f2d701bcf254f0",
     "config/world-scale.yaml": "323ed046c42eb1ab1298dce653f843380b6295a0f2d8f0c9a9e732b0ac10797e",
     "config/water-domain.yaml": "24d151ad26dffae2c5f9255d8e06da0bcd5e7a5d36afa262431f9edb37eeedf2",
     "config/azgaar-guidance.yaml": "9e5eebf40b91ce2231501e96db87c3c2fbaf07f99b4c2d2f34b2815e2d82814e",
     "config/mountain-profiles.yaml": "8c5bf5cb335ba9f058ecb286942807213be2f74fa4dfe8550dfc5c1223e19d63",
     "config/settlement-architecture-grammar.yaml": "3824766482da40495b7b6015f5e1b85a0d0bb47393652d937b1f95b3345e3709",
-    "config/settlement-visual-quality.yaml": "1f7ed5b86a13a4e74f0738fe237e8270442d789c144f77594e55637ce9773498",
-    "maps/Ilondar Full 2026-07-23-20-37.json": "f60b2837d8f577d7af6a29c2d853033c929a6e88eeed654330396b274ee746d0",
+    "config/settlement-visual-quality.yaml": "f299e0d32474eb155a71ec2ca4509b3dc63e3fb19ae3bca8ef26086558443df3",
+    "maps/Ilondar Full 2026-07-23-20-37.json": "879f1cadd5f3c833d14892310c26a32b66278be8bfee2296c762a7bd9e9550d4",
     "public/assets/settlement-props/interior-props.glb": "c7fa0524a886df8ec2e54d3c9c17b864b6ff07b32747976942df30457e136d45",
     "public/assets/textures/noise/world-noise.png": "fbdee650ed8c2ab6fc962cb963d27370a5571c5d321868af81a361265abcaf3c",
     "public/assets/textures/settlement/timber-beam-color.webp": "ea5d959ffa99ce8529e042bb823f9d12db33863455871aae1e2225cfad055125",
@@ -42,7 +42,7 @@
     "public/assets/textures/settlement/plaster-painted-arm.webp": "98734f31733aa24472a089973862d01d7b64ce71e5151164373059e6d1aa5c2c"
   },
   "renderer": {
-    "three": "187",
+    "three": "188",
     "backend": "WebGPU",
     "resolution": [
       1920,
@@ -54,11 +54,11 @@
     "shadows": {
       "overcastShadowRatio": 0.42,
       "shadows": true,
-      "shadowMapSize": 2048,
+      "shadowMapSize": 1024,
       "shadowDistance": 120,
       "shadowBias": -0.0002,
       "shadowNormalBias": 0.02,
-      "shadowRadius": 2.4,
+      "shadowRadius": 4,
       "shadowIntensity": 0.45
     }
   },
@@ -214,7 +214,7 @@
         "directionalIntensity": 0.9,
         "fogDensityScale": 1,
         "cloudShadowStrength": 0.25,
-        "shadowRadius": 2.4,
+        "shadowRadius": 4,
         "cloudSharpness": 0.24,
         "cloudDetail": 1,
         "mist": 0,
@@ -233,19 +233,19 @@
   "sampleSpacing": 0.1,
   "rooms": [
     {
-      "index": 102,
+      "index": 9,
       "building": {
         "kind": "tavern",
         "variant": 0,
-        "x": -36.87634072,
-        "z": 155.62830564,
-        "pad": 14.12148862,
-        "yaw": 3.14159265,
+        "x": 42.87643152,
+        "z": 29.25004417,
+        "pad": 9.19993577,
+        "yaw": -0.78559679,
         "door": {
           "id": "door-1",
           "x": 0,
           "z": 2.63,
-          "face": 3.23,
+          "face": 2.94,
           "width": 1.3,
           "height": 2.1,
           "room": [
@@ -255,240 +255,262 @@
             2.33
           ],
           "ceiling": 2.47
+        },
+        "grammar": {
+          "wealthTier": "prosperous",
+          "foundationStyle": "terraced-cellar",
+          "wallLayering": "plaster-timber",
+          "roofForm": "hip",
+          "entranceTreatment": "covered-porch",
+          "chimneyStyle": "double-hearth",
+          "maintenance": 0.895,
+          "ivyMultiplier": 0.65,
+          "weedMultiplier": 0.55
         }
       },
-      "floor": 14.17148862,
+      "floor": 9.24993577,
       "samples": 174,
       "stops": [
         {
-          "x": -173283.60976012,
-          "z": -36140.46420679,
-          "y": 14.14095061
+          "x": -173303.09373506,
+          "z": -36189.92210471,
+          "y": 9.21036449
         },
         {
-          "x": -173283.60976012,
-          "z": -36142.71420679,
-          "y": 14.12148862
+          "x": -173301.32561701,
+          "z": -36188.15468892,
+          "y": 9.19993577
         },
         {
-          "x": -173283.60976012,
-          "z": -36144.01420679,
-          "y": 14.12148862
+          "x": -173300.58300743,
+          "z": -36187.41237428,
+          "y": 9.19993577
         },
         {
-          "x": -173284.50976012,
-          "z": -36144.11420679,
-          "y": 14.12148862
+          "x": -173299.87601303,
+          "z": -36187.97820015,
+          "y": 9.19993577
         },
         {
-          "x": -173284.50976012,
-          "z": -36147.08420679,
-          "y": 14.12148862
+          "x": -173297.77548879,
+          "z": -36185.87851019,
+          "y": 9.19993577
         },
         {
-          "x": -173283.48976012,
-          "z": -36147.08420679,
-          "y": 14.12148862
+          "x": -173298.49659443,
+          "z": -36185.15711803,
+          "y": 9.19993577
         }
       ],
       "cameras": {
         "approach": {
           "mode": "player",
-          "x": -173283.60976012,
-          "z": -36140.46420679,
+          "x": -173303.09373506,
+          "z": -36189.92210471,
           "heightAboveGround": 1.7,
           "fov": 68,
-          "yaw": 0,
-          "pitch": -0.15995329
+          "yaw": -2.35599586,
+          "pitch": -0.15656525
         },
         "threshold": {
           "mode": "player",
-          "x": -173283.60976012,
-          "z": -36142.71420679,
+          "x": -173301.32561701,
+          "z": -36188.15468892,
           "heightAboveGround": 1.7,
           "fov": 68,
-          "yaw": 0,
-          "pitch": -0.10340346
+          "yaw": -2.35599586,
+          "pitch": -0.10848331
         },
         "room": {
           "mode": "player",
-          "x": -173283.60976012,
-          "z": -36144.01420679,
+          "x": -173300.58300743,
+          "z": -36187.41237428,
           "heightAboveGround": 1.7,
           "fov": 68,
-          "yaw": -0.12435499,
+          "yaw": -2.48035086,
           "pitch": -0.16657793
         },
         "tabletop": {
           "mode": "player",
-          "x": -173284.50976012,
-          "z": -36144.11420679,
+          "x": -173299.87601303,
+          "z": -36187.97820015,
           "heightAboveGround": 1.7,
           "fov": 68,
-          "yaw": -0.7046915,
+          "yaw": -3.06068736,
           "pitch": -0.40621488
         },
         "hearth": {
           "mode": "player",
-          "x": -173284.50976012,
-          "z": -36147.08420679,
+          "x": -173297.77548879,
+          "z": -36185.87851019,
           "heightAboveGround": 1.7,
           "fov": 68,
-          "yaw": -0.87605805,
+          "yaw": 3.05113139,
           "pitch": -0.76291162
         },
         "reverse": {
           "mode": "player",
-          "x": -173283.48976012,
-          "z": -36147.08420679,
+          "x": -173298.49659443,
+          "z": -36185.15711803,
           "heightAboveGround": 1.7,
           "fov": 68,
-          "yaw": 3.11382202,
+          "yaw": 0.75782616,
           "pitch": -0.07621154
         }
       },
       "solidsSha256": "e3fc652b2756f41de8de41ad87c9b438c5bd941c6949d54f6e8377e6a31775f6",
       "procedural": {
         "groups": 13,
-        "vertices": 14421,
-        "triangles": 6995,
+        "vertices": 20200,
+        "triangles": 13898,
         "scanTriangles": 0,
-        "bytes": 949200
+        "bytes": 1378776
       },
       "scanned": {
         "groups": 14,
-        "vertices": 15269,
-        "triangles": 7675,
+        "vertices": 19713,
+        "triangles": 13056,
         "scanTriangles": 838,
-        "bytes": 1008240
+        "bytes": 1339452
       }
     },
     {
-      "index": 18,
+      "index": 1,
       "building": {
         "kind": "chapel",
         "variant": 0,
-        "x": -80.82516314,
-        "z": -21.4178987,
-        "pad": 21.07271283,
-        "yaw": 1.57079633,
+        "x": 34.32461421,
+        "z": 9.55978458,
+        "pad": 8.96616382,
+        "yaw": -1.86999563,
         "door": {
           "id": "door-1",
           "x": 0,
-          "z": 5.11,
-          "face": 5.49,
+          "z": 5.09,
+          "face": 5.51,
           "width": 1.4,
           "height": 2.8,
           "room": [
             -2.55,
             2.55,
-            -4.89,
-            4.71
+            -4.91,
+            4.69
           ],
           "ceiling": 3.3
+        },
+        "grammar": {
+          "wealthTier": "noble",
+          "foundationStyle": "terraced-cellar",
+          "wallLayering": "stone",
+          "roofForm": "steep-gable",
+          "entranceTreatment": "stone-steps",
+          "chimneyStyle": "none",
+          "maintenance": 0.98,
+          "ivyMultiplier": 0.45,
+          "weedMultiplier": 0.3
         }
       },
-      "floor": 21.12271283,
+      "floor": 9.01616382,
       "samples": 220,
       "stops": [
         {
-          "x": -173320.05858254,
-          "z": -35968.61800245,
-          "y": 21.07408712
+          "x": -173315.13466289,
+          "z": -36164.34495646,
+          "y": 8.99377033
         },
         {
-          "x": -173322.45858254,
-          "z": -35968.61800245,
-          "y": 21.07271283
+          "x": -173312.84128815,
+          "z": -36165.05236888,
+          "y": 8.96626367
         },
         {
-          "x": -173323.90858254,
-          "z": -35968.61800245,
-          "y": 21.07271283
+          "x": -173311.45570758,
+          "z": -36165.47976388,
+          "y": 8.96616382
         },
         {
-          "x": -173329.40858254,
-          "z": -35968.61800245,
-          "y": 21.07271283
+          "x": -173306.20005715,
+          "z": -36167.10091734,
+          "y": 8.96616382
         },
         {
-          "x": -173330.95858254,
-          "z": -35968.61800245,
-          "y": 21.07271283
+          "x": -173304.7189193,
+          "z": -36167.55778786,
+          "y": 8.96616382
         }
       ],
       "cameras": {
         "approach": {
           "mode": "player",
-          "x": -173320.05858254,
-          "z": -35968.61800245,
+          "x": -173315.13466289,
+          "z": -36164.34495646,
           "heightAboveGround": 1.7,
           "fov": 68,
-          "yaw": 1.57079633,
-          "pitch": -0.06047588
+          "yaw": -1.27159703,
+          "pitch": -0.07092344
         },
         "threshold": {
           "mode": "player",
-          "x": -173322.45858254,
-          "z": -35968.61800245,
+          "x": -173312.84128815,
+          "z": -36165.05236888,
           "heightAboveGround": 1.7,
           "fov": 68,
-          "yaw": 1.57079633,
-          "pitch": -0.03741569
+          "yaw": -1.27159703,
+          "pitch": -0.03742635
         },
         "room": {
           "mode": "player",
-          "x": -173323.90858254,
-          "z": -35968.61800245,
+          "x": -173311.45570758,
+          "z": -36165.47976388,
           "heightAboveGround": 1.7,
           "fov": 68,
-          "yaw": 1.59837554,
+          "yaw": -1.24401781,
           "pitch": -0.08938228
         },
         "window": {
           "mode": "player",
-          "x": -173329.40858254,
-          "z": -35968.61800245,
+          "x": -173306.20005715,
+          "z": -36167.10091734,
           "heightAboveGround": 1.7,
           "fov": 68,
-          "yaw": -2.3267912,
+          "yaw": 1.11400075,
           "pitch": -0.17287835
         },
         "reverse": {
           "mode": "player",
-          "x": -173330.95858254,
-          "z": -35968.61800245,
+          "x": -173304.7189193,
+          "z": -36167.55778786,
           "heightAboveGround": 1.7,
           "fov": 68,
-          "yaw": -1.57079633,
+          "yaw": 1.86999563,
           "pitch": -0.03656906
         }
       },
-      "solidsSha256": "29e0ba3b3e49af7a55b44ff18ead738d3ec8fe6600fd9fc93cbeef3c38c9f327",
+      "solidsSha256": "f8d35f08799e2d6609e8f3408ccbd9db86c1335cc62028d896cb2f6f7039b746",
       "procedural": {
         "groups": 11,
-        "vertices": 12126,
-        "triangles": 6048,
+        "vertices": 18154,
+        "triangles": 9080,
         "scanTriangles": 0,
-        "bytes": 800136
+        "bytes": 1198200
       },
       "scanned": {
         "groups": 11,
-        "vertices": 12126,
-        "triangles": 6048,
+        "vertices": 18154,
+        "triangles": 9080,
         "scanTriangles": 0,
-        "bytes": 800136
+        "bytes": 1198200
       }
     },
     {
-      "index": 8,
+      "index": 15,
       "building": {
         "kind": "house",
         "variant": 0,
-        "x": -9.24858058,
-        "z": -45.08347636,
-        "pad": 5.29980766,
-        "yaw": 1.56181823,
+        "x": -51.19725312,
+        "z": 37.7497458,
+        "pad": 8.21580364,
+        "yaw": 0.77423713,
         "door": {
           "id": "door-1",
           "x": -0.84,
@@ -497,104 +519,115 @@
           "width": 1,
           "height": 2.1,
           "room": [
-            -3.89,
+            -3.77,
             3.91,
-            -2.94,
-            2.96
+            -2.24,
+            2.36
           ],
           "ceiling": 2.63
+        },
+        "grammar": {
+          "wealthTier": "prosperous",
+          "foundationStyle": "stone-plinth",
+          "wallLayering": "plaster-timber",
+          "roofForm": "steep-gable",
+          "entranceTreatment": "flush-door",
+          "chimneyStyle": "stone-stack",
+          "maintenance": 0.804,
+          "ivyMultiplier": 0.65,
+          "weedMultiplier": 0.55
         }
       },
-      "floor": 5.34980766,
-      "samples": 162,
+      "floor": 8.26580364,
+      "samples": 154,
       "stops": [
         {
-          "x": -173250.58975911,
-          "z": -35945.84087199,
-          "y": 5.08129501
+          "x": -173390.31477338,
+          "z": -36199.19363994,
+          "y": 8.14165406
         },
         {
-          "x": -173252.83966842,
-          "z": -35945.82067155,
-          "y": 5.29980766
+          "x": -173391.88790782,
+          "z": -36197.58499205,
+          "y": 8.21596763
         },
         {
-          "x": -173254.00962127,
-          "z": -35945.81016732,
-          "y": 5.29980766
+          "x": -173392.70593773,
+          "z": -36196.74849515,
+          "y": 8.21580364
         },
         {
-          "x": -173257.38948505,
-          "z": -35945.77982177,
-          "y": 5.29980766
+          "x": -173394.78946691,
+          "z": -36194.6179304,
+          "y": 8.21580364
         },
         {
-          "x": -173257.37925016,
-          "z": -35944.63986771,
-          "y": 5.29980766
+          "x": -173393.97441865,
+          "z": -36193.82087561,
+          "y": 8.21580364
         }
       ],
       "cameras": {
         "approach": {
           "mode": "player",
-          "x": -173250.58975911,
-          "z": -35945.84087199,
+          "x": -173390.31477338,
+          "z": -36199.19363994,
           "heightAboveGround": 1.7,
           "fov": 68,
-          "yaw": 1.57977442,
-          "pitch": -0.05473168
+          "yaw": 2.36735552,
+          "pitch": -0.11443552
         },
         "threshold": {
           "mode": "player",
-          "x": -173252.83966842,
-          "z": -35945.82067155,
+          "x": -173391.88790782,
+          "z": -36197.58499205,
           "heightAboveGround": 1.7,
           "fov": 68,
-          "yaw": 1.73551233,
-          "pitch": -0.10121251
+          "yaw": 2.5460733,
+          "pitch": -0.1159085
         },
         "room": {
           "mode": "player",
-          "x": -173254.00962127,
-          "z": -35945.81016732,
+          "x": -173392.70593773,
+          "z": -36196.74849515,
           "heightAboveGround": 1.7,
           "fov": 68,
-          "yaw": 1.8617732,
-          "pitch": -0.14484889
+          "yaw": 2.70079169,
+          "pitch": -0.16991011
         },
         "hearth": {
           "mode": "player",
-          "x": -173257.38948505,
-          "z": -35945.77982177,
+          "x": -173394.78946691,
+          "z": -36194.6179304,
           "heightAboveGround": 1.7,
           "fov": 68,
-          "yaw": 2.21063575,
-          "pitch": -0.67930937
+          "yaw": -3.13634871,
+          "pitch": -0.76619763
         },
         "reverse": {
           "mode": "player",
-          "x": -173257.37925016,
-          "z": -35944.63986771,
+          "x": -173393.97441865,
+          "z": -36193.82087561,
           "heightAboveGround": 1.7,
           "fov": 68,
-          "yaw": -1.30830189,
-          "pitch": -0.08995994
+          "yaw": -0.49659798,
+          "pitch": -0.09825735
         }
       },
-      "solidsSha256": "d6dde90bb65d730a6de1969f21e9a2b144322230c1b0d2d61c742820f5a14a8e",
+      "solidsSha256": "3ab6bf72ff649b3f8b4a8c5f239ffb1c451dd941d8cef0ca165147154493b4c5",
       "procedural": {
         "groups": 13,
-        "vertices": 15291,
-        "triangles": 7441,
+        "vertices": 18410,
+        "triangles": 10769,
         "scanTriangles": 0,
-        "bytes": 1006752
+        "bytes": 1233828
       },
       "scanned": {
         "groups": 14,
-        "vertices": 16424,
-        "triangles": 8501,
-        "scanTriangles": 1466,
-        "bytes": 1087452
+        "vertices": 17872,
+        "triangles": 10243,
+        "scanTriangles": 918,
+        "bytes": 1195236
       }
     }
   ]

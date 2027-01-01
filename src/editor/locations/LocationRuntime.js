@@ -163,6 +163,9 @@ export class LocationRuntime {
     // Walk first, then open the loading screen: entering walk mode opens its own
     // streaming notice, and the newest loading session is the one shown.
     if (this.viewModeController.mode !== this.walkMode) {
+      // Not one world frame from the new eye: it would plan trees and grass for a view nobody sees, and the way
+      // back would then build their shaders in the first frames after the curtain.
+      this.covered = true;
       this.viewModeController.setMode(this.walkMode, { spawn: this.viewModeController.readFocusWorld({ x: 0, z: 0 }) });
     }
     player.cutBlocked = true;

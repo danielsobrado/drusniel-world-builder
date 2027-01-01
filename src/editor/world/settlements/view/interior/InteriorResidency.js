@@ -18,13 +18,15 @@ export class InteriorResidency {
   constructor(settings, makeWorker = createWorker) {
     validateFinish(settings.finish);
     const r = settings.residency;
-    if (![r.enter, r.leave, r.immediate, r.switchMargin, r.lookSeconds, r.maxLead, r.timeoutMs, r.maxBytes]
+    if (![r.enter, r.leave, r.immediate, r.switchMargin, r.lookSeconds, r.maxLead, r.timeoutMs, r.retryMs, r.maxBytes]
       .every(n => Number.isFinite(n) && n > 0) || !(r.immediate < r.enter && r.enter < r.leave)
-      || !(r.facingCos >= 0 && r.facingCos <= 1)) throw new Error('Invalid interior residency settings');
+      || !(r.facingCos >= 0 && r.facingCos <= 1) || !(Number.isInteger(r.retries) && r.retries >= 0)) throw new Error('Invalid interior residency settings');
     this.settings = settings;
     this.handoff = new InteriorHandoff(settings.handoff);
     this.makeWorker = makeWorker;
     this.token = 0;
+    /** Rooms whose frame timed out, and when each may be tried again. */
+    this.retryAt = new Map();
     /** A selected room still needs frame budget. */
     this.pending = false;
   }
@@ -81,6 +83,22 @@ export class InteriorResidency {
     PerfCounters.inc('interiorFrameFallbacks');
     console.warn('Keeping the standard interior in settlement', state.room.site.id, error);
     this.release();
+  }
+
+  /** A late frame says the machine was busy, not that the room cannot have one: try again later, a few times. */
+  timeOut(state, now) {
+    const { room } = state, { retries, retryMs } = this.settings.residency;
+    this.fail(state, 'Frame preparation timed out');
+    room.timeouts = (room.timeouts ?? 0) + 1;
+    if (room.timeouts <= retries) this.retryAt.set(room, now + retryMs * room.timeouts);
+  }
+
+  allowRetries(now) {
+    for (const [room, at] of this.retryAt) {
+      if (now < at) continue;
+      room.failed = false;
+      this.retryAt.delete(room);
+    }
   }
 
   receive(data) {
@@ -161,6 +179,7 @@ export class InteriorResidency {
       this.reset();
       return null;
     }
+    this.allowRetries(now);
     const rules = this.settings.residency;
     const device = preparation.renderer?.backend?.device;
     const room = selectPortal(view.sites.values(), focus, camera, view.predictor, this.state?.room, rules);
@@ -175,7 +194,7 @@ export class InteriorResidency {
     }
     if (!room) return room;
     if (state && now - state.started > rules.timeoutMs) {
-      this.fail(state, 'Frame preparation timed out');
+      this.timeOut(state, now);
       return room;
     }
     if (!state && pressure?.pauseSpeculativeWorkers) return null;
@@ -191,6 +210,7 @@ export class InteriorResidency {
         const step = state.job.next();
         if (step.done) {
           state.job = null;
+          room.timeouts = 0;
           state.light?.setEmitters(this.hearth ?? 1, this.candles ?? 1);
           this.atlas?.publish();
           this.handoff.begin(now);

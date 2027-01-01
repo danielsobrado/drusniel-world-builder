@@ -52,3 +52,20 @@ test('disposal preserves a newer renderer hook and recovery can reinstall', () =
   recovered.dispose();
   assert.equal(renderer.renderObject, replacement);
 });
+
+test('a draw of no vertices, as pipelines are prepared with, never reaches the GPU', () => {
+  const drawn = [];
+  const backend = { draw(renderObject) { drawn.push(renderObject); } };
+  const original = backend.draw;
+  const installed = installEmptyDrawSkip({ renderObject() {}, backend });
+  const geometry = new THREE.PlaneGeometry();
+  const empty = { object: new THREE.Mesh(geometry), geometry, drawRange: { start: 0, count: 0 } };
+  const full = { ...empty, drawRange: { start: 0, count: Infinity } };
+  const indirect = { ...empty, geometry: { indirect: {} } };
+  for (const draw of [empty, full, indirect, { ...empty, drawRange: null }]) backend.draw(draw);
+  assert.equal(drawn.length, 3);
+  assert.ok(!drawn.includes(empty));
+  installed.dispose();
+  assert.equal(backend.draw, original);
+  geometry.dispose();
+});
