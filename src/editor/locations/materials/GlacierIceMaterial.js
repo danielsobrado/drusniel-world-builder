@@ -1,20 +1,22 @@
 import {
-  attribute, cameraPosition, clamp, color, exp, float, length, mix, mx_worley_noise_float, normalize,
-  positionWorld, refract, saturation, smoothstep, vec3, vec4,
+  attribute, cameraPosition, clamp, color, exp, float, length, mix, normalize, positionWorld, refract, saturation,
+  smoothstep, vec3, vec4,
 } from 'three/tsl';
 import { REFLECTION_CLASSES, assignMaterialData } from '../../../render/postprocessing/PostProcessingMaterialData.js';
 import { icePath, spectralIce, transmission } from './ice/IceTransmission.js';
 import { iceCaustics } from './ice/IceCaustics.js';
 import { iceCover, weatheringCrust } from './ice/IceCover.js';
+import { iceDepth } from './ice/IceDepth.js';
 import { iceGloss } from './ice/IceGloss.js';
-import { iceInterior } from './ice/IceInterior.js';
+import { iceGround } from './ice/IceGround.js';
 import { shadeIceSurface } from './ice/IceLighting.js';
-import { iceSparkle } from './ice/IceSparkle.js';
+import { icePatches } from './ice/IcePatches.js';
+import { iceRelief } from './ice/IceRelief.js';
 import { iceStrata } from './ice/IceStrata.js';
 import { ICE_F0, ICE_IOR } from './ice/IceBrdf.js';
 import {
-  bakedDirection, bakedLight, bakedShade, bumpNormal, createLocationMaterial, geometryNormal, locationLight,
-  triplanarNormal, triplanarSample, triplanarWeights, viewDirection,
+  bakedDirection, bakedLight, bakedShade, createLocationMaterial, geometryNormal, locationLight, triplanarWeights,
+  viewDirection,
 } from './LocationShading.js';
 import { NOISE, locationNoise } from './locationNoise.js';
 import { stoneSurface } from './StoneSurface.js';
@@ -22,11 +24,9 @@ import { stoneSurface } from './StoneSurface.js';
 /**
  * Glacier ice (opaque cavern walls, pillars, crevasse cliffs, frozen floor & blocks).
  *
- * Upgraded with physically-based Cook-Torrance GGX + wet meltwater clearcoat,
- * 2-depth parallax glacial foliation, multi-layer refracted cracks & critical-angle
- * fracture planes, animated refracted Voronoi caustics, anti-aliased crystalline
- * micro-facet sparkle, dual-lobe backlit subsurface scattering, and per-pixel MRT
- * outputs for location-scoped GTAO, Selective Ice-Floor SSR, and HDR Bloom.
+ * Melt cups with crisp rims (`iceRelief`), great patches of milky, clear and old dark ice (`icePatches`), cracks and
+ * bubbles seen on the refracted ray (`iceDepth`), wet floors with gravel frozen in (`iceGround`), and the snow and
+ * frost that lie on it (`iceCover`); lit by wet GGX highlights and light scattered through the ice.
  *
  *   surfMask   x rock   y snow (negative where wind scours it off)   z frost   w fracture
  *   surfMask2  x sediment   y bubbles   z polish (melt-smoothed, wet)   w trail (snow packed by feet and runners)
@@ -35,24 +35,27 @@ import { stoneSurface } from './StoneSurface.js';
 const STRATA_DEPTH = 0.45;
 const MIN_PATH = 0.35;
 const GRAZE_DEPTH = 0.15;
-const DARK_DEPTH = 2.0;
+const DARK_DEPTH = 1.0;
 const CREVICE_DEPTH = 1.5;
 const BUBBLE_SCATTER = 0.4;
 const THROUGH_FROM = 0.4, THROUGH_TO = 0.85;
 const DIM_LIGHT = 0.05;
-const ASH_TRACE = 0.1;
 const THIN_FALLOFF = 1.35;
-const MICRO_FINE = 1.3, MICRO_FINE_SHARE = 0.65;
+/** Fewer layers than this is the cheap tier, which also goes without the finest cups. */
+const FINE_LAYERS = 3;
+/** How much paler a thin rim is, and what share of the light a wet foot of wall and old dark ice give back. */
+const RIM_PALE = 0.3, FOOT = vec3(0.42, 0.52, 0.62), OLD = vec3(0.5, 0.63, 0.74);
+/** Specks that grain every surface close by, noise cycles a metre. */
+const SPECKS = 23;
 
 /**
  * @param {string} name
  * @param {object} options
  * @param {object} options.profile resolved `iceProfiles` entry
- * @param {{ ice: object, cracks: object, snow: object, rock?: object, crystalPack?: Texture }} options.maps texture sets
+ * @param {{ structure: Texture, ripple: Texture, snow: object, rock?: object, crystalPack?: Texture }} options.maps texture sets
  * @param {object} [options.stoneProfile] bedrock / moraine layer blended in by `surfMask.x`
  * @param {number} [options.layers] interior samples along the view ray (quality)
  * @param {boolean} [options.masked] whether the mesh carries the vertex masks
- * @param {boolean} [options.usePostMrt] attach per-pixel MRT outputs for location post-processing
  */
 export function createGlacierIceMaterial(name, {
   profile,
@@ -73,23 +76,21 @@ export function createGlacierIceMaterial(name, {
   const near = smoothstep(detailFar, detailNear, length(cameraPosition.sub(point)));
   const weights = triplanarWeights(geometryNormal);
   const packMap = maps.crystalPack ?? null;
+  const speck = locationNoise(NOISE.grit, point.mul(SPECKS)).mul(near);
+  const level = smoothstep(0.72, 0.94, geometryNormal.y);
 
-  // Melt scallops: cups with sharp rims left by moving air & meltwater. Floors stay flat underfoot.
-  const cell = mx_worley_noise_float(point.mul(profile.scallop.scale));
-  const cup = cell.mul(cell);
-  const hollow = smoothstep(0.3, 0.05, cup);
-  const walls = smoothstep(0.9, 0.55, geometryNormal.y);
-  const cupped = bumpNormal(geometryNormal, cup.mul(profile.scallop.depth).mul(walls), 1);
-  const micro = polish.oneMinus().mul(profile.microNormal);
-  const coarse = triplanarNormal(maps.ice.normal, point, cupped, weights, 0.21, micro);
-  let normal = triplanarNormal(maps.ice.normal, point, coarse, weights, MICRO_FINE, micro.mul(near).mul(MICRO_FINE_SHARE));
-
+  const relief = iceRelief({
+    ripple: maps.ripple, point, weights, scallop: profile.scallop, near, fine: layers >= FINE_LAYERS,
+    smooth: polish.max(level.mul(0.6)),
+  });
+  let { normal } = relief;
   const into = refract(viewDirection.negate(), normal, 1 / ICE_IOR);
   const absorption = vec3(...profile.absorption);
-  const deepPoint = point.add(into.mul(STRATA_DEPTH));
-  const strata = iceStrata(deepPoint, profile.banding, near, into);
-  const crust = weatheringCrust({ profile, occlusion, sky, hollow, firn: strata.firn });
-  const scatter = clamp(strata.milk.add(profile.cloud).add(bubbles.mul(BUBBLE_SCATTER)).add(crust), 0, 1);
+  const patches = icePatches(point, profile.patches, relief.high);
+  const strata = profile.banding ? iceStrata(point.add(into.mul(STRATA_DEPTH)), profile.banding, near) : null;
+  const crust = weatheringCrust({ profile, occlusion, sky, rim: relief.high, firn: strata?.firn ?? float(0) });
+  const scatter = clamp(patches.milky.mul(0.5).add(strata?.milk ?? 0).add(profile.cloud).add(bubbles.mul(BUBBLE_SCATTER))
+    .add(crust), 0, 1);
 
   const gloss = iceGloss({ normal, f0: ICE_F0, open: sky, reflection: profile.reflection, bakedLight });
   const path = icePath(thickness, normal, into);
@@ -97,46 +98,43 @@ export function createGlacierIceMaterial(name, {
     .mul(occlusion.oneMinus().mul(CREVICE_DEPTH).add(1));
   // Scattering turns light back out of the ice, it does not swallow it: cloudy ice is pale, and only its view through is lost.
   const transmit = exp(absorption.mul(reach.mul(scatter.oneMinus()).add(MIN_PATH)).negate());
-  const deep = scatter.oneMinus().mul(exp(reach.div(-DARK_DEPTH)).oneMinus());
-  let albedo = saturation(mix(color(profile.thinColor).mul(transmit), color(profile.deepColor), deep), profile.saturation)
+  const deep = scatter.oneMinus().mul(exp(reach.div(-DARK_DEPTH)).oneMinus()).mul(relief.high.mul(-RIM_PALE).add(1));
+  const body = mix(color(profile.deepColor), color(profile.oldColor), patches.old);
+  let albedo = saturation(mix(color(profile.thinColor).mul(transmit), body, deep), profile.saturation)
     .mul(gloss.fresnel.oneMinus());
 
   // Light that reached the surface through the ice is already its own cyan-blue: the face glows with it.
   const redDeficit = clamp(bakedLight.g.sub(bakedLight.r).div(bakedLight.g.add(DIM_LIGHT)), 0, 1);
-  albedo = mix(albedo, color(profile.thinColor), smoothstep(THROUGH_FROM, THROUGH_TO, redDeficit).mul(profile.lightThrough));
+  albedo = mix(albedo, color(profile.thinColor), smoothstep(THROUGH_FROM, THROUGH_TO, redDeficit).mul(profile.lightThrough)
+    .mul(patches.old.oneMinus()));
 
-  // Grit rides in the dirt layers, fine enough to read as silt and not as spots.
-  const grit = smoothstep(0.3, 0.55, locationNoise(NOISE.grit, deepPoint.mul(23))).mul(strata.ash.mul(0.7).add(0.3)).mul(near);
-  const dirt = clamp(strata.ash.mul(sediment.mul(1.6).add(ASH_TRACE)).add(grit.mul(sediment).mul(0.32)), 0, 1);
-  albedo = mix(albedo, color(profile.sedimentColor), dirt);
-
-  const interior = iceInterior({
-    point, into, weights, cracks: maps.cracks, packMap, absorption, layers,
+  const inside = iceDepth({
+    structure: maps.structure, point, into, normal, weights, absorption, layers,
     crackGain: profile.crackGain, fracture, bubbles, scatter, near,
   });
-  albedo = albedo.add(color(profile.scatterColor).mul(interior));
+  albedo = albedo.add(color(profile.scatterColor).mul(inside.light)).mul(relief.shade)
+    .mul(mix(vec3(1), OLD, patches.old)).mul(mix(vec3(1), FOOT, smoothstep(0.2, 0.85, sediment).mul(level.oneMinus())));
 
-  let roughness = float(profile.roughness).mul(triplanarSample(maps.ice.rough, point, weights, 0.11).g.mul(0.3).add(0.85))
-    .add(locationNoise(NOISE.patch, point.mul(0.4)).mul(0.08)).add(scatter.mul(0.18))
-    .add(hollow.oneMinus().mul(0.08)).add(dirt.mul(0.3));
+  let roughness = float(profile.roughness).add(speck.mul(0.08)).add(scatter.mul(0.16)).add(relief.high.mul(0.06));
   roughness = mix(roughness, float(0.05), polish);
+  const ground = iceGround({ albedo, normal, roughness }, {
+    profile: profile.ground, ripple: maps.ripple, point, level, sediment, polish, cloud: inside.cloud, speck, near,
+  });
+  ({ albedo, normal, roughness } = ground);
   let f0 = float(ICE_F0);
   let wrap = float(0.9);
-  let bare = float(1);
+  let bare = ground.dirt.oneMinus();
 
   if (stoneProfile && maps.rock) {
     const rock = stoneSurface(stoneProfile, maps.rock, null);
-    // Wider, frost-feathered bedrock transition eliminates the harsh dark contour bands seen at ice/rock borders.
-    const rockField = mask.x.add(locationNoise(NOISE.patch, point.mul(0.45)).mul(0.18));
-    const share = smoothstep(0.30, 0.72, rockField);
-    const frostRim = smoothstep(0.18, 0.48, rockField).mul(smoothstep(0.44, 0.76, rockField).oneMinus()).mul(0.35);
+    // The ice ends on the rock in a broken edge, never in an outline.
+    const share = smoothstep(0.42, 0.58, mask.x.sub(0.5).mul(3).add(0.5).add(locationNoise(NOISE.fbm, point.mul(1.7)).mul(0.22)).sub(relief.high.sub(0.4).mul(0.3)));
     albedo = mix(albedo, rock.albedo, share);
-    albedo = mix(albedo, color(profile.frostColor).mul(0.85), frostRim);
     normal = normalize(mix(normal, rock.normal, share));
     roughness = mix(roughness, rock.roughness, share);
     f0 = mix(f0, rock.f0, share);
     wrap = mix(wrap, float(0.18), share);
-    bare = share.oneMinus();
+    bare = bare.mul(share.oneMinus());
   }
 
   const lightDir = normalize(bakedDirection.add(vec3(0, 0.35, 0)));
@@ -144,7 +142,7 @@ export function createGlacierIceMaterial(name, {
     point, profile, snowMaps: maps.snow, packMap, lightDir,
     frost: amount(mask.z, profile.frost),
     snow: amount(mask.y.add(sky.mul(profile.snowfall)), profile.snow),
-    trail: mask2.w, occlusion, sky, near, hollow,
+    trail: mask2.w, occlusion, sky, near, rim: relief.high, speck, cloud: inside.cloud,
   });
 
   const finalRoughness = clamp(covered.roughness, 0.045, 1);
@@ -161,14 +159,10 @@ export function createGlacierIceMaterial(name, {
     point, normal: covered.normal, packMap, bakedLight, bakedDirection, occlusion,
     bare: covered.bare, near, strength: profile.caustics ?? 0.38,
   });
-  const crystalGlint = iceSparkle({
-    point, normal: covered.normal, packMap, lightDir, near,
-    scale: 12.5, threshold: 0.79, strength: 0.72,
-  }).mul(covered.bare).mul(smooth.mul(0.6).add(0.4));
-  const glintEmissive = vec3(0.82, 0.95, 1.0).mul(crystalGlint.add(covered.glint.mul(0.28)));
+  const glintEmissive = vec3(0.82, 0.95, 1.0).mul(covered.glint.mul(0.28));
 
   const clearcoat = clamp(polish.mul(0.65).add(float(profile.gloss ?? 0.3).mul(1.35)), 0, 1);
-  const sssStrength = float(profile.translucency ?? 1.0).mul(0.26);
+  const sssStrength = patches.old.mul(-0.7).add(1).mul((profile.translucency ?? 1) * 0.26);
   const iridPhase = locationNoise(NOISE.mottle, point.mul(0.75)).mul(0.5).add(0.5);
 
   const shaded = shadeIceSurface({

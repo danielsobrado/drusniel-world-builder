@@ -1,6 +1,7 @@
 import { boulder } from '../gen/iceKit.js';
 import { column, mound } from '../gen/shapes.js';
 import { icicleCluster } from './icicleRanks.js';
+import { bedUnder } from './iceGroundRules.js';
 
 export { icicleCluster, icicleCurtain } from './icicleRanks.js';
 
@@ -25,6 +26,8 @@ const FRINGE_DROP = 2.4;
 const HEAD_SHARE = 0.2;
 /** Litter sizes are drawn as `u ** LITTER_SKEW` across the lower half of the size range. */
 const LITTER_SKEW = 2;
+/** Spots tried for each piece before a scatter is left thinner. */
+const SCATTER_TRIES = 4;
 
 /**
  * A frozen waterfall fused into the volume from `top` down to `foot`, fanned
@@ -107,15 +110,16 @@ export function fallFringe(b, fall, { spacing = 0.9, length = [0.5, 2.4] } = {})
 export function scatter(b, at, radius, count, groundAt, { material, size = [0.5, 2], blocky = 0, tint = 0xffffff } = {}) {
   const span = size[1] - size[0], heads = [];
   const headCount = Math.max(1, Math.round(count * HEAD_SHARE));
-  for (let index = 0; index < count; index += 1) {
-    const head = index < headCount;
+  for (let lying = 0, attempt = 0; lying < count && attempt < count * SCATTER_TRIES; attempt += 1) {
+    const head = lying < headCount;
     const parent = head ? undefined : heads[Math.floor(b.random() * heads.length)];
     const angle = b.range(0, TAU);
     const reach = parent ? parent.scale * b.range(1.1, 2.8) : radius * Math.sqrt(b.random());
     const x = (parent ?? at).x + Math.cos(angle) * reach, z = (parent ?? at).z + Math.sin(angle) * reach;
-    const ground = groundAt(x, z);
-    if (ground === null || Number.isNaN(ground)) continue;
     const scale = size[0] + span * (head ? b.range(0.5, 1) : 0.5 * b.random() ** LITTER_SKEW);
+    const ground = bedUnder(groundAt, x, z, scale);
+    if (ground === null) continue;
+    lying += 1;
     if (head) heads.push({ x, z, scale });
     const squash = head ? b.range(0.55, 0.9) : b.range(0.4, 0.8);
     b.prop(material, boulder(P(x, ground - scale * 0.12, z), scale, scale * squash, scale * b.range(0.7, 1.15),

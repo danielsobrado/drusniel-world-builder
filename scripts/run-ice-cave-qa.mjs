@@ -260,33 +260,29 @@ try {
         let passBreakdown = null;
         if (backend?.device?.features?.has?.('timestamp-query')) {
           const origBegin = backend.beginRender;
-          let activeUids = new Map();
+          let passesOfFrame = [];
           let collecting = false;
           backend.beginRender = function wrappedBegin(context) {
-            const res = origBegin.call(this, context);
-            if (collecting) {
-              const uid = this.getTimestampUID(context);
+            if (!collecting) return origBegin.call(this, context);
+            const timer = this.beginTimer();
+            try { return origBegin.call(this, context); }
+            finally {
               const t = context.renderTarget;
               const label = context.color === false ? 'depth' : (t?.texture?.name || t?.name || (t ? 'offscreen' : 'screen'));
-              activeUids.set(uid, `${label}#${context.id}`);
+              passesOfFrame.push([`${label}#${context.id}`, this.endTimer(timer)]);
             }
-            return res;
           };
           try {
             for (let i = 0; i < 16; i += 1) {
-              activeUids = new Map();
+              passesOfFrame = [];
               collecting = true;
-              backend.trackTimestamp = true;
               await new Promise((r) => requestAnimationFrame(r));
               collecting = false;
-              const uids = new Map(activeUids);
               try {
-                await renderer.resolveTimestampsAsync('render');
-                backend.trackTimestamp = false;
                 let totalMs = 0;
                 const passes = {};
-                for (const [uid, label] of uids) {
-                  const v = backend.getTimestamp(uid);
+                for (const [label, time] of passesOfFrame) {
+                  const v = (await time)?.delta;
                   if (Number.isFinite(v) && v >= 0) {
                     totalMs += v;
                     passes[label] = Number(v.toFixed(3));
@@ -296,12 +292,9 @@ try {
                   gpuSamples.push(totalMs);
                   if (!passBreakdown) passBreakdown = passes;
                 }
-              } catch {
-                backend.trackTimestamp = false;
-              }
+              } catch { /* a lost sample */ }
             }
           } finally {
-            backend.trackTimestamp = false;
             backend.beginRender = origBegin;
           }
         }

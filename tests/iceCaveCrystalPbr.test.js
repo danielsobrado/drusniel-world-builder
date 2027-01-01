@@ -23,6 +23,8 @@ function dummyMaps() {
     snow: { color: tex, normal: tex, rough: tex },
     rock: { color: tex, normal: tex, rough: tex },
     crystalPack: tex,
+    structure: tex,
+    ripple: tex,
   };
 }
 

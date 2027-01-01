@@ -1,9 +1,10 @@
+import { spindle } from '../gen/iceKit.js';
 import { box, rod, stoneBlock, stoneBox } from '../gen/propKit.js';
 import { DARK, LOG, PALE, STONE } from './frostgardKit.js';
 import { atFrame, emitDetailedUndergroundProp } from './propFrame.js';
 
-const P = (x, y, z) => ({ x, y, z });
-const GLACIER_SKIRT = Object.freeze({ skirtMat: 'iceBlock', skirtTint: 0xd8ecfc });
+/** Ice grows out of the ice it stands on, without a plinth or a skirt. */
+const GROWN = Object.freeze({ addSkirt: false });
 
 /** 1. Tall crystals that stand close together like the pipes of an organ, grown out of the ice of the floor. */
 export function buildOrganPipeIceFormation(b, at, scale = 1.0) {
@@ -17,13 +18,22 @@ export function buildHoarfrostRoseCluster(b, at, scale = 1.0) {
   b.nav.block(at, 0.95 * scale, 1.85 * scale);
 }
 
-/** 3. Sculpted hourglass meltwater drip-column capped by frozen umbrella shelves. */
+/** 3. Stalagmites of refrozen drip: a tall one and two lesser, each in swellings where the melt came and went. */
 export function buildFrozenMeltMushroomColumn(b, at, scale = 1.0) {
-  emitDetailedUndergroundProp(b, at, GLACIER_SKIRT, (p) => {
+  emitDetailedUndergroundProp(b, at, GROWN, (p) => {
     const s = scale;
-    p.prop('clearIce', rod(P(at.x, at.y - 0.1, at.z), P(at.x, at.y + 1.4 * s, at.z), 0.62 * s, 0.28 * s, 10), 0xffffff);
-    p.prop('clearIce', rod(P(at.x, at.y + 1.4 * s, at.z), P(at.x, at.y + 2.8 * s, at.z), 0.28 * s, 0.85 * s, 10), 0xffffff);
-    p.prop('iceBlock', rod(P(at.x, at.y + 2.75 * s, at.z), P(at.x, at.y + 3.15 * s, at.z), 1.32 * s, 0.96 * s, 10), 0xffffff);
+    const column = (x, z, tall, wide, turn) => {
+      // [share of the height, radius]: a foot that spreads into the ground, then a swelling for every spell of melt.
+      const rings = [[1.03, 0], [1, 0.1], [0.92, 0.2], [0.85, 0.3], [0.78, 0.27], [0.68, 0.36], [0.6, 0.46], [0.52, 0.42],
+        [0.4, 0.52], [0.3, 0.66], [0.22, 0.64], [0.12, 0.86], [0, 1.25], [-0.1, 1.4], [-0.16, 0]];
+      return spindle(rings.map(([up, r]) => ({ x: at.x + x, y: at.y + up * tall, z: at.z + z, r: r * wide })), 18, (u, t) => {
+        const lobe = 1 + 0.12 * Math.sin(3 * u + turn) + 0.07 * Math.sin(7 * u + turn * 2 + t * 5);
+        return [Math.cos(u) * lobe, Math.sin(u) * lobe];
+      });
+    };
+    p.prop('iceBlock', column(0, 0, 2.6 * s, 0.7 * s, 0.4), 0xd4e8f2);
+    p.prop('iceBlock', column(0.95 * s, 0.35 * s, 1.5 * s, 0.45 * s, 2.1), 0xd4e8f2);
+    p.prop('iceBlock', column(-0.5 * s, 0.9 * s, 0.9 * s, 0.38 * s, 4.4), 0xd4e8f2);
     p.nav.block(at, 0.72 * s, 3.2 * s);
   });
 }

@@ -38,7 +38,7 @@ export function resolveLocationCatalog(source, { generatorKeys, quality = null }
 
   const resolveMaterial = (entry, owner) => {
     if (entry.kind === 'crystal' || entry.kind === 'fungus') return { kind: entry.kind };
-    if (entry.kind === 'glow') return { kind: 'glow', daylight: entry.daylight === true };
+    if (entry.kind === 'glow') return { kind: 'glow', daylight: entry.daylight === true, steady: entry.steady === true };
     if (entry.kind === 'waterfall') {
       return {
         kind: 'waterfall',

@@ -3,6 +3,7 @@ import { createGlowMaterial } from '../LocationEffects.js';
 import { createFungusMaterial } from './FungusMaterial.js';
 import { createGlacierIceMaterial } from './GlacierIceMaterial.js';
 import { createGlowCrystalMaterial } from './GlowCrystalMaterial.js';
+import { createIceTextures } from './ice/iceTextures.js';
 import { createIceCrystalMaterial } from './IceCrystalMaterial.js';
 import { createLocationClothMaterial } from './LocationClothMaterial.js';
 import { createStoneMaterial } from './StoneSurface.js';
@@ -40,6 +41,13 @@ export class LocationMaterials {
     return this.textures.get(path);
   }
 
+  /** Drawn on the processor and not fetched, but owned and disposed like the rest. */
+  #iceTextures() {
+    const made = createIceTextures({ anisotropy: this.anisotropy });
+    for (const [name, texture] of Object.entries(made)) this.textures.set(name, Promise.resolve(texture));
+    return made;
+  }
+
   async #maps(files) {
     const [color, normal, rough] = await Promise.all([
       this.#texture(files.color, THREE.SRGBColorSpace),
@@ -65,12 +73,13 @@ export class LocationMaterials {
       ? await this.#texture(ALPINE_DETAIL_PACK_PATH, THREE.NoColorSpace).catch(() => null)
       : null;
     this.alpinePack = alpinePack;
+    const iceTextures = hasIce ? this.#iceTextures() : null;
 
     const set = {};
     for (const [key, entry] of Object.entries(entries)) {
       let material;
       if (entry.kind === 'glow') {
-        material = createGlowMaterial({ daylight: daylight && entry.daylight });
+        material = createGlowMaterial({ daylight: daylight && entry.daylight, steady: entry.steady });
       } else if (entry.kind === 'crystal') {
         material = createGlowCrystalMaterial();
       } else if (entry.kind === 'fungus') {
@@ -89,6 +98,7 @@ export class LocationMaterials {
           cracks: await this.#maps(entry.surfaces.cracks),
           snow: await this.#maps(entry.surfaces.snow),
           crystalPack,
+          ...iceTextures,
         };
         if (entry.surfaces.rock) maps.rock = await this.#maps(entry.surfaces.rock);
         if (entry.profile.crystal === true) {

@@ -22,13 +22,21 @@ edit to adjust.
 
 ## What is shared
 
-**Ice** — `materials/GlacierIceMaterial.js` composes three parts in
-`materials/ice/`: `IceStrata` (the glacier's layers), `IceInterior` (cracks and
-bubbles on the refracted view ray) and `IceCover` (frost, weathered crust,
-snow). `iceProfiles` holds a preset per family — deep blue, white bubbly, clear
-polished, fractured, dirty, frost-covered, snow-covered, plus the weathered
-exterior glacier and calved blocks. A generator's `classify` writes vertex masks
-that push part of a wall toward another family, so one cave shows several.
+**Ice** — `materials/GlacierIceMaterial.js` composes the parts in `materials/ice/`, the looks of the Stone Lab's ice:
+`IceRelief` (melt cups with crisp rims, and the light and shade each throws), `IcePatches` (milky, clear and old dark
+ice), `IceDepth` (cracks and bubbles on the refracted view ray), `IceGround` (wet dark floors with gravel frozen in),
+`IceStrata` (a glacier's layers) and `IceCover` (frost, weathered crust, snow). Their two maps are drawn from a seed by
+`iceTextureData.js` when an ice place is entered, and freed when it is left.
+
+`iceProfiles` holds a preset per family. The colours are one palette: `deep_blue_glacier` for ice under a roof and
+`weathered_glacier` for ice under the sky; loose blocks, icicles and floors take theirs. A generator's `classify` writes
+vertex masks that push part of a wall toward another family, so one cave shows several. The low tier has fewer interior
+layers and no finest cups.
+
+**What lies and stands where** is asked of the volume (`generators/iceGroundRules.js`): `heightOverGround` finds the wet,
+dirty foot of any wall, `standOn` the nearest ground that carries a thing, `bedUnder` the lowest ground beneath a loose
+piece, which is left out over an edge. Icicles hang only from a roof that is thick enough round their root. Never seat a
+thing at a fixed height.
 
 The ice is opaque: no `viewport*Texture` node is compiled into it. Depth comes
 from the light bake (which runs every light through the ice volume with

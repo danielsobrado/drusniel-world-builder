@@ -11,6 +11,8 @@ const ROUND = (u) => [Math.cos(u), Math.sin(u)];
 const ROOT = 0.16;
 /** How much wider than its body an icicle is where it meets the roof. */
 const ROOT_FLARE = 0.9;
+/** Widest the flare is on a stout icicle, metres: a great one widens by its own girth. */
+const WIDEST_FLARE = 0.08;
 /** Metres between an icicle's rings: fine enough to carry its drip ripples, coarse enough to hang hundreds. */
 const RING_SPACING = 0.26;
 const MIN_RINGS = 3, MAX_RINGS = 14;
@@ -97,7 +99,7 @@ export function icicle(top, length, radius, { lean = { x: 0, z: 0 }, phase = 0, 
     z: top.z + lean.z * s * s + Math.sin(bowAt) * bow * Math.sin(Math.PI * s),
   });
   const radiusAt = (s) => {
-    const flare = s < ROOT ? 1 + ROOT_FLARE * ((ROOT - s) / ROOT) ** 2 : 1;
+    const flare = s < ROOT ? 1 + Math.min(ROOT_FLARE, WIDEST_FLARE / radius) * ((ROOT - s) / ROOT) ** 2 : 1;
     const body = (1 - s) ** taper * (1 + shoulder * Math.exp(-(((s - shoulderAt) / 0.14) ** 2)));
     const ripple = 1 + rippleAmp * Math.sin(ripples * TAU * s + ripplePhase) * (1 - s);
     return Math.max(MIN_RADIUS, radius * body * flare * ripple);

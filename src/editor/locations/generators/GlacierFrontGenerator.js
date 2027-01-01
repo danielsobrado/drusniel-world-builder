@@ -229,7 +229,8 @@ export function generate(b, params) {
     // Basal ice carries what the glacier scraped up, folded into bands through its lowest metres;
     // the high ice is young, white and full of air.
     const band = cliff ? clamp01((Math.sin((p.y + p.x * 0.06 + grain * 5) * 1.3) - 0.85) * 6) * clamp01(1 - height / 18) : 0;
-    mask2[0] = glacier ? clamp01(Math.max(0, 1 - height / 7) * (0.4 + grain) + clamp01((margin + 9) / 6) * 0.7 + band * 0.8) : 0;
+    // Level ice is swept and washed: most of what came out of it has gone.
+    mask2[0] = (1 - 0.6 * up) * (glacier ? clamp01(Math.max(0, 1 - height / 7) * (0.4 + grain) + clamp01((margin + 9) / 6) * 0.7 + band * 0.8) : 0);
     mask2[1] = clamp01(Math.max(0, (p.y - 24) / 14) + frozen + lake * 0.45);
     mask2[2] = clamp01(lake + near(p, mouthAt, 9) * 0.6 + frozen * 0.5 + underArch * up * 0.5);
     mask2[3] = onTrail(p, trails, TRAIL_HALF_WIDTH) * up;

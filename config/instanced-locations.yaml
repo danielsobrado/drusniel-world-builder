@@ -268,9 +268,9 @@ instancedLocations:
     glacier_bedrock:
       surface: frost-rock
       scale: 0.22
-      tint: '#8f9299'
+      tint: '#78828e'
       normalStrength: 1.2
-      strata: { frequency: 0.7, warp: 4, dip: 0.15, dark: '#8c8c92', light: '#e6e2dc', relief: 1.2 }
+      strata: { frequency: 0.7, warp: 4, dip: 0.15, dark: '#828a94', light: '#cfd8e0', relief: 1.2 }
       seam: { color: '#b7c7d6', strength: 0.58, frost: 0.75 }
     # Frostgard under the sky. `snow` lies on faces at least `from` upright (the normal's Y)
     # that the sky can see; nothing under a roof or inside a hall takes any. `rime` is the
@@ -582,8 +582,10 @@ instancedLocations:
 
   # Ice families: one shader (materials/GlacierIceMaterial.js), a preset each. A vertex mask
   # can push part of a wall toward another family, so one cave shows several.
+  # The colours are one palette: `deep_blue_glacier` for ice under a roof, `weathered_glacier` for ice under the sky.
+  # Loose blocks, icicles and floors take theirs, so that what lies together matches.
   #   thinColor   aerated or thin ice, seen over a short path: pale grey-white-aqua
-  #   deepColor   thick clear ice, looked into: dark slate
+  #   deepColor   thick clear ice, looked into: dark slate; oldColor what the oldest clear patches go to
   #   saturation  how much colour the body keeps (1 as computed, 0 grey)
   #   absorption  per-metre rgb extinction of light inside the ice
   #   depthRate   metres of light path per metre of ice behind the surface: how fast clear ice goes dark
@@ -592,6 +594,9 @@ instancedLocations:
   #   gloss       strength of the broad wet highlight
   #   reflection  gain: the ambients scaled up to the radiance the ice mirrors; horizon: how much brighter the
   #               horizon is than the dome under an open sky
+  #   patches     metres across; share of the wall that is milky, and old and dark
+  #   scallop     melt cups: metres a tile of their map spans, depth of their slope
+  #   ground      level ice: its colour and how far it takes it, gravel frozen into it and the gravel's colour
   #   crust       white weathering on faces open to the sky; snowfall: snow lying where the sky can see
   #   snowSlope   how upright a face must be (its normal's Y, from..to) before snow lies on it
   #   snowEdge    gather: how much snow prefers scallop hollows and cracks; breakup: how ragged its edge is;
@@ -606,17 +611,17 @@ instancedLocations:
   iceProfiles:
     deep_blue_glacier: &ice
       textures: { ice: ice, cracks: ice-cracks, snow: snow }
-      thinColor: '#d3e2e6'
-      deepColor: '#1e3850'
-      saturation: 0.75
-      scatterColor: '#b9d9e6'
-      sedimentColor: '#3d3a33'
+      thinColor: '#a9d8ee'
+      deepColor: '#125a88'
+      oldColor: '#04182c'
+      saturation: 0.82
+      scatterColor: '#cfeaf6'
       frostColor: '#e9f1f5'
       snowColor: '#f4f8fb'
       snowShade: '#b9cfe8'
       absorption: [0.42, 0.085, 0.05]
       depthRate: 1
-      lightThrough: 0.5
+      lightThrough: 0.2
       roughness: 0.14
       gloss: 0.3
       reflection: { gain: 3, horizon: 2 }
@@ -624,24 +629,25 @@ instancedLocations:
       crackGain: 0.6
       fracture: 0.1
       bubbles: 0.08
-      cloud: 0.3
+      cloud: 0.18
       sediment: 0
       frost: 0
       snow: 0
       polish: 0
       crust: 0
       snowfall: 0
-      snowSlope: [0.25, 0.65]
-      snowEdge: { gather: 0.35, breakup: 0.35, lip: 0.07, shadow: 0.3 }
+      snowSlope: [0.45, 0.8]
+      snowEdge: { gather: 0.35, breakup: 1, lip: 0.07, shadow: 0.3 }
       wind: [0.6, 0.8]
       drift: 0
       driftSpeed: 3
       translucency: 1.2
-      caustics: 0.28
+      caustics: 0
       trailColor: '#a9bcd6'
       detailRange: [16, 48]
-      banding: { frequency: 0.9, dip: 0.22, fold: 5, strength: 0.3, zones: 0.6, zoneSize: 24 }
-      scallop: { scale: 0.6, depth: 0.26 }
+      patches: { size: 11, milky: 0.3, old: 0.44 }
+      scallop: { size: 12, depth: 1.4 }
+      ground: { color: '#0a2436', share: 0.9, gravel: 0.45, gravelColor: '#5c646c' }
     # Firn ice: so full of air it is pale through and through, matte, layered only faintly.
     white_bubbly:
       <<: *ice
@@ -655,7 +661,6 @@ instancedLocations:
       cloud: 0.8
       crackGain: 0.3
       depthRate: 0.35
-      banding: { frequency: 0.9, dip: 0.22, fold: 5, strength: 0.3, zones: 0.3, zoneSize: 24 }
     # Meltwater ice: no air to scatter, so the eye refracts straight in with 3-IOR dispersion and every fracture shows.
     clear_polished:
       <<: *ice
@@ -665,8 +670,6 @@ instancedLocations:
       facetSharpness: 0.48
       iridescence: 0.22
       absorption: [0.64, 0.14, 0.05]
-      deepColor: '#122e4a'
-      saturation: 0.85
       roughness: 0.055
       gloss: 0.52
       reflection: { gain: 4.2, horizon: 2.5 }
@@ -677,8 +680,6 @@ instancedLocations:
       crackGain: 0.55
       depthRate: 1.4
       translucency: 1.9
-      banding: { frequency: 0.9, dip: 0.22, fold: 5, strength: 0.12, zones: 0.2, zoneSize: 24 }
-      scallop: { scale: 0.75, depth: 0.03 }
     # Loose pieces carry little baked depth, so depthRate is high to keep them from going pale.
     fractured:
       <<: *ice
@@ -708,9 +709,9 @@ instancedLocations:
     # A glacier under the sky: sun-cupped, crusted pale on what faces up, blue in its breaks, snow on the level.
     weathered_glacier:
       <<: *ice
-      thinColor: '#dbe6ea'
-      deepColor: '#284a64'
-      saturation: 0.7
+      thinColor: &open_thin '#dbe6ea'
+      deepColor: &open_deep '#284a64'
+      saturation: &open_saturation 0.7
       absorption: [0.4, 0.08, 0.05]
       caustics: 0.22
       lightThrough: 0.3
@@ -721,15 +722,21 @@ instancedLocations:
       snowSlope: [0.5, 0.85]
       drift: 0.7
       depthRate: 1.1
+      crackGain: 0.35
       cloud: 0.4
       roughness: 0.2
       detailRange: [22, 70]
       banding: { frequency: 0.9, dip: 0.22, fold: 7, strength: 0.28, zones: 0.7, zoneSize: 30 }
-      scallop: { scale: 0.35, depth: 0.2 }
+      patches: { size: 15, milky: 0.45, old: 0.25 }
+      scallop: { size: 13, depth: 1 }
+      ground: { color: '#2a5670', share: 0.35, gravel: 0.35, gravelColor: '#5c646c' }
     # Fresh-fallen blocks: clear broken faces, a cap of new snow.
     # Blocks sawn from the working face and stacked: clear, blue, and lit like any object in the room.
     cut_block:
       <<: *ice
+      thinColor: *open_thin
+      deepColor: *open_deep
+      saturation: *open_saturation
       cloud: 0.1
       fracture: 0.5
       crackGain: 0.9
@@ -738,6 +745,9 @@ instancedLocations:
       translucency: 0.3
     calved_block:
       <<: *ice
+      thinColor: *open_thin
+      deepColor: *open_deep
+      saturation: *open_saturation
       fracture: 0.8
       crackGain: 1
       cloud: 0.15
@@ -1496,6 +1506,7 @@ instancedLocations:
         roof: { kind: stone, profile: sod_roof, masked: false }
         seal: { kind: stone, profile: obsidian_seal, masked: false }
         glow: { kind: glow }
+        view: { kind: glow, steady: true }
       params:
         # Crystals of the Stone Lab: its species, the light they give off, clusters at the feet of the walls, metres
         # that a great crystal is long, and how many small ones crowd round it. `crystalBounces` above sets their cost.
@@ -1524,10 +1535,10 @@ instancedLocations:
         # Ice mounds left on the hall floor where nobody walks.
         hummocks: 10
         # Daylight, [strength, reach in metres]: in at the mouth, and down the crevasse into the hall.
-        daylight: { mouth: [1.8, 34], crevasse: [1, 36] }
+        daylight: { mouth: [1.35, 34], crevasse: [1, 36] }
         # Daylight through thin ice: metres of ice left over each hollow it glows through, then
-        # [strength, reach] at the moulin, the fall's chimney, the squeeze's end and over the refuge.
-        glow: { ice: 2.4, moulin: [1.6, 16], fall: [1.5, 18], squeeze: [1.3, 12], refuge: [0.9, 22] }
+        # [strength, reach] at the moulin, the fall's chimney, the squeeze's end, over the refuge, and along wherever the way is narrow.
+        glow: { ice: 2.4, moulin: [1.6, 16], fall: [1.5, 18], squeeze: [0.6, 12], narrows: [0.6, 5], refuge: [0.9, 22] }
     frostgard_glacier_front:
       generatorKey: glacier-front
       lightingProfile: frostgard_daylight

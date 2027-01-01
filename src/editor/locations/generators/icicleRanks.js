@@ -12,11 +12,17 @@ import { fbm3 } from '../gen/noise.js';
 const P = (x, y, z) => ({ x, y, z });
 const TAU = Math.PI * 2;
 /** How far a root runs on past the roof beyond its own flare, metres: covers the voxel steps the roof is meshed from. */
-const ROOT_SINK = 0.12;
+const ROOT_SINK = 0.3;
 /** Steps meltwater is followed down a sloping roof before it drips, each half a cluster's spread. */
 const GATHER_STEPS = 3;
 /** Roof slope (horizontal share of its normal) below which water drips where it is rather than running on. */
 const RUNOFF_SLOPE = 0.15;
+/** How far down a surface must face (its normal's Y) for water to hang from it: on a wall a root would stick out of the face. */
+const HANGING = -0.5;
+/** The same where a whole rank begins: only a real roof gathers that much water. */
+const ROOF = -0.7;
+/** Points round a root, metres, that must be ice this far above it. */
+const HOLD = [[0.3, 0], [-0.3, 0], [0, 0.3], [0, -0.3]], HOLD_HEIGHT = 0.3;
 /** Thickness of an icicle at its root: a least radius plus so much per metre of length. */
 const MIN_ICICLE_RADIUS = 0.035, RADIUS_PER_METRE = 0.05;
 /** A cluster's lead length is drawn as `u ** LENGTH_SKEW` across its range: many short, some medium, few long. */
@@ -31,6 +37,8 @@ const FALLEN_SHARE = 0.12, SECOND_SHARE = 0.35;
 const FUSE_RADII = 3;
 /** Roots within this height of the rank's roof share its seep bulb and drapery, metres. */
 const SEEP_SPAN = 0.35;
+/** Stoutest root a seep bulb is sized for, metres: a great icicle widens into the roof by itself. */
+const SEEP_GIRTH = 0.12;
 /** How far below an icicle's point the floor is looked for, and the gap at which a stalagmite has met it, metres. */
 const FLOOR_REACH = 6, COLUMN_GAP = 0.35;
 /** Share of a curtain's stations left bare, where a rank fell or never formed. */
@@ -52,6 +60,7 @@ export function icicleCluster(b, at, {
   const roof = roofAbove(b, at.x, at.y, at.z, reach);
   if (roof === null) return false;
   const site = gather(b, at.x, at.z, roof, at.y, spread * 0.5);
+  if (!hangs(b, site.x, site.roof, site.z, ROOF)) return false;
   const turn = b.range(0, TAU);
   const rank = planUnit(along) ?? (site.runoff ? { x: -site.runoff.z, z: site.runoff.x } : { x: Math.cos(turn), z: Math.sin(turn) });
   // What sets one cluster apart from the next: how fast it shortens, how stout it is, the wind it froze in.
@@ -69,7 +78,7 @@ export function icicleCluster(b, at, {
     const from = Math.max(at.y, site.roof - 1.2);
     if (b.grid.sample(x, from, z) < 0) continue;
     const top = roofAbove(b, x, from, z, 4);
-    if (top === null) continue;
+    if (top === null || !hangs(b, x, top, z)) continue;
     const fallen = index > 0 && principal && b.random() < FALLEN_SHARE;
     let long;
     if (index === 0) long = lead;
@@ -116,6 +125,10 @@ export function icicleCurtain(b, a, c, { spacing = 0.8, length = [0.6, 2.6], dri
     });
   }
 }
+
+/** Whether the volume's surface at a point is a roof rather than a wall, and thick enough all round to hold a root. */
+const hangs = (b, x, y, z, facing = HANGING) => b.grid.gradient(x, y, z, { x: 0, y: 0, z: 0 }).y < facing
+  && HOLD.every(([dx, dz]) => b.grid.sample(x + dx, y + HOLD_HEIGHT, z + dz) < 0);
 
 /** Height of the roof above a point in open air, read between samples, or null within `reach`. */
 function roofAbove(b, x, y, z, reach) {
@@ -164,12 +177,12 @@ const ellipse = (u, half, thin, angle) => [
 function seep(b, roots, site, rank) {
   if (roots.length < 2) return;
   const offsets = roots.map((root) => root.offset), tops = roots.map((root) => root.top);
-  const girth = Math.max(...roots.map((root) => root.radius));
+  const girth = Math.min(SEEP_GIRTH, Math.max(...roots.map((root) => root.radius)));
   const half = (Math.max(...offsets) - Math.min(...offsets)) / 2 + girth * 1.4, thin = girth * 1.65;
   const mid = (Math.max(...offsets) + Math.min(...offsets)) / 2, x = site.x + rank.x * mid, z = site.z + rank.z * mid;
   const high = Math.max(...tops), low = Math.min(...tops), drop = girth * 1.15 + b.range(0.03, 0.09), lump = b.range(0, TAU);
   const shape = (angle) => ellipse(rank, half, thin, angle).map((d) => d * (1 + 0.10 * Math.cos(3 * angle + lump)));
-  b.prop('clearIce', spindle([P(x, high + ROOT_SINK + girth * 1.4, z), { ...P(x, high + ROOT_SINK * 0.4, z), r: 1 },
+  b.prop('clearIce', spindle([P(x, high + ROOT_SINK + girth * 1.4, z), { ...P(x, high + ROOT_SINK * 0.6, z), r: 1 },
     { ...P(x, low - drop * 0.45, z), r: 0.62 }, P(x, low - drop, z)], 8, shape), 0xffffff);
 }
 

@@ -39,7 +39,7 @@ test('every catalog location material builds over the world-noise taps', () => {
     for (const [key, entry] of Object.entries(site.materials)) {
       let material = null;
       if (entry.kind === 'ice') {
-        const set = { ice: maps(), cracks: maps(), snow: maps(), ...(entry.surfaces.rock ? { rock: maps() } : {}) };
+        const set = { ice: maps(), cracks: maps(), snow: maps(), structure: new THREE.Texture(), ripple: new THREE.Texture(), ...(entry.surfaces.rock ? { rock: maps() } : {}) };
         material = createGlacierIceMaterial(key, { profile: entry.profile, maps: set, stoneProfile: entry.bedrock, masked: entry.masked });
       } else if (entry.kind === 'stone') {
         const set = maps();

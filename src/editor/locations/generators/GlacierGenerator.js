@@ -2,6 +2,8 @@ import { fbm3 } from '../gen/noise.js';
 import { onTrail, planDistance } from '../gen/plan.js';
 import { beam, box, rod } from '../gen/propKit.js';
 import { chamber, column, crevasse, mound, slab } from '../gen/shapes.js';
+import { heightOverGround, standOn } from './iceGroundRules.js';
+import { caveMouthView } from './caveMouthView.js';
 import { DARK, LOG, torch } from './frostgardKit.js';
 import { curtain, hollow, meltTube, pillar, plug, walkClearance } from './glacierCave.js';
 import { fallFringe, frozenFall, icicleCluster, scatter } from './glacierKit.js';
@@ -81,6 +83,10 @@ const POOL = [11.5, -5.5, 1.8];
 /** Snow tongues spilled from the crevasse's ends onto the floor: [along, side]. */
 const TONGUES = [[-14, 1], [-15, -1], [13, 1], [12.5, -1]];
 const HUMMOCK_TRIES = 12;
+/** Half the walked width, metres, under which a passage is lit through its walls, and how far apart along it. */
+const NARROW = 1.2, NARROW_LAMPS = 4;
+/** Height over the ground, metres, up to which ice is wet and dirty; and where the glacier dropped till (noise cycles a metre, from..to). */
+const FOOT_HEIGHT = 4.5, TILL = [0.035, 0.45, 0.6];
 /** Snow drifted in at the mouth thins out over this many metres. */
 const MOUTH_DRIFT = 18;
 /** The bedrock knob under the refuge: its rise over the yard and its reach; the roof over it is ice. */
@@ -248,10 +254,9 @@ export function generate(b, params) {
   const offTrail = (y) => (x, z) => (b.nav.surfaceAt(x, z, y + 0.6) === null ? b.terrainAt(x, y + 3, z) : null);
   scatter(b, beside(stationAt(BREAKDOWN_AT[0]), -st[stationAt(BREAKDOWN_AT[0])].walk - 1), 2.6, 8, offTrail(gallery.y - 5), { material: 'iceBlock', size: [0.25, 0.7], blocky: 0.85 });
   for (const at of [across(-15, 4), across(14.5, -3.5)]) scatter(b, at, 2.6, 9, offTrail(HALL.y), { material: 'iceBlock', size: [0.3, 1.2], blocky: 0.8 });
-  b.prop('clearIce', rod(P(pool.x, HALL.y - 0.14, pool.z), P(pool.x, HALL.y - 0.06, pool.z), POOL[2] - 0.15, POOL[2] - 0.15, 20), 0xffffff);
 
   // --- Light: few sources, each with a reason; thick ice between them is left to go dark.
-  b.prop('glow', box(15, 12, 0.3, P(MOUTH.x, MOUTH.y + 4, MOUTH.z + 4.6)), SKY, 3.2);
+  b.prop('view', caveMouthView(P(MOUTH.x, MOUTH.y + 2.5, MOUTH.z + 4.6), 18, 15, b.seed), 0xffffff, 1.25);
   b.light(P(MOUTH.x, MOUTH.y + 3.4, MOUTH.z + 1.5), SKY, ...params.daylight.mouth, { flat: true });
   b.shaft(P(MOUTH.x, MOUTH.y + 5, MOUTH.z + 3), P(0.5, 0.4, 4), 8, SKY, 0.07);
   b.anchor('mouth', P(MOUTH.x, MOUTH.y + 2, MOUTH.z - 4));
@@ -265,6 +270,13 @@ export function generate(b, params) {
   b.shaft(moulinTop, P(moulinFoot.x, moulinFoot.y + 1, moulinFoot.z), 1.6, '#bfe6ff', 0.03);
   glow(chimneyTop, params.glow.fall);
   b.light(SQUEEZE_GLOW, SKY, ...params.glow.squeeze, { flat: true });
+  // Where the way is narrow, light soaks out of both walls: a lamp at one end would leave them striped with shadow.
+  let lit = -Infinity;
+  for (const station of st) {
+    if (station.walk > NARROW || station.s - lit < NARROW_LAMPS) continue;
+    lit = station.s;
+    b.light(P(station.x, station.y + 2.2, station.z), SKY, ...params.glow.narrows, { flat: true });
+  }
   glow(P(REFUGE.x + 2, b.probe(REFUGE.x + 2, REFUGE.y + 3, REFUGE.z + 3, 1, 30) ?? REFUGE.y + 17, REFUGE.z + 3), params.glow.refuge);
   // Warm light only where people are: the last lamp before the squeeze, the bridge ends, the windbreak, the camp.
   const pinch = stationAt(PINCH_AT);
@@ -284,10 +296,14 @@ export function generate(b, params) {
   refugeCamp(b, REFUGE, params.longhall);
   sealedVault(b, VAULT);
 
-  buildOrganPipeIceFormation(b, across(-13.5, 5.8), 1.05);
-  buildHoarfrostRoseCluster(b, across(13.2, -5.8), 1.0);
-  buildFrozenMeltMushroomColumn(b, across(-11.2, -6.2), 0.95);
-  buildBoneMooringAnchor(b, across(3.8, 5.2), 0.5);
+  // Each stands where the floor carries it, near its place in the hall; where nothing does, it is left out.
+  for (const [build, at, size, turn] of [
+    [buildOrganPipeIceFormation, across(-13.5, 5.8), 1.1, 1.05], [buildHoarfrostRoseCluster, across(13.2, -5.8), 0.8, 1],
+    [buildFrozenMeltMushroomColumn, across(-11.2, -6.2), 1.2, 0.95], [buildBoneMooringAnchor, across(3.8, 5.2), 0.5, 0.5],
+  ]) {
+    const stand = standOn(b, at, size);
+    if (stand) build(b, stand, turn);
+  }
   buildRunicIceLanternShrine(b, P(REFUGE.x - 7.5, REFUGE.y, REFUGE.z + 4.5), 0.3);
 
   // Icicles wherever the roof hangs low enough to drip; over the refuge's warmth they do.
@@ -304,25 +320,26 @@ export function generate(b, params) {
   b.classify = (p, n, mask, mask2) => {
     const grain = fbm3(p.x * 0.11, p.y * 0.11, p.z * 0.11, b.seed + 3, 3);
     const up = clamp01((n.y - 0.25) / 0.45);
-    // Bedrock: the knob the refuge stands on, a few metres high under an ice roof; the hall's low west
-    // floor shows moraine, because the glacier carries its debris on the valley side.
+    // Bedrock: the knob the refuge stands on, a few metres high under an ice roof; the hall's low floor
+    // shows moraine where the glacier dropped its till.
     const bedVert = clamp01((REFUGE.y + BED_RISE + (grain - 0.5) * 4 - p.y) / 1.8);
     const bed = bedVert * clamp01((1 - Math.hypot(p.x - REFUGE.x, p.z - REFUGE.z) / BED_RADIUS) * 2);
-    const low = clamp01(1 - (p.y - HALL.y) / 4.5) * (1 - inTube(p.z));
-    const west = clamp01((HALL.x + 8 - p.x) / 22);
-    const moraineSlope = 0.4 + 0.6 * clamp01((n.y - 0.3) / 0.4);
-    const rock = Math.min(1, Math.max(bed, Math.max(0, grain - 0.55) * 3 * low * west * moraineSlope));
+    const low = clamp01(1 - heightOverGround(b.grid, p, n, FOOT_HEIGHT) / FOOT_HEIGHT);
+    const till = clamp01((fbm3(p.x * TILL[0], p.y * TILL[0], p.z * TILL[0], b.seed + 17, 2) - TILL[1]) / (TILL[2] - TILL[1]));
+    const moraineSlope = clamp01((n.y - 0.35) / 0.4);
+    const rock = Math.min(1, Math.max(bed, Math.max(0, grain - 0.55) * 3 * low * till * (1 - inTube(p.z)) * moraineSlope));
     const slot = slotNear(p.x, p.z);
     let snow = snowLie(p.x, p.y, p.z) * 1.2;
     for (const [at, radius] of banks) snow = Math.max(snow, near(p, at, radius * 1.6));
     snow = clamp01(snow) * up;
     mask[0] = rock;
     mask[1] = snow;
-    mask[2] = clamp01(Math.max(near(p, MOUTH, 30), slot * clamp01((p.y - 12) / 10)) * 0.9 + Math.max(0, grain - 0.6) * 1.2);
+    mask[2] = clamp01(Math.max(near(p, MOUTH, 24) * 0.8, slot * clamp01((p.y - 12) / 10)) * 0.9 + Math.max(0, grain - 0.6) * 1.2);
     // Fresh breaks: the crevasse's walls, the block wedged in it, the gallery's spalled roof, the vault.
     mask[3] = clamp01(Math.max(slot * 0.7, near(p, wedge, 4.5), near(p, gallery, 7) * 0.6, near(p, VAULT, 13), pillarNear(p.x, p.z) * 0.25));
-    // Dirty basal ice low down, cleaner eastward; bubbly ice high up, where firn became ice, and at the fall.
-    mask2[0] = clamp01(low * (0.35 + grain) * (0.4 + west) + rock * 0.5);
+    // Dirty basal ice at the foot of every wall, dirtiest where the till lies, bubbly ice high up, where firn became ice, and at the fall.
+    // and on the level only there, for water keeps the rest of a floor clean.
+    mask2[0] = clamp01(low * (0.35 + grain) * (0.4 + till) * (1 - up * (1 - till)) + rock * 0.5);
     mask2[1] = clamp01(Math.max((p.y - 12) / 16, near(p, FALL, 8) * 1.4, near(p, MOUTH, 16) * 0.5, near(p, snowBridge, 5)));
     // The stream froze where it ran: a polished bed down the tube, a squeeze smoothed all round, the fall and its pool.
     const bedStream = clamp01(1 - planDistance(p, channel) / 1.5) * up * (1 - snow);
