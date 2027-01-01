@@ -217,7 +217,7 @@ export class SettlementView {
   getPreparationStatus() { return settlementPreparationStatus(this); }
   hasPendingWork() {
     return this.enabled && !this.disposed && (Boolean(this.selectionJob) || this.skyline.pending > 0 || this.registry.pending > 0 || this.plans.pending > 0 || this.pool.pending > 0
-      || this.terrainView.interiorCells?.pending || this.terrainView.interiorResidency?.pending || this.arriving);
+      || this.terrainView.interiorCells?.pending || (this.terrainView.interiorResidency ?? this.playableRooms)?.pending || this.arriving);
   }
 
   /** A town in reach still lacks its streets or rooms: a load that ended now would leave them to play's trickle. */

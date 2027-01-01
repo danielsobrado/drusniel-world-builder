@@ -142,6 +142,9 @@ test('settlement work and readiness wait for rooms in range', t => {
   assert.equal(streamer.active, null);
   assert.equal(pendingWork(), false);
   assert.equal(settlementPreparationStatus(full).ready, true);
+  // The game's own refined room: dropped here, it stays half staged until it times out.
+  full.playableRooms = { pending: true };
+  assert.equal(pendingWork(), true);
 });
 
 test('leaving frees geometry once, keeps shared materials and permits a revisit', t => {

@@ -32,7 +32,8 @@ try {
     const context = await browser.newContext({ viewport: { width: Number(args.width), height: Number(args.height) } });
     const page = await context.newPage();
     const errors = createBrowserErrorMonitor(page);
-    const arm = { name, flags, rooms: [] };
+    const arm = { name, flags, rooms: [], fallbacks: [] };
+    page.on('console', message => { if (message.text().includes('Keeping the standard')) arm.fallbacks.push(message.text()); });
     report.arms.push(arm);
     const query = new URLSearchParams(`qaVisual=1&interiorGI=nearby&gpuTimings=1&${flags}`);
     const started = Date.now();
@@ -45,20 +46,21 @@ try {
     if (!arm.adapter.webgpu || arm.adapter.fallback) throw new Error('Hardware WebGPU required');
     const plan = await page.evaluate(prepare, { burgId: Number(args.burg), wanted: args.rooms.split(',') });
     arm.loadSeconds = (Date.now() - started) / 1000;
-    for (const room of plan) {
+    for (const room of plan.rooms) {
       const entry = { kind: room.kind, index: room.index, stills: [] };
       arm.rooms.push(entry);
-      await page.evaluate(async poses => {
-        const qa = window.__worldVisualQa;
-        await qa.cut(poses.street);
-        await qa.settle();
-      }, room.poses);
+      await page.evaluate(pose => window.__worldVisualQa.cut(pose), room.poses.street);
+      await page.waitForFunction(id => {
+        const site = window.__editor.terrainView.settlementView?.sites.get(id);
+        return site?.pavingReady && site.roomIndex;
+      }, plan.settlementId, { timeout: 90_000, polling: 100 });
       const approach = Date.now();
       await page.evaluate(pose => window.__worldVisualQa.cut(pose), room.poses.threshold);
       entry.refined = await page.waitForFunction(index => {
         const s = window.__worldVisualQa.interiorConstructionStatus();
         return s.phase === 'visible' && s.buildingIndex === index && s;
-      }, room.index, { timeout: 30_000, polling: 50 }).then(handle => handle.jsonValue(), () => null);
+      }, room.index, { timeout: 12_000, polling: 50 }).then(handle => handle.jsonValue(), () => null);
+      if (!entry.refined) entry.stuck = await page.evaluate(() => window.__worldVisualQa.interiorConstructionStatus());
       entry.refinedSeconds = entry.refined && (Date.now() - approach) / 1000;
       await page.evaluate(() => window.__worldVisualQa.setCaptureUi(true));
       for (const hour of args.hours.split(',').map(Number)) {
@@ -78,7 +80,8 @@ try {
     }
     arm.errors = errors.snapshot();
     await context.close();
-    log(JSON.stringify({ name, load: arm.loadSeconds, adapter: arm.adapter, errors: arm.errors?.byMessage }));
+    log(JSON.stringify({ name, load: arm.loadSeconds, adapter: arm.adapter, errors: arm.errors?.byMessage, fallbacks: arm.fallbacks }));
+    writeFileSync(`${args.out}/report.json`, JSON.stringify(report, null, 1));
     for (const room of arm.rooms) {
       const s = room.status ?? {};
       log(name, room.kind, room.index, 'refined', room.refinedSeconds, s.phase, 'boxes', s.shadowBoxes, 'divider', s.dividerBoxes, 'tree', s.shadowTreeTexels,
@@ -98,7 +101,7 @@ async function prepare({ burgId, wanted }) {
     import('/src/editor/world/settlements/view/SettlementInteriorGeometry.js'), import('/src/editor/performance/qa/tavern/TavernCameras.js')]);
   const { worldStore } = window.__editor.terrainView, field = worldStore.generator.ensureSettlementField();
   const entry = field.entries.find(item => Number(item.settlement.id) === burgId), { buildings } = field.ensurePlan(entry).plan;
-  return wanted.map(want => {
+  return { settlementId: entry.settlement.id, rooms: wanted.map(want => {
     const index = /^\d+$/.test(want) ? Number(want) : buildings.findIndex(b => b.kind === want && houseShell(b));
     const building = buildings[index], shell = building && houseShell(building);
     if (!shell) throw new Error(`No enterable ${want} in town ${burgId}`);
@@ -109,12 +112,12 @@ async function prepare({ burgId, wanted }) {
       street: pose([x, front + 3.2], [x, 1.3, back]), threshold: pose([x, inner], [(x0 + x1) / 2, 1, back]),
       room: pose([x, inner - 1.1], [(x0 + x1 * 2) / 3, 0.9, back]), floor: pose([x, inner - 1.1], [(x0 * 2 + x1) / 3, 0.1, mid]),
       reverse: pose([x, mid], [x, 1.3, front]) } };
-  });
+  }) };
 }
 
 /** In and out of the doorway by the clock, so arms see the same views. GPU time is read one frame in eight. */
 async function walk({ poses, seconds }) {
-  const { playerController, terrainView: { renderer } } = window.__editor, { backend } = renderer;
+  const { playerController, terrainView: { renderer, floatingOrigin } } = window.__editor, { backend } = renderer;
   const qa = window.__worldVisualQa, frames = [], gpu = [];
   const stops = ['street', 'threshold', 'room', 'reverse', 'room', 'threshold', 'street'].map(key => poses[key]);
   await qa.cut(stops[0]);
@@ -124,7 +127,7 @@ async function walk({ poses, seconds }) {
     const now = await new Promise(resolve => requestAnimationFrame(resolve));
     const at = Math.min(stops.length - 1.0001, (performance.now() - start) / (seconds * 1000) * (stops.length - 1));
     const i = Math.floor(at), t = at - i, [a, b] = [stops[i], stops[i + 1]];
-    playerController.setPose({ x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t,
+    playerController.setPose({ ...floatingOrigin.toRender(a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t),
       yaw: a.yaw + Math.atan2(Math.sin(b.yaw - a.yaw), Math.cos(b.yaw - a.yaw)) * t, pitch: a.pitch + (b.pitch - a.pitch) * t });
     if (last !== null) frames.push(now - last);
     last = now;
