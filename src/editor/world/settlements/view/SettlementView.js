@@ -187,8 +187,7 @@ export class SettlementView {
   }
 
   reset() {
-    this.playableRooms?.reset();
-    this.terrainView.interiorResidency?.reset();
+    this.resetRooms();
     this.terrainView.interiorCells?.reset();
     this.cancelSelection();
     this.plans.release(this);
@@ -204,6 +203,12 @@ export class SettlementView {
     this.surveyed = null;
     this.nextRefresh = 0;
     this.dirty = true;
+  }
+
+  /** Give refined rooms back and stop the workers that make them. */
+  resetRooms() {
+    this.playableRooms?.reset();
+    this.terrainView.interiorResidency?.reset();
   }
 
   /** The camera jumped: until the next update has looked round the new place, nothing here is ready. */
@@ -260,7 +265,7 @@ export class SettlementView {
       site.dispose();
       this.sites.delete(id);
       if (!this.sites.size) {
-        this.terrainView.interiorResidency?.reset();
+        this.resetRooms();
         this.terrainView.interiorCells?.reset();
       }
       left = true;
@@ -422,8 +427,7 @@ export class SettlementView {
     this.pavingRoot.visible = this.enabled;
     this.skyline.root.visible = this.enabled;
     if (!this.enabled) {
-      this.playableRooms?.air?.reset();
-      this.terrainView.interiorResidency?.reset();
+      this.resetRooms();
       if (this.selectionJob) this.cancelSelection();
       return;
     }

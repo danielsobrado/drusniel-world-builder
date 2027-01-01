@@ -101,8 +101,7 @@ export class InteriorResidency {
 
   *stage(state, data) {
     state.atlas = this.atlas;
-    let budget = data.groups.some(group => group.skyTint) && this.profile
-      ? this.profile.landmarks.updateBytes : this.settings.residency.maxBytes;
+    let budget = this.profile?.updateBytes ?? this.settings.residency.maxBytes;
     if (state.room.site.lightingFor || state.room.site.cellStreamer?.refinement) {
       state.light = lightPatch(state.room, data.channels, this.settings.lightOnly, budget, this.atlas);
       budget -= state.light.bytes;

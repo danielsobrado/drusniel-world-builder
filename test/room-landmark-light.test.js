@@ -1,6 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { bakeTransport, ROW } from '../src/editor/world/settlements/view/interior/RoomTransportBake.js';
+import { readFileSync } from 'node:fs';
+import yaml from 'js-yaml';
+import { buildingDoor } from '../src/editor/world/settlements/SettlementBuildingCatalog.js';
+import { bakeRoomUpdate } from '../src/editor/world/settlements/view/interior/InteriorFrameBake.js';
+import { interiorContext, interiorFinish } from '../src/editor/world/settlements/view/interior/InteriorFinish.js';
+import { frameGroupBytes } from '../src/editor/world/settlements/view/interior/InteriorTransfer.js';
+import { NEUTRAL_MOOD } from '../src/editor/world/settlements/view/interior/RoomMood.js';
 import { RoomBounce } from '../src/editor/world/settlements/view/interior/RoomBounce.js';
 import { bakeRoomProbes } from '../src/editor/world/settlements/view/interior/RoomProbeBake.js';
 import { markLightLayers, writeLightRun } from '../src/editor/world/settlements/view/interior/RoomLightPacking.js';
@@ -131,4 +138,24 @@ test('buried probes carry no transport and split hearth coefficients stay indepe
   assert.equal(data[8 + 2 * 12 + 1], 1.5);
   room.gather = () => { room.confidence = 0; return Array(9).fill(1); };
   assert.ok(bake().every(v => v === 0));
+});
+
+test('every landmark kind and the densest shop receive their light within the room budget', () => {
+  const load = name => yaml.load(readFileSync('config/' + name + '.yaml', 'utf8'));
+  const { landmarks, transport, updateBytes } = load('interior-lighting');
+  const { bounce } = load('qa/interior-bounce');
+  const settings = { ...load('interior-construction'), timber: load('qa/marlne-joinery').timber };
+  const context = interiorContext({ settlement: { id: 8, cellX: 0, cellZ: 0 }, plan: {}, tileSize: 2 });
+  for (const kind of [...landmarks.kinds, 'shop']) {
+    const building = { kind, variant: 0, door: buildingDoor('granite-slate', kind, 0), x: 8, z: -16, yaw: 0.3, pad: 10 };
+    const special = landmarks.kinds.includes(kind);
+    const { groups, channels } = bakeRoomUpdate({ building, refine: true, lightOnly: false, limits: settings.finish,
+      recipe: interiorFinish(building, context, settings),
+      lighting: { bounce: { ...bounce, highlights: true, transportGrid: transport.grid, ...(special ? { landmark: landmarks } : {}) }, moods: [NEUTRAL_MOOD] } }, null);
+    const light = channels.flatMap(channel => Object.values(channel)).filter(ArrayBuffer.isView)
+      .reduce((sum, field) => sum + field.byteLength, 0);
+    const bytes = groups.reduce((sum, group) => sum + frameGroupBytes(group), light);
+    assert.equal(groups.every(group => group.skyTint), special, kind);
+    assert.ok(bytes <= updateBytes, `${kind}: ${bytes}`);
+  }
 });

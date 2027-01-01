@@ -80,3 +80,13 @@ test('settlement selection refreshes after a projection change at a fixed camera
   assert.equal(view.cameraMatrix, null);
   assert.equal(aim(camera), true);
 });
+
+test('a hidden settlement view gives its refined room and worker back', () => {
+  let resets = 0;
+  const view = Object.assign(Object.create(SettlementView.prototype), {
+    enabled: false, root: {}, pavingRoot: {}, skyline: { root: {} }, terrainView: {},
+    playableRooms: { reset() { resets += 1; } },
+  });
+  view.update({ x: 0, z: 0 }, 0);
+  assert.equal(resets, 1);
+});

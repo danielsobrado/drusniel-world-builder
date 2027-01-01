@@ -8,7 +8,7 @@ export function registerInteriorLighting(config, search) {
     || config.atlasRowsPerLayer >= atlasSide || atlasSide % config.atlasRowsPerLayer !== 0
     || !(config.highlightGain >= 0 && config.highlightGain <= 4)
     || !(baseFill >= 0 && baseFill <= 1) || !Array.isArray(l.kinds)
-    || ![l.maxVertices, l.updateBytes, l.secondaryRays].every(v => Number.isSafeInteger(v) && v > 0)
+    || ![config.updateBytes, l.maxVertices, l.secondaryRays].every(v => Number.isSafeInteger(v) && v > 0)
     || !(l.secondaryPatch > 0 && l.secondaryGain >= 0 && l.secondaryGain <= 1)
     || l.probeGrid.length !== 3 || !l.probeGrid.every(n => Number.isInteger(n) && n >= 2 && n <= 8)) {
     throw new Error('Invalid interior lighting profile');
