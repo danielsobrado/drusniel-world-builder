@@ -38,13 +38,9 @@ export function installSurfaceAnisotropy(renderer, settings = {}) {
   };
   const hook = (builder, target) => {
     previous?.(builder, target);
-    const build = builder.build, buildAsync = builder.buildAsync;
-    const restore = () => { builder.build = build; if (buildAsync) builder.buildAsync = buildAsync; };
+    const build = builder.build;
     builder.build = function (...args) {
-      restore(); const result = build.apply(this, args); apply(this); return result;
-    };
-    if (buildAsync) builder.buildAsync = async function (...args) {
-      restore(); const result = await buildAsync.apply(this, args); apply(this); return result;
+      builder.build = build; const result = build.apply(this, args); apply(this); return result;
     };
   };
   renderer.debug.onNodeBuilderCreated = hook;

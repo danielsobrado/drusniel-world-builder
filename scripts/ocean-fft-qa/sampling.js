@@ -6,7 +6,7 @@ import { interpolateLevel, unresolvedSlopeVariance } from '../../src/editor/wate
 import { OceanFftBinding, sampleOceanFftSlope } from '../../src/editor/water/fft/OceanFftSampling.js';
 import { CASCADE_CANDIDATES } from '../../src/editor/water/fft/OceanFftConstants.js';
 import { realSpectra } from './cases.js';
-import { readOutputLayer } from './instrument.js';
+import { gpuMs, readOutputLayer } from './instrument.js';
 
 /**
  * GPU checks of the I.3 sampling path: the real OceanFftBinding + sampleOceanFftSlope
@@ -291,11 +291,9 @@ export async function samplingCostCase(ctx, sceneParts, frames = 90) {
     sceneParts.camera.updateProjectionMatrix();
     renderer.setRenderTarget(target);
     renderer.render(sceneParts.scene, sceneParts.camera);
-    await renderer.resolveTimestampsAsync('render');
     const samples = [];
     for (let i = 0; i < frames; i++) {
-      renderer.render(sceneParts.scene, sceneParts.camera);
-      samples.push(await renderer.resolveTimestampsAsync('render'));
+      samples.push((await gpuMs(renderer, () => renderer.render(sceneParts.scene, sceneParts.camera))).render);
     }
     renderer.setRenderTarget(null);
     samples.sort((a, b) => a - b);

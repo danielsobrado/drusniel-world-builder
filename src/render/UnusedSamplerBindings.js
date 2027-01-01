@@ -56,17 +56,9 @@ export function installUnusedSamplerPruning(renderer) {
     previous?.(builder, target);
     if (!renderer.backend?.isWebGPUBackend) return;
     const original = builder.build;
-    const originalAsync = builder.buildAsync;
-    const restore = () => { builder.build = original; if (originalAsync) builder.buildAsync = originalAsync; };
     builder.build = function (...args) {
-      restore();
+      builder.build = original;
       const result = original.apply(this, args);
-      pruneUnusedSamplerBindings(this);
-      return result;
-    };
-    if (originalAsync) builder.buildAsync = async function (...args) {
-      restore();
-      const result = await originalAsync.apply(this, args);
       pruneUnusedSamplerBindings(this);
       return result;
     };

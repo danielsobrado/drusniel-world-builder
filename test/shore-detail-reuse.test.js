@@ -136,12 +136,9 @@ test('anisotropy covers streamed TSL surfaces, respects GPU limits and leaves da
   const prior = () => {};
   const renderer = { debug: { onNodeBuilderCreated: prior }, getMaxAnisotropy: () => 8 };
   const policy = installSurfaceAnisotropy(renderer, { level: 16 });
-  for (const async of [false, true]) {
-    const builder = { uniforms: { fragment: [{ node: { value: map } }, { node: { value: field } }] },
-      build() {}, async buildAsync() {} };
-    renderer.debug.onNodeBuilderCreated(builder, {});
-    if (async) await builder.buildAsync(); else builder.build();
-    assert.equal(map.anisotropy, 8); assert.equal(field.anisotropy, 1);
-  }
+  const builder = { uniforms: { fragment: [{ node: { value: map } }, { node: { value: field } }] }, build() {} };
+  renderer.debug.onNodeBuilderCreated(builder, {});
+  builder.build();
+  assert.equal(map.anisotropy, 8); assert.equal(field.anisotropy, 1);
   policy.dispose(); assert.equal(renderer.debug.onNodeBuilderCreated, prior);
 });

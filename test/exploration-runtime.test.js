@@ -221,12 +221,12 @@ test('root placement controls do not invalidate geometry-only impostor bakes', a
   const changed = { trees: { rootFit: { enabled: true, maxSink: 2 }, perChunk: 10 } };
   assert.equal(createTreeImpostorSourceSignature(prototypes, base), createTreeImpostorSourceSignature(prototypes, changed)); geometry.dispose();
 });
-test('scene preparation supplies neutral morph weights for empty instanced meshes', async () => {
+test('scene preparation draws one of an empty instanced mesh and then empties it again', async () => {
   const { withSceneWarmup } = await import('../src/render/preparation/SceneWarmup.js');
   const geometry = new THREE.BoxGeometry(); geometry.morphAttributes.position = [geometry.attributes.position.clone()];
   const mesh = new THREE.InstancedMesh(geometry, new THREE.MeshBasicMaterial(), 4); mesh.count = 0;
   const scene = new THREE.Scene(); scene.add(mesh);
-  withSceneWarmup(scene, () => { assert.deepEqual(mesh.morphTargetInfluences, [0]); assert.equal(mesh.count, 1); });
+  withSceneWarmup(scene, () => { assert.equal(mesh.count, 1); });
   assert.equal(mesh.count, 0); geometry.dispose(); mesh.material.dispose(); mesh.dispose();
 });
 test('startup scope releases each owned resource once and continues through a failing disposer', async () => {

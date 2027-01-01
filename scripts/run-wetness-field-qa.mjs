@@ -133,16 +133,11 @@ try {
       const e = window.__editor, renderer = e.terrainView.renderer, backend = renderer.backend, pass = e.wetnessField;
       const sun = e.stylizedSurface.skyView?.sunDirectionValue, origin = e.terrainView.floatingOrigin.getState();
       const samples = [];
-      backend.trackTimestamp = false;
       for (let i = 0; i < 60; i++) {
-        backend.trackTimestamp = true;
-        await renderer.resolveTimestampsAsync('render');
-        backend.trackTimestamp = true;
+        const timer = backend.beginTimer();
         pass.settle();
         pass.render(renderer, performance.now() / 1000, sun, origin);
-        const read = renderer.resolveTimestampsAsync('render');
-        backend.trackTimestamp = false;
-        samples.push(await read);
+        samples.push((await backend.endTimer(timer))?.delta);
       }
       const sorted = samples.filter(Number.isFinite).sort((a, b) => a - b);
       return { samples: sorted.length, p50Ms: sorted[Math.floor(sorted.length / 2)], p95Ms: sorted[Math.floor(sorted.length * 0.95)],

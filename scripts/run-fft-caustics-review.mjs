@@ -62,11 +62,6 @@ try {
     patch = variant.patch;
     await page.goto(new URL(`/?qaVisual=1${perf ? '&gpuTimings=1' : ''}`, url).href, { waitUntil: 'commit' });
     await page.waitForFunction(() => !!window.__worldVisualQa, null, { timeout: 600000 }); // a cold snapshot server pre-bundles first
-    await page.evaluate(() => {
-      const { backend } = window.__editor.terrainView.renderer;
-      window.__coastalTimestampSupported = backend.trackTimestamp === true;
-      backend.trackTimestamp = false;
-    });
     const adapter = await page.evaluate(async () => {
       const a = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance', featureLevel: 'compatibility' });
       return { vendor: a?.info.vendor, architecture: a?.info.architecture, backend: window.__editor.terrainView.rendererBackendStatus.mode,

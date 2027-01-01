@@ -15,13 +15,13 @@ test('GPU timing resolution is asynchronous and preserves pass placeholders', as
     resolveQuery = resolve;
   });
   const renderer = {
-    resolveTimestampsAsync: () => query,
+    backend: { hasTimestamp: true, beginTimer: () => ({}), endTimer: () => query },
   };
 
-  assert.equal(diagnostics.requestGpuTimings(renderer, ['sceneMrt', 'totalPost']), true);
+  assert.equal(diagnostics.timeGpu(renderer, ['sceneMrt', 'totalPost'], () => 'drawn'), 'drawn');
   assert.equal(diagnostics.snapshot().gpuTimings.totalPost, null);
   await Promise.resolve();
-  resolveQuery(2.75);
+  resolveQuery({ delta: 2.75 });
   await query;
   await Promise.resolve();
   await Promise.resolve();

@@ -243,10 +243,12 @@ export function splitDisconnectedTreeParts(parts) {
 }
 
 function matchAttributeStorage(attribute, template) {
+  // An interleaved template names no type of its own; three merges it as floats.
+  const gpuType = template.gpuType ?? THREE.FloatType;
   if (
     attribute.array.constructor === template.array.constructor
     && attribute.normalized === template.normalized
-    && attribute.gpuType === template.gpuType
+    && attribute.gpuType === gpuType
   ) {
     return attribute;
   }
@@ -255,7 +257,7 @@ function matchAttributeStorage(attribute, template) {
     attribute.itemSize,
     template.normalized,
   );
-  converted.gpuType = template.gpuType;
+  converted.gpuType = gpuType;
   for (let index = 0; index < attribute.count; index += 1) {
     for (let component = 0; component < attribute.itemSize; component += 1) {
       converted.setComponent(index, component, attribute.getComponent(index, component));

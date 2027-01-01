@@ -29,7 +29,7 @@ const status = document.getElementById('status');
 const say = (text) => { status.textContent = text; };
 
 async function createRenderer(options = {}) {
-  const renderer = new THREE.WebGPURenderer({ antialias: false, trackTimestamp: true, powerPreference: 'high-performance', ...options });
+  const renderer = new THREE.WebGPURenderer({ antialias: false, powerPreference: 'high-performance', ...options });
   await renderer.init();
   const device = renderer.backend.device ?? null;
   return { renderer, device, stats: device ? instrumentDevice(device) : null };

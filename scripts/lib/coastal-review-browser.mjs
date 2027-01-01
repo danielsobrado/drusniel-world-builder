@@ -148,7 +148,6 @@ export async function measureCoastalFrame(durationMs) {
   const { GpuPassProfiler } = await import('/src/editor/performance/qa/GpuPassProfiler.js');
   const qa = window.__worldVisualQa;
   const { terrainView, stylizedSurface } = window.__editor;
-  terrainView.renderer.backend.trackTimestamp = window.__coastalTimestampSupported;
   const gpu = new GpuPassProfiler(terrainView.renderer, { requested: true });
   const intervals = [], frameCpu = [], renderCpu = [], swashCpu = [], rockCpu = [];
   const rockRefreshCpu = [], sprayCpu = [];

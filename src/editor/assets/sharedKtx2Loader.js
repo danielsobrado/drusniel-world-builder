@@ -36,7 +36,7 @@ function instrument(loader, telemetry) {
  * An empty transcoder path makes three load its bundled transcoder relative to
  * KTX2Loader's own module, which Vite pre-bundles into node_modules/.vite/deps:
  * in dev that URL lands on the SPA fallback and every KTX2 texture is dropped.
- * The vendored copy is byte-identical to three r187's.
+ * The vendored copy is byte-identical to three r188's.
  *
  * @returns {{ loader: KTX2Loader, release: () => void }}
  */

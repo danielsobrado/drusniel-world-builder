@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Group, PerspectiveCamera, Scene, Vector2, Vector3, WebGPUCoordinateSystem } from 'three/webgpu';
+import { Group, PerspectiveCamera, REVISION, Scene, Vector2, Vector3, WebGPUCoordinateSystem } from 'three/webgpu';
 import { float, uniform, vec2, vec3 } from 'three/tsl';
 import { StartupTrace } from '../src/editor/performance/StartupTrace.js';
 import { RendererCreationDiagnostics } from '../src/render/RendererCreationDiagnostics.js';
@@ -25,7 +25,7 @@ test('r187 world experiments require explicit opt-in and bounded request setting
 test('capabilities report the initialized backend and prerequisites, including fallback', () => {
   const gpu = { backend: { isWebGPUBackend: true, device: { features: new Set(['timestamp-query']), limits: {} } },
     compileAsync() {} };
-  assert.equal(inspectRendererCapabilities(gpu).revision, '187');
+  assert.equal(inspectRendererCapabilities(gpu).revision, REVISION);
   assert.equal(inspectRendererCapabilities(gpu).timestampQuery, true);
   const gl = { MAX_TEXTURE_IMAGE_UNITS: 1, getParameter: (key) => key === 1 ? 16 : undefined };
   const fallback = inspectRendererCapabilities({ backend: { isWebGLBackend: true, gl } }, { requestedPipeline: 'native' });
@@ -78,18 +78,17 @@ test('renderer hooks observe all preparation paths and restore previous callback
   assert.equal(renderer.debug.onNodeBuilderCreated, previous);
 });
 
-test('async shader diagnostics observe completion and ignore completion after disposal', async () => {
+test('shader diagnostics record a build and ignore one after disposal', () => {
   const trace = new StartupTrace({ enabled: true });
   const renderer = { backend: {}, debug: { onNodeBuilderCreated: null } };
   const adapter = new RendererCreationDiagnostics(renderer, trace);
-  const builder = { object: { name: 'water' }, build() {}, async buildAsync() { this.fragmentShader = 'shader'; return 7; } };
+  const builder = { object: { name: 'water' }, build() { this.fragmentShader = 'shader'; return 7; } };
   renderer.debug.onNodeBuilderCreated(builder);
-  assert.equal(await builder.buildAsync(), 7);
-  assert.equal(trace.getReport().creation[0].kind, 'nodeBuildAsyncWall');
-  let complete;
-  const late = { build() {}, buildAsync: () => new Promise(resolve => { complete = resolve; }) };
+  assert.equal(builder.build(), 7);
+  assert.equal(trace.getReport().creation[0].kind, 'nodeBuild');
+  const late = { build() {} };
   renderer.debug.onNodeBuilderCreated(late);
-  const pending = late.buildAsync(); adapter.dispose(); complete(); await pending;
+  adapter.dispose(); late.build();
   assert.equal(trace.getReport().creation.length, 1);
 });
 

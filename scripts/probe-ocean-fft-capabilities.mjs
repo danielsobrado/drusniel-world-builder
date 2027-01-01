@@ -100,7 +100,7 @@ try {
     return {
       threeRevision: window.__THREE__ ?? null,
       backend: view.rendererBackendStatus?.mode, compatibilityMode: backend.compatibilityMode ?? null,
-      trackTimestamp: backend.trackTimestamp === true, hasTimestamp: backend.hasTimestamp ?? null,
+      hasTimestamp: backend.hasTimestamp ?? null,
       adapter: adapter?.info ? { vendor: adapter.info.vendor, architecture: adapter.info.architecture,
         device: adapter.info.device, description: adapter.info.description, isFallbackAdapter: adapter.info.isFallbackAdapter ?? null } : null,
       adapterFeatures: adapter ? [...adapter.features].sort() : null, deviceFeatures: [...device.features].sort(),

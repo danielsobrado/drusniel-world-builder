@@ -53,6 +53,21 @@ export function liveSummary(stats) {
   };
 }
 
+/** GPU milliseconds of the compute and of the render passes that `run` sends, each pass timed by itself. */
+export async function gpuMs(renderer, run) {
+  const { backend } = renderer, times = { compute: [], render: [] }, originals = {};
+  for (const [kind, name] of [['compute', 'beginCompute'], ['render', 'beginRender']]) {
+    const original = originals[name] = backend[name];
+    backend[name] = (...args) => {
+      const timer = backend.beginTimer();
+      try { return original.apply(backend, args); } finally { times[kind].push(backend.endTimer(timer)); }
+    };
+  }
+  try { run(); } finally { Object.assign(backend, originals); }
+  const sum = async (list) => (await Promise.all(list)).reduce((total, time) => total + time.delta, 0);
+  return { compute: await sum(times.compute), render: await sum(times.render) };
+}
+
 /** The f32 result buffer (interleaved complex, every cascade). QA readback only. */
 export async function readResult(renderer, runtime) {
   return new Float32Array(await renderer.getArrayBufferAsync(runtime.resources.ping));

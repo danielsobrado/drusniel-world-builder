@@ -250,12 +250,11 @@ export class PostProcessingController {
       const atmosphere = this.atmosphericAdmission?.update(timestampMs, bypass, measured) ?? null;
       if (before !== this.atmosphericAdmission?.qualityKey) this.invalidation.invalidate(POST_PROCESSING_RESET_REASONS.RENDER_PATH_CHANGED);
       this.updateFrame(camera, this.graph, this.settings, timestampMs, atmosphere);
-      this.graph.render();
+      if (this.settings.diagnostics?.showGpuTimings && !hasGpuFeedback(this.renderer)) {
+        this.diagnostics.timeGpu(this.renderer, this.graph.gpuPasses, () => this.graph.render());
+      } else this.graph.render();
       rendered = true;
       this.diagnostics.frameRendered();
-      if (this.settings.diagnostics?.showGpuTimings && !hasGpuFeedback(this.renderer)) {
-        this.diagnostics.requestGpuTimings(this.renderer, this.graph.gpuPasses);
-      }
       return true;
     } catch (error) {
       return this.handleFailure(error);

@@ -1,5 +1,3 @@
-import { prepareInstancedMorphInfluences } from './instancedMorphInfluences.js';
-
 // Prepare the actual nested render passes without rasterizing hidden variants.
 // Using compileAsync(scene, camera) alone builds a different render-context
 // cache from a scene pass inside a post-processing pass (and its reflections).
@@ -42,8 +40,6 @@ export function withSceneWarmup(scene, render, { shouldDefer = null, only = null
       if (visible && object.isInstancedMesh && object.count === 0 && object.instanceMatrix.count > 0) {
         object.count = 1;
       }
-      // Only a draw this warmup builds, after its count is final.
-      if (visible) prepareInstancedMorphInfluences(object);
     }
     for (const geometry of geometries.keys()) {
       if (geometry.isInstancedBufferGeometry && geometry.instanceCount === 0) {

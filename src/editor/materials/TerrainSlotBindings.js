@@ -1,4 +1,3 @@
-import { Matrix3 } from 'three/webgpu';
 import { floor, fract, mix, texture, textureSize, uniform, vec2 } from 'three/tsl';
 
 import { instrumentMaterialBinding } from '../performance/qa/MaterialBindingTelemetry.js';
@@ -27,21 +26,12 @@ function slotData(object) {
   return object?.userData?.[TERRAIN_SLOT_KEY] ?? null;
 }
 
-// Never built into a shader; see perObjectTexture.
-const OBJECT_UPDATE_MARKER = uniform(new Matrix3());
-
 /**
- * A texture node updated per drawn object. TextureNode.setup resets
- * `updateType` to NONE unless the node holds a uv-matrix uniform, which would
- * silently drop `onObjectUpdate` — every slot would keep whichever texture its
- * binding first saw. Holding a marker keeps the OBJECT update without
- * `setUpdateMatrix(true)`, which would add an identity mat3 per read: one more
- * uniform for every draw to check, and a multiply per sample.
+ * A texture node updated per drawn object. Give it a uv: without one three adds the texture's own matrix,
+ * one more uniform for every draw to check, and a multiply per sample.
  */
 export function perObjectTexture(template, uvNode, read, node = texture(template, uvNode), category = 'shared.texture') {
-  node.setUpdateMatrix(false).onObjectUpdate(instrumentMaterialBinding(category, ({ object }) => read(object) ?? template));
-  node._matrixUniform = OBJECT_UPDATE_MARKER;
-  return node;
+  return node.onObjectUpdate(instrumentMaterialBinding(category, ({ object }) => read(object) ?? template));
 }
 
 /**

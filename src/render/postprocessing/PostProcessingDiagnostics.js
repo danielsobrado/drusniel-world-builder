@@ -60,41 +60,29 @@ export class PostProcessingDiagnostics {
     this.lastResetReason = reason;
   }
 
-  requestGpuTimings(renderer, activePasses = []) {
-    if (this.gpuTimingPending) return false;
-    const resolve = renderer?.resolveTimestampsAsync;
-    if (typeof resolve !== 'function') {
-      this.gpuTimingSource = 'unavailable';
-      return false;
+  /** Draws `draw`'s passes, and times them unless an earlier measurement is still being read back. */
+  timeGpu(renderer, activePasses, draw) {
+    const backend = renderer?.backend;
+    if (this.gpuTimingPending || backend?.hasTimestamp !== true) {
+      if (!this.gpuTimingPending) this.gpuTimingSource = 'unavailable';
+      return draw();
     }
-
     this.gpuTimingPending = true;
-    this.gpuTimingSource = 'three-webgpu-render-timestamp';
+    this.gpuTimingSource = 'three-webgpu-gpu-timer';
     this.activeGpuPasses = [...activePasses];
-    Promise.resolve()
-      .then(() => resolve.call(renderer, 'render'))
-      .then((resolved) => {
-        const total = finiteTiming(
-          typeof resolved === 'object'
-            ? resolved?.totalPost ?? resolved?.render ?? resolved?.total
-            : resolved,
-        );
-        if (total !== null) {
-          this.gpuTimings = {
-            ...this.gpuTimings,
-            totalPost: total,
-          };
-          this.gpuTimingSamples += 1;
-        }
-      })
-      .catch(() => {
+    const timer = backend.beginTimer();
+    try { return draw(); }
+    finally {
+      backend.endTimer(timer).then((result) => {
+        const total = finiteTiming(result?.delta);
+        if (total === null) return;
+        this.gpuTimings = { ...this.gpuTimings, totalPost: total };
+        this.gpuTimingSamples += 1;
+      }).catch(() => {
         // Timestamp support is optional (and may disappear after device loss).
         this.gpuTimingSource = 'unavailable';
-      })
-      .finally(() => {
-        this.gpuTimingPending = false;
-      });
-    return true;
+      }).finally(() => { this.gpuTimingPending = false; });
+    }
   }
 
   snapshot() {

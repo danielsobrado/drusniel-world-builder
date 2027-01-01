@@ -1,12 +1,12 @@
 import { OceanFftRuntime } from '../../src/editor/water/fft/OceanFftRuntime.js';
 import { CASCADE_CANDIDATES } from '../../src/editor/water/fft/OceanFftConstants.js';
 import { realSpectra } from './cases.js';
-import { liveSummary } from './instrument.js';
+import { gpuMs, liveSummary } from './instrument.js';
 
 /**
  * GPU timing of the ocean FFT (PR I phase I.2). Compute and output-pass times
- * come from WebGPU timestamp queries (renderer.resolveTimestampsAsync), never
- * from render-pass totals of a scene. Mip generation has no timestamp in r187,
+ * come from WebGPU timestamp queries (gpuMs), never from render-pass totals of a
+ * scene. Mip generation has no timestamp,
  * so the whole transform is also timed as back-to-back GPU throughput.
  */
 
@@ -28,23 +28,21 @@ const TOPOLOGIES = {
 async function timePhases(renderer, runtime, iterations) {
   const { kernels, resources } = runtime;
   const phases = { evolve: [], rows: [], columns: [], output: [] };
-  await renderer.resolveTimestampsAsync('compute');
-  await renderer.resolveTimestampsAsync('render');
   for (let i = 0; i < iterations; i++) {
     kernels.tick.value = (i * 4099) % (2 ** 22);
     for (const phase of ['evolve', 'rows', 'columns']) {
-      if (kernels.localPlan && phase !== 'evolve') renderer.compute(kernels[phase], kernels.localPlan.dispatch);
-      else {
+      phases[phase].push((await gpuMs(renderer, () => {
         if (phase === 'evolve' && kernels.sharedEvolution) renderer.compute(kernels.sharedEvolution);
-        renderer.compute(kernels[phase]);
-      }
-      phases[phase].push(await renderer.resolveTimestampsAsync('compute'));
+        if (kernels.localPlan && phase !== 'evolve') renderer.compute(kernels[phase], kernels.localPlan.dispatch);
+        else renderer.compute(kernels[phase]);
+      })).compute);
     }
     const previous = renderer.getRenderTarget();
     resources.output.texture.generateMipmaps = false;
-    kernels.outputQuads.forEach((quad, layer) => { renderer.setRenderTarget(resources.output, layer); quad.render(renderer); });
-    renderer.setRenderTarget(previous);
-    phases.output.push(await renderer.resolveTimestampsAsync('render'));
+    phases.output.push((await gpuMs(renderer, () => {
+      kernels.outputQuads.forEach((quad, layer) => { renderer.setRenderTarget(resources.output, layer); quad.render(renderer); });
+      renderer.setRenderTarget(previous);
+    })).render);
   }
   return Object.fromEntries(Object.entries(phases).map(([key, values]) => [key, summary(values)]));
 }
@@ -52,14 +50,15 @@ async function timePhases(renderer, runtime, iterations) {
 /** Full runtime.prepare per frame: GPU timestamps of its compute pass and output passes. */
 async function timeTransforms(renderer, runtime, iterations, startTime) {
   const compute = [], output = [], cpu = [];
-  await renderer.resolveTimestampsAsync('compute');
-  await renderer.resolveTimestampsAsync('render');
   for (let i = 0; i < iterations; i++) {
-    const started = performance.now();
-    runtime.prepare(startTime + (i + 1) / 60);
-    cpu.push(performance.now() - started);
-    compute.push(await renderer.resolveTimestampsAsync('compute'));
-    output.push(await renderer.resolveTimestampsAsync('render'));
+    const gpu = gpuMs(renderer, () => {
+      const started = performance.now();
+      runtime.prepare(startTime + (i + 1) / 60);
+      cpu.push(performance.now() - started);
+    });
+    const { compute: computeMs, render } = await gpu;
+    compute.push(computeMs);
+    output.push(render);
   }
   return { computeMs: summary(compute), outputPassesMs: summary(output), cpuPrepareMs: summary(cpu) };
 }
@@ -108,11 +107,12 @@ export async function benchmarkClockStates(ctx) {
   await device.queue.onSubmittedWorkDone();
   const measure = async (label, fn, count) => {
     const submits = stats.submits, transforms = runtime.counters.transforms;
-    await renderer.resolveTimestampsAsync('compute');
-    const started = performance.now();
-    for (let i = 0; i < count; i++) fn(i);
-    const cpuMs = (performance.now() - started) / count;
-    const gpuComputeMs = await renderer.resolveTimestampsAsync('compute');
+    let cpuMs;
+    const { compute: gpuComputeMs } = await gpuMs(renderer, () => {
+      const started = performance.now();
+      for (let i = 0; i < count; i++) fn(i);
+      cpuMs = (performance.now() - started) / count;
+    });
     return { label, calls: count, cpuMsPerCall: cpuMs, submits: stats.submits - submits, transforms: runtime.counters.transforms - transforms, gpuComputeMsTotal: gpuComputeMs };
   };
   return {

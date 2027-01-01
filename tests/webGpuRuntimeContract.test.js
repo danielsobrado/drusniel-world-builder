@@ -21,7 +21,7 @@ const READBACK_PATTERN = new RegExp([
   'getMappedRange',
   'mapAsync\\s*\\(',
   'readRenderTargetPixels(?:Async)?',
-  'resolveTimestampsAsync',
+  'endTimer',
   'GPUMapMode\\.READ',
 ].join('|'));
 
@@ -41,7 +41,7 @@ test('normal editor runtime has no GPU-to-CPU readback APIs', async () => {
   for (const filePath of files) {
     if (filePath === EXPLICIT_BAKER) continue;
     // Timestamp readback is restricted to explicitly requested QA captures.
-    if (filePath === path.join(EDITOR_ROOT, 'performance', 'qa', 'GpuPassProfiler.js')) continue;
+    if (['GpuPassProfiler.js', 'ComputeTimestampCapture.js'].some((name) => filePath === path.join(QA_ROOT, name))) continue;
     // WSC CPU/GPU parity readback, loaded only by the QA hook (`wscGpuParity`).
     if (filePath === path.join(EDITOR_ROOT, 'performance', 'qa', 'WscGpuParity.js')) continue;
     if (NATIVE_PROBES.some((name) => filePath === path.join(QA_ROOT, `${name}.js`))) continue;

@@ -75,12 +75,12 @@ async function benchmark(renderer, device, camera, candidate) {
       await device.queue.onSubmittedWorkDone();
       const count = 60, cpu = [], gpu = [];
       const timestamps = device.features.has('timestamp-query');
-      if (timestamps) await renderer.resolveTimestampsAsync('compute');
       for (let i = 0; i < count; i++) {
+        const timer = timestamps ? renderer.backend.beginTimer() : null;
         const started = performance.now(); dispatch(); cpu.push(performance.now() - started);
         if (timestamps) {
-          const duration = await renderer.resolveTimestampsAsync('compute');
-          if (Number.isFinite(duration) && duration > 0) gpu.push(duration);
+          const duration = (await renderer.backend.endTimer(timer))?.delta;
+          if (duration > 0) gpu.push(duration);
         } else await device.queue.onSubmittedWorkDone();
       }
       await device.queue.onSubmittedWorkDone();
@@ -96,7 +96,7 @@ async function benchmark(renderer, device, camera, candidate) {
 }
 
 async function run({ timing = false } = {}) {
-  const renderer = new THREE.WebGPURenderer({ antialias: false, trackTimestamp: true, powerPreference: 'high-performance' });
+  const renderer = new THREE.WebGPURenderer({ antialias: false, powerPreference: 'high-performance' });
   await renderer.init();
   const device = renderer.backend.device;
   const errors = [];

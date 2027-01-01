@@ -22,7 +22,7 @@ export class GpuPassProfiler {
     this.computeSamples = [];
     this.latestComputeSample = null;
     this.device = this.backend?.device;
-    this.enabled = requested && this.backend?.isWebGPUBackend === true && this.backend.trackTimestamp === true;
+    this.enabled = requested && this.backend?.isWebGPUBackend === true && this.backend.hasTimestamp === true;
     this.sampleEvery = sampleEvery;
     this.staggerSamples = staggerSamples;
     // Compute capture holds one frame at a time.
@@ -33,28 +33,31 @@ export class GpuPassProfiler {
     this.scope = null;
     this.frame = 0;
     this.samples = [];
-    this.labels = new Map();
-    this.gameplayLabels = new Map();
+    this.passes = [];
+    this.gameplayPasses = new Set();
     this.gameplayOpen = false;
     this.gameplayScope = null;
     this.pending = null;
     this.error = null;
     if (!this.enabled) return;
-    this.backend.trackTimestamp = false;
     this.originalBeginRender = this.backend.beginRender;
     this.wrappedBeginRender = context => {
-      const result = this.originalBeginRender.call(this.backend, context);
-      if (this.active) {
-        const uid = this.backend.getTimestampUID(context);
+      if (!this.active) return this.originalBeginRender.call(this.backend, context);
+      // The pass takes its queries in beginRender, so a timer open only for that call times this pass and no nested one.
+      const timer = this.backend.beginTimer();
+      try { return this.originalBeginRender.call(this.backend, context); }
+      finally {
         const target = context.renderTarget;
         const textureName = target?.texture?.name;
         const name = textureName === 'ShadowMapFarCascade' ? textureName : context.color === false ? 'shadow/depth'
           : textureName || target?.name || (target ? 'offscreen' : 'screen');
         const label = `${name} (context ${context.id})`;
-        this.labels.set(uid, label);
-        if (this.gameplayOpen) this.gameplayLabels.set(uid, label);
+        const pass = { label, time: this.backend.endTimer(timer) };
+        // A frame that is never collected must not leave a rejection unhandled.
+        pass.time.catch(() => {});
+        this.passes.push(pass);
+        if (this.gameplayOpen) this.gameplayPasses.add(pass);
       }
-      return result;
     };
     this.backend.beginRender = this.wrappedBeginRender;
     this.computeCapture = computeTimings && ComputeTimestampCapture.supported(this.backend)
@@ -77,11 +80,10 @@ export class GpuPassProfiler {
     this.timestamp = timestamp;
     this.sampleFrame = frame;
     this.computeCapture?.reset();
-    this.labels.clear();
-    this.gameplayLabels.clear();
+    this.passes = [];
+    this.gameplayPasses = new Set();
     this.gameplayOpen = false;
     this.gameplayScope = null;
-    this.backend.trackTimestamp = true;
   }
   markScope(scope) {
     if (!this.active || this.mixedScope) return;
@@ -90,21 +92,20 @@ export class GpuPassProfiler {
   }
   beginGameplay(scope) {
     if (!this.active || scope === null) return;
-    this.gameplayLabels.clear();
+    this.gameplayPasses.clear();
     this.gameplayScope = scope;
     this.gameplayOpen = true;
   }
 
   endGameplay(completed = true) {
     this.gameplayOpen = false;
-    if (!completed) { this.gameplayScope = null; this.gameplayLabels.clear(); }
+    if (!completed) { this.gameplayScope = null; this.gameplayPasses.clear(); }
   }
 
   endFrame() {
     if (!this.active) return;
     this.active = false;
-    this.backend.trackTimestamp = false;
-    this.burst.push({ labels: new Map(this.labels), gameplayLabels: new Map(this.gameplayLabels),
+    this.burst.push({ passes: this.passes, gameplayPasses: this.gameplayPasses,
       gameplayScope: this.gameplayOpen ? null : this.gameplayScope, timestamp: this.timestamp, scope: this.scope });
     this.gameplayOpen = false;
     if (this.burst.length < this.burstFrames) return;
@@ -114,30 +115,17 @@ export class GpuPassProfiler {
     const scope = this.scope;
     const sampleFrame = this.sampleFrame;
     const compute = this.computeCapture?.snapshot();
-    // Resolving requires tracking enabled at call time, before the first await.
-    this.backend.trackTimestamp = true;
-    let readback;
-    try { readback = this.renderer.resolveTimestampsAsync('render'); }
-    catch (error) { this.error = String(error?.message ?? error); return; }
-    finally { this.backend.trackTimestamp = false; }
-    this.pending = Promise.resolve(readback).then(() => {
-      if (generation !== this.generation || !this.enabled || this.renderer.backend !== this.backend
-          || this.backend.device !== this.device || this.renderer._isDeviceLost) return;
-      for (const recorded of burst) this.collectSample(recorded);
-    }).then(async () => {
-      if (!compute || !this.enabled || this.renderer.backend !== this.backend
-          || this.backend.device !== this.device || this.renderer._isDeviceLost) return;
-      if (compute.expected > 0) {
-        this.backend.trackTimestamp = true;
-        let computeReadback;
-        try { computeReadback = this.renderer.resolveTimestampsAsync('compute'); }
-        finally { this.backend.trackTimestamp = false; }
-        await computeReadback;
-      }
-      if (generation !== this.generation || !this.enabled || this.renderer.backend !== this.backend
-          || this.backend.device !== this.device || this.renderer._isDeviceLost) return;
-      const sample = { timestamp, scope, frame: sampleFrame, generation: generation ?? 0,
-        ...this.computeCapture.read(compute) };
+    const current = () => generation === this.generation && this.enabled && this.renderer.backend === this.backend
+      && this.backend.device === this.device && !this.renderer._isDeviceLost;
+    // Three reads the queries back with its next frame.
+    this.pending = Promise.all(burst.map(async ({ passes, ...recorded }) => ({ ...recorded,
+      passes: await Promise.all(passes.map(async pass => ({ pass, ms: (await pass.time)?.delta }))) }))).then(async timed => {
+      if (!current()) return;
+      for (const recorded of timed) this.collectSample(recorded);
+      if (!compute) return;
+      const computed = await this.computeCapture.read(compute);
+      if (!current()) return;
+      const sample = { timestamp, scope, frame: sampleFrame, generation: generation ?? 0, ...computed };
       this.latestComputeSample = sample;
       if (this.retainHistory && this.computeSamples.length < 2000) this.computeSamples.push(sample);
       else if (!this.retainHistory) this.computeSamples[0] = sample;
@@ -146,17 +134,15 @@ export class GpuPassProfiler {
       this.latestSample = this.latestComputeSample = null;
     }).finally(() => { this.pending = null; });
   }
-  /** Turns one recorded frame's resolved queries into a sample. */
-  collectSample({ labels, gameplayLabels, gameplayScope, timestamp, scope }) {
+  /** Turns one recorded frame's timed passes into a sample. */
+  collectSample({ passes: timed, gameplayPasses: gameplay, gameplayScope, timestamp, scope }) {
     const passes = {}, gameplayPasses = {};
-    let completeGameplay = Boolean(gameplayScope && gameplayLabels.size);
-    for (const [uid, name] of labels) {
-      const available = this.backend.hasTimestampQuery?.(uid) !== false;
-      const value = available ? this.backend.getTimestamp(uid) : undefined;
-      const valid = Number.isFinite(value) && value >= 0;
-      if (valid) passes[name] = (passes[name] ?? 0) + value;
-      if (gameplayLabels.has(uid)) {
-        if (valid) gameplayPasses[name] = (gameplayPasses[name] ?? 0) + value;
+    let completeGameplay = Boolean(gameplayScope && gameplay.size);
+    for (const { pass, ms } of timed) {
+      const name = pass.label, valid = Number.isFinite(ms) && ms >= 0;
+      if (valid) passes[name] = (passes[name] ?? 0) + ms;
+      if (gameplay.has(pass)) {
+        if (valid) gameplayPasses[name] = (gameplayPasses[name] ?? 0) + ms;
         else completeGameplay = false;
       }
     }
@@ -207,7 +193,6 @@ export class GpuPassProfiler {
     this.latestSample = null;
     this.latestComputeSample = null;
     this.computeCapture?.dispose();
-    this.backend.trackTimestamp = false;
     if (this.backend.beginRender === this.wrappedBeginRender) this.backend.beginRender = this.originalBeginRender;
     this.enabled = false;
   }

@@ -20,9 +20,11 @@ export function barkParallax(map, coords, channel, settings, { authoredTransform
   const view = vec2(positionViewDirection.dot(tangent), positionViewDirection.dot(bitangent))
     .div(positionViewDirection.dot(n).abs().max(0.25));
   const fade = positionView.length().smoothstep(settings.near, settings.far).oneMinus().mul(barkParallaxWeight);
-  const transformed = authoredTransform ? texture(map).getTransformedUV(coords) : coords;
+  const source = texture(map);
+  const transform = at => (authoredTransform ? source.getTransformedUV(at) : at);
+  const transformed = transform(coords);
   const gx = transformed.dFdx(), gy = transformed.dFdy();
-  const sample = at => texture(map, at).setUpdateMatrix(authoredTransform).grad(gx, gy)[channel];
+  const sample = at => texture(map, transform(at)).grad(gx, gy)[channel];
   const shifted = Fn(() => {
     const result = coords.toVar();
     If(fade.greaterThan(0), () => {

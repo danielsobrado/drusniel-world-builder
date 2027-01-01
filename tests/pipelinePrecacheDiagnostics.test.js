@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { REVISION } from 'three/webgpu';
+import { isPinnedThree } from '../src/render/pinnedThree.js';
 import { classifyPipelineCreation } from '../src/render/RendererCreationDiagnostics.js';
 import { isPreparingDraws, withPreparationFrame } from '../src/render/preparation/DrawPreparation.js';
 
 test('preparation adapters are pinned to the Three revision they patch', () => {
-  // AsyncRenderPipelines, withPreparationFrame and the staged uploads reach into r187 internals.
+  // AsyncRenderPipelines, withPreparationFrame and the staged uploads reach into its internals.
   // On an upgrade, re-check them (and whether compileAsync now prepares shadow pipelines) before moving this pin.
-  assert.equal(REVISION, '187');
+  assert.ok(isPinnedThree);
 });
 
 test('only a pipeline compiled synchronously outside preparation is a miss', () => {

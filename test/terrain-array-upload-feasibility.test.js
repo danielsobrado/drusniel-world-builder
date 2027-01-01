@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { DataArrayTexture, FloatType, RedFormat, RGBAFormat, UnsignedByteType, REVISION } from 'three/webgpu';
+import { DataArrayTexture, FloatType, RedFormat, RGBAFormat, UnsignedByteType } from 'three/webgpu';
+import { isPinnedThree } from '../src/render/pinnedThree.js';
 import WebGPUTextureUtils from 'three/src/renderers/webgpu/utils/WebGPUTextureUtils.js';
 
 function uploadFixture({ width, height, layers, format, type, gpuFormat, ArrayType, channels }) {
@@ -44,8 +45,8 @@ const cases = [
   { name: 'float height field', width: 65, height: 65, gpuFormat: 'r32float', format: RedFormat, type: FloatType, ArrayType: Float32Array, channels: 1 },
 ];
 
-test('terrain array upload feasibility is pinned to Three r187', () => {
-  assert.equal(REVISION, '187');
+test('terrain array upload feasibility is pinned to the checked Three revision', () => {
+  assert.ok(isPinnedThree);
 });
 
 for (const options of cases) {

@@ -79,7 +79,7 @@ async function timeRoute(page, profileGpu) {
     const cpu = [];
     const gpu = [];
     const count = profileGpu ? 60 : 480;
-    let pending;
+    let pending, timer;
     let index = 0;
     return new Promise((resolve, reject) => {
       state.beforeRender = () => {
@@ -90,19 +90,17 @@ async function timeRoute(page, profileGpu) {
         camera.position.copy(home).applyAxisAngle(up, phase + turn)
           .multiplyScalar(0.37 + (far - 0.37) * (1 - Math.cos(phase)) / 2).add(orbit.target);
         camera.lookAt(orbit.target);
-        renderer.backend.trackTimestamp = profileGpu;
+        if (profileGpu) timer = renderer.backend.beginTimer();
       };
       state.afterRender = (dt, elapsed) => {
         frames.push(dt);
         cpu.push(elapsed);
         if (profileGpu) {
-          const compute = renderer.info.compute.frameCalls ? renderer.resolveTimestampsAsync('compute') : 0;
-          pending = Promise.all([renderer.resolveTimestampsAsync('render'), compute]).then(([render, compute]) => {
-            gpu.push([render, compute]);
+          pending = renderer.backend.endTimer(timer).then(time => {
+            gpu.push(time.delta);
             pending = null;
           }, reject);
         }
-        renderer.backend.trackTimestamp = false;
         if (++index !== count) return;
         state.beforeRender = state.afterRender = undefined;
         const lodFrames = state.lodFrames;
@@ -324,15 +322,14 @@ try {
           (run.rejectedFocus ??= []).push(run.focus);
           continue;
         }
-        assert.ok(gpu.length === 60 && gpu.every(([render, compute]) => render > 0 && compute >= 0),
+        assert.ok(gpu.length === 60 && gpu.every(ms => ms > 0),
           `Invalid GPU timestamp samples (${gpu.length}): ${JSON.stringify(gpu.slice(0, 12))}`);
         if (mode === 'authored') {
           assert.ok(pacing.lodFrames.every(count => count > 0) && lodFrames.every(count => count > 0), 'Authored route missed a LOD');
           run.lodFrames = { pacing: pacing.lodFrames, gpu: lodFrames };
         }
         run.timings = { frameMs: stats(pacing.frames.slice(1)), renderCpuMs: stats(pacing.cpu),
-          gpuPassMs: stats(gpu.map(([render, compute]) => render + compute)),
-          gpuRenderMs: stats(gpu.map(([render]) => render)), gpuComputeMs: stats(gpu.map(([, compute]) => compute)) };
+          gpuPassMs: stats(gpu) };
         break;
       }
       assert.ok(run.focus.passed, 'benchmark lost foreground focus');

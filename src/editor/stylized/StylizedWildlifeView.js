@@ -17,13 +17,8 @@ const SCRATCH = {
   hidden: new THREE.Matrix4().makeScale(0, 0, 0),
 };
 
-// three r187 reads per-instance wing weights from the morph texture only while
-// an InstancedMesh draws more than one instance; at count 0 or 1 it builds a
-// uniform path that InstancedMesh cannot feed, and a build of either path
-// fixes the morph state for every later build of this mesh. The flock therefore
-// never draws fewer than two instances (padding with hidden ones) and is hidden
-// instead of emptied, so every build reads the texture. See
-// src/render/preparation/instancedMorphInfluences.js.
+// The flock never draws fewer than two instances (padding with hidden ones) and is hidden instead of emptied:
+// three before r188 could not feed the wing weights of a single instance.
 export const MIN_BIRD_DRAW_COUNT = 2;
 
 function createBirdSilhouetteGeometry() {

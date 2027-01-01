@@ -168,8 +168,6 @@ try {
           const e = window.__editor, { backend } = e.terrainView.renderer;
           const adapter = backend.adapter ?? await navigator.gpu?.requestAdapter({ powerPreference: 'high-performance', featureLevel: 'compatibility' });
           backend.device?.addEventListener('uncapturederror', event => console.error('Uncaptured WebGPU', event.error.message));
-          window.__coastalTimestampSupported = backend.trackTimestamp === true;
-          backend.trackTimestamp = false;
           const info = adapter?.info;
           return { backend: e.terrainView.rendererBackendStatus.mode, device: !!backend.device,
             vendor: info?.vendor, architecture: info?.architecture, description: info?.description || null,

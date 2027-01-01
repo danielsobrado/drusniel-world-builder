@@ -4,6 +4,7 @@ import {
   REVISION, Box3, DepthTexture, Frustum, IndirectStorageBufferAttribute, Matrix4, Mesh,
   MeshBasicNodeMaterial, RenderTarget, Scene, UnsignedIntType, Vector2,
 } from 'three/webgpu';
+import { PINNED_REVISION, isPinnedThree } from '../pinnedThree.js';
 import { isSolidOccluder, occlusionDrawRange, projectOcclusionBounds } from './occlusionBounds.js';
 import { skipsOcclusionCollection } from '../visibility/RenderPassParticipation.js';
 import { PerfCounters } from '../../editor/performance/qa/PerfCounters.js';
@@ -53,12 +54,12 @@ export class GpuOcclusion {
     this.renderer = world.renderer;
     // The indirect-draw bridge is pinned to the renderer revision whose backend
     // contract (backend.draw -> renderObject.getIndirect() -> geometry.indirect,
-    // backend.get(attribute).buffer) was last checked: r187.
-    this.enabled = settings.enabled !== false && REVISION === '187';
+    // backend.get(attribute).buffer) was last checked.
+    this.enabled = settings.enabled !== false && isPinnedThree;
     // Silent disablement here reads as "GPU culled nothing", which is
     // indistinguishable from a view that simply hides little geometry.
     if (settings.enabled !== false && !this.enabled) {
-      logger.warn(`GPU occlusion needs three r187; installed revision is r${REVISION}. Ordinary rendering remains active.`);
+      logger.warn(`GPU occlusion needs three r${PINNED_REVISION}; installed revision is r${REVISION}. Ordinary rendering remains active.`);
     }
     this.settings = {
       minTriangles: 256, minOccluderArea: 0.002, boundsPadding: 0.15,

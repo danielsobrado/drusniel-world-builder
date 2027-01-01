@@ -45,7 +45,7 @@ async function main() {
   const forceWebGL = query.get('webgl') === '1';
   const startup = performance.now();
   const renderer = new THREE.WebGPURenderer({
-    antialias: true, forceWebGL, trackTimestamp: comparison,
+    antialias: true, forceWebGL,
   });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.setSize(innerWidth, innerHeight);
@@ -54,8 +54,7 @@ async function main() {
   renderer.shadowMap.enabled = true;
   document.body.prepend(renderer.domElement);
   await renderer.init();
-  const timestamps = renderer.backend.trackTimestamp === true;
-  renderer.backend.trackTimestamp = false;
+  const timestamps = comparison && renderer.backend.hasTimestamp === true;
   if (comparison && renderer.backend.isWebGPUBackend) {
     renderer.backend.device.addEventListener('uncapturederror', event => console.error(event.error.message));
   }

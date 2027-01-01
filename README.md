@@ -1,6 +1,6 @@
 # Drusniel World Builder
 
-A D&D-inspired RPG world builder, editor and simulation built with Three.js r187
+A D&D-inspired RPG world builder, editor and simulation built with Three.js r188
 and WebGPU. Azgaar Full JSON maps supply the geography, biomes, routes, settlements
 and cultures for a deterministic, streamed campaign-scale world. Explore it in
 player or fly mode, build settlements and interiors, and simulate the lives and
@@ -116,7 +116,7 @@ machine, fill them in this order:
 
 `npm run validate:assets` reports what is still missing.
 
-Three.js is pinned to r187 (0.187.0). World generation, streaming, player movement, rendering, terrain limits, and editor settings are in `editor.config.yaml`. Object definitions are in `config/objects.yaml`.
+Three.js is pinned to r188 (0.188.0). World generation, streaming, player movement, rendering, terrain limits, and editor settings are in `editor.config.yaml`. Object definitions are in `config/objects.yaml`.
 
 ## Infinite terrain streaming
 

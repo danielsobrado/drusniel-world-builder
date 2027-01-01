@@ -84,7 +84,7 @@ try {
 async function walk({ poses, seconds }) {
   const { playerController, terrainView: { renderer } } = window.__editor, { backend } = renderer;
   const frames = [], gpu = [], start = performance.now();
-  let last = null, pending = null, n = 0;
+  let last = null, pending = null, timer = null, n = 0;
   const tick = () => new Promise(resolve => requestAnimationFrame(resolve));
   while (performance.now() - start < seconds * 1000) {
     const now = await tick();
@@ -94,15 +94,13 @@ async function walk({ poses, seconds }) {
     playerController.placeAt({ x: a[0] + (b[0] - a[0]) * t, y: a[1] + (b[1] - a[1]) * t, z: a[2] + (b[2] - a[2]) * t, yaw: a[3] + turn * t, pitch: a[4] + (b[4] - a[4]) * t });
     if (last !== null) frames.push(now - last);
     last = now;
-    // Three resolves nothing while tracking is off, so it goes off only after the request.
-    if (pending) continue;
-    if (!backend.trackTimestamp) backend.trackTimestamp = ++n % 8 === 0;
-    else {
-      pending = renderer.resolveTimestampsAsync('render').then(ms => { if (ms > 0) gpu.push(ms); }, () => {}).finally(() => { pending = null; });
-      backend.trackTimestamp = false;
-    }
+    // One frame in eight, from the start of its first pass to the end of its last.
+    if (timer) {
+      pending = backend.endTimer(timer).then(time => { if (time?.delta > 0) gpu.push(time.delta); }, () => {}).finally(() => { pending = null; });
+      timer = null;
+    } else if (!pending && ++n % 8 === 0) timer = backend.beginTimer();
   }
-  backend.trackTimestamp = false;
+  if (timer) backend.endTimer(timer);
   await pending;
   const stat = v => { v.sort((x, y) => x - y); const q = p => +(v[Math.min(v.length - 1, Math.floor(p * v.length))] ?? NaN).toFixed(2); return { n: v.length, p50: q(.5), p95: q(.95), p99: q(.99), max: q(1) }; };
   const over33 = frames.filter(v => v > 33.3).length, over50 = frames.filter(v => v > 50).length;

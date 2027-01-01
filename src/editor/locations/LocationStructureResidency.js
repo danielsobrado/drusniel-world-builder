@@ -1,5 +1,6 @@
-import { Frustum, Matrix4, REVISION, Sphere, Vector3 } from 'three/webgpu';
+import { Frustum, Matrix4, Sphere, Vector3 } from 'three/webgpu';
 import { LocationStructurePrefetch } from './LocationStructurePrefetch.js';
+import { isPinnedThree } from '../../render/pinnedThree.js';
 import { PerfCounters } from '../performance/qa/PerfCounters.js';
 
 /** Keep CPU geometry intact; retire renderer-owned buffers for cold offscreen sections. */
@@ -14,7 +15,7 @@ export class LocationStructureResidency {
     this.projection = new Matrix4();
     this.sphere = new Sphere();
     this.position = new Vector3();
-    this.enabled = REVISION === '187' && renderer?.backend?.isWebGPUBackend === true && typeof renderer._geometries?.has === 'function';
+    this.enabled = isPinnedThree && renderer?.backend?.isWebGPUBackend === true && typeof renderer._geometries?.has === 'function';
     if (!this.enabled) return;
     if (settings.prefetchEnabled) this.prefetch = new LocationStructurePrefetch(renderer, settings);
     scene.traverse(mesh => {

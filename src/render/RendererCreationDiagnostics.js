@@ -62,11 +62,10 @@ export class RendererCreationDiagnostics {
       const adapter = this;
       const hook = (builder, target) => {
         previous?.(builder, target);
-        const originals = { build: builder.build, buildAsync: builder.buildAsync };
-        const restore = () => { for (const [name, original] of Object.entries(originals)) if (original) builder[name] = original; };
-        const recordBuild = (start, kind) => {
+        const build = builder.build;
+        const recordBuild = (start) => {
           if (!adapter.live) return;
-          trace.record(kind, family(target?.object ?? target ?? builder.object), trace.clock() - start,
+          trace.record('nodeBuild', family(target?.object ?? target ?? builder.object), trace.clock() - start,
             builder.fragmentShader ?? builder.computeShader);
           const samplers = (builder.fragmentShader ?? '').match(/^.*:\s*sampler.*$/gm) ?? [];
           if (samplers.length > 16 && !trace.samplerOverflow) trace.samplerOverflow = {
@@ -78,16 +77,10 @@ export class RendererCreationDiagnostics {
         };
         // One-shot wrapper: builders cannot retain a disposed diagnostic collector.
         builder.build = function (...args) {
-          restore();
+          builder.build = build;
           const start = trace.clock();
-          try { return originals.build.apply(this, args); }
-          finally { recordBuild(start, 'nodeBuild'); }
-        };
-        if (originals.buildAsync) builder.buildAsync = async function (...args) {
-          restore();
-          const start = trace.clock();
-          try { return await originals.buildAsync.apply(this, args); }
-          finally { recordBuild(start, 'nodeBuildAsyncWall'); }
+          try { return build.apply(this, args); }
+          finally { recordBuild(start); }
         };
       };
       debug.onNodeBuilderCreated = hook;

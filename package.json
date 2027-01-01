@@ -148,6 +148,7 @@
     "qa:mountain:cache": "node scripts/run-mountain-cache-browser-qa.mjs",
     "qa:mountain:import": "node scripts/run-mountain-import-browser-qa.mjs",
     "qa:world:visual": "node scripts/run-world-visual-qa.mjs",
+    "map:lore": "node scripts/suit-map-to-lore.mjs",
     "screenshots": "node scripts/reference-screenshots.mjs",
     "qa:look": "node scripts/run-environment-look-qa.mjs",
     "qa:interiors:storage": "node scripts/run-interior-storage-qa.mjs",
@@ -175,7 +176,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "straight-skeleton": "1.1.0",
-    "three": "0.187.0",
+    "three": "0.188.0",
     "three-mesh-bvh": "0.9.13"
   },
   "devDependencies": {

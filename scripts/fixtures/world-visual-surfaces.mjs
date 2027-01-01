@@ -28,8 +28,6 @@ renderer.debug.onNodeBuilderCreated=(builder,...args)=>{
    .map(u=>({uniform:u.name,name:u.node.value.name,uuid:u.node.value.uuid})),
   samplerDeclarations:[...(builder.fragmentShader??'').matchAll(/uniform\s+\w*sampler\w*\s+(\w+)/g)].map(m=>m[1])});
  const build=builder.build;builder.build=function(...params){const result=build.apply(this,params);record();return result;};
- const buildAsync=builder.buildAsync;
- if(buildAsync)builder.buildAsync=async function(...params){const result=await buildAsync.apply(this,params);record();return result;};
 };
 const scene=new THREE.Scene();scene.background=new THREE.Color(0);
 const camera=new THREE.PerspectiveCamera(68,800/600,.01,1000);camera.position.set(0,1.7,8);camera.lookAt(0,0,0);camera.updateMatrixWorld();

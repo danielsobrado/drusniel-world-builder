@@ -1,12 +1,10 @@
 import { gpuTransferAudit } from '../render/diagnostics/GpuTransferAudit.js';
 import { TerrainResidentLayers } from './materials/TerrainResidentLayers.js';
-import { gpuTimingRequested } from '../config/GpuTimingPolicy.js';
 import { frame as frameArchitecture } from '../config/FrameArchitecture.js';
 import { pruneRegionalMaterials } from './performance/RegionalMaterialCache.js';
 import { DRAW_PRIORITY } from '../render/preparation/DrawPreparationPriority.js';
 import { FULL_TERRAIN_FEATURES, terrainSlotRegionalProfile } from './materials/TerrainRegionalFeatures.js';
 import * as THREE from 'three/webgpu';
-import { installCompressedTextureAccounting } from '../render/compressedTextureAccounting.js';
 import { installUnusedSamplerPruning } from '../render/UnusedSamplerBindings.js';
 import { installSurfaceAnisotropy } from '../render/SurfaceAnisotropyController.js';
 import { installEmptyDrawSkip } from '../render/skipEmptyDraws.js';
@@ -443,9 +441,7 @@ export class InfiniteTerrainView {
       forceWebGL: rendererConfig.forceWebGL,
       powerPreference: rendererConfig.powerPreference ?? 'high-performance',
       requiredLimits: this.requiredLimits,
-      trackTimestamp: gpuTimingRequested(),
     });
-    installCompressedTextureAccounting(this.renderer);
     this.samplerPruning = installUnusedSamplerPruning(this.renderer);
     this.emptyDrawSkip = installEmptyDrawSkip(this.renderer);
     installOpaqueShadowColor(this.renderer);

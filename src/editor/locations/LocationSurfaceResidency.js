@@ -1,4 +1,4 @@
-import { REVISION } from 'three/webgpu';
+import { isPinnedThree } from '../../render/pinnedThree.js';
 import { AttributeType } from 'three/src/renderers/common/Constants.js';
 import { collectLocationAtmosphereTargets } from './LocationAtmosphereResidency.js';
 import { collectLocationTownAttributes } from './LocationTownResidency.js';
@@ -28,7 +28,7 @@ function bytes(texture) {
 export class LocationSurfaceResidency {
   constructor(surface, renderer, settings, pause = nextFrame) {
     Object.assign(this, { surface, renderer, settings, pause });
-    this.enabled = REVISION === '187' && renderer?.backend?.isWebGPUBackend === true
+    this.enabled = isPinnedThree && renderer?.backend?.isWebGPUBackend === true
       && typeof renderer._textures?.has === 'function' && typeof renderer.initTexture === 'function';
     this.memoryPolicy = new LocationSurfaceMemoryPolicy(settings);
     this.exitWarmup = new LocationSurfaceExitWarmup(settings);

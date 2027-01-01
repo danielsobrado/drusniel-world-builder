@@ -12,36 +12,39 @@ export function recordUntrackedCompute(backend, name, passes) {
   capture.untracked.set(name, entry);
 }
 
-/** Observes submitted compute groups using the renderer's existing timestamp owner. */
+/** Observes submitted compute groups with a GPU timer round each. */
 export class ComputeTimestampCapture {
   constructor(backend, isActive, now = () => performance.now()) {
     this.backend = backend;
     this.isActive = isActive;
-    this.groups = new Map();
+    this.groups = [];
+    this.open = new Map();
     this.untracked = new Map();
     this.expected = 0;
     this.originalBegin = backend.beginCompute;
     this.originalFinish = backend.finishCompute;
     this.begin = group => {
-      const active = isActive();
-      const started = active ? now() : null;
-      if (active) this.expected++;
-      const result = this.originalBegin.call(backend, group);
-      if (active) {
-        const uid = backend.getTimestampUID(group);
-        if (typeof uid === 'string' && uid.startsWith('c:') && !this.groups.has(uid)) {
-          const nodes = Array.isArray(group) ? group : [group];
-          const names = nodes.map(node => node?.name?.trim() || 'unnamed');
-          this.groups.set(uid, { name: names.join(' + '), family: computeWorkloadFamily(names), started, finished: false, cpuMs: null });
-        }
+      if (!isActive()) return this.originalBegin.call(backend, group);
+      const started = now();
+      this.expected++;
+      const timer = backend.beginTimer();
+      try { return this.originalBegin.call(backend, group); }
+      finally {
+        const names = (Array.isArray(group) ? group : [group]).map(node => node?.name?.trim() || 'unnamed');
+        const entry = { name: names.join(' + '), family: computeWorkloadFamily(names), started, finished: false, cpuMs: null,
+          time: backend.endTimer(timer) };
+        // A frame that is never read must not leave a rejection unhandled.
+        entry.time.catch(() => {});
+        this.groups.push(entry);
+        this.open.set(group, entry);
       }
-      return result;
     };
     this.finish = group => {
       const result = this.originalFinish.call(backend, group);
       if (isActive()) {
-        const entry = this.groups.get(backend.getTimestampUID(group));
-        if (entry && !entry.finished) {
+        const entry = this.open.get(group);
+        if (entry) {
+          this.open.delete(group);
           entry.finished = true;
           entry.cpuMs = Math.max(0, now() - entry.started);
         }
@@ -54,26 +57,27 @@ export class ComputeTimestampCapture {
   }
 
   static supported(backend) {
-    return ['beginCompute', 'finishCompute', 'getTimestampUID', 'hasTimestampQuery', 'getTimestamp']
+    return ['beginCompute', 'finishCompute', 'beginTimer', 'endTimer']
       .every(name => typeof backend?.[name] === 'function');
   }
 
   reset() {
     this.expected = 0;
-    this.groups.clear();
+    this.groups = [];
+    this.open.clear();
     this.untracked.clear();
   }
 
   snapshot() {
-    return { expected: this.expected, groups: new Map(this.groups), untracked: Object.fromEntries(this.untracked) };
+    return { expected: this.expected, groups: [...this.groups], untracked: Object.fromEntries(this.untracked) };
   }
 
-  read({ expected, groups, untracked = {} }) {
+  async read({ expected, groups, untracked = {} }) {
     const passes = Object.create(null);
     const observations = [];
     let measured = 0;
-    for (const [uid, entry] of groups) {
-      const ms = entry.finished && this.backend.hasTimestampQuery(uid) ? this.backend.getTimestamp(uid) : null;
+    for (const entry of groups) {
+      const ms = entry.finished ? (await entry.time)?.delta : null;
       const valid = Number.isFinite(ms) && ms >= 0;
       observations.push({ family: entry.family, gpuMs: valid ? ms : null, cpuMs: entry.cpuMs });
       if (!valid) continue;

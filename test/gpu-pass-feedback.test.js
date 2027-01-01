@@ -90,17 +90,16 @@ test('renderer binding disposal does not remove another owner', () => {
   assert.equal(readGpuFeedback(renderer, 'world', 101), null);
 });
 test('sample owner resolves asynchronously and keeps only the latest runtime sample', async () => {
-  const backend = { isWebGPUBackend: true, trackTimestamp: true, beginRender() {},
-    getTimestampUID: context => context.id, getTimestamp: () => 2 };
+  const backend = { isWebGPUBackend: true, hasTimestamp: true, beginRender() {},
+    beginTimer: () => ({}), endTimer: async () => ({ delta: 2 }) };
   const original = backend.beginRender;
-  const renderer = { backend, resolveTimestampsAsync: () => Promise.resolve() };
+  const renderer = { backend };
   const profiler = new GpuPassProfiler(renderer, { requested: true, sampleEvery: 1, retainHistory: false });
   for (let i = 1; i <= 3; i++) {
     profiler.beginFrame(i * 100);
     profiler.markScope('world');
     backend.beginRender({ id: i, renderTarget: { texture: { name: 'Adaptive SSR Trace' } } });
     profiler.endFrame();
-    assert.equal(backend.trackTimestamp, false);
     await profiler.pending;
   }
   assert.equal(profiler.samples.length, 1);
@@ -117,13 +116,14 @@ test('sample owner resolves asynchronously and keeps only the latest runtime sam
   assert.equal(backend.beginRender, original);
   assert.equal(profiler.latestSample, null);
 });
-test('synchronous timestamp failure disables sampling without leaving tracking on', () => {
-  const backend = { isWebGPUBackend: true, trackTimestamp: true, beginRender() {} };
-  const profiler = new GpuPassProfiler({ backend, resolveTimestampsAsync() { throw Error('unavailable'); } }, { requested: true });
+test('a failed readback disables sampling', async () => {
+  const backend = { isWebGPUBackend: true, hasTimestamp: true, beginRender() {}, beginTimer: () => ({}), endTimer: async () => { throw Error('unavailable'); } };
+  const profiler = new GpuPassProfiler({ backend }, { requested: true });
   profiler.beginFrame(100);
+  backend.beginRender({ id: 1 });
   profiler.endFrame();
+  await profiler.pending;
   assert.equal(profiler.error, 'unavailable');
-  assert.equal(backend.trackTimestamp, false);
   profiler.beginFrame(200);
   assert.equal(profiler.active, false);
   profiler.dispose();
@@ -183,9 +183,9 @@ test('recovery requires distinct low-cost observations, and scope changes reject
 });
 
 test('profiler exposes only completed gameplay-window passes, not preparation or failed draws', async () => {
-  const backend = { isWebGPUBackend: true, trackTimestamp: true, beginRender() {},
-    getTimestampUID: context => context.id, getTimestamp: uid => uid, hasTimestampQuery: uid => uid !== 99 };
-  const profiler = new GpuPassProfiler({ backend, resolveTimestampsAsync: () => Promise.resolve() }, { requested: true, sampleEvery: 1 });
+  const backend = { isWebGPUBackend: true, hasTimestamp: true, beginRender({ id }) { this.id = id; },
+    beginTimer: () => ({}), async endTimer() { return this.id === 99 ? null : { delta: this.id }; } };
+  const profiler = new GpuPassProfiler({ backend }, { requested: true, sampleEvery: 1 });
   profiler.beginFrame(100);
   backend.beginRender({ id: 10, renderTarget: { texture: { name: 'ShadowMapFarCascade' } } });
   profiler.beginGameplay('world');
@@ -214,9 +214,9 @@ test('auxiliary thresholds are independently configurable and validated', () => 
 
 test('runtime staggering visits alternate phases without changing the QA cadence', async () => {
   const captures = async staggerSamples => {
-    const backend = { isWebGPUBackend: true, trackTimestamp: true, beginRender() {},
-      getTimestampUID: context => context.id, getTimestamp: () => 1 };
-    const profiler = new GpuPassProfiler({ backend, resolveTimestampsAsync: () => Promise.resolve() },
+    const backend = { isWebGPUBackend: true, hasTimestamp: true, beginRender() {},
+      beginTimer: () => ({}), endTimer: async () => ({ delta: 1 }) };
+    const profiler = new GpuPassProfiler({ backend },
       { requested: true, sampleEvery: 4, staggerSamples });
     const frames = [];
     for (let frame = 0; frame < 18; frame++) {
