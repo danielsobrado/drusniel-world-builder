@@ -424,6 +424,7 @@ export function applyLocalizedWetness({
 
   // Guard against any non-finite roughness values on WebGPU.
   return {
+    damp,
     albedo: outAlbedo,
     roughness: clamp(outRoughness, 0.36, 0.98),
     f0: clamp(outF0, 0.02, 0.9),

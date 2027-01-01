@@ -173,6 +173,7 @@ function highlight(normal, toLight, roughness) {
  * @param {boolean} [surface.daylight] the geometry carries a day bake, and the hour lights it
  */
 export function shadeSurface({
+  entrance = null, wet = null, wetCoat = 0,
   albedo, normal, roughness, f0 = 0.04, metalness = 0, wrap = 0.12, emissive = vec3(0), sheen = 0, daylight = false,
 }) {
   const wrapped = (n, l) => clamp(dot(n, l).add(wrap).div(float(1).add(wrap)), 0, 1);
@@ -263,7 +264,19 @@ export function shadeSurface({
   const desatShare = smoothstep(0.65, 3.2, directLuma).mul(0.42);
   const totalDiffuse = ambient.add(mix(softDirect, highlightTarget, desatShare));
 
-  return carriedAir(diffuseAlbedo.mul(totalDiffuse).add(specular).add(reflection).add(emissive));
+  let lit = diffuseAlbedo.mul(totalDiffuse).add(specular).add(reflection);
+  const film = wet && wetCoat ? wet.mul(wetCoat) : null;
+  if (film) {
+    const waterFresnel = mix(float(0.0204), float(1), grazing).mul(film).mul(specAO);
+    const sky = mix(locationLight.ambientDown, locationLight.ambientUp, mirrored.y.mul(0.5).add(0.5));
+    const coat = antialiasSpecularRoughness(float(0.16), normal);
+    const glint = direction => dot(mirrored, direction).clamp(0, 1).pow(float(2).div(coat.mul(coat).max(0.02)));
+    const reflected = sky.add(bakedLight.mul(directionality).mul(glint(toLight)))
+      .add(carried.mul(glint(carriedDirection)));
+    lit = mix(lit, reflected, waterFresnel);
+  }
+  if (entrance) lit = lit.add(entrance.shade(normal, diffuseAlbedo, film ?? 0, viewDirection));
+  return carriedAir(lit.add(emissive));
 }
 
 /** The node material every location surface uses: unlit by the scene, fogged by it. */

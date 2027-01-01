@@ -1,3 +1,4 @@
+import { validateEntranceLight } from './EntranceVolume.js';
 import { validateOptics } from './IndoorOptics.js';
 import { hashString } from '../../sim/util/seededRng.js';
 import { checkFactions } from './settlementFaction.js';
@@ -30,6 +31,7 @@ export function resolveLocationCatalog(source, { generatorKeys, quality = null }
   const root = source?.instancedLocations;
   if (!root) throw new Error('Instanced locations: config has no `instancedLocations` section.');
   validateOptics(root.indoorOptics);
+  validateEntranceLight(root.entranceLight);
   const generators = new Set(generatorKeys);
   const tier = quality && root.quality.tiers[quality] ? quality : root.quality.default;
   const qualityTier = need(root.quality.tiers, tier, 'quality tier', 'quality.default');
@@ -94,6 +96,7 @@ export function resolveLocationCatalog(source, { generatorKeys, quality = null }
       voxel: archetype.voxel * qualityTier.voxelScale,
       lighting,
       indoorOptics: root.indoorOptics,
+      entranceLight: root.entranceLight,
       atmosphere: need(root.atmosphereProfiles, archetype.atmosphereProfile, 'atmosphere profile', owner),
       themeKey: archetype.loadingTheme,
       theme: need(root.loadingThemes, archetype.loadingTheme, 'loading theme', owner),

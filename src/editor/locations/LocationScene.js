@@ -1,4 +1,7 @@
-import { IndoorOptics } from './IndoorOptics.js';
+import { canSubmitSynchronousCompute } from '../../render/preparation/SynchronousComputeSubmission.js';
+import { EntranceLight } from './EntranceLight.js';
+import { entranceSources } from './EntranceVolume.js';
+import { IndoorOptics, exteriorExits } from './IndoorOptics.js';
 import * as THREE from 'three/webgpu';
 import { generateLocation } from './LocationBuilder.js';
 import { prepareLocationSurface } from './gen/LocationSurfacePreparation.js';
@@ -43,7 +46,7 @@ export class LocationScene {
    * @param {?import('../people/PeopleLibrary.js').PeopleLibrary} [options.people] without it nobody is seen
    * @param {?import('../people/made/BodyShop.js').BodyShop} [options.bodies] makes better bodies for them
    */
-  static async prepare({ site, generator, quality, baseUrl, renderer, camera, progress, hour = NOON, people = null, bodies = null, decorationBudget = null, structureBudget = null, atmosphericBudget = null, signal }) {
+  static async prepare({ site, resolveSite, generator, quality, baseUrl, renderer, camera, progress, hour = NOON, people = null, bodies = null, decorationBudget = null, structureBudget = null, atmosphericBudget = null, signal }) {
     const location = new LocationScene(site);
     const isIceSite = site.materials?.terrain?.kind === 'ice';
     const isStoneholdSite = Boolean(site.archetypeKey?.startsWith('stonehold') || site.id?.includes('stonehold'));
@@ -54,13 +57,6 @@ export class LocationScene {
       await progress('load-assets');
       location.materials = new LocationMaterials({ baseUrl, anisotropy: renderer.getMaxAnisotropy?.() ?? 8 });
       const siteWind = site.params?.snow?.wind ?? [0.6, 0.8];
-      const materials = await location.materials.create(site.materials, quality, {
-        usePostMrt: enableLocationPost,
-        wind: siteWind,
-        hasPeaks: Boolean(site.lighting?.sky?.peaks),
-        daylight: Boolean(site.lighting?.daylight),
-      });
-
       const cast = site.params?.people ? await people?.open() : null;
 
       await progress('build-geometry');
@@ -68,6 +64,23 @@ export class LocationScene {
       const builder = generateLocation(site, generator);
       if (!builder.spawns.entry) throw new Error(`Location "${site.id}" generated no entry spawn.`);
       if (builder.exits.length === 0) throw new Error(`Location "${site.id}" generated no exit.`);
+
+      const settings = site.entranceLight;
+      const switches = new URLSearchParams(globalThis.location?.search);
+      if (settings && !builder.grid.open && renderer.backend?.device && canSubmitSynchronousCompute(renderer)
+        && switches.get('entranceLight') !== '0') {
+        const exits = exteriorExits(builder.exits, site.links, resolveSite ?? (() => ({ lighting: {} })));
+        const sources = entranceSources(exits, builder.grid, settings);
+        if (sources.length) location.entrance = new EntranceLight(sources, settings);
+      }
+      const materials = await location.materials.create(site.materials, quality, {
+        entrance: location.entrance,
+        wetCoat: switches.get('wetRock') === '0' ? 0 : settings?.wetCoat ?? 0,
+        usePostMrt: enableLocationPost,
+        wind: siteWind,
+        hasPeaks: Boolean(site.lighting?.sky?.peaks),
+        daylight: Boolean(site.lighting?.daylight),
+      });
 
       const structure = !builder.grid.open && !site.lighting.sky && !builder.reflectors.length ? structureBudget : null;
       const preparedSurface = structure?.generationEnabled || structure?.lightingEnabled
@@ -96,6 +109,7 @@ export class LocationScene {
 
       const buildOptions = {
         materials,
+        entrance: location.entrance,
         absorption: site.lighting.absorption,
         bakeGain: site.lighting.bakeGain ?? 1,
         indirectBounce: site.lighting.indirectBounce ?? null,
@@ -111,6 +125,7 @@ export class LocationScene {
         ? await builder.buildCooperatively(buildOptions, { signal, sliceMs: structureBudget.lightingSliceMs })
         : builder.build(buildOptions);
       location.scene.add(group);
+      location.entrance?.submit(renderer);
       signal?.throwIfAborted();
       if (structure?.portalEnabled && !enableLocationPost && !materials.terrain?.ice
           && !materials.terrain.material.transparent && !materials.terrain.material.transmission
@@ -245,6 +260,7 @@ export class LocationScene {
     // Compilation can overlap a different active location. Only the drawing scene owns the uniforms.
     if (!this.lightingActive) this.applyLighting(camera.position);
     this.daylight?.apply(outside);
+    this.entrance?.update(outside);
     const offset = this.site.lighting.carried.sideOffset ?? 0;
     const lamp = locationLight.carriedPosition.value.copy(camera.position);
     if (offset) lamp.addScaledVector(this.lampRight.set(1, 0, 0).applyQuaternion(camera.quaternion), offset);
@@ -283,6 +299,7 @@ export class LocationScene {
     this.postProcessing?.dispose();
     this.postProcessing = null;
     this.lightPool?.dispose();
+    this.entrance?.dispose();
     this.residents?.dispose();
     this.residents = null;
     this.structureResidency?.dispose();

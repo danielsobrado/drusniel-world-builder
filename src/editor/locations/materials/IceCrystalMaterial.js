@@ -5,6 +5,7 @@ import {
   smoothstep, vec2, vec3, vec4, viewportDepthTexture, viewportOpaqueMipTexture, viewportSafeUV,
 } from 'three/tsl';
 import { REFLECTION_CLASSES, assignMaterialData } from '../../../render/postprocessing/PostProcessingMaterialData.js';
+import { icePath, spectralIce, transmission as iceTransmission } from './ice/IceTransmission.js';
 import { ICE_F0, ICE_IOR, iceIridescence, schlickFresnel } from './ice/IceBrdf.js';
 import { iceGloss } from './ice/IceGloss.js';
 import { iceInterior } from './ice/IceInterior.js';
@@ -138,7 +139,8 @@ export function createIceCrystalMaterial(name, {
   const deepCol = color(profile.deepColor ?? '#0a2a4c');
 
   let transmitted = vec3(0);
-  let effectiveThickness = bakedThickness.mul(mix(float(1.45), float(0.75), ndv));
+  const path = icePath(bakedThickness, normal, into);
+  let effectiveThickness = spectralIce ? path : bakedThickness.mul(mix(float(1.45), float(0.75), ndv));
   let transmissionShare = float(0);
 
   if (transmission) {
@@ -168,7 +170,8 @@ export function createIceCrystalMaterial(name, {
 
     const opticalDelta = clamp(mix(baseBehindDist, refrBehindDist, behindValid).sub(surfaceDist), 0.06, 6.0);
     // Combine real behind-surface depth with baked thickness so thin icicles stay translucent and thick ice deepens.
-    effectiveThickness = clamp(opticalDelta.mul(0.38).add(bakedThickness.mul(0.72)), 0.08, 3.6);
+    effectiveThickness = spectralIce ? path.min(opticalDelta.max(0.08))
+      : clamp(opticalDelta.mul(0.38).add(bakedThickness.mul(0.72)), 0.08, 3.6);
 
     const blurMip = clamp(roughness.mul(5.5).add(scatter.mul(2.4)).add(effectiveThickness.mul(0.28)), 0, 5.2);
     const sceneR = viewportOpaqueMipTexture(safeUvR, blurMip).r;
@@ -177,7 +180,8 @@ export function createIceCrystalMaterial(name, {
     const refractedScene = vec3(sceneR, sceneG, sceneB);
 
     // Beer-Lambert extinction + Total Internal Reflection darkening at extreme grazing angles.
-    const beer = exp(absorption.mul(effectiveThickness.mul(1.25)).negate());
+    const beer = spectralIce ? iceTransmission(absorption, effectiveThickness, scatter)
+      : exp(absorption.mul(effectiveThickness.mul(1.25)).negate());
     const tir = smoothstep(0.06, 0.38, ndv).oneMinus().mul(0.45);
     const bodyDepth = mix(thinCol, deepCol, clamp(effectiveThickness.div(2.2), 0, 1));
     // Blend refracted scene with luminous glacial body scatter; thin crystal tips stay crisp glass-aqua.
@@ -187,7 +191,8 @@ export function createIceCrystalMaterial(name, {
     transmissionShare = clarity;
   } else {
     // Low-tier opaque crystal fallback (zero viewport texture copy).
-    const beer = exp(absorption.mul(effectiveThickness.mul(1.35)).negate());
+    const beer = spectralIce ? iceTransmission(absorption, effectiveThickness, scatter)
+      : exp(absorption.mul(effectiveThickness.mul(1.35)).negate());
     transmitted = mix(deepCol, thinCol, beer).mul(locationLight.ambientUp.mul(1.4).add(bakedLight.mul(0.65)));
     transmissionShare = float(0.42);
   }

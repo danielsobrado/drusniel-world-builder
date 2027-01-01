@@ -441,6 +441,7 @@ export class LocationBuilder {
     structureBudget = null,
     preparedSurface = null,
     bouncePool = null,
+    entrance = null,
   }) {
     const group = new THREE.Group();
     const preparedProps = [];
@@ -483,6 +484,7 @@ export class LocationBuilder {
         yield;
       }
 
+      if (entrance) yield* entrance.prepare(this.grid, propGrid);
       const surface = preparedSurface ?? extractSurface(this.grid);
       if (materials.terrain?.ice > 0) {
         // Feature-preserving Taubin smoothing removes 0.5 m voxel quad faceting on curved ice walls & pillars.

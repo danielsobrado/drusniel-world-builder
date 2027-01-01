@@ -3,6 +3,7 @@ import {
   positionWorld, refract, saturation, smoothstep, vec3, vec4,
 } from 'three/tsl';
 import { REFLECTION_CLASSES, assignMaterialData } from '../../../render/postprocessing/PostProcessingMaterialData.js';
+import { icePath, spectralIce, transmission } from './ice/IceTransmission.js';
 import { iceCaustics } from './ice/IceCaustics.js';
 import { iceCover, weatheringCrust } from './ice/IceCover.js';
 import { iceGloss } from './ice/IceGloss.js';
@@ -56,6 +57,7 @@ const MICRO_FINE = 1.3, MICRO_FINE_SHARE = 0.65;
 export function createGlacierIceMaterial(name, {
   profile,
   maps,
+  entrance = null,
   stoneProfile = null,
   layers = 3,
   masked = true,
@@ -90,9 +92,11 @@ export function createGlacierIceMaterial(name, {
   const scatter = clamp(strata.milk.add(profile.cloud).add(bubbles.mul(BUBBLE_SCATTER)).add(crust), 0, 1);
 
   const gloss = iceGloss({ normal, f0: ICE_F0, open: sky, reflection: profile.reflection, bakedLight });
-  const reach = thickness.mul(profile.depthRate).mul(mix(float(GRAZE_DEPTH), float(1), gloss.facing))
+  const path = icePath(thickness, normal, into);
+  const reach = spectralIce ? path.mul(profile.depthRate) : thickness.mul(profile.depthRate).mul(mix(float(GRAZE_DEPTH), float(1), gloss.facing))
     .mul(occlusion.oneMinus().mul(CREVICE_DEPTH).add(1));
-  const transmit = exp(absorption.mul(reach.mul(scatter.oneMinus()).add(MIN_PATH)).negate());
+  const transmit = spectralIce ? transmission(absorption, path, scatter)
+    : exp(absorption.mul(reach.mul(scatter.oneMinus()).add(MIN_PATH)).negate());
   const deep = scatter.oneMinus().mul(exp(reach.div(-DARK_DEPTH)).oneMinus());
   let albedo = saturation(mix(color(profile.thinColor).mul(transmit), color(profile.deepColor), deep), profile.saturation)
     .mul(gloss.fresnel.oneMinus());
@@ -148,8 +152,11 @@ export function createGlacierIceMaterial(name, {
   const mirrored = gloss.mirrored.mul(smooth.mul(smooth)).mul(occlusion.mul(occlusion)).mul(covered.bare);
 
   // Thin ice backlit glow + animated refracted glacial caustics + crystalline edge glints.
-  const through = covered.albedo.mul(locationLight.ambientUp.add(locationLight.ambientDown))
-    .mul(exp(thickness.mul(-THIN_FALLOFF))).mul(covered.bare).mul(profile.translucency);
+  const backlight = locationLight.ambientUp.add(locationLight.ambientDown);
+  const through = (spectralIce
+    ? backlight.mul(transmit).mul(gloss.fresnel.oneMinus()).mul(scatter.oneMinus())
+    : covered.albedo.mul(backlight).mul(exp(thickness.mul(-THIN_FALLOFF))))
+    .mul(covered.bare).mul(profile.translucency);
   const caustics = iceCaustics({
     point, normal: covered.normal, packMap, bakedLight, bakedDirection, occlusion,
     bare: covered.bare, near, strength: profile.caustics ?? 0.38,
@@ -182,7 +189,10 @@ export function createGlacierIceMaterial(name, {
     bare: covered.bare,
   });
 
-  const material = createLocationMaterial(name, shaded);
+  const radiance = entrance
+    ? shaded.add(entrance.shade(covered.normal, covered.albedo, smooth.mul(covered.bare), viewDirection))
+    : shaded;
+  const material = createLocationMaterial(name, radiance);
   assignMaterialData(material, {
     roughness: profile.roughness ?? 0.14,
     reactive: 0.08,

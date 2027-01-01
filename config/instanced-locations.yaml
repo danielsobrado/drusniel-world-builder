@@ -5,6 +5,15 @@
 schemaVersion: 2
 
 instancedLocations:
+  entranceLight:
+    side: 32
+    reach: 8
+    height: 1.65
+    tint: '#d1e6ff'
+    gain: 0.48
+    haze: 0.034
+    samples: 5
+    wetCoat: 0.65
   indoorOptics:
     stops: 0.34
     enterSeconds: 1.35

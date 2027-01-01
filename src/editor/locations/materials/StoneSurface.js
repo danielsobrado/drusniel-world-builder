@@ -96,6 +96,7 @@ export function stoneSurface(profile, maps, mask = null, mask2 = null) {
   if (!profile.water && !(profile.metalness > 0.2) && (profile.roughness ?? 1) >= 0.75) {
     roughness = max(roughness, float(Math.max(0.72, (profile.roughness ?? 1) * 0.78)));
   }
+  let film = float(0);
   let f0 = float(profile.f0 ?? 0.04);
   let metalness = float(profile.metalness ?? 0);
   let emissive = vec3(0);
@@ -246,11 +247,13 @@ export function stoneSurface(profile, maps, mask = null, mask2 = null) {
       const wet = applyLocalizedWetness({
         albedo, roughness, f0, macro, midPatch, mask, profile,
       });
+      film = wet.damp;
       albedo = wet.albedo;
       roughness = wet.roughness;
       f0 = wet.f0;
     } else {
       const damp = mask.y.mul(smoothstep(0.25, 0.75, macro.add(mask.y.mul(0.45))));
+      film = damp;
       albedo = albedo.mul(mix(float(1), float(0.68), damp));
       roughness = mix(roughness, float(0.42), damp);
     }
@@ -353,16 +356,18 @@ export function stoneSurface(profile, maps, mask = null, mask2 = null) {
     wrap = mix(wrap, float(0.58), lying);
   }
 
-  return { albedo, normal, roughness, f0, metalness, emissive, wrap };
+  const wet = mask && !profile.woodGrain && !profile.water && !(profile.metalness > 0.2)
+    ? film.clamp(0, 1).mul(metalness.oneMinus().max(0)) : null;
+  return { albedo, normal, roughness, f0, metalness, emissive, wrap, wet };
 }
 
 /** @returns {MeshBasicNodeMaterial} a stone-family material for a location mesh */
-export function createStoneMaterial(name, profile, maps, { masked = true, daylight = false } = {}) {
+export function createStoneMaterial(name, profile, maps, { masked = true, daylight = false, entrance = null, wetCoat = 0 } = {}) {
   const surface = stoneSurface(
     profile,
     maps,
     masked ? attribute('surfMask', 'vec4') : null,
     masked ? attribute('surfMask2', 'vec4') : null,
   );
-  return createLocationMaterial(name, shadeSurface({ ...surface, daylight }));
+  return createLocationMaterial(name, shadeSurface({ ...surface, daylight, entrance, wetCoat }));
 }

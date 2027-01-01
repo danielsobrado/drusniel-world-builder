@@ -181,6 +181,7 @@ export class LocationRuntime {
       await nextPaint();
       this.covered = true;
       const next = await LocationScene.prepare({
+        resolveSite: id => this.catalog.site(id),
         site: await this.#furnished(site), generator, quality: this.catalog.quality, baseUrl: this.baseUrl, renderer: this.renderer,
         camera: player.camera, decorationBudget: this.decorationBudget, structureBudget: this.structureBudget, atmosphericBudget: this.atmosphericBudget,
         signal: preparation.signal, hour: this.readSky()?.hour, people: this.people, bodies: this.bodies,
