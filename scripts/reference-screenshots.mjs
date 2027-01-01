@@ -34,7 +34,7 @@ const scenes = wanted.map((id) => {
 const TAKE = {
   async world(page, { world, at, burg, along, yaw, hour, weather, mode, heightAboveGround, pitch, fov }) {
     if (world === 'ilondar') await page.evaluate(async () => { const qa = window.__worldVisualQa; if (qa.world !== 'ilondar') await qa.loadWorld('ilondar'); });
-    const place = at ? { x: at[0], z: at[1], yaw } : await page.evaluate(townStreetPose, { burg, along });
+    const place = at ? { x: at[0], z: at[1], yaw } : await page.evaluate(townStreetPose, { burgId: burg, along });
     const pose = { world, mode, ...place, heightAboveGround, pitch, fov, hour, weather };
     await page.evaluate(async ({ pose, settle, clock }) => {
       const qa = window.__worldVisualQa;

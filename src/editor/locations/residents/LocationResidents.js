@@ -11,12 +11,18 @@ const CHEST = 1;
 const MAX_STEP = 0.25;
 const DARK = Object.freeze({ suns: [], sky: 0 });
 
+/** Which way the light comes from along x and z, for a way as long as 1 whose height is then known. */
+function lean(dir, at) {
+  const length = Math.hypot(dir[at], Math.max(0, dir[at + 1]), dir[at + 2]) || 1;
+  return [dir[at] / length, dir[at + 2] / length];
+}
+
 /** What light falls on a walker at each point of the ways. */
 function lightWays({ points }, { grid, lights, dayBake }, { absorption, bakeGain = 1 }) {
   const positions = new Float32Array(points.flatMap(({ x, y, z }) => [x, y + CHEST, z])), normals = new Float32Array(points.flatMap(() => [0, 1, 0]));
   const { light, dir, shade } = bakeLighting({ grid, positions, normals, lights, iceAt: () => 0, wrapAt: () => 1, absorption });
   const day = dayBake ? finishLocationSteps(dayBake.vertices(positions, normals, { array: shade, size: SHADE_SIZE })) : null;
-  return points.map((_, index) => ({ lamps: Array.from(light.subarray(index * 3, index * 3 + 3), (value) => value * bakeGain), toward: [dir[index * 3], dir[index * 3 + 2]], ...(day ? readDay(day, index) : DARK) }));
+  return points.map((_, index) => ({ lamps: Array.from(light.subarray(index * 3, index * 3 + 3), (value) => value * bakeGain), toward: lean(dir, index * 3), ...(day ? readDay(day, index) : DARK) }));
 }
 
 /** The people one sees in a location: their routines, drawn in the light of the place by the people library once `embody` is done. */

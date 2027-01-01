@@ -125,20 +125,23 @@ test('the building round the viewer is found, kept while standing, and found lat
     getGenerator: () => ({ ensureSettlementField: () => ({ entriesNear: () => [{ entry }] }) }),
     terrainView: { worldStore: { tileSize: 2 } },
   });
-  assert.equal(ambience.shelterAt(0, 1, 0, 0), null, 'not planned yet');
+  assert.equal(ambience.shelterAt({ x: 0, y: 1, z: 0 }, 0), null, 'not planned yet');
   entry.plan = { buildings: [{ x: 0, z: 0, width: 6, depth: 4, yaw: 0, pad: 0, kind: 'house', variant: 0 }] };
-  assert.equal(ambience.shelterAt(0, 1, 0, 0.5), null, 'searched at most once a second');
-  const house = ambience.shelterAt(0, 1, 0, 0.6);
+  assert.equal(ambience.shelterAt({ x: 0, y: 1, z: 0 }, 0.5), null, 'searched at most once a second');
+  const house = ambience.shelterAt({ x: 0, y: 1, z: 0 }, 0.6);
   assert.ok(house, 'found without moving');
-  assert.equal(ambience.shelterAt(20, 1, 0, 0), null, 'out of doors');
+  assert.equal(ambience.shelterAt({ x: 20, y: 1, z: 0 }, 0), null, 'out of doors');
+  assert.ok(ambience.shelterAt({ x: 0, y: 1, z: 0 }, 0));
+  assert.equal(ambience.shelterAt({ x: 0, y: 1, z: house.halfDepth + 0.1 }, 0), null, 'left at its edge, not half a metre on');
   const system = new AmbientEffectsSystem({
     scene: new THREE.Scene(), settings: SETTINGS, getTile: () => 4, getTileSize: () => 2,
     getWater: () => null, getGroundHeight: () => 0,
   });
   assert.ok(system.indoors.extent.value.x < 0);
-  system.setIndoors(house, { x: 100, z: 0 });
+  system.setIndoors(house, { x: 100, z: 0 }, house);
   assert.equal(system.indoors.placement.value.x, house.x - 100, 'render space');
   assert.equal(system.indoors.extent.value.x, house.halfWidth);
+  assert.equal(system.indoors.extent.value.w, 1, 'well inside');
   system.setIndoors(null, { x: 0, z: 0 });
   assert.ok(system.indoors.extent.value.x < 0);
   system.dispose();

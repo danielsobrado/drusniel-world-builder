@@ -83,10 +83,21 @@ function dayLight(normal, wrapped) {
 const BAKED_LUMA = vec3(0.2126, 0.7152, 0.0722);
 const LAMP_VISIBILITY = 0.12;
 const CARRIED_ROLLOFF = 0.55;
+/** How soon the light on a surface levels off. */
+const DIRECT_ROLLOFF = 0.16;
+
+/** The walker's lamp at `distance`, before what the place's own light takes off it. */
+export function carriedReach(distance) {
+  const fade = clamp(float(1).sub(pow(distance.div(max(locationLight.carriedRange, 1e-3)), 2)), 0, 1);
+  return locationLight.carriedColor.mul(fade.mul(fade)).div(distance.mul(distance).mul(0.18).add(1));
+}
+
+/** `luma` of direct light as it is drawn. */
+export const levelledLuma = (luma) => luma.div(luma.mul(DIRECT_ROLLOFF).add(1));
 
 /** The animated lamps reinforce their shadowed bake. Keep the carried lamp strongest between light pools. */
-export function localLampResponse(localAO, daylight = null) {
-  const energy = dot(bakedLight, BAKED_LUMA), lit = daylight ? energy.add(dot(daylight, BAKED_LUMA)) : energy;
+export function localLampResponse(localAO, daylight = null, baked = bakedLight) {
+  const energy = dot(baked, BAKED_LUMA), lit = daylight ? energy.add(dot(daylight, BAKED_LUMA)) : energy;
   return {
     practical: localAO.mul(smoothstep(0, LAMP_VISIBILITY, energy)),
     carried: localAO.div(lit.mul(CARRIED_ROLLOFF).add(1)),
@@ -198,11 +209,7 @@ export function shadeSurface({
   const toCarried = locationLight.carriedPosition.sub(positionWorld);
   const carriedDistance = length(toCarried);
   const carriedDirection = toCarried.div(carriedDistance.max(1e-3));
-  const carriedFade = clamp(float(1).sub(pow(carriedDistance.div(max(locationLight.carriedRange, 1e-3)), 2)), 0, 1);
-  const carried = locationLight.carriedColor
-    .mul(carriedFade.mul(carriedFade))
-    .div(carriedDistance.mul(carriedDistance).mul(0.18).add(1))
-    .mul(response.carried);
+  const carried = carriedReach(carriedDistance).mul(response.carried);
 
   const metallic = float(metalness);
   const gloss = clamp(float(1).sub(roughness), 0, 1);
@@ -257,7 +264,7 @@ export function shadeSurface({
     .add(carried.mul(wrapped(normal, carriedDirection)))
     .add(dynDiffuse);
   const directLuma = dot(rawDirect, vec3(0.2126, 0.7152, 0.0722));
-  const compressedLuma = directLuma.div(directLuma.mul(0.16).add(1));
+  const compressedLuma = levelledLuma(directLuma);
   const softDirect = rawDirect.mul(compressedLuma.div(max(directLuma, 1e-4)));
   const warmRatio = clamp(rawDirect.r.sub(rawDirect.b).div(max(directLuma, 0.05)), 0, 1);
   const highlightTarget = mix(vec3(compressedLuma), vec3(compressedLuma).mul(vec3(1.04, 0.99, 0.90)), warmRatio);

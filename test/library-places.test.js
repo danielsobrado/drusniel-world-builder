@@ -30,7 +30,7 @@ test('a hold is peopled by the library, where its people stand and in the light 
   for (const { person, body: { figure } } of drawn) {
     assert.deepEqual([figure.x, figure.y, figure.z, figure.yaw], [person.x, person.y, person.z, person.yaw]);
     assert.ok(figure.light.every(Number.isFinite) && figure.light[7] === Math.fround(person.shown));
-    assert.equal(figure.doing === 'walk', person.here !== person.next);
+    assert.equal(figure.doing === 'walk', person.going > 0);
     done.add(figure.doing);
   }
   assert.ok(done.size > 1, [...done].join());

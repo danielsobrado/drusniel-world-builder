@@ -52,3 +52,29 @@ test('by day the streets are walked and by night only the watch is out, and nobo
     for (const { record, working } of routines.people) assert.equal(working, record.work !== null, `town ${id}: a ${record.trade} not at work`);
   }
 });
+
+test('people who stay at the same point stand beside one another, not in one another', () => {
+  const { walks, nav } = peopled[0], open = ({ x, y, z }) => [0, 1, 2, 3, 4, 5].every((turn) => nav.standAt(x + Math.sin(turn * Math.PI / 3) * 0.85, z + Math.cos(turn * Math.PI / 3) * 0.85, y + 0.3) !== null);
+  const point = walks.points.findIndex((at, index) => open(at) && walks.links[index].length > 1), home = walks.links[point][0].to ?? walks.links[point][0];
+  const people = [1, 2, 3, 4].map((seed) => ({ trade: 'contract-hauler', race: 'dwarf', seed, hours: null, home, work: null, haunts: [point], post: null }));
+  const routines = new ResidentRoutines({ walks, people, hour: 12 });
+  const nearest = () => Math.min(...routines.people.flatMap((one, index) => routines.people.slice(index + 1).map((other) => Math.hypot(one.x - other.x, one.z - other.z))));
+  assert.ok(nearest() > 0.8, `${nearest()} m apart at first`);
+  for (let time = 0; time < 30; time += 0.1) routines.update(0.1, 12);
+  assert.ok(nearest() > 0.8 && routines.people.every(({ stride }) => stride < 0.01), `${nearest()} m apart, and nobody treads on the spot`);
+});
+
+test('whoever walks the same way falls back behind the one ahead', () => {
+  const { walks } = peopled[0], roads = walks.points.map((_, goal) => walks.towards(goal));
+  const far = roads.flatMap((leads, goal) => leads.map((_, from) => [from, goal])).find(([from, goal]) => {
+    let steps = 0;
+    for (let at = from; at >= 0 && at !== goal && steps < 20; at = roads[goal][at]) steps += 1;
+    return roads[goal][from] >= 0 && steps > 12;
+  });
+  const people = [1, 2].map((seed) => ({ trade: 'contract-hauler', race: 'dwarf', seed, hours: null, home: far[0], work: null, haunts: [far[1]], post: null }));
+  const routines = new ResidentRoutines({ walks, people, hour: 12 });
+  for (const person of routines.people) Object.assign(person, { here: far[0], next: far[0], stay: 100, pace: 1.1 });
+  for (let time = 0; time < 5; time += 0.1) routines.update(0.1, 12);
+  const [one, other] = routines.people;
+  assert.ok(one.going > 0 && other.going > 0 && Math.hypot(one.x - other.x, one.z - other.z) > 0.9);
+});

@@ -492,7 +492,7 @@ export class StylizedSkyView {
     // graph owns the output it reads the scale itself and the renderer stays
     // at its neutral 1, so only write the renderer when it tone-maps.
     writeLookGrade(look);
-    this.applyExposure(this.roomAdaptation()?.scale ?? 1);
+    this.applyExposure(this.roomAdaptation());
   }
 
   roomAdaptation() {
@@ -500,8 +500,9 @@ export class StylizedSkyView {
     return view.interiorCells?.budget?.adaptation ?? view.settlementView?.playableRooms?.air?.adaptation;
   }
 
-  applyExposure(indoorScale) {
-    sceneExposure.scale = (Number.isFinite(this.look.exposure) ? this.look.exposure : 1) * indoorScale;
+  /** Indoors the eye opens to the room, not to the storm outside. @param {?{ scale: number, indoors: number }} room */
+  applyExposure({ scale = 1, indoors = 0 } = {}) {
+    sceneExposure.scale = (Number.isFinite(this.look.exposure) ? this.look.exposure : 1) * scale * (this.look.stormOpening ?? 1) ** -indoors;
     this.exposureCompensation.value = sceneExposure.scale ** -(1 - SKY_EXPOSURE_FOLLOW);
     const renderer = this.terrainView.renderer;
     if (renderer && renderer.toneMapping !== THREE.NoToneMapping) {
@@ -548,9 +549,9 @@ export class StylizedSkyView {
           || (this.sunHazeFog && this.terrainView.scene.fog !== this.sunHazeFog.skyFog));
       this.terrainView.godRays.forestGain = this.forestAir.shafts;
     }
-    const scale = this.roomAdaptation()?.scale ?? 1;
-    if (scale !== 1 || this.indoorExposure) this.applyExposure(scale);
-    this.indoorExposure = scale !== 1;
+    const room = this.roomAdaptation(), adapted = Boolean(room && (room.scale !== 1 || room.indoors > 0));
+    if (adapted || this.indoorExposure) this.applyExposure(room);
+    this.indoorExposure = adapted;
     if (this.cloudNoiseCache && !covered) {
       const projected = cloudShadowUniforms.sunProjected.value;
       const wrapped = this.cameraWorldPosition.value;

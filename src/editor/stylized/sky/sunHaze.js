@@ -18,6 +18,7 @@ import {
   select,
   smoothstep,
 } from 'three/tsl';
+import { outdoorShareNode } from '../ambient/indoorShelter.js';
 import { frameUniform as uniform } from '../../../render/FrameUniforms.js';
 
 /**
@@ -135,7 +136,9 @@ export class SunHazeFog {
       settings,
       presence: this.presence,
     });
-    const aerial = aerialFactorNode({ distance, rise: toFragment.y, settings, densityScale: this.aerialScale });
+    // Storm air closes in within tens of metres, and none of it is in the room the viewer stands in.
+    const outdoors = outdoorShareNode(toFragment);
+    const aerial = aerialFactorNode({ distance: distance.mul(outdoors), rise: toFragment.y.mul(outdoors), settings, densityScale: this.aerialScale });
     // Distance to an orthographic camera (the editor's map view, ~250 m up) is not view depth;
     // fogging by it turned the whole editor view grey. projection[3][3] is 1 there, 0 in perspective.
     const perspective = oneMinus(cameraProjectionMatrix.element(3).w);

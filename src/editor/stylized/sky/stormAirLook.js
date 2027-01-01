@@ -102,5 +102,7 @@ export function stormAirLook(look, { storm = 0, snowShare = 0, squall = 0 } = {}
   // Rain only: snow air is already bright. A night storm opens less and stays darker than day.
   const open = (RAIN_EXPOSURE - 1) * smoothstep(0.2, 1, s) * (1 - share) * (1 - (1 - NIGHT_RAIN_OPENING) * nightness);
   result.exposure = (look.exposure ?? 1) * (1 + open);
+  // A room has its own light to open to (StylizedSkyView.applyExposure).
+  result.stormOpening = 1 + open;
   return result;
 }

@@ -9,6 +9,8 @@ const ARRIVE_DISTANCE = 1.5, TURN_RATE = 6;
 const LOOK_STEP = 2;
 /** How many times as fast as they walk somebody runs. */
 const HASTE = 3.2;
+/** How far to one side of straight back somebody gives way, in radians, so that two who meet pass each other. */
+const PASS = 0.7;
 /** Seconds a body takes to go, and the half width of somebody as a share of their height. */
 const FADES = 1.5, GIRTH = 0.2;
 
@@ -163,6 +165,18 @@ export class NpcSystem {
     }
     return seen;
   }
+  /** Nobody stands in another: both give way, each to the same side and no faster than they walk, over ground they can stand on. */
+  giveWay(entry, step) {
+    if (entry.target.meeting) return;
+    for (const other of this.entries.values()) {
+      if (other === entry || other.vigour?.slain) continue;
+      const x = entry.x - other.x, z = entry.z - other.z, distance = Math.hypot(x, z), over = GIRTH * (entry.definition.targetHeight + other.definition.targetHeight) - distance;
+      if (over < 0.01) continue;
+      const way = (distance > 0.01 ? Math.atan2(x, z) : entry.record.seed) + PASS, gone = Math.min(over, entry.speed * step);
+      const to = { x: entry.x + Math.sin(way) * gone, z: entry.z + Math.cos(way) * gone };
+      if (this.standsOn(to.x, to.z)) Object.assign(entry, to);
+    }
+  }
   place(entry) {
     const position = this.terrainView.floatingOrigin.toRender(entry.x, entry.z);
     entry.root.position.set(position.x, this.footing(entry.x, entry.z) ?? this.terrainView.getCanonicalHeight(entry.x, entry.z), position.z);
@@ -192,6 +206,7 @@ export class NpcSystem {
         const heading = Math.atan2(dx, dz), turn = Math.atan2(Math.sin(heading - entry.root.rotation.y), Math.cos(heading - entry.root.rotation.y));
         entry.root.rotation.y += turn * Math.min(1, TURN_RATE * step);
       }
+      this.giveWay(entry, step);
       this.place(entry);
       this.made.move(entry.walker, { position: entry.root.position, yaw: entry.root.rotation.y }, Math.hypot(entry.x - from.x, entry.z - from.z), step, { leg: entry.leg, swing: entry.mood === MOOD.menace ? entry.swing : null, struck: entry.vigour?.struck });
     }

@@ -133,7 +133,8 @@ export class WorldAmbience {
       const ground = this.terrainView.getCanonicalHeight(orbitFocus.x + origin.x, orbitFocus.z + origin.z);
       this.focus.y = (Number.isFinite(ground) ? ground : camera.position.y) + ORBIT_EYE_HEIGHT;
     }
-    this.system.setIndoors(this.shelterAt(this.focus.x + origin.x, this.focus.y, this.focus.z + origin.z, delta), origin);
+    const viewer = { x: this.focus.x + origin.x, y: this.focus.y, z: this.focus.z + origin.z };
+    this.system.setIndoors(this.shelterAt(viewer, delta), origin, viewer);
     const sky = this.skyView;
     if (sky?.directional && sky?.hemisphere) {
       this.system.setLight({
@@ -159,16 +160,16 @@ export class WorldAmbience {
     this.system.applyParticleBudget(particles);
   }
 
-  /** The building round a canonical point. Searched again after half a metre, or a second: a town may be planned late. */
-  shelterAt(x, y, z, delta) {
+  /** The building round a canonical point. Those near are searched again after half a metre, or a second: a town may be planned late. */
+  shelterAt({ x, y, z }, delta) {
     const last = this.shelterSearch;
     if (last) last.age += delta;
     if (!last || last.age > 1 || Math.hypot(x - last.x, z - last.z) > 0.5) {
-      const near = collectLeafShelters({ settlementField: this.getGenerator()?.ensureSettlementField?.(), x, z, radius: 0,
+      const near = collectLeafShelters({ settlementField: this.getGenerator()?.ensureSettlementField?.(), x, z, radius: 1,
         tileSize: this.terrainView.worldStore.tileSize });
-      this.shelterSearch = { x, z, age: 0, shelter: near.find(shelter => insideShelter(shelter, x, y, z)) ?? null };
+      this.shelterSearch = { x, z, age: 0, near };
     }
-    return this.shelterSearch.shelter;
+    return this.shelterSearch.near.find(shelter => insideShelter(shelter, x, y, z)) ?? null;
   }
 
   /**

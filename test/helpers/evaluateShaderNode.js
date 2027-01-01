@@ -29,7 +29,7 @@ export function evaluateShaderNode(node, { values = new Map(), derivatives = {},
     const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
     const functions = {
       oneMinus: a => 1 - a, negate: a => -a, sin: Math.sin, cos: Math.cos, floor: Math.floor, pow: Math.pow,
-      abs: Math.abs, fract: a => a - Math.floor(a), exp: Math.exp, sqrt: Math.sqrt, reciprocal: a => 1 / a,
+      abs: Math.abs, fract: a => a - Math.floor(a), sign: Math.sign, exp: Math.exp, sqrt: Math.sqrt, reciprocal: a => 1 / a,
       min: (a, b) => Math.min(a, b), max: (a, b) => Math.max(a, b), clamp,
       step: (edge, x) => (x < edge ? 0 : 1),
       mix: (a, b, t) => a * (1 - t) + b * t,

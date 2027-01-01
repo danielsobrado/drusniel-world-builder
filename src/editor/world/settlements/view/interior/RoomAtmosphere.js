@@ -51,7 +51,7 @@ export class RoomAtmosphere {
     const weight = field.enabled.value * entranceWeight(shell, x, eye[13] - origin.y, z, height, profile);
     const amount = meterRoom(shell, height, panes,
       openingFill.value.g + openingKey.value.g * windowGain.value, field.source.value.w / field.settings.power, profile);
-    this.adaptation.update(now, amount * weight);
+    this.adaptation.update(now, amount * weight, weight);
     if (!weight) return;
     this.environment.update(state, weight);
     const sun = settlementSunlight.direction.value;

@@ -13,7 +13,7 @@ import { advanceBlownStreaks, blownStreakUniforms } from './BlownStreaks.js';
 import { frostUniforms } from './FrostShading.js';
 import { grassGustSheenUniforms } from './GrassGustSheen.js';
 import { heatShimmerUniforms } from './HeatShimmer.js';
-import { indoorShelter } from './indoorShelter.js';
+import { indoorDepth, indoorShelter } from './indoorShelter.js';
 import { jungleMistUniforms } from './JungleMist.js';
 import { LocalGroundHeight } from './LocalGroundHeight.js';
 
@@ -159,10 +159,10 @@ export class AmbientEffectsSystem {
   }
 
   /** Canonical building the viewer is inside, or null out of doors. */
-  setIndoors(shelter, origin) {
+  setIndoors(shelter, origin, viewer) {
     if (!shelter) { this.indoors.extent.value.set(-1, -1, 0, 0); return; }
     this.indoors.placement.value.set(shelter.x - origin.x, shelter.z - origin.z, shelter.cos, shelter.sin);
-    this.indoors.extent.value.set(shelter.halfWidth, shelter.halfDepth, shelter.top, 0);
+    this.indoors.extent.value.set(shelter.halfWidth, shelter.halfDepth, shelter.top, indoorDepth(shelter, viewer));
   }
 
   sampleRegions(focus, origin, snowCountry, seaLevel) {

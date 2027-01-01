@@ -37,9 +37,9 @@ export class LibraryFigures {
    * @param {object} person from `ResidentRoutines`
    * @param {{ lamps: number[], sun: number, sky: number, toward: number[] }} light
    */
-  write({ figure, wear, still, activities, disc }, { x, y, z, yaw, here, next, pace, working, company, shown }, { lamps, sun, sky, toward }) {
-    const walking = here !== next;
-    Object.assign(figure, { x, y, z, yaw, speed: walking ? pace : undefined, hidden: shown <= 0 });
+  write({ figure, wear, still, activities, disc }, { x, y, z, yaw, going, working, company, shown }, { lamps, sun, sky, toward }) {
+    const walking = going > 0;
+    Object.assign(figure, { x, y, z, yaw, speed: walking ? going : undefined, hidden: shown <= 0 });
     activities.set(figure, walking ? 'walk' : working ? still : company ? 'talk' : 'idle', wear);
     figure.light.set([...lamps, sun, sky, ...toward, shown]);
     this.discs.write(disc, [x, y, z, yaw], [0, 0, 0, shown]);
