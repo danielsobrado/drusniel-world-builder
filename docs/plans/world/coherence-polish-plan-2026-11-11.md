@@ -69,7 +69,7 @@ work to land first.
    `core-taiga-off-12` boulders, `grassland-off-7` bushes, `coast-off-12`
    shore line, cloud bodies at noon, and the dusk, night and storm shots for
    the grade.
-3. Performance A/B per `docs/guides/qa/perf-qa-2026-12-22.md` for `3b7fc3c1` and `824dfa4b` (shader
+3. Performance A/B per `docs/guides/qa/perf-qa-2027-01-01.md` for `3b7fc3c1` and `824dfa4b` (shader
    terms on foliage, the finish and terrain) and for `a34eb72c` (chunk bake).
    None adds a pass, a draw, a light or a sampler.
 4. `?crownShadows=1` at the forest and town poses: frame cost, and whether
@@ -105,7 +105,7 @@ tests, captures or perf. Files were syntax-checked only.
 4. Captures of the same poses. Check first: the trunk nearest the camera in
    `core-rainforest`, `core-taiga`, `core-temperate-rainforest`; dapple and
    crown self-shadowing; whether groves read or the wood just thinned.
-5. Perf A/B per `docs/guides/qa/perf-qa-2026-12-22.md`: `?crownShadows=0` against default at the
+5. Perf A/B per `docs/guides/qa/perf-qa-2027-01-01.md`: `?crownShadows=0` against default at the
    forest and town poses; the chunk-cross run for the tree scatter change.
    Also A/B the 2026-11-12 density raises in `editor.config.yaml`, each
    revertible on its own: meadow `lod.high/medium.density` 12.6 → 14 (the
@@ -372,7 +372,7 @@ fixture. So "fold in" cannot mean "take over" for those two. Rule used below:
    `tmp/perf-browser-<platform>.lock`). Each stage adds its gates to
    `scripts/fixtures/environment-look-shots.json` in its own commit.
 4. Performance: a stage that changes terrain generation, streaming, shadows,
-   tree counts or shaders runs the A/B of `docs/guides/qa/perf-qa-2026-12-22.md` against the commit
+   tree counts or shaders runs the A/B of `docs/guides/qa/perf-qa-2027-01-01.md` against the commit
    before it, same `--warmup`. Budget, as in the coherence plan §6.4:
    `summary.phases.render.avgMs` within +0.25 ms and `gpuRender.total.avgMs`
    within +0.20 ms unless the stage states its own budget. A significant
@@ -662,7 +662,7 @@ than the façades). `npm run qa:world:visual` town shots. Town A/B.
 4. Record in the work order: the gate table with baseline and final values,
    a before/after contact sheet, and what stays open.
 5. Update `docs/guides/rendering/lighting-atmosphere-2026-11-01.md` (one haze, grade per look),
-   `docs/guides/world/biome-looks-2026-11-11.md` (soil is required), `docs/guides/qa/perf-qa-2026-12-22.md` (new metrics).
+   `docs/guides/world/biome-looks-2026-11-11.md` (soil is required), `docs/guides/qa/perf-qa-2027-01-01.md` (new metrics).
 
 ## Files this plan creates
 
@@ -694,7 +694,7 @@ Everything else edits existing files named in the stages. Reused as they are:
 ## Verification
 
 - Per stage: `npm test`; `npm run qa:look -- --only <the stage's shots>`;
-  the A/B of `docs/guides/qa/perf-qa-2026-12-22.md` where the stage says so; before/after images to
+  the A/B of `docs/guides/qa/perf-qa-2027-01-01.md` where the stage says so; before/after images to
   the user.
 - End to end (stage 10): `npm run qa:look` exits 0 on all 38 shots with every
   new gate; `npm run qa:weather:browser` passes its 14 cases;

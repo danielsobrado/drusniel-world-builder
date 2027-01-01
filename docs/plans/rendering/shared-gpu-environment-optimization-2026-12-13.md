@@ -36,7 +36,7 @@ strict validation, appropriate logging and bounded resource ownership.
 - [Ocean GPU acceptance TODO](../../queue/ocean-gpu-acceptance-todo-2026-12-25.md):
   hardware gate for the source techniques; do not promote them by association.
 - [Ocean phase II](../water/ocean-storm-phase-ii-2026-12-12.md).
-- [Player movement performance QA](../../guides/qa/perf-qa-2026-12-22.md).
+- [Player movement performance QA](../../guides/qa/perf-qa-2027-01-01.md).
 - [Compute admission](../../reports/frame-budget/gpu-compute-admission-2026-11-27.md).
 - [Measured GPU admission](../../reports/frame-budget/measured-gpu-admission-2026-11-27.md) and
   [measured auxiliary admission](../../reports/frame-budget/measured-auxiliary-gpu-admission-2026-11-27.md).

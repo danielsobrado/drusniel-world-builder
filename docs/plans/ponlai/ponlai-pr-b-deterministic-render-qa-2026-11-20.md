@@ -106,7 +106,7 @@ scripts/run-world-visual-qa.mjs
 
 ### 3.2 Existing look/lighting path
 
-[D2] already runs **38** biome/hour/weather captures (per [docs/guides/qa/perf-qa-2026-12-22.md](../../guides/qa/perf-qa-2026-12-22.md)); [D3] includes procedural grassland, forest, rainforest, wetland, coast, desert, imported tundra/glacier/snow and town, at various times and weather. Its current image comparison uses [D13]. Reusing its IDs avoids inventing poses that are not available in source.
+[D2] already runs **38** biome/hour/weather captures (per [docs/guides/qa/perf-qa-2027-01-01.md](../../guides/qa/perf-qa-2027-01-01.md)); [D3] includes procedural grassland, forest, rainforest, wetland, coast, desert, imported tundra/glacier/snow and town, at various times and weather. Its current image comparison uses [D13]. Reusing its IDs avoids inventing poses that are not available in source.
 
 [D2] also uses [D14]'s exclusive hardware browser lock, `captureVisualSource`, `prepareVisualPose`, asset readiness checks, sky/storm diagnostics, and a contact sheet.
 
@@ -122,7 +122,7 @@ PR B must not duplicate those preset cases. It needs to preserve their names and
 
 [D17] uses [D7] to require 60 consecutive ready frames by default, after warm-up, checking collision, streaming, construction and vegetation. It then measures phases and calls [D16]. At finish, [D17] attaches `gpuRender = this.gpuProfiler.report()`. [D15] samples asynchronously, by default every eight frames.
 
-[D18] already checks actual WebGPU/adapter rather than merely successful browser startup, accepts `--gpuTimings 1` and `--screenshot`, and checks asset integrity, browser errors, foreground focus and readiness. [docs/guides/qa/perf-qa-2026-12-22.md](../../guides/qa/perf-qa-2026-12-22.md) states existing matrix gates (p95 frame time 33.3 ms, hitch rate 2%, recovery and collision gates). **These gates remain authoritative.**
+[D18] already checks actual WebGPU/adapter rather than merely successful browser startup, accepts `--gpuTimings 1` and `--screenshot`, and checks asset integrity, browser errors, foreground focus and readiness. [docs/guides/qa/perf-qa-2027-01-01.md](../../guides/qa/perf-qa-2027-01-01.md) states existing matrix gates (p95 frame time 33.3 ms, hitch rate 2%, recovery and collision gates). **These gates remain authoritative.**
 
 **Important:** [D16] initializes `gpuRender` to `null` because GPU readings are attached later by [D17]. Do not infer from that literal that the profiler is disabled or broken.
 
@@ -794,7 +794,7 @@ Document exact CLI flags after implementation. Prefer `npm run qa:render-regress
 | `glacier-off-12` | [D3] | High luminance/reflectance | Extended suite, clipping awareness |
 | `forest-storm-12` | [D3] | Weather and animated shadows | Motion or controlled-time semantics |
 | `chunk-cross` | [D8, D18] | Streaming/terrain and rebase-sensitive pacing | Hardware perf, p95, hitch and recovery |
-| `settlement-approach` | [D18] and [docs/guides/qa/perf-qa-2026-12-22.md](../../guides/qa/perf-qa-2026-12-22.md) | Dense settlements, preparation and lighting | Hardware perf + focus and preparation gates |
+| `settlement-approach` | [D18] and [docs/guides/qa/perf-qa-2027-01-01.md](../../guides/qa/perf-qa-2027-01-01.md) | Dense settlements, preparation and lighting | Hardware perf + focus and preparation gates |
 | PP rebase route | [D9, D11] | TAA reset and history correctness | No stale image or false capture readiness |
 
 **Do not** expand to every world/biome in PR B's first default run. Keep `fast` small; `extended` is opt-in. This follows YAGNI while retaining representative coverage for PR C and later.
@@ -821,7 +821,7 @@ Document exact CLI flags after implementation. Prefer `npm run qa:render-regress
 | Files | No unrelated edited/uncommitted files overwritten; no forced pushes or asset churn |
 | Licensing | Reference/adaptation origins documented and notices added only for actually adapted code |
 
-The **existing performance thresholds** are not new numbers inferred from Ponlai: they come from Drusniel's [`docs/guides/qa/perf-qa-2026-12-22.md`](../../guides/qa/perf-qa-2026-12-22.md). The image-parity thresholds, by contrast, are **TBD until calibrated**, which is an explicit release gate.
+The **existing performance thresholds** are not new numbers inferred from Ponlai: they come from Drusniel's [`docs/guides/qa/perf-qa-2027-01-01.md`](../../guides/qa/perf-qa-2027-01-01.md). The image-parity thresholds, by contrast, are **TBD until calibrated**, which is an explicit release gate.
 
 ### 11.3 QA effort/performance estimates — not measured facts
 
@@ -1009,7 +1009,7 @@ These are executable/working source files, not paraphrased research bullets.
 - **[D17]** [`PerfQaHarness.finish` and `buildPostProcessingCaptureSnapshot`](https://github.com/danielsobrado/drusniel-world-builder/blob/c5ecf1405350b063ca3efd90313cb21b18d676b8/src/editor/performance/qa/PerfQaHarness.js#L420-L545) — report finalization, actual GPU profiler attachment and origin-aware post capture.
 - **[D18]** [`scripts/run-perf-qa.mjs`](https://github.com/danielsobrado/drusniel-world-builder/blob/c5ecf1405350b063ca3efd90313cb21b18d676b8/scripts/run-perf-qa.mjs#L43-L113), [WebGPU adapter guard](https://github.com/danielsobrado/drusniel-world-builder/blob/c5ecf1405350b063ca3efd90313cb21b18d676b8/scripts/run-perf-qa.mjs#L172-L225), [capture provenance and gates](https://github.com/danielsobrado/drusniel-world-builder/blob/c5ecf1405350b063ca3efd90313cb21b18d676b8/scripts/run-perf-qa.mjs#L428-L487).
 - **[D19]** [`docs/guides/rendering/post-processing-2026-12-31.md`](https://github.com/danielsobrado/drusniel-world-builder/blob/c5ecf1405350b063ca3efd90313cb21b18d676b8/docs/guides/rendering/post-processing-2026-12-31.md#L1-L165) — live graph, history resets, post-processing/renderer ownership and fallback.
-- **[D20]** [`docs/guides/qa/perf-qa-2026-12-22.md`](https://github.com/danielsobrado/drusniel-world-builder/blob/c5ecf1405350b063ca3efd90313cb21b18d676b8/docs/guides/qa/perf-qa-2026-12-22.md) — existing native hardware QA instructions, source/settle/matrix pass criteria and instrumentation meanings.
+- **[D20]** [`docs/guides/qa/perf-qa-2027-01-01.md`](https://github.com/danielsobrado/drusniel-world-builder/blob/c5ecf1405350b063ca3efd90313cb21b18d676b8/docs/guides/qa/perf-qa-2027-01-01.md) — existing native hardware QA instructions, source/settle/matrix pass criteria and instrumentation meanings.
 - **[D21]** [`scripts/compiled-yaml-plugin.mjs`](https://github.com/danielsobrado/drusniel-world-builder/blob/c5ecf1405350b063ca3efd90313cb21b18d676b8/scripts/compiled-yaml-plugin.mjs) — built-in YAML handling; PR B's Node-only fixture reader can use installed `js-yaml` directly.
 
 ## 17. Immutable source references — Ponlai (P)

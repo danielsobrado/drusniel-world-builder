@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-01  
 **Baseline:** `eb6437b2` on `main` (C2 foliage lighting retained as production baseline)  
-**Related docs:** [foliage-lighting-2026-12-01.md](../../guides/vegetation/foliage-lighting-2026-12-01.md), [long-run queue](../../queue/long-run-queue-2027-01-01.md), [perf-qa-2026-12-22.md](../../guides/qa/perf-qa-2026-12-22.md), [lod-transitions/](../lod-transitions/)
+**Related docs:** [foliage-lighting-2026-12-01.md](../../guides/vegetation/foliage-lighting-2026-12-01.md), [long-run queue](../../queue/long-run-queue-2027-01-01.md), [perf-qa-2027-01-01.md](../../guides/qa/perf-qa-2027-01-01.md), [lod-transitions/](../lod-transitions/)
 
 ---
 
@@ -138,7 +138,7 @@ Explicitly out of scope for P0 so P0 ships cleanly and measurably:
 
 ## 6. Performance Budgets, QA Harness & Acceptance Gates
 
-All changes must satisfy [perf-qa-2026-12-22.md](../../guides/qa/perf-qa-2026-12-22.md) on the RTX 4080 headed WebGPU harness (`1280×720`, alternating frozen A/B runs, browsers closed):
+All changes must satisfy [perf-qa-2027-01-01.md](../../guides/qa/perf-qa-2027-01-01.md) on the RTX 4080 headed WebGPU harness (`1280×720`, alternating frozen A/B runs, browsers closed):
 
 | Gate | Tool / Command | Acceptance Criteria |
 |---|---|---|

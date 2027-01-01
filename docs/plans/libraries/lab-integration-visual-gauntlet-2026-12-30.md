@@ -162,7 +162,7 @@ Do not equate `qa:look --matrix` with the 24 poses. It expands a different, larg
 
 ## Capture a valid pair
 
-- Follow the [performance guide](../../guides/qa/perf-qa-2026-12-22.md) and queue preconditions, including
+- Follow the [performance guide](../../guides/qa/perf-qa-2027-01-01.md) and queue preconditions, including
   PC availability, approved hardware, clean QA ports, foreground focus and cleanup. Use local runs only.
   The RTX 4080 is the native target. Keep approved laptop, software and WebGL fallback observations separate.
 - Freeze commit, dependency pins, scene and asset hashes, full resolved settings, seed, burg, placement IDs,

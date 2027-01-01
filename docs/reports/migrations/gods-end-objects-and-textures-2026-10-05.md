@@ -105,7 +105,7 @@ npm run qa:gods-end-assets -- --headed --url http://localhost:5173
 ```
 
 On WSL, run `scripts/run-gods-end-asset-qa.mjs` with native Windows Node, as with
-the performance harness in `docs/guides/qa/perf-qa-2026-12-22.md`. The runner loads every catalog
+the performance harness in `docs/guides/qa/perf-qa-2027-01-01.md`. The runner loads every catalog
 entry, checks real vertex bounds, renders representative objects on hardware
 WebGPU, and exercises workshop albedo/normal image import. Reports and screenshots
 are written to `tmp/gods-end-assets-qa`. Movement comparisons use the deterministic

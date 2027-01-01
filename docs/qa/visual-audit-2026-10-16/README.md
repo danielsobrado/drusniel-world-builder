@@ -92,7 +92,7 @@ node tmp/probe-aaa-tree-atlas-2026-10-16.mjs
 ```
 
 The capture and probe use the shared hardware-browser lock. See
-[perf-qa-2026-12-22.md](../../guides/qa/perf-qa-2026-12-22.md) for the Windows browser route from WSL.
+[perf-qa-2027-01-01.md](../../guides/qa/perf-qa-2027-01-01.md) for the Windows browser route from WSL.
 The scripts import helpers from the current checkout: compare those helpers,
 generator dependencies and configuration with the snapshot hashes for an exact
 historical rerun. The capture script recomputes selection using that checkout;

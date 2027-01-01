@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-08  
 **Baseline:** `main` (`39326a3d`)  
-**Related docs:** [perf-qa-2026-12-22.md](../../guides/qa/perf-qa-2026-12-22.md), [derived-data-cache-plan-2026-12-08.md](../performance/derived-data-cache-plan-2026-12-08.md), [foliage-lod-and-shadow-roadmap-2026-12-01.md](../vegetation/foliage-lod-and-shadow-roadmap-2026-12-01.md), [settlement-district-hlod-2026-12-08.md](../../reports/settlements/settlement-district-hlod-2026-12-08.md), [workshop-geometry-framework-2026-08-19.md](../../guides/workshop/workshop-geometry-framework-2026-08-19.md)
+**Related docs:** [perf-qa-2027-01-01.md](../../guides/qa/perf-qa-2027-01-01.md), [derived-data-cache-plan-2026-12-08.md](../performance/derived-data-cache-plan-2026-12-08.md), [foliage-lod-and-shadow-roadmap-2026-12-01.md](../vegetation/foliage-lod-and-shadow-roadmap-2026-12-01.md), [settlement-district-hlod-2026-12-08.md](../../reports/settlements/settlement-district-hlod-2026-12-08.md), [workshop-geometry-framework-2026-08-19.md](../../guides/workshop/workshop-geometry-framework-2026-08-19.md)
 
 ---
 
@@ -46,7 +46,7 @@ Every phase in this plan must uphold the repository's non-negotiable engineering
    - Settlements, workshop constructions, and rock clusters must shade via **vertex attributes/colors + existing TSL procedural surface nodes** (`paintedMassing`, `buildingShadeEmission`, `rockWeathering`, `rockSnowSurface`, `WorkshopPalettes`). This keeps proxy texture VRAM at **zero**, prevents blurry mega-atlases, and keeps WebGPU render-pipeline counts bounded (baseline: `140` on `chunk-cross`, `80` on `bog-cross`).
    - Foliage continues using shared species KTX2 impostor atlases (`TreeImpostorBaker.js`) and vertex/biome palette ramps.
 2. **4 GB V8 Heap Discipline:**
-   - Chromium's pointer-compressed V8 heap hard-caps each tab around `4,192 MB` ([perf-qa-2026-12-22.md](../../guides/qa/perf-qa-2026-12-22.md#L670-L681)).
+   - Chromium's pointer-compressed V8 heap hard-caps each tab around `4,192 MB` ([perf-qa-2027-01-01.md](../../guides/qa/perf-qa-2027-01-01.md#L670-L681)).
    - Sub-clustered HLOD meshes must **share contiguous CPU backing typed arrays via index/draw ranges** (matching `SettlementDistrictLod.validDistrictRanges`) or release CPU staging arrays once GPU buffers upload and DDC writes complete.
    - Worker-to-main-thread transfers must use transferable `ArrayBuffer`s with zero intermediate object-per-vertex churn.
 3. **Semantic Workshop & Construction Ownership (`AGENTS.md`):**
@@ -262,7 +262,7 @@ Phases are ordered by **measured bottleneck priority and engineering leverage**,
 
 ## 6. Verification & Performance QA Protocol
 
-Per [perf-qa-2026-12-22.md](../../guides/qa/perf-qa-2026-12-22.md), **never fabricate or extrapolate performance numbers**. Every phase must pass automated unit checks and headed hardware WebGPU A/B captures on `main` (single foreground window, no background tabs, software/WebGL fallback rejected):
+Per [perf-qa-2027-01-01.md](../../guides/qa/perf-qa-2027-01-01.md), **never fabricate or extrapolate performance numbers**. Every phase must pass automated unit checks and headed hardware WebGPU A/B captures on `main` (single foreground window, no background tabs, software/WebGL fallback rejected):
 
 1. **Correctness, Determinism & Cache Integrity:**
    - `npm test`, `npm run lint`, `npm run build`

@@ -4,7 +4,7 @@ Reported symptom: the FPS counter read **3.1** in player mode, down from ~144 th
 day before. This records what was actually wrong, what was fixed, how each step
 was measured, and precisely what stutter remains.
 
-Companion document: [player movement performance QA](../../guides/qa/perf-qa-2026-12-22.md) holds the
+Companion document: [player movement performance QA](../../guides/qa/perf-qa-2027-01-01.md) holds the
 harness reference and the permanent record of the fixes.
 
 ## Result
@@ -31,7 +31,7 @@ regression in anything here. Where a fix below is justified by numbers, prefer t
 same-session A/B comparisons — they are the part that stays valid as the scene
 changes.
 
-[^1]: The ACES/soft-shadow A/B already recorded in `perf-qa-2026-12-22.md`, same protocol and
+[^1]: The ACES/soft-shadow A/B already recorded in `perf-qa-2027-01-01.md`, same protocol and
 machine. It is the closest like-for-like reference; the "144 FPS yesterday" figure
 was never captured as a report.
 
@@ -77,7 +77,7 @@ cells belong to the chunk itself. Neighbouring chunks re-generated the same 81%
 halo over and over.
 
 This is the same class of defect as the `writeSurfaceMaskPixels` storm that
-`perf-qa-2026-12-22.md` records as already fixed, reintroduced through the new fields.
+`perf-qa-2027-01-01.md` records as already fixed, reintroduced through the new fields.
 
 ### 2. A string allocated per tile lookup
 

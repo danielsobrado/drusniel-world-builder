@@ -828,7 +828,7 @@ Use PR B's measured timestamp-off vs timestamp-on methodology:
 | Mobile | Feature disabled by default and zero added GPU work | Required |
 | Disabled on desktop | No measurable histogram compute/resource allocation; identical old output | Required |
 | Startup | No unnecessary eager histogram shader compile when off | Required |
-| Movement | Existing `p95 ≤33.3 ms`, hitch rate `≤2%` and recovery gates from `docs/guides/qa/perf-qa-2026-12-22.md` | Preserve project threshold |
+| Movement | Existing `p95 ≤33.3 ms`, hitch rate `≤2%` and recovery gates from `docs/guides/qa/perf-qa-2027-01-01.md` | Preserve project threshold |
 
 **Important:** the 0.35 ms p95 is an engineering target, not a published or pre-measured claim. If a mobile/tile GPU cannot meet limits or lacks support, keep the option disabled. Shader build failures are failures even if FPS appears high.
 
@@ -861,7 +861,7 @@ Where PR B's `run-render-regression-qa.mjs` has been **implemented**, run its ba
 ### C.0 — Current-main preflight
 
 - [ ] Verify `main` current HEAD, latest commits, clean checkout and shared worktree status; never reset others' changes.
-- [ ] Read `AGENTS.md`, `docs/guides/qa/perf-qa-2026-12-22.md`, `docs/guides/rendering/post-processing-2026-12-31.md`.
+- [ ] Read `AGENTS.md`, `docs/guides/qa/perf-qa-2027-01-01.md`, `docs/guides/rendering/post-processing-2026-12-31.md`.
 - [ ] Verify PR A **implementation**, not only spec, and PR B deterministic capture/performance baseline availability.
 - [ ] Record resolved Three.js version and TSL API compatibility; no automatic downgrade to Ponlai's version.
 - [ ] Pin the Ponlai source commit, audit `LICENSE`, file headers and provenance convention before adapting.

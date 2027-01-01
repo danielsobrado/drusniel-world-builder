@@ -353,7 +353,7 @@ Tagged references for the changed contracts are [Renderer.js](https://github.com
    npx playwright install chromium
    ```
 
-2. Start `npm run dev -- --port 5174` and keep the headed Chromium window in the foreground. Use [the movement QA protocol](../../guides/qa/perf-qa-2026-12-22.md) for settings, settled workload and report interpretation. Run the default matrix and recovery before comparing either opt-in. For forced WebGL, open `http://127.0.0.1:5174/?forceWebGL=1` in a fresh browser session. Check streaming, water, editor camera, workshop and walking. The recovery script also exercises a WebGPU-to-WebGL restart.
+2. Start `npm run dev -- --port 5174` and keep the headed Chromium window in the foreground. Use [the movement QA protocol](../../guides/qa/perf-qa-2027-01-01.md) for settings, settled workload and report interpretation. Run the default matrix and recovery before comparing either opt-in. For forced WebGL, open `http://127.0.0.1:5174/?forceWebGL=1` in a fresh browser session. Check streaming, water, editor camera, workshop and walking. The recovery script also exercises a WebGPU-to-WebGL restart.
 
    ```sh
    npm run qa:perf:matrix -- --url http://127.0.0.1:5174 --headed --resources

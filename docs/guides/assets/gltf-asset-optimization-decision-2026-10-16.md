@@ -369,7 +369,7 @@ For each pilot, compare:
 ### 4. Performance acceptance
 
 This change touches streamed render assets, so follow
-[player movement performance QA](../qa/perf-qa-2026-12-22.md):
+[player movement performance QA](../qa/perf-qa-2027-01-01.md):
 
 - use the real hardware WebGPU path and close other app-rendering tabs;
 - run at least two before/after `chunk-cross` samples in the same session;

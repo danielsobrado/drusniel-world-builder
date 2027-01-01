@@ -95,7 +95,7 @@ npm run qa:water:acceptance
 ```
 
 If running from WSL use the documented `npm run qa:perf:windows -- ...` wrapper;
-the Windows browser must be installed. See [perf-qa-2026-12-22.md](../../guides/qa/perf-qa-2026-12-22.md).
+the Windows browser must be installed. See [perf-qa-2027-01-01.md](../../guides/qa/perf-qa-2027-01-01.md).
 Use `--screenshot` with a path for visual evidence where the runner supports it.
 For cold streaming, repeat selected commands without `--settle` and preserve
 them under separate filenames; label them cold diagnostics, not settled gates.

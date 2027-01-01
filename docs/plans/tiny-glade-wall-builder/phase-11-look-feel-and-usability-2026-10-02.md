@@ -698,7 +698,7 @@ Add focused tests for these contracts as their implementations land. Reuse exist
 
 ### 11.4 Performance contract
 
-Follow the complete [player movement QA guide](../../guides/qa/perf-qa-2026-12-22.md). Record hardware, backend, viewport, quality settings, seeds and both CPU/GPU work where available.
+Follow the complete [player movement QA guide](../../guides/qa/perf-qa-2027-01-01.md). Record hardware, backend, viewport, quality settings, seeds and both CPU/GPU work where available.
 
 **Existing contracts to preserve:** the live wall plan’s pointer/shell CPU p95 target below 1 ms; module-local geometry; hash-based reuse; batched stones; origin shifts with zero rebuilds. Establish fresh measurements before treating any as a current pass.
 

@@ -80,7 +80,7 @@ Order of work:
    [grown buildings](../settlements/grown-buildings-2026-12-17.md). Next from the [asset bible](../../asset-bible/regions/elenoria.md):
    the grove council court, the market kiosk and branch bridges, then all of Elenoria's towns.
 
-Steps that change town plans or streaming follow the [performance guide](../qa/perf-qa-2026-12-22.md), and the result needs a
+Steps that change town plans or streaming follow the [performance guide](../qa/perf-qa-2027-01-01.md), and the result needs a
 native review.
 
 ## Cities below the towns

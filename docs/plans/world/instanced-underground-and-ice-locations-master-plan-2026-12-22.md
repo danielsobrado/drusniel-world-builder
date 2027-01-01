@@ -39,7 +39,7 @@ Existing source guides:
 - docs/asset-bible/04-runtime-integration.md
 - docs/guides/settlements/towns-2026-10-21.md
 - docs/reports/settlements/stonehold-art-pass-2026-11-04.md
-- docs/guides/qa/perf-qa-2026-12-22.md
+- docs/guides/qa/perf-qa-2027-01-01.md
 - docs/guides/assets/gltf-asset-optimization-decision-2026-10-16.md
 
 ## 3. World and scene separation
@@ -342,7 +342,7 @@ Tests to add:
 - test/underground/collision-and-height.test.js
 - test/underground/site-persistence.test.js
 
-Add deterministic hardware QA scripts for repeated enter/exit, chamber crossing, rapid camera turn, GPU residency reclamation and material compile. Use docs/guides/qa/perf-qa-2026-12-22.md conventions, same seed/hardware/warmup, headed hardware WebGPU and controlled A/B comparisons. Do not claim measured speedups without evidence.
+Add deterministic hardware QA scripts for repeated enter/exit, chamber crossing, rapid camera turn, GPU residency reclamation and material compile. Use docs/guides/qa/perf-qa-2027-01-01.md conventions, same seed/hardware/warmup, headed hardware WebGPU and controlled A/B comparisons. Do not claim measured speedups without evidence.
 
 ## 14. Delivery sequence
 

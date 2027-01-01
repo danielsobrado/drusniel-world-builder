@@ -47,7 +47,7 @@ full lighting suite, use a clean committed checkout or the immutable source
 server for accepted captures.
 
 Compare performance with the same route and hardware before and after, following
-[the movement QA guide](../qa/perf-qa-2026-12-22.md). Acceptance budgets remain p95 at or below
+[the movement QA guide](../qa/perf-qa-2027-01-01.md). Acceptance budgets remain p95 at or below
 33.3 ms and hitch rate at or below 2%, with successful settling and hardware
 WebGPU. Investigate streaming counters and CPU phases before adding lighting
 passes. The earlier scenic-tour hitch counts are not a measured baseline for

@@ -5,7 +5,7 @@ earlier the same day. The reporting screenshot showed grassland, trees and one
 construction wall — **no water anywhere in frame**. A later report added that the
 frame rate stayed low even far from a shoreline with the camera turned away.
 
-Companion documents: [player movement performance QA](../../guides/qa/perf-qa-2026-12-22.md) holds the
+Companion documents: [player movement performance QA](../../guides/qa/perf-qa-2027-01-01.md) holds the
 harness reference; [the 2026-07-25 investigation](perf-investigation-2026-07-25.md)
 records the previous collapse and the harness defects fixed then.
 
@@ -233,7 +233,7 @@ thing. Copy `public/` across before quoting any absolute number, and check the
 file count and total size match. Every number in this document taken before that
 copy describes the lighter world.
 
-`docs/guides/qa/perf-qa-2026-12-22.md` warns that a second tab rendering the app costs ~30% on its
+`docs/guides/qa/perf-qa-2027-01-01.md` warns that a second tab rendering the app costs ~30% on its
 own. Late in this investigation, with three dev servers alive, runs of the same
 build scattered between 54 and 97 FPS. **Shut down every other server before
 taking a number you intend to quote.**

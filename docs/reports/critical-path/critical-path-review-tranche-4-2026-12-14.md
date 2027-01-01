@@ -32,7 +32,7 @@ The actual retrieved backend methods were exercised in an isolated JS harness wi
 - Early overdue reflection reservations are skipped when the next capture is not due or land streaming is suspended underwater. Normal capture eligibility remains in the existing owner.
 - Cascade preparation compares the existing projection elements against a fixed 16-element buffer rather than constructing a signature array/string per frame. Camera UUID, near/far and projection changes retain their original invalidation semantics. The near/far cascade quality settings remain unchanged.
 
-No new dependencies, GitHub Actions, production instanced terrain path, enabled GPU flags or graphical quality changes. The terrain binding optimization that replaced dynamic texture size with template dimensions was previously reverted after native measurements (see [performance QA](../../guides/qa/perf-qa-2026-12-22.md)); do not repeat it blindly.
+No new dependencies, GitHub Actions, production instanced terrain path, enabled GPU flags or graphical quality changes. The terrain binding optimization that replaced dynamic texture size with template dimensions was previously reverted after native measurements (see [performance QA](../../guides/qa/perf-qa-2027-01-01.md)); do not repeat it blindly.
 
 ## Validation
 
@@ -56,7 +56,7 @@ npm run build
 
 ## TODO: native acceptance
 
-Follow the [long-run queue](../../queue/long-run-queue-2027-01-01.md), [performance QA](../../guides/qa/perf-qa-2026-12-22.md) and existing water/environment GPU gates. Do not start a browser or timed run without the user's explicit PC availability approval.
+Follow the [long-run queue](../../queue/long-run-queue-2027-01-01.md), [performance QA](../../guides/qa/perf-qa-2027-01-01.md) and existing water/environment GPU gates. Do not start a browser or timed run without the user's explicit PC availability approval.
 
 Serve the candidate pinned above using the existing snapshot server, or use a clean checkout at the candidate with Vite:
 

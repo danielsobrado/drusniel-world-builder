@@ -48,7 +48,7 @@ Also done (2026-10-21, later the same day):
     through the swamp forest (`BogCrossFixture`).
 - **Heap:** an 8 GB JS heap for QA browsers was tried and reverted. Chromium's
   pointer-compressed V8 caps a renderer at 4 GB whatever the flag says
-  (`docs/guides/qa/perf-qa-2026-12-22.md`).
+  (`docs/guides/qa/perf-qa-2027-01-01.md`).
 
 The "rounded lumps on the horizon" were never the far terrain. They were the
 tree fallback proxy, drawn for every distant tree whenever the impostor atlas
@@ -114,7 +114,7 @@ This is the defining feature, and nothing exists for it yet.
   just below a per-cell bog water level. That level is the cell height minus
   ~0.3 m, smoothed across the wetland region. Islands keep their height.
   Rule: the depressions belong in terrain generation, so read
-  `docs/guides/qa/perf-qa-2026-12-22.md` first and A/B with `qa:perf`.
+  `docs/guides/qa/perf-qa-2027-01-01.md` first and A/B with `qa:perf`.
 - **Surface:** extend `StaticWaterSample`/`WaterField` so tile 12 reports a
   static water surface at that level. The existing water slot then meshes
   the pools. The `organic` appearance (`WaterAppearanceNodes.js`) already darkens

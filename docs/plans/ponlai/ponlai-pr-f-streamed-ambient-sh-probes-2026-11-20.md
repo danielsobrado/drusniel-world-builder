@@ -73,7 +73,7 @@ Produce an efficient **streamed world-space representation of directional sky vi
 | Per-frame relight | [D12] authored look; PR E optional | [P6] `AmbientRelight` relights whole island | Only **sky-only ambient** in F. PR G adds bounce/sea and full relight; avoid two separate GI stores |
 | Other AO | [D15] GTAO, [D16] cinematic contact AO, [D11] forest floor | [P5/P7] per-material ambient grade | A/B all render paths and prevent darkening AO twice |
 | Custom lighting locations | [D17] `LightBake` / `LocationShading` | [P5] receiver integration | **Do not** inject outdoor probes into closed dedicated locations / lamp bakes |
-| Performance | [D18] `TerrainCommitQueue`, [D19] `docs/guides/qa/perf-qa-2026-12-22.md` | [P2] worker budget / [P10] staged uploads | No new worker hot-path stall or asset-startup regression |
+| Performance | [D18] `TerrainCommitQueue`, [D19] `docs/guides/qa/perf-qa-2027-01-01.md` | [P2] worker budget / [P10] staged uploads | No new worker hot-path stall or asset-startup regression |
 | Floating origin | [D20] `FloatingOrigin` | [P1] finite island coordinates | Canonical double-precision CPU, camera-relative small GPU coordinates; no huge float world positions |
 | Azgaar compatibility | [D1/D21] import/world format, [D22] `AGENTS.md` | Not modeled in Ponlai | Keep biome IDs 0–12 and custom 32–254; no procedural biome remapping |
 
@@ -1147,7 +1147,7 @@ Don't claim unrun commands, GPU measurements or screenshot evidence are already 
 
 ### F.0 — Latest-main and runtime geometry audit
 
-- [ ] Read current `AGENTS.md` and `docs/guides/qa/perf-qa-2026-12-22.md`, last 10–20 commits; preserve concurrent renderer/stream changes.
+- [ ] Read current `AGENTS.md` and `docs/guides/qa/perf-qa-2027-01-01.md`, last 10–20 commits; preserve concurrent renderer/stream changes.
 - [ ] Confirm resolved `worldStore.chunkSize` vs duplicate YAML blocks; record physical terrain chunk span and slot count from actual runtime.
 - [ ] Re-open [D4, D6–D11] current shader/worker/forest-floor paths.
 - [ ] Confirm PR E physical sky/SH source actually exists, else choose explicit authored fallback.
@@ -1353,7 +1353,7 @@ All URLs use the exact inspected Drusniel SHA `c990d37ee50d3991e8c6f6ccaf2435b31
 - **[D16]** [`src/editor/stylized/GodRaysContactOcclusion.js`](https://github.com/danielsobrado/drusniel-world-builder/blob/c990d37ee50d3991e8c6f6ccaf2435b31747fabe/src/editor/stylized/GodRaysContactOcclusion.js) — separate cinematic/volumetric contact AO.
 - **[D17]** [`src/editor/locations/gen/LightBake.js`](https://github.com/danielsobrado/drusniel-world-builder/blob/c990d37ee50d3991e8c6f6ccaf2435b31747fabe/src/editor/locations/gen/LightBake.js#L1-L203) and [`src/editor/locations/materials/LocationShading.js`](https://github.com/danielsobrado/drusniel-world-builder/blob/c990d37ee50d3991e8c6f6ccaf2435b31747fabe/src/editor/locations/materials/LocationShading.js#L1-L188) — separate vertex baked cavern lighting and dynamic lamps, not outdoor.
 - **[D18]** [`src/editor/world/TerrainCommitQueue.js`](https://github.com/danielsobrado/drusniel-world-builder/blob/c990d37ee50d3991e8c6f6ccaf2435b31747fabe/src/editor/world/TerrainCommitQueue.js#L1-L144) — critical path frame-budgeted terrain memcpy commits.
-- **[D19]** [`docs/guides/qa/perf-qa-2026-12-22.md`](https://github.com/danielsobrado/drusniel-world-builder/blob/c990d37ee50d3991e8c6f6ccaf2435b31747fabe/docs/guides/qa/perf-qa-2026-12-22.md#L1-L195), [`scripts/run-perf-qa.mjs`](https://github.com/danielsobrado/drusniel-world-builder/blob/c990d37ee50d3991e8c6f6ccaf2435b31747fabe/scripts/run-perf-qa.mjs) — native WebGPU, chunk-cross/edited-world, hitch and streaming gates.
+- **[D19]** [`docs/guides/qa/perf-qa-2027-01-01.md`](https://github.com/danielsobrado/drusniel-world-builder/blob/c990d37ee50d3991e8c6f6ccaf2435b31747fabe/docs/guides/qa/perf-qa-2027-01-01.md#L1-L195), [`scripts/run-perf-qa.mjs`](https://github.com/danielsobrado/drusniel-world-builder/blob/c990d37ee50d3991e8c6f6ccaf2435b31747fabe/scripts/run-perf-qa.mjs) — native WebGPU, chunk-cross/edited-world, hitch and streaming gates.
 - **[D20]** [`src/editor/world/FloatingOrigin.js`](https://github.com/danielsobrado/drusniel-world-builder/blob/c990d37ee50d3991e8c6f6ccaf2435b31747fabe/src/editor/world/FloatingOrigin.js#L1-L93) — camera-local rendered X/Z, canonical coordinates.
 - **[D21]** [`src/editor/import/AzgaarMacroWorldSource.js`](https://github.com/danielsobrado/drusniel-world-builder/blob/c990d37ee50d3991e8c6f6ccaf2435b31747fabe/src/editor/import/AzgaarMacroWorldSource.js) — Azgaar import macro-world heights and canonical topology.
 - **[D22]** [`AGENTS.md`](https://github.com/danielsobrado/drusniel-world-builder/blob/c990d37ee50d3991e8c6f6ccaf2435b31747fabe/AGENTS.md#L1-L50) — main-only, Azgaar IDs and performance requirements.

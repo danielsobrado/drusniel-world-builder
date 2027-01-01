@@ -178,5 +178,5 @@ These results establish the reviewed kernels' existing contracts. They do not
 establish visual quality, live composition authoring, or frame performance.
 This review made no runtime changes and ran no browser or movement benchmark.
 For subsequent streaming-sensitive changes, compare frozen before/after builds
-with the deterministic harness in [perf-qa-2026-12-22.md](../guides/qa/perf-qa-2026-12-22.md), using headed
+with the deterministic harness in [perf-qa-2027-01-01.md](../guides/qa/perf-qa-2027-01-01.md), using headed
 hardware WebGPU captures and a scene that actually includes the new shapes.

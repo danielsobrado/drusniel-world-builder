@@ -47,7 +47,7 @@ The switch consistently reduced cube draws. The frame-time results differed betw
 
 ## Reproducing the review
 
-Use the [player movement performance QA guide](../../guides/qa/perf-qa-2026-12-22.md) for the native focus, readiness, and browser checks. Start the frozen snapshot server for the desired revision in one terminal and run the movement harness in another.
+Use the [player movement performance QA guide](../../guides/qa/perf-qa-2027-01-01.md) for the native focus, readiness, and browser checks. Start the frozen snapshot server for the desired revision in one terminal and run the movement harness in another.
 
 ```powershell
 node scripts/serve-world-visual-snapshot.mjs 98fa0d94 5198

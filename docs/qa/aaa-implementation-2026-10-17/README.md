@@ -82,7 +82,7 @@ node scripts/run-world-visual-surfaces-qa.mjs --lights all --url http://localhos
 node scripts/run-perf-matrix.mjs --headed --url http://localhost:5248 --warmup 8 --duration 12
 ```
 
-Use native Windows Node from WSL for the hardware browser, as described in [perf-qa-2026-12-22.md](../../guides/qa/perf-qa-2026-12-22.md). Each browser harness holds the shared lock. Diagnostic tree runs accept `--diagnostic albedo` or `--diagnostic normals`; they isolate the alpine production prototype without changing the gameplay configuration.
+Use native Windows Node from WSL for the hardware browser, as described in [perf-qa-2027-01-01.md](../../guides/qa/perf-qa-2027-01-01.md). Each browser harness holds the shared lock. Diagnostic tree runs accept `--diagnostic albedo` or `--diagnostic normals`; they isolate the alpine production prototype without changing the gameplay configuration.
 
 ## Remaining conditional work
 

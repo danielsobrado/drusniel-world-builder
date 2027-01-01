@@ -306,7 +306,7 @@ meshes, built later. **Rollback:** `cache: false`; the domain can be cleared wit
 
 **How to measure.** New counters `labBuildMs`, `labCacheHits`, `labCacheReadMs` and `labQueueWaitMs` in `PerfCounters`; today
 `settlementGeometryPrepMs` counts only main-thread work. Then `npm run qa:perf -- --headed --settle` twice with the same
-`--user-data-dir`, by the [performance guide](../../guides/qa/perf-qa-2026-12-22.md).
+`--user-data-dir`, by the [performance guide](../../guides/qa/perf-qa-2027-01-01.md).
 
 ## PR 26: prebuilt packages
 

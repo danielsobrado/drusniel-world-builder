@@ -81,4 +81,4 @@ rtk proxy node tmp/capture-aaa-audit-2026-10-15.mjs
 
 The script takes the shared hardware-browser QA lock. Do not use these capture
 wait times or HUD counters as performance measurements. Rendering changes need
-the dedicated deterministic routes in [perf-qa-2026-12-22.md](../../guides/qa/perf-qa-2026-12-22.md).
+the dedicated deterministic routes in [perf-qa-2027-01-01.md](../../guides/qa/perf-qa-2027-01-01.md).

@@ -9,7 +9,7 @@ from drusniel.com, digested in `docs/asset-bible/regions/*.md`.
 | Piece | File |
 |---|---|
 | Realm catalogs (data) | `src/editor/workshop/shapes/config/cities/NN-<realm>.yml` |
-| Generated catalog module | `config/ShapeCityPresets.generated.js` (`npm run generate:workshop-castle`) |
+| Generated catalog module | `src/editor/workshop/shapes/config/ShapeCityPresets.generated.js` (`npm run generate:workshop-castle`) |
 | Loader and validation | `tools/workshop-city-presets.mjs` |
 | Style grammar and part builders | `shapes/cities/ShapeCityParts.js` |
 | Blueprints | `shapes/cities/ShapeCityHomes.js` (houses, rows, farms), `ShapeCityTrade.js` (inns, shops), `ShapeCityDefences.js` (towers, walls, stairs), `ShapeCityPlazas.js` (squares) |

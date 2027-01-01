@@ -145,6 +145,9 @@ While a house is still its plain stand-in, its doorway shows that stand-in's fla
 - **Door light.** At night each door throws a fan of firelight on the ground (`DoorGlow`, one draw a town). It multiplies the
   ground already drawn, so it needs no scene light and adds nothing by day. Taverns, inns, shops, bakeries and smithies always have
   lit windows (`dwellingSeed`); 3 in 10 other houses stay dark.
+- **Goods before a front** (`streetVignettes`, `tradeGoods` in `SettlementDecor.js`) stand by their own depth, their back
+  0.45 m inside the plot, clear of door and street: three homes in four, and most trades. How often is `HOME_GOODS`.
+- **Outside stairs** of stone are the House Lab's: treads on a coursed body.
 - **Stalls** carry trays of produce (`MarketGoods`), 4,000–7,000 triangles each.
 
 ### Light out of the sun

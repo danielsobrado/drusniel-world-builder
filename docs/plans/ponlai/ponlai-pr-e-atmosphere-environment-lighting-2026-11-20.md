@@ -994,7 +994,7 @@ The numbers must be **calibrated against A/A baseline and art review**, not inve
 
 ### 15.1 No fake performance claims
 
-Existing [D22] `docs/guides/qa/perf-qa-2026-12-22.md` is authoritative. [D29] `GpuPassProfiler` samples native render-pass timestamps and may not include all compute or PMREM activity. Measure:
+Existing [D22] `docs/guides/qa/perf-qa-2027-01-01.md` is authoritative. [D29] `GpuPassProfiler` samples native render-pass timestamps and may not include all compute or PMREM activity. Measure:
 
 - Timestamp **off**: actual frame pacing, CPU submit, p95/p99 and hitches, chunk traversal.
 - Timestamp **on**: actual supported GPU pass numbers; explain if a LUT, PMREM conversion or fragment fusion was not captured by a named pass.
@@ -1283,7 +1283,7 @@ All links are pinned to `075834d7adcdba92547694385f135507b4e6f426`, the inspecte
 - **[D19]** [`src/render/postprocessing/PostProcessingGraph.js`](https://github.com/danielsobrado/drusniel-world-builder/blob/075834d7adcdba92547694385f135507b4e6f426/src/render/postprocessing/PostProcessingGraph.js#L1-L210) — scene HDR post pipeline/tone conversion.
 - **[D20]** [`src/editor/stylized/pipelineOutput.js`](https://github.com/danielsobrado/drusniel-world-builder/blob/075834d7adcdba92547694385f135507b4e6f426/src/editor/stylized/pipelineOutput.js), [`src/editor/stylized/cinematicFinish.js`](https://github.com/danielsobrado/drusniel-world-builder/blob/075834d7adcdba92547694385f135507b4e6f426/src/editor/stylized/cinematicFinish.js) — alternate cinematic finish and FXAA/output transfer.
 - **[D21]** [`scripts/fixtures/environment-look-shots.json`](https://github.com/danielsobrado/drusniel-world-builder/blob/075834d7adcdba92547694385f135507b4e6f426/scripts/fixtures/environment-look-shots.json#L1-L94), [`scripts/run-environment-look-qa.mjs`](https://github.com/danielsobrado/drusniel-world-builder/blob/075834d7adcdba92547694385f135507b4e6f426/scripts/run-environment-look-qa.mjs) — existing real scene IDs and semantic visual gates.
-- **[D22]** [`docs/guides/qa/perf-qa-2026-12-22.md`](https://github.com/danielsobrado/drusniel-world-builder/blob/075834d7adcdba92547694385f135507b4e6f426/docs/guides/qa/perf-qa-2026-12-22.md) — accepted chunk traversal/performance/hitch QA.
+- **[D22]** [`docs/guides/qa/perf-qa-2027-01-01.md`](https://github.com/danielsobrado/drusniel-world-builder/blob/075834d7adcdba92547694385f135507b4e6f426/docs/guides/qa/perf-qa-2027-01-01.md) — accepted chunk traversal/performance/hitch QA.
 - **[D23]** [`package.json`](https://github.com/danielsobrado/drusniel-world-builder/blob/075834d7adcdba92547694385f135507b4e6f426/package.json), [`package-lock.json`](https://github.com/danielsobrado/drusniel-world-builder/blob/075834d7adcdba92547694385f135507b4e6f426/package-lock.json) — Three.js declared and resolved version; inspect current prior to TSL edits.
 - **[D24]** [`AGENTS.md`](https://github.com/danielsobrado/drusniel-world-builder/blob/075834d7adcdba92547694385f135507b4e6f426/AGENTS.md) — work `main` only, performance guide, Azgaar terrain ID contract.
 - **[D25]** [`src/editor/stylized/sky/stormAirLook.js`](https://github.com/danielsobrado/drusniel-world-builder/blob/075834d7adcdba92547694385f135507b4e6f426/src/editor/stylized/sky/stormAirLook.js) — weather-specific fog/whiteout/visibility.

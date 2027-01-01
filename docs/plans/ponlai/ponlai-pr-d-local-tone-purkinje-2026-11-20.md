@@ -10,7 +10,7 @@
 **Next:** PR E — physically based atmosphere/environment-light integration  
 **Engineering principles:** KISS/YAGNI/SOLID, small source files, constants separate from algorithms, YAML as authoritative configuration, documented GPU lifecycles, defensive validation, meaningful logging, no GitHub Actions
 
-> **Critical fact:** At this commit **A, B and C are specifications, not proven implementations**. Do not invent PR C's `effectiveExposureNode` or assume it already exists. Before implementing D, verify that all prerequisites actually landed and read current `AGENTS.md`, latest commits and `docs/guides/qa/perf-qa-2026-12-22.md`. New files, settings, APIs and commands below are **proposals**, not claims that those features currently exist.
+> **Critical fact:** At this commit **A, B and C are specifications, not proven implementations**. Do not invent PR C's `effectiveExposureNode` or assume it already exists. Before implementing D, verify that all prerequisites actually landed and read current `AGENTS.md`, latest commits and `docs/guides/qa/perf-qa-2027-01-01.md`. New files, settings, APIs and commands below are **proposals**, not claims that those features currently exist.
 
 ## 1. What PR D must achieve
 
@@ -665,7 +665,7 @@ Ponlai's full source has four low-resolution RGBA/RG render passes **before** fu
 - **Both on:** assess interaction/synergy, p95 frame/hitch gates and memory residency. “Each individually passes” does **not** imply the pair passes.
 - **Both off:** zero feature passes and allocation; no measurable regression from new shared uniforms/modules.
 
-The numerical thresholds are **aspirational engineering targets** to be recalibrated against PR B's GPU hardware evidence. Preserve original [D26] `docs/guides/qa/perf-qa-2026-12-22.md` p95/hitch and streaming recovery limits as authoritative.
+The numerical thresholds are **aspirational engineering targets** to be recalibrated against PR B's GPU hardware evidence. Preserve original [D26] `docs/guides/qa/perf-qa-2027-01-01.md` p95/hitch and streaming recovery limits as authoritative.
 
 ### 9.4 Required measurements
 
@@ -1034,7 +1034,7 @@ Every link points to the exact Drusniel revision inspected.
 - **[D23]** [`scripts/run-post-processing-browser-qa.mjs`](https://github.com/danielsobrado/drusniel-world-builder/blob/f96a386775e0e237ddcddc0073a76af1d19b01d4/scripts/run-post-processing-browser-qa.mjs) — actual browser backend, presets, frame capture, errors and source checks.
 - **[D24]** [`src/editor/performance/qa/GpuPassProfiler.js`](https://github.com/danielsobrado/drusniel-world-builder/blob/f96a386775e0e237ddcddc0073a76af1d19b01d4/src/editor/performance/qa/GpuPassProfiler.js#L1-L115) — sampled render-pass timestamps, limited scope.
 - **[D25]** [`docs/guides/rendering/post-processing-2026-12-31.md`](https://github.com/danielsobrado/drusniel-world-builder/blob/f96a386775e0e237ddcddc0073a76af1d19b01d4/docs/guides/rendering/post-processing-2026-12-31.md#L1-L170) — current graph and MRT ownership, material override warning.
-- **[D26]** [`docs/guides/qa/perf-qa-2026-12-22.md`](https://github.com/danielsobrado/drusniel-world-builder/blob/f96a386775e0e237ddcddc0073a76af1d19b01d4/docs/guides/qa/perf-qa-2026-12-22.md) — authoritative movement/streaming/hitch/gpu QA guidance.
+- **[D26]** [`docs/guides/qa/perf-qa-2027-01-01.md`](https://github.com/danielsobrado/drusniel-world-builder/blob/f96a386775e0e237ddcddc0073a76af1d19b01d4/docs/guides/qa/perf-qa-2027-01-01.md) — authoritative movement/streaming/hitch/gpu QA guidance.
 - **[D27]** [`test/postprocessing/post-processing-graph.test.js`](https://github.com/danielsobrado/drusniel-world-builder/blob/f96a386775e0e237ddcddc0073a76af1d19b01d4/test/postprocessing/post-processing-graph.test.js) — graph signature and topology unit tests.
 - **[D28]** [`editor.config.yaml`](https://github.com/danielsobrado/drusniel-world-builder/blob/f96a386775e0e237ddcddc0073a76af1d19b01d4/editor.config.yaml) — authoritative `stylizedSurface.postProcessing` and separate `cinematicFinish` blocks.
 

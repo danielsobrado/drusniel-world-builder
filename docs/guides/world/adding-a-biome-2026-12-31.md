@@ -171,7 +171,7 @@ until the player is near it.
 - **Grass costs no assets.** It is procedural: a new biome's grass is a palette
   and a growth row.
 - **Budgets.** A new layer or a raised `perChunk` needs the perf A/B of
-  [perf-qa-2026-12-22.md](../qa/perf-qa-2026-12-22.md). 60 FPS is the hard limit.
+  [perf-qa-2027-01-01.md](../qa/perf-qa-2027-01-01.md). 60 FPS is the hard limit.
 
 ## Limits to know before starting
 

@@ -1098,7 +1098,7 @@ Native headed WebGPU A/A/A/B/A capture on the same GPU must include p50/p95/p99 
 
 ### H.0 — Audit and baseline (no feature code)
 
-- [ ] Re-fetch latest `main`, read [D1] `AGENTS.md`, [D32] `docs/guides/qa/perf-qa-2026-12-22.md`, the PR E/F/G plans and all current active sky/weather/shadow/render source.
+- [ ] Re-fetch latest `main`, read [D1] `AGENTS.md`, [D32] `docs/guides/qa/perf-qa-2027-01-01.md`, the PR E/F/G plans and all current active sky/weather/shadow/render source.
 - [ ] Verify actual Drusniel renderer Three.js release/TSL compute and texture capabilities, sampler budgets and chosen HDR post route.
 - [ ] Confirm no other collaborator already implemented a 3D volumetric cloud path, especially newer main commits after this plan.
 - [ ] Build an ownership diagram of [D3] sky, [D4] material shadows, [D19] cloudMaskScene and cinematic/volumetric shafts.
@@ -1315,7 +1315,7 @@ These code links are **pinned** to reviewed Drusniel revision [`ec15cd09c263e1f4
 - **[D29]** [`src/editor/weather/wind/worldWindState.js`](https://github.com/danielsobrado/drusniel-world-builder/blob/ec15cd09c263e1f45bea1c42affc2fd70541c91b/src/editor/weather/wind/worldWindState.js#L1-L140) — 384 m wind texture window, not an atmospheric cloud-scale volume.
 - **[D30]** [`src/config/validateEditorConfig.js`](https://github.com/danielsobrado/drusniel-world-builder/blob/ec15cd09c263e1f45bea1c42affc2fd70541c91b/src/config/validateEditorConfig.js#L500-L580) — strict existing YAML/cloud/god-rays validation; extend sky.volumetricClouds.
 - **[D31]** [`assets/source-library/noise/README.md`](https://github.com/danielsobrado/drusniel-world-builder/blob/ec15cd09c263e1f45bea1c42affc2fd70541c91b/assets/source-library/noise/README.md#L1-L21) — existing CC0-source 2D noise library, not a licensed Ponlai binary.
-- **[D32]** [`docs/guides/qa/perf-qa-2026-12-22.md`](https://github.com/danielsobrado/drusniel-world-builder/blob/ec15cd09c263e1f45bea1c42affc2fd70541c91b/docs/guides/qa/perf-qa-2026-12-22.md#L1-L105) — native WebGPU QA, strict budgets, whole-scene viewport copy hazards.
+- **[D32]** [`docs/guides/qa/perf-qa-2027-01-01.md`](https://github.com/danielsobrado/drusniel-world-builder/blob/ec15cd09c263e1f45bea1c42affc2fd70541c91b/docs/guides/qa/perf-qa-2027-01-01.md#L1-L105) — native WebGPU QA, strict budgets, whole-scene viewport copy hazards.
 - **[D33]** [`scripts/fixtures/environment-look-shots.json`](https://github.com/danielsobrado/drusniel-world-builder/blob/ec15cd09c263e1f45bea1c42affc2fd70541c91b/scripts/fixtures/environment-look-shots.json) — 38 existing authored biome/weather/time visual QA IDs.
 - **[D34]** [`scripts/run-environment-look-qa.mjs`](https://github.com/danielsobrado/drusniel-world-builder/blob/ec15cd09c263e1f45bea1c42affc2fd70541c91b/scripts/run-environment-look-qa.mjs) — look-capture fixture runner and reference screenshots.
 - **[D35]** [`scripts/run-weather-shader-qa.mjs`](https://github.com/danielsobrado/drusniel-world-builder/blob/ec15cd09c263e1f45bea1c42affc2fd70541c91b/scripts/run-weather-shader-qa.mjs) — weather shader visual QA.

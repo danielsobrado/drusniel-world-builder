@@ -5,10 +5,28 @@ import { terraceHeart, terraceSpots } from './SettlementTerraces.js';
 import { hasTrait } from './SettlementSignature.js';
 import { STREET_WIDTH } from './SettlementStreets.js';
 
-function placeProp(occupancy, props, kind, variant, x, z, yaw, { ignoreStreets = false } = {}) {
+/** How far goods reach in over the edge of a building's plot, metres: its wall stands 0.6 m or more inside it. */
+const INTO_PLOT = 0.45;
+
+/**
+ * Where a prop stands before a building's front, its back to the wall, at the corner on `side` (-1 or 1) and `inward`
+ * metres from it. A prop `broadside` lies with its length along the wall.
+ */
+function beforeFront(building, kind, variant, side, { inward = 0, broadside = false } = {}) {
+  const { footprint } = buildingEntry(kind, variant);
+  const [across, deep] = broadside ? [footprint[1], footprint[0]] : footprint;
+  const along = (building.width / 2 - across / 2 - inward) * side;
+  const out = building.depth / 2 + deep / 2 - INTO_PLOT;
+  const sin = Math.sin(building.yaw), cos = Math.cos(building.yaw);
+  return [building.x + cos * along + sin * out, building.z - sin * along + cos * out];
+}
+
+const plotOf = (building) => rect(building.x, building.z, building.width, building.depth, building.yaw);
+
+function placeProp(occupancy, props, kind, variant, x, z, yaw, { ignoreStreets = false, ignoreFootprint = null } = {}) {
   const [width, depth] = buildingEntry(kind, variant).footprint;
   const box = rect(x, z, width, depth, yaw);
-  if (!occupancy.fits(box, { clearance: 0.4, streetClearance: 0.2, ignoreStreets })) return false;
+  if (!occupancy.fits(box, { clearance: 0.4, streetClearance: 0.2, ignoreStreets, ignoreFootprint })) return false;
   occupancy.claim(box, { soft: true });
   props.push({ kind, variant, x, z, yaw });
   return true;
@@ -117,16 +135,12 @@ const TRADE_KINDS = new Set(['shop', 'tavern', 'bakery', 'warehouse', 'smithy'])
 function tradeGoods({ buildings, occupancy, props, random }) {
   for (const building of buildings) {
     if (!building.front || !TRADE_KINDS.has(building.kind) || random() > 0.8) continue;
-    const front = [Math.sin(building.yaw), Math.cos(building.yaw)];
-    const across = [front[1], -front[0]];
     const side = random() < 0.5 ? -1 : 1;
     const count = 1 + Math.floor(random() * 2);
     for (let index = 0; index < count; index += 1) {
-      const along = (building.width / 2 - 1.1 - index * 1.5) * side;
-      const out = building.depth / 2 + 0.75;
-      placeProp(occupancy, props, 'barrels', Math.floor(random() * 2),
-        building.x + front[0] * out + across[0] * along, building.z + front[1] * out + across[1] * along,
-        building.yaw + (random() - 0.5) * 0.5, { ignoreStreets: true });
+      const variant = Math.floor(random() * 2);
+      const at = beforeFront(building, 'barrels', variant, side, { inward: index * 2.3 });
+      placeProp(occupancy, props, 'barrels', variant, ...at, building.yaw + (random() - 0.5) * 0.3, { ignoreStreets: true, ignoreFootprint: plotOf(building) });
     }
   }
 }
@@ -393,6 +407,10 @@ export function doorAccessRect(building) {
   return rect(cx, cz, clearWidth, corridorDepth, building.yaw);
 }
 
+const HOMES = new Set(['house', 'townhouse', 'farmhouse']);
+/** The share of homes with something put out beside the door, of those with more on its other side, and how much of it is benches. */
+const HOME_GOODS = Object.freeze({ first: 0.75, second: 0.4, bench: 0.4 });
+
 /**
  * Context-aware street-front vignettes by building trade: tavern benches and
  * casks, smithy work carts/barrels, and residential stoop benches/barrels so
@@ -403,33 +421,31 @@ export function doorAccessRect(building) {
 function streetVignettes({ buildings, occupancy, props, random }) {
   for (const building of buildings) {
     if (!building.front) continue;
-    const sin = Math.sin(building.yaw);
-    const cos = Math.cos(building.yaw);
     const side = random() < 0.5 ? -1 : 1;
-    const along = Math.min(2.8, Math.max(1.75, building.width / 2 - 0.95)) * side;
-    const out = building.depth / 2 + 0.85;
-    const trySide = (propKind, variant, alongOffset, outDist, yaw) => {
-      const px = building.x + cos * alongOffset + sin * outDist;
-      const pz = building.z - sin * alongOffset + cos * outDist;
+    const trySide = (propKind, variant, side, yaw, broadside = false) => {
+      const [px, pz] = beforeFront(building, propKind, variant, side, { broadside });
       const [width, depth] = buildingEntry(propKind, variant).footprint;
       const box = rect(px, pz, width, depth, yaw);
       // Strict street clearance: never obstruct roadway or pedestrian corridor.
-      if (!occupancy.fits(box, { clearance: 0.45, streetClearance: 0.55, ignoreStreets: false })) return false;
+      if (!occupancy.fits(box, { clearance: 0.45, streetClearance: 0.55, ignoreStreets: false, ignoreFootprint: plotOf(building) })) return false;
       occupancy.claim(box, { soft: true });
       props.push({ kind: propKind, variant, x: px, z: pz, yaw });
       return true;
     };
     if (building.kind === 'tavern') {
-      trySide('bench', 0, along, out, building.yaw);
-      trySide('barrels', Math.floor(random() * 2), -along, out, building.yaw + 0.2);
+      trySide('bench', 0, side, building.yaw);
+      trySide('barrels', Math.floor(random() * 2), -side, building.yaw + 0.2);
     } else if (building.kind === 'smithy' || building.kind === 'warehouse') {
-      trySide('barrels', Math.floor(random() * 2), along, out, building.yaw + (random() - 0.5) * 0.4);
+      trySide('barrels', Math.floor(random() * 2), side, building.yaw + (random() - 0.5) * 0.4);
       if (random() < 0.45) {
-        trySide('cart', 0, -along, out + 1.1, building.yaw + Math.PI / 2 + (random() - 0.5) * 0.3);
+        trySide('cart', 0, -side, building.yaw + Math.PI / 2 + (random() - 0.5) * 0.3, true);
       }
-    } else if ((building.kind === 'house' || building.kind === 'townhouse') && random() < 0.36) {
-      const kind = random() < 0.55 ? 'bench' : 'barrels';
-      trySide(kind, kind === 'barrels' ? Math.floor(random() * 2) : 0, along, out, building.yaw);
+    } else if (HOMES.has(building.kind)) {
+      for (const [at, share] of [[side, HOME_GOODS.first], [-side, HOME_GOODS.second]]) {
+        if (random() >= share) continue;
+        const kind = random() < HOME_GOODS.bench ? 'bench' : 'barrels';
+        trySide(kind, kind === 'barrels' ? Math.floor(random() * 2) : 0, at, building.yaw + (random() - 0.5) * 0.12);
+      }
     }
   }
 }

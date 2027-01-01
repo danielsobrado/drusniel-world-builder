@@ -5,7 +5,7 @@ The plan requires a failed phase to be reverted. No capture timing, resolution,
 grass density, understory budget, shadow setting or reflected-detail omission
 from the trials remains in production.
 
-The [phase 0 record](../../guides/qa/perf-qa-2026-12-22.md#critical-path-baseline--2026-11-12-phase-0)
+The [phase 0 record](../../guides/qa/perf-qa-2027-01-01.md#critical-path-baseline--2026-11-12-phase-0)
 contains the four fresh route profiles, all town/construction spike rows, six
 census/uniform probes and the valid-focus two-cascade repeat. Town and
 construction attribution is 11/11 and 17/17; all 4320 retained tests pass.

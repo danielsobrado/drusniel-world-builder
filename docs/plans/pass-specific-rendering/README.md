@@ -28,7 +28,7 @@ until it passes hardware acceptance.
 | Hi-Z occlusion | Depth-only GPU occlusion with terrain occluder proxies | `src/render/occlusion/`, `terrainOccluderProxy.js` |
 | Scheduling and budgets | Renderer, regional, GPU-compute, measured-GPU and auxiliary admission | `src/editor/performance/`, `RenderEnhancements.js` |
 | Memory | Location-surface reclamation incl. reflection and shadow targets | [surface reclamation](../../reports/frame-budget/location-surface-reclamation-2026-11-27.md), `docs/plans/memory-optimization/` |
-| Instrumentation | Async WebGPU per-pass timestamps (`--gpuTimings 1`), `PerfCounters`, spatial overlay | [perf QA](../../guides/qa/perf-qa-2026-12-22.md) |
+| Instrumentation | Async WebGPU per-pass timestamps (`--gpuTimings 1`), `PerfCounters`, spatial overlay | [perf QA](../../guides/qa/perf-qa-2027-01-01.md) |
 | Fast visual comparison | LOD Phase 0B gallery and acceptance scripts; reflection/water fixtures | `docs/qa/lod-transitions/`, `src/editor/performance/qa/*Fixture.js` |
 
 ## 2. Pass inventory and baseline (measured, existing evidence)

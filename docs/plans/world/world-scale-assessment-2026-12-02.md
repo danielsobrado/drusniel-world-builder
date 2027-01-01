@@ -280,7 +280,7 @@ Use what exists before adding anything:
 |---|---|
 | Offline map statistics (heights, macro slopes, biome patch sizes, burg spacing) at any width | **`scripts/world-scale-baseline.mjs`** (new, read-only; test `tests/worldScaleBaseline.test.js`). `node scripts/world-scale-baseline.mjs "maps/Ilondar Full 2026-07-23-20-37.json" --width-km 512` |
 | Biome and micro-climate change rate along fixed routes, in seconds per speed | **`scripts/world-scale-route-sampling.mjs`** (new, read-only). `… --width-km 512 --variation 1500,300` |
-| Frame time, percentiles, hitches, heap, startup | `npm run qa:perf` (see `docs/guides/qa/perf-qa-2026-12-22.md`), always A/B at the same `--warmup` |
+| Frame time, percentiles, hitches, heap, startup | `npm run qa:perf` (see `docs/guides/qa/perf-qa-2027-01-01.md`), always A/B at the same `--warmup` |
 | Fixed viewpoints, screenshots, walk/sprint motion | `npm run qa:world:visual` (`WorldVisualQa.js`, sequence `walk-sprint-turn-v1`) |
 | Scripted tours | `ScenicTour.js` |
 
@@ -333,7 +333,7 @@ re-importing gives new but deterministic terrain.
 ## 9. Roadmap
 
 Each phase lands on its own, keeps tests green, and is A/B'd with `qa:perf` against the unmodified parent
-(see `docs/guides/qa/perf-qa-2026-12-22.md`).
+(see `docs/guides/qa/perf-qa-2027-01-01.md`).
 
 ### Phase 0: baseline (this document plus the harness)
 - **Done:** offline baseline script and test, and the audit above.

@@ -73,7 +73,7 @@ remapping or migration code unless a future task explicitly asks for it.
 ## QA and performance
 
 Before changing terrain generation, chunk streaming, rendering, or residency behavior, read and follow the
-[player movement performance QA guide](docs/guides/qa/perf-qa-2026-12-22.md). Use its deterministic harness to compare
+[player movement performance QA guide](docs/guides/qa/perf-qa-2027-01-01.md). Use its deterministic harness to compare
 streaming-sensitive changes.
 
 For flicker, z-fighting or popping in any scene run the [flicker check](docs/guides/qa/flicker-qa-2027-01-01.md)

@@ -9,7 +9,7 @@ Created 2026-12-13, updated 2026-12-18. Last implementation reviewed: `ab440d244
 This is the dedicated ocean section of the project's long-run queue, linked
 from both root agent instruction files. Follow the
 [general long-run queue preconditions](long-run-queue-2027-01-01.md) and
-[player movement performance QA guide](../guides/qa/perf-qa-2026-12-22.md). Implementation history:
+[player movement performance QA guide](../guides/qa/perf-qa-2027-01-01.md). Implementation history:
 [ocean storm phase II](../plans/water/ocean-storm-phase-ii-2026-12-12.md).
 
 Per user authorization (2026-12-18), the RTX 5050 Laptop GPU is free for native

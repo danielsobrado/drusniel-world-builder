@@ -52,7 +52,7 @@ Every implementing AI must inspect **current main**, not treat this table as a s
 | Biomes | [src/editor/AzgaarBiomeCatalog.js](../../../src/editor/AzgaarBiomeCatalog.js), [docs/guides/world/adding-a-biome-2026-12-31.md](../../guides/world/adding-a-biome-2026-12-31.md) | 13 IDs, custom biomes, ecology/display rules |
 | Towns/workshop | [src/editor/world/settlements/SettlementPlanner.js](../../../src/editor/world/settlements/SettlementPlanner.js), [src/editor/towns/TownStreamer.js](../../../src/editor/towns/TownStreamer.js), [src/editor/workshop/](../../../src/editor/workshop/) | Semantic plans vs authored meshes vs runtime rendering |
 | Rendering | [src/render/](../../../src/render/), [src/editor/stylized/](../../../src/editor/stylized/), [src/editor/water/](../../../src/editor/water/), [src/editor/voxel/](../../../src/editor/voxel/) | Three.js-specific render logic and reusable data/math |
-| Config/QA | [editor.config.yaml](../../../editor.config.yaml), [config/](../../../config/), [docs/guides/qa/perf-qa-2026-12-22.md](../../guides/qa/perf-qa-2026-12-22.md), [scripts/run-perf-qa.mjs](../../../scripts/run-perf-qa.mjs), [scripts/run-world-visual-qa.mjs](../../../scripts/run-world-visual-qa.mjs) | Effective settings, actual GPU backend, reproducible visual and performance evidence |
+| Config/QA | [editor.config.yaml](../../../editor.config.yaml), [config/](../../../config/), [docs/guides/qa/perf-qa-2027-01-01.md](../../guides/qa/perf-qa-2027-01-01.md), [scripts/run-perf-qa.mjs](../../../scripts/run-perf-qa.mjs), [scripts/run-world-visual-qa.mjs](../../../scripts/run-world-visual-qa.mjs) | Effective settings, actual GPU backend, reproducible visual and performance evidence |
 
 ### Verified compatibility facts (never merge these without an explicit conversion)
 
@@ -116,7 +116,7 @@ The YYYY-MM-DD suffix is the **actual execution/update date**, per CLAUDE.md. Ex
 
 Record: latest HEAD SHA, repo dirty/clean status, date, Node version, package.json and lockfile dependency versions, browser runtime requirements, GPU/renderer options, map input files, YAML config files and their SHA-256 hashes.
 
-Read CLAUDE.md, AGENTS.md, README.md, docs/guides/qa/perf-qa-2026-12-22.md, docs/guides/workshop/workshop-geometry-framework-2026-08-19.md and the parent roadmap. Check for newly added Rust, Bevy, simulator or NPC modules elsewhere in the repository. Do not rely on an outdated source inventory.
+Read CLAUDE.md, AGENTS.md, README.md, docs/guides/qa/perf-qa-2027-01-01.md, docs/guides/workshop/workshop-geometry-framework-2026-08-19.md and the parent roadmap. Check for newly added Rust, Bevy, simulator or NPC modules elsewhere in the repository. Do not rely on an outdated source inventory.
 
 Output in ownership audit: a header containing verified source provenance, exact commands used to inspect it, and a list of relevant new files since the plan's baseline commit.
 
@@ -445,7 +445,7 @@ Use Windows-compatible shell syntax if needed. Record exact invocation, exit cod
 
 ## B07. Valid performance baseline (P00–P10)
 
-Read [docs/guides/qa/perf-qa-2026-12-22.md](../../guides/qa/perf-qa-2026-12-22.md) **immediately before running**. The harness requires the app to be served, correct warmup/settle, visible hardware Chromium, no software WebGPU fallback or WebGL substitution, and comparable foreground runs.
+Read [docs/guides/qa/perf-qa-2027-01-01.md](../../guides/qa/perf-qa-2027-01-01.md) **immediately before running**. The harness requires the app to be served, correct warmup/settle, visible hardware Chromium, no software WebGPU fallback or WebGL substitution, and comparable foreground runs.
 
 **Hardware/measurement envelope:**
 - Hardware reference: native Windows headed Chromium or the documented Windows wrapper from WSL; actual GPU adapter and browser version recorded.
@@ -651,13 +651,13 @@ Read CLAUDE.md, AGENTS.md, README.md, the parent Rust-Bevy migration roadmap, an
 
 ### PR-00B prompt
 
-Read accepted PR-00A outputs and docs/plans/rust-bevy/rust-bevy-phase-0-architecture-audit-and-baselines-2026-11-22.md. Inspect latest main and execute **PR-00B only**. Implement deterministic small JavaScript golden generator/verifier and Node test. Create scenario corpus S00–S23, 18+ canonical JSON cases, W00–W07 world tests, E00–E06 editor v6 tests, all generated from real source behavior. Run focused existing simulation tests, browser IndexedDB persistence QA, hardware WebGPU perf scenarios P00–P09 using docs/guides/qa/perf-qa-2026-12-22.md, and curated visual QA poses. Preserve source hashes, environment, exact commands, results and any blockers. Never invent metrics or auto-refresh goldens. Do not change runtime src/, assets, configs or dependencies and do not add Rust/Bevy yet. Commit and push main, reporting pass/blocked/fail evidence.
+Read accepted PR-00A outputs and docs/plans/rust-bevy/rust-bevy-phase-0-architecture-audit-and-baselines-2026-11-22.md. Inspect latest main and execute **PR-00B only**. Implement deterministic small JavaScript golden generator/verifier and Node test. Create scenario corpus S00–S23, 18+ canonical JSON cases, W00–W07 world tests, E00–E06 editor v6 tests, all generated from real source behavior. Run focused existing simulation tests, browser IndexedDB persistence QA, hardware WebGPU perf scenarios P00–P09 using docs/guides/qa/perf-qa-2027-01-01.md, and curated visual QA poses. Preserve source hashes, environment, exact commands, results and any blockers. Never invent metrics or auto-refresh goldens. Do not change runtime src/, assets, configs or dependencies and do not add Rust/Bevy yet. Commit and push main, reporting pass/blocked/fail evidence.
 
 ## 7. References
 
 - [Parent Rust + Bevy roadmap](rust-bevy-incremental-migration-2026-11-22.md)
 - [Repository guidance](../../../CLAUDE.md) and [AGENTS.md](../../../AGENTS.md)
-- [README](../../../README.md), [Performance QA guide](../../guides/qa/perf-qa-2026-12-22.md), [Adding a biome](../../guides/world/adding-a-biome-2026-12-31.md), [Settlement rendering](../../guides/settlements/settlement-rendering-2027-01-01.md)
+- [README](../../../README.md), [Performance QA guide](../../guides/qa/perf-qa-2027-01-01.md), [Adding a biome](../../guides/world/adding-a-biome-2026-12-31.md), [Settlement rendering](../../guides/settlements/settlement-rendering-2027-01-01.md)
 - [Simulation API](../../../src/sim/index.js), [Canonical checksum](../../../src/sim/persistence/canonicalSerialize.js), [Snapshot](../../../src/sim/persistence/snapshot.js)
 - [Coordinate conversion](../../../src/editor/world/WorldCoordinates.js), [World document](../../../src/editor/WorldDocument.js), [Chunk codec](../../../src/editor/world/ChunkDocumentCodec.js)
 - [Simulation browser persistence QA](../../../scripts/run-simulation-persistence-qa.mjs), [Performance harness](../../../scripts/run-perf-qa.mjs), [Visual QA harness](../../../scripts/run-world-visual-qa.mjs)

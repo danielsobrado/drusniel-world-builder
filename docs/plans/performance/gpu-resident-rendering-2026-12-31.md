@@ -133,7 +133,7 @@ npm run build
 
 ### Native protocol
 
-Use [the movement guide](../../guides/qa/perf-qa-2026-12-22.md) and queue item 110 when the PC is released for these runs. Freeze commit, dependency pins, browser, driver, adapter, power state, world, seed, pose, weather, clock, finish, DPR and warmup. Check for stale QA processes first and stop owned servers afterwards. Serve each frozen build in turn. Example baseline from the repository root, with the server in a separate terminal:
+Use [the movement guide](../../guides/qa/perf-qa-2027-01-01.md) and queue item 110 when the PC is released for these runs. Freeze commit, dependency pins, browser, driver, adapter, power state, world, seed, pose, weather, clock, finish, DPR and warmup. Check for stale QA processes first and stop owned servers afterwards. Serve each frozen build in turn. Example baseline from the repository root, with the server in a separate terminal:
 
 ```sh
 node scripts/serve-world-visual-snapshot.mjs 2bb53060b9e5cfcf2499ee4f349630dd4d605f5a 5271

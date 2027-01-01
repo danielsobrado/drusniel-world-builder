@@ -54,7 +54,7 @@ plants are still the painted kit: Poly Haven has no scans for them.
 
 The procedural grass carpet remains the dense base. Replacing it with imported
 grass meshes would multiply instance-build work and discard the measured shared
-blade-buffer advantage described in [perf-qa-2026-12-22.md](../qa/perf-qa-2026-12-22.md).
+blade-buffer advantage described in [perf-qa-2027-01-01.md](../qa/perf-qa-2027-01-01.md).
 
 The tree count fell from 16 while the trees improved. `ForestSpeciesGeometry`'s
 lobe-and-cylinder archetypes are no longer pool members: they are generated only

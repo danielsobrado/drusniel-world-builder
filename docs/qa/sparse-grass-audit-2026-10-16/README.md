@@ -70,7 +70,7 @@ Copy `capture-script.mjs` to `tmp/capture-sparse-grass-2026-10-16.mjs`, then cha
 its `out` directory to a new directory under `tmp` before executing it. Preserve
 this evidence. On this WSL setup, launch that file with native Windows Node.js
 and installed Windows Playwright Chromium; the existing QA guide explains the
-[hardware-browser route](../../guides/qa/perf-qa-2026-12-22.md). The script acquires the shared browser
+[hardware-browser route](../../guides/qa/perf-qa-2027-01-01.md). The script acquires the shared browser
 QA lock. Its one rejected historical forest pose is expected on this revision.
 
 The frozen runtime does not freeze future versions of the imported QA helpers;

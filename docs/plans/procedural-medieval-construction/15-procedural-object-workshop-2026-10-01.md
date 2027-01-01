@@ -232,7 +232,7 @@ tiled textures.
 
 Verification: unit tests pass; `npm run qa:workshop` passes 17 assertions with no
 console or page errors; the ACES/soft-shadow A/B is recorded in
-`docs/guides/qa/perf-qa-2026-12-22.md` (measured on the real WebGPU backend, with the run-to-run
+`docs/guides/qa/perf-qa-2027-01-01.md` (measured on the real WebGPU backend, with the run-to-run
 variance stated).
 
 ### 2026-07-25 — spec-compliant course packing and vegetation surface adhesion

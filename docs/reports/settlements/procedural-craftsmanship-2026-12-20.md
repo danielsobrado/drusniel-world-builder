@@ -2,7 +2,7 @@
 
 **Status on 2026-12-20** · Implementation on; CPU checks, Marlne candidate check, and native IndexedDB storage QA PASSED (`a7899ec1` / `afa2eae8`); unattended integrated A/B timing & visual comparison pending.
 - **2026-12-20 evidence (`laptop-rtx5050`, Chrome `159.0.8154.108`):** `sync-craftsmanship --check` (0), `test/craftsmanship.test.js` (8/8), `check:settlement-doors` (0), `check:settlement-gates` (0), `qa:interiors:check -- --candidate` (0 — tavern 174, chapel 220, house 162 samples), and `qa:interiors:storage` (0 — 24 kills / 19 written, 8 room revisits `183 ms → 4 ms`, 8/8 damaged replaced, 8/8 two-tab safe, small-budget & full-disk quotas passed after wiring `qaBrowserLaunchOptions()` in `afa2eae8`).
-- Run one integrated comparison on a free, authorized PC. Use the RTX 4080 desktop first, or the RTX 5050 laptop if necessary. Keep all measurements on one machine. No GitHub Actions, feature branches or worktrees. Coordinate with [the long-run queue, item 72](../../queue/long-run-queue-2027-01-01.md) and follow [the performance guide](../../guides/qa/perf-qa-2026-12-22.md).
+- Run one integrated comparison on a free, authorized PC. Use the RTX 4080 desktop first, or the RTX 5050 laptop if necessary. Keep all measurements on one machine. No GitHub Actions, feature branches or worktrees. Coordinate with [the long-run queue, item 72](../../queue/long-run-queue-2027-01-01.md) and follow [the performance guide](../../guides/qa/perf-qa-2027-01-01.md).
 
 ## Freeze these revisions
 

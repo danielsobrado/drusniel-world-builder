@@ -106,7 +106,7 @@ npm run build
 ## TODO: native acceptance
 
 Wait for explicit PC availability and follow
-[performance QA](../../guides/qa/perf-qa-2026-12-22.md),
+[performance QA](../../guides/qa/perf-qa-2027-01-01.md),
 [environment acceptance](../../queue/shared-gpu-environment-acceptance-todo-2026-12-25.md),
 [environment run queue](../../queue/shared-gpu-environment-run-queue-2026-12-18.md),
 and [long-run queue](../../queue/long-run-queue-2027-01-01.md). Use a clean frozen SHA,

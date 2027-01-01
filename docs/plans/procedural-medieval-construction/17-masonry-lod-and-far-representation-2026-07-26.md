@@ -299,7 +299,7 @@ mode; it should sit near zero when the camera is still.
 
 ## 9. Measurement protocol
 
-Follow the corrected guidance in [perf-qa-2026-12-22.md](../../guides/qa/perf-qa-2026-12-22.md):
+Follow the corrected guidance in [perf-qa-2027-01-01.md](../../guides/qa/perf-qa-2027-01-01.md):
 
 - `--headed`. Headless measures the **WebGL** backend, not WebGPU, and the two
   differ substantially.

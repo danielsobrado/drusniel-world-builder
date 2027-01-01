@@ -1,6 +1,6 @@
 # Parallax mountains | lighting, relief and motion
 
-Design baseline [497318e](https://github.com/danielsobrado/drusniel-world-builder/commit/497318e50f4d62e13a6044ce32b2457abe29e926). Track delivery in [project status](../../status.md). Use the [local comparison](../../guides/rendering/parallax-horizon-2026-12-30.md) and [movement harness](../../guides/qa/perf-qa-2026-12-22.md). All budgets below are proposed acceptance targets. No native measurements are implied.
+Design baseline [497318e](https://github.com/danielsobrado/drusniel-world-builder/commit/497318e50f4d62e13a6044ce32b2457abe29e926). Track delivery in [project status](../../status.md). Use the [local comparison](../../guides/rendering/parallax-horizon-2026-12-30.md) and [movement harness](../../guides/qa/perf-qa-2027-01-01.md). All budgets below are proposed acceptance targets. No native measurements are implied.
 
 ## The shot to design for
 

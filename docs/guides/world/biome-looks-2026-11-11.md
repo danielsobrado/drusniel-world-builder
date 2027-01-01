@@ -98,7 +98,7 @@ weight (`1 − (1 − w)²`); exposure and haze density keep the plain weight.
 
 ## A/B
 
-`?biomeSnow=0` zeroes every snow column (docs/guides/qa/perf-qa-2026-12-22.md). Measured on
+`?biomeSnow=0` zeroes every snow column (docs/guides/qa/perf-qa-2027-01-01.md). Measured on
 2026-10-19 at the taiga pose (`chunk-cross`, warmup 25, two pairs, order
 swapped): on 106.5 / 114.0 fps, p50 7.9 / 7.5 ms; off 92.7 / 80.7 fps, p50
 7.7 / 8.0 ms. The 0.5–2 s stall at the start of motion appears in both.

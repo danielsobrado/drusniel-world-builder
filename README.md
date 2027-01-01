@@ -21,7 +21,7 @@ Start here:
 | [Project status](docs/status.md) | Single authoritative ledger: built, enabled, disabled, awaiting native acceptance, incomplete and known defects. |
 | [Documentation index](docs/README.md) | Guides, plans, reports and QA evidence by subsystem. |
 | [Native QA queue](docs/queue/long-run-queue-2027-01-01.md) | Numbered runs, test commands, comparison arms, acceptance criteria and recorded results. |
-| [Performance QA guide](docs/guides/qa/perf-qa-2026-12-22.md) | How to produce reproducible native WebGPU evidence. |
+| [Performance QA guide](docs/guides/qa/perf-qa-2027-01-01.md) | How to produce reproducible native WebGPU evidence. |
 | [World Simulator documentation](world-simulator/README.md) | Population, economy, NPC simulation, validation and game export. |
 
 ### Completing the remaining work

@@ -763,7 +763,7 @@ npm test
 npm run verify
 ~~~
 
-The Phase 0 verifier command exists **only after PR-00B**. Do not label it passing when it has not been implemented. For verification requiring running Chrome/GPU, follow docs/guides/qa/perf-qa-2026-12-22.md and run only when the modified paths require such checks. Phase 1 adds no GPU code; the renderer is not benchmarked as a supposed migration success.
+The Phase 0 verifier command exists **only after PR-00B**. Do not label it passing when it has not been implemented. For verification requiring running Chrome/GPU, follow docs/guides/qa/perf-qa-2027-01-01.md and run only when the modified paths require such checks. Phase 1 adds no GPU code; the renderer is not benchmarked as a supposed migration success.
 
 **Optional local release compilation:** cargo build --manifest-path native/Cargo.toml --workspace --release --locked. Record actual warnings, build results and executable output; libraries do not produce standalone game binaries.
 

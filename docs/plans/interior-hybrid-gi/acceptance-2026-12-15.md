@@ -37,7 +37,7 @@ For the P6 diversity test, group furniture into functional zones in the door-rel
 Suggested numerical diagnostic: in a closed matte test closet with all emitters off, sample fixed linear irradiance ROIs; leakage <=5% of the corresponding lit-room reference ROI after subtracting known legitimate ambient. Document geometry/units and measurement noise. This is not a universal artistic threshold. Energy accounting fixture: compare white/coloured matte patches and separately toggled direct/indirect terms to detect duplicated irradiance/albedo; specify tolerance against matched reference before implementation. Check normals, shadows and exposure with no GI as control.
 
 ## Performance gates
-Hardware: owner RTX 4080, headed real WebGPU browser with native focus and no competing GPU workloads; report driver, adapter, browser, OS, resolution, quality tier and exact settings. 1280×720 existing comparable harness first, 2560×1440 high-quality target second. Freeze A/B and repeat A/B/A/B according to [the performance guide](../../guides/qa/perf-qa-2026-12-22.md); reject fallback, focus loss, unsettled start or errors. Use the existing long-run queue and lock (see CLAUDE.md); execute only when the owner authorizes PC availability.
+Hardware: owner RTX 4080, headed real WebGPU browser with native focus and no competing GPU workloads; report driver, adapter, browser, OS, resolution, quality tier and exact settings. 1280×720 existing comparable harness first, 2560×1440 high-quality target second. Freeze A/B and repeat A/B/A/B according to [the performance guide](../../guides/qa/perf-qa-2027-01-01.md); reject fallback, focus loss, unsettled start or errors. Use the existing long-run queue and lock (see CLAUDE.md); execute only when the owner authorizes PC availability.
 
 | Metric | Proposed target |
 | --- | --- |
@@ -47,7 +47,7 @@ Hardware: owner RTX 4080, headed real WebGPU browser with native focus and no co
 | Combined interior GPU increment | Proposed maximum +2.00 ms p95 GPU time against the matched control at 1440p. The total frame target still applies. |
 | Individual effects | Use the [working allocations](implementation-tracker-2026-12-19.md#cost-envelope-and-release-decision) to diagnose expensive features. Measure the combined path separately. |
 | Shader compilation during traversal | zero attributable first-visible compile stalls |
-| Exterior regression | existing docs/guides/qa/perf-qa-2026-12-22.md comparison gates; no new startup work when interior feature off |
+| Exterior regression | existing docs/guides/qa/perf-qa-2027-01-01.md comparison gates; no new startup work when interior feature off |
 | Resource bounds | provisional active high-quality data <=128 MiB tracked extra GPU allocation; Astra calibrates against actual baseline and device limits |
 
 Compare each valid A/B pair on identical routes and quality settings. Report the p95 GPU time of the combined candidate minus the p95 GPU time of its control for each pair. Require both pairs to meet the increment and whole-frame targets. Never sum feature percentiles. If GPU timestamps are unavailable, record the GPU increment as NOT RUN and retain the independent frame-time results. Repeat a disturbed run with its cause documented. Keep cold approach, warm revisit, threshold crossing, steady interior and exterior control results separate. Record worker CPU time, main-thread publication, bytes transferred and uploaded, first draw, pipeline creation, peak candidate/control overlap and post-eviction residency.

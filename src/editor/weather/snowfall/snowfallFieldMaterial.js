@@ -102,7 +102,8 @@ export function createSnowfallMaterial(uniforms, settings = DEFAULT_WEATHER_EFFE
   const defocused = smoothstep(0, 0.65, edge.oneMinus());
   material.opacityNode = mix(crisp, defocused, appearance.y).mul(appearance.w).mul(thinning)
     .mul(uniforms.opacity).mul(lens).mul(intensity.clamp(0, 1.4));
-  material.colorNode = uniforms.color.mul(skyLightUniforms.reflectionTint)
+  // Half the tint: white flakes wholly in a sunset's colour looked like embers.
+  material.colorNode = uniforms.color.mul(skyLightUniforms.reflectionTint.mul(0.45).add(0.55))
     .mul(skyLightUniforms.brightness).mul(appearance.z);
   return material;
 }

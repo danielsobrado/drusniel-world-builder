@@ -9,7 +9,7 @@ reference for feel, not a copy of its systems or look.
 
 Read first: [CLAUDE.md](../../../CLAUDE.md) (no scene lights for effects, no
 `viewport*Texture` nodes in world materials, spell lights stay virtual),
-[perf-qa-2026-12-22.md](../../guides/qa/perf-qa-2026-12-22.md), and the recent snow commits on `main` this builds
+[perf-qa-2027-01-01.md](../../guides/qa/perf-qa-2027-01-01.md), and the recent snow commits on `main` this builds
 on: flake size cap and world-wind drift (`1d819c8b`), snow light calibration
 (`b294928c`), rock snow (`ae1fa3b6`, `57a0c405`), glacier drifts (`fc3349e9`).
 
@@ -487,7 +487,7 @@ streamed on first storm through `sample_bank.js`, not at startup.
 
 ## 7. Perf budget
 
-On the reference machine of `perf-qa-2026-12-22.md` (dt p95 ≈ 10.5 ms, GPU ≈ 2.1 ms in
+On the reference machine of `perf-qa-2027-01-01.md` (dt p95 ≈ 10.5 ms, GPU ≈ 2.1 ms in
 recent runs), compared A/B against the same code with `?storm=0`:
 
 | Item | Budget at `storm` |
@@ -508,7 +508,7 @@ hides its group, and every shader term sits behind a uniform branch.
 QA: add a `?storm=<0..1>&stormSnap=1&stormKind=rain|snow` override to the perf
 harness and capture `--qa chunk-cross --warmup 8 --duration 12 --settle` at
 0, 0.5 and 1 for each kind, A/B against `?storm=0` on the same machine and the
-same `--warmup` (CLAUDE.md). The `perf-qa-2026-12-22.md` note "storm, dusk and snow
+same `--warmup` (CLAUDE.md). The `perf-qa-2027-01-01.md` note "storm, dusk and snow
 transitions were not captured" is the gap this closes; record the matrix there.
 
 ## 8. Phased implementation plan
@@ -535,7 +535,7 @@ Each phase lands on `main` on its own, with tests and captures.
    rows, thunder delay/pan/filter, gust one-shots, shelter query and muffling.
 7. **Ground** — puddle mask and ripples, `SnowCover` integrator into terrain,
    canopy and rock snow.
-8. **QA** — perf matrix of §7 recorded in `perf-qa-2026-12-22.md`; a `qa:weather:browser`
+8. **QA** — perf matrix of §7 recorded in `perf-qa-2027-01-01.md`; a `qa:weather:browser`
    case per kind and level in `scripts/run-weather-shader-qa.mjs`.
 
 Phases 1 → 2 → 3 are a chain. After phase 1, phases 4, 5, 6 and 7 touch

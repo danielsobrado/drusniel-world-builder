@@ -280,7 +280,7 @@ Use clips for slow pans, walk/sprint, stopping, shoreline crossing and returning
 after eviction. Existing automated tests establish contracts; they do not award
 an art-quality score.
 
-Use [performance QA](../../guides/qa/perf-qa-2026-12-22.md) for acceptance: hardware WebGPU, isolated
+Use [performance QA](../../guides/qa/perf-qa-2027-01-01.md) for acceptance: hardware WebGPU, isolated
 rendering load, native foreground ownership, fixed sources, zero browser errors,
 p95 ≤33.3 ms, hitch rate ≤2%, full scenery recovery ≤2 seconds and complete
 recovered grass coverage. Report worst frames and resource/upload costs as well.

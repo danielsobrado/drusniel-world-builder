@@ -49,7 +49,7 @@ These are generation work counts, not current residency or GPU-memory figures.
 
 ## Runtime handoff
 
-Follow [player movement performance QA](../../guides/qa/perf-qa-2026-12-22.md) with frozen source captures
+Follow [player movement performance QA](../../guides/qa/perf-qa-2027-01-01.md) with frozen source captures
 of `7f95b9b3` and this implementation. Include the full matrix and the settlement
 approach with a camera-turn revisit:
 

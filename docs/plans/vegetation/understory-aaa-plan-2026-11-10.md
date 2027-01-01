@@ -5,7 +5,7 @@ change, the values, the test and the numbers that decide pass or fail. Do the
 phases in order, one commit per phase, on `main`. Do not add anything this
 document does not ask for.
 
-Read `CLAUDE.md`, [perf-qa-2026-12-22.md](../../guides/qa/perf-qa-2026-12-22.md),
+Read `CLAUDE.md`, [perf-qa-2027-01-01.md](../../guides/qa/perf-qa-2027-01-01.md),
 [authored-natural-assets-2026-12-31.md](../../guides/assets/authored-natural-assets-2026-12-31.md) and
 [asset-startup-and-variant-residency-2026-12-31.md](../../guides/assets/asset-startup-and-variant-residency-2026-12-31.md)
 first. Their rules apply to every phase: no `viewport*Texture` nodes, no scene
@@ -510,7 +510,7 @@ not draws.
    plan.
 2. Update `assets/README.md` "Reconstructing the library" with the two
    commands.
-3. Append the census and A/B tables to `docs/guides/qa/perf-qa-2026-12-22.md` in the style of its
+3. Append the census and A/B tables to `docs/guides/qa/perf-qa-2027-01-01.md` in the style of its
    existing sections.
 
 **Commit.** `Understory scans recorded: pipeline, budgets and measured cost`

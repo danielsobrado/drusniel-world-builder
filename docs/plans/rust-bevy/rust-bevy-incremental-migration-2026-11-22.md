@@ -43,7 +43,7 @@ This plan was written against the inspected main tree, not against assumed code.
 | GPU voxels | [src/editor/voxel/GpuVoxelWorld.js](../../../src/editor/voxel/GpuVoxelWorld.js), [src/editor/voxel/GpuVoxelChunk.js](../../../src/editor/voxel/GpuVoxelChunk.js) | Dedicated experimental phase only |
 | Web rendering and post FX | [src/render/](../../../src/render/), [src/render/postprocessing/](../../../src/render/postprocessing/) | Existing output is visual benchmark; do not promise pixel-identical results |
 | User settings | [editor.config.yaml](../../../editor.config.yaml), [config/](../../../config/) | Keep configuration external, YAML-backed, validated |
-| Existing verification | [docs/guides/qa/perf-qa-2026-12-22.md](../../guides/qa/perf-qa-2026-12-22.md), [scripts/run-simulation-persistence-qa.mjs](../../../scripts/run-simulation-persistence-qa.mjs), [scripts/run-ocean-fft-qa.mjs](../../../scripts/run-ocean-fft-qa.mjs) | Preserve preexisting tests and add cross-runtime parity |
+| Existing verification | [docs/guides/qa/perf-qa-2027-01-01.md](../../guides/qa/perf-qa-2027-01-01.md), [scripts/run-simulation-persistence-qa.mjs](../../../scripts/run-simulation-persistence-qa.mjs), [scripts/run-ocean-fft-qa.mjs](../../../scripts/run-ocean-fft-qa.mjs) | Preserve preexisting tests and add cross-runtime parity |
 
 **Important distinctions:**
 - The native infinite-world document is currently **version 6** (see README); the simulation snapshot schema in src/sim/persistence/snapshot.js is separately versioned and currently reports **SIMULATION_SCHEMA_VERSION = 1**. Never conflate them.
@@ -111,7 +111,7 @@ cargo clippy --manifest-path native/Cargo.toml --workspace --all-targets -- -D w
 cargo test --manifest-path native/Cargo.toml --workspace
 ~~~
 
-The baseline commands above are a menu, **not** proof that all commands succeed on every machine. Follow docs/guides/qa/perf-qa-2026-12-22.md for an actually valid performance run (browser server, warmup, hardware and comparable captures). Capture fail/error output; do not manufacture passing numbers.
+The baseline commands above are a menu, **not** proof that all commands succeed on every machine. Follow docs/guides/qa/perf-qa-2027-01-01.md for an actually valid performance run (browser server, warmup, hardware and comparable captures). Capture fail/error output; do not manufacture passing numbers.
 
 **Proposed go/no-go gates:**
 - **G0, before Rust logic:** benchmark and save/parity fixtures exist and pass in JS.
@@ -458,7 +458,7 @@ Playable slice -> Phase 12 (benchmarks, release decision)
 
 ## 9. References
 
-**Repository sources:** README.md; CLAUDE.md; docs/guides/qa/perf-qa-2026-12-22.md; docs/guides/settlements/settlement-rendering-2027-01-01.md; docs/guides/world/adding-a-biome-2026-12-31.md; docs/guides/water/offshore-fft-ocean-2026-11-22.md; src/sim/; src/editor/world/; src/editor/stylized/; src/editor/water/; src/editor/voxel/; src/editor/workshop/; src/render/.
+**Repository sources:** README.md; CLAUDE.md; docs/guides/qa/perf-qa-2027-01-01.md; docs/guides/settlements/settlement-rendering-2027-01-01.md; docs/guides/world/adding-a-biome-2026-12-31.md; docs/guides/water/offshore-fft-ocean-2026-11-22.md; src/sim/; src/editor/world/; src/editor/stylized/; src/editor/water/; src/editor/voxel/; src/editor/workshop/; src/render/.
 
 **External sources (versions and APIs must be reconfirmed during implementation):**
 - Bevy 0.20 release notes: https://bevy.org/news/bevy-0-20/

@@ -867,7 +867,7 @@ npm run qa:world:visual
 npm run qa:perf:windows -- --qa chunk-cross --warmup 8 --duration 12 --settle
 ```
 
-Use the project's existing `docs/guides/qa/perf-qa-2026-12-22.md` native hardware validation and snapshot format. Save ignored evidence under `tmp/ponlai-pr-g/`: `source.json`, `radiometry.json`, `worker.json`, `gpu.json`, `coverage.json`, `seams.json`, `edited-world.json`, `look-captures/` and `abo/`. Record adapter/vendor, render route, active world chunk dimensions, sky/source SHA, all tunables, timestamps source, durations, percentile summaries, screenshot paths, rejected captures and blockers.
+Use the project's existing `docs/guides/qa/perf-qa-2027-01-01.md` native hardware validation and snapshot format. Save ignored evidence under `tmp/ponlai-pr-g/`: `source.json`, `radiometry.json`, `worker.json`, `gpu.json`, `coverage.json`, `seams.json`, `edited-world.json`, `look-captures/` and `abo/`. Record adapter/vendor, render route, active world chunk dimensions, sky/source SHA, all tunables, timestamps source, durations, percentile summaries, screenshot paths, rejected captures and blockers.
 
 **This document makes no claim that tests/hardware QA were run.** The future implementation must actually execute and report them.
 
@@ -1109,7 +1109,7 @@ The exact source baseline used in this plan is [Drusniel `3e418938f8d57c67bcb56c
 - **[D31]** [`src/editor/stylized/GodRaysContactOcclusion.js`](https://github.com/danielsobrado/drusniel-world-builder/blob/3e418938f8d57c67bcb56cf9082233b291054210/src/editor/stylized/GodRaysContactOcclusion.js) — cinematic/volumetric contact AO, separate from post GTAO.
 - **[D32]** [`src/editor/locations/gen/IndirectBounce.js`](https://github.com/danielsobrado/drusniel-world-builder/blob/3e418938f8d57c67bcb56cf9082233b291054210/src/editor/locations/gen/IndirectBounce.js#L1-L226) — existing **separate underground** deterministic indirect-bounce surfels.
 - **[D33]** [`src/editor/locations/materials/LocationShading.js`](https://github.com/danielsobrado/drusniel-world-builder/blob/3e418938f8d57c67bcb56cf9082233b291054210/src/editor/locations/materials/LocationShading.js#L1-L188) — dedicated location lighting and carried lamp; not outdoor GI receiver.
-- **[D34]** [`docs/guides/qa/perf-qa-2026-12-22.md`](https://github.com/danielsobrado/drusniel-world-builder/blob/3e418938f8d57c67bcb56cf9082233b291054210/docs/guides/qa/perf-qa-2026-12-22.md#L1-L195) — authoritative movement native WebGPU hitches, staging and profiling gates.
+- **[D34]** [`docs/guides/qa/perf-qa-2027-01-01.md`](https://github.com/danielsobrado/drusniel-world-builder/blob/3e418938f8d57c67bcb56cf9082233b291054210/docs/guides/qa/perf-qa-2027-01-01.md#L1-L195) — authoritative movement native WebGPU hitches, staging and profiling gates.
 - **[D35]** [`scripts/fixtures/environment-look-shots.json`](https://github.com/danielsobrado/drusniel-world-builder/blob/3e418938f8d57c67bcb56cf9082233b291054210/scripts/fixtures/environment-look-shots.json) — 38 verified authored biome, town, weather, day/night visual shots.
 - **[D36]** [`scripts/run-environment-look-qa.mjs`](https://github.com/danielsobrado/drusniel-world-builder/blob/3e418938f8d57c67bcb56cf9082233b291054210/scripts/run-environment-look-qa.mjs) — existing deterministic screenshot/look gate runner.
 - **[D37]** [`src/editor/stylized/sky/skyLight.js`](https://github.com/danielsobrado/drusniel-world-builder/blob/3e418938f8d57c67bcb56cf9082233b291054210/src/editor/stylized/sky/skyLight.js#L1-L82) — unlit sea/fog sky colour ratio, not physical SH sky radiance.

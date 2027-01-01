@@ -48,7 +48,7 @@ This is deliberately smaller than the generic research proposal for PR A. The re
 | Performance profiler | `src/editor/performance/qa/GpuPassProfiler.js` | Sampled asynchronous WebGPU timestamp queries with CPU-safe fallback | No new `GpuFrameProfiler` in PR A/B |
 | Movement QA driver | `src/editor/performance/qa/PerfQaHarness.js` | Owns route/settle/profiling/report lifecycle | Reuse for regressions |
 | Browser QA entry point | `scripts/run-perf-qa.mjs` | Already accepts `--gpuTimings 1`, `--headed`, `--settle`, screenshots and JSON path | Do not introduce parallel CLI conventions |
-| QA documentation | `docs/guides/qa/perf-qa-2026-12-22.md`, `docs/guides/rendering/post-processing-2026-12-31.md` | Detailed hardware, streaming and post-order contracts | Update rather than repeat entire manuals |
+| QA documentation | `docs/guides/qa/perf-qa-2027-01-01.md`, `docs/guides/rendering/post-processing-2026-12-31.md` | Detailed hardware, streaming and post-order contracts | Update rather than repeat entire manuals |
 | Renderer origin/world contracts | `editor.config.yaml`, `README.md` | 64-unit world chunks and floating-origin threshold of 4096 by default | Preserve canonical-coordinate semantics |
 | Third-party acknowledgements | `THIRD_PARTY_NOTICES.md` | Repository already preserves third-party notices and license copies | Append accurate notices only when code/assets are adopted |
 | Resolver tests | `test/render-enhancements.test.js` | Covers high-quality query, mobile shadow fallback and invalid reflection resolution | Extend tests in-place when a new option is introduced |
@@ -279,7 +279,7 @@ The **actual PR A implementation** should normally touch only the files below. I
 | `docs/research/ponlai-integration-provenance.md` (new) | Upstream pinned SHA, licensing rules, candidate registry and future-entry template | No false “already imported” claims |
 | `docs/plans/ponlai/ponlai-pr-a-render-foundation-2026-11-20.md` | This plan remains the authoritative PR A checklist | Do not turn it into a general all-phases proposal |
 | `test/render-enhancements.test.js` (optional) | Only missing invariants for existing normalization/default/mobile paths | Do not add artificial placeholder options |
-| `docs/guides/qa/perf-qa-2026-12-22.md` (optional) | Add succinct pointer to profiler scope / baseline contract if missing | Do not reproduce the whole QA guide |
+| `docs/guides/qa/perf-qa-2027-01-01.md` (optional) | Add succinct pointer to profiler scope / baseline contract if missing | Do not reproduce the whole QA guide |
 | `THIRD_PARTY_NOTICES.md` | **No change required for PR A** unless implementation unexpectedly copies code (which should be split out) | Do not add speculative legal notices |
 | `config/render-enhancements.yaml` | **No new feature flag required yet**; optional doc-only clarification | Do not alter existing enabled visual features |
 | `src/config/RenderEnhancements.js` | **No new feature logic required yet**; touch only for a demonstrated validation defect | Do not introduce unused schema |
@@ -358,7 +358,7 @@ Create a brief ownership table in the provenance/architecture document if needed
 
 ### Step 3 — audit diagnostics and provenance
 
-Read `GpuPassProfiler.js`, `PostProcessingDiagnostics.js`, `PerfQaHarness.js` and `docs/guides/qa/perf-qa-2026-12-22.md`. Record which measurements are real GPU timings, aggregate placeholders, CPU timings, per-pass render timestamps or “unavailable”.
+Read `GpuPassProfiler.js`, `PostProcessingDiagnostics.js`, `PerfQaHarness.js` and `docs/guides/qa/perf-qa-2027-01-01.md`. Record which measurements are real GPU timings, aggregate placeholders, CPU timings, per-pass render timestamps or “unavailable”.
 
 Pin Ponlai's commit and inspect root `LICENSE`, `LICENSES/`, `CREDITS.md`, `REUSE.toml` and source headers. Confirm the MIT holder spelling. Write the register template and explicitly mark all candidates **not adopted**.
 
@@ -479,7 +479,7 @@ Use exact field names from the current generated report when storing evidence; t
 - Settling is complete before measurement; otherwise report as **rejected** rather than “pass”.
 - One unexpected crash or silent software-adapter fallback fails the hardware gate.
 - Small frame-time differences in A-only documentation changes are measurement noise unless a reproducible code change explains them.
-- Preserve any current project's stricter existing pass/fail thresholds from `docs/guides/qa/perf-qa-2026-12-22.md`. Do not loosen them in this PR.
+- Preserve any current project's stricter existing pass/fail thresholds from `docs/guides/qa/perf-qa-2027-01-01.md`. Do not loosen them in this PR.
 - If no hardware GPU is available, mark the hardware acceptance **pending**, not passed. Documentation/specification can be committed with explicit caveat, but no claim of rendering validation.
 
 ## 10. Failure modes and rollback
@@ -566,7 +566,7 @@ PR B will not begin from scratch: it should start with `GpuPassProfiler`, `PerfQ
 - [Post-processing graph](https://github.com/danielsobrado/drusniel-world-builder/blob/e908deca926f14830755a2d17f92bc76915d0e3d/src/render/postprocessing/PostProcessingGraph.js)
 - [GPU pass profiler](https://github.com/danielsobrado/drusniel-world-builder/blob/e908deca926f14830755a2d17f92bc76915d0e3d/src/editor/performance/qa/GpuPassProfiler.js)
 - [Perf QA harness](https://github.com/danielsobrado/drusniel-world-builder/blob/e908deca926f14830755a2d17f92bc76915d0e3d/src/editor/performance/qa/PerfQaHarness.js)
-- [Existing QA guidance](https://github.com/danielsobrado/drusniel-world-builder/blob/e908deca926f14830755a2d17f92bc76915d0e3d/docs/guides/qa/perf-qa-2026-12-22.md)
+- [Existing QA guidance](https://github.com/danielsobrado/drusniel-world-builder/blob/e908deca926f14830755a2d17f92bc76915d0e3d/docs/guides/qa/perf-qa-2027-01-01.md)
 - [Existing third-party notices](https://github.com/danielsobrado/drusniel-world-builder/blob/e908deca926f14830755a2d17f92bc76915d0e3d/THIRD_PARTY_NOTICES.md)
 
 ### Ponlai pinned source and licensing

@@ -106,7 +106,7 @@ it did while authoring.
 ## Workshop city kits
 
 Each Drusniel realm has a city catalog of starting designs: style grammar, material palette, blueprint kit and landmarks.
-See [workshop city kits](docs/guides/workshop/workshop-city-kits-2026-11-15.md). Add a building type as a blueprint every
+See [workshop city kits](docs/guides/workshop/workshop-city-kits-2027-01-01.md). Add a building type as a blueprint every
 realm can use, and give a realm its look through its palette and style, never through realm branches in code.
 
 ## Settlements

@@ -30,7 +30,7 @@ The proposal listed likely causes. Measuring first changed which ones matter:
 - Never add overlapping numbers. Renderer totals, JS heap, ArrayBuffers and process
   memory overlap, and none of them is physical VRAM.
 - Streaming, rendering or residency changes need the movement A/B in
-  [perf-qa](../../guides/qa/perf-qa-2026-12-22.md). p95 and p99 may not rise by more than 5%.
+  [perf-qa](../../guides/qa/perf-qa-2027-01-01.md). p95 and p99 may not rise by more than 5%.
 - A change that fails its gate is removed, not shipped switched off.
 - LOD readiness belongs to
   [LOD Phase 2](../lod-transitions/02-replacement-readiness-and-gpu-residency-2026-11-30.md).

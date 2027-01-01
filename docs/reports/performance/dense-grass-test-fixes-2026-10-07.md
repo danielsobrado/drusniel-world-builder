@@ -73,7 +73,7 @@ neighbors, tail retirement, and geometry replacement on sparse growth.
 
 ## Hardware comparison
 
-These captures follow [the movement QA guide](../../guides/qa/perf-qa-2026-12-22.md): headed Windows
+These captures follow [the movement QA guide](../../guides/qa/perf-qa-2027-01-01.md): headed Windows
 Chromium through WSL, NVIDIA RTX 4080/Lovelace hardware WebGPU without
 fallback, 1280 × 720, diagonal running, 8-second warmup, successful scenery
 settle, and 12 seconds of measurement. High grass doubles the active meadow

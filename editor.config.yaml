@@ -2480,7 +2480,7 @@ stylizedSurface:
     # their job on the draw side, but the extra ring still pays full per-chunk
     # scatter generation — grass build slices tripled (12 -> 36) and grassScatterMs
     # went 21.6 -> 58.2. The cost is in building the ring, not drawing it, so the
-    # far band alone cannot pay for it. See docs/guides/qa/perf-qa-2026-12-22.md.
+    # far band alone cannot pay for it. See docs/guides/qa/perf-qa-2027-01-01.md.
     #
     # The build is cheaper now than it was then: a chunk is written in one resumable
     # pass straight into the instance buffers, with no intermediate copies, spread

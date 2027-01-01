@@ -99,7 +99,7 @@ npm run verify
 
 The browser runners share the performance browser lock and reject errors or
 software WebGPU adapters. On this WSL machine they were run with native Windows
-Node, following [the performance guide](../../guides/qa/perf-qa-2026-12-22.md). Pixel artifacts are written
+Node, following [the performance guide](../../guides/qa/perf-qa-2027-01-01.md). Pixel artifacts are written
 under `tmp/environment-parity`; flight artifacts go under `tmp/free-flight-qa`.
 
 On 2026-10-05, NVIDIA Lovelace WebGPU and hardware WebGL passed all 23 pixel

@@ -14,7 +14,7 @@ const Z = new THREE.Vector3(0, 0, 1);
 const scratch = new THREE.Matrix4();
 const segments = (length) => Math.max(1, Math.min(24, Math.round(length / GRAIN)));
 
-function hashCoords(x, y, z, salt = 0) {
+export function hashCoords(x, y, z, salt = 0) {
   let h = (Math.round(x * 100) * 73856093) ^ (Math.round(y * 100) * 19349663) ^ (Math.round(z * 100) * 83492791) ^ salt;
   h = Math.imul(h ^ (h >>> 16), 0x85ebca6b);
   h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);

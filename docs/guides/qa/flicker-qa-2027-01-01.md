@@ -1,7 +1,7 @@
 # Flicker check: z-fighting, shimmer and popping in any scene
 
 `npm run qa:flicker` opens the game's scenes one after another and reports the three faults separately, each with its scene,
-camera, severity and pictures. It does not judge frame time; that is the [performance QA](perf-qa-2026-12-22.md).
+camera, severity and pictures. It does not judge frame time; that is the [performance QA](perf-qa-2027-01-01.md).
 
 ```sh
 npm run dev                                        # in another terminal

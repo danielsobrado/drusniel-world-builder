@@ -3,6 +3,7 @@ import { arch, coursedWall, extrudedProfile, hewnBeam, rod, stoneBlock, stoneBox
 import { createTimberBeam, createTimberBoard } from '../gen/timberGeometry.js';
 import { buildStandaloneTimberSet } from '../gen/timberSupportBuilder.js';
 import { columnDrums } from '../gen/columnDrums.js';
+import { flagDeck } from './flagDeck.js';
 import { crystalDruse } from './glowCrystals.js';
 
 /**
@@ -308,16 +309,17 @@ export function shutFlight(b, a, c, width) {
 }
 
 /**
- * A masonry bridge from `a` to `c`: coursed stone deck slabs, pilastered
+ * A masonry bridge from `a` to `c`: a deck of worn flagstones on coursed slabs, pilastered
  * parapets with capstones, and voussoir arches springing from stepped piers.
  * Walkable along its deck.
  */
 export function bridge(b, a, c, width, { footY, material = 'masonry', tint = 0xffffff, spans = 3, parapet = 1 } = {}) {
   const f = frame(a, c);
   const slices = Math.max(2, Math.round(f.length / 2.1));
+  flagDeck(b, up(a, 0.01), up(c, 0.01), parapet > 0 ? width - 0.7 : width, { material, tint });
   for (let index = 0; index < slices; index += 1) {
     const p0 = lerp(a, c, index / slices), p1 = lerp(a, c, (index + 1) / slices);
-    b.prop(material, hewnBeam(up(p0, -0.35), up(p1, -0.35), width, 0.72, { bevel: 0.045, irregular: 0.14 }), tint);
+    b.prop(material, hewnBeam(up(p0, -0.41), up(p1, -0.41), width, 0.6, { bevel: 0.045, irregular: 0.14 }), tint);
     if (parapet > 0) {
       for (const offset of [-width / 2 + 0.2, width / 2 - 0.2]) {
         const s0 = side(p0, f, offset), s1 = side(p1, f, offset);

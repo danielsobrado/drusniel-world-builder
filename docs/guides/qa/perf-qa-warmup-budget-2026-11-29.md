@@ -1,6 +1,6 @@
 # QA warmup budget and far-terrain start
 
-Companion to the [player movement performance QA guide](perf-qa-2026-12-22.md).
+Companion to the [player movement performance QA guide](perf-qa-2027-01-01.md).
 
 ## Why warmup was slow
 

@@ -8,7 +8,7 @@ Build one convincing medieval tavern that holds up at eye height, from the stree
 
 **Next on the RTX 4080: P0.4b, then [queue items 56–58](../../queue/long-run-queue-2027-01-01.md)** — Verify [mantel clipping and the timed walkthrough](fixtures/walk-2026-12-15.md) in game after hardware approval. Compare [brass and wet stone](fixtures/surfaces/README.md) with the original open room, then compare the [joined furniture](fixtures/joinery/README.md) with the same brass and stone. Review [procedural frames and regional finishes](fixtures/construction/review-2026-12-16.md) in a separate run. Calibrate the [six paired previews](fixtures/cycles/comparison-2026-12-15.md) separately.
 
-[Current captures](../../qa/world-lighting-2026-12-15/README.md) · [Acceptance criteria](acceptance-2026-12-15.md) · [Programme and review process](README.md) · [Performance guide](../../guides/qa/perf-qa-2026-12-22.md) · [Long-run queue](../../queue/long-run-queue-2027-01-01.md)
+[Current captures](../../qa/world-lighting-2026-12-15/README.md) · [Acceptance criteria](acceptance-2026-12-15.md) · [Programme and review process](README.md) · [Performance guide](../../guides/qa/perf-qa-2027-01-01.md) · [Long-run queue](../../queue/long-run-queue-2027-01-01.md)
 
 ## Live status
 

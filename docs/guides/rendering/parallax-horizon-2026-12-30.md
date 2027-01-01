@@ -62,7 +62,7 @@ Use a glacier saddle at low side sun, a clear midday valley gap, a cloudy lake a
 an ocean headland in a storm. Check for a white outline at midnight, stair steps at the
 azimuth wrap, shadows following the camera, distant land showing through rain, and double
 peaks during origin transitions. Repeat a lateral walk in reverse. Dive and return to land.
-Use the [movement harness](../qa/perf-qa-2026-12-22.md) for paired measurements.
+Use the [movement harness](../qa/perf-qa-2027-01-01.md) for paired measurements.
 
 For High, isolate costs by switching off `mist`, `relief`, then `cloudShade`. Set
 `radialSearchMeters: 0` to skip the two extra samples on each land column of the nearest
