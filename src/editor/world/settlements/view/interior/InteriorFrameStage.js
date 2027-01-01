@@ -33,6 +33,9 @@ export function* stageFrame(state, groups, maxBytes, handoff) {
   const tree = groups[0]?.shadowTree;
   const useTree = tree && state.bytes <= maxBytes;
   if (tree && !useTree) state.bytes -= tree.byteLength;
+  const age = groups[0]?.ageing;
+  const useAge = age && state.bytes <= maxBytes;
+  if (age && !useAge) state.bytes -= age.byteLength;
   if (supplied.size !== materials.size || !supplied.size || state.bytes > maxBytes) {
     throw new Error('Incomplete or oversized interior frame');
   }
@@ -61,6 +64,7 @@ export function* stageFrame(state, groups, maxBytes, handoff) {
   }
   const { probes, probeFloor, probeHeight } = groups[0];
   if (groups[0].transport) state.atlas?.transport?.install(room, groups[0].transport, probeFloor, probeHeight, groups[0].visibility, useTree ? tree : null);
+  state.atlas?.transport?.wear?.install(useAge ? age : null);
   if (probes) state.atlas?.probes.install(room, probes, probeFloor, probeHeight);
   state.patch = excludeRoom(room.meshes, room.ranges);
   showExchange(state, true);

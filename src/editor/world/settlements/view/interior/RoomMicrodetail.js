@@ -17,5 +17,5 @@ export function materialDetail(surface, key, profile) {
   const normal = mappedNormal(n, vec3(slope, 1), profile.relief, dFdx(positionWorld), dFdy(positionWorld), dFdx(uv()), dFdy(uv()));
   const roughness = surface.roughness.add(height.mul(-profile.variation)).clamp(0.08, 1);
   const tint = height.sub(pores.mul(stone ? 0.5 : 0)).mul(profile.contrast).add(1);
-  return { ...surface, normal, roughness, tint };
+  return { ...surface, normal, roughness, tint, reliefNoise: height };
 }

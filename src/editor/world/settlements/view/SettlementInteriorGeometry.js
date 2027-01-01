@@ -233,6 +233,7 @@ export function addRoom(b, building, shell, props, layout = null, mood = NEUTRAL
     b.splitFire = Boolean(b.bounceSettings.splitFire && lights.some(light => !light.sky));
     const surfaces = new RoomSurfaces(b.bounceSettings.reflectance);
     if (b.bounceSettings.transportGrid) surfaces.boxes = [];
+    surfaces.proceduralWear = Boolean(b.bounceSettings.ageing);
     surfaces.fitShelves = b.fitShelves;
     surfaces.worktops = b.worktops;
     surfaces.sealFloor = b.sealFloor;
@@ -247,7 +248,7 @@ export function addRoom(b, building, shell, props, layout = null, mood = NEUTRAL
   const hearth = plan.pieces.find(({ type }) => type === 'hearth');
   // Feet wear a path from the door to the fire, or to the back of the room.
   const doorX = (doorLeft + doorRight) / 2;
-  const path = { from: [doorX, inner], to: hearth ? [hearth.x, Math.min(inner, back + 1.7)] : [doorX, back + 0.8] };
+  const path = b.bounceSettings?.ageing || b.proceduralWear ? null : { from: [doorX, inner], to: hearth ? [hearth.x, Math.min(inner, back + 1.7)] : [doorX, back + 0.8] };
   b.use('wood');
   plankFloor(b, x0, x1, back, inner, floor, PLANKS, Math.round(building.x * 97 + building.z * 59) ^ 0x2f1a3d, path);
   // The ceiling's boards, and the joists that carry them across the room.

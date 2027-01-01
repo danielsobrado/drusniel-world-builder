@@ -23,6 +23,20 @@ transport:
   specularGain: 0.48
   edge: 0.32
   hand: [0.25, -0.32, -0.38]
+ageing:
+  side: 128
+  cell: 0.24
+  clearance: 0.22
+  pathWidth: 0.44
+  contactRadius: 0.115
+  dampHeight: 0.58
+  sootWidth: 0.54
+  soot: 0.49
+  grime: 0.38
+  polish: 0.29
+  damp: 0.36
+  chipRate: 0.32
+  chipSize: 0.033
 atmosphere:
   depthSide: 48
   sunStep: 0.003

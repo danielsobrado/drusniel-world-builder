@@ -36,6 +36,7 @@ export class RoomTransport {
     this.room = null;
     this.enabled.value = 0;
     this.source.value.w = 0;
+    this.wear?.clear();
     this.visibility.tree?.clear();
     this.visibility.count.value = this.visibility.walls.value = 0;
   }
@@ -64,6 +65,7 @@ export class RoomTransport {
     origin.x += building.x;
     origin.y += this.floor;
     origin.z -= building.z;
+    this.wear?.update(renderer);
     const { point, settings } = this;
     const socket = this.held ?? this.socket;
     this.equipped.value = this.held ? 1 : 0;
@@ -128,6 +130,7 @@ export class RoomTransport {
 
   dispose() {
     this.clear();
+    this.wear?.dispose();
     this.visibility.dispose();
     this.kernel.dispose();
     this.input.dispose();

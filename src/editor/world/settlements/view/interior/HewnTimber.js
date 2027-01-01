@@ -48,10 +48,15 @@ export function hewnTimber(b, start, end, face, width, depth, spec, timber, rand
     // Keep the entire section between the ceiling and the original soffit.
     const fit = h / (h * c + half * Math.abs(s));
     const worn = wear ? scale(tint, 1 + wear * 4 * t * (1 - t)) : tint;
+    // The two vertices of a damaged arris retreat together. Leave seats and fitted joints intact.
+    const chipped = !fixed && t > 0 && t < 1 && (u + i * 0.61803398875) % 1 < spec.chipRate;
+    const corner = Math.floor(((v + t) % 1) * 4);
     const ring = { tint: worn, points: [], normals: [], arc: [0], v: v + distance * grainScale };
     for (const [j, [sx, sy]] of signs.entries()) {
       const side = j === 2 || j === 3 || j === 6 || j === 7;
-      const x = sx * (side ? half : half - radius), y = sy * (side ? h - radius : h);
+      const nick = chipped && ((j + 1) % 8 >> 1) === corner;
+      const cut = nick ? Math.max(radius, Math.min(spec.chipSize * (0.3 + v * 0.4), half * 0.65, h * 0.65)) : radius;
+      const x = sx * (side ? half : half - cut), y = sy * (side ? h - cut : h);
       const a = x * c - y * s + bow * weight, d = (x * s + y * c) * fit;
       ring.points.push(start.map((p, k) => p + axis[k] * distance + across[k] * a + face[k] * d));
       const n = across.map((p, k) => side ? sx * (p * c + face[k] * s / fit) : sy * (face[k] * c / fit - p * s));

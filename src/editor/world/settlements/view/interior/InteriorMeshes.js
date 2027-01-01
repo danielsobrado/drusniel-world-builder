@@ -5,6 +5,7 @@ import { worldNoiseField } from '../../../../stylized/worldNoise.js';
 import { getForgedIronPbrMaps } from '../../../../assets/detailPbrMaps.js';
 import { gradeTownMaterial } from '../../../../../render/materials/townGrade.js';
 import { openingLight, openingNight, paneLight, roomFireGain } from './OpeningLight.js';
+import { weatherSurface } from './RoomWeathering.js';
 import { materialDetail } from './RoomMicrodetail.js';
 import { plainFinish, roomSurface } from './RoomSurface.js';
 import { glassAfterglow } from './PatchGlow.js';
@@ -65,7 +66,9 @@ export function litMaterial(set, contrast = 1, glow = null, response = null, key
   const normal = set?.normal && texture(set.normal, uv()).rgb.mul(2).sub(1);
   const original = spec && roomSurface(spec, arm, normal);
   const detail = response?.microdetail?.[role];
-  const surface = original && detail ? materialDetail(original, key, detail) : original;
+  const finishSurface = original && detail ? materialDetail(original, key, detail) : original;
+  const wear = response?.atlas?.transport?.wear;
+  const surface = wear && finishSurface && !wareFinishes ? weatherSurface(finishSurface, role, wear) : finishSurface;
   const material = new THREE.MeshBasicNodeMaterial();
   const tint = attribute('color', 'vec4').rgb.mul(surface?.tint ?? 1);
   if (wareFinishes && surface) {

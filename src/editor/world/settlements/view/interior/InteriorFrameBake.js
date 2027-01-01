@@ -1,3 +1,4 @@
+import { wearPlan } from './RoomWearPlan.js';
 import { packShadowTree } from './RoomShadowTreeBake.js';
 import { bakeVisibility } from './RoomVisibilityBake.js';
 import { bakeTransport } from './RoomTransportBake.js';
@@ -14,7 +15,11 @@ import { lightChannels } from './InteriorLightRanges.js';
 /** Trace once against the geometry that will be visible at the end of the dissolve. */
 export function bakeRoomUpdate({ building, recipe, limits, lighting, lightOnly, refine }, props) {
   const shell = houseShell(building);
-  const layout = !lightOnly && shell && fittedLayout(building, shell, recipe, limits, refine ? worktopHeights(recipe) : null);
+  const age = !lightOnly && refine && lighting?.bounce?.ageing;
+  const chips = age && recipe ? { chipRate: age.chipRate * recipe.wear, chipSize: age.chipSize } : null;
+  const finish = chips ? { ...recipe, frame: { ...recipe.frame,
+    stone: { ...recipe.frame.stone, ...chips }, profile: { ...recipe.frame.profile, ...chips } } } : recipe;
+  const layout = !lightOnly && shell && fittedLayout(building, shell, finish, limits, refine ? worktopHeights(recipe) : null);
   if (!shell || (!lightOnly && !layout)) return { groups: null };
   const bounce = refine && lighting ? { ...lighting.bounce, splitFire: true } : lighting?.bounce;
   // Shared meshes already own their geometry and direct emitter phases.
@@ -34,6 +39,7 @@ export function bakeRoomUpdate({ building, recipe, limits, lighting, lightOnly, 
       const visibility = bakeVisibility(plan, builder, levels.floor);
       if (visibility) {
         groups[0].visibility = visibility;
+        if (age) groups[0].ageing = wearPlan(plan, recipe, shell, builder.contacts, levels.floor, age);
         if (bounce.meshShadows) {
           const tree = packShadowTree(builder.bounce.tracer, builder.firstFurnitureTriangle, levels.floor);
           if (tree) groups[0].shadowTree = tree;
