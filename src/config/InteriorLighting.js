@@ -22,6 +22,7 @@ export function registerInteriorLighting(config, search) {
     || !(t.directionalBounce >= 0 && t.directionalBounce <= 1)
     || !(t.bias > 0 && t.bias < t.softness)
     || !(t.emitterRadius > 0 && t.emitterRadius < t.softness)
+    || (t.scatter !== undefined && !(Number.isFinite(t.scatter) && t.scatter >= 0 && t.scatter <= 1))
     || !(t.specularGain >= 0 && t.specularGain <= 1)
     || !triple(t.hand) || !triple(t.colour) || !t.colour.every(v => v >= 0 && v <= 1)
     || ![t.range, t.power, t.softness, t.threshold, t.edge, t.indirect].every(v => Number.isFinite(v) && v > 0))) {
@@ -52,6 +53,7 @@ export function registerInteriorLighting(config, search) {
       microdetail: search.get('interiorDetail') === '0' ? null : config.microdetail,
       torch: search.get('interiorTorch') === '1',
       transport: search.get('interiorTransport') === '0' ? null : t && { ...t, flame: config.flame,
+        scatter: search.get('indoorOptics') === '0' ? 0 : t.scatter,
         meshShadows: t.meshShadows && search.get('interiorMeshShadows') !== '0' }, gpu: search.get('interiorFade') !== 'cpu' } : null;
 }
 

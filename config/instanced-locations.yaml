@@ -5,6 +5,17 @@
 schemaVersion: 2
 
 instancedLocations:
+  indoorOptics:
+    stops: 0.34
+    enterSeconds: 1.35
+    leaveSeconds: 0.38
+    maxStepMs: 90
+    weatherSeconds: 0.27
+    approach: 5.5
+    scatter: 0.045
+    emitterRadius: 0.055
+    lampFill: 0.32
+    skyFill: 0.65
   transitionPolicy:
     interactCode: KeyE
     devMenuCode: F8

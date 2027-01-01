@@ -1,3 +1,4 @@
+import { IndoorOptics } from './IndoorOptics.js';
 import * as THREE from 'three/webgpu';
 import { generateLocation } from './LocationBuilder.js';
 import { prepareLocationSurface } from './gen/LocationSurfacePreparation.js';
@@ -5,7 +6,7 @@ import { createFlameEmbers, createFlames, createHalos, createLightShaft, createP
 import { createBreath, createEmitters } from './LocationEmitters.js';
 import { LocationPostProcessing } from './LocationPostProcessing.js';
 import { createSky } from './LocationSky.js';
-import { locationLight } from './materials/LocationShading.js';
+import { indoorOpticsEnabled, locationLight } from './materials/LocationShading.js';
 import { LocationMaterials } from './materials/LocationMaterials.js';
 import { LocationDaylight } from './LocationDaylight.js';
 import { LocationLightPool } from './LocationLightPool.js';
@@ -173,7 +174,7 @@ export class LocationScene {
           renderer,
           scene: location.scene,
           camera,
-          exposure: site.lighting.exposure ?? (isIceSite ? 1.15 : 1.12),
+          exposure: location.baseExposure,
           enableSsr: isIceSite && quality.iceSsr !== false,
           enableAo: true,
           enableBloom: true,
@@ -192,6 +193,10 @@ export class LocationScene {
 
   constructor(site) {
     this.site = site;
+    this.baseExposure = site.lighting.exposure ?? (site.materials?.terrain?.kind === 'ice' ? 1.15 : 1.12);
+    if (site.indoorOptics && indoorOpticsEnabled) {
+      this.optics = new IndoorOptics(site.indoorOptics, site.lighting);
+    }
     this.scene = new THREE.Scene();
     this.scene.name = `location:${site.id}`;
     this.scene.background = new THREE.Color(site.lighting.background);
@@ -222,6 +227,8 @@ export class LocationScene {
     locationLight.ambientDown.value.set(ambientDown);
     locationLight.carriedColor.value.set(carried.color).multiplyScalar(carried.intensity);
     locationLight.carriedRange.value = carried.range;
+    locationLight.scatter.value = 0;
+    locationLight.emitterRadius.value = this.optics?.profile.emitterRadius ?? 0;
     locationLight.outdoors.value = Number(this.skyAbove(position));
     this.lightingActive = true;
   }
@@ -251,7 +258,15 @@ export class LocationScene {
     this.sky?.follow(camera);
     // Eased, so snowfall thins out over a few steps through a doorway instead of switching off.
     const outdoors = locationLight.outdoors;
-    outdoors.value += ((this.skyAbove(camera.position) ? 1 : 0) - outdoors.value) * WEATHER_EASE;
+    const open = this.skyAbove(camera.position);
+    if (this.optics) {
+      this.optics.update(nowMs, camera.position, open);
+      outdoors.value = this.optics.outdoors;
+      locationLight.scatter.value = this.optics.scatter;
+      if (this.postProcessing) this.postProcessing.settings.toneMapping.exposure = this.baseExposure * this.optics.scale;
+    } else {
+      outdoors.value += (Number(open) - outdoors.value) * WEATHER_EASE;
+    }
   }
 
   /** The exit within reach of a foot position, or null. */

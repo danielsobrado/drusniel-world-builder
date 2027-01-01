@@ -20,6 +20,7 @@ transport:
   directionalBounce: 0.78
   bias: 0.025
   emitterRadius: 0.055
+  scatter: 0.012
   specularGain: 0.48
   edge: 0.32
   hand: [0.25, -0.32, -0.38]

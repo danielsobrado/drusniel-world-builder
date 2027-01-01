@@ -1,5 +1,7 @@
 import { Fn, If, cameraPosition, dot, float, int, instanceIndex, ivec2, mix, normalLocal, normalWorld, positionWorld,
   texture, textureLoad, textureStore, vec2, vec3, vec4 } from 'three/tsl';
+import { finiteLobe } from '../../../../materials/FiniteLight.js';
+import { lampColumn } from '../../../../materials/IndoorScattering.js';
 import { flamePulse } from '../../../../inventory/FlamePulse.js';
 import { openingFill, roomFireGain } from './OpeningLight.js';
 import { AXES, DIRECTIONS } from './RoomTransportBake.js';
@@ -87,19 +89,9 @@ function lookup({ settings, output, visibility, frame, extent, source }, point, 
 function torchSpecular(delta, view, normal, roughness, f0, settings) {
   const distance = delta.length().max(0.0001);
   const light = delta.div(distance);
-  const sum = view.add(light);
-  const half = sum.div(sum.length().max(0.0001));
-  const nh = dot(normal, half).clamp(0, 1);
-  const nv = dot(normal, view).clamp(0.001, 1);
-  const nl = dot(normal, light).clamp(0, 1);
-  const alpha = roughness.mul(roughness).add(float(settings.emitterRadius).div(distance)).clamp(0.09, 1);
-  const a2 = alpha.mul(alpha);
-  const denom = nh.mul(nh).mul(a2.sub(1)).add(1);
-  const distribution = a2.div(denom.mul(denom));
-  const k = alpha.mul(0.5);
-  const mask = cosine => mix(cosine, 1, k);
+  const { half, gain } = finiteLobe(light, view, normal, roughness, float(settings.emitterRadius).div(distance));
   const fresnel = mix(f0, vec3(1), dot(light, half).clamp(0, 1).oneMinus().pow(5));
-  return fresnel.mul(distribution.div(mask(nv).mul(mask(nl)).mul(4)).min(8)).mul(settings.specularGain);
+  return fresnel.mul(gain).mul(settings.specularGain);
 }
 
 export function sampleRoom(field, actor, surface = null, base = null) {
@@ -133,6 +125,13 @@ export function sampleRoom(field, actor, surface = null, base = null) {
           const delta = source.xyz.sub(point);
           const pulse = mix(1, flamePulse(settings.flame), field.equipped);
           const colour = vec3(...settings.colour).mul(source.w).mul(pulse).mul(fade);
+          if (!actor && settings.scatter) {
+            const ray = rotate(positionWorld.sub(cameraPosition));
+            const column = lampColumn(ray, delta.add(ray), settings.range);
+            const eye = point.sub(ray);
+            const clear = field.visibility.clearPath(source.xyz, eye);
+            result.addAssign(colour.mul(column).mul(settings.scatter).mul(clear.select(1, 0)));
+          }
           const bounceTint = surface?.metal ? albedo.add(f0.mul(surface.metal).mul(roughness)) : albedo;
           const alignment = dot(normal, moment.xyz).div(moment.w.max(0.0001)).clamp(-1, 1);
           const directional = alignment.mul(settings.directionalBounce).add(1);

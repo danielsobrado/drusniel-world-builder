@@ -3,7 +3,7 @@ import {
   clamp, dot, float, length, max, mix, positionWorld, pow, reflect, smoothstep, vec3,
 } from 'three/tsl';
 import {
-  bakedDirection, bakedLight, bakedShade, geometryNormal, locationLight, viewDirection, localLampResponse, practicalLight,
+  bakedDirection, bakedLight, bakedShade, geometryNormal, carriedAir, locationLight, viewDirection, localLampResponse, practicalLight,
 } from '../LocationShading.js';
 import {
   ICE_F0, iceDualSpecular, iceIridescence, iceSubsurfaceScatter, schlickFresnel,
@@ -130,5 +130,5 @@ export function shadeIceSurface({
   const totalDiffuse = ambient.add(mix(softDirect, highlightTarget, desatShare));
 
   const subsurface = bakedSss.add(carriedSss).add(dynSss);
-  return albedo.mul(totalDiffuse).add(subsurface).add(specular).add(envReflect).add(emissive);
+  return carriedAir(albedo.mul(totalDiffuse).add(subsurface).add(specular).add(envReflect).add(emissive));
 }

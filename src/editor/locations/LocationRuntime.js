@@ -1,3 +1,4 @@
+import { exteriorExits } from './IndoorOptics.js';
 import * as THREE from 'three/webgpu';
 import { LocationScene } from './LocationScene.js';
 import { PerfCounters } from '../performance/qa/PerfCounters.js';
@@ -193,7 +194,11 @@ export class LocationRuntime {
       session.start('activate');
       // The swap: no await from here until the player stands in the new scene.
       const previous = this.current;
-      this.#takeRenderer(site.lighting.exposure, Boolean(next.postProcessing));
+      if (next.optics) {
+        const portals = exteriorExits(next.exits, site.links, id => this.catalog.site(id));
+        next.optics.enter(portals, previous?.optics);
+      }
+      this.#takeRenderer(next.baseExposure, Boolean(next.postProcessing));
       this.current = next;
       this.covered = false;
       this.nearExit = null;
@@ -348,6 +353,7 @@ export class LocationRuntime {
     if (this.current.postProcessing) {
       this.current.postProcessing.render(camera);
     } else {
+      if (this.current.optics) this.renderer.toneMappingExposure = this.current.baseExposure * this.current.optics.scale;
       this.renderer.render(this.current.scene, camera);
     }
     if (this.state !== INSIDE) return;

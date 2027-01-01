@@ -1,3 +1,5 @@
+import { finiteLobe } from '../../materials/FiniteLight.js';
+import { lampColumn } from '../../materials/IndoorScattering.js';
 import { DAY_RANGE } from '../gen/DayBake.js';
 import { antialiasSpecularRoughness } from '../../materials/TerrainMaterialSurfaceGradientNodes.js';
 import * as THREE from 'three/webgpu';
@@ -16,6 +18,7 @@ import {
  * what `gen/DayBake.js` says each vertex sees of them. One location is active at a time, so the uniforms are module state.
  */
 export const MAX_DYNAMIC_LIGHTS = 4;
+export const indoorOpticsEnabled = new URLSearchParams(globalThis.location?.search).get('indoorOptics') !== '0';
 
 const createDynamicLightSlot = () => ({
   position: uniform(new THREE.Vector3()),
@@ -30,6 +33,8 @@ export const locationLight = {
   carriedPosition: uniform(new THREE.Vector3()),
   carriedColor: uniform(new THREE.Color(0x000000)),
   carriedRange: uniform(9),
+  scatter: uniform(0),
+  emitterRadius: uniform(0),
   dynamicLights: Array.from({ length: MAX_DYNAMIC_LIGHTS }, createDynamicLightSlot),
   /** 1 while the walker stands under open sky, 0 under a roof: weather does not fall indoors. */
   outdoors: uniform(1),
@@ -99,6 +104,16 @@ export function practicalLight(slot, visibility) {
   const core = float(0.60).div(scaled.add(1));
   const scatter = float(0.40).div(scaled.div(2.4 ** 2).add(1));
   return { direction, radiance: slot.color.mul(fade.mul(fade)).mul(core.add(scatter)).mul(visibility) };
+}
+
+export function carriedAir(radiance) {
+  if (!indoorOpticsEnabled) return radiance;
+  const ray = positionWorld.sub(cameraPosition);
+  const offset = locationLight.carriedPosition.sub(cameraPosition);
+  const column = lampColumn(ray, offset, locationLight.carriedRange);
+  const depth = column.mul(locationLight.scatter);
+  const transmission = depth.negate().exp();
+  return mix(locationLight.carriedColor, radiance, transmission);
 }
 
 /** Projection weights for world-space texturing; `sharpness` narrows the seams. */
@@ -218,14 +233,20 @@ export function shadeSurface({
   }
 
   const bakedSpecFace = clamp(dot(normal, toLight).add(0.1), 0, 1);
-  const carriedSpecFace = clamp(dot(normal, carriedDirection).add(0.1), 0, 1);
   const sunSpecular = day ? day.sun.mul(clamp(dot(normal, locationLight.day.sunDirection).add(0.1), 0, 1)).mul(lobes(locationLight.day.sunDirection)) : vec3(0);
+  const radius = locationLight.emitterRadius;
+  const lamp = finiteLobe(carriedDirection, viewDirection, normal, lampsRoughness, radius.div(carriedDistance.max(1e-3)));
+  const lampFresnel = mix(fresnelBase, vec3(1), dot(carriedDirection, lamp.half).clamp(0, 1).oneMinus().pow(5));
+  const lampSpecular = carried.mul(dot(normal, carriedDirection).max(0)).mul(lamp.gain)
+    .mul(lampFresnel).mul(specAO).mul(specTint).mul(specResponse);
   const rawSpecular = bakedLight.mul(directionality).mul(bakedSpecFace).mul(lobes(toLight)).add(sunSpecular).mul(specAO)
-    .add(carried.mul(carriedSpecFace).mul(lobes(carriedDirection)).mul(specAO))
+    .add(indoorOpticsEnabled ? vec3(0) : carried.mul(clamp(dot(normal, carriedDirection).add(0.1), 0, 1))
+      .mul(lobes(carriedDirection)).mul(specAO))
     .add(dynSpecular.mul(specAO))
     .mul(fresnel.mul(mix(float(1), float(1.35), metallic)).min(1))
     .mul(specTint)
-    .mul(specResponse);
+    .mul(specResponse)
+    .add(indoorOpticsEnabled ? lampSpecular : vec3(0));
   const specLuma = dot(rawSpecular, vec3(0.2126, 0.7152, 0.0722));
   const specular = rawSpecular.div(specLuma.mul(0.25).add(1));
 
@@ -242,7 +263,7 @@ export function shadeSurface({
   const desatShare = smoothstep(0.65, 3.2, directLuma).mul(0.42);
   const totalDiffuse = ambient.add(mix(softDirect, highlightTarget, desatShare));
 
-  return diffuseAlbedo.mul(totalDiffuse).add(specular).add(reflection).add(emissive);
+  return carriedAir(diffuseAlbedo.mul(totalDiffuse).add(specular).add(reflection).add(emissive));
 }
 
 /** The node material every location surface uses: unlit by the scene, fogged by it. */
