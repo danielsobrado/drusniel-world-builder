@@ -8,7 +8,7 @@ The carved temple city.
 |---|---|
 | Place | Location `showcase-umbrakor-cavern`, pose `temple` |
 | Time and weather | 12:00, clear |
-| Version | 0.11.0, commit b1aafa5c9 |
+| Version | 0.11.0, commit 7444c993d |
 | Picture | 1920 × 1080, WebGPU on nvidia lovelace, settings as shipped |
 
 Take it again with `npm run dev` running:
