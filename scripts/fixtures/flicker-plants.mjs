@@ -22,10 +22,10 @@ function shimmer() {
   return { object: mesh, aside: 1.1, ahead: 6 };
 }
 
-/** A box that is only there once the walker is near enough. */
+/** A box that is only there once the walker has come a little way: less than the shortest walk of the check. */
 function popping() {
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.1, 1.1), flat({ color: 0xd04030 }));
-  return { object: mesh, aside: 2.4, ahead: 12, update: (distance) => { mesh.visible = distance < 4.8; } };
+  return { object: mesh, aside: 2.4, ahead: 7, update: (walked) => { mesh.visible = walked > 0.6; } };
 }
 
 const PLANTS = { zFighting, shimmer, popping };
@@ -45,11 +45,11 @@ export function plantFaults({ scene, camera }, kinds) {
     scene.add(holder);
   }
   let planted = true;
-  const here = new THREE.Vector3(), there = new THREE.Vector3();
+  const here = new THREE.Vector3();
   const follow = () => {
     if (!planted) return;
     camera.getWorldPosition(here);
-    for (const { object, update } of plants) update?.(object.getWorldPosition(there).distanceTo(here));
+    for (const { update } of plants) update?.(here.distanceTo(eye));
     requestAnimationFrame(follow);
   };
   follow();

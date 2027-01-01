@@ -1,7 +1,7 @@
 # What `npm run qa:flicker` looks at and what it calls a fault. Guide: docs/guides/qa/flicker-qa-2027-01-01.md
 size: [1280, 720]
 query: { qaVisual: '1', interiorGI: nearby }
-softwareGpuArgs: [--no-sandbox, --enable-unsafe-swiftshader, --use-webgpu-adapter=swiftshader, --use-vulkan=swiftshader, --use-angle=swiftshader, --enable-features=Vulkan]   # with --software-gpu
+softwareGpuArgs: [--no-sandbox, --enable-unsafe-webgpu, --enable-unsafe-swiftshader, --use-webgpu-adapter=swiftshader, --use-vulkan=swiftshader, --use-angle=swiftshader, --enable-features=Vulkan]   # with --software-gpu
 timeouts: { loadMs: 300000, settleMs: 300000, frameMs: 60000 }
 
 # How the pictures are taken.
