@@ -87,11 +87,8 @@ export class LocationScene {
       signal?.throwIfAborted();
       const crystalScale = quality.crystalScale ?? 1;
       const rawCrystalField = site.params?.crystalField ?? null;
-      const crystalField = rawCrystalField && crystalScale > 0
-        ? {
-          maxClusters: Math.round((rawCrystalField.clusters ?? 0) * crystalScale),
-          maxNeedles: Math.round((rawCrystalField.needles ?? 0) * crystalScale),
-        }
+      const crystalField = rawCrystalField
+        ? { ...rawCrystalField, clusters: Math.round(rawCrystalField.clusters * crystalScale), bounces: quality.crystalBounces }
         : null;
       const understoryScale = quality.understoryScale ?? 1;
       const rawUnderstory = site.params?.alpineUnderstory ?? null;

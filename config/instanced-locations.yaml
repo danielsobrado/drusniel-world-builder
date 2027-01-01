@@ -52,9 +52,9 @@ instancedLocations:
   quality:
     default: high
     tiers:
-      high: { iceLayers: 4, particleScale: 1, voxelScale: 1, iceTransmission: true, icePost: true, iceSsr: true, crystalScale: 1, understoryScale: 1 }
-      medium: { iceLayers: 3, particleScale: 0.6, voxelScale: 1.2, iceTransmission: true, icePost: true, iceSsr: false, crystalScale: 0.55, understoryScale: 0.65 }
-      low: { iceLayers: 2, particleScale: 0.3, voxelScale: 1.5, iceTransmission: false, icePost: false, iceSsr: false, crystalScale: 0, understoryScale: 0.35 }
+      high: { iceLayers: 4, particleScale: 1, voxelScale: 1, iceTransmission: true, icePost: true, iceSsr: true, crystalScale: 1, crystalBounces: 2, understoryScale: 1 }
+      medium: { iceLayers: 3, particleScale: 0.6, voxelScale: 1.2, iceTransmission: true, icePost: true, iceSsr: false, crystalScale: 0.7, crystalBounces: 2, understoryScale: 0.65 }
+      low: { iceLayers: 2, particleScale: 0.3, voxelScale: 1.5, iceTransmission: false, icePost: false, iceSsr: false, crystalScale: 0.4, crystalBounces: 1, understoryScale: 0.35 }
 
   # Files under the app's base URL. `rough` is read from the green channel, so an
   # AO/roughness/metal map works as well as a plain roughness map.
@@ -679,32 +679,6 @@ instancedLocations:
       translucency: 1.9
       banding: { frequency: 0.9, dip: 0.22, fold: 5, strength: 0.12, zones: 0.2, zoneSize: 24 }
       scallop: { scale: 0.75, depth: 0.03 }
-    # Pure faceted hexagonal ice crystals & hoarfrost spires: high chromatic dispersion, crisp bevels, jewel-like iridescence.
-    ice_crystal:
-      <<: *ice
-      crystal: true
-      transmission: 0.90
-      refractionStrength: 0.068
-      facetSharpness: 0.78
-      iridescence: 0.26
-      absorption: [0.76, 0.17, 0.05]
-      thinColor: '#aee8ff'
-      deepColor: '#092444'
-      scatterColor: '#8cdbff'
-      saturation: 0.9
-      roughness: 0.045
-      gloss: 0.65
-      reflection: { gain: 4.6, horizon: 2.6 }
-      microNormal: 0.06
-      bubbles: 0.05
-      cloud: 0.03
-      polish: 0.85
-      fracture: 0.45
-      crackGain: 0.82
-      depthRate: 1.6
-      translucency: 2.1
-      banding: { frequency: 0.9, dip: 0.22, fold: 5, strength: 0.08, zones: 0.15, zoneSize: 24 }
-      scallop: { scale: 0.8, depth: 0.02 }
     # Loose pieces carry little baked depth, so depthRate is high to keep them from going pale.
     fractured:
       <<: *ice
@@ -1513,7 +1487,6 @@ instancedLocations:
       materials:
         terrain: { kind: ice, profile: deep_blue_glacier, bedrock: glacier_bedrock }
         clearIce: { kind: ice, profile: clear_polished, masked: false }
-        iceCrystal: { kind: ice, profile: ice_crystal, masked: false }
         iceBlock: { kind: ice, profile: fractured, masked: false }
         timber: { kind: stone, profile: timber, masked: false }
         cloth: { kind: stone, profile: trail_cloth, masked: false }
@@ -1524,8 +1497,9 @@ instancedLocations:
         seal: { kind: stone, profile: obsidian_seal, masked: false }
         glow: { kind: glow }
       params:
-        # Reinvests grass-free mountain budget into GPU-instanced geological crystal colonies & hoarfrost skirts.
-        crystalField: { clusters: 650, needles: 900 }
+        # Crystals of the Stone Lab: its species, the light they give off, clusters at the feet of the walls, metres
+        # that a great crystal is long, and how many small ones crowd round it. `crystalBounces` above sets their cost.
+        crystalField: { species: glacier, glow: 0.7, clusters: 16, size: [0.8, 2.1], crowd: 0.5 }
         # Attempts; a cluster hangs wherever one finds a roof low enough.
         icicles: 420
         longhall: { length: 13, width: 6, wallHeight: 2.6, roofRise: 3.4 }
@@ -1564,7 +1538,6 @@ instancedLocations:
       materials:
         terrain: { kind: ice, profile: weathered_glacier, bedrock: valley_rock }
         clearIce: { kind: ice, profile: clear_polished, masked: false }
-        iceCrystal: { kind: ice, profile: ice_crystal, masked: false }
         iceBlock: { kind: ice, profile: calved_block, masked: false }
         rock: { kind: stone, profile: moraine_boulder, masked: false }
         timber: { kind: stone, profile: frost_timber, masked: false }
@@ -1617,7 +1590,7 @@ instancedLocations:
         erratics: [[-7, 15, 2.2], [17, 9, 1.5], [-24, 3, 2.8], [-38, 22, 2]]
         # Strength of the sun shafts through the old wall's openings.
         shafts: 0.08
-        crystalField: { clusters: 450, needles: 700 }
+        crystalField: { species: glacier, glow: 0.35, clusters: 10, size: [0.8, 1.9], crowd: 0.4 }
         alpineUnderstory: { cobbles: 420, iceShards: 220, tundraSedge: 160, tundraLichen: 160 }
         icicles: 240
         stakes: [[0.6, 20], [2.5, 14], [5.5, 4], [7, -14], [9.5, -24]]

@@ -11,6 +11,7 @@ import { chromium } from 'playwright';
 import sharp from 'sharp';
 import { PERF_CHROMIUM_GPU_ARGS, readPerfEnvironment } from './lib/perf-environment.mjs';
 import { createBrowserErrorMonitor } from './lib/perf-browser-errors.mjs';
+import { townRoomPoses } from './lib/town-poses.mjs';
 
 const { values: args } = parseArgs({ options: {
   url: { type: 'string', default: 'http://localhost:5173/' }, burg: { type: 'string', default: '11' },
@@ -44,7 +45,7 @@ try {
       return { webgpu: backend.isWebGPUBackend === true, vendor: info?.vendor, fallback: info?.isFallbackAdapter };
     });
     if (!arm.adapter.webgpu || arm.adapter.fallback) throw new Error('Hardware WebGPU required');
-    const plan = await page.evaluate(prepare, { burgId: Number(args.burg), wanted: args.rooms.split(',') });
+    const plan = await page.evaluate(townRoomPoses, { burgId: Number(args.burg), wanted: args.rooms.split(',') });
     arm.loadSeconds = (Date.now() - started) / 1000;
     for (const room of plan.rooms) {
       const entry = { kind: room.kind, index: room.index, stills: [] };
@@ -91,28 +92,6 @@ try {
 } finally {
   await browser.close();
   writeFileSync(`${args.out}/report.json`, JSON.stringify(report, null, 1));
-}
-
-/** Loads the town and frames each room from its own door and walls. */
-async function prepare({ burgId, wanted }) {
-  const qa = window.__worldVisualQa;
-  await qa.loadStillmeadow(burgId);
-  const [{ houseShell }, { reviewCamera, roomPoint }] = await Promise.all([
-    import('/src/editor/world/settlements/view/SettlementInteriorGeometry.js'), import('/src/editor/performance/qa/tavern/TavernCameras.js')]);
-  const { worldStore } = window.__editor.terrainView, field = worldStore.generator.ensureSettlementField();
-  const entry = field.entries.find(item => Number(item.settlement.id) === burgId), { buildings } = field.ensurePlan(entry).plan;
-  return { settlementId: entry.settlement.id, rooms: wanted.map(want => {
-    const index = /^\d+$/.test(want) ? Number(want) : buildings.findIndex(b => b.kind === want && houseShell(b));
-    const building = buildings[index], shell = building && houseShell(building);
-    if (!shell) throw new Error(`No enterable ${want} in town ${burgId}`);
-    const frame = { building, settlement: entry.settlement, tileSize: worldStore.tileSize };
-    const { x0, x1, back, inner, front } = shell, x = building.door.x, mid = (back + inner) / 2;
-    const pose = (feet, target) => reviewCamera(frame, { ...roomPoint(frame, feet), y: building.pad }, target, { eyeHeight: 1.7, fovDegrees: 68 });
-    return { kind: building.kind, index, poses: {
-      street: pose([x, front + 3.2], [x, 1.3, back]), threshold: pose([x, inner], [(x0 + x1) / 2, 1, back]),
-      room: pose([x, inner - 1.1], [(x0 + x1 * 2) / 3, 0.9, back]), floor: pose([x, inner - 1.1], [(x0 * 2 + x1) / 3, 0.1, mid]),
-      reverse: pose([x, mid], [x, 1.3, front]) } };
-  }) };
 }
 
 /** In and out of the doorway by the clock, so arms see the same views. GPU time is read one frame in eight. */

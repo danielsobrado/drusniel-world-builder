@@ -12,7 +12,7 @@ tracks this.
 | [qa](qa/README.md) | Evidence from QA runs: captures, logs and their notes |
 | [reference](reference) | Lore, populations and studies of other games |
 | [asset-bible](asset-bible/README.md) | Art direction for each realm, with briefs and prompts |
-| [images](images), [screenshots](screenshots) | Pictures that documents use, and reference captures |
+| [images](images), [screenshots](screenshots) | Pictures that documents use. How the game looks now is in [screenshots](../screenshots) of the repository |
 | [licenses](licenses) | Notes on third-party licences |
 
 ## Guides

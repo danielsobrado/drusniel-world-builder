@@ -6,6 +6,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
+import { townStreetPose } from './lib/town-poses.mjs';
 import { prepareVisualPose } from './lib/world-visual-prepare-pose.mjs';
 import { captureWorldCanvas } from './lib/world-visual-canvas.mjs';
 import { createBrowserErrorMonitor } from './lib/perf-browser-errors.mjs';
@@ -72,18 +73,6 @@ for (const pose of fixture.poses.filter(pose => pose.canopy)) {
 const CAPTURE_CLOCK_SECONDS = 600;
 const REPEAT_EDGE_POSES = new Set(['canopy-sky-off-12', 'core-deciduous-off-12', 'core-taiga-off-12']);
 const nameOf = shot => `${shot.pose}-${shot.weather}-${shot.hour}`;
-/** In the page: a burg's main street, `along` (0..1) of the way from the centre to its end, facing the centre. */
-function resolveBurgPose({ burgId, along = 0.35 }) {
-  const store = window.__editor.terrainView.worldStore;
-  const field = store.generator.ensureSettlementField();
-  const entry = field.entries.find(item => Number(item.settlement.id) === burgId);
-  if (!entry) throw new Error(`Burg ${burgId} is absent from the loaded world.`);
-  const street = field.ensurePlan(entry).plan.streets.find(item => item.kind === 'main' && !item.avenue);
-  if (!street?.points.length) throw new Error(`Burg ${burgId} has no main street.`);
-  const [ex, ez] = [...street.points].sort((a, b) => Math.hypot(...b) - Math.hypot(...a))[0];
-  const cx = entry.settlement.cellX * store.tileSize, cz = -entry.settlement.cellZ * store.tileSize;
-  return { x: cx + ex * along, z: cz - ez * along, yaw: Math.atan2(ex, -ez) };
-}
 const requested = args.only?.split(',');
 const selected = new Set(requested ?? (args['material-lab'] ? [] : (args.matrix ? allShots : fixture.shots).map(nameOf)));
 for (const name of selected) if (!allShots.some(shot => nameOf(shot) === name)) throw new Error(`Unknown shot: ${name}`);
@@ -235,7 +224,7 @@ try {
       }
       // A town pose names its burg: world-scale changes move towns, and fixed coordinates
       // then land in the sea. Stand on its main street, `along` of the way out, facing in.
-      if (pose.burgId !== undefined) pose = { ...pose, ...await page.evaluate(resolveBurgPose, pose) };
+      if (pose.burgId !== undefined) pose = { ...pose, ...await page.evaluate(townStreetPose, pose) };
       // A matrix biome without hand-picked coordinates: the canonical inland pose of its tile.
       if (pose.find === 'biome') {
         if (!resolvedBiomes.has(pose.id)) {

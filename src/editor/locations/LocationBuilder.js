@@ -104,6 +104,8 @@ export class LocationBuilder {
     this.flames = [];
     this.shafts = [];
     this.reflectors = [];
+    /** Crystal clusters that the place asks for: see `LocationCrystalField`. */
+    this.crystals = [];
     this.props = new Map();
     this.spawns = {};
     this.anchors = {};
@@ -606,23 +608,10 @@ export class LocationBuilder {
         yield;
       }
 
-      if (crystalField && (materials.iceCrystal || materials.clearIce)) {
-        const crystalMat = (materials.iceCrystal ?? materials.clearIce).material;
-        const crystalMeshes = buildLocationCrystalField({
-          surface,
-          baked,
-          mask,
-          nav: this.nav,
-          crystalMaterial: crystalMat,
-          seed: this.seed,
-          maxClusters: crystalField.maxClusters ?? 0,
-          maxNeedles: crystalField.maxNeedles ?? 0,
-          decorationBudget,
-        });
-        for (const mesh of crystalMeshes) {
-          mesh.renderOrder = 1;
-          group.add(mesh);
-        }
+      if (crystalField) {
+        for (const mesh of buildLocationCrystalField({
+          surface, baked, mask, nav: this.nav, grid: this.grid, look: crystalField, sites: this.crystals, seed: this.seed,
+        })) group.add(mesh);
       }
 
       if (alpineUnderstory) {
@@ -634,7 +623,7 @@ export class LocationBuilder {
           nav: this.nav,
           isStoneTerrain: !(materials.terrain?.ice > 0),
           rockMaterial: materials.rock?.material ?? null,
-          crystalMaterial: materials.iceCrystal?.material ?? materials.clearIce?.material ?? null,
+          crystalMaterial: materials.clearIce?.material ?? null,
           wind: alpineUnderstory.wind ?? [0.6, 0.8],
           seed: this.seed + 31,
           maxCobbles: alpineUnderstory.cobbles ?? 0,

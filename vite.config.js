@@ -33,7 +33,11 @@ export default defineConfig(({ mode }) => ({
   optimizeDeps: { include: [...LAB_ENTRIES] },
   // The lab worker loads each lab with the first job that needs it.
   worker: { format: 'es' },
-  server: { proxy: simulatorProxy() },
+  server: {
+    proxy: simulatorProxy(),
+    // Evidence and scratch hold so many files that watching them kept the server from answering for minutes.
+    watch: { ignored: ['tmp', 'docs', 'screenshots', 'test', 'tests', 'artifacts'].map((folder) => `${root.replaceAll('\\', '/')}/${folder}/**`) },
+  },
   preview: { proxy: simulatorProxy() },
   build: {
     rollupOptions: {

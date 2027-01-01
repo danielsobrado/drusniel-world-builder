@@ -6,7 +6,7 @@ import * as THREE from 'three/webgpu';
 import { LOCATION_GENERATORS } from '../src/editor/locations/generators/index.js';
 import { generateLocation } from '../src/editor/locations/LocationBuilder.js';
 import { resolveLocationCatalog } from '../src/editor/locations/LocationCatalog.js';
-import { crystalClusterUnit, facetedCrystal } from '../src/editor/locations/gen/iceKit.js';
+import { facetedCrystal } from '../src/editor/locations/gen/iceKit.js';
 import { DensityGrid } from '../src/editor/locations/gen/DensityGrid.js';
 import { extractSurface, removeDegenerateTriangles, smoothSurfaceTaubin } from '../src/editor/locations/gen/SurfaceNets.js';
 import { createGlacierIceMaterial } from '../src/editor/locations/materials/GlacierIceMaterial.js';
@@ -42,17 +42,15 @@ test('catalog resolves crystal profiles, quality transmission/post flags, and cr
 
   assert.equal(low.quality.iceTransmission, false);
   assert.equal(low.quality.icePost, false);
-  assert.equal(low.quality.crystalScale, 0);
+  assert.ok(low.quality.crystalScale < high.quality.crystalScale);
+  assert.ok(low.quality.crystalBounces < high.quality.crystalBounces);
 
   const cave = high.site('showcase-frostgard-refuge');
   assert.equal(cave.materials.clearIce.profile.crystal, true);
-  assert.equal(cave.materials.iceCrystal.profile.crystal, true);
-  assert.ok(cave.materials.iceCrystal.profile.transmission > 0.8);
-  assert.ok(cave.params.crystalField.clusters >= 500);
-  assert.ok(cave.params.crystalField.needles >= 800);
+  assert.ok(cave.params.crystalField.clusters > 0 && cave.params.crystalField.species);
 });
 
-test('facetedCrystal and crystalClusterUnit build crisp non-indexed finite hexagonal prisms', () => {
+test('facetedCrystal builds a crisp non-indexed finite hexagonal prism', () => {
   const prism = facetedCrystal({ x: 0, y: 0, z: 0 }, { x: 0.1, y: 1.5, z: 0 }, 0.25, { sides: 6, seed: 5 });
   const pos = prism.attributes.position;
   const norm = prism.attributes.normal;
@@ -61,11 +59,7 @@ test('facetedCrystal and crystalClusterUnit build crisp non-indexed finite hexag
   assert.ok(pos.count >= 6 * 6 * 3, '6 sides × 6 tris/side');
   assert.ok(pos.array.every(Number.isFinite));
   assert.ok(norm.array.every(Number.isFinite));
-
-  const cluster = crystalClusterUnit({ prisms: 4, seed: 11 });
-  assert.ok(cluster.attributes.position.count >= 4 * 6 * 6 * 3);
   prism.dispose();
-  cluster.dispose();
 });
 
 test('SurfaceNets degenerate filter drops zero-area slivers and Taubin smoothing preserves finite unit normals', () => {
@@ -107,7 +101,7 @@ test('IceCrystalMaterial and GlacierIceMaterial build clean WebGPU node graphs f
   assert.ok(wallMat.isNodeMaterial && wallMat.colorNode && wallMat.userData.postProcessingMaterialData);
 
   const transmissiveCrystal = createIceCrystalMaterial('test-crystal-high', {
-    profile: cave.materials.iceCrystal.profile,
+    profile: cave.materials.clearIce.profile,
     maps,
     layers: 3,
     transmission: true,
@@ -118,7 +112,7 @@ test('IceCrystalMaterial and GlacierIceMaterial build clean WebGPU node graphs f
   assert.ok(transmissiveCrystal.colorNode && transmissiveCrystal.opacityNode);
 
   const opaqueCrystal = createIceCrystalMaterial('test-crystal-low', {
-    profile: cave.materials.iceCrystal.profile,
+    profile: cave.materials.clearIce.profile,
     maps,
     layers: 2,
     transmission: false,
@@ -133,7 +127,7 @@ test('IceCrystalMaterial and GlacierIceMaterial build clean WebGPU node graphs f
   maps.crystalPack.dispose();
 });
 
-test('LocationCrystalField generates deterministic GPU-instanced crystals off walkable lanes', () => {
+test('LocationCrystalField roots few clusters in the ice, off the way of a walker', () => {
   const catalog = resolveLocationCatalog(source, { generatorKeys: Object.keys(LOCATION_GENERATORS), quality: 'low' });
   const cave = catalog.site('showcase-frostgard-refuge');
   const gen = LOCATION_GENERATORS[cave.generatorKey];
@@ -143,33 +137,32 @@ test('LocationCrystalField generates deterministic GPU-instanced crystals off wa
     Object.keys(cave.materials).map((key) => [key, { material: stubMat, ice: cave.materials[key].kind === 'ice' ? 1 : 0 }]),
   );
 
-  const group = builder.build({
-    materials,
-    absorption: cave.lighting.absorption,
-    crystalField: { maxClusters: 400, maxNeedles: 600 },
-  });
+  const group = builder.build({ materials, absorption: cave.lighting.absorption, crystalField: cave.params.crystalField });
 
-  const instanced = [];
-  group.traverse((obj) => {
-    if (obj.isInstancedMesh) instanced.push(obj);
-  });
-  assert.equal(instanced.length, 2, 'should emit 2 GPU-instanced crystal meshes (clusters + needles)');
-  for (const mesh of instanced) {
-    assert.ok(mesh.count > 10, `expected crystal colonies on ${mesh.name}, got ${mesh.count}`);
-    assert.ok(mesh.geometry.attributes.bakeLight?.isInstancedBufferAttribute);
-    assert.ok(mesh.geometry.attributes.bakeDir?.isInstancedBufferAttribute);
-    assert.ok(mesh.geometry.attributes.bakeShade?.isInstancedBufferAttribute);
-    assert.ok(mesh.geometry.attributes.bakeLight.array.every(Number.isFinite));
+  const drawn = [];
+  group.traverse((object) => { if (object.name === 'location-crystals') drawn.push(object); });
+  assert.ok(drawn.length > 0 && drawn.length <= 7, `one draw for each form, got ${drawn.length}`);
+  let crystals = 0, hanging = 0, blocking = 0;
+  const tip = new THREE.Vector3(), turn = new THREE.Quaternion();
+  for (const { geometry, material } of drawn) {
+    assert.equal(material.transparent, false, 'crystals copy no picture of the scene');
+    const { crystalPlace: place, crystalTurn, bakeLight, bakeDir, bakeShade } = geometry.attributes;
+    for (const lit of [bakeLight, bakeDir, bakeShade]) assert.ok(lit.isInstancedBufferAttribute && lit.count === place.count && lit.array.every(Number.isFinite));
+    for (let i = 0; i < place.count; i += 1) {
+      crystals += 1;
+      const at = new THREE.Vector3().fromBufferAttribute(place, i), long = place.getW(i);
+      if (builder.grid.sample(at.x, at.y, at.z) > 0.05) hanging += 1;
+      tip.set(0, long, 0).applyQuaternion(turn.fromBufferAttribute(crystalTurn, i)).add(at);
+      const floor = builder.nav.surfaceAt(tip.x, tip.z, tip.y);
+      if (floor !== null && tip.y < floor + 1.8 && builder.nav.standAt(tip.x, tip.z, floor) !== null) blocking += 1;
+    }
   }
+  assert.ok(crystals > 200, `expected grown clusters, got ${crystals} crystals`);
+  assert.equal(hanging, 0, 'every crystal has its root in the ice');
+  assert.equal(blocking, 0, 'no crystal reaches into the way');
 
-  // Verify direct buildLocationCrystalField handles empty input cleanly.
-  assert.deepEqual(buildLocationCrystalField({
-    surface: { positions: new Float32Array(), normals: new Float32Array() },
-    baked: { light: new Float32Array(), dir: new Float32Array(), shade: new Float32Array() },
-    mask: new Float32Array(),
-    nav: builder.nav,
-    crystalMaterial: stubMat,
-  }), []);
+  const nothing = { positions: new Float32Array(), normals: new Float32Array() };
+  assert.deepEqual(buildLocationCrystalField({ surface: nothing, look: cave.params.crystalField, nav: builder.nav, grid: builder.grid }), []);
 
   group.traverse((o) => o.geometry?.dispose());
   stubMat.dispose();

@@ -1,0 +1,45 @@
+# The reference pictures in screenshots/<minor version>/: one row a picture, taken by `npm run screenshots`.
+# Kinds of row, by what it names:
+#   world: a place outdoors. `world` is procedural or ilondar; `at` [x, z], or `burg` with `along` its main street (0 to 1).
+#   site:  a place of config/instanced-locations.yaml at a `pose` of config/qa/location-light.yaml.
+#   room:  building number `room` of town `burg`, seen from `pose` street, threshold, room, floor or reverse.
+# Angles are radians. `shows` says what a judge should look at.
+size: [1920, 1080]
+quality: 88
+defaults: { hour: 12, weather: 'off', mode: player, heightAboveGround: 1.7, pitch: -0.06, fov: 68 }
+scenes:
+  # Land, one for each kind of country, over the hours and weathers
+  forest-deciduous: { world: procedural, at: [8693, 15741], yaw: 0, shows: "Close deciduous forest at noon; crowns, trunks and the undergrowth" }
+  forest-rainforest-dusk: { world: procedural, at: [12991, -1419], yaw: -0.785, hour: 18.6, shows: Tropical rainforest in low sun }
+  forest-temperate-rainforest: { world: procedural, at: [10119, 5719], yaw: 0.785, hour: 9, shows: "Temperate rainforest; moss and ferns" }
+  forest-taiga-snow: { world: procedural, at: [-7047, 10475], yaw: 0.785, weather: snow, shows: "Taiga while it snows; snow coats on trees and ground" }
+  forest-from-above: { world: procedural, at: [3135, 7229], yaw: 1.782, mode: fly, heightAboveGround: 60, pitch: -0.4, shows: Crowns and far land from the air }
+  forest-night: { world: procedural, at: [3135, 7229], yaw: 1.782, hour: 21, shows: Night sky and moonlit forest }
+  grassland-morning: { world: procedural, at: [-1869, -4003], yaw: 2.488, hour: 7, shows: "Meadow in morning light; grass and mist" }
+  savanna: { world: procedural, at: [-9487, -3067], yaw: -2.356, shows: Savanna }
+  desert: { world: procedural, at: [-5791, -27], yaw: 5.357, hour: 16, shows: "Hot desert; sand and rocks" }
+  wetland-rain: { world: procedural, at: [-4365, -7367], yaw: 2.356, weather: rain, shows: "Wetland in rain; wet ground and water" }
+  coast-storm: { world: procedural, at: [-2077, 1731], yaw: 1.571, pitch: -0.03, weather: storm, shows: Sea and shore in a storm }
+  tundra: { world: ilondar, at: [-31381, -10171], yaw: 0.785, shows: Tundra of Ilondar }
+  glacier: { world: ilondar, at: [-96627, -2429], yaw: 2.356, pitch: 0.05, shows: Glacier of Frostgard at eye height }
+  stonehold-mountains: { world: ilondar, at: [-90231, 8069], yaw: 2.604, shows: Mountains of Stonehold }
+  # Towns and their people
+  town-day: { world: ilondar, burg: 18, along: 0.35, pitch: 0.08, shows: "Main street at noon; houses, paving and residents" }
+  town-night: { world: ilondar, burg: 18, along: 0.35, pitch: 0.08, hour: 21, shows: "The same street at night; lamps and windows" }
+  town-rain: { world: ilondar, burg: 11, along: 0.35, pitch: 0.08, hour: 17, weather: rain, shows: A town street in rain }
+  town-from-above: { world: ilondar, burg: 11, along: 1, mode: fly, heightAboveGround: 45, pitch: -0.45, shows: A whole town and its land }
+  # Rooms
+  house-noon: { burg: 11, room: 8, pose: room, shows: "A house room by daylight; window light, shadows and furniture" }
+  house-night: { burg: 11, room: 8, pose: room, hour: 0, shows: The same room by its own fire and candles }
+  room-from-street: { burg: 11, room: 15, pose: threshold, shows: From the door into a room }
+  # Under the ground, in the ice and in the halls
+  mine: { site: showcase-deep-workings, pose: drift, shows: "A mine gallery; wet rock and timber" }
+  mine-mouth: { site: showcase-deep-workings, pose: exit8m, shows: "Daylight at the mouth of a mine, seen from inside" }
+  umbrakor-temple: { site: showcase-umbrakor-cavern, pose: temple, shows: The carved temple city }
+  umbrakor-district: { site: showcase-umbrakor-cavern, pose: district, shows: "Homes cut from rock, and glow" }
+  stonehold-nave: { site: showcase-stonehold-hall, pose: nave, shows: The dwarven hall }
+  stonehold-throne: { site: showcase-stonehold-throne, pose: middle, shows: The throne room }
+  ice-mouth: { site: showcase-frostgard-refuge, pose: mouth, shows: The way into an ice cave }
+  ice-bridge: { site: showcase-frostgard-refuge, pose: bridge, shows: "Ice walls, a bridge and crystals" }
+  ice-vault: { site: showcase-frostgard-refuge, pose: vault, shows: "The sealed vault, grown over by crystals" }
+  glacier-front: { site: showcase-frostgard-glacier, pose: cliff, shows: The glacier front }

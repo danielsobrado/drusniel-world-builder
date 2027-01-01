@@ -446,35 +446,3 @@ export function facetedCrystal(base, tip, radius, {
   geometry.computeVertexNormals();
   return geometry;
 }
-
-/**
- * Builds a single local-space multi-crystal cluster (centred at origin, pointing +Y)
- * suitable for GPU-instanced crystal fields (`LocationCrystalField.js`).
- *
- * @param {{ prisms?: number, seed?: number, height?: number, radius?: number }} [options]
- */
-export function crystalClusterUnit({ prisms = 4, seed = 17, height = 0.85, radius = 0.14 } = {}) {
-  const rng = createRng(seed * 4999 + 31);
-  const parts = [];
-  for (let i = 0; i < prisms; i += 1) {
-    const isHero = i === 0;
-    const angle = (i / Math.max(1, prisms - 1)) * TAU + rng() * 0.55;
-    const tilt = isHero ? 0.08 + rng() * 0.12 : 0.34 + rng() * 0.42;
-    const h = height * (isHero ? 1.0 : 0.48 + rng() * 0.42);
-    const r = radius * (isHero ? 1.0 : 0.56 + rng() * 0.32);
-    const bx = isHero ? 0 : Math.cos(angle) * radius * 0.55;
-    const bz = isHero ? 0 : Math.sin(angle) * radius * 0.55;
-    const tx = bx + Math.cos(angle) * Math.sin(tilt) * h;
-    const ty = Math.cos(tilt) * h;
-    const tz = bz + Math.sin(angle) * Math.sin(tilt) * h;
-    parts.push(facetedCrystal(
-      { x: bx, y: -r * 0.55, z: bz },
-      { x: tx, y: ty, z: tz },
-      r,
-      { sides: 6, taper: 0.68, tipRatio: 0.28, seed: seed + i * 29, flare: 1.08 },
-    ));
-  }
-  const merged = mergeGeometries(parts);
-  for (const part of parts) part.dispose();
-  return merged;
-}

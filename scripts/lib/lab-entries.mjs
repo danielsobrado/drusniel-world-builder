@@ -13,4 +13,5 @@ export const LAB_ENTRIES = Object.freeze([
   '@drusniel/procedural-stone',
   '@drusniel/procedural-stone/pack',
   '@drusniel/procedural-stone/presets',
+  '@drusniel/procedural-stone/webgpu',
 ]);
