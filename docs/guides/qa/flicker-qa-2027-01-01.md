@@ -18,6 +18,7 @@ Without a GPU, `--software-gpu --size 640x360 --quick` draws on the processor: f
 The report is `tmp/flicker/latest/index.html` (`--out` for another folder), with the same in `report.json`. Faults do not make
 the command fail; a scene that could not be opened, or a failed self-test, does. All settings are
 [`config/qa/flicker.yaml`](../../../config/qa/flicker.yaml).
+Each scene's name there opens a picture of the view, so a clean result can be seen to be of the right place.
 
 ## Scenes
 
@@ -52,6 +53,7 @@ told again as shimmer.
 - **Rare and slow flicker.** With the clock held, what depends on time, like a light refreshed every second, does not show while
   standing still. On the walk it does only if it changes in one frame.
 - **Places.** It sees what its poses and short walks see. A fault behind the next corner needs a row of its own.
+- **The short walk of `--quick`** is little more than a metre, so it says next to nothing about popping. Judge popping by a full run.
 - **Streaming pops** depend on the machine: a slower disk or GPU shows more of them.
 
 ## Trying it on a fault

@@ -67,7 +67,9 @@ async function openGame(page, { site }) {
 }
 
 /** A browser for each group: one that lost its GPU takes only its own scenes with it. */
-const launch = () => chromium.launch({ headless: true, channel: 'chromium', ...qaBrowserLaunchOptions(), args: [...PERF_CHROMIUM_GPU_ARGS, ...(args['software-gpu'] ? config.softwareGpuArgs : [])] });
+const launch = () => chromium.launch({ headless: true, channel: 'chromium', ...qaBrowserLaunchOptions(), args: [...(args['software-gpu'] ? config.softwareGpuArgs : PERF_CHROMIUM_GPU_ARGS)] });
+// Playwright closes its browsers on this signal but lets the run go on to the next scene.
+process.once('SIGTERM', () => process.exit(143));
 const groups = args['self-test'] ? scenes.map((scene) => [scene]) : scenePages(scenes);
 try {
   for (const group of groups) {

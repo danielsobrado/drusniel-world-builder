@@ -2,11 +2,11 @@
 import path from 'node:path';
 import { crawling, depthFights, PopWatch, standingFlicker } from './flicker-detectors.mjs';
 import { FlickerProbe } from './flicker-probes.mjs';
-import { mostChanged, writeFaultPictures } from './flicker-report.mjs';
+import { mostChanged, writeFaultPictures, writeScenePicture } from './flicker-report.mjs';
 
 const touch = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 
-/** @returns {Promise<{ faults: object[], notes: string[], metres: number }>} */
+/** @returns {Promise<{ faults: object[], notes: string[], metres: number, picture: string }>} */
 export async function inspectScene(page, scene, { config: { capture, detect, report }, out }) {
   const probe = new FlickerProbe(page, capture), faults = [], notes = [];
   const folder = path.join(out, scene.replaceAll(/[^\w.-]/g, '_'));
@@ -22,6 +22,7 @@ export async function inspectScene(page, scene, { config: { capture, detect, rep
   await probe.hold();
   try {
     const { camera } = await probe.draw(), { held, nudged, stirred, slid } = await probe.standing();
+    const view = `${path.basename(folder)}/${await writeScenePicture(folder, held[0])}`;
     const pair = (candidates) => (patch) => ({ before: held[0], after: mostChanged(held[0], candidates, patch) });
     const restless = standingFlicker(held, detect.flicker), fights = depthFights({ held, nudged, stirred }, detect.zFighting);
     // Planes that fight also crawl under a slid picture: one fault is told once.
@@ -41,6 +42,6 @@ export async function inspectScene(page, scene, { config: { capture, detect, rep
     const planned = capture.walk.frames / capture.walk.framesPerSecond * capture.walk.metresPerSecond;
     if (metres < planned / 2) notes.push(`walked only ${metres.toFixed(1)} of ${planned} m`);
     if (jumps) notes.push(`${jumps} frames skipped where the camera jumped`);
-    return { faults, notes, metres };
+    return { faults, notes, metres, picture: view };
   } finally { await probe.release(); }
 }

@@ -30,6 +30,13 @@ function cutRound({ width, height }, patch, { cropMargin, cropLeast }) {
 
 const open = ({ width, height, data }) => sharp(data, { raw: { width, height, channels: 4 } }).removeAlpha();
 
+/** Writes the whole view of a scene, so that a clean result can be seen to be of the right place. */
+export async function writeScenePicture(folder, picture) {
+  await mkdir(folder, { recursive: true });
+  await open(picture).webp({ quality: 82 }).toFile(path.join(folder, 'scene.webp'));
+  return 'scene.webp';
+}
+
 /** Writes a fault's pictures and returns their names: where it is in the view, then the same cut of both pictures. */
 export async function writeFaultPictures(folder, name, { before, after, patch }, settings) {
   await mkdir(folder, { recursive: true });
@@ -51,7 +58,7 @@ export async function writeReport(folder, report) {
   await writeFile(path.join(folder, 'report.json'), `${JSON.stringify(report, null, 1)}\n`);
   const faults = report.scenes.flatMap((scene) => scene.faults ?? []).sort((a, b) => b.patch.pixels * b.patch.strength - a.patch.pixels * a.patch.strength);
   const count = (scene, kind) => (scene.error ? '' : scene.faults.filter((fault) => fault.kind === kind).length || '·');
-  const rows = report.scenes.map((scene) => `<tr><td>${escape(scene.id)}</td>${Object.keys(KINDS).map((kind) => `<td>${count(scene, kind)}</td>`).join('')}<td>${escape(scene.error ?? scene.notes?.join('; ') ?? '')}</td></tr>`);
+  const rows = report.scenes.map((scene) => `<tr><td>${scene.picture ? `<a href="${scene.picture}">${escape(scene.id)}</a>` : escape(scene.id)}</td>${Object.keys(KINDS).map((kind) => `<td>${count(scene, kind)}</td>`).join('')}<td>${escape(scene.error ?? scene.notes?.join('; ') ?? '')}</td></tr>`);
   await writeFile(path.join(folder, 'index.html'), `<!doctype html><html lang="en"><meta charset="utf-8"><title>Flicker check</title>
 <style>body{font:15px system-ui;margin:2rem;color:#222;background:#fafafa}table{border-collapse:collapse}td,th{padding:.25rem .7rem;border-bottom:1px solid #ddd;text-align:left}
 article{margin:2rem 0}img{max-height:260px;margin-right:6px;image-rendering:pixelated}img.view{image-rendering:auto}</style>
