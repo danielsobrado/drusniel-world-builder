@@ -166,9 +166,9 @@ test('whoever means harm is not spoken to, and a door nearer at hand keeps its k
 
 test('who listens stands still and turns to the player, in the streets and below ground', () => {
   const listening = { x: 10, z: 0 };
-  const walker = { record: { id: 'a' }, listening, x: 0, z: 0, target: { x: 0, z: 50 }, wait: 1, speed: 2, actions: {}, meshes: [], definition: { clips: {} },
-    root: { rotation: { y: 0 }, position: {} }, walker: {}, crowd: { move() {} } };
-  const system = Object.assign(Object.create(NpcSystem.prototype), { entries: new Map([['a', walker]]), animationFrame: 0, place() {} });
+  const walker = { record: { id: 'a' }, listening, x: 0, z: 0, target: { x: 0, z: 50 }, wait: 1, speed: 2,
+    root: { rotation: { y: 0 }, position: {} }, walker: {} };
+  const system = Object.assign(Object.create(NpcSystem.prototype), { entries: new Map([['a', walker]]), made: { move() {}, update() {} }, place() {} });
   for (let frame = 0; frame < 60; frame += 1) system.update(0.1, null);
   assert.deepEqual([walker.x, walker.z], [0, 0]);
   assert.ok(Math.abs(walker.root.rotation.y - Math.PI / 2) < 0.01);

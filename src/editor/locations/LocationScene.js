@@ -43,10 +43,9 @@ export class LocationScene {
    * @param {THREE.Camera} options.camera for shader warm-up
    * @param {(stepId: string) => Promise<void>} options.progress marks a loading step and yields a frame
    * @param {number} [options.hour] the hour outside, by which people are up or abed
-   * @param {?import('../people/PeopleLibrary.js').PeopleLibrary} [options.people] without it nobody is seen
-   * @param {?import('../people/made/BodyShop.js').BodyShop} [options.bodies] makes better bodies for them
+   * @param {?import('../people/made/BodyShop.js').BodyShop} [options.bodies] without it nobody is seen
    */
-  static async prepare({ site, resolveSite, generator, quality, baseUrl, renderer, camera, progress, hour = NOON, people = null, bodies = null, decorationBudget = null, structureBudget = null, atmosphericBudget = null, signal }) {
+  static async prepare({ site, resolveSite, generator, quality, baseUrl, renderer, camera, progress, hour = NOON, bodies = null, decorationBudget = null, structureBudget = null, atmosphericBudget = null, signal }) {
     const location = new LocationScene(site);
     const isIceSite = site.materials?.terrain?.kind === 'ice';
     const isStoneholdSite = Boolean(site.archetypeKey?.startsWith('stonehold') || site.id?.includes('stonehold'));
@@ -57,7 +56,6 @@ export class LocationScene {
       await progress('load-assets');
       location.materials = new LocationMaterials({ baseUrl, anisotropy: renderer.getMaxAnisotropy?.() ?? 8 });
       const siteWind = site.params?.snow?.wind ?? [0.6, 0.8];
-      const cast = site.params?.people ? await people?.open() : null;
 
       await progress('build-geometry');
       signal?.throwIfAborted();
@@ -172,10 +170,10 @@ export class LocationScene {
           });
         }
       }
-      if (cast && builder.residents) {
-        location.residents = new LocationResidents({ builder, lighting: site.lighting, people: cast, hour, rules: site.params.people, named: site.named ?? null });
+      if (bodies && site.params?.people && builder.residents) {
+        location.residents = new LocationResidents({ builder, lighting: site.lighting, bodies, hour, rules: site.params.people, named: site.named ?? null });
         location.scene.add(location.residents.group);
-        if (bodies) await location.residents.embody(bodies);
+        await location.residents.embody();
         signal?.throwIfAborted();
       }
       location.skyAbove = (point) => builder.skyAbove(point.x, point.y, point.z);

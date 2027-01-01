@@ -9,6 +9,7 @@ import { gatheringSpots } from '../src/editor/world/settlements/SettlementGather
 import { gradeSettlementIndex, indexPlan } from '../src/editor/world/settlements/SettlementPlanIndex.js';
 import { planSettlement } from '../src/editor/world/settlements/SettlementPlanner.js';
 import { settlementPlacements } from '../src/editor/world/settlements/view/SettlementPlacements.js';
+import { wardrobe } from './helpers/people.js';
 
 const town = { id: 6, name: 'Metasadhell', culture: 8, stateName: "Umbra'kor", population: 36, capital: true, walls: true, citadel: true, port: true, cellX: 40, cellZ: 50 };
 const plan = (options = {}) => planSettlement({ settlement: town, worldSeed: 7, ...options });
@@ -111,10 +112,10 @@ test('rock is sunk into a slope, drawn as far as the gate, and keeps the ground 
 test('only the guard stands at the gate', () => {
   const at = plan(), settings = { maxPerSettlement: 30, wanderRadius: 5 };
   const options = { tileSize: 2, worldSeed: 7, settings, spots: gatheringSpots(town, at, 2), wardens: at.profile.wardens };
-  const guards = residentManifest(town, options);
+  const guards = residentManifest(town, { ...options, wardrobe });
   assert.ok(guards.length > 0 && guards.length <= 4 && guards.every(({ role }) => role === 'defense'));
   const person = (id, sector) => ({ id, name: id, family: '', role: 'worker', profession: 'x', workplace: { name: 'x', sector } });
   const named = { residents: [person('farmer', 'agriculture'), person('watchman', 'security')] };
-  assert.deepEqual(residentManifest(town, { ...options, named }).map(({ id }) => id), ['watchman']);
-  assert.ok(residentManifest(town, { ...options, named: { residents: [person('farmer', 'agriculture')] } }).every(({ role }) => role === 'defense'));
+  assert.deepEqual(residentManifest(town, { ...options, named, wardrobe }).map(({ id }) => id), ['watchman']);
+  assert.ok(residentManifest(town, { ...options, named: { residents: [person('farmer', 'agriculture')] }, wardrobe }).every(({ role }) => role === 'defense'));
 });

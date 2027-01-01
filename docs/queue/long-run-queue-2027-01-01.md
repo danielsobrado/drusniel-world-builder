@@ -2269,8 +2269,8 @@ were trimmed and levelled offline but not heard in game.
   Their animals and bandits were not looked at.
 
 - Added 2026-12-17. Not approved to run. Same preconditions and snapshot server as item 56, at a SHA that contains
-  `src/editor/creatures/`. What they are: [stand-in people](../guides/gameplay/mock-people-2026-12-31.md),
-  [wildlife and bandits](../guides/gameplay/wildlife-and-bandits-2026-12-31.md), [skylit holds](../guides/settlements/skylit-holds-2026-12-17.md).
+  `src/editor/creatures/`. What they are: [people](../guides/gameplay/library-people-2027-01-01.md),
+  [wildlife and bandits](../guides/gameplay/wildlife-and-bandits-2027-01-01.md), [skylit holds](../guides/settlements/skylit-holds-2026-12-17.md).
 - Holds: `?location=showcase-stonehold-crown` at 7, 12, 17 and 23 h. The sun's edge must move without steps or seams; noon
   must look as in item 66. Watch the people on stairs, at the forge and going in at doors.
 - Towns: one of each region. Look at scale beside doors, at skin and cloth in sun and shade, and at feet on slopes.
@@ -3009,7 +3009,7 @@ were trimmed and levelled offline but not heard in game.
   shoulder strap goes and the shadows of the face get coarser. Feet sank up to 9.5 cm into the paving; since fixed (`PavingLift.js`), 15 of 15 within 0.5 cm of it.
 - Not done: a walk by eye for sliding feet, and a town with named or with 36 people.
 
-- Added 2026-12-26, [guide](../guides/gameplay/library-people-2026-12-31.md). Preconditions as item 82. Serve the commit that added this item. A is `?libraryPeople=0`, B is
+- Added 2026-12-26, [guide](../guides/gameplay/library-people-2027-01-01.md). Preconditions as item 82. Serve the commit that added this item. A is `?libraryPeople=0`, B is
   `?libraryPeople=1`. Seen once in the browser pane that day, with the town still loading: they stand, walk, take the light and turn into pictures.
 - **Perf:** in Hatleham (burg 21, `ilondar`), standing in the square and then along the main street, same `--warmup`, order A B B A. Frame p50 and p95 on B may not exceed A by more than A
   varies from itself. Read draw calls and triangles too: B may add at most 25 draws to a pass, and shadows draw bodies once more for each cascade.
@@ -3104,7 +3104,7 @@ were trimmed and levelled offline but not heard in game.
 - **Not passed yet:** two of the four memory readings are over the limit of 32 MiB, so that criterion is not met reliably. Also open: dusk, item 86's views of one person at set distances, and its timing with and
   without people.
 
-- Added 2026-12-30 with PR 8 of the [lab integration](../plans/libraries/lab-integration-npcs-2026-12-31.md#pr-8-one-mapping-and-bodies-kept-between-visits-world-builder). Preconditions as item 82. Both
+- Added 2026-12-30 with PR 8 of the [lab integration](../plans/libraries/lab-integration-npcs-2027-01-01.md#pr-8-one-mapping-and-bodies-kept-between-visits-world-builder). Preconditions as item 82. Both
   arms serve the commit that mended the crowd (item 87) or a later one, or there are no bodies to compare. A has `cacheMiB: 0`, B is as it is.
 - **Run:** the scenes of item 86 in Hatleham (burg 21), order A B B A, then on B leave the town by 500 m and come back, twice.
 - **Passes when** the pictures are the same, frame times differ by no more than A varies from itself, people stand again at once on the second visit, and main-thread memory grows by 32 MiB at most over the
@@ -3232,6 +3232,8 @@ were trimmed and levelled offline but not heard in game.
 ### 102. Bandits and hold people of the NPC library · looks, fights and cost
 
 - Added 2026-12-31. Preconditions as item 82. A is `?libraryFighters=0&libraryPlaces=0`, B is the default.
+- **Since 2027-01-01** these switches and the stand-ins are gone. A is `19dafc92b` served from an export, B is `main`. Add one town of giants (burg 293) and one of
+  rakhnids (burg 364), whose bodies are new, and read GPU memory after three towns.
 - **A fight:** walk to the same camp on both arms and let the band come. On B every blow that costs life is seen to land, a hit jolts them, and the slain fall on their back, lie on the ground with
   what they held and sink away. They are gone on return and after a reload. Then slay one with a spell from beyond 45 m, where people are pictures: it falls too.
 - **A hold and a city:** enter `?location=showcase-stonehold-crown` and `?location=showcase-umbrakor-cavern` on both arms. People are as bright as the stand-ins on A beside the same lamp, walk without sliding,

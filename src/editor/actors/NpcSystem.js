@@ -1,48 +1,27 @@
 import * as THREE from 'three';
-import { clone } from 'three/addons/utils/SkeletonUtils.js';
-import { calibrateLocomotionClip } from '../character/glb/locomotionCalibration.js';
-import { createStandingClip } from '../character/glb/standingPose.js';
-import { createResidentClipCache } from './ResidentClipCache.js';
-import { skinnedBounds } from '../character/glb/GlbCharacterView.js';
 import { createSeededRandom } from '../wildlife/math.js';
-import { STAND_IN } from './townCast.js';
 import { MOOD, goTowards, instinct, turnTo } from '../creatures/instinct.js';
 import { swing } from '../combat/swing.js';
-import { TownCrowd } from './TownCrowd.js';
 import { PerfCounters } from '../performance/qa/PerfCounters.js';
-import { advanceResidentAnimation, beginResidentAnimationFade, canReduceResidentAnimation, createResidentAnimationClock } from './ResidentAnimationClock.js';
 
-const ARRIVE_DISTANCE = 1.5, CLIP_FADE = 0.35, TURN_RATE = 6;
+const ARRIVE_DISTANCE = 1.5, TURN_RATE = 6;
 /** Metres between the points at which a look is tested. */
 const LOOK_STEP = 2;
 /** How many times as fast as they walk somebody runs. */
 const HASTE = 3.2;
 /** Seconds a body takes to go, and the half width of somebody as a share of their height. */
 const FADES = 1.5, GIRTH = 0.2;
-const LOD_DISTANCES = [0, 14, 32, 70], LOD_HYSTERESIS = 0.9;
 
-/** Gods' End animation/wander/LOD behavior, owned by a bounded resident manifest. */
+/** Where the residents of a bounded manifest are and what they are about: they wander, meet, run and fight. `MadePeople` draws them. */
 export class NpcSystem {
-  constructor({ scene, terrainView, assets, people = null, made = null, onInstalled, canStand = () => true, footing = () => null, combat = null,
-    farAnimationLod = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('residentFarAnimationLod') === '1',
-    sharedClips = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('residentSharedClips') === '1',
-    animationTelemetry = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('residentAnimationTelemetry') === '1' }) {
-    Object.assign(this, { scene, terrainView, assets, onInstalled, canStand, footing, combat, made });
-    this.farAnimationLod = farAnimationLod === true;
-    this.animationTelemetry = animationTelemetry === true;
-    this.animationFrame = 0;
-    this.clipCache = createResidentClipCache({ calibrate: calibrateLocomotionClip, standing: createStandingClip, enabled: sharedClips === true });
+  /** @param {{ scene: THREE.Object3D, terrainView: object, made: import('../people/made/MadePeople.js').MadePeople, canStand?: Function, footing?: Function, combat?: ?object }} options */
+  constructor({ scene, terrainView, made, canStand = () => true, footing = () => null, combat = null }) {
+    Object.assign(this, { scene, terrainView, canStand, footing, combat, made });
     this.entries = new Map(); this.pending = new Map(); this.desired = new Map();
     this.failed = new Set(); this.disposed = false;
     this.root = new THREE.Group(); this.root.name = 'settlement-residents'; scene.add(this.root);
-    this.crowd = people ? new TownCrowd({ root: this.root, library: people, onInstalled }) : null;
-    // Procedural residents share one group across towns.
-    if (made) this.root.add(made.group);
-  }
-  load(record) {
-    const { kind } = record;
-    if (record.made) return this.made.load(record).then(template => template ?? this.crowd.load());
-    return kind.startsWith(STAND_IN) ? this.crowd.load() : this.assets.load(kind);
+    // One group for the people of all towns.
+    if (made.group) this.root.add(made.group);
   }
   setManifest(records) {
     const manifest = this.combat ? records.filter(({ id }) => !this.combat.isBuried(id) || this.entries.get(id)?.vigour?.slain) : records;
@@ -52,18 +31,20 @@ export class NpcSystem {
     for (const [id, entry] of this.entries) {
       if (this.desired.get(id)?.kind !== entry.record.kind) this.remove(id, entry);
     }
-    this.made?.retain(manifest);
+    this.made.retain(manifest);
     for (const record of manifest) {
       // The same person, on another day: what they do and have on their mind may have changed.
       const known = this.entries.get(record.id);
       if (known) known.record = record;
       if (this.entries.has(record.id) || this.pending.has(record.id) || this.failed.has(record.id)) continue;
-      // At most two model preparations join the queue in a frame.
+      // At most two preparations join the queue in a frame.
       if (this.pending.size >= 2) break;
       const current = () => !this.disposed && this.pending.get(record.id) === task
         && this.desired.get(record.id)?.kind === record.kind;
-      const task = this.load(record).then(template => {
-        if (current()) this.spawn(this.desired.get(record.id), template);
+      const task = this.made.load(record).then(town => {
+        if (!current()) return;
+        // `made` has said why.
+        if (town) this.spawn(this.desired.get(record.id), town); else this.failed.add(record.id);
       }).catch(error => {
         if (current()) { this.failed.add(record.id); console.warn('Resident unavailable.', error); }
       }).finally(() => {
@@ -72,54 +53,14 @@ export class NpcSystem {
       this.pending.set(record.id, task);
     }
   }
-  /** Somebody drawn by a crowd: they walk as the others do, with no model or clips of their own. */
-  spawnStandIn(record, template) {
-    const crowd = template.drawnBy ?? this.crowd, walker = crowd.add(record, template), root = new THREE.Group(), { height } = walker;
+  spawn(record, town) {
+    const walker = this.made.add(record, town), root = new THREE.Group(), { height } = walker;
     root.name = record.id; this.root.add(root);
-    const entry = { record, walker, crowd, root, actions: {}, meshes: [], lodLevel: 0, current: null, x: record.x, z: record.z,
-      random: createSeededRandom(record.seed), wait: 1, leg: 0, walks: 0, definition: { clips: {}, targetHeight: height },
+    const entry = { record, walker, root, x: record.x, z: record.z,
+      random: createSeededRandom(record.seed), wait: 1, leg: 0, walks: 0, definition: { targetHeight: height },
       target: { x: record.x, z: record.z }, speed: height * 0.7 };
     if (record.hostile && this.combat) Object.assign(entry, { name: record.person?.name ?? record.professionTitle, radius: height * GIRTH, height, vigour: this.combat.vigour(record.hostile.life) });
     this.entries.set(record.id, entry); this.place(entry);
-  }
-  spawn(record, template) {
-    if (template.standIn) { this.spawnStandIn(record, template); return; }
-    const { gltf, definition, lods } = template;
-    const model = clone(gltf.scene), meshes = [];
-    model.traverse(object => {
-      if (!object.isMesh) return;
-      const stages = lods.get(object.geometry);
-      if (stages) meshes.push({ mesh: object, stages });
-      object.castShadow = true; object.receiveShadow = true; object.frustumCulled = true;
-      object.computeBoundingSphere?.();
-      if (object.boundingSphere) { object.boundingSphere = object.boundingSphere.clone(); object.boundingSphere.radius *= 1.4; }
-    });
-    // Measured as the hero is (skinnedBounds): a fresh clone's matrices are stale, and a
-    // centimetre rig under a 0.01 armature (the radiant paladin) measured 100x off and
-    // walked a capital's square as a giant.
-    const bounds = skinnedBounds(model);
-    model.scale.setScalar(definition.targetHeight / Math.max(0.001, bounds.max.y - bounds.min.y));
-    model.position.y -= skinnedBounds(model).min.y;
-    const root = new THREE.Group(); root.name = record.id; root.add(model); this.root.add(root);
-    const mixer = new THREE.AnimationMixer(model);
-    const { clips, idle } = this.clipCache.get(template, model);
-    const actions = Object.fromEntries(clips.map(clip => [clip.name, mixer.clipAction(clip)]));
-    if (idle) actions.idle = mixer.clipAction(idle);
-    const entry = { record, model, root, mixer, actions, meshes, lodLevel: 0, current: null,
-      x: record.x, z: record.z, random: createSeededRandom(record.seed), wait: 1, leg: 0, walks: 0,
-      definition, target: { x: record.x, z: record.z }, speed: definition.targetHeight * 0.75 };
-    if (this.farAnimationLod) {
-      entry.animationClock = createResidentAnimationClock();
-      entry.advanceMixer = dt => this.updateMixer(entry, dt);
-    }
-    this.entries.set(record.id, entry); this.fade(entry, 'idle'); this.place(entry);
-    this.onInstalled?.(root);
-  }
-  fade(entry, name) {
-    const next = entry.actions[name];
-    if (!next || entry.current === next) return;
-    if (entry.animationClock) beginResidentAnimationFade(entry.animationClock, CLIP_FADE, entry.advanceMixer);
-    next.reset().fadeIn(CLIP_FADE).play(); entry.current?.fadeOut(CLIP_FADE); entry.current = next;
   }
   /** Dry ground clear of buildings the whole way, sampled at least every three metres. */
   clearPath(entry, target) {
@@ -142,12 +83,12 @@ export class NpcSystem {
       if (this.clearPath(entry, target)) { entry.leg = leg; return target; }
     }
     const centre = record.route?.[entry.leg] ?? record;
-    const spacing = entry.walker?.meetingMeters;
+    const spacing = entry.walker.meetingMeters;
     if (spacing) {
       const job = entry.leg ? 'buy' : entry.walker.still;
       const partner = job === 'buy' ? 'sell' : job === 'guard' ? 'guard' : null;
       if (partner) for (const other of this.entries.values()) {
-        if (other === entry || other.walker?.crowd !== entry.walker.crowd || other.walker.still !== partner || other.leg) continue;
+        if (other === entry || other.walker.crowd !== entry.walker.crowd || other.walker.still !== partner || other.leg) continue;
         const distance = Math.hypot(entry.x - other.x, entry.z - other.z);
         if (distance <= spacing || distance / entry.speed >= other.wait || Math.hypot(other.x - other.target.x, other.z - other.target.z) > ARRIVE_DISTANCE) continue;
         const x = other.x + (entry.x - other.x) * spacing / distance;
@@ -195,7 +136,7 @@ export class NpcSystem {
     const { vigour: { fallen } } = entry, { lies } = this.combat.config.foes;
     if (fallen > lies + FADES) { this.remove(entry.record.id, entry); return; }
     this.place(entry);
-    entry.crowd.move(entry.walker, { position: entry.root.position, yaw: entry.root.rotation.y }, 0, step, { fallen, shown: Math.min(1, (lies + FADES - fallen) / FADES) });
+    this.made.move(entry.walker, { position: entry.root.position, yaw: entry.root.rotation.y }, 0, step, { fallen, shown: Math.min(1, (lies + FADES - fallen) / FADES) });
   }
   /** Those who can be fought, for `Combat`. */
   * foes() {
@@ -227,37 +168,24 @@ export class NpcSystem {
     entry.root.position.set(position.x, this.footing(entry.x, entry.z) ?? this.terrainView.getCanonicalHeight(entry.x, entry.z), position.z);
     entry.position = entry.root.position;
   }
-  updateMixer(entry, dt) {
-    if (!this.animationTelemetry) { entry.mixer.update(dt); return; }
-    const started = performance.now();
-    entry.mixer.update(dt);
-    PerfCounters.inc('residentAnimationMixerCpuMs', performance.now() - started);
-    PerfCounters.inc('residentAnimationMixerUpdates');
-  }
   /** @param {?{ x: number, z: number }} [stranger] the player in canonical metres, where they walk the world themselves */
   update(dt, camera, stranger = null) {
     this.stranger = stranger;
     const step = Math.min(Math.max(dt, 0), 0.1);
-    const frame = this.animationFrame++;
-    let eligible = 0, held = 0;
-    if (this.crowd) this.crowd.seconds += step;
     for (const entry of this.entries.values()) {
       entry.vigour?.pass(step);
       if (entry.vigour?.slain) { this.lie(entry, step); continue; }
       const dx = entry.target.x - entry.x, dz = entry.target.z - entry.z, distance = Math.hypot(dx, dz);
       const from = { x: entry.x, z: entry.z }, roused = this.confront(entry, stranger, step);
-      if (roused) this.fade(entry, entry.definition.clips.walk);
-      else if (entry.listening) {
-        this.fade(entry, 'idle');
+      if (!roused && entry.listening) {
         const mover = { yaw: entry.root.rotation.y };
         turnTo(mover, Math.atan2(entry.listening.x - entry.x, entry.listening.z - entry.z), step);
         entry.root.rotation.y = mover.yaw;
       }
-      else if (distance <= (entry.target.meeting ? 0 : ARRIVE_DISTANCE)) {
-        entry.wait -= step; this.fade(entry, 'idle');
-        if (entry.wait <= 0) { entry.target = this.pickTarget(entry); entry.wait = (entry.walker?.stopSeconds ?? 1) + entry.random() * 3; }
-      } else {
-        this.fade(entry, entry.definition.clips.walk);
+      else if (!roused && distance <= (entry.target.meeting ? 0 : ARRIVE_DISTANCE)) {
+        entry.wait -= step;
+        if (entry.wait <= 0) { entry.target = this.pickTarget(entry); entry.wait = (entry.walker.stopSeconds ?? 1) + entry.random() * 3; }
+      } else if (!roused) {
         const advance = Math.min(distance, entry.speed * step);
         if (advance === distance) { entry.x = entry.target.x; entry.z = entry.target.z; }
         else { entry.x += dx / distance * advance; entry.z += dz / distance * advance; }
@@ -265,39 +193,16 @@ export class NpcSystem {
         entry.root.rotation.y += turn * Math.min(1, TURN_RATE * step);
       }
       this.place(entry);
-      if (entry.walker) {
-        entry.crowd.move(entry.walker, { position: entry.root.position, yaw: entry.root.rotation.y }, Math.hypot(entry.x - from.x, entry.z - from.z), step, { leg: entry.leg, swing: entry.mood === MOOD.menace ? entry.swing : null, struck: entry.vigour?.struck });
-        continue;
-      }
-      const range = camera.position.distanceTo(entry.root.position);
-      let level = 0;
-      while (level + 1 < LOD_DISTANCES.length && range >= LOD_DISTANCES[level + 1]) level++;
-      if (level < entry.lodLevel && range >= LOD_DISTANCES[entry.lodLevel] * LOD_HYSTERESIS) level = entry.lodLevel;
-      if (entry.lodLevel !== level) { entry.lodLevel = level; for (const { mesh, stages } of entry.meshes) mesh.geometry = stages[level]; }
-      const reduce = (entry.animationClock || this.animationTelemetry)
-        && canReduceResidentAnimation(entry.record, level, range, LOD_DISTANCES[3]);
-      if (reduce) eligible++;
-      if (entry.animationClock) {
-        if (!advanceResidentAnimation(entry.animationClock, step, reduce, frame, entry.record.seed,
-          entry.advanceMixer)) held++;
-      } else this.updateMixer(entry, step);
+      this.made.move(entry.walker, { position: entry.root.position, yaw: entry.root.rotation.y }, Math.hypot(entry.x - from.x, entry.z - from.z), step, { leg: entry.leg, swing: entry.mood === MOOD.menace ? entry.swing : null, struck: entry.vigour?.struck });
     }
-    this.made?.update(step, camera);
+    this.made.update(step, camera);
     PerfCounters.set('residentNpcCount', this.entries.size);
-    if (this.animationTelemetry) {
-      PerfCounters.set('residentAnimationLodEnabled', Number(this.farAnimationLod));
-      PerfCounters.set('residentAnimationEligible', eligible);
-      PerfCounters.inc('residentAnimationHeldFrames', held);
-    }
   }
   shiftWorld() { for (const entry of this.entries.values()) this.place(entry); }
-  clear() { for (const [id, entry] of this.entries) this.remove(id, entry); this.desired.clear(); this.failed.clear(); this.pending.clear(); this.made?.retain([]); }
+  clear() { for (const [id, entry] of this.entries) this.remove(id, entry); this.desired.clear(); this.failed.clear(); this.pending.clear(); this.made.retain([]); }
   remove(id, entry) {
     if (entry.vigour?.slain) this.combat.bury(id);
-    if (entry.walker) { entry.crowd.remove(entry.walker); entry.root.removeFromParent(); this.entries.delete(id); return; }
-    entry.mixer.stopAllAction(); entry.mixer.uncacheRoot(entry.model);
-    entry.model.traverse(object => { if (object.isSkinnedMesh) object.skeleton.dispose(); });
-    entry.root.removeFromParent(); this.entries.delete(id);
+    this.made.remove(entry.walker); entry.root.removeFromParent(); this.entries.delete(id);
   }
-  dispose() { this.disposed = true; this.clear(); this.crowd?.dispose(); this.made?.dispose(); this.root.removeFromParent(); this.assets.dispose(); }
+  dispose() { this.disposed = true; this.clear(); this.made.dispose(); this.root.removeFromParent(); }
 }

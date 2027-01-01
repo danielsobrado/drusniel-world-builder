@@ -10,7 +10,7 @@ Status of the work belongs in [status.md](../../status.md), not here.
 | [Shared plumbing and contract](lab-integration-plumbing-2026-12-31.md) | PRs 1, 2, 23, 26: pins, `src/labs/`, work queue, cache, budgets, packages |
 | [Stones](lab-integration-stones-2026-12-31.md) | PRs 5, 6, 17 |
 | [Textures](lab-integration-textures-2026-12-30.md) | PRs 3, 4, 18, 28 |
-| [NPCs](lab-integration-npcs-2026-12-31.md) | PRs 7, 8, 22 |
+| [NPCs](lab-integration-npcs-2027-01-01.md) | PRs 7, 8, 22 |
 | [Houses](lab-integration-houses-2026-12-31.md) | PRs 9 to 13, 24, 27 |
 | [Population Simulator](lab-integration-population-simulator-2026-12-30.md) | PRs 14, 15, 16, 25 |
 | [Valleys](lab-integration-valleys-2026-12-30.md) | PRs 19, 20, 21 |
@@ -79,7 +79,7 @@ Re-read the pins at capture time. A change on a Lab's main branch does not enter
 |---|---|---|---|
 | drusniel-procedural-stones | `@drusniel/procedural-stone` | `459848e` | Settlement stones and outcrops |
 | drusniel-procedural-textures | `procedural-texture-lab` | `44fbb2b` | Shipped town surfaces and procedural recipes |
-| drusniel-npcs | `@drusniel/procedural-npc` | `c56e56b` | Residents |
+| drusniel-npcs | `@drusniel/procedural-npc` | `cd8af1a` | Everybody |
 | drusniel-procedural-houses | `@drusniel/procedural-house` | `d621c03` | Town houses and drawn walls |
 | drusniel-population-simulator | `@drusniel/population-simulator` | `19d9bdd` | Local sleep simulation, talking to townspeople |
 | drusniel-procedural-valleys | `@drusniel/procedural-valleys` | `d13698f` | Build-time tree generation |

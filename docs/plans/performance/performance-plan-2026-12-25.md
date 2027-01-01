@@ -59,7 +59,7 @@ pixel at the real render height; picture differences stay within the difference 
 - Give each prototype two or three simpler versions. My in-memory test at one pixel of error (1080p): median 19,440 → 407 triangles at 12 m
   and 209 at 25 m. Leaf area falls to 88% at 25 m and 72% at 50 m, so each version must keep at least 97% of its leaf area
   (stop earlier, or widen the remaining leaves).
-- Bake them offline, following `scripts/bake-resident-lods.mjs` (stored indices, signature check, `--check` in asset validation). Reuse the attribute-weighted
+- Bake them offline, following `scripts/bake-detail-levels.mjs` (stored indices, signature check, `--check` in asset validation). Reuse the attribute-weighted
   simplify call in `scripts/build-mock-people.mjs:104`. A missing or stale bake falls back to full geometry.
 - Choose the version per plant in the 1a selection pass, using `projectedLod.js` (`projectedPixelHeightAt`, `wantsHlodProxyByScreenError` with hysteresis).
   Switch with the existing dithered fade.

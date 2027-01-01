@@ -1,6 +1,6 @@
 # Lab integration: Houses
 
-Part of the [lab integration plan](lab-integration-plan-2026-12-31.md). PRs 9 to 13, 24 and 27. Library head `53d4007`, version 0.3.0-beta.1. Not a dependency yet.
+Part of the [lab integration plan](lab-integration-plan-2027-01-01.md). PRs 9 to 13, 24 and 27. Library head `53d4007`, version 0.3.0-beta.1. Not a dependency yet.
 
 ## Two trees from one root
 

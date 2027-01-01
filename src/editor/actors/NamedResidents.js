@@ -50,10 +50,10 @@ export function namedResidents(settlement, document, { count, spots, settings, c
     const home = index >= 0 ? spots[index] : centre;
     const x = home.x + Math.cos(angle) * lap * 1.4, z = home.z + Math.sin(angle) * lap * 1.4;
     const other = spots.find(spot => spot.kind !== home.kind && (spot.kind === 'square' || spot.kind === 'street'));
-    const paladin = guard && person.workplace?.sector === 'security';
-    if (paladin) guard = false;                    // a capital's first guard wears the radiant armour, as before
+    const champion = Boolean(guard && person.workplace?.sector === 'security');
+    if (champion) guard = false;
     return {
-      id: person.id, settlementId: settlement.id, kind: paladin ? 'paladin' : 'villager',
+      id: person.id, settlementId: settlement.id, champion,
       profession: person.profession ?? person.role, professionTitle: titleOf(person.profession ?? person.role), role: person.role, sector: person.workplace?.sector ?? null,
       x, z, wander: settings.wanderRadius, seed,
       route: other ? [{ x, z }, { x: other.x, z: other.z }] : null,

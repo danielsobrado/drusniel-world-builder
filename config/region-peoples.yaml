@@ -14,7 +14,7 @@
 #              districts uses Lumeshire's.
 #
 #   lairs      (below the regions) Caves of beasts and camps of outlaws in the country round the towns of every region.
-#              Who lives in them: config/wildlife.yaml and `bandits` in config/mock-people.yaml.
+#              Who lives in them: config/wildlife.yaml and `bandits` in config/people.yaml.
 #
 # After changing `setting`, `outposts`, `terraces`, `buildings` or `lairs` run `npm run generate:region-peoples`, or the game will not see it.
 #

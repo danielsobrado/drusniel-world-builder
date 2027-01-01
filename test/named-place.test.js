@@ -8,7 +8,7 @@ import { LOCATION_GENERATORS } from '../src/editor/locations/generators/index.js
 import { LocationResidents } from '../src/editor/locations/residents/LocationResidents.js';
 import { namedPlace } from '../src/editor/locations/residents/namedPlace.js';
 import { PROFESSION_LABELS } from './helpers/namedPeople.js';
-import { parts, wardrobe } from './helpers/people.js';
+import { wardrobe } from './helpers/people.js';
 import { holds } from './helpers/stoneholdTowns.js';
 import { cities } from './helpers/umbrakorTowns.js';
 
@@ -75,17 +75,16 @@ test('a person of an ancestry nothing is known of takes the race of the place', 
   people.forEach(({ race }, index) => assert.equal(race, town.slots[index].race));
 });
 
-test('the figures of a place change with its people, and those near the player can be met', () => {
+test('who is in a place changes with its people, and those near the player can be met', () => {
   const [{ site, builder, rules, document, slots }] = towns;
-  const residents = new LocationResidents({ builder, lighting: site.lighting, people: { parts, wardrobe }, hour: 12, rules });
+  const residents = new LocationResidents({ builder, lighting: site.lighting, bodies: { wardrobe }, hour: 12, rules });
   assert.equal(residents.met.length, 0);
   residents.name(document);
   assert.equal(residents.named, document);
   assert.equal(residents.drawn.length, slots.length);
-  for (const { person, figure } of residents.drawn) assert.equal(figure.look.key, wardrobe.look(person.record).key);
-  const figures = residents.drawn.map(({ figure }) => figure);
+  const records = residents.drawn.map(({ person }) => person.record.trade);
   residents.name({ ...document, date: 'later' });
-  assert.deepEqual(residents.drawn.map(({ figure }) => figure === figures.shift()).includes(false), false, 'nobody is drawn anew for another day');
+  assert.deepEqual(residents.drawn.map(({ person }) => person.record.trade), records, 'nobody is dressed anew for another day');
   residents.update(0.1, 12);
   const [someone] = residents.met, nearest = (focus) => ResidentNameplate.prototype.nearest.call({ settings: { nameplateMeters: 4 } }, residents.met, focus);
   assert.ok(nearest(someone).record.person);
@@ -97,7 +96,6 @@ test('in the streets above, the simulator\'s people have their own race too', ()
     const manifest = residentManifest(town,
       { tileSize: 2, worldSeed: 7, settings: { maxPerSettlement: 60, wanderRadius: 18 }, spots: [{ x: 0, z: 0, kind: 'square' }], named: document, wardrobe });
     assert.ok(manifest.length > 0);
-    // Capitals' paladins and some human villagers are our own models, without a race of the wardrobe.
-    for (const { id: who, person, race } of manifest) if (race !== undefined) assert.equal(race, wardrobe.raceOf(person.ancestry), who);
+    for (const { id: who, person, race } of manifest) assert.equal(race, wardrobe.raceOf(person.ancestry), who);
   }
 });

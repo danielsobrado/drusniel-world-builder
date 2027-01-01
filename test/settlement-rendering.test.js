@@ -34,6 +34,7 @@ import { SETTLEMENT_STYLES } from '../src/editor/world/settlements/SettlementPro
 import { planToWorld, settlementPlacements } from '../src/editor/world/settlements/view/SettlementPlacements.js';
 import { isStoneKind, SETTLEMENT_STONES, stoneSeed } from '../src/editor/world/settlements/SettlementStones.js';
 import { generateStone, STONE_ARCHETYPE_IDS } from '@drusniel/procedural-stone';
+import { wardrobe } from './helpers/people.js';
 
 const ground = (x, z) => Math.sin(x * 0.01) * 2 + Math.cos(z * 0.013) * 2;
 
@@ -278,10 +279,10 @@ test('residents gather where the plan has stalls, benches and doors', () => {
   // The first spots are the market's: inside the square.
   assert.ok(Math.hypot(spots[0].x - centre.x, spots[0].z - centre.z) < cityPlan.squareRadius);
   const settings = { maxPerSettlement: 14, wanderRadius: 18 };
-  const manifest = residentManifest(CITY, { tileSize: 2, worldSeed: 7, settings, spots });
+  const manifest = residentManifest(CITY, { tileSize: 2, worldSeed: 7, settings, spots, wardrobe });
   // Capped by the settings: a city would field more.
   assert.equal(manifest.length, 14);
-  assert.deepEqual(manifest, residentManifest(CITY, { tileSize: 2, worldSeed: 7, settings, spots }));
+  assert.deepEqual(manifest, residentManifest(CITY, { tileSize: 2, worldSeed: 7, settings, spots, wardrobe }));
   manifest.forEach((resident, index) => {
     assert.ok(Math.hypot(resident.x - spots[index].x, resident.z - spots[index].z) < 1e-9);
   });

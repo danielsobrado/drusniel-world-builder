@@ -4,9 +4,9 @@ import { FightingBody } from './FightingBody.js';
 import { activityOf } from './activity.js';
 
 /**
- * `@drusniel/procedural-npc` for town residents (`libraryPeople` in config/exploration.yaml),
- * in place of the stand-ins that `TownCrowd` draws. `NpcSystem` moves them. Nothing is loaded before the first of those
- * towns is near, and a town's bodies are let go with its people.
+ * Draws the people of towns, camps and ambushes with `@drusniel/procedural-npc` (`libraryPeople` in
+ * config/exploration.yaml). `NpcSystem` moves them. Nothing is loaded before the first town is near, and a town's bodies
+ * are let go with its people.
  */
 export class MadePeople {
   #towns = new Map();
@@ -15,7 +15,7 @@ export class MadePeople {
 
   /**
    * @param {object} options
-   * @param {{ towns: string[], anatomy?: string[], realismRaces?: string[], dialogueEnabled?: boolean, materialMode?: string, jobs: object, tools: object, meetingMeters: number, stopSeconds: number, bodies: number, simplerMeters: number, pictureMeters: number, cacheMiB?: number, fighters?: boolean }} options.settings
+   * @param {{ anatomy?: string[], realismRaces?: string[], dialogueEnabled?: boolean, materialMode?: string, jobs: object, tools: object, meetingMeters: number, stopSeconds: number, bodies: number, simplerMeters: number, pictureMeters: number, cacheMiB?: number }} options.settings
    * @param {import('../Wardrobe.js').Wardrobe} options.wardrobe
    * @param {THREE.WebGPURenderer} options.renderer
    * @param {(x:number,z:number)=>number} [options.heightAt]
@@ -37,32 +37,27 @@ export class MadePeople {
     this.disposed = false;
   }
 
-  /** Whether a town uses generated people, or a camp of those who can be fought. */
-  covers({ name, outpost }) {
-    return (!outpost || (outpost === 'camp' && this.settings.fighters === true)) && (this.settings.towns.includes('*') || this.settings.towns.includes(name));
-  }
-
   /** Whether it is known by now who can be drawn; asks for the library the first time. */
   ready() {
     return this.shop.ready();
   }
 
-  /** Records of a town, those the library can draw marked as its own. `key` changes with who lives there. */
+  /** Records of a town with a body for everybody. `key` changes with who lives there. */
   cast(records, town) {
     return this.shop.cast(records, town);
   }
 
-  /** What is needed to draw somebody whom `cast` has marked: the people of their town. */
+  /** What is needed to draw somebody: the people of their town, or null where they could not be built. */
   async load({ kind, made: { plan } }) {
     if (!this.#towns.has(kind)) {
-      const task = this.#build(plan).catch(error => {
-        if (!this.disposed) console.warn('Town body build failed. Using stand-ins until the next visit.', error);
+      // A worker may fail once; without bodies the town is empty until the next visit.
+      const task = this.#build(plan).catch((error) => { if (this.disposed) throw error; return this.#build(plan); }).catch((error) => {
+        if (!this.disposed) console.warn('The bodies of a town could not be built; nobody is seen there.', error);
         return null;
       });
       this.#towns.set(kind, task);
     }
-    const standIn = await this.#towns.get(kind);
-    return standIn ? { standIn, drawnBy: this } : null;
+    return this.#towns.get(kind);
   }
 
   async #build(plan) {
@@ -80,7 +75,7 @@ export class MadePeople {
   }
 
   /** Somebody of a town, for `move` and `remove`. */
-  add(record, { standIn: { crowd, looks, bodies, palettes } }) {
+  add(record, { crowd, looks, bodies, palettes }) {
     const { made: { body, colours, gesture }, seed, hostile } = record, figure = crowd.join(body, colours + 1, (seed >>> 0) % 997 / 997);
     // Whoever fights keeps to the crowd: their detail knows nothing of blows.
     if (!hostile) this.#detail?.watch({ member: figure, ground: this.ground, id: String(seed) + '-' + colours, parent: crowd, recipe: bodies[body], palette: palettes[colours] });

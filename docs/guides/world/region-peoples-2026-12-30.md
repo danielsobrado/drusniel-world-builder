@@ -39,7 +39,7 @@ reference describes mixed towns.
 ## Outlaws and beasts
 
 `lairs`, above the regions, says how many caves of beasts and camps of bandits stand round the towns of every region, and how
-far from everything: see [wildlife, dens and bandit camps](../gameplay/wildlife-and-bandits-2026-12-31.md). Bandits are of the races of the
+far from everything: see [wildlife, dens and bandit camps](../gameplay/wildlife-and-bandits-2027-01-01.md). Bandits are of the races of the
 region they camp in.
 
 ## What reads it

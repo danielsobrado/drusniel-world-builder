@@ -27,7 +27,7 @@ export class BodyShop {
   /** Waits until it is known who can be drawn. */
   opened() {
     this.#opening ??= Promise.resolve().then(this.open).then((library) => { this.library = library; }).catch((error) => {
-      console.warn('The people library could not be loaded; the stand-ins stay.', error);
+      console.warn('The people library could not be loaded; nobody will be seen.', error);
       this.library = false;
     });
     return this.#opening;
@@ -39,11 +39,11 @@ export class BodyShop {
     return this.library !== null;
   }
 
-  /** Records of a place, those the library can draw marked as its own. `key` changes with who lives there. */
+  /** Records of a place with a body for everybody (`planTownBodies`), or nobody where there is no library. `key` changes with who lives there. */
   cast(records, { key, culture }) {
-    if (!this.library) return records;
-    const { anatomy, realismRaces, tools, bodies, fighters } = this.settings;
-    return planTownBodies(records, { key, culture, anatomy, realismRaces, tools, bodies, fighters, wardrobe: this.wardrobe, library: this.library });
+    if (!this.library) return [];
+    const { anatomy, realismRaces, tools, bodies } = this.settings;
+    return planTownBodies(records, { key, culture, anatomy, realismRaces, tools, bodies, wardrobe: this.wardrobe, library: this.library });
   }
 
   get builder() {

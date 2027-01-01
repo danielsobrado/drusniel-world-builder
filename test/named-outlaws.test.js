@@ -13,7 +13,7 @@ import { SlainPeople } from '../src/editor/combat/SlainPeople.js';
 import { PlayerVitals } from '../src/editor/player/PlayerVitals.js';
 import { LAIR_RULES } from '../src/worldIdentity/RegionBuildings.generated.js';
 import { placeLairs, townOfLair } from '../src/editor/world/settlements/SettlementLairs.js';
-import { parts, wardrobe } from './helpers/people.js';
+import { unseenPeople, wardrobe } from './helpers/people.js';
 import { waitFor } from './helpers/async.js';
 
 const read = (file) => JSON.parse(readFileSync(`public/world-sim/${file}`, 'utf8'));
@@ -33,7 +33,7 @@ test('a camp is kept by the outlaws the simulator names in the town of its count
     band.forEach(({ id, race, trade, seed, person, hostile }, index) => {
       const outlaw = document.outlaws[index];
       assert.deepEqual([id, race, person.name], [outlaw.id, wardrobe.raceOf(outlaw.identity.ancestryId), `${outlaw.name} ${outlaw.family}`]);
-      assert.ok(wardrobe.look({ race, trade, seed }) && hostile.life > 0 && outlaw.role === 'outlaw');
+      assert.ok(wardrobe.suits(trade, { race }) && hostile.life > 0 && outlaw.role === 'outlaw');
     });
     assert.ok(!document.residents.some(({ id }) => document.outlaws.some((outlaw) => outlaw.id === id)), 'nobody is in town and at the camp');
   }
@@ -60,7 +60,7 @@ test('a camp near the player asks for the people of its town, and keeps them loa
   const camp = campOf(sshanderi), asked = [], shown = [];
   const field = { tileSize: TILE, entries: [], findById: () => null, candidates: () => [] };
   const residents = Object.assign(Object.create(SettlementResidents.prototype), {
-    settings: { radiusMeters: 220, maxResidents: 56 }, manifests: new Map(), standIns: { wardrobe }, generator: { worldSeed: 5, ensureSettlementField: () => field }, terrainView: { worldStore: { tileSize: TILE } },
+    settings: { radiusMeters: 220, maxResidents: 56 }, manifests: new Map(), wardrobe, made: { ready: () => true, cast: (records) => records }, generator: { worldSeed: 5, ensureSettlementField: () => field }, terrainView: { worldStore: { tileSize: TILE } },
     people: { settlement: (id) => { asked.push(id); return id === 60 ? sshanderi : null; }, retain: (ids) => { residents.kept = ids; } }, npcs: { setManifest: (records) => shown.push(...records) },
   });
   Object.assign(field, { bucketCells: 1000, buckets: new Map([['0:0', [{ settlement: camp, reachCells: 10 }]]]), findById: () => null, entries: [] });
@@ -72,7 +72,7 @@ test('a camp near the player asks for the people of its town, and keeps them loa
 test('an outlaw with a name who is slain lies there, is named no more, and never comes back', async () => {
   const config = yaml.load(readFileSync('config/combat.yaml', 'utf8')), slainPeople = new SlainPeople(null), combat = new Combat({ config, vitals: new PlayerVitals(), level: 'normal', slainPeople });
   const terrainView = { getCanonicalHeight: () => 0, getCanonicalWater: () => null, floatingOrigin: { toRender: (x, z) => ({ x, z }) } };
-  const npcs = new NpcSystem({ scene: new Group(), terrainView, combat, assets: { dispose() {} }, people: { open: async () => ({ parts, wardrobe }) }, farAnimationLod: false, sharedClips: false, animationTelemetry: false });
+  const npcs = new NpcSystem({ scene: new Group(), terrainView, combat, made: unseenPeople() });
   const band = bandOf(sshanderi), show = async (arrivals = band.length) => { for (let round = 0; round < arrivals; round += 1) { npcs.setManifest(band); await waitFor(() => npcs.entries.size >= round + 1, { label: 'outlaw to arrive' }); } };
   combat.foes = () => npcs.foes();
   await show();
@@ -101,7 +101,7 @@ test('who has sworn revenge waits outside the town and not at the camp, each day
   const [avenger, ...none] = ambush(town, place), far = ({ x, z }) => Math.hypot(x - 100, z + 50);
   assert.deepEqual([avenger.id, avenger.professionTitle, none.length], [chief.id, 'Avenger', 0]);
   assert.ok(Math.abs(far(avenger) - 40 - bandits.avenger.waits) < 1e-9 && avenger.z > -50);
-  assert.ok(avenger.hostile.notice > bandits.notice && avenger.hostile.leash > bandits.leash && wardrobe.look(avenger));
+  assert.ok(avenger.hostile.notice > bandits.notice && avenger.hostile.leash > bandits.leash && wardrobe.knows(avenger.trade));
   const [today, tomorrow] = [0, 1].map((later) => ambush(town, { ...place, standsOn: () => true, named: { ...named, day: named.day + later } })[0]);
   assert.ok(Math.hypot(tomorrow.x - today.x, tomorrow.z - today.z) > 1);
   assert.deepEqual([ambush(town, { ...place, named: sshanderi }), ambush(town, { ...place, standsOn: () => false }), ambush(town, { ...place, named: null })], [[], [], []]);

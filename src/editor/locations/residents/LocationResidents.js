@@ -1,12 +1,8 @@
 import * as THREE from 'three/webgpu';
-import { Crowd } from '../../people/Crowd.js';
-import { figuresFrom } from '../../people/figureGeometry.js';
-import { personPose } from '../../people/personPose.js';
 import { readDay } from '../gen/DayBake.js';
 import { bakeLighting, SHADE_SIZE } from '../gen/LightBake.js';
 import { finishLocationSteps } from '../gen/LocationWorkSteps.js';
 import { LibraryFigures } from './LibraryFigures.js';
-import { createResidentMaterial, createResidentShadowMaterial } from './residentMaterials.js';
 import { namedPlace } from './namedPlace.js';
 import { ResidentRoutines } from './ResidentRoutines.js';
 
@@ -23,88 +19,69 @@ function lightWays({ points }, { grid, lights, dayBake }, { absorption, bakeGain
   return points.map((_, index) => ({ lamps: Array.from(light.subarray(index * 3, index * 3 + 3), (value) => value * bakeGain), toward: [dir[index * 3], dir[index * 3 + 2]], ...(day ? readDay(day, index) : DARK) }));
 }
 
-/**
- * The people one sees in a location: their routines, drawn in the light of the place by a `Crowd` of stand-ins, or by the people
- * library where it is asked for (`embody`) and knows their race.
- */
+/** The people one sees in a location: their routines, drawn in the light of the place by the people library once `embody` is done. */
 export class LocationResidents {
   #light;
-  #bodies = null;
   #asked = 0;
 
   /**
    * @param {object} options
    * @param {import('../LocationBuilder.js').LocationBuilder} options.builder built, with its `residents`
    * @param {object} options.lighting the site's profile
-   * @param {{ parts: object, wardrobe: import('../../people/Wardrobe.js').Wardrobe }} options.people from `PeopleLibrary`
+   * @param {import('../../people/made/BodyShop.js').BodyShop} options.bodies
    * @param {number} options.hour
    * @param {{ realm: string, people: string }} options.rules `people` of the archetype
    * @param {?object} [options.named] the World Simulator's people of the town this place belongs to
    */
-  constructor({ builder, lighting, people: { parts, wardrobe }, hour, rules, named = null }) {
+  constructor({ builder, lighting, bodies, hour, rules, named = null }) {
     const { walks, people } = builder.residents;
-    Object.assign(this, { slots: people, rules, wardrobe, named: null, places: new Map() });
+    Object.assign(this, { slots: people, rules, bodies, named: null, places: new Map() });
     this.routines = new ResidentRoutines({ walks, people, hour });
     this.#light = lightWays(walks, builder, lighting);
-    this.seconds = 0;
-    this.crowd = new Crowd({ geometryOf: figuresFrom(parts), material: createResidentMaterial(), ground: createResidentShadowMaterial() });
     this.group = new THREE.Group();
-    this.group.add(this.crowd.group);
-    /** Those the library draws. */
+    /** Null until they have bodies. */
     this.figures = null;
     this.disposed = false;
-    this.drawn = this.routines.people.map((person) => ({ person, figure: this.crowd.add(wardrobe.look(person.record)) }));
+    this.drawn = this.routines.people.map((person) => ({ person, body: null }));
     if (named) this.name(named);
-    this.#write([]);
   }
 
   /** Gives the nameless the names, races and trades of a town's simulated people; again when those have changed. */
   name(document) {
-    const { slots, rules, wardrobe, places: before } = this, { people, places } = namedPlace({ slots, document, rules, wardrobe, before });
+    const { slots, rules, bodies, places: before } = this, { people, places } = namedPlace({ slots, document, rules, wardrobe: bodies.wardrobe, before });
     Object.assign(this, { named: document, places });
     let changed = false;
     this.drawn.forEach((entry, index) => {
       const known = entry.person.record;
       entry.person.record = people[index];
-      if (known.seed === people[index].seed && known.trade === people[index].trade && known.race === people[index].race) return;
-      changed = true;
-      if (entry.body) return;
-      this.crowd.remove(entry.figure);
-      entry.figure = this.crowd.add(wardrobe.look(people[index]));
+      changed ||= known.seed !== people[index].seed || known.trade !== people[index].trade || known.race !== people[index].race;
     });
-    if (changed && this.#bodies) void this.embody(this.#bodies);
+    if (changed && this.#asked) void this.embody();
   }
 
-  /**
-   * Has the people library draw whom it can. Until it is ready, and where it fails, everybody stays as they are.
-   * @param {import('../../people/made/BodyShop.js').BodyShop} bodies
-   */
-  async embody(bodies) {
-    this.#bodies = bodies;
-    const asked = this.#asked += 1;
+  /** Gives everybody a body. Until then, and where it fails, whoever has one keeps it. */
+  async embody() {
+    const { bodies } = this, asked = this.#asked += 1;
     try {
       await bodies.opened();
       if (this.disposed || asked !== this.#asked) return;
       // Whoever has no name is told apart by their seed.
       const records = bodies.cast(this.drawn.map(({ person: { record } }) => ({ ...record, id: record.id ?? `nameless:${record.seed}` })), { key: 'place', culture: this.rules.realm });
-      const plan = records.find(({ made }) => made)?.made.plan, figures = plan ? await LibraryFigures.create(bodies, plan) : null;
-      if (this.disposed || asked !== this.#asked) figures?.dispose();
+      if (!records.length) return;
+      const figures = await LibraryFigures.create(bodies, records[0].made.plan);
+      if (this.disposed || asked !== this.#asked) figures.dispose();
       else this.#swap(figures, records);
     } catch (error) {
-      if (!this.disposed) console.warn('The people of this place could not be built; those there stay.', error);
+      if (!this.disposed) console.warn('The people of this place could not be built.', error);
     }
   }
 
   #swap(figures, records) {
-    this.drawn.forEach((entry, index) => {
-      if (entry.figure) this.crowd.remove(entry.figure);
-      entry.body = records[index].made ? figures.add(records[index]) : null;
-      entry.figure = entry.body ? null : this.crowd.add(this.wardrobe.look(entry.person.record));
-    });
+    this.drawn.forEach((entry, index) => { entry.body = figures.add(records[index]); });
     this.figures?.dispose();
     this.figures = figures;
-    if (!figures) return;
     this.group.add(figures.group);
+    this.#write([]);
     figures.reveal();
   }
 
@@ -117,14 +94,14 @@ export class LocationResidents {
    * @param {number} seconds since the last call
    * @param {number} hour
    * @param {number[]} suns how much each baked sun counts (LocationDaylight); none where the hour does not matter
-   * @param {?THREE.Camera} camera from where people of the library are seen
+   * @param {?THREE.Camera} camera from where they are seen
    */
   update(seconds, hour, suns = [], camera = null) {
     const step = Math.min(MAX_STEP, seconds);
-    this.seconds += step;
     this.routines.update(step, hour);
+    if (!this.figures) return;
     this.#write(suns);
-    if (camera) this.figures?.update(this.drawn.flatMap(({ body }) => body ?? []), step, camera);
+    if (camera) this.figures.update(this.drawn.map(({ body }) => body), step, camera);
   }
 
   /** The light where somebody is, between two points of the ways. */
@@ -137,18 +114,11 @@ export class LocationResidents {
   }
 
   #write(suns) {
-    for (const { person, figure, body } of this.drawn) {
-      const light = this.#lightOn(person, suns);
-      if (body) { this.figures.write(body, person, light); continue; }
-      const { height, gesture } = figure.look, { rise, limbs } = personPose({ ...person, gesture, seconds: this.seconds + person.late * 7 });
-      this.crowd.write(figure, [person.x, person.y + rise * height, person.z, person.yaw], [...limbs, person.shown], [...light.lamps, light.sun]);
-      this.crowd.writeSpare(figure, light.sky, ...light.toward);
-    }
+    for (const { person, body } of this.drawn) this.figures.write(body, person, this.#lightOn(person, suns));
   }
 
   dispose() {
     this.disposed = true;
     this.figures?.dispose();
-    this.crowd.dispose();
   }
 }

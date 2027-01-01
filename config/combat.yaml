@@ -1,5 +1,5 @@
 # Fighting: how hard it is, what spells do to whoever they hit, and how beasts and bandits take it (src/editor/combat/).
-# Life and harm are in points; the player has 100. What animals have and do is in wildlife.yaml, bandits in mock-people.yaml.
+# Life and harm are in points; the player has 100. What animals have and do is in wildlife.yaml, bandits in people.yaml.
 #
 #   difficulty  The levels of Settings › Gameplay, in their order there. `taken` multiplies what hurts the player, `dealt` what
 #               the player deals, `notice` how far off fierce ones notice (0: they leave one alone), `pace` how fast they strike.

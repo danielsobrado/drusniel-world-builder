@@ -83,7 +83,7 @@ try {
 /** The camera glides through the poses by the clock, so arms see the same views. GPU time is read one frame in eight. */
 async function walk({ poses, seconds }) {
   const { playerController, terrainView: { renderer } } = window.__editor, { backend } = renderer;
-  const frames = [], gpu = [], submit = [], start = performance.now();
+  const frames = [], gpu = [], start = performance.now();
   let last = null, pending = null, n = 0;
   const tick = () => new Promise(resolve => requestAnimationFrame(resolve));
   while (performance.now() - start < seconds * 1000) {

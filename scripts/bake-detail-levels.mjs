@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import yaml from 'js-yaml';
 import { MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
-import { uvSeamLocks } from '../src/editor/actors/meshSimplify.js';
+import { uvSeamLocks } from './lib/uvSeamLocks.mjs';
 import { createBiomeUnderstoryPrototypes } from '../src/editor/stylized/flora/biomeUnderstoryPrototypes.js';
 import { createForestDebrisPrototypes } from '../src/editor/stylized/forest/forestDebrisPrototypes.js';
 import {

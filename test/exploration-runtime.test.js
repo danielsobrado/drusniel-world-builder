@@ -6,9 +6,9 @@ import { DeferredWorkBudget } from '../src/editor/performance/DeferredWorkBudget
 import { resolveExplorationConfig } from '../src/editor/exploration/ExplorationConfig.js';
 import { usesMobileProfile, applyMobileStartupProfile } from '../src/editor/exploration/MobileProfile.js';
 import { CameraFollow } from '../src/editor/player/CameraFollow.js';
+import { unseenPeople, wardrobe } from './helpers/people.js';
 import { residentManifest, nearbySettlements } from '../src/editor/actors/ResidentManifest.js';
 import { NpcSystem } from '../src/editor/actors/NpcSystem.js';
-import { normalizeActorGeometry } from '../src/editor/actors/actorGeometry.js';
 import { fitRootGround, resolveRootSettings, rootBendFor } from '../src/editor/stylized/forest/treeRootFit.js';
 import { TreeRootFitter } from '../src/editor/stylized/forest/TreeRootFitter.js';
 import { RendererRecovery } from '../src/editor/lifecycle/RendererRecovery.js';
@@ -108,10 +108,10 @@ test('automatic camera follow preserves held movement basis while yaw catches up
 });
 test('resident identities and count project the existing population deterministically', () => {
   const burg = { id: 3, population: 1000, cellX: 5000000, cellZ: -4000000, capital: true };
-  const options = { tileSize: 2, worldSeed: 8, settings: settings.residents };
+  const options = { tileSize: 2, worldSeed: 8, settings: settings.residents, wardrobe };
   const manifest = residentManifest(burg, options);
   assert.deepEqual(manifest, residentManifest(burg, options)); assert.equal(manifest.length, 8);
-  assert.equal(manifest[0].kind, 'paladin'); assert.equal(burg.population, 1000);
+  assert.equal(manifest[0].trade, wardrobe.champions[manifest[0].loreRealm]); assert.equal(burg.population, 1000);
   assert.deepEqual(residentManifest(burg, { ...options, population: 0 }), []);
 });
 test('settlement query uses existing spatial buckets and removes duplicates', () => {
@@ -122,7 +122,7 @@ test('settlement query uses existing spatial buckets and removes duplicates', ()
 });
 test('a pending resident survives a refreshed record and cannot resurrect after unload', async () => {
   let ready; const asset = new Promise(resolve => { ready = resolve; });
-  const npcs = new NpcSystem({ scene: new THREE.Scene(), terrainView: {}, assets: { load: () => asset, dispose() {} } });
+  const npcs = new NpcSystem({ scene: new THREE.Scene(), terrainView: {}, made: { ...unseenPeople(), load: () => asset } });
   const spawned = []; npcs.spawn = record => spawned.push(record);
   const first = { id: 'a', kind: 'villager' }, latest = { ...first, x: 2 };
   npcs.setManifest([first]); npcs.setManifest([latest]); ready({}); await asset; await Promise.resolve();
@@ -130,17 +130,9 @@ test('a pending resident survives a refreshed record and cannot resurrect after 
 });
 test('unloaded pending resident is dropped instead of reappearing', async () => {
   let ready; const asset = new Promise(resolve => { ready = resolve; });
-  const npcs = new NpcSystem({ scene: new THREE.Scene(), terrainView: {}, assets: { load: () => asset, dispose() {} } });
+  const npcs = new NpcSystem({ scene: new THREE.Scene(), terrainView: {}, made: { ...unseenPeople(), load: () => asset } });
   let spawns = 0; npcs.spawn = () => { spawns++; }; npcs.setManifest([{ id: 'a', kind: 'villager' }]);
   npcs.clear(); ready({}); await asset; await Promise.resolve(); assert.equal(spawns, 0); npcs.dispose();
-});
-test('actor normalization deinterleaves and decodes quantized attributes without losing skin indices', () => {
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute('position', new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(new Uint16Array([0, 65535, 0, 9, 65535, 0, 65535, 8]), 4), 3, 0, true));
-  geometry.setAttribute('skinIndex', new THREE.Uint16BufferAttribute([0, 1, 2, 3, 1, 2, 3, 4], 4));
-  normalizeActorGeometry(geometry); assert.ok(geometry.attributes.position.array instanceof Float32Array);
-  assert.deepEqual([...geometry.attributes.position.array], [0, 1, 0, 1, 0, 1]);
-  assert.ok(geometry.attributes.skinIndex.array instanceof Uint16Array); geometry.dispose();
 });
 test('tree root plane matches analytic sloping terrain and sinks below sampled ground', () => {
   const fitted = fitRootGround((x, z) => 10 + x * 0.2 - z * 0.3, 2000000, -3000000, 4, resolveRootSettings());

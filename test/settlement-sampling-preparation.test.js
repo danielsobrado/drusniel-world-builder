@@ -6,6 +6,7 @@ import { generateSettlementPlan } from '../src/editor/world/settlements/Settleme
 import { SettlementCollisionProvider } from '../src/editor/collision/providers/SettlementCollisionProvider.js';
 import { COLLISION_BUILD_DEFERRED } from '../src/editor/collision/CollisionBuildResult.js';
 import { SettlementResidents } from '../src/editor/actors/SettlementResidents.js';
+import { wardrobe } from './helpers/people.js';
 
 const settlements = [{ id: 18, cellX: 0, cellZ: 0, population: 5 }];
 const createField = sampleGround => new SettlementField({ settlements, tileSize: 2, worldSeed: 19,
@@ -106,7 +107,8 @@ test('resident refresh and wander wait for canonical plans without changing the 
     settlementField: main, ensureSettlementField: () => main },
     chunkWorker: { request: () => new Promise(resolve => { deliver = resolve; }) } };
   const residents = Object.create(SettlementResidents.prototype);
-  Object.assign(residents, { terrainView: { worldStore: store }, manifests: new Map(), nextRefresh: 0,
+  const people = { wardrobe, made: { ready: () => true, cast: (records) => records } };
+  Object.assign(residents, { ...people, terrainView: { worldStore: store }, manifests: new Map(), nextRefresh: 0,
     settings: { enabled: true, radiusMeters: 300, wanderRadius: 12, maxResidents: 10, maxPerSettlement: 10, refreshSeconds: 5 },
     sampling: new SettlementSamplingPreparation(store),
     npcs: { desired: new Map(), clear() {}, updates: 0, update() { this.updates++; },
@@ -121,17 +123,23 @@ test('resident refresh and wander wait for canonical plans without changing the 
   }
   assert.equal(residents.npcs.updates, 1);
   const expected = Object.create(SettlementResidents.prototype);
-  Object.assign(expected, { terrainView: { worldStore: { tileSize: 2 } }, manifests: new Map(),
+  Object.assign(expected, { ...people, terrainView: { worldStore: { tileSize: 2 } }, manifests: new Map(),
     generator: { worldSeed: 19, ensureSettlementField: () => canonical }, settings: residents.settings,
     npcs: { setManifest(records) { this.records = records; } } });
   expected.refresh(focus);
   assert.deepEqual(residents.npcs.records, expected.npcs.records);
   assert.ok(residents.npcs.records.length);
-  // A pending model from the old publication stays protected during travel.
+  // Somebody of the old publication stays protected during travel.
   const old = residents.npcs.records[0];
   let captured;
   residents.sampling.prepare = bounds => { captured = bounds; return false; };
-  residents.prepareSampling({ x: 4000, z: 4000 });
-  assert.ok(captured.minX <= (old.x - old.wander) / 2 && captured.maxZ >= (-old.z + old.wander) / 2);
+  const spans = ({ minX, maxX, minZ, maxZ }) => minX <= (old.x - old.wander) / 2 && maxX >= (old.x + old.wander) / 2
+    && minZ <= (-old.z - old.wander) / 2 && maxZ >= (-old.z + old.wander) / 2;
+  residents.update(0.016, null, { x: 400, z: 0 }, 2);
+  assert.ok(spans(captured));
+  // After a jump they are let go, and the country on the way is not planned for them.
+  residents.update(0.016, null, { x: 400000, z: 0 }, 3);
+  assert.equal(residents.npcs.desired.size, 0);
+  assert.ok(captured.maxX - captured.minX < 1000);
   residents.sampling.dispose();
 });

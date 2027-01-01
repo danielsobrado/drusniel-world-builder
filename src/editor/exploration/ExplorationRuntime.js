@@ -12,14 +12,14 @@ import { PerfCounters } from '../performance/qa/PerfCounters.js';
 
 /** Owns the transplanted exploration systems and their viewport UI. */
 export class ExplorationRuntime {
-  constructor({ config, terrainView, viewModeController, container, sceneLoader = null, onInstalled, invalidateHistory, grass = () => null,
-    hud = null, standIns = null, bodies = null, wildlife = null, combat = null, simulator = null, met = undefined, onSleep = null, isNight = () => false }) {
+  constructor({ config, terrainView, viewModeController, container, onInstalled, invalidateHistory, grass = () => null,
+    hud = null, bodies, wildlife = null, combat = null, simulator = null, met = undefined, onSleep = null, isNight = () => false }) {
     // `grass()` is the meadow field, read each frame: it is rebuilt with the world.
     Object.assign(this, { config, terrainView, viewModeController, grass, hud, combat, onSleep });
     this.lastTimestamp = null; this.mobile = null; this.nextTargetCheckAt = 0;
     this.residents = new SettlementResidents({ scene: terrainView.scene, terrainView,
-      roster: config.character.roster, settings: config.exploration.residents,
-      baseUrl: import.meta.env.BASE_URL, loader: sceneLoader, onInstalled, standIns, combat, simulator, libraryPeople: config.exploration.libraryPeople, bodies,
+      settings: config.exploration.residents,
+      baseUrl: import.meta.env.BASE_URL, onInstalled, combat, simulator, libraryPeople: config.exploration.libraryPeople, bodies,
       worldSim: config.exploration.worldSim.enabled ? config.exploration.worldSim : null });
     // Named people get a nameplate in the walking HUD when the player stands beside them.
     this.nameplate = hud && config.exploration.worldSim.enabled

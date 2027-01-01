@@ -102,16 +102,15 @@ import { stormLevelUniform, stormRainUniform, stormSandCoverUniform, stormSnowCo
 import { SkyLookController } from './editor/stylized/sky/SkyLookController.js';
 import { SKY_PRESETS } from './editor/stylized/sky/SkyPresets.js';
 import { DayNightCycle, TIME_PRESET_ANCHORS } from './editor/stylized/sky/dayNightCycle.js';
-import mockPeopleConfig from '../config/mock-people.yaml?compiled';
+import peopleConfig from '../config/people.yaml?compiled';
 import sleepConfig from '../config/sleep.yaml?compiled';
 import talkControls from '../config/talk.yaml?compiled';
 import { TALK_CONFIG, TalkStore, startTalkEngine } from './labs/talk.js';
 import combatConfig from '../config/combat.yaml?compiled';
 import musicConfig from '../config/music.yaml?compiled';
 import wildlifeConfig from '../config/wildlife.yaml?compiled';
-import { resolveAssetUrl } from './editor/assets/assetUrl.js';
 import { BodyShop } from './editor/people/made/BodyShop.js';
-import { PeopleLibrary } from './editor/people/PeopleLibrary.js';
+import { Wardrobe } from './editor/people/Wardrobe.js';
 import { Sleep } from './editor/sleep/Sleep.js';
 import { SleepCurtain } from './editor/sleep/SleepCurtain.js';
 import { ResidentMemory } from './editor/actors/ResidentMemory.js';
@@ -889,13 +888,11 @@ const kitTowns = kitTownsEnabled();
   resources.own(playerEntry);
   temporalUnsubscribers.push(watchPlayerEntry({ viewModeController, playerEntry, walkMode: PLAYER_MODE_WALK }));
 
-  const people = new PeopleLibrary({ config: mockPeopleConfig, urlOf: (path) => resolveAssetUrl(import.meta.env.BASE_URL, path) });
-  const { libraryPeople } = config.exploration;
-  const bodies = libraryPeople.enabled ? new BodyShop({ settings: libraryPeople, wardrobe: people.wardrobe, renderer: terrainView.renderer }) : null;
-  if (bodies) resources.own(bodies);
+  const bodies = new BodyShop({ settings: config.exploration.libraryPeople, wardrobe: new Wardrobe(peopleConfig), renderer: terrainView.renderer });
+  resources.own(bodies);
   let simulated = {};
   const locations = createLocationRuntime({
-    people, bodies: libraryPeople.places ? bodies : null, simulated: () => simulated,
+    bodies, simulated: () => simulated,
     abandonWorldEntry: () => playerEntry.abandon(),
     surface: stylizedSurface, surfaceBudget: terrainView.stylizedConfig?.enhancements?.locationStructureBudget,
     renderer: terrainView.renderer, loading, playerController, viewModeController, cameraCutCoordinator,
@@ -2014,7 +2011,7 @@ const settlementGroundBounce = new SettlementGroundBounce(
   const exploration = new ExplorationRuntime({ config, terrainView, viewModeController, container: ui.viewport,
     sceneLoader: stylizedSurface.sceneAssets?.loader,
     grass: () => stylizedSurface.meadowGrass ?? null,
-    hud: viewModeUi.hud, standIns: people, bodies, wildlife: wildlifeConfig, combat, simulator, met: metPeople, onSleep: () => void sleep?.begin(), isNight: () => dayNightCycle?.night ?? false,
+    hud: viewModeUi.hud, bodies, wildlife: wildlifeConfig, combat, simulator, met: metPeople, onSleep: () => void sleep?.begin(), isNight: () => dayNightCycle?.night ?? false,
     onInstalled: (root) => drawPreparation.register(root),
     invalidateHistory: () => postProcessingController.invalidate(POST_PROCESSING_RESET_REASONS.ACTIVE_CAMERA_REPLACED) });
   resources.own(exploration);

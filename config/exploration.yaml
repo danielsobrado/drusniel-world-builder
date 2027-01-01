@@ -40,15 +40,11 @@ environmentPasses:
 residents:
   enabled: true
   radiusMeters: 220
-  maxResidents: 56           # most are stand-ins, drawn together (config/mock-people.yaml)
+  maxResidents: 56           # who they are: config/people.yaml
   maxPerSettlement: 36
   wanderRadius: 18
   refreshSeconds: 0.5
-libraryPeople:             # residents made by @drusniel/procedural-npc in place of the stand-ins; ?libraryPeople=0 turns it off
-  enabled: true
-  fighters: true           # bandits in their camps and avengers too; ?libraryFighters=0 keeps their stand-ins
-  places: true             # and the people of cities and holds below; ?libraryPlaces=0 keeps theirs
-  towns: ['*']             # or a list of settlement names
+libraryPeople:             # everybody in towns, camps, cities and holds is made by @drusniel/procedural-npc
   materialMode: procedural
   realismRaces: []
   dialogueEnabled: false

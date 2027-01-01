@@ -1,6 +1,6 @@
 # Lab integration: Textures
 
-Part of the [lab integration plan](lab-integration-plan-2026-12-31.md). PRs 3, 4, 18 and 28. Version 0.4.0, pinned here at its head `44fbb2b`
+Part of the [lab integration plan](lab-integration-plan-2027-01-01.md). PRs 3, 4, 18 and 28. Version 0.4.0, pinned here at its head `44fbb2b`
 since PR 4.
 
 ## What we use, and what the check showed

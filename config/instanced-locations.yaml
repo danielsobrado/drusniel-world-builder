@@ -1370,7 +1370,7 @@ instancedLocations:
     #   carving.manners     how the council hall (great), the gate hall (gate) and the forges depart from it
     #   look                the monument on the floor (anvil, cistern or crane), how full the streets are, awnings, fire
     #   people              who is about. `realm` and `people` name their row of races in region-peoples.yaml, and trades are
-    #                       outfits of mock-people.yaml. `watch` stands at the ways out and never goes home; `posts` gives
+    #                       outfits of people.yaml. `watch` stands at the ways out and never goes home; `posts` gives
     #                       each kind of workplace to a trade; `trades` shares out the rest. In a hold there are `perHome`
     #                       to a home and at most `most`, those in `gateway` also come and go by the gate, and `hours`
     #                       says when each is out of doors. Elsewhere there are at most `count`, at any hour.

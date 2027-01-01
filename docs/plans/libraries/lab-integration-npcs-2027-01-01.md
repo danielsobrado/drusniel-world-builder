@@ -1,6 +1,6 @@
 # Lab integration: NPCs
 
-Part of the [lab integration plan](lab-integration-plan-2026-12-31.md). PRs 7, 8 and 22. Library head `43b5674`, version 0.1.0-beta.1; pinned here at
+Part of the [lab integration plan](lab-integration-plan-2027-01-01.md). PRs 7, 8 and 22. Library head `43b5674`, version 0.1.0-beta.1; pinned here at
 `35ae819`, one commit behind. That commit changes only the licence.
 
 ## What we use, and what the check showed
@@ -83,33 +83,11 @@ their noise.
 
 **Goal.** One kind of person in the game.
 
-**Before it can start.**
+**Done on 1 January 2027**, at the owner's request and ahead of the native check across towns. The lab gained gnome, giant, rakhnid and serpent people, a paladin and eight
+trades (`cd8af1a`). The game lost the stand-ins, the model pack they were cut from, the LOD bake and the code that loaded our villager and paladin as townspeople.
+Both stay as heroes a player can choose, so the scripts that prepare character models stay too. Animals are still made here (`src/editor/creatures/`).
 
-1. The native check of residents across towns, open in [status.md](../../status.md), including the `reduced` and `hybrid` materials and the revision 3 heads.
-2. Somebody for every case that still has a stand-in: gnome, giant, rakhnid and serpent people, and animals. Outlaws, others who fight, holds and caverns are done since 2026-12-31.
-
-The library has six races and eleven kinds of creature, so the four peoples need new work in the lab or a decision to keep a stand-in. That decides whether this PR is possible at all.
-
-**Then remove, in this order,** one commit each, so that each can be taken back alone:
-
-| Step | Files |
-|---|---|
-| Stand-in figures nobody uses | `src/editor/people/figureGeometry.js`, `peopleForms.js`, `PeopleParts.js` and their callers |
-| Mock people | `scripts/build-mock-people.mjs`, `config/mock-people.yaml`, `test/mock-people.test.js` |
-| Resident LOD bake | `scripts/bake-resident-lods.mjs`, `npm run validate:resident-lods` |
-| Character assets | `scripts/prepare-character-assets.mjs`, `scripts/validate-character-assets.mjs`, the models they make |
-
-`Wardrobe.js` and `simulatedPerson.js` stay: the library path uses the first and the casting uses the second. Check each file's importers again at the time.
-
-**Fighting** uses the library's `strike`, `hurt` and `fall` since 2026-12-31, tested in code; the native look and cost are item 102 of the [queue](../../queue/long-run-queue-2027-01-01.md). Hits are still found by a radius and a height for each body, as before.
-
-**Saves.** Slain and met people are stored by id, so they are not affected. **Rollback:** by commit.
-
-**Tests.** `test/hold-people.test.js`, `test/library-people.test.js`, `test/sleep.test.js`, `npm run validate:assets`, then a fight in the game.
-
-**Accept when** `libraryPeople` has no fallback left in code, frame times in Hatleham stay within noise, and the download is smaller by the removed models (to measure with `npm run qa:assets:startup`).
-
-**Size** L. **Risk** medium. **Depends on** 8 and the acceptance.
+**Rollback:** by commit. **Open:** frame times and memory across towns, item 102 of the [queue](../../queue/long-run-queue-2027-01-01.md).
 
 ## Worth doing, not in a PR yet
 

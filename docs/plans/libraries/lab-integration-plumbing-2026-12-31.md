@@ -1,6 +1,6 @@
 # Lab integration: shared plumbing and contract
 
-Part of the [lab integration plan](lab-integration-plan-2026-12-31.md), which explains path prefixes, "measured here", sizes and
+Part of the [lab integration plan](lab-integration-plan-2027-01-01.md), which explains path prefixes, "measured here", sizes and
 the order. This file covers PRs 1, 2, 23 and 26, and the contract every other track builds on.
 
 ## What is there today
@@ -328,7 +328,7 @@ here. Stones has `release:npm`, and Textures already stages `@drusniel/ptl-runti
 **Measure.** `npm ci --cache <new empty folder>`, three times before and after, on the same PC. Today's time: to measure. Known only
 from the House Lab: its "town" sub-install takes about 2 minutes, by its own notes.
 
-**Size** M. **Risk** low. **Depends on** 1, and on your answer to the [first open decision](lab-integration-plan-2026-12-31.md#1-how-the-labs-are-delivered).
+**Size** M. **Risk** low. **Depends on** 1, and on your answer to the [first open decision](lab-integration-plan-2027-01-01.md#1-how-the-labs-are-delivered).
 **Rollback:** the commit pins.
 
 ## Bundles and one three.js

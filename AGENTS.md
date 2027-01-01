@@ -144,11 +144,11 @@ Code files are not too big unless really necessary and are always SOLID; refacto
 
 ## People, animals and bandits
 
-People without a model are stand-ins built from `config/mock-people.yaml` — see [stand-in people](docs/guides/gameplay/mock-people-2026-12-31.md).
-Towns named in `libraryPeople` (`config/exploration.yaml`), bandits (`fighters`) and the people of holds and cities below (`places`) try the NPC library in their place — see [library people](docs/guides/gameplay/library-people-2026-12-31.md).
+Everybody is made by the NPC library: see [library people](docs/guides/gameplay/library-people-2027-01-01.md). Who they are is `config/people.yaml`. A new race, trade or look is
+made in that library, then its pin is moved; never add a person's model, mesh or stand-in here.
 Animals, dens and bandit camps are data too: `config/wildlife.yaml` and `lairs` in `config/region-peoples.yaml` — see
-[wildlife, dens and bandit camps](docs/guides/gameplay/wildlife-and-bandits-2026-12-31.md). Both are drawn by `Crowd`, one draw call to a look: add a race,
-trade or animal as a row, never as a mesh or mixer of its own. Where the simulator names a town's
+[wildlife, dens and bandit camps](docs/guides/gameplay/wildlife-and-bandits-2027-01-01.md). Animals are drawn by `Crowd`, one draw call to a look: add an
+animal as a row, never as a mesh or mixer of its own. Where the simulator names a town's
 outlaws they keep its camp (`banditBand`), and the slain stay dead through `SlainPeople`.
 
 ## Combat

@@ -10,7 +10,7 @@ const DEFAULTS = {
   residents: { enabled: true, radiusMeters: 220, maxResidents: 24, maxPerSettlement: 8,
     wanderRadius: 18, refreshSeconds: 0.5 },
   // Procedural town residents (MadePeople).
-  libraryPeople: { enabled: false, fighters: false, places: false, towns: [], anatomy: [], realismRaces: [], dialogueEnabled: false, materialMode: 'procedural', stopSeconds: 12, meetingMeters: 1.5, jobs: {}, bodies: 12, simplerMeters: 13, pictureMeters: 45, cacheMiB: 0 },
+  libraryPeople: { anatomy: [], realismRaces: [], dialogueEnabled: false, materialMode: 'procedural', stopSeconds: 12, meetingMeters: 1.5, jobs: {}, bodies: 12, simplerMeters: 13, pictureMeters: 45, cacheMiB: 0 },
   // The World Simulator's game export: named people as residents (world-simulator/docs/09).
   worldSim: { enabled: true, path: 'world-sim', nameplateMeters: 4 },
   serpents: { enabled: true, maxResident: 2, regionSize: 256, loadRadius: 180,
@@ -57,9 +57,9 @@ export function resolveExplorationConfig(source = {}) {
     || !Number.isSafeInteger(warm.warmLeases)) {
     throw new Error('exploration.drawPreparation.warmFamilies must list family names and warmLeases must be an integer.');
   }
-  const { towns, simplerMeters, pictureMeters } = result.libraryPeople;
-  if (!Array.isArray(towns) || towns.some(name => typeof name !== 'string' || !name) || pictureMeters < simplerMeters) {
-    throw new Error('exploration.libraryPeople.towns must list town names and pictureMeters must not be below simplerMeters.');
+  const { simplerMeters, pictureMeters } = result.libraryPeople;
+  if (pictureMeters < simplerMeters) {
+    throw new Error('exploration.libraryPeople.pictureMeters must not be below simplerMeters.');
   }
   const { jobs, anatomy, materialMode, realismRaces, dialogueEnabled } = result.libraryPeople;
   if (!Array.isArray(realismRaces) || realismRaces.some(name => !['human', 'elf', 'darkElf', 'dwarf', 'goblin', 'orc'].includes(name)) || typeof dialogueEnabled !== 'boolean') {

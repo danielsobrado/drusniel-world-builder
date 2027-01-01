@@ -16,18 +16,18 @@ import { namedResidents } from './NamedResidents.js';
  * With the World Simulator's export for the settlement (`named`, see WorldSimRoster) the
  * residents are its named people instead, by the same count (NamedResidents).
  *
- * `wardrobe` (config/mock-people.yaml) gives them races and clothes of the place; without it all are one villager.
+ * `wardrobe` (config/people.yaml) gives them races and clothes of the place. The first guard of a capital is its `champion`.
  *
  * `wardens` is for a place nobody lives in (a gate, a kept tower): that many stand guard there, and nobody else.
  */
 export function residentManifest(settlement, {
-  tileSize, worldSeed, settings, population = settlement.population, spots = null, named = null, wardens = null, wardrobe = null, standInsOnly = false,
+  tileSize, worldSeed, settings, population = settlement.population, spots = null, named = null, wardens = null, wardrobe,
 }) {
   const guardsOnly = wardens !== null;
   if (!(population > 0 || wardens > 0)) return [];
   const identity = resolvePlaceIdentity(settlement);
   const recipe = resolveSceneRecipe(identity);
-  const cast = (records) => castTown(records, { identity, professions: recipe.residentProfessions ?? [], wardrobe, guardsOnly, standInsOnly });
+  const cast = (records) => castTown(records, { identity, professions: recipe.residentProfessions ?? [], wardrobe, guardsOnly });
   const count = Math.min(settings.maxPerSettlement, guardsOnly ? wardens : Math.max(1, Math.ceil(Math.log2(1 + population)) * 4 + 2));
   if (guardsOnly) named = named && { ...named, residents: named.residents.filter(({ workplace }) => workplace?.sector === 'security') };
   if (named?.residents?.length) {
@@ -46,7 +46,7 @@ export function residentManifest(settlement, {
     const lap = spots?.length > 0 ? Math.floor(index / spots.length) : 0;
     const profession = professions.length > 0
       ? ((settlement.capital && index === 0)
-        ? (professions.find((entry) => entry.visualKind === 'paladin') ?? professions[0])
+        ? (professions.find((entry) => entry.role === 'defense') ?? professions[0])
         : professions[(seed + index) % professions.length])
       : null;
     const ward = wards.length > 1 ? wards[index % wards.length] : null;
@@ -54,7 +54,7 @@ export function residentManifest(settlement, {
     return {
       id: `settlement:${settlement.id}:resident:${index}`,
       settlementId: settlement.id,
-      kind: settlement.capital && index === 0 ? 'paladin' : 'villager',
+      champion: Boolean(settlement.capital && index === 0),
       profession: profession?.id ?? 'burgher',
       professionTitle: profession?.title ?? 'Town Resident',
       role: profession?.role ?? 'civic',

@@ -1,5 +1,5 @@
 import { attribute, clamp, cos, dot, float, floor, fract, mix, normalize, positionGeometry, sin, step, varying, vec3 } from 'three/tsl';
-import { ROLE } from './PeopleParts.js';
+import { ROLE } from './roles.js';
 
 /** The turn of a limb about an axis across the body, at a height and as far forward, for a point or a direction. */
 function turned(vector, angle, high, forward) {

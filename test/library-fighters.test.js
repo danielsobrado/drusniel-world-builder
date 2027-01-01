@@ -13,43 +13,39 @@ import { MadePeople } from '../src/editor/people/made/MadePeople.js';
 import { PlayerVitals } from '../src/editor/player/PlayerVitals.js';
 import { resolveExplorationConfig } from '../src/editor/exploration/ExplorationConfig.js';
 import { openNpcLibrary as open } from './helpers/npcLibrary.js';
-import { parts, wardrobe } from './helpers/people.js';
+import { wardrobe } from './helpers/people.js';
 
 const read = (file) => yaml.load(readFileSync(file, 'utf8'));
-const settings = { ...resolveExplorationConfig(read('config/exploration.yaml')).libraryPeople, towns: ['*'] };
+const settings = resolveExplorationConfig(read('config/exploration.yaml')).libraryPeople;
 const camp = { id: 9, name: 'Camp', outpost: 'camp', cellX: 1, cellZ: 1, loreRealm: 'grukmar' };
 const band = banditBand(camp, { tileSize: 4, worldSeed: 5, spots: null, wardrobe });
 const STEP = 0.05;
 
-/** A fight in a camp as `NpcSystem` runs it, its people drawn by the library or as stand-ins. */
-async function fight(fighters) {
+/** A fight in a camp as `NpcSystem` runs it*/
+async function fight() {
   const vitals = new PlayerVitals(), blows = [], combat = new Combat({ config: read('config/combat.yaml'), vitals, level: 'normal' });
   combat.blow = (harm, by) => blows.push({ at: Math.round(combat.seconds / STEP), harm, by });
-  const made = new MadePeople({ settings: { ...settings, fighters }, wardrobe, renderer: null, open });
+  const made = new MadePeople({ settings: settings, wardrobe, renderer: null, open });
   made.ready();
   await made.shop.opened();
-  const records = made.covers(camp) ? made.cast(band, { key: 'camp', culture: camp.loreRealm }) : band;
+  const records = made.cast(band, { key: 'camp', culture: camp.loreRealm });
   const terrainView = { getCanonicalHeight: () => 2, floatingOrigin: { toRender: (x, z) => ({ x, z }) } };
-  const npcs = new NpcSystem({ scene: new THREE.Scene(), terrainView, combat, assets: { dispose() {} }, people: { open: async () => ({ parts, wardrobe }), wardrobe }, made, farAnimationLod: false, sharedClips: false, animationTelemetry: false });
+  const npcs = new NpcSystem({ scene: new THREE.Scene(), terrainView, combat, made });
   for (let turn = 0; turn < 12; turn += 1) { npcs.setManifest(records); await Promise.all([...npcs.pending.values()]); }
   const camera = new THREE.PerspectiveCamera(), stranger = { x: 4, y: 2, z: -4 };
   return { npcs, combat, blows, records, made, step: () => { combat.update(STEP); npcs.update(STEP, camera, stranger); } };
 }
 
-test('a camp is drawn by the library, or by stand-ins where that is switched off', async () => {
-  const on = await fight(true), off = await fight(false);
-  assert.ok(on.records.length >= 4 && on.records.every(({ made }) => made));
-  assert.ok(on.records.every(({ made: { plan, body }, trade }) => plan.bodies[body].context.profession === trade), 'in the clothes of outlaws');
-  assert.ok(off.records.every(({ made }) => !made));
-  assert.ok(!on.made.covers({ name: 'Ruin', outpost: 'ruin' }));
-  assert.deepEqual(on.records.map(({ id, hostile, x, z }) => ({ id, hostile, x, z })), band.map(({ id, hostile, x, z }) => ({ id, hostile, x, z })));
-  const life = ({ npcs }) => [...npcs.foes()].map(({ record, vigour }) => [record.id, vigour.left]);
-  assert.deepEqual(life(on), life(off));
-  on.npcs.dispose(); off.npcs.dispose();
+test('a camp is drawn by the library in the clothes of outlaws, where they stood and as strong', async () => {
+  const { npcs, records } = await fight(), plain = ({ id, hostile, x, z }) => ({ id, hostile, x, z });
+  assert.ok(records.length >= 4 && records.every(({ made: { plan, body }, trade }) => plan.bodies[body].context.profession === trade));
+  assert.deepEqual(records.map(plain), band.map(plain));
+  assert.deepEqual([...npcs.foes()].map(({ vigour }) => vigour.left), band.map(({ hostile }) => hostile.life));
+  npcs.dispose();
 });
 
 test('blows land when the round says, with the arm at its furthest, and those slain lie down, sink and stay dead', async () => {
-  const { npcs, combat, blows, records, step } = await fight(true), seen = new Set();
+  const { npcs, combat, blows, records, step } = await fight(), seen = new Set();
   for (let at = 0; at < 12 / STEP; at += 1) {
     const before = blows.length;
     step();

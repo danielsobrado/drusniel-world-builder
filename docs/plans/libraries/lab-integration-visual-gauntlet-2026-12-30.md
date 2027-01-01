@@ -1,6 +1,6 @@
 # Visual gauntlet for Drusniel
 
-[Visual cohesion](lab-integration-visual-cohesion-2026-12-31.md) · [Integration plan](lab-integration-plan-2026-12-31.md) · [Native run queue](../../queue/long-run-queue-2027-01-01.md)
+[Visual cohesion](lab-integration-visual-cohesion-2026-12-31.md) · [Integration plan](lab-integration-plan-2027-01-01.md) · [Native run queue](../../queue/long-run-queue-2027-01-01.md)
 
 Use this for PRs 32–40. It adapts Matt Shumer's [original prompt](https://github.com/mshumer/Claude-of-Duty/blob/main/prompt.md)
 and [Gauntlet Loop guide](https://somethingbig.ai/gauntlet-loop). The independent reviews against a real reference

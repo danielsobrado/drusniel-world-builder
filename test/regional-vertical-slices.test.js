@@ -7,6 +7,7 @@ import { layoutTown } from '../src/editor/towns/TownLayout.js';
 import { residentManifest } from '../src/editor/actors/ResidentManifest.js';
 import { getFallbackWarnings, resetFallbackWarnings } from '../src/worldIdentity/AssetRegistry.js';
 import { LORE_REALM_CATALOG } from '../src/worldIdentity/VisualIdentityCatalog.js';
+import { wardrobe } from './helpers/people.js';
 
 const KIT = JSON.parse(
   fs.readFileSync('public/assets/environment/medieval-kit/medieval_kit_prefabs.json', 'utf8'),
@@ -62,9 +63,8 @@ test('Vertical Slice 1: Lumeshire imperial market town integrates across procedu
   const residents = residentManifest(settlement, {
     tileSize: 2.4,
     worldSeed: 101,
-    settings: { maxPerSettlement: 10, wanderRadius: 16 },
-  });
-  assert.equal(residents[0].kind, 'paladin');
+    settings: { maxPerSettlement: 10, wanderRadius: 16 }, wardrobe });
+  assert.equal(residents[0].champion, true);
   assert.equal(residents[0].loreRealm, 'lumeshire');
   assert.equal(residents[0].cultureKey, 'lumish');
   assert.ok(residents.some((r) => r.profession === 'imperial-magistrate' || r.profession === 'lumina-cleric'));
@@ -124,8 +124,7 @@ test('Vertical Slice 2: Zuraldi mountain-pass settlement adapts to upland provin
   const residents = residentManifest(settlement, {
     tileSize: 2.4,
     worldSeed: 202,
-    settings: { maxPerSettlement: 8, wanderRadius: 14 },
-  });
+    settings: { maxPerSettlement: 8, wanderRadius: 14 }, wardrobe });
   assert.ok(residents.every((r) => r.loreRealm === 'zuraldi' && r.cultureKey === 'zuraldarr'));
   assert.ok(residents.some((r) => ['highland-councilor', 'grove-druid', 'pass-warden', 'terrace-herder'].includes(r.profession)));
 });
@@ -168,8 +167,7 @@ test('Vertical Slice 3: Stonehold Vondari mining settlement includes forge landm
   const residents = residentManifest(settlement, {
     tileSize: 2.4,
     worldSeed: 303,
-    settings: { maxPerSettlement: 8, wanderRadius: 14 },
-  });
+    settings: { maxPerSettlement: 8, wanderRadius: 14 }, wardrobe });
   assert.ok(residents.some((r) => ['deep-warden', 'forgeheart-master', 'ore-assayer', 'vault-councillor'].includes(r.profession)));
 });
 
@@ -231,8 +229,7 @@ test('Vertical Slice 4: Grukmar multi-people wetland trading settlement combines
   const residents = residentManifest(settlement, {
     tileSize: 2.4,
     worldSeed: 404,
-    settings: { maxPerSettlement: 10, wanderRadius: 16 },
-  });
+    settings: { maxPerSettlement: 10, wanderRadius: 16 }, wardrobe });
   const residentCultures = new Set(residents.map((r) => r.cultureKey));
   assert.ok(residentCultures.has('goblin-peoples'));
   assert.ok(residentCultures.has('orc-peoples'));

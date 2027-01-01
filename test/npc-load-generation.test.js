@@ -6,7 +6,7 @@ test('a retired resident load cannot spawn a new world resident or delete its pe
   const loads = [], spawned = [];
   const npcs = Object.assign(Object.create(NpcSystem.prototype), {
     disposed: false, entries: new Map(), pending: new Map(), desired: new Map(), failed: new Set(),
-    assets: { load: kind => new Promise(resolve => loads.push({ kind, resolve })) },
+    made: { retain() {}, load: ({ kind }) => new Promise(resolve => loads.push({ kind, resolve })) },
     spawn: (record, template) => spawned.push([record.kind, template]),
   });
   npcs.setManifest([{ id: 'shared', kind: 'old' }]);
@@ -28,7 +28,7 @@ test('a failed resident template does not block a replacement kind', async () =>
   const loads = [], spawned = [];
   const npcs = Object.assign(Object.create(NpcSystem.prototype), {
     disposed: false, entries: new Map(), pending: new Map(), desired: new Map(), failed: new Set(),
-    assets: { load: kind => new Promise(resolve => loads.push({ kind, resolve })) },
+    made: { retain() {}, load: ({ kind }) => new Promise(resolve => loads.push({ kind, resolve })) },
     spawn: record => spawned.push(record.kind),
   });
   npcs.desired.set('shared', { id: 'shared', kind: 'old' });

@@ -203,32 +203,26 @@ loreRealms:
     residentProfessions:
       - id: imperial-magistrate
         title: Imperial Registry Magistrate
-        visualKind: paladin
         district: civic
         role: administration
       - id: lumina-cleric
         title: Parish Cleric of Lumina
-        visualKind: paladin
         district: sacred
         role: sacred
       - id: grain-reeve
         title: Imperial Tithe & Grain Reeve
-        visualKind: villager
         district: market
         role: agriculture
       - id: chartered-burgher
         title: Chartered Guild Merchant
-        visualKind: villager
         district: market
         role: trade
       - id: border-pikeman
         title: Imperial Border Warden
-        visualKind: paladin
         district: garrison
         role: military
       - id: guild-baker
         title: Communal Oven Baker
-        visualKind: villager
         district: craft
         role: craft
   zuraldi:
@@ -281,32 +275,26 @@ loreRealms:
     residentProfessions:
       - id: six-offices-speaker
         title: Speaker of the Six Offices
-        visualKind: paladin
         district: civic
         role: administration
       - id: grove-druid
         title: Highland Grove Keeper
-        visualKind: villager
         district: sacred
         role: sacred
       - id: pass-warden
         title: Mountain Pass Warden
-        visualKind: paladin
         district: garrison
         role: defense
       - id: caravan-drover
         title: Highland Pony Caravan Drover
-        visualKind: villager
         district: market
         role: trade
       - id: cattle-matriarch
         title: Terrace Herd Matriarch
-        visualKind: villager
         district: agricultural
         role: pastoral
       - id: smokehouse-curer
         title: Upland Cheese & Meat Curer
-        visualKind: villager
         district: craft
         role: craft
   stonehold:
@@ -364,32 +352,26 @@ loreRealms:
     residentProfessions:
       - id: deep-warden
         title: Sealed-Shaft Gate Warden
-        visualKind: paladin
         district: garrison
         role: defense
       - id: forgeheart-master
         title: Forgeheart Master Smith
-        visualKind: villager
         district: industrial
         role: industry
       - id: ore-assayer
         title: Guild Ore Assayer & Hoist Engineer
-        visualKind: villager
         district: industrial
         role: mining
       - id: vault-councillor
         title: Vault Council Elder
-        visualKind: paladin
         district: civic
         role: administration
       - id: contract-hauler
         title: Ironpeak Contract Ore Hauler
-        visualKind: villager
         district: market
         role: logistics
       - id: tunnel-mason
         title: Basalt Viaduct Mason
-        visualKind: villager
         district: craft
         role: craft
   grukmar:
@@ -444,32 +426,26 @@ loreRealms:
     residentProfessions:
       - id: clan-warchief
         title: Confederacy Clan Envoy
-        visualKind: paladin
         district: civic
         role: administration
       - id: bog-skiff-factor
         title: Goblin Marsh Barter Factor
-        visualKind: villager
         district: market
         role: trade
       - id: salvage-ironsmith
         title: Salvage & Bog-Iron Smith
-        visualKind: villager
         district: industrial
         role: craft
       - id: ridge-outpost-guard
         title: Palisade Ridge Guard
-        visualKind: paladin
         district: garrison
         role: defense
       - id: peat-cutter
         title: Wetland Reed & Peat Cutter
-        visualKind: villager
         district: agricultural
         role: gathering
       - id: totem-mediator
         title: Treaty-Post Shaman
-        visualKind: villager
         district: sacred
         role: sacred
   contia:
@@ -525,27 +501,22 @@ loreRealms:
     residentProfessions:
       - id: collegium-fellow
         title: Collegium Natural Philosopher
-        visualKind: villager
         district: civic
         role: scholarship
       - id: syndic-guard
         title: League Customs Provost
-        visualKind: paladin
         district: garrison
         role: administration
       - id: archive-scrivener
         title: Rotunda Archive Scrivener
-        visualKind: villager
         district: civic
         role: scholarship
       - id: exchange-broker
         title: Loggia Factor & Assayer
-        visualKind: villager
         district: market
         role: trade
       - id: hydraulic-warden
         title: Cistern & Aqueduct Engineer
-        visualKind: villager
         district: craft
         role: infrastructure
   frostgard:
@@ -600,27 +571,22 @@ loreRealms:
     residentProfessions:
       - id: jarl-huscarl
         title: Longhall Huscarl
-        visualKind: paladin
         district: civic
         role: defense
       - id: ice-pilot
         title: Sea-Ice Whaler & Pilot
-        visualKind: villager
         district: harbor
         role: maritime
       - id: saga-skald
         title: Moot-Ring Skald
-        visualKind: villager
         district: sacred
         role: sacred
       - id: winter-provender
         title: Smokehouse & Store-Pit Keeper
-        visualKind: villager
         district: market
         role: agriculture
       - id: sled-wright
         title: Runner & Bog-Iron Wright
-        visualKind: villager
         district: craft
         role: craft
   elenoria:
@@ -677,27 +643,22 @@ loreRealms:
     residentProfessions:
       - id: grove-warden
         title: Canopy Ward Sentinel
-        visualKind: paladin
         district: garrison
         role: defense
       - id: harmony-arbiter
         title: Bough Council Arbiter
-        visualKind: villager
         district: civic
         role: administration
       - id: wood-shaper
         title: Living-Wood Shaper
-        visualKind: villager
         district: craft
         role: craft
       - id: botanical-alchemist
         title: Understory Herb Distiller
-        visualKind: villager
         district: market
         role: agriculture
       - id: seed-keeper
         title: Sanctuary Seed Keeper
-        visualKind: villager
         district: sacred
         role: sacred
   umbrakor:
@@ -756,27 +717,22 @@ loreRealms:
     residentProfessions:
       - id: depth-warden
         title: Rift-Seal & Depth Warden
-        visualKind: paladin
         district: garrison
         role: defense
       - id: house-archon
         title: Noble House Archon
-        visualKind: paladin
         district: civic
         role: administration
       - id: venemora-acolyte
         title: Vigil Acolyte of Venemora
-        visualKind: villager
         district: sacred
         role: sacred
       - id: myciculturist
         title: Cavern Fungus Steward
-        visualKind: villager
         district: agricultural
         role: agriculture
       - id: shadow-factor
         title: Balcony Exchange Factor
-        visualKind: villager
         district: market
         role: trade
   wyrmreach:
@@ -836,22 +792,18 @@ loreRealms:
     residentProfessions:
       - id: lookout-warden
         title: Coastal Warning Lookout
-        visualKind: paladin
         district: garrison
         role: defense
       - id: waystation-quartermaster
         title: Storm-Coast Quartermaster
-        visualKind: villager
         district: market
         role: trade
       - id: threshold-surveyor
         title: Pre-Kingdom Ruin Surveyor
-        visualKind: villager
         district: ruin
         role: scholarship
       - id: breakwater-rigger
         title: Breakwater Cargo Rigger
-        visualKind: villager
         district: harbor
         role: maritime
 localCultureBranches:

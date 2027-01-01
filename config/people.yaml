@@ -1,0 +1,132 @@
+# Who is who among people: races, trades and outlaws. How they look is the NPC library's (@drusniel/procedural-npc), by the
+# same names; `npm run test:fast` fails where it lacks one.
+#
+#   races     The ancestries of the Population Simulator's config/ancestries.yaml; `kin` are those it counts together.
+#   folk      What most people wear, by country; the others are seen in the clothes of their trade. A country's own dress
+#             (`...-kin`, `...-matron`) is the library's everyday wear in the dyes of that country.
+#   champions Who keeps guard first in a capital, by country.
+#   bandits   Who keeps a camp of outlaws (`lairs` in region-peoples.yaml): how many, what they wear, and in metres how near
+#             they let anybody come (`notice`), how far from their place they go after them (`leash`), where they stop (`reach`); their
+#             `life`, and their `blow`: points of harm and seconds to a blow (combat.yaml), and the same of the `chief`.
+#   outfits   The trades there are. `race` the only people who have the trade, `sex` likewise, and `gesture` what they do at
+#             work. Those of towns are the `residentProfessions` of config/visual-identity.yaml, by their ids.
+races: [human, dwarf, gnome, elf, darkElf, goblin, orc, giant, rakhnid, serpent]
+kin: { other: human, unspecified: human, draconic: serpent }
+
+folk:
+  anywhere: [neighbour, matron, neighbour, porter, elder]
+  zuraldi: [hill-kin, matron, hill-kin, elder]
+  stonehold: [neighbour, matron, miner, porter, elder]
+  contia: [coast-kin, matron, coast-kin, porter, elder]
+  frostgard: [north-kin, north-matron, north-kin, porter]
+  elenoria: [forest-kin, forest-matron, forest-kin]
+  grukmar: [clan-kin, clan-kin, matron, porter]
+  umbrakor: [drow-kin, drow-matron, mule-hand]
+  wyrmreach: [clan-kin, neighbour, porter]
+
+champions: { lumeshire: paladin, zuraldi: pass-warden, stonehold: deep-warden, frostgard: jarl-huscarl, elenoria: grove-warden, grukmar: clan-warchief, umbrakor: depth-warden, contia: syndic-guard, wyrmreach: lookout-warden }
+
+bandits: { band: [4, 8], notice: 18, leash: 42, reach: 1.8, wander: 5, life: 55, blow: [8, 1.6], chief: { outfit: bandit-chief, life: 120, blow: [16, 2] }, avenger: { outfit: bandit-cutthroat, notice: 40, leash: 160, reach: 1.8, wander: 6, waits: 30, life: 80, blow: [12, 1.5] }, outfits: [bandit-cutthroat, bandit-cutthroat, bandit-archer, bandit-bruiser, bandit-lookout] }
+
+outfits:
+  # Anybody
+  neighbour: {}
+  matron: { sex: female }
+  elder: {}
+  porter: {}
+  smith: { gesture: hammer }
+  trader: { gesture: tend }
+  guard: { gesture: watch }
+  paladin: { gesture: watch }
+
+  # Outlaws of every country, in what they have taken
+  bandit-chief: {}
+  bandit-bruiser: {}
+  bandit-cutthroat: {}
+  bandit-archer: {}
+  bandit-lookout: { gesture: watch }
+
+  # Stonehold: the Vondari of the mountain, and the gnomes among them
+  deep-warden: { gesture: watch }
+  forgeheart-master: { gesture: hammer }
+  ore-assayer: {}
+  vault-councillor: {}
+  contract-hauler: {}
+  tunnel-mason: {}
+  miner: {}
+  gnome-tinker: { race: gnome }
+
+  # Umbra'kor: houses, the temple of Venemora, the Rift patrols
+  depth-warden: { race: darkElf, gesture: watch }
+  rift-patrol: { race: darkElf }
+  shadowblade: { race: darkElf }
+  house-archon: { race: darkElf }
+  venemora-acolyte: { race: darkElf, gesture: pray }
+  venemora-priestess: { race: darkElf, gesture: pray }
+  census-scribe: { race: darkElf, gesture: tend }
+  myciculturist: {}
+  shadow-factor: { gesture: tend }
+  silk-broker: { race: rakhnid }
+
+  drow-kin: {}
+  drow-matron: { sex: female }
+  mule-hand: {}
+
+  # Frostgard: the Norths, their halls and the giant border
+  jarl-huscarl: { gesture: watch }
+  ice-pilot: {}
+  saga-skald: { gesture: tend }
+  winter-provender: {}
+  sled-wright: { gesture: hammer }
+  north-kin: {}
+  north-matron: { sex: female }
+  frost-scout: {}
+
+  # Lumeshire: the faith and its registers
+  imperial-magistrate: {}
+  lumina-cleric: { gesture: pray }
+  grain-reeve: {}
+  chartered-burgher: { gesture: tend }
+  border-pikeman: { gesture: watch }
+  guild-baker: {}
+
+  # Zuraldi: six matriarchal offices, caravans over the pass, groves
+  hill-kin: {}
+  six-offices-speaker: {}
+  grove-druid: { gesture: pray }
+  pass-warden: { gesture: watch }
+  caravan-drover: {}
+  cattle-matriarch: { sex: female }
+  smokehouse-curer: {}
+
+  # Elenoria: wards, living wood and herbs
+  forest-kin: {}
+  forest-matron: { sex: female }
+  grove-warden: { gesture: watch }
+  harmony-arbiter: {}
+  wood-shaper: { gesture: tend }
+  botanical-alchemist: {}
+  seed-keeper: { gesture: pray }
+
+  # Grukmar: clans, marsh barter and salvage
+  clan-kin: {}
+  clan-warchief: {}
+  bog-skiff-factor: {}
+  salvage-ironsmith: { gesture: hammer }
+  ridge-outpost-guard: { gesture: watch }
+  peat-cutter: {}
+  totem-mediator: { gesture: pray }
+
+  # Contia: the colleges and the harbour leagues
+  coast-kin: {}
+  collegium-fellow: {}
+  syndic-guard: { gesture: watch }
+  archive-scrivener: { gesture: tend }
+  exchange-broker: { gesture: tend }
+  hydraulic-warden: {}
+
+  # Wyrmreach: a coast of watches, wrecks and ruins nobody explains
+  lookout-warden: { gesture: watch }
+  waystation-quartermaster: { gesture: tend }
+  threshold-surveyor: {}
+  breakwater-rigger: {}

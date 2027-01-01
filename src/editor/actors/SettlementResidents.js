@@ -1,4 +1,3 @@
-import { ResidentAssets } from './ResidentAssets.js';
 import { NpcSystem } from './NpcSystem.js';
 import { ambush } from './ambush.js';
 import { banditBand } from './BanditBand.js';
@@ -19,21 +18,20 @@ import { SettlementSamplingPreparation } from '../world/settlements/SettlementSa
  * or the World Simulator's named people where its export covers the settlement.
  */
 export class SettlementResidents {
-  constructor({ scene, terrainView, roster, settings, baseUrl, loader = null, onInstalled, populationProvider = null,
-    worldSim = null, people = null, standIns = null, combat = null, simulator = null, libraryPeople = null, bodies = null }) {
-    Object.assign(this, { terrainView, settings, populationProvider, standIns });
+  constructor({ scene, terrainView, settings, baseUrl, onInstalled, populationProvider = null,
+    worldSim = null, people = null, combat = null, simulator = null, libraryPeople, bodies }) {
+    Object.assign(this, { terrainView, settings, populationProvider, wardrobe: bodies.wardrobe });
     this.people = people ?? (worldSim ? new WorldSimRoster({ baseUrl, settings: worldSim, live: simulator }) : null);
-    const assets = new ResidentAssets({ renderer: terrainView.renderer, roster, baseUrl, loader });
     const install = root => {
       terrainView.settlementView?.playableRooms?.atlas?.transport?.bindActors(root);
       onInstalled?.(root);
     };
-    this.made = libraryPeople?.enabled && standIns ? new MadePeople({ settings: libraryPeople, wardrobe: standIns.wardrobe, renderer: terrainView.renderer, onInstalled: install, shop: bodies,
+    this.made = new MadePeople({ settings: libraryPeople, renderer: terrainView.renderer, onInstalled: install, shop: bodies,
       heightAt: (x, z) => {
         const point = terrainView.floatingOrigin.toCanonical(x, z);
         return this.footing(point.x, point.z) ?? terrainView.getCanonicalHeight(point.x, point.z);
-      } }) : null;
-    this.npcs = new NpcSystem({ scene, terrainView, assets, people: standIns, made: this.made, onInstalled: install, combat,
+      } });
+    this.npcs = new NpcSystem({ scene, terrainView, made: this.made, combat,
       canStand: (x, z) => this.canStand(x, z), footing: (x, z) => this.footing(x, z) });
     this.manifests = new Map(); this.generator = null; this.nextRefresh = 0;
     this.sampling = new SettlementSamplingPreparation(terrainView.worldStore);
@@ -86,9 +84,7 @@ export class SettlementResidents {
       // The outlaws of a camp are people of the town in whose country it lies.
       const camp = settlement.outpost === 'camp', home = camp ? townOfLair(settlement) : settlement.id;
       nearby.add(home);
-      const generated = this.made?.covers(settlement) ?? false;
-      // Its people come a moment later rather than as stand-ins first.
-      if (generated && !this.made.ready()) continue;
+      if (!this.made.ready()) continue;
       const named = this.people?.settlement(home) ?? null;
       const population = (camp ? null : named?.population) ?? this.populationProvider?.(settlement.id) ?? settlement.population;
       const key = `${settlement.id}:${population}:${named?.stateChecksum ?? 'cosmetic'}`;
@@ -97,17 +93,17 @@ export class SettlementResidents {
         const plan = entry ? field.ensurePlan(entry).plan : null;
         const spots = plan ? gatheringSpots(settlement, plan, field.tileSize) : null;
         let manifest = camp
-          ? banditBand(settlement, { tileSize: this.terrainView.worldStore.tileSize, worldSeed: this.generator.worldSeed ?? this.generator.seed ?? 1, spots, named, wardrobe: this.standIns?.wardrobe ?? null })
+          ? banditBand(settlement, { tileSize: this.terrainView.worldStore.tileSize, worldSeed: this.generator.worldSeed ?? this.generator.seed ?? 1, spots, named, wardrobe: this.wardrobe })
           : residentManifest(settlement, { tileSize: this.terrainView.worldStore.tileSize,
           worldSeed: this.generator.worldSeed ?? this.generator.seed ?? 1, settings: this.settings, population, spots, named,
-          wardens: plan?.profile.wardens ?? null, wardrobe: this.standIns?.wardrobe ?? null, standInsOnly: generated });
+          wardens: plan?.profile.wardens ?? null, wardrobe: this.wardrobe });
         const { loreRealm: culture } = resolvePlaceIdentity(settlement);
-        if (generated) manifest = this.made.cast(manifest, { key, culture });
+        manifest = this.made.cast(manifest, { key, culture });
         if (!camp) {
-          const avengers = ambush(settlement, { named, wardrobe: this.standIns?.wardrobe ?? null, reach: (entry?.reachCells ?? 0) * field.tileSize,
+          const avengers = ambush(settlement, { named, wardrobe: this.wardrobe, reach: (entry?.reachCells ?? 0) * field.tileSize,
             centre: { x: settlement.cellX * field.tileSize, z: -settlement.cellZ * field.tileSize }, standsOn: (x, z) => this.npcs.standsOn(x, z) });
           // Apart from the town, whose bodies they would take.
-          manifest.unshift(...(generated ? this.made.cast(avengers, { key: `${key}:ambush`, culture }) : avengers));
+          manifest.unshift(...this.made.cast(avengers, { key: `${key}:ambush`, culture }));
         }
         for (const record of manifest) {
           // The middle of a camp is its fire: whoever has no room is not there.
@@ -143,7 +139,7 @@ export class SettlementResidents {
         bounds.minZ = Math.min(bounds.minZ, entry.settlement.cellZ - reach);
         bounds.maxZ = Math.max(bounds.maxZ, entry.settlement.cellZ + reach);
       }
-      // Pending model loads and rebases may still place the previous manifest.
+      // Pending bodies and rebases may still place the previous manifest.
       for (const record of this.npcs.desired.values()) {
         const cellX = record.x / tileSize, cellZ = -record.z / tileSize, reach = record.wander / tileSize;
         bounds.minX = Math.min(bounds.minX, cellX - reach); bounds.maxX = Math.max(bounds.maxX, cellX + reach);
@@ -156,12 +152,19 @@ export class SettlementResidents {
     }
     return true;
   }
+  /** Lets go of people a jump has left far behind: until then all the country between them and `focus` would be planned. */
+  leaveBehind(focus) {
+    const near = ({ x, z }) => Math.hypot(x - focus.x, z - focus.z) <= 2 * this.settings.radiusMeters;
+    const records = [...this.npcs.desired.values()];
+    if (!records.every(near)) this.npcs.setManifest(records.filter(near));
+  }
   /** `ready` afterwards tells whether the towns about are planned, so that `canStand` may be asked. */
   update(dt, camera, focus, timestamp, budget = null, stranger = null) {
     this.ready = false;
     if (!this.settings.enabled) return;
     const generator = this.terrainView.worldStore.generator;
     if (this.generator !== generator) { this.generator = generator; this.npcs.clear(); this.manifests.clear(); this.nextRefresh = 0; }
+    this.leaveBehind(focus);
     const prepare = () => this.prepareSampling(focus, budget?.shouldYield);
     if (!(budget?.runner ?? (run => run()))(prepare)) return;
     this.ready = true;

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { valueNoise3 } from '../locations/gen/noise.js';
-import { ROLE } from '../people/PeopleParts.js';
+import { ROLE } from '../people/roles.js';
 
 /**
  * Animals from a few measures: a body drawn along its spine, legs under it, and what tells one kind from another. They

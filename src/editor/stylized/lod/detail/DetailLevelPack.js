@@ -1,7 +1,7 @@
 import { BufferAttribute } from 'three/webgpu';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { resolveAssetUrl } from '../../../assets/assetUrl.js';
-import { inflateGzipResponse } from '../../../actors/scenePreprocessing.js';
+import { inflateGzipResponse } from '../../../assets/inflateGzip.js';
 import { PerfCounters } from '../../../performance/qa/PerfCounters.js';
 import { DETAIL_LEVEL_DATA, DETAIL_LEVEL_MANIFEST, detailLevelSettings, matchesFingerprint } from './detailLevelBake.js';
 

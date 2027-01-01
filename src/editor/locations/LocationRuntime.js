@@ -54,8 +54,7 @@ export class LocationRuntime {
    * @param {Storage|null} [deps.storage]
    * @param {?import('./SettlementEntrances.js').SettlementEntrances} [deps.entrances] ways down from towns
    * @param {() => ?object} [deps.readSky] the sky over the world now (SkyClock.read)
-   * @param {?import('../people/PeopleLibrary.js').PeopleLibrary} [deps.people] who is seen in a location
-   * @param {?import('../people/made/BodyShop.js').BodyShop} [deps.bodies] makes better bodies for them
+   * @param {?import('../people/made/BodyShop.js').BodyShop} [deps.bodies] makes the people seen in a location
    * @param {() => { roster?: import('../actors/WorldSimRoster.js').WorldSimRoster, nameplate?: import('../actors/ResidentNameplate.js').ResidentNameplate }} [deps.simulated]
    *   the World Simulator's people, and the plate with the name of who stands near
    * @param {() => void} [deps.abandonWorldEntry] ends a pending entry into the world (PlayerEntryTransition)
@@ -184,7 +183,7 @@ export class LocationRuntime {
         resolveSite: id => this.catalog.site(id),
         site: await this.#furnished(site), generator, quality: this.catalog.quality, baseUrl: this.baseUrl, renderer: this.renderer,
         camera: player.camera, decorationBudget: this.decorationBudget, structureBudget: this.structureBudget, atmosphericBudget: this.atmosphericBudget,
-        signal: preparation.signal, hour: this.readSky()?.hour, people: this.people, bodies: this.bodies,
+        signal: preparation.signal, hour: this.readSky()?.hour, bodies: this.bodies,
         progress: async (stepId) => { preparation.signal.throwIfAborted(); session.start(stepId); await nextPaint(); },
       });
       if (preparation.signal.aborted) {

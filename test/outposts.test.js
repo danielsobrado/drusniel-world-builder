@@ -16,6 +16,7 @@ import { planSettlement } from '../src/editor/world/settlements/SettlementPlanne
 import { OUTPOST, SETTLEMENT_STYLES, settlementProfile } from '../src/editor/world/settlements/SettlementProfile.js';
 import { buildSettlementMeshData } from '../src/editor/world/settlements/view/SettlementMeshData.js';
 import { settlementSkylineArrays } from '../src/editor/world/settlements/view/SettlementSkylineGeometry.js';
+import { wardrobe } from './helpers/people.js';
 
 const { regions } = yaml.load(readFileSync('config/region-peoples.yaml', 'utf8')), rules = regions.umbrakor.outposts;
 const TILE = 2, ROAD_X = 900;
@@ -79,7 +80,7 @@ test('an outpost is one to three pieces apart from one another, with no street, 
         }
       });
       plan.buildings.forEach(({ kind }) => seen.add(kind));
-      const guards = residentManifest(settlement, { tileSize: TILE, worldSeed, settings, wardens: plan.profile.wardens });
+      const guards = residentManifest(settlement, { tileSize: TILE, worldSeed, settings, wardens: plan.profile.wardens, wardrobe });
       assert.equal(guards.length, outpost === 'tower' ? OUTPOST.wardens : 0);
     }
   }

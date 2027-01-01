@@ -30,7 +30,7 @@ export function loadsSurfaceBehind(search = '') {
 export function createLocationRuntime({
   renderer, loading, playerController, viewModeController, cameraCutCoordinator, floatingOrigin, walkMode, baseUrl,
   decorationBudget = null, structureBudget = null,
-  atmosphericBudget = null, surface = null, surfaceBudget = null, readSettlementView = () => null, readSky = () => null, people = null, bodies = null, simulated = () => ({}),
+  atmosphericBudget = null, surface = null, surfaceBudget = null, readSettlementView = () => null, readSky = () => null, bodies = null, simulated = () => ({}),
   abandonWorldEntry = () => {},
   search = window.location.search, storage = window.localStorage,
 }) {
@@ -45,7 +45,7 @@ export function createLocationRuntime({
   const runtime = new LocationRuntime({
     entrances: new SettlementEntrances(catalog.entrances, readSettlementView),
     townNeeds: new TownNeeds({ url: resolveAssetUrl(baseUrl, catalog.policy.townNeeds) }),
-    readSky, people, bodies, simulated, abandonWorldEntry, catalog, generators: LOCATION_GENERATORS, renderer, loading, playerController, viewModeController,
+    readSky, bodies, simulated, abandonWorldEntry, catalog, generators: LOCATION_GENERATORS, renderer, loading, playerController, viewModeController,
     cameraCutCoordinator, floatingOrigin, prompt, baseUrl, walkMode, storage, decorationBudget, structureBudget, atmosphericBudget, surfaceResidency,
   });
   if (surface?.terrainView && frame.stagedExit && !loadsSurfaceBehind(search)

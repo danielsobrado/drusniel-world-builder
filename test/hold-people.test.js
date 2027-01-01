@@ -19,7 +19,7 @@ test('every hold has its watch, a smith to each forge, a trader to each stall, a
     assert.equal(of(people, 'forgeheart-master').length, plan.homes.filter(({ manner }) => manner === 'forge').length, `town ${id}: smiths`);
     assert.equal(of(people, 'trader').length, stood.filter(({ kind }) => kind === 'stall').length, `town ${id}: traders`);
     assert.ok(people.length <= 52);
-    for (const person of people) assert.ok(wardrobe.look(person).key);
+    for (const person of people) assert.ok(wardrobe.knows(person.trade) && wardrobe.raceOf(person.race));
     const heights = new Set(people.map(({ home }) => Math.round(walks.points[home].y)));
     assert.ok(heights.size >= 2, `town ${id}: nobody on the terraces`);
   }

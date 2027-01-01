@@ -7,7 +7,7 @@ import { NpcSystem } from '../src/editor/actors/NpcSystem.js';
 import { Combat } from '../src/editor/combat/Combat.js';
 import { PlayerVitals } from '../src/editor/player/PlayerVitals.js';
 import { Group } from 'three';
-import { parts, wardrobe as clothes } from './helpers/people.js';
+import { unseenPeople, wardrobe as clothes } from './helpers/people.js';
 import { banditBand } from '../src/editor/actors/BanditBand.js';
 import { Wardrobe } from '../src/editor/people/Wardrobe.js';
 import { LAIR_RULES } from '../src/worldIdentity/RegionBuildings.generated.js';
@@ -120,15 +120,14 @@ test('one walks into a den by its mouth and nowhere else', () => {
 });
 
 test('a camp is kept by a band of the country with a chief, and lets nobody near', () => {
-  const wardrobe = new Wardrobe(yaml.load(readFileSync('config/mock-people.yaml', 'utf8'))), { band: [least, most] } = wardrobe.bandits, races = new Set();
+  const wardrobe = new Wardrobe(yaml.load(readFileSync('config/people.yaml', 'utf8'))), { band: [least, most] } = wardrobe.bandits, races = new Set();
   for (let id = 3_000_001; id < 3_000_040; id += 1) {
     const settlement = { ...town(id, 10, 20, { stateName: 'Grukmar' }), outpost: 'camp', population: 0 }, spots = gatheringSpots(settlement, planOf('camp', id), TILE);
     assert.ok(spots.length >= 6);
     const band = banditBand(settlement, { tileSize: TILE, worldSeed: 5, spots, wardrobe });
     assert.ok(band.length >= least && band.length <= most);
     assert.equal(band.filter(({ trade }) => trade === wardrobe.bandits.chief.outfit).length, 1);
-    for (const { race, trade, seed, hostile } of band) { assert.ok(wardrobe.look({ race, trade, seed }) && hostile.leash > hostile.notice); races.add(race); }
-    assert.deepEqual(banditBand(settlement, { tileSize: TILE, worldSeed: 5, spots, wardrobe: null }), []);
+    for (const { race, trade, hostile } of band) { assert.ok(wardrobe.suits(trade, { race }) && hostile.leash > hostile.notice); races.add(race); }
   }
   assert.ok(races.size > 1);
 });
@@ -136,7 +135,7 @@ test('a camp is kept by a band of the country with a chief, and lets nobody near
 test('bandits come at a stranger, hurt them, can be slain, and stay dead when the camp is asked for again', async () => {
   const vitals = new PlayerVitals(), blows = [], combat = new Combat({ config: yaml.load(readFileSync('config/combat.yaml', 'utf8')), vitals, level: 'normal', onPlayerHurt: (blow) => blows.push(blow) });
   const terrainView = { getCanonicalHeight: () => 0, getCanonicalWater: () => null, floatingOrigin: { toRender: (x, z) => ({ x: x - 100, z }) } };
-  const npcs = new NpcSystem({ scene: new Group(), terrainView, combat, assets: { dispose() {} }, people: { open: async () => ({ parts, wardrobe: clothes }) }, farAnimationLod: false, sharedClips: false, animationTelemetry: false });
+  const npcs = new NpcSystem({ scene: new Group(), terrainView, combat, made: unseenPeople() });
   const settlement = { ...town(3_000_001, 0, 0), outpost: 'camp', population: 0 }, band = banditBand(settlement, { tileSize: TILE, worldSeed: 5, spots: null, wardrobe: clothes });
   combat.foes = () => npcs.foes();
   for (let round = 0; round < band.length; round += 1) { npcs.setManifest(band); await waitFor(() => npcs.entries.size >= round + 1, { label: 'bandit to arrive' }); }

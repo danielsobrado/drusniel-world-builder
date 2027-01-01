@@ -9,6 +9,7 @@ import { ResidentNameplate } from '../src/editor/actors/ResidentNameplate.js';
 import { hudInteractionBus } from '../src/editor/player/hud/HudInteractionBus.js';
 import { createSeededRandom } from '../src/editor/wildlife/math.js';
 import { settle } from './helpers/async.js';
+import { wardrobe } from './helpers/people.js';
 
 const header = { schema: WORLD_SIM_SCHEMA, version: 1, scenarioName: 'Pilot baseline', date: '1213-01-01', stateChecksum: 'sha256:abc' };
 const person = (id, extra) => ({ id, name: `N${id}`, family: 'Vale', role: 'worker', profession: null, workplace: null, mood: 'settled',
@@ -68,9 +69,9 @@ test('named people keep their ids and stand where their life is', () => {
 
 test('the manifest uses the named people when the export covers the town', () => {
   const settings = { maxPerSettlement: 14, wanderRadius: 18 };
-  const named = residentManifest(SETTLEMENT, { tileSize: 2, worldSeed: 7, settings, spots: SPOTS, named: DOC });
+  const named = residentManifest(SETTLEMENT, { tileSize: 2, worldSeed: 7, settings, spots: SPOTS, named: DOC, wardrobe });
   assert.ok(named.every(r => r.person && r.id.startsWith('npc:60:')));
-  const cosmetic = residentManifest(SETTLEMENT, { tileSize: 2, worldSeed: 7, settings, spots: SPOTS });
+  const cosmetic = residentManifest(SETTLEMENT, { tileSize: 2, worldSeed: 7, settings, spots: SPOTS, wardrobe });
   assert.ok(cosmetic.every(r => !r.person && r.id.startsWith('settlement:60:resident:')));
 });
 
@@ -78,14 +79,14 @@ test('a named resident crosses to the next place on their route every third walk
   const system = Object.create(NpcSystem.prototype);
   Object.assign(system, { terrainView: { getCanonicalHeight: () => 0 }, canStand: () => true });
   const record = { x: 0, z: 0, wander: 4, route: [{ x: 0, z: 0 }, { x: 60, z: 0 }] };
-  const entry = { record, x: 0, z: 0, random: createSeededRandom(3), leg: 0, walks: 0 };
+  const entry = { record, x: 0, z: 0, random: createSeededRandom(3), leg: 0, walks: 0, walker: {} };
   const targets = [0, 1, 2].map(() => system.pickTarget(entry));
   assert.ok(targets.slice(0, 2).every(t => Math.hypot(t.x, t.z) <= 4), 'first they potter about');
   assert.ok(Math.abs(targets[2].x - 60) <= 1 && entry.leg === 1, 'then walk the street to the square');
   entry.x = targets[2].x;
   assert.ok(Math.abs(system.pickTarget(entry).x - 60) <= 4, 'and potter about there');
   const walled = Object.assign(Object.create(NpcSystem.prototype), { terrainView: { getCanonicalHeight: () => 0 }, canStand: x => x < 30 });
-  const blocked = { record, x: 0, z: 0, random: createSeededRandom(3), leg: 0, walks: 2 };
+  const blocked = { record, x: 0, z: 0, random: createSeededRandom(3), leg: 0, walks: 2, walker: {} };
   assert.ok(walled.pickTarget(blocked).x < 30 && blocked.leg === 0, 'a building in the way keeps them where they are');
 });
 
