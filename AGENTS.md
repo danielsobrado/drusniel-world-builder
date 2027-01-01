@@ -76,6 +76,9 @@ Before changing terrain generation, chunk streaming, rendering, or residency beh
 [player movement performance QA guide](docs/guides/qa/perf-qa-2026-12-22.md). Use its deterministic harness to compare
 streaming-sensitive changes.
 
+For flicker, z-fighting or popping in any scene run the [flicker check](docs/guides/qa/flicker-qa-2027-01-01.md)
+(`npm run qa:flicker -- --only <scene>`); add a scene as a row, never as a script of its own.
+
 Before starting any QA run, check for and kill stalled or leftover QA servers (`serve-world-visual-snapshot.mjs`, idle
 `vite`/`npm run dev` servers on QA ports such as `5173`/`5174`/`5270–5279`) and orphaned Playwright browser processes
 (`playwright_chromiumdev_profile-*`) without touching the user's own browser windows. Always stop every dev or snapshot

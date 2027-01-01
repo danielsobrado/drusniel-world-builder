@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import yaml from 'js-yaml';
-import { guideOf, sceneKind, versionFolder } from '../scripts/lib/reference-screenshots.mjs';
+import { sceneKind } from '../scripts/lib/qa-scene-stage.mjs';
+import { guideOf, versionFolder } from '../scripts/lib/reference-screenshots.mjs';
 
 const table = yaml.load(readFileSync('config/screenshots.yaml', 'utf8'));
 const { sites } = yaml.load(readFileSync('config/qa/location-light.yaml', 'utf8'));

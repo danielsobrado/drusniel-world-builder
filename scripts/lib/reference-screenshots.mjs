@@ -3,12 +3,6 @@
 /** Patch versions share a folder: 0.11.3 is 0.11. */
 export const versionFolder = (version) => version.split('.').slice(0, 2).join('.');
 
-export function sceneKind(scene) {
-  const kind = ['site', 'room', 'world'].find((key) => scene[key] !== undefined);
-  if (!kind) throw new Error(`Scene "${scene.id}" names no site, room or world`);
-  return kind;
-}
-
 const place = ({ kind, site, pose, burg, room, world, at, along }) => ({
   site: () => `Location \`${site}\`, pose \`${pose}\``,
   room: () => `Town ${burg}, building ${room}, seen from \`${pose}\``,
@@ -30,7 +24,7 @@ ${scene.shows}.
 | Place | ${place(scene)} |
 | Time and weather | ${time(scene.hour)}, ${scene.weather === 'off' ? 'clear' : scene.weather} |
 | Version | ${version}, commit ${commit} |
-| Picture | ${size.join(' × ')}, WebGPU on ${adapter}, settings as shipped |
+| Picture | ${size.join(' Ã— ')}, WebGPU on ${adapter}, settings as shipped |
 
 Take it again with \`npm run dev\` running:
 

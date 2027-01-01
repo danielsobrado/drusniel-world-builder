@@ -150,6 +150,7 @@
     "qa:world:visual": "node scripts/run-world-visual-qa.mjs",
     "map:lore": "node scripts/suit-map-to-lore.mjs",
     "screenshots": "node scripts/reference-screenshots.mjs",
+    "qa:flicker": "node scripts/run-flicker-qa.mjs",
     "qa:look": "node scripts/run-environment-look-qa.mjs",
     "qa:interiors:storage": "node scripts/run-interior-storage-qa.mjs",
     "qa:interiors:check": "node scripts/check-interior-review.mjs",

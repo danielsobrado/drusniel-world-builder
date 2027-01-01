@@ -1,0 +1,48 @@
+# What `npm run qa:flicker` looks at and what it calls a fault. Guide: docs/guides/qa/flicker-qa-2027-01-01.md
+size: [1280, 720]
+query: { qaVisual: '1', interiorGI: nearby }
+softwareGpuArgs: [--no-sandbox, --enable-unsafe-swiftshader, --use-webgpu-adapter=swiftshader, --use-vulkan=swiftshader, --use-angle=swiftshader, --enable-features=Vulkan]   # with --software-gpu
+timeouts: { loadMs: 300000, settleMs: 300000, frameMs: 60000 }
+
+# How the pictures are taken.
+capture:
+  clockSeconds: 600         # the held hour of wind and water
+  arriveMs: 3000            # time the game runs on at a new place before its clock is held
+  calmFrames: 30            # frames drawn with the clock held before the first picture, for light and detail to finish
+  heldFrames: 6             # pictures with nothing changed: the renderer's own noise
+  nearPlanes: [0.985, 0.97, 0.94, 0.9]      # near plane, times the game's: rounds depth anew, moves nothing
+  stirs: [[0.01, 0.005], [-0.01, 0.007], [0.005, -0.01], [0.02, 0.01]]      # slides too small to see, in pixels: make planes that fight trade places
+  slides: [[0.2, 0.1], [0.4, 0.2], [0.6, 0.3], [0.8, 0.4], [1, 0.5]]        # the picture moved along one line by parts of a pixel
+  nudgeFrames: 2            # frames drawn after each change of the camera, the last one kept
+  walk: { metresPerSecond: 3, framesPerSecond: 60, frames: 240 }
+  turn: { degreesPerFrame: 0.1, frames: 120 }
+
+# With --quick, in place of the same rows above: a first look, or a software GPU that takes seconds for a frame.
+quick:
+  calmFrames: 4
+  heldFrames: 3
+  nudgeFrames: 1
+  walk: { metresPerSecond: 3, framesPerSecond: 60, frames: 26 }
+  turn: { degreesPerFrame: 0.1, frames: 14 }
+
+# What counts. `change` is out of 255; `share` is the part of a tile's pixels; `tiles` is the least patch.
+detect:
+  zFighting: { tile: 16, change: 14, share: 0.12, tiles: 1, proof: 3 }      # proof: pixels that another near plane alone must change
+  flicker: { tile: 16, change: 10, share: 0.06, tiles: 1 }
+  shimmer: { tile: 16, change: 24, share: 0.25, tiles: 3 }
+  # radius: pixels a thing may move in a frame; window: frames before and after that must be calmer, by `calm` times, within
+  # `reach` tiles; edge: tiles left out at the border; whole: part of the view from which it is the whole view that changed
+  popping: { tile: 16, change: 20, share: 0.25, tiles: 2, radius: 2, window: 6, calm: 2.5, reach: 2, edge: 1, whole: 0.5 }
+
+report: { patches: 8, cropMargin: 48, cropLeast: 240 }
+
+# Scenes beside those of config/screenshots.yaml and every showcase location: the way in and the room of each kind of building.
+buildings: { burgs: [11], kinds: [house, townhouse, farmhouse, tavern, chapel, shop, bakery, smithy, warehouse], poses: [street, threshold, room] }
+
+# What the tool must and must not find on its own test stage, which always holds a fire, water and a walker.
+selfTest:
+  clean: []
+  zFighting: [zFighting]
+  shimmer: [shimmer]
+  popping: [popping]
+  together: [zFighting, shimmer, popping]

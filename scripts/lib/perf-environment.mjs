@@ -16,8 +16,11 @@ export const PERF_CHROMIUM_GPU_ARGS = Object.freeze([
  * Launch options for QA browsers: `QA_BROWSER_CHANNEL=chrome` (or `msedge`) runs the
  * installed browser where Playwright's own Chromium cannot start, as on the RTX 5050
  * laptop (Windows refuses its chrome.exe with a side-by-side configuration error).
+ * `QA_BROWSER_PATH` names the browser's file instead, where neither is installed.
  */
 export function qaBrowserLaunchOptions(env = process.env) {
+  const executablePath = env.QA_BROWSER_PATH?.trim();
+  if (executablePath) return { executablePath };
   const channel = env.QA_BROWSER_CHANNEL?.trim();
   return channel ? { channel } : {};
 }
