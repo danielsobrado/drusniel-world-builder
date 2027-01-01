@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { shieldStartup } from '../scripts/lib/perf-startup-shield.mjs';
 
-const routeOf = (method = 'GET') => {
+const routeOf = (method = 'GET', type = 'script') => {
   const calls = [];
-  return { calls, request: () => ({ method: () => method, url: () => 'http://127.0.0.1:5198/a.js', headers: () => ({ host: 'x', accept: '*/*' }) }),
+  return { calls, request: () => ({ method: () => method, resourceType: () => type, url: () => 'http://127.0.0.1:5198/a.js', headers: () => ({ host: 'x', accept: '*/*' }) }),
     fulfill: async (answer) => { calls.push(answer); }, fallback: async () => { calls.push('chrome'); } };
 };
 
@@ -20,15 +20,17 @@ test('a starting page gets its own files past the browser network, until the shi
   const lift = await shieldStartup(context, 'http://127.0.0.1:5198/?qa=x', { fetch });
   const [[match, answer]] = routes;
   assert.deepEqual([match(new URL('http://127.0.0.1:5198/b')), match(new URL('https://example.com/b'))], [true, false]);
-  const served = routeOf(), posted = routeOf('POST'), refused = routeOf();
+  const served = routeOf(), posted = routeOf('POST'), page = routeOf('GET', 'document'), refused = routeOf();
   await answer(served);
   await answer(posted);
+  await answer(page);
   down = true;
   await answer(refused);
   assert.equal(served.calls[0].body.toString(), 'export {}');
   assert.deepEqual(served.calls[0].headers, { 'content-type': 'text/javascript' });
   assert.deepEqual(asked[0], { accept: '*/*' });
-  assert.deepEqual([posted.calls, refused.calls], [['chrome'], ['chrome']]);
+  assert.deepEqual([posted.calls, page.calls, refused.calls], [['chrome'], ['chrome'], ['chrome']]);
+  assert.equal(asked.length, 2, 'only the two scripts are fetched here');
   await lift();
   assert.equal(routes.size, 0);
 });

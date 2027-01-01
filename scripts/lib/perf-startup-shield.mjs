@@ -4,7 +4,8 @@
  * Chrome aborts every request in flight, local ones too, when a network adapter changes (`net::ERR_NETWORK_CHANGED`).
  * On a Wi-Fi that re-authenticates every ten seconds a page of three thousand modules never finishes loading. A request
  * answered here never reaches Chrome's network stack. Lift it before anything is timed, so that streaming is measured
- * as players have it.
+ * as players have it. The page itself comes from Chrome: one answered here has no address on the local network, and newer
+ * versions of Chrome then refuse its connections to the local server.
  *
  * @param {import('playwright').BrowserContext} context
  * @param {string} url the page to open; only its origin is served
@@ -14,7 +15,7 @@ export async function shieldStartup(context, url, { fetch = globalThis.fetch, pa
   const { origin } = new URL(url), inside = (target) => target.origin === origin;
   const answer = async (route) => {
     const request = route.request();
-    if (request.method() !== 'GET') return route.fallback();
+    if (request.method() !== 'GET' || request.resourceType() === 'document') return route.fallback();
     try {
       const { host, connection, ...headers } = request.headers();
       const response = await fetch(request.url(), { headers, signal: AbortSignal.timeout(patienceMs) });
