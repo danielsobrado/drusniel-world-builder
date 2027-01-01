@@ -39,7 +39,7 @@ Off is without the switch, on is the game as it is, both at the one commit. `nod
 
 ## Limits
 
-Noise is the largest spread within one arm, and at least 1 %. Runs whose window lost the focus, or whose world did not finish loading, are done once more, else left out. So are runs during which something else used the graphics card. The night waits 90 minutes at most for the card to be free;
+Noise is the largest spread within one arm, and at least 1 %. Runs whose window lost the focus, or whose world did not finish loading, are done once more, else left out. So are runs during which something else used the graphics card. The night waits an hour at most for the card to be free;
 after that it goes on, and `summary.md` names the runs to distrust.
 
 | Item | Pass |
