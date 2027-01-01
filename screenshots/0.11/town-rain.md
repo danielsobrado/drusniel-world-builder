@@ -8,7 +8,7 @@ A town street in rain.
 |---|---|
 | Place | World `ilondar`, main street of town 11, 0.35 of the way out |
 | Time and weather | 17:00, rain |
-| Version | 0.11.0, commit 65b0c02b2 |
+| Version | 0.11.0, commit b1aafa5c9 |
 | Picture | 1920 × 1080, WebGPU on nvidia lovelace, settings as shipped |
 
 Take it again with `npm run dev` running:

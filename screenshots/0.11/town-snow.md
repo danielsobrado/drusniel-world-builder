@@ -8,7 +8,7 @@ A town in glacier country; snow on its roofs and land, and a bridge.
 |---|---|
 | Place | World `ilondar`, main street of town 81, 0.35 of the way out |
 | Time and weather | 12:00, clear |
-| Version | 0.11.0, commit 4f0e6cef7 |
+| Version | 0.11.0, commit b1aafa5c9 |
 | Picture | 1920 × 1080, WebGPU on nvidia lovelace, settings as shipped |
 
 Take it again with `npm run dev` running:
