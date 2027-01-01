@@ -158,7 +158,7 @@ export function loadEditorConfig() {
   });
   config.stylizedSurface.walkingView = resolveWalkingView(structuredClone(walkingViewConfigSource), runtimeSearch());
   configureCharacterOcclusion(config.stylizedSurface.walkingView.treeHiding);
-  config.exploration = resolveExplorationConfig(structuredClone(explorationConfigSource));
+  config.exploration = resolveExplorationConfig(structuredClone(explorationConfigSource), runtimeSearch());
   config.labs = resolveLabsConfig(structuredClone(labsConfigSource), { search: runtimeSearch(), cores: globalThis.navigator?.hardwareConcurrency, derivedCache: config.derivedCache });
   config.stylizedSurface.grownTreeBiomes = config.labs.grownTreeBiomes;
   config.stylizedSurface.meadowFlowerBiomes = config.labs.meadowFlowerBiomes;

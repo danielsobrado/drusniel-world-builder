@@ -213,6 +213,12 @@ function readBoolean(params, key, fallback) {
   return fallback;
 }
 
+function hourOfDay(raw) {
+  const hour = raw.trim() === '' ? NaN : Number(raw);
+  if (!(hour >= 0 && hour < 24)) throw new Error('hour must be from 0 up to 24.');
+  return hour;
+}
+
 export function listQaScenarios() {
   return Object.values(SCENARIOS).map((scenario) => ({
     id: scenario.id,
@@ -233,7 +239,7 @@ export function parseQaParams(search = '') {
   const scenario = SCENARIOS[scenarioId] ?? SCENARIOS.move;
   const defaults = scenario.defaults ?? {};
   const indoor = scenario.id === 'marlne-tavern';
-  if (indoor && ['x', 'z', 'yaw', 'pitch', 'measureFrames', 'warmupFrames', 'capture', 'ppCapture', 'burg']
+  if (indoor && ['x', 'z', 'yaw', 'pitch', 'measureFrames', 'warmupFrames', 'capture', 'ppCapture', 'burg', 'hour']
     .some(key => params.has(key))) throw new Error('Marlne requires its frozen spawn and a time budget');
   const speed = params.get('speed') === 'walk' ? 'walk' : (defaults.speed ?? 'run');
   const running = speed === 'run';
@@ -285,6 +291,8 @@ export function parseQaParams(search = '') {
     captureId: capture?.id ?? captureId,
     captureFixture: capture?.fixture ?? null,
     captureWeather: capture?.weather ?? params.get('weather') ?? null,
+    // `?hour=20`: the route at that hour of the day, in the weather of `?weather=` (none without it).
+    hour: params.has('hour') ? hourOfDay(params.get('hour')) : null,
     captureNight: Boolean(capture?.night) || readBoolean(params, 'night', false),
     captureSpell: Boolean(capture?.spell) || readBoolean(params, 'spell', false),
     speed,

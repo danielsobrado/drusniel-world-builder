@@ -1,5 +1,8 @@
 # Long-run queue
 
+**The night of January 1, 2027:** the run list is `night-run/run-list.md` on the branch `claude/project-thread-1izmuw`, with the script that runs it beside
+it. Item 110 comes first. The branch is not for `main`.
+
 **Burg 18 changed on 2026-12-16.** It lies in Umbra'kor, whose towns now show only a gate. The QA fixtures build it
 above ground, with 1,006 buildings instead of 983, its main streets on the map's roads. An A/B on it, or on any other
 town, needs both commits on the same side of that change.
@@ -2981,7 +2984,7 @@ were trimmed and levelled offline but not heard in game.
 
 - **Result (2026-12-25, `cf501954`, 32 MiB queue):** forest and coast saved every queued page (162–229 a run) and dropped none. The town dropped 10, 86, 96 and 94 of 309–354. The queue is
   now 64 MiB; two more town runs then saved all 326 and 350 pages, at the same frame rate (40.0 and 39.6 FPS).
-- Not done: the arm with `maxQueuedWriteBytes: 0`, the reload, and the peak of `writeQueue.usedBytes`. The perf script flushes before it reads, so late saves count as saved.
+- Not done: the arm with `maxQueuedWriteBytes: 0` (`?cacheWriteQueue=0` since 2027-01-01), the reload, and the peak of `writeQueue.usedBytes`. The perf script flushes before it reads, so late saves count as saved.
 
 - Added 2026-12-25, [performance plan](../plans/performance/performance-plan-2026-12-25.md) phase 4a. Preconditions as item 82. B is the commit that added this item,
   A the same with `derivedCache.concurrency.maxQueuedWriteBytes: 0`.
@@ -3108,7 +3111,8 @@ were trimmed and levelled offline but not heard in game.
   arms serve the commit that mended the crowd (item 87) or a later one, or there are no bodies to compare. A has `cacheMiB: 0`, B is as it is.
 - **Run:** the scenes of item 86 in Hatleham (burg 21), order A B B A, then on B leave the town by 500 m and come back, twice.
 - **Passes when** the pictures are the same, frame times differ by no more than A varies from itself, people stand again at once on the second visit, and main-thread memory grows by 32 MiB at most over the
-  towns visited. `cacheMiB: 0` under `libraryPeople` in `config/exploration.yaml` is the way back.
+  towns visited. `cacheMiB: 0` under `libraryPeople` in `config/exploration.yaml` is the way back, and `?peopleCache=0` gives arm A since
+  2027-01-01. `?hour=20` runs the route at dusk.
 
 ### 92. Lab queue and mesh cache · first and second visit — measure the second visit again
 
@@ -3252,6 +3256,7 @@ were trimmed and levelled offline but not heard in game.
 - **Cost:** `npm run qa:perf -- --headed --url "http://localhost:5173/<switches>" --warmup 10 --duration 12 --settle --gpuTimings 1 --out tmp/walking-view/<arm>-<n>.json` on the default route and with
   `--qa settlement-approach --burg 21`, order A B B A. Then one run for each switch alone, to name what each part costs.
 - **Passes if** GPU p50 on B is not above A by more than 0.6 ms at either place, frame p95 stays within the spread of the A runs, and there are no new pipeline misses.
+- **Evening air (added 2027-01-01):** it is skipped by day, so time it with `?hour=20`, A with `&streetAir=0`, on Hatleham's route, order A B B A. Same limit.
 - **If a part fails:** its `enabled: false` in `config/walking-view.yaml`.
 
 ### 104. House Lab grass · looks and cost
@@ -3326,6 +3331,9 @@ were trimmed and levelled offline but not heard in game.
 - **Refuse** more than 1.5 ms of GPU time at the median or a longer p95 frame than A's spread. Then turn off the part whose own item cost the most.
 
 ### 110. GPU-resident rendering and readbacks in normal play
+
+- **Run list for the night of January 1, 2027:** `night-run/run-list.md` on the branch `claude/project-thread-1izmuw`. All switches are compared at one commit.
+  The frozen baseline below is older than three.js 0.188 and the new map, so it no longer isolates this work. `?hour=12&weather=storm` gives the coast a storm.
 
 - For multi-part ground detail compare GPU source bytes and all draws against the previous revision. Confirm shared matrices and distinct tints survive LOD changes, anchor shifts and re-publication.
 
