@@ -100,12 +100,12 @@ to the new date and update this link.
 ## Shared GPU environmental optimization
 
 Follow the [phased environmental GPU plan](docs/plans/rendering/shared-gpu-environment-optimization-2026-12-13.md) and
-[native acceptance TODO](docs/queue/shared-gpu-environment-acceptance-todo-2026-12-25.md) when working on vegetation,
+[native acceptance TODO](docs/queue/shared-gpu-environment-acceptance-todo-2027-01-01.md) when working on vegetation,
 weather, snow, sand, particles or shared GPU preparation. Use existing owners. Since 2026-12-19 the user wants every
 candidate on in `main` ahead of its native acceptance; the runs decide whether one stays on. Keep off only what a
 measurement found costly or wrong (listed at the top of `config/render-enhancements.yaml`). Run headed/long tests only with
 explicit user approval under the existing queue rules. The
-[ordered environmental acceptance queue](docs/queue/shared-gpu-environment-run-queue-2026-12-18.md) is the dedicated
+[ordered environmental acceptance queue](docs/queue/shared-gpu-environment-run-queue-2027-01-01.md) is the dedicated
 supplement to the general long-run queue; use `npm run qa:environment:cpu` for the focused non-browser preflight. The
 [tranche 12 P0 report](docs/reports/critical-path/critical-path-review-tranche-12-p0-2026-12-14.md) records the pending
 native acceptance for particle orientation, settlement materials/animation, shared atmospheric motion and resource

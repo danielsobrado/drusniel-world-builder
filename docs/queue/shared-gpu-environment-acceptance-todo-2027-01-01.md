@@ -570,12 +570,10 @@ node --test test/snow-deform-dispatch.test.js test/snow-deform-texture-binding.t
   switch, resize, history, visual contact and FPS. No new filter promoted.
 - [x] NPC isolated exact-source JS checks: 5/5 passed, phase conservation,
   cadence, near approach, crossfade and eligible/protected records.
-- [ ] Run `node --test test/resident-animation-clock.test.js` with checkout;
-  add/run native dense settlement route control vs ?residentFarAnimationLod=1
-  with ?residentAnimationTelemetry=1. Compare mixer CPU time/updates,
-  residentAnimationEligible/HeldFrames, frame p95/p99, pose/cast shadows,
-  walking, fade, near approach, teleport, floating origin, named interactions
-  and manifest unload. Do not claim GPU culling or visual parity yet.
+- P10.3 far-resident animation: retired 2027-01-01, never accepted natively.
+  `b3c44d1a7` replaced the old residents with the NPC library's people and
+  removed `residentFarAnimationLod`, `residentAnimationTelemetry` and
+  `test/resident-animation-clock.test.js`. Nothing is left to run.
 - [x] Drainage exact-source JS regression: 12 fixtures plus direct old-source
   parity; unchanged heights, receiver/order/area/slope and pins.
 - [ ] Run `node --test test/drainage-workspace.test.js test/mountain-hydrology.test.js test/mountain-morphology-system.test.js`
@@ -626,7 +624,7 @@ no native evidence justifies new passes or simulation changes.
 
 ## Consolidated preflight and execution order
 
-Use [ordered environmental acceptance queue](shared-gpu-environment-run-queue-2026-12-18.md).
+Use [ordered environmental acceptance queue](shared-gpu-environment-run-queue-2027-01-01.md).
 The new `npm run qa:environment:cpu` command covers all 60 distinct test
 files named in this TODO; all paths were verified in the reviewed Git tree.
 The script does not invoke browsers. It has not been run with the complete

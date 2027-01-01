@@ -99,8 +99,8 @@ npm run build
 
 ## TODO: native acceptance
 
-Follow [performance QA](../../guides/qa/perf-qa-2027-01-01.md), [environmental acceptance](../../queue/shared-gpu-environment-acceptance-todo-2026-12-25.md),
-[environmental run queue](../../queue/shared-gpu-environment-run-queue-2026-12-18.md)
+Follow [performance QA](../../guides/qa/perf-qa-2027-01-01.md), [environmental acceptance](../../queue/shared-gpu-environment-acceptance-todo-2027-01-01.md),
+[environmental run queue](../../queue/shared-gpu-environment-run-queue-2027-01-01.md)
 and [long-run queue](../../queue/long-run-queue-2027-01-01.md).
 Require explicit PC availability approval, clean frozen SHA, native RTX 4080,
 identical resolution/seed/clock/configuration, and no competing work.

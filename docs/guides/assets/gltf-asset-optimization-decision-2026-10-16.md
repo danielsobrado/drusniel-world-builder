@@ -209,13 +209,13 @@ const loader = new GLTFLoader()
 
 The Basis Universal JavaScript/WASM transcoder is vendored under
 `public/assets/gods-end/decoders/basis/`, byte-identical to the pinned Three.js
-0.186.1 copy, so runtime loading has no CDN dependency. Set the path explicitly:
+0.188.0 copy, so runtime loading has no CDN dependency. Set the path explicitly:
 left empty, `KTX2Loader` resolves its bundled transcoder relative to its own
 module, which Vite pre-bundles into `node_modules/.vite/deps` in dev — the URL
 falls through to the SPA fallback and every KTX2 texture silently fails to load
 (found 2026-10-16: forest-pack conifer crowns had no leaf atlas).
 
-Three.js r186 in this repository supports both `EXT_meshopt_compression` and
+Three.js r188 in this repository supports both `EXT_meshopt_compression` and
 `KHR_meshopt_compression`. Use the established `EXT`/`-cc` path first. Evaluate
 `KHR`/`-cz` separately only if its smaller result is material and the pinned
 Three.js decoder, glTF validator, target browsers, and asset inspection all

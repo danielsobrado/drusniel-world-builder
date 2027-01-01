@@ -115,7 +115,7 @@ soil with shared damp and moss coverage. Check the WSC edge on a slope.
 Then add pinnate shrubs, irregular clumps, flowers and climbing vines through Valleys profiles. Sample deterministic
 anchors along sheltered wall runs. Exclude entrances, path centres, steps, gameplay sight lines and unsuitable
 substrates. Attach climbers to valid supports. Thin growth with exposure, snow and traffic. Reuse
-[ground-detail visibility](../../guides/vegetation/ground-detail-drawing-2026-12-25.md) and run
+[ground-detail visibility](../../guides/vegetation/ground-detail-drawing-2027-01-01.md) and run
 `npm run bake:detail-levels` after geometry changes. Check the bare-ground control before adding planting.
 
 ## 36 · Grass performance and appearance

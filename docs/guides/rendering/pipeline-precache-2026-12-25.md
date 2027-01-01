@@ -95,5 +95,5 @@ browser next collects garbage, not at once. `terrainView.shaderModuleRelease.sta
   browser owns its pipeline cache, and warming every variant lengthens startup.
 - A separate activation gate: the existing handoffs already keep the old version
   on screen until the new one is ready.
-The `tests/pipelinePrecacheDiagnostics.test.js` pin on Three r187 fails on an
+The `tests/pipelinePrecacheDiagnostics.test.js` pin on Three r188 fails on an
 upgrade: re-check the adapters and whether `compileAsync` now covers shadows.

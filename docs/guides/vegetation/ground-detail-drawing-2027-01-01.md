@@ -19,7 +19,7 @@ Switch: `detailVisibility` in `config/render-enhancements.yaml`, or `?detailVisi
 
 ## The simplest version that looks the same
 
-The 119 code-made understory plants and forest debris have about 19,000 triangles each. `npm run bake:detail-levels` stores up to three simpler versions of each
+The 121 code-made understory plants and forest debris have about 19,000 triangles each. `npm run bake:detail-levels` stores up to three simpler versions of each
 in `public/assets/ground/detail-levels.*`. A version is a second index over the plant's own vertices. It moves the surface by at most 2.5, 6 or 15 mm and keeps
 at least 97 % of the leaf area.
 
@@ -34,5 +34,5 @@ game a stale plant keeps its full geometry, logs a warning and counts in `detail
 
 ## Counters
 
-`<layer>VisibilityEligible`, `Submitted`, `Triangles`, `CpuMs`, `UploadBytes` and `Urgent`; `detailLevelParts` (119 when all are in use) and
+`<layer>VisibilityEligible`, `Submitted`, `Triangles`, `CpuMs`, `UploadBytes` and `Urgent`; `detailLevelParts` (121 when all are in use) and
 `detailLevelMismatches`. The renderer's own triangle count leaves out indirect draws: read `Triangles` instead.

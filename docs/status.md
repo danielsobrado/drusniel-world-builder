@@ -74,13 +74,13 @@ Built and switched on. The run decides whether each stays on.
 | Placement rules | 60 | [Guide](guides/settlements/placement-rules-2026-12-31.md) |
 | Everybody is made by the NPC library (2027-01-01): ten races, champions, bandits with blows, hits and falls, and the people of holds and underground cities. The stand-ins and their models are gone. Seen on the RTX 4080 in six towns, a camp, a hall and a cavern; frame times not measured | 102 | [Guide](guides/gameplay/library-people-2027-01-01.md) |
 | People, wildlife and bandit camps (one den and one camp seen from outside, 2026-12-25) | 67 | [People](guides/gameplay/library-people-2027-01-01.md), [wildlife](guides/gameplay/wildlife-and-bandits-2027-01-01.md) |
-| Ground plants, debris, shore and water plants culled to the view, each plant on its own | 83 | [Guide](guides/vegetation/ground-detail-drawing-2026-12-25.md) |
-| Lying logs and roots rest on their trunk, and stumps go into a slope by their foot (`propSeat.js`, 2027-01-01); measured in three forests | None yet | [Guide](guides/vegetation/ground-detail-drawing-2026-12-25.md) |
-| Simpler versions of code-made ground plants and debris, chosen by pixel error | 84 | [Guide](guides/vegetation/ground-detail-drawing-2026-12-25.md) |
+| Ground plants, debris, shore and water plants culled to the view, each plant on its own | 83 | [Guide](guides/vegetation/ground-detail-drawing-2027-01-01.md) |
+| Lying logs and roots rest on their trunk, and stumps go into a slope by their foot (`propSeat.js`, 2027-01-01); measured in three forests | None yet | [Guide](guides/vegetation/ground-detail-drawing-2027-01-01.md) |
+| Simpler versions of code-made ground plants and debris, chosen by pixel error | 84 | [Guide](guides/vegetation/ground-detail-drawing-2027-01-01.md) |
 | Mountain road cuttings and far terrain colour | 54, 55 | [Queue](queue/long-run-queue-2027-01-01.md) |
 | Fix for the instanced morph crash | 74 | [Queue](queue/long-run-queue-2027-01-01.md) |
 | Ocean P3 and P4 (P0–P2 passed on the RTX 5050; all candidates on cost nothing at the coast, 2026-12-25) | Own queue | [Ocean TODO](queue/ocean-gpu-acceptance-todo-2026-12-25.md) |
-| Shared environment GPU work, P3 onwards | Own queue | All candidates on against off, 2026-12-25: a third faster in a town, equal at the coast. P0 and P1 passed on the CPU. P2, impostor compaction, was correct but 15–25% slower, so it was rejected. [TODO](queue/shared-gpu-environment-acceptance-todo-2026-12-25.md), [run order](queue/shared-gpu-environment-run-queue-2026-12-18.md), [plan](plans/rendering/shared-gpu-environment-optimization-2026-12-13.md) |
+| Shared environment GPU work, P3 onwards | Own queue | All candidates on against off, 2026-12-25: a third faster in a town, equal at the coast. P0 and P1 passed on the CPU. P2, impostor compaction, was correct but 15–25% slower, so it was rejected. [TODO](queue/shared-gpu-environment-acceptance-todo-2027-01-01.md), [run order](queue/shared-gpu-environment-run-queue-2027-01-01.md), [plan](plans/rendering/shared-gpu-environment-optimization-2026-12-13.md) |
 | Particle orientation, settlement materials, shared air motion | Own report | [Tranche 12](reports/critical-path/critical-path-review-tranche-12-p0-2026-12-14.md) |
 | Settlement work of December 3 and 4 | None yet | [Integration](reports/settlements/settlement-integration-2026-12-03.md), [skyline](reports/settlements/settlement-skyline-architecture-2026-12-04.md), [trades](reports/settlements/settlement-trade-architecture-2026-12-03.md) |
 
@@ -147,7 +147,7 @@ The guide says how each one works now. A plan is linked only where it is still t
 | Rendering | Derived data cache | [Plan](plans/performance/derived-data-cache-plan-2026-12-08.md) |
 | Vegetation | Foliage lighting | [Guide](guides/vegetation/foliage-lighting-2026-12-01.md) |
 | Settlements | Towns, doors and windows, city kits | [Towns](guides/settlements/settlement-rendering-2027-01-01.md), [openings](guides/settlements/opening-rules-2026-12-17.md), [kits](guides/workshop/workshop-city-kits-2027-01-01.md) |
-| Gameplay | Player entry, combat, spells, collision | [Entry](guides/gameplay/player-entry-2026-12-18.md), [combat](guides/gameplay/combat-2026-12-30.md), [spells](guides/gameplay/spell-vfx-2026-11-03.md), [collision](guides/gameplay/prop-collision-architecture-2026-07-27.md) |
+| Gameplay | Player entry, combat, spells, collision | [Entry](guides/gameplay/player-entry-2026-12-18.md), [combat](guides/gameplay/combat-2026-12-30.md), [spells](guides/gameplay/spell-vfx-2027-01-01.md), [collision](guides/gameplay/prop-collision-architecture-2026-07-27.md) |
 | Gameplay | Inventory | [Plan](plans/gameplay/inventory-system-plan-2026-07-27.md); the [icon art](plans/gameplay/inventory-ui-asset-prompts-2026-07-27.md) is optional |
 | Simulation | World Simulator, its residents and sleep | [Simulator](../world-simulator/README.md), [residents](guides/gameplay/world-sim-residents-2027-01-01.md), [sleep](guides/gameplay/sleep-and-simulation-2026-12-31.md) |
 | Assets | Registry and startup | [Registry](guides/assets/asset-registry-2026-12-20.md), [startup](guides/assets/asset-startup-and-variant-residency-2026-12-31.md) |

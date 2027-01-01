@@ -2970,7 +2970,7 @@ were trimmed and levelled offline but not heard in game.
   rainforest all tropical plants and the largest ground plants. Extend the bake to them next.
 - Not done: walking towards a fern and a log.
 
-- Added 2026-12-25, [performance plan](../plans/performance/performance-plan-2026-12-25.md) phase 1b, [guide](../guides/vegetation/ground-detail-drawing-2026-12-25.md).
+- Added 2026-12-25, [performance plan](../plans/performance/performance-plan-2026-12-25.md) phase 1b, [guide](../guides/vegetation/ground-detail-drawing-2027-01-01.md).
   Run after item 83 passes. Preconditions as item 82. Serve the commit that added this item on 5273. A is `?detailLevels=0`, B is as it is.
 - **First:** `detailLevelParts` is 119 and `detailLevelMismatches` 0 in a loaded forest, and the console shows no WebGPU validation error. Indirect draws of these
   meshes have not run on a GPU yet.

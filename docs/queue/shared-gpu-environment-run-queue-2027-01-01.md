@@ -1,10 +1,10 @@
 # Shared environmental optimization — ordered acceptance queue
 
-Status: in progress (updated 2026-12-18) — Step 0 CPU preflight PASSED (`384/384`, `ac4488ac`/`ab440d24`), Ocean P0–P2 PASSED (`ac4488ac`), Step 1 isolated impostor compaction PASSED correctness (`ab440d24`) and REJECTED for promotion (~15–25% slower on RTX 5050 Blackwell); Step 2+ queued. This is the dedicated
+Status: in progress (updated 2027-01-01) — Step 0 CPU preflight PASSED (`384/384`, `ac4488ac`/`ab440d24`), Ocean P0–P2 PASSED (`ac4488ac`), Step 1 isolated impostor compaction PASSED correctness (`ab440d24`) and REJECTED for promotion (~15–25% slower on RTX 5050 Blackwell); Step 2+ queued. This is the dedicated
 environmental supplement to the [general long-run queue](long-run-queue-2027-01-01.md).
 Its authorization, quiet-PC, foreground, lock, clean-checkout, GPU and
 evidence rules apply unchanged. Keep all existing queue items and ocean
-acceptance separate. See [detailed phase gates](shared-gpu-environment-acceptance-todo-2026-12-25.md).
+acceptance separate. See [detailed phase gates](shared-gpu-environment-acceptance-todo-2027-01-01.md).
 
 ## 0. CPU preflight (no browser)
 
@@ -17,7 +17,7 @@ npm run lint
 npm run build
 ```
 
-The focused command includes 60 distinct existing test files across P1–P10,
+The focused command includes 83 distinct existing test files across P1–P10,
 including real TSL construction, not just arithmetic mocks. It does not open
 a browser. Do not silently skip a failed test or install dependencies without
 approval. Run full npm test and npm run verify under the existing local
@@ -96,22 +96,11 @@ and no result is assumed. Use distinct directories on repetitions.
 | P9 | ambientMatrixFree, ambientDiscBillboards, ambientScreenLod, vfxSharedLighting, vfxConditionalNoise | individual arms and combined, particleTelemetry=1 on both; matched fixed-clock spell and ambient visual fixtures; no empty workload acceptance |
 | P10.1 | terrainChunkWaterHalo, terrainMemoizePadNeighbors, terrainReuseCellShape, terrainCompactBakeSource, terrainSkipUniformWaterDistance | grassland, bog-cross, edited-world, coast; equal actual cache misses; explicitly set matched high-tier material resolution before shape-reuse timing |
 | P10.2 | measuredGpuAdmission and atmosphericPassAdmission | world/location/cinematic/volumetric AO, scoped timestamps and actual effective scale/sample gauges |
-| P10.3 | residentFarAnimationLod | settlement-approach, residentAnimationTelemetry=1 on both; nonzero eligible cosmetic residents and phase/pose/interaction checks |
+| P10.3 | none: retired 2027-01-01 | do not run. `b3c44d1a7` removed the old residents with `residentFarAnimationLod` and `residentAnimationTelemetry`, so both arms would be the same |
 | P10.4 | reuseDrainageWorkspace | offline Alpine lab control/candidate, identical output bytes, memory and CPU time; no runtime GPU erosion |
 
 Use the same ABBA runner pattern with one independent flag at a time and
-matching conditions. Example resident route after NPC correctness (the
-existing settlement-approach fixture loads Ilondar):
-
-```powershell
-$base = 'http://127.0.0.1:5198/?residentAnimationTelemetry=1'
-foreach ($arm in @('A1','B1','B2','A2')) {
-  $url = $base
-  if ($arm.StartsWith('B')) { $url += '&residentFarAnimationLod=1' }
-  node scripts/run-perf-qa.mjs --headed --url $url --qa settlement-approach --warmup 8 --settle --settleTimeout 120 --duration 20 --gpuTimings 1 --hitchMs 16.667 --out "tmp/environment-review/residents-$arm.json"
-  if ($LASTEXITCODE -ne 0) { throw "QA failed: $arm" }
-}
-```
+matching conditions.
 
 For incomplete isolated fixtures, resolve fixture and exact invocation before
 scheduling their native timing. Do not treat this sequence as a runnable

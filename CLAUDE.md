@@ -24,7 +24,7 @@ lands together with an impostor rebake.
 ## Ground plants
 
 Ground plants, debris and shore life are culled one by one and drawn in the simplest baked version that looks the same — see
-[ground detail drawing](docs/guides/vegetation/ground-detail-drawing-2026-12-25.md). After changing a code-made plant or
+[ground detail drawing](docs/guides/vegetation/ground-detail-drawing-2027-01-01.md). After changing a code-made plant or
 debris geometry run `npm run bake:detail-levels` and commit its two files, or that plant is drawn in full at every distance.
 
 ## Snow and moss coats
@@ -71,7 +71,7 @@ never treated as ready.
 ## Spell VFX
 
 Grimoire spells are procedural particles from one startup-baked atlas — see
-[spell VFX](docs/guides/gameplay/spell-vfx-2026-11-03.md). Keep the particle path to one instanced draw, and do not add
+[spell VFX](docs/guides/gameplay/spell-vfx-2027-01-01.md). Keep the particle path to one instanced draw, and do not add
 scene lights for effects: even one dimmed point light measurably slows every lit material. Effect lights stay virtual
 (shader uniforms plus ground light pools) unless a task explicitly measures otherwise; the terrain and meadow see the
 brightest one through the `spellWorldLight` uniforms. Spells mark the meadow through its spell map (`markGround`), and a
