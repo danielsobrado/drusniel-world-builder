@@ -43,6 +43,7 @@ import {
   nearestDebrisLog,
   pathBlockedForFootprint,
 } from './UnderstoryClearance.js';
+import { footOf, layOnUnderside, sinkOnSlope } from './propSeat.js';
 import { collectTreeBases, sampleMicrohabitat } from './MicrohabitatField.js';
 import { resolveLeafResponseClass } from './forest/leafTransmissionResponse.js';
 import { applyFoliageReactiveResponse } from './forest/foliageReactive.js';
@@ -148,6 +149,8 @@ export class StylizedGroundDetailView {
     this.prototypeHeightOffsets = [];
     // Lying deadwood (`conform: true`) tilts to the slope under it, or one end floats.
     this.prototypeConform = [];
+    // Stumps and snags (`rooted: true`) stay upright and go into the slope by the reach of their foot; null for the rest.
+    this.prototypeFeet = [];
     this.prototypePlacementRules = [];
     this.prototypeWaterRules = [];
     this.prototypeStrandRules = [];
@@ -211,7 +214,7 @@ export class StylizedGroundDetailView {
           DETAIL_SCRATCH.basis.makeBasis(DETAIL_SCRATCH.axis, DETAIL_SCRATCH.up, DETAIL_SCRATCH.side);
         } else {
           DETAIL_SCRATCH.side.crossVectors(DETAIL_SCRATCH.normal, DETAIL_SCRATCH.axis).normalize();
-          DETAIL_SCRATCH.up.crossVectors(DETAIL_SCRATCH.side, DETAIL_SCRATCH.axis).normalize();
+          DETAIL_SCRATCH.up.crossVectors(DETAIL_SCRATCH.axis, DETAIL_SCRATCH.side).normalize();
           DETAIL_SCRATCH.basis.makeBasis(DETAIL_SCRATCH.side, DETAIL_SCRATCH.up, DETAIL_SCRATCH.axis);
         }
         DETAIL_SCRATCH.quaternion.setFromRotationMatrix(DETAIL_SCRATCH.basis);
@@ -223,8 +226,14 @@ export class StylizedGroundDetailView {
       }
     }
 
+    const foot = this.prototypeFeet?.[index];
+    let sink = 0;
+    if (foot) {
+      const [nx, ny, nz] = this.slopeNormal(placement.x, placement.z);
+      sink = sinkOnSlope(foot, Math.hypot(nx, nz) / ny, scale);
+    }
     return new THREE.Matrix4().compose(
-      DETAIL_SCRATCH.position.set(placement.x, baseHeight + heightOffset, placement.z),
+      DETAIL_SCRATCH.position.set(placement.x, baseHeight + heightOffset - sink, placement.z),
       groundNormal
         ? DETAIL_SCRATCH.quaternion.setFromUnitVectors(DETAIL_UP,
           DETAIL_SCRATCH.normal.fromArray(groundNormal)).multiply(
@@ -271,7 +280,10 @@ export class StylizedGroundDetailView {
         label: `${this.layerName} variant ${definition.scene}`,
       });
       for (const [groupIndex, parts] of extracted.entries()) {
-        this.prototypeConform.push(definition.conform === true);
+        const lying = definition.conform === true;
+        if (lying && definition.motion === 'rigid') layOnUnderside(parts, computePrototypeFootprint(parts));
+        this.prototypeConform.push(lying);
+        this.prototypeFeet.push(definition.motion === 'rigid' && !lying ? footOf(parts) : null);
         this.prototypeHeightOffsets.push(
           definition.prototypeHeightOffsets?.[groupIndex]
             ?? definition.heightOffset
@@ -428,6 +440,7 @@ export class StylizedGroundDetailView {
         definition.heightOffset ?? this.layerConfig.heightOffset ?? 0,
       );
       this.prototypeConform.push(definition.conform === true);
+      this.prototypeFeet.push(definition.rooted ? footOf(definition.parts) : null);
       this.prototypePlacementRules.push(definition.placement ?? null);
       this.prototypeWaterRules.push(definition.water ?? null);
       this.prototypeStrandRules.push(

@@ -71,6 +71,7 @@ Built and switched on. The run decides whether each stays on.
 | Everybody is made by the NPC library (2027-01-01): ten races, champions, bandits with blows, hits and falls, and the people of holds and underground cities. The stand-ins and their models are gone. Seen on the RTX 4080 in six towns, a camp, a hall and a cavern; frame times not measured | 102 | [Guide](guides/gameplay/library-people-2027-01-01.md) |
 | People, wildlife and bandit camps (one den and one camp seen from outside, 2026-12-25) | 67 | [People](guides/gameplay/library-people-2027-01-01.md), [wildlife](guides/gameplay/wildlife-and-bandits-2027-01-01.md) |
 | Ground plants, debris, shore and water plants culled to the view, each plant on its own | 83 | [Guide](guides/vegetation/ground-detail-drawing-2026-12-25.md) |
+| Lying logs and roots rest on their trunk, and stumps go into a slope by their foot (`propSeat.js`, 2027-01-01); measured in three forests | None yet | [Guide](guides/vegetation/ground-detail-drawing-2026-12-25.md) |
 | Simpler versions of code-made ground plants and debris, chosen by pixel error | 84 | [Guide](guides/vegetation/ground-detail-drawing-2026-12-25.md) |
 | Mountain road cuttings and far terrain colour | 54, 55 | [Queue](queue/long-run-queue-2027-01-01.md) |
 | Fix for the instanced morph crash | 74 | [Queue](queue/long-run-queue-2027-01-01.md) |

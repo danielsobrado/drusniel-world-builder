@@ -254,6 +254,7 @@ export function createBiomeUnderstoryPrototypeStepper(config = {}, environment =
       paletteTileId: entry.paletteTileId,
       weight: entry.weight ?? 1.2,
       conform: entry.conform === true,
+      rooted: isTrunk && entry.conform !== true,
       heightOffset: -0.015,
       parts: [{
         geometry,
