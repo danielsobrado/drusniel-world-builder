@@ -48,10 +48,11 @@ test('a house of the library stands in the place of ours, for a like cost', () =
     for (const axis of [0, 2]) for (const side of ['min', 'max']) {
       assert.ok(Math.abs(near.bounds[side][axis] - ours.bounds[side][axis]) < REACH, `${name}: ${side} ${axis}`);
     }
-    const slots = new Set(data.near.map(({ slot }) => slot)), strange = near.parts.filter(({ slot }) => !slots.has(slot)).map(({ slot }) => slot);
+    // The snow on the roof is laid by the town, over whatever the library built (roofSnowBlanket).
+    const slots = new Set([...data.near.map(({ slot }) => slot), 'snow']), strange = near.parts.filter(({ slot }) => !slots.has(slot)).map(({ slot }) => slot);
     assert.deepEqual(strange, [], `${name}: materials that ours has not`);
     assert.equal(new Set(near.parts.map(({ slot, attributes }) => `${slot} ${Object.keys(attributes)}`)).size, near.parts.length, `${name}: one draw for a material`);
-    assert.ok(near.parts.length <= data.near.length, `${name}: ${near.parts.length} draws for ${data.near.length}`);
+    assert.ok(near.parts.length <= data.near.length + 1, `${name}: ${near.parts.length} draws for ${data.near.length}`);
     const door = buildingDoor(style.key, kind, variant);
     if (door) assert.ok(inTheWay(near.parts, door) <= inTheWay(data.near, door), `${name}: more in the way than in ours`);
   });

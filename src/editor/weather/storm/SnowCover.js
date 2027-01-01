@@ -8,6 +8,8 @@
 export const DEFAULT_SNOW_COVER = Object.freeze({
   /** Seconds of full snowfall to whiten bare ground. */
   buildSeconds: 360,
+  /** Snowfall that whitens everything, given time: a steady light fall lies as deep as a storm's. */
+  coveringFall: 0.4,
   /** Seconds for full storm snow to melt once the fall stops. */
   meltSeconds: 600,
   /** Snow share (StormState frame) at or above which nothing melts. */
@@ -45,7 +47,7 @@ export class SnowCover {
   update(dt, snow, snowShare = 0) {
     if (this.frozen) return this.hold();
     if (!(dt > 0) || !Number.isFinite(dt) || !Number.isFinite(snow)) return this.value;
-    const goal = Math.max(0, Math.min(1, snow));
+    const goal = this.laidBy(snow);
     const thawing = this.value > goal && snowShare < this.config.holdShare;
     if (this.value < goal) this.value = Math.min(goal, this.value + dt / this.config.buildSeconds);
     else if (thawing) this.value = Math.max(goal, this.value - dt / this.config.meltSeconds);
@@ -54,10 +56,14 @@ export class SnowCover {
     return this.value;
   }
 
+  laidBy(snow) {
+    return Math.max(0, Math.min(1, snow / this.config.coveringFall));
+  }
+
   /** Steady state for this snowfall at once: snapped storms (QA captures). */
   snap(snow) {
     if (this.frozen) return this.hold();
-    if (Number.isFinite(snow)) this.value = Math.max(0, Math.min(1, snow));
+    if (Number.isFinite(snow)) this.value = this.laidBy(snow);
     this.melting = 0;
     return this.value;
   }

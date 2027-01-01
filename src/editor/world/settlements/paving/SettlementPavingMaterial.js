@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu';
-import { attribute, color, float, mix, normalMap, normalWorld, positionWorld, smoothstep, step, uv, vec2 } from 'three/tsl';
+import { attribute, color, float, mix, normalMap, normalWorld, normalWorldGeometry, positionWorld, smoothstep, step, uniform, uv, vec2, vec3 } from 'three/tsl';
 import { lampGlint } from '../../../stylized/air/lampGlint.js';
 import { NOISE, planarNoise } from '../../../locations/materials/locationNoise.js';
 import { untiledPavingSamples } from './pavingUntiling.js';
@@ -8,6 +8,9 @@ import { TOWN_WET_FAMILIES, wetTownSurface } from '../../../../render/materials/
 import { pavingBounceGain, pavingFillGain, buildingShadeEmission } from '../../../stylized/forest/foliageLight.js';
 import { sampleWetnessField, wetnessFieldEnabled } from '../../../weather/wetness/wetnessField.js';
 import { TOWN_GROUND, townEarthNode } from '../../../../render/materials/townGroundContact.js';
+import { blendCoat } from '../../../../render/materials/surfaceLayers/PbrCoatBlend.js';
+import { snowCoat } from '../../../stylized/surfaceCoatings/SnowCoat.js';
+import { townSnowAmount, townSnowColour } from '../view/SettlementSnow.js';
 import { getSettlementVisualQualityConfig } from '../../../../config/SettlementVisualQualityConfig.js';
 
 /** Paving wears a hint of the town's own stone over the photographed surface. */
@@ -30,7 +33,7 @@ const EARTH_LIFT = 1.75;
  */
 const EARTH_COVER = 0.76;
 /** How much paler than the soil its small stones are. */
-const EARTH_STONES = 0.6;
+const EARTH_STONES = 0.25;
 const EARTH_RIM = Object.freeze([0.1, 0.8]);
 /** How far, in edge value, noise pushes that rim in and out. */
 const EARTH_RIM_SPREAD = 0.4;
@@ -67,8 +70,9 @@ export function createShadeMaterial() {
  * @param {'earth'|'cobble'|'flagstone'} layer
  * @param {{ color: THREE.Texture, normal: THREE.Texture, arm: THREE.Texture }} set
  * @param {string} stoneStyle the settlement's stone, for the tint
+ * @param {number} [townSnow] the snow its biome always holds, 0..1 (SettlementClimate)
  */
-export function createPavingMaterial(layer, set, stoneStyle) {
+export function createPavingMaterial(layer, set, stoneStyle, townSnow = 0) {
   const material = new THREE.MeshStandardNodeMaterial({
     // Earth's tone outside the WSC window: the town's ground, as the walls' feet are there.
     color: layer === 'earth'
@@ -104,17 +108,19 @@ export function createPavingMaterial(layer, set, stoneStyle) {
   // Colour, relief and occlusion all from one untiled pair of frames, or the relief alone still tiles.
   const surface = untiledPavingSamples(set, uv());
   const proud = surface.arm.r.mul(0.38).add(grain.mul(0.58)).add(0.04);
+  const lying = streetSnow(proud, spread, uniform(townSnow));
   if (layer === 'earth') {
     const rim = attribute('pavingEdge', 'float').add(grain.sub(0.5).mul(EARTH_RIM_SPREAD));
     material.opacityNode = smoothstep(...EARTH_RIM, rim).oneMinus().mul(EARTH_COVER);
     material.transparent = true;
     material.depthWrite = false;
   } else {
-    material.opacityNode = step(cut, proud);
+    // Snow fills the gaps of the broken border, or its rim stands as a dark line in the white.
+    material.opacityNode = step(cut, proud.max(lying.mul(1.5)));
     material.alphaTest = 0.5;
   }
   material.normalNode = normalMap(surface.normal.rgb, vec2(material.normalScale));
-  material.aoNode = surface.arm.r;
+  material.aoNode = mix(surface.arm.r, 1, lying);
   // Paving lies flat open to the rain: stone's darkening and wet gloss, so a
   // street in the rain reads wet rather than only foggy.
   // With the wetness field on, the street is as wet as the ground it is laid on.
@@ -139,14 +145,31 @@ export function createPavingMaterial(layer, set, stoneStyle) {
     laidColour = mix(laidColour, townEarthNode('pavingSoil').mul(grain.mul(0.5).add(0.75)).mul(SOIL_TONE), sunk.max(drifted));
   }
   const wet = wetTownSurface(laidColour, surface.arm.g, float(1), family);
-  material.colorNode = wet.color;
-  material.roughnessNode = wet.roughness;
+  const coat = snowCoat(positionWorld, normalWorldGeometry, lying);
+  const snowed = blendCoat(
+    { color: wet.color, roughness: wet.roughness, normal: material.normalNode },
+    { color: townSnowColour(float(1)).mul(coat?.tint ?? vec3(1)), roughness: float(0.7).add(coat?.roughness ?? 0), normal: coat?.normal() },
+    lying,
+  );
+  material.colorNode = snowed.color;
+  material.roughnessNode = snowed.roughness;
+  material.normalNode = snowed.normal;
   const shade = buildingShadeEmission(material.colorNode, { fill: pavingFillGain(), bounce: pavingBounceGain() });
   // Stones proud of their joints, polished by feet, take the evening's damp; soil does not shine.
   material.emissiveNode = layer === 'earth' ? shade
-    : shade.add(lampGlint(normalWorld, smoothstep(0.35, 0.85, surface.arm.r).mul(spread(NOISE.patch, 0.35).mul(0.8).add(0.2))));
+    : shade.add(lampGlint(normalWorld, smoothstep(0.35, 0.85, surface.arm.r).mul(spread(NOISE.patch, 0.35).mul(0.8).add(0.2)).mul(lying.oneMinus())));
   material.name = `settlement-paving-${layer}-${set.name}`;
   return material;
+}
+
+/**
+ * Where snow lies on a street: whole along its borders, trodden thin down the middle, where the stones that stand proud
+ * come through in patches. `townSnow` is what the town's biome always holds.
+ */
+function streetSnow(proud, spread, townSnow) {
+  const trodden = smoothstep(0.25, 0.85, attribute('pavingEdge', 'float')).oneMinus();
+  const worn = trodden.mul(spread(NOISE.patch, 0.4).mul(0.55).add(proud.mul(0.35)));
+  return smoothstep(0.12, 0.5, townSnowAmount(townSnow).sub(worn));
 }
 
 /**

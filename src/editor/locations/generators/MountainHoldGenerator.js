@@ -30,8 +30,10 @@ const P = (x, y, z) => ({ x, y, z });
 const ALONG_Z = Math.PI / 2;
 const WARM = '#ffb066';
 /** The wells that let the day in, through the vault and over the galleries: half their width and length, and the light each brings. */
-const NAVE_WELL = Object.freeze({ x: 5.6, halfWidth: 1.5, halfLength: 2.6, intensity: 4.6, range: 27 }), GALLERY_WELL = Object.freeze({ halfWidth: 0.7, halfLength: 1.5, intensity: 3.4, range: 14 });
-const DAY = Object.freeze({ tint: '#dfe8fa', top: 29, beam: 0.12, pane: 1.5 });
+const NAVE_WELL = Object.freeze({ x: 5.6, halfWidth: 1.5, halfLength: 2.6, intensity: 2.6, range: 27 }), GALLERY_WELL = Object.freeze({ halfWidth: 0.7, halfLength: 1.5, intensity: 2.2, range: 14 });
+/** Light that reaches the nave from nothing one can see: a breath of it, or it drowns the fires and the wells. */
+const UNSEEN = 0.22;
+const DAY = Object.freeze({ tint: '#c4dcff', top: 29, beam: 0.12, pane: 1.5, spread: 4 });
 /** The dwellings along the galleries: metres from one to the next, and the size of their fronts. */
 const DWELLING = Object.freeze({ pitch: 6, width: 5.3, height: 4 });
 
@@ -134,8 +136,8 @@ export function generate(b, params) {
   emitRadialArch(b, 'carved', P(-5.2, 7.7, -15), P(5.2, 7.7, -15), 3.3, 1.0, 1.35, 15, {
     pointed: 0.2, tint: 0xe6e3de, keystoneTint: 0xf4f0ea, irregular: 0.04,
   });
-  b.light(P(0, 10.5, -10.5), '#a4b2c6', 1.25, 26, { flat: true });
-  b.light(P(0, 3.2, -10.5), '#9aa6b8', 0.55, 22, { flat: true });
+  b.light(P(0, 10.5, -10.5), '#7f9cc8', 1.25 * UNSEEN, 26, { flat: true });
+  b.light(P(0, 3.2, -10.5), '#7f9cc8', 0.55 * UNSEEN, 22, { flat: true });
 
   // --- The avenue ---------------------------------------------------------
   const leftVariants = ['structural', 'alcove', 'heritage', 'chasm-heritage', 'engineering', 'alcove', 'storage'];
@@ -210,22 +212,27 @@ export function generate(b, params) {
 
   // Compound vaulted nave ceiling ribs, diagonal groin ribs, bosses, and intentional lighting rhythm.
   buildVaultedCeiling(b, bays, { rowX, height, vaultRise, avenueZ, halfLength });
-  b.light(P(0, 7.6, -12), '#cbbba8', 1.25, 20, { flat: true });
+  b.light(P(0, 7.6, -12), '#7f9cc8', 1.25 * UNSEEN, 20, { flat: true });
   for (let i = 0; i < bays.length; i += 1) {
     const z = bays[i];
-    b.light(P(0, height + vaultRise * 0.56, z), i % 2 === 0 ? '#cfc0ad' : '#b2bbca', 1.48, 26, { flat: true });
-    b.light(P(0, 3.2, z), '#9ca8ba', 0.48, 22, { flat: true });
+    b.light(P(0, height + vaultRise * 0.56, z), '#7f9cc8', 1.48 * UNSEEN, 26, { flat: true });
+    b.light(P(0, 3.2, z), '#7f9cc8', 0.48 * UNSEEN, 22, { flat: true });
   }
   for (const { x, y, z, halfWidth: half, halfLength: long, intensity, range, floor } of wells) {
     b.prop('glow', box(half * 2, 0.1, long * 2, P(x, DAY.top - 0.7, z)), DAY.tint, DAY.pane);
-    b.light(P(x, y, z), DAY.tint, intensity, range, { flat: true });
+    b.light(P(x, y, z), DAY.tint, intensity, range, { radius: DAY.spread, dynamic: false });
     b.shaft(P(x, DAY.top - 1, z), P(x, floor, z), half * 2, DAY.tint, DAY.beam);
   }
   new CarvedHomes(b, params).draw(dwellings);
+  // A fire at every other pillar, left and right in turn, so that light and dark take turns down the nave.
+  for (const [i, z] of bays.entries()) {
+    if (i === 2) continue;
+    brazier(b, P((i % 2 ? 1 : -1) * (rowX - 2.9), 0, z), { tint: '#ffb56a', intensity: 9, range: 19, trimMaterial: 'carved', bronzeRim: true });
+  }
   // Intentional threshold braziers at chasm approach rather than a uniform runway line on every bay.
   for (const sign of [-1, 1]) {
     brazier(b, P(sign * (rowX - 2.9), 0, bays[2] - 4), {
-      tint: '#ffd098', intensity: 6.8, range: 26, size: 1.08, trimMaterial: 'carved', bronzeRim: true,
+      tint: '#ffb56a', intensity: 10, range: 26, size: 1.08, trimMaterial: 'carved', bronzeRim: true,
     });
   }
 

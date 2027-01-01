@@ -17,9 +17,9 @@ test('a snowstorm whitens the ground over buildSeconds and it melts over meltSec
   assert.equal(run(cover, 60, 1.6), 1, 'a QA gain above 1 never overfills');
   near(run(cover, 300, 0), 0.5);
   near(run(cover, 300, 0), 0);
-  // A flurry holds the cover at its own level.
-  near(run(cover, 3600, 0.4), 0.4);
-  assert.equal(cover.update(0, 1), 0.4, 'no time, no change');
+  // A flurry thinner than `coveringFall` leaves a part cover, and a steady fall the whole.
+  near(run(cover, 3600, 0.2), 0.5);
+  assert.equal(cover.update(0, 1), 0.5, 'no time, no change');
 });
 
 test('snow country keeps what fell', () => {
@@ -33,7 +33,7 @@ test('snow country keeps what fell', () => {
 
 test('a snapped storm starts at its steady state', () => {
   const cover = new SnowCover();
-  assert.equal(cover.snap(0.8), 0.8);
+  assert.equal(cover.snap(0.1), 0.25);
   assert.equal(cover.snap(2), 1);
   assert.equal(cover.snap(0), 0);
   assert.equal(cover.snap(Number.NaN), 0);

@@ -10,6 +10,7 @@ import * as THREE from 'three/webgpu';
 import { materialColor } from 'three/tsl';
 import { createInstancedRenderers, disposeInstancedRenderers } from '../../../stylized/lod/StylizedLodRuntime.js';
 import { normalizeProceduralRecipe } from '../../../workshop/ProceduralAssetStore.js';
+import { createTownSnowMaterial } from '../snow/TownSnowMaterial.js';
 import { snowSettlementMaterial } from './SettlementSnow.js';
 import { createWorkshopMaterials, hasPlasterWalls } from '../../../workshop/ProceduralWorkshopMaterials.js';
 import { withWorkshopSurfaceOverrides } from '../../../workshop/ProceduralWorkshopSurfaceOverrides.js';
@@ -311,6 +312,7 @@ export class SettlementPrototypePool {
     // set, and the stone set on them stretched into flat grey swirls (2026-12-01 A/B).
     const part = packed => {
       const geometry = geometryFrom(packed);
+      if (packed.slot === 'snow') return { slot: 'snow', geometry, material: this.canon.acquire(entry, 'roof-snow', createTownSnowMaterial) };
       if (!relief.has(packed.slot)) {
         geometry.deleteAttribute('houseRelief');
       } else if (!geometry.hasAttribute('houseRelief')) {

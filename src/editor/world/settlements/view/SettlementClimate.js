@@ -3,7 +3,9 @@ import { NEUTRAL_CHARACTER } from '../../../stylized/surfaceCharacter/characterR
 /** A town's centre and a ring round it, in cells, so one on a biome border takes the share it is in. */
 const RING = Object.freeze([[0, 0], [12, 0], [-12, 0], [0, 12], [0, -12]]);
 
-function landTiles(generator, settlement, sampler = 'sampleTile') {
+/** The biomes beneath the streets: a large town's own tiles are all street. */
+function landTiles(generator, settlement) {
+  const sampler = typeof generator?.sampleBiome === 'function' ? 'sampleBiome' : 'sampleTile';
   if (typeof generator?.[sampler] !== 'function') return [];
   return RING.map(([dx, dz]) => generator[sampler](settlement.cellX + dx, settlement.cellZ + dz))
     .filter((tile) => Number.isInteger(tile) && tile !== 0);
@@ -19,11 +21,9 @@ export function townSnow(generator, settlement, snowGroundByTile) {
 
 /**
  * What those biomes grow and settle on walls: `[moss, grime, wear]` (biome-looks `building`).
- * Asks for the biome beneath the streets: a large town's own tiles are all street.
  */
 export function townBuildingCharacter(generator, settlement, characterByTile) {
-  const sampler = typeof generator?.sampleBiome === 'function' ? 'sampleBiome' : 'sampleTile';
-  const tiles = characterByTile?.length ? landTiles(generator, settlement, sampler) : [];
+  const tiles = characterByTile?.length ? landTiles(generator, settlement) : [];
   return tiles.length
     ? NEUTRAL_CHARACTER.map((neutral, i) => mean(tiles.map((tile) => characterByTile[tile * 3 + i] ?? neutral)))
     : NEUTRAL_CHARACTER;

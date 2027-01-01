@@ -89,7 +89,7 @@ test('the drift origin is exact at planet scale and seamless as the window steps
 });
 
 test('SnowCover hands over to the melt pattern only while thawing, and QA can hold a thaw', () => {
-  const cover = new SnowCover({ buildSeconds: 10, meltSeconds: 10, holdShare: 0.3, meltPhaseSeconds: 2 });
+  const cover = new SnowCover({ buildSeconds: 10, coveringFall: 0.4, meltSeconds: 10, holdShare: 0.3, meltPhaseSeconds: 2 });
   for (let i = 0; i < 20; i++) cover.update(1, 1, 0);
   assert.equal(cover.value, 1);
   assert.equal(cover.melting, 0, 'building never melts');
