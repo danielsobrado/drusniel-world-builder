@@ -77,7 +77,7 @@ test('procedural bark samples undeformed positions even on translated, swaying i
   mesh.setMatrixAt(0, new THREE.Matrix4().makeTranslation(100, 20, -30));
   const shader = buildShader(mesh);
   const assignments = [...shader.vertexShader.matchAll(/varyings\.(\w+) = position;/g)].map(m => m[1]).filter(n => n !== 'positionLocal');
-  assert.ok(assignments.some(name => shader.fragmentShader.includes(`${name}.yz`)), 'projection must interpolate the original position attribute');
+  assert.ok(assignments.some(name => shader.fragmentShader.includes(`${name}.zy`)), 'projection must interpolate the original position attribute');
   assert.doesNotMatch(shader.fragmentShader, /texture(?:Sample|Load)\([^;]*positionLocal\./);
 });
 
