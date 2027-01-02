@@ -3,6 +3,8 @@
 **The night of January 1, 2027 was run:** [results](../reports/frame-budget/night-run-2027-01-02.md), and [item 116](#116-after-the-night-run--what-to-time-again) holds what to time again. The run list is `night-run/run-list.md` on the branch `claude/project-thread-1izmuw`, with the script that runs it beside
 it. Item 110 comes first. The branch is not for `main`.
 
+**Next to run: [item 117](#117-speed-runs-on-the-rtx-5050-laptop)**, 48 speed runs, on the RTX 5050 laptop only. Its scripts are in `main`.
+
 **Burg 18 changed on 2026-12-16.** It lies in Umbra'kor, whose towns now show only a gate. The QA fixtures build it
 above ground, with 1,006 buildings instead of 983, its main streets on the map's roads. An A/B on it, or on any other
 town, needs both commits on the same side of that change.
@@ -3220,7 +3222,8 @@ were trimmed and levelled offline but not heard in game.
 - Added 2026-12-31. Preconditions as item 82. A is the commit before "Prepare street-level houses before ordinary streaming", B is that commit. Cold browser profile for each run.
 - **Run:** `npm run qa:perf -- --headed --qa settlement-approach --burg 21 --warmup 10 --duration 12 --settle --gpuTimings 1 --out tmp/street-tier/<arm>-<n>.json`, order A B B A.
 - **Passes if** `townStreetReadyP95Ms` falls (3.9–6.0 s when last measured), with frame p95 and `streamedDrawAtomicOverrunMs` level within the spread of the two A runs. No house is missing or drawn twice while it changes.
-- **If it is worse:** drop the priority in `SettlementPrototypePool.createTier`.
+- **If it is worse:** `streetTierFirst: false` in `config/frame-architecture.yaml`, then `node scripts/generate-frame-architecture.mjs`.
+- **Since 2027-01-02** `?streetTierFirst=0` is A and `=1` is B, on one commit. It is timed in item 117.
 
 ### 100. Street culling house by house · Hatleham
 
@@ -3302,7 +3305,9 @@ were trimmed and levelled offline but not heard in game.
   then the same with `?groveTrees=1`. They are lighter than the trees they stand in for, so refuse any loss beyond the spread.
 - **If they look or cost worse:** `groveBiomes: []` in `config/labs.yaml`.
 
-### 106. Newer House Lab in towns · looks and cost
+### 106. Newer House Lab in towns · looks and cost — dropped 2027-01-02, replaced by newer versions
+
+- The library has moved on several times since, so the two versions compared here are no longer used. Not run.
 
 - Added 2026-12-31 with the pin `ebabb91` ([houses track](../plans/libraries/lab-integration-houses-2027-01-01.md)). Preconditions as item 82. No switch compares the two: A is `4e042cc4e`, the commit before the pin moved, B the
   commit that added this item. Run `npm ci` after each checkout, and check that `node_modules/@drusniel/procedural-house` changed.
@@ -3475,6 +3480,32 @@ were trimmed and levelled offline but not heard in game.
   chimneys and walls that were cut open within 0.5 m of the eye: the walking camera's near plane now comes in to 0.12 m beside solids. Watch for z-fighting of far things
   while standing beside a wall outdoors.
 - **Measured admission** was only timed with two shadow cascades, in town. Time it with the shipped one cascade before it is switched on, and check that it adds no reads to normal play (item 110).
+
+### 117. Speed runs on the RTX 5050 laptop
+
+- Added 2027-01-02. The user runs these on the laptop (`C:\Development\drusniel-world-builder`), not on the desktop. Not run yet. They replace the timings of items 99, 102 and 116.
+- **48 runs** of `scripts/long-runs/plan.mjs`, 8 for each comparison (A B B A B A A B): 3 warm-ups, water batches, all GPU switches, measured admission (1 for reads, 8 for cost),
+  V06, street houses first, and 2 each in the towns of giants (293) and rakhnids (364). `npm run qa:long-runs -- --list` prints them.
+- **Before:** the user has said the laptop is free; on mains power, sleep off, other browsers and programs closed; no QA server on 5270–5279. `npm ci`.
+- **Run:** `$env:QA_BROWSER_CHANNEL='chrome'; npm run qa:long-runs -- <full sha>`. Try `--only 116-admission-reads` first, which is one run. It opens windows that need the focus.
+- **It goes on** where it stopped with the same commit. An empty file `STOP` in `tmp/long-runs/<sha>/` ends it after the present run.
+- **It leaves out by itself** runs on the Intel graphics, runs that lost the focus, and runs whose processor speed was 15 % off the others: this laptop halves it under load. If most runs of a
+  comparison are left out, let it cool and run again. Never compare its times with the desktop's.
+- **Read** `tmp/long-runs/<sha>/summary.md`:
+
+| Comparison | Passes if | Then |
+|---|---|---|
+| `116-water-storm` | p50 and p95 not slower than the noise | `gpuWaterBatches: true` in `config/frame-architecture.yaml` and its generator; if not, leave it off |
+| `116-gpu-coast` | p95 not slower; more GPU time alone is only a note | If p95 is slower, find the switch one by one |
+| `116-admission-reads` | nothing is read back from the graphics card | If it reads, it stays off and the next row decides nothing |
+| `116-admission-town` | GPU p50 and p95 within noise | `measuredGpuAdmission` on in `config/render-enhancements.yaml` |
+| `116-v06-forest` | GPU p50 within +0.5 ms, p95 within noise; then read GPU p95 (+0.75) and CPU p95 (+0.3) in the table by hand, as in item 68 | The pictures below, then V06 on in `editor.config.yaml` |
+| `99-street-first` | houses ready sooner, p95 and over-budget time level | If worse, item 99 says how to turn it off |
+| `102-people-293`, `-364` | frame p50 at 16.7 ms or less | Only a note: there is nothing to compare with |
+
+- **V06 pictures,** only if its timing passes: serve the commit with `node scripts/serve-world-visual-snapshot.mjs <sha> 5271`, then for `off` and `V06`
+  `npm run qa:look -- --url http://127.0.0.1:5271 --only core-deciduous-off-12,core-rainforest-off-12,edge-deciduous-grassland-off-12,core-taiga-snow-12 --vegetationResponse <arm> --out tmp/v06-look/<arm>`.
+- **Afterwards:** a dated report in `docs/reports/frame-budget/` with the summary's tables, the result here and in [status](../status.md), and no server left on 5271.
 
 ## Findings waiting for the 0B report
 

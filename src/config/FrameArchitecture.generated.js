@@ -15,6 +15,7 @@ export default {
   "gpuForestPaint": true,
   "townPredict": true,
   "townTiers": true,
+  "streetTierFirst": true,
   "reuseDraws": true,
   "drawCosts": true,
   "street": {

@@ -78,6 +78,7 @@
     "bake:visual-surfaces": "node scripts/bake-visual-surfaces.mjs --config config/visual-realism.yaml --out tmp/visual-realism/bakes",
     "qa:perf": "node scripts/run-perf-qa.mjs",
     "qa:perf:windows": "node scripts/run-perf-qa-windows.mjs",
+    "qa:long-runs": "node scripts/long-runs/run.mjs",
     "qa:perf:matrix": "node scripts/run-perf-matrix.mjs",
     "qa:perf:parse": "node scripts/parse-perf-qa.mjs",
     "qa:postprocessing": "node scripts/run-post-processing-qa.mjs",

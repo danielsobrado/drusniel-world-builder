@@ -448,7 +448,7 @@ export class SettlementPrototypePool {
       this.groups.add(mesh);
     }
     // A street tier replaces the shell on screen; behind ordinary streaming it waited seconds after it was built.
-    const priority = entry.owner ? DRAW_PRIORITY.CRITICAL : undefined;
+    const priority = frame.streetTierFirst && entry.owner ? DRAW_PRIORITY.CRITICAL : undefined;
     if (!this.publications.stage(result, null, false, priority)) this.stage(meshes);
     return result;
   }

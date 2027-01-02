@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 const source = new URL('../config/frame-architecture.yaml', import.meta.url);
 const target = new URL('../src/config/FrameArchitecture.generated.js', import.meta.url);
 const config = JSON.parse(readFileSync(source, 'utf8'));
-for (const name of ['labBatchTouches', 'grassRecovery', 'grassCache', 'stagedExit', 'streetProbe', 'gpuTrimGroups', 'gpuWaterBatches', 'gpuTerrainLayers', 'gpuMeadowRanks', 'gpuWallClip', 'gpuTownRows', 'gpuStoneGroups', 'gpuStreetGrid', 'crowdDirtyRows', 'gpuMeadowOrigins', 'gpuForestPaint', 'streetCull', 'townPredict', 'townTiers', 'reuseDraws', 'drawCosts']) {
+for (const name of ['labBatchTouches', 'grassRecovery', 'grassCache', 'stagedExit', 'streetProbe', 'gpuTrimGroups', 'gpuWaterBatches', 'gpuTerrainLayers', 'gpuMeadowRanks', 'gpuWallClip', 'gpuTownRows', 'gpuStoneGroups', 'gpuStreetGrid', 'crowdDirtyRows', 'gpuMeadowOrigins', 'gpuForestPaint', 'streetCull', 'townPredict', 'townTiers', 'streetTierFirst', 'reuseDraws', 'drawCosts']) {
   if (typeof config[name] !== 'boolean') throw new Error(`Invalid switch ${name}`);
 }
 for (const [group, fields] of Object.entries({
