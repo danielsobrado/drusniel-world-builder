@@ -1,4 +1,5 @@
 export const RENDER_ENHANCEMENT_DEFAULTS = Object.freeze({
+  naturalTracks: false, regionalAir: false, shrubGroups: false,
   detailVisibility: false, detailTurnMarginDegrees: 12, detailLevels: false, detailMaxErrorPixels: 1, shadowCascades: 1, snowRelief: true, roadsideLanterns: false,
   // Near-band tree crowns cast sun shadows. Off: the cost and the crowns' own self-shadowing are unmeasured.
   crownShadows: false,
@@ -131,6 +132,10 @@ export function resolveRenderEnhancements(source = {}, search = '', { mobile = f
     surfaceAnisotropy: { ...RENDER_ENHANCEMENT_DEFAULTS.surfaceAnisotropy, ...source.surfaceAnisotropy },
     waterReflections: { ...RENDER_ENHANCEMENT_DEFAULTS.waterReflections, ...source.waterReflections } };
   const params = new URLSearchParams(search);
+  for (const key of ['naturalTracks', 'regionalAir', 'shrubGroups']) {
+    if (typeof value[key] !== 'boolean') throw new TypeError(`${key} must be a boolean.`);
+    if (['0', '1'].includes(params.get(key))) value[key] = params.get(key) === '1';
+  }
   if (params.has('gpuDetailRows')) value.gpuDetailRows = params.get('gpuDetailRows') === '1';
   if (typeof value.gpuDetailRows !== 'boolean') throw new TypeError('gpuDetailRows must be a boolean.');
   const detail = value.gpuDetailBudget;

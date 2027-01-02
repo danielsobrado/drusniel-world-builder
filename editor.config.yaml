@@ -350,6 +350,14 @@ terrain:
   sculptStrength: 1.25
   smoothFactor: 0.45
 stylizedSurface:
+  biomeStyle:
+    controlTrailWidth: 0.038
+    air:
+      start: 20
+      end: 105
+      gain: {temperate: 0.04, boreal: 0.08, tropical: 0.12, coastal: 0.04, wetland: 0.12, arid: 0.02, alpine: 0.02}
+      canopyBoost: 0.04
+    shrubs: {patchMeters: 18, dominantShare: 0.70, scaleVariation: 0.15}
   # Enable hierarchy with the validated V04 atlas, detail with the published packs.
   closeFoliage:
     tone: true
@@ -2871,7 +2879,7 @@ stylizedSurface:
       enabled: true
       scale: 0.018
       level: 0.08
-      width: 0.038
+      width: 0.020
       softness: 0.035
       warp: 0.9
       clearThreshold: 0.42

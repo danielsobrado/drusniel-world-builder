@@ -148,6 +148,7 @@ export class SunHazeFog {
     this.presence = uniform(1);
     /** 1 while the sky's own fog is active, scaled by the weather; 0 underwater. */
     this.aerialScale = uniform(1);
+    this.middleGain = uniform(0);
     const toFragment = positionWorld.sub(cameraPosition);
     const distance = length(toFragment);
     const direction = toFragment.div(max(distance, 1e-3));
@@ -162,7 +163,13 @@ export class SunHazeFog {
     const thin = airColumnNode({ rise: max(toFragment.y, 0), settings });
     // Aerial haze attenuates the light that already made it through the distance fog.
     const extinction = mix(densityFogFactor(this.density.mul(thin)), 1, aerial);
-    this.node = fog(color, extinction.mul(perspective));
+    let amount = extinction;
+    if (settings.middle) {
+      const band = smoothstep(settings.middle.start, settings.middle.end, distance.mul(outdoors));
+      const roomLeft = max(float(settings.aerialMax).sub(extinction), 0);
+      amount = extinction.add(roomLeft.mul(band).mul(this.middleGain).mul(thin));
+    }
+    this.node = fog(color, amount.mul(perspective));
     scene.fogNode = this.node;
   }
 
@@ -180,9 +187,11 @@ export class SunHazeFog {
   }
 
   /** Follow `scene.fog` (colour, density, and which fog is active). */
-  sync({ sunPresence = 1, densityScale = 1, overcast = 0 } = {}) {
+  sync({ sunPresence = 1, densityScale = 1, overcast = 0, middleAir = 0, forestShare = 0 } = {}) {
     this.lid.value = Math.max(0, Math.min(1, overcast));
     const active = this.scene.fog;
+    const gain = middleAir + forestShare * (this.settings.middle?.canopyBoost ?? 0);
+    this.middleGain.value = active === this.skyFog ? gain * (1 - this.lid.value) : 0;
     this.exterior.value = active === this.skyFog ? 1 : 0;
     if (!active) {
       this.density.value = 0;

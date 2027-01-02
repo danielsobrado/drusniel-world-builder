@@ -50,7 +50,10 @@ function numbers(source, ranges, path) {
 export function resolveWalkingView(source, search = '') {
   const params = new URLSearchParams(search), view = {};
   for (const [part, ranges] of Object.entries(RANGES)) {
-    const settings = numbers(source?.[part], ranges, part), asked = params.get(part);
+    const row = source?.[part];
+    const control = part === 'softBackground' && params.get('walkingFocus') === '0';
+    const settings = numbers(control ? { ...row, ...row?.control } : row, ranges, part);
+    const asked = params.get(part);
     const enabled = asked === '1' || asked === '0' ? asked === '1' : source[part].enabled === true;
     view[part] = enabled ? settings : null;
   }

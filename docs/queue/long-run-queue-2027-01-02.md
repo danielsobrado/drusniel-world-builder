@@ -3592,6 +3592,13 @@ were trimmed and levelled offline but not heard in game.
 - **Passes if** no walk of `after` has `everInside`, every cap lies on its rock in the pictures, and hitches and CPU p95 on B are not above A by more than the noise.
 - **Afterwards:** take `glacier`, `tundra` and `stonehold-mountains` again if the log's `REFERENCE` lines say their camera stands inside a crag.
 
+### 123. Walking focus, paths, air and shrub groups
+
+- A is `a8c7d3451`. B is the commit "Improve walking focus, natural tracks, regional air and shrub patches". Follow item 82 preconditions. Use native WebGPU and preserve the original poses. Run when the PC is free.
+- Serve each revision with `node scripts/serve-world-visual-snapshot.mjs <sha> 5271`. For each arm save the originals before replacing files. Run `npm run screenshots -- --url http://localhost:5271/ --only forest-deciduous,forest-rainforest-dusk,grassland-morning,coast-storm`. Confirm the capture metadata matches the served revision. Use the matching checkout for publishing final JPEG and Markdown pairs.
+- B controls on a fresh page are `?walkingFocus=0&naturalTracks=0&regionalAir=0&shrubGroups=0`. Remove one parameter at a time. Compare `?softBackground=0` separately. Check near foliage, LOD outlines, bare tread width and first upright blades, mist under cloud, room entry and a second seed. Confirm no authored road or navigation change.
+- Time `npm run qa:perf -- --headed --url http://localhost:5271/ --qa chunk-cross --pose core-rainforest --warmup 40 --duration 12 --gpuTimings 1 --gpuTimingBurst 16 --vegetation-census` and repeat on the grassland route. Use three ABBA blocks and the [biome plan](../plans/rendering/biome-visual-quality-2027-01-02.md) gates. No new walking compiles or drops. Record p95, memory, worst turn, raw votes and any control regressions.
+
 ## Findings waiting for the 0B report
 
 Recorded 2026-12-01, from reading the code at `1643ea82` (nothing run):
