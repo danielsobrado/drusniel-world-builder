@@ -10,8 +10,9 @@ test('a bark-profile trunk dresses the profile\'s measured mean as its shader do
   const source = { color: new THREE.Color(1, 0, 0) };
   const mean = authoredBarkMean({ source, barkTextures: { profile: 'p' },
     atlasColor: null, profileColors: { p: { decoded: [0.2, 0.4, 0], height: 0.4 } } });
-  // mix(source, decoded * 1.35, 0.72) * (height * 0.45 + 0.68)
-  assert.deepEqual(round(mean), [0.86 * (0.28 + 0.72 * 0.27), 0.86 * 0.72 * 0.54, 0].map((v) => +v.toFixed(5)));
+  // mix(source, decoded * 1.38, 0.72) * (height * 0.64 + 0.48)
+  const shade = 0.4 * 0.64 + 0.48;
+  assert.deepEqual(round(mean), [shade * (0.28 + 0.72 * 0.2 * 1.38), shade * 0.72 * 0.4 * 1.38, 0].map((v) => +v.toFixed(5)));
   assert.equal(authoredBarkMean({ source, barkTextures: { profile: 'unmeasured' }, profileColors: {} }), null);
 });
 

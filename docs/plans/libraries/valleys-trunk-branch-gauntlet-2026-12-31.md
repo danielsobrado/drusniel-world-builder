@@ -91,6 +91,48 @@ All three T2 sub-rounds ran on the RTX 4080 against the matched `3df282be7` Cont
 | **T2d** (`docs/qa/valleys-trunks-round-2/`) | `parentRadiusAt()` bound (`horizontal >= 0.45`, max `0.90 × parentRadius`) + monotonic taper | 4.5 vs 5.0 (1–2 A) | 4.0 vs 5.0 (0–3 A) | **3.5** vs 2.5–3.0 (**3–0 B**, **+0.5 to +1.0**) | 5.0–5.5 (tie) | `3.92 ms` / `76.7 FPS` (`ShadowMap p95: 0.370 ms`) | Keep default **off** per §2D gate; keep `parentRadiusAt()` & bare-twig pruning in opt-in `--branches` |
 | **T2e** (`a77831110` control) | Ascending-gated `sweep` + `sides <= 4` spike pruning | 5.0 vs **5.5** (0–3 A) | 4.5 vs **5.0** (0–3 A) | 3.5 vs **4.0** (0–3 A) | 5.0–6.0 (tie) | `3.96 ms` / `74.7 FPS` | **Reject & stop T2 offline post-process** — modifying `rings[0]` / tube normals on detached Valleys tubes creates horizontal collar seams; real branch collars & root buttresses must be built inside `@drusniel/procedural-valleys` |
 
+## 2E. Round T3 Results (`577b1e17e` + `b16d4e0ba` vs `?valleys=0` — Unanimous 3–0 Sweep)
+
+Matched RTX 4080 captures (`docs/qa/valleys-trunks-round-3/`, `assetIntegrity.ready: true`, `0` browser errors) comparing **A** (`?valleys=0`) vs **B** (current `main` Valleys with `flutes: 5` 3D buttressed trunks, upward `54°/50°/48°` boughs, high-contrast leaf atlas `toneBase: 0.08 / toneReach: 0.92`, deadwood trunk clearance `1.15`, soft blurred oval shadows, closer woods, and F1–F7/F9). **3/3 fresh blind critics** passed ballot validity (`3/3` tie on hidden control `pair-5`, `3/3` consistent on reversed noon repeat `pair-6`; all 3 on the same model family).
+
+| Pair | View | Critic 1 (a / b) A → B | Critic 2 (a / b) A → B | Critic 3 (a / b) A → B | Winner | Median Trunks (a) | Median Leaves & Crowns (b) |
+|---|---|---:|---:|---:|---|---:|---:|
+| 1 | `core-deciduous-off-12` (noon) | 4.0→**5.5** / 3.5→**6.5** | 4.5→**5.5** / 4.0→**6.8** | 4.0→**5.5** / 3.5→**6.5** | **B (3–0)** | **5.5** (+1.5 vs A, +2.0 vs baseline) | **6.5** (+3.0 vs A) |
+| 2 | `core-deciduous-off-18.6` (dusk) | 4.0→**5.5** / 3.5→**6.5** | 4.5→**5.5** / 4.0→**6.8** | 4.0→**5.5** / 3.5→**6.5** | **B (3–0)** | **5.5** (+1.5 vs A, +2.0 vs baseline) | **6.5** (+3.0 vs A) |
+| 3 | `core-deciduous-rain-12` (rain) | 4.0→**5.5** / 3.5→**6.5** | 4.5→**5.5** / 4.0→**6.5** | 4.0→**5.5** / 4.0→**6.5** | **B (3–0)** | **5.5** (+1.5 vs A, +2.0 vs baseline) | **6.5** (+2.5 vs A) |
+| 4 | Close-up crop (noon) | 4.0→**5.5** / 3.0→**6.5** | 4.2→**5.3** / 3.8→**6.5** | 3.5→**5.5** / 3.0→**6.0** | **B (3–0)** | **5.5** (+1.5 vs A, +2.5 vs baseline) | **6.5** (+3.5 vs A) |
+| 5 | Identical control (B vs B dusk) | 5.5/5.5 (`tie`) | 5.5/5.5 (`tie`) | 5.5/5.5 (`tie`) | **Valid tie (3/3)** | — | — |
+| 6 | Reversed repeat (`noon`) | 4.0→**5.5** / 3.5→**6.5** | 4.5→**5.5** / 4.0→**6.8** | 4.0→**5.5** / 3.5→**6.5** | **B (3–0, consistent)** | **5.5** | **6.5** |
+| 7 | `walk` close-up | 3.5→**5.0** / 3.5→**6.0** | 3.5→**5.5** / 4.8→**7.0** | 3.0→**4.5** / 3.5→**6.5** | **B (3–0)** | **5.0** (+1.5 vs A, +2.0 vs baseline) | **6.5** (+3.0 vs A) |
+
+- **Performance (`chunk-cross --speed walk`):** A (`?valleys=0`) = `71.6 FPS`, `dt p50: 12.4 ms`, `gpuP50: 5.15 ms`, `hitches: 17` vs B (Valleys) = `68.7 FPS`, `dt p50: 12.6 ms`, `gpuP50: 5.51 ms` (`+0.36 ms`), `hitches: 17`.
+- **Remaining gaps to push `5.5 / 6.5` → `8.0+ / 10` (unanimous across all 3 critics):**
+  1. **Abrupt horizontal dark/reddish base band** on lower foreground trunks (soften/break up the lower-trunk weathering band with noise/crevice height so there is no horizontal cutoff line).
+  2. **Stronger 3D root buttresses + deeper bark fissure normal/AO + crevice-hugging moss (T4)** and organically flared branch collars.
+  3. **Backlit leaf translucency (SSS) & finer secondary twigs** bridging limbs into leaf clusters.
+
+## 2F. Six-Round Full-Scene Gauntlet Results (R1–R6, 2027-01-02 — Unanimous 18–0 Sweep)
+
+Executed six single-variable full-scene polish rounds on top of `b16d4e0ba` (RTX 4080, archived in `docs/qa/valleys-trunks-round-6-full-scene/`):
+
+- **R1 (Horizontal trunk band fix + crevice moss):** Widened `LICHEN_GROWTH.edge` (`0.06 → 0.24`), capped lichen blend (`0.8 → 0.45`) in `barkCharacter.js`, added multi-frequency noise + bark-fissure cavity offset to `baseShade` in `barkWeathering.js`, and enabled `creviceMoss: true` in `editor.config.yaml`. Completely eliminated the sharp horizontal lower-trunk cutoff band.
+- **R2 (Bark fissure relief & crevice AO):** Deepened `PROFILE_HEIGHT_SHADE` (`[0.45, 0.68] → [0.64, 0.48]`, `PROFILE_ALBEDO_GAIN: 1.38`) and raised height bump (`0.025 → 0.048`) in `TreeBarkMaterial.js`.
+- **R3 (Stronger 3D fluted root buttresses):** Deepened `fluteDepth` (`oak: 0.42`, `beech/maple: 0.34`) and `flare` (`1.25 / 1.05 / 1.0`) in `config/valleys-trees.yaml` and rebaked `oak/beech/maple.glb` (zero extra triangles).
+- **R4 (Backlit crown translucency, internal AO & wet leaf sheen):** Raised `crownLighting` (`transmission: 0.86`, `rim: 0.68`, `clusterContrast: 0.72`, `skyGradient: 0.52`) and `foliageLighting` (`transmission: 0.92`, `rimGlow: 0.38/0.42`, `occlusionStrength: 0.68`, `minimumVisibility: 0.30`, `wetStrength: 0.72`) in `editor.config.yaml`.
+- **R5 (Velvety dappled woodland contrast):** Tuned `leafSunFleck: 0.65`, `leafShadeDepth: 1.72`, `shadowIntensity: 0.52` (keeping `leafShadowEdge: 0`, `shadowRadius: 4.0`, `shadowMapSize: 1024`, soft `0.32` smoothstep band).
+- **R6 (Full-scene 3-blind-critic verification, Pre-R1 `b16d4e0ba` vs Post-R5):** **3/3 valid ballots** (`3/3` tie on hidden control `pair-5`, `3/3` consistent on reversed repeat `pair-6`; all 3 on the same model family). **Unanimous 3–0 win on all 6 non-control pairs (18–0 total)**, **0 blockers**, and **lower GPU p50 (`5.30 ms` vs `5.51 ms`, `-0.21 ms`)**.
+
+| View | Winner | Trunks/Roots (a) Pre-R1 → R6 | Leaves/Crowns (b) | Color/Light/Shadows (c) | Full-Scene Cohesion (d) |
+|---|---|---:|---:|---:|---:|
+| `core-deciduous-off-12` (noon) | **R6 (3–0)** | 4.5 → **6.5** (+2.0) | **6.5** (C2: 6.8) | **7.1** (C1: 7.2) | **7.0** |
+| `core-deciduous-off-18.6` (dusk) | **R6 (3–0)** | 4.5 → **6.5** (+2.0) | **6.5** (C2: 6.9) | **7.3** (C3: 7.5) | **7.0** (C2: 7.1) |
+| `core-deciduous-rain-12` (rain) | **R6 (3–0)** | 4.5 → **6.5** (+2.0) | **6.5** (C2: 6.6) | **6.5** (C2: 6.8) | **6.5** (C2: 6.9) |
+| Close-up trunk & crown crop | **R6 (3–0)** | 4.0 → **6.5** (**+2.5**, C2: 7.0) | **6.0** (C2: 6.9) | **7.0** (C2: 7.1) | **6.6** (C2: 7.1) |
+| `walk` close-up | **R6 (3–0)** | 3.5 → **5.5** (+2.0, C2: 6.2) | **6.5** (C2: 6.7) | **6.8** (C2: 7.0) | **6.3** (C2: 6.7) |
+| `edge-deciduous-grassland` (standalone) | — | 5.0 (C2: 5.5) | **6.8** | **7.2** (C1: 7.3) | **6.6** (C2: 6.8) |
+
+- **Post-R6 bonus bugfix caught by all 3 R6 blind critics:** All 3 critics noticed **horizontally striated bark** on the ±X faces of thick oaks in `edge-grassland.png` and `walk.png`. Traced to `positionGeometry.yz` (instead of `zy`, Y-up) in `TreeBarkMaterial.js` (`sampleTreeBark` & `barkProjection`) — fixed immediately (`yz → zy`), `34/34` bark/Valleys/clearance tests pass. Impostor rebake (`npm run bake:impostors -- --headed`) pending once the other session's uncommitted collision work settles.
+
 **Root cause & key takeaways from the 3 blind critics:**
 1. **Walk close-up (`3–0` unanimous win for T2d):** Rounding primary boughs (`sides: 9`) eliminated the harsh faceted chisel/wedge overhang on the forward-facing dark limb and background-left fork, with zero GPU p50 regression (`3.92 ms` vs `3.89 ms`).
 2. **Why `pair-2` (hero upper-left horizontal branch crop) still showed a bulbous hump:** `addCollar` lifts `rings[1].center.y` upward by `sweep: 0.28` while `rings[0]` stays down at the trunk wall, creating an upward dome on horizontal branches right next to the trunk. Zeroing vertical `sweep` on near-horizontal boughs (or shifting `rings[0].center.y` smoothly) will close the last T2 gap.

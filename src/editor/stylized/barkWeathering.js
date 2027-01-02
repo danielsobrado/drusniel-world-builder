@@ -221,7 +221,13 @@ export function applyBarkWeathering(material, { settings }) {
   const prelimHeight = mix(local.y, positionWorld.y.sub(wsc.height), wsc.validity);
   const baseTop = gathered ? dirtReach(gathered.z).mul(settings.baseHeight) : float(settings.baseHeight);
   const baseAmount = gathered ? gathered.z.mul(settings.base).clamp(0, 0.9) : float(settings.base);
-  const baseShade = smoothstep(0, baseTop, prelimHeight).oneMinus().mul(baseAmount);
+  // Break the lower-trunk dampness with broad/micro noise and bark fissures so it climbs crevices
+  // organically rather than forming a horizontal band around the bole.
+  const baseHeightNoised = prelimHeight
+    .add(broad.sub(0.5).mul(0.75))
+    .add(micro.r.sub(0.5).mul(0.28))
+    .sub(groove.mul(0.38));
+  const baseShade = smoothstep(0, baseTop, baseHeightNoised).oneMinus().mul(baseAmount);
   // Rain runs down in streaks, so the bark darkens unevenly rather than as one flat soak.
   const runs = stylizedFbm2(vec2(around.mul(2.4), local.y.mul(0.18)).add(seed.mul(7)))
     .smoothstep(-0.4, 0.4).mul(0.6).add(0.4);

@@ -10615,13 +10615,13 @@
         "-tu",
         "color,normal"
       ],
-      "cacheKey": "51121a775ab8499da23d136976957ade3a1d47f47d2b9045eb61c9b5cf731212",
-      "sourceSha256": "bddbf19de0c6f695edf989ac8773ce697d9311cedfd79dc135581b7d4917b07d",
-      "outputSha256": "7898103c35b7a66053f34b731618f599a9185674f296bdb5e729380e261863e3",
+      "cacheKey": "eb867a8c736120fd57c06758cdd887bb69cad6b9466b97b32c7e97bb978fa3be",
+      "sourceSha256": "87f419c5f6f4f9006fca93d212a84bf339f004e0ada59d8feb5eea367f07abfc",
+      "outputSha256": "09100b3602558a3f0f00ea83d994baf5f0721948288fbd786b1986073735c0fe",
       "sourceBytes": 1065472,
-      "outputBytes": 463052,
-      "gzipBytes": 396693,
-      "brotliBytes": 393864,
+      "outputBytes": 463068,
+      "gzipBytes": 396709,
+      "brotliBytes": 393874,
       "sourceStats": {
         "scenes": 1,
         "nodes": 6,
@@ -10700,7 +10700,7 @@
             5.1628418
           ]
         },
-        "bufferBytes": 918300,
+        "bufferBytes": 918316,
         "logicalAccessorBytes": 440728,
         "logicalVertexBytes": 366244,
         "logicalIndexBytes": 74484,
@@ -10760,9 +10760,9 @@
         },
         "data": {
           "json": 4609,
-          "binary": 458296,
+          "binary": 458312,
           "buffers": {
-            "vertex": 196686,
+            "vertex": 196704,
             "index": 12519,
             "animation": 0,
             "transform": 0,
@@ -10797,13 +10797,13 @@
         "-tu",
         "color,normal"
       ],
-      "cacheKey": "97fa2ddb69e8d92c1f562013a2bee5579f538a8209c6950dbe6d60aefb0f49c2",
-      "sourceSha256": "da81179e14d0ec2cdc04cbe199e6400864556fea83edaf4b4e22e12da86c56e2",
-      "outputSha256": "f522af32c8881487c0809f8d321960aad60ad0e91707d59f7d77a046ca8aa4c0",
+      "cacheKey": "198b6f413f101f7e58487f161076cff2659ee63a32c0b11849152546f8807e5f",
+      "sourceSha256": "1201cc08e79c121c39355ed83bd43bfb4b0d53676a874ce20b5dea1935e707fd",
+      "outputSha256": "8560eb8e7a1a49c3c6a649656efdb0c23401888a4bb0e63f98b569f9d9ce2f6a",
       "sourceBytes": 859980,
-      "outputBytes": 374356,
-      "gzipBytes": 316576,
-      "brotliBytes": 314489,
+      "outputBytes": 374392,
+      "gzipBytes": 316597,
+      "brotliBytes": 314403,
       "sourceStats": {
         "scenes": 1,
         "nodes": 6,
@@ -10882,7 +10882,7 @@
             5.92944336
           ]
         },
-        "bufferBytes": 770328,
+        "bufferBytes": 770364,
         "logicalAccessorBytes": 383950,
         "logicalVertexBytes": 318934,
         "logicalIndexBytes": 65016,
@@ -10942,9 +10942,9 @@
         },
         "data": {
           "json": 4619,
-          "binary": 369592,
+          "binary": 369628,
           "buffers": {
-            "vertex": 169650,
+            "vertex": 169692,
             "index": 10943,
             "animation": 0,
             "transform": 0,
@@ -10979,13 +10979,13 @@
         "-tu",
         "color,normal"
       ],
-      "cacheKey": "b2f798325aa8902394fa95bf182ff4175fe3e81a41a41cc838f94a2e7cb2cc9e",
-      "sourceSha256": "d173d5a41e6ed0e97185cf7d279aeeb0b9a515a6057ee38e32cbad6d553942f0",
-      "outputSha256": "a71b57d7f990a173efa38decea308ef4ff9574c974a1b6b8330bfe120f0105de",
+      "cacheKey": "32f3fc4e6962bf869fa76b4f5d86ea65755d8bbcb3bdbc8eff0008cc60311f5c",
+      "sourceSha256": "9fd88c338c34099073c36c632ee1db23a24f99bbea43723823b1f23132612054",
+      "outputSha256": "f4ed52108927ee8ba23f5c534c2e0d61fd889eabeca7e968e2adb2386af61787",
       "sourceBytes": 890464,
-      "outputBytes": 412052,
-      "gzipBytes": 363154,
-      "brotliBytes": 360808,
+      "outputBytes": 412092,
+      "gzipBytes": 363188,
+      "brotliBytes": 360846,
       "sourceStats": {
         "scenes": 1,
         "nodes": 6,
@@ -11064,7 +11064,7 @@
             4.22143555
           ]
         },
-        "bufferBytes": 740920,
+        "bufferBytes": 740960,
         "logicalAccessorBytes": 319688,
         "logicalVertexBytes": 264860,
         "logicalIndexBytes": 54828,
@@ -11124,9 +11124,9 @@
         },
         "data": {
           "json": 4616,
-          "binary": 407292,
+          "binary": 407332,
           "buffers": {
-            "vertex": 142248,
+            "vertex": 142289,
             "index": 9243,
             "animation": 0,
             "transform": 0,
@@ -27610,14 +27610,14 @@
   ],
   "totals": {
     "sourceBytes": 213437872,
-    "outputBytes": 56751916,
-    "gzipBytes": 53068461,
-    "brotliBytes": 52892216,
+    "outputBytes": 56752008,
+    "gzipBytes": 53068532,
+    "brotliBytes": 52892178,
     "logicalSourceVertexBytes": 52139428,
     "logicalOutputVertexBytes": 25304890,
     "logicalSourceIndexBytes": 7744884,
     "logicalOutputIndexBytes": 7329252,
-    "savedBytes": 156685956,
-    "reductionRatio": 0.734106
+    "savedBytes": 156685864,
+    "reductionRatio": 0.734105
   }
 }

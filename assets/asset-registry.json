@@ -3670,7 +3670,6 @@
    ],
    "biomes": [
     "Cold desert",
-    "Hot desert",
     "Savanna"
    ],
    "bytes": 12044,
@@ -3723,7 +3722,6 @@
     "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[17]"
    ],
    "biomes": [
-    "Hot desert",
     "Savanna"
    ],
    "bytes": 13296,
@@ -20449,7 +20447,6 @@
     "src/editor/stylized/lod/treeAtlasColors.js"
    ],
    "biomes": [
-    "Hot desert",
     "Savanna",
     "terrain 32"
    ],
@@ -21015,6 +21012,7 @@
    ],
    "biomes": [
     "Cold desert",
+    "Hot desert",
     "Tundra",
     "terrain 32"
    ],
@@ -32597,7 +32595,7 @@
     "Temperate deciduous forest"
    ],
    "bytes": 859980,
-   "sha256": "da81179e14d0ec2cdc04cbe199e6400864556fea83edaf4b4e22e12da86c56e2",
+   "sha256": "1201cc08e79c121c39355ed83bd43bfb4b0d53676a874ce20b5dea1935e707fd",
    "triangles": 10836,
    "meshes": 4,
    "materials": 2,
@@ -32653,7 +32651,7 @@
     "Temperate deciduous forest"
    ],
    "bytes": 890464,
-   "sha256": "d173d5a41e6ed0e97185cf7d279aeeb0b9a515a6057ee38e32cbad6d553942f0",
+   "sha256": "9fd88c338c34099073c36c632ee1db23a24f99bbea43723823b1f23132612054",
    "triangles": 9138,
    "meshes": 4,
    "materials": 2,
@@ -32709,7 +32707,7 @@
     "Temperate deciduous forest"
    ],
    "bytes": 1065472,
-   "sha256": "bddbf19de0c6f695edf989ac8773ce697d9311cedfd79dc135581b7d4917b07d",
+   "sha256": "87f419c5f6f4f9006fca93d212a84bf339f004e0ada59d8feb5eea367f07abfc",
    "triangles": 12414,
    "meshes": 4,
    "materials": 2,
@@ -35088,7 +35086,6 @@
     "src/editor/stylized/lod/treeAtlasColors.js"
    ],
    "biomes": [
-    "Hot desert",
     "Savanna",
     "terrain 32"
    ],
@@ -35684,6 +35681,7 @@
    ],
    "biomes": [
     "Cold desert",
+    "Hot desert",
     "Tundra",
     "terrain 32"
    ],
@@ -49196,7 +49194,6 @@
    ],
    "biomes": [
     "Cold desert",
-    "Hot desert",
     "Savanna"
    ],
    "bytes": 8220,
@@ -49250,7 +49247,6 @@
     "editor.config.yaml: stylizedSurface.assets.groundDetailVariants[17]"
    ],
    "biomes": [
-    "Hot desert",
     "Savanna"
    ],
    "bytes": 8412,
@@ -52154,8 +52150,8 @@
    "biomes": [
     "Temperate deciduous forest"
    ],
-   "bytes": 374356,
-   "sha256": "f522af32c8881487c0809f8d321960aad60ad0e91707d59f7d77a046ca8aa4c0",
+   "bytes": 374392,
+   "sha256": "8560eb8e7a1a49c3c6a649656efdb0c23401888a4bb0e63f98b569f9d9ce2f6a",
    "triangles": 10836,
    "meshes": 4,
    "materials": 2,
@@ -52213,8 +52209,8 @@
    "biomes": [
     "Temperate deciduous forest"
    ],
-   "bytes": 412052,
-   "sha256": "a71b57d7f990a173efa38decea308ef4ff9574c974a1b6b8330bfe120f0105de",
+   "bytes": 412092,
+   "sha256": "f4ed52108927ee8ba23f5c534c2e0d61fd889eabeca7e968e2adb2386af61787",
    "triangles": 9138,
    "meshes": 4,
    "materials": 2,
@@ -52272,8 +52268,8 @@
    "biomes": [
     "Temperate deciduous forest"
    ],
-   "bytes": 463052,
-   "sha256": "7898103c35b7a66053f34b731618f599a9185674f296bdb5e729380e261863e3",
+   "bytes": 463068,
+   "sha256": "09100b3602558a3f0f00ea83d994baf5f0721948288fbd786b1986073735c0fe",
    "triangles": 12414,
    "meshes": 4,
    "materials": 2,

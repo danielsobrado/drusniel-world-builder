@@ -29,19 +29,19 @@ look: {toneBase: 0.08, toneReach: 0.92, twigShade: 0.32, barkGain: 3.1, barkRoug
 species:
   oak:
     turned: 0.35
-    shape: {leafSize: 0.70, leafDensity: 9.6, flutes: 5, fluteDepth: 0.28, flare: 1.05, branchAngle: 54, rise: 0.42}
+    shape: {leafSize: 0.70, leafDensity: 9.6, flutes: 5, fluteDepth: 0.42, flare: 1.25, branchAngle: 54, rise: 0.42}
     trees:
       - {name: oak-01, seed: 23, age: 1}
       - {name: oak-02, seed: 17, age: 1}
   beech:
     turned: 0.4
-    shape: {leafSize: 0.68, flutes: 5, fluteDepth: 0.22, flare: 0.85, branchAngle: 50, rise: 0.40}
+    shape: {leafSize: 0.68, flutes: 5, fluteDepth: 0.34, flare: 1.05, branchAngle: 50, rise: 0.40}
     trees:
       - {name: beech-01, seed: 2, age: 1}
       - {name: beech-02, seed: 7, age: 1}
   maple:
     turned: 0.2
-    shape: {leafSize: 0.66, flutes: 5, fluteDepth: 0.22, flare: 0.80, branchAngle: 48, rise: 0.42}
+    shape: {leafSize: 0.66, flutes: 5, fluteDepth: 0.34, flare: 1.0, branchAngle: 48, rise: 0.42}
     trees:
       - {name: maple-01, seed: 7, age: 1}
       - {name: maple-02, seed: 5, age: 1}

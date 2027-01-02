@@ -20,9 +20,9 @@ import { applySunGapOutdoorSolid } from './understoryShadowTransmittance.js';
 const colorNode = value => vec3(...new THREE.Color(value).toArray());
 
 /** How a bark-profile pair dresses the source colour: albedo gain and share, and the height's shade range. */
-const PROFILE_ALBEDO_GAIN = 1.35;
+const PROFILE_ALBEDO_GAIN = 1.38;
 const PROFILE_ALBEDO_SHARE = 0.72;
-const PROFILE_HEIGHT_SHADE = [0.45, 0.68];
+const PROFILE_HEIGHT_SHADE = [0.64, 0.48];
 const FALLBACK_PROFILE_COLOR = '#6b4a30';
 
 function profileBaseColor(source, sourceMap = null) {
@@ -88,7 +88,7 @@ export function barkPackedNormal(packed, coords) {
 /** Both projection and blend weights stay in the undeformed prototype frame. */
 export function sampleTreeBark(map, scale) {
   const weights = normalGeometry.abs().div(normalGeometry.abs().dot(vec3(1)).max(1e-5));
-  return texture(map, positionGeometry.yz.mul(scale)).mul(weights.x)
+  return texture(map, positionGeometry.zy.mul(scale)).mul(weights.x)
     .add(texture(map, positionGeometry.zx.mul(scale)).mul(weights.y))
     .add(texture(map, positionGeometry.xy.mul(scale)).mul(weights.z));
 }
@@ -124,7 +124,8 @@ function pbrBarkMaterial(source, surface) {
 
 function barkProjection(textures, scale, surface) {
   const weights = normalGeometry.abs().div(normalGeometry.abs().dot(vec3(1)).max(1e-5));
-  const coordinates = [positionGeometry.yz, positionGeometry.zx, positionGeometry.xy].map(coord => coord.mul(scale));
+  // Y-up on both X (zy) and Z (xy) walls so vertical bark fissures never rotate 90° sideways on ±X faces.
+  const coordinates = [positionGeometry.zy, positionGeometry.zx, positionGeometry.xy].map(coord => coord.mul(scale));
   const relief = coordinates.map(coord => surface.enabled && surface.parallax.enabled
     ? barkParallax(textures.albedoHeight, coord, 'a', surface.parallax) : { uv: coord, shadow: null });
   const cache = new Map();
@@ -194,7 +195,7 @@ export function createAuthoredTrunkMaterial({
       .mul(albedoHeight.a.mul(PROFILE_HEIGHT_SHADE[0]).add(PROFILE_HEIGHT_SHADE[1]));
     const samples = projection.samples(barkTextures.normalRoughness).map((packed, i) => barkPackedNormal(packed, projection.coordinates[i]));
     const packedNormal = samples[0].mul(projection.weights.x).add(samples[1].mul(projection.weights.y)).add(samples[2].mul(projection.weights.z));
-    material.normalNode = packedNormal.add(barkBumpNormal(albedoHeight.a.mul(0.025)).sub(normalViewGeometry)).normalize();
+    material.normalNode = packedNormal.add(barkBumpNormal(albedoHeight.a.mul(0.048)).sub(normalViewGeometry)).normalize();
     material.treeSurfaceShadowNode = projection.shadow;
     material.treeBarkHeightNode = albedoHeight.a;
     material.roughnessNode = normalRoughness.b;

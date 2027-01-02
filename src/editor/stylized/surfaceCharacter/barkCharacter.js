@@ -6,8 +6,8 @@ import { surfaceCharacter } from './SurfaceCharacterConfig.js';
 
 /** What a tree's character (`trunkCharacterNode`, 1 = average) does to its bark. */
 const LICHEN = Object.freeze({ pale: '#aeae92', grey: '#87876f' });
-/** Lichen thresholds on its patch field, from no potential to full. */
-const LICHEN_GROWTH = Object.freeze({ sparse: 0.8, dense: 0.36, edge: 0.06 });
+/** Lichen thresholds on its patch field, from no potential to full (wide soft fade avoids horizontal cutoffs). */
+const LICHEN_GROWTH = Object.freeze({ sparse: 0.82, dense: 0.42, edge: 0.24 });
 /** Moss thresholds on its pad field. */
 const PAD_GROWTH = Object.freeze({ sparse: 0.8, dense: 0.45 });
 /** Half-width of a pad's fade, from the tree with the crispest cushions to the one only dusted with moss. */
@@ -85,7 +85,7 @@ export function barkLichen(bark, { amount, strength, shadedSide, broad, micro, h
   // A crust keeps some of the bark's own light and dark, so fissures still read through it.
   const luma = dot(bark, vec3(0.3, 0.59, 0.11));
   const crust = mix(color(LICHEN.grey), color(LICHEN.pale), micro.r).mul(luma.mul(1.6).add(0.55).min(1.1));
-  return mix(bark, crust, cover.mul(0.8));
+  return mix(bark, crust, cover.mul(0.45));
 }
 
 /** A proxy trunk's flat colour shifted as the near trunk's moss, lichen and dirt shift its mean. */
