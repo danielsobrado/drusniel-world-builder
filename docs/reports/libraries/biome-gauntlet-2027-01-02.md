@@ -37,6 +37,30 @@ Tried and taken back: 2.5 times the ground plants and twice the forest debris. I
 | Grassland | 4.5–5 | 7.5–8 | 0 of 3 |
 | Savanna | 4.5–5 | 7–7.5 | 0 of 3 |
 
+## Against top games
+
+Ten landscape pictures from official Steam store pages against our scenes as they are now. The game won all 30 votes, 8.7 to 4.4 on average.
+
+| Scene | Against | Ours | Theirs |
+|---|---|---|---|
+| Deciduous wood | Kingdom Come: Deliverance II | 5–6 | 9.5 |
+| Deciduous wood | Valheim | 5–6 | 7–8 |
+| Grassland | The Witcher 3 | 4.5–5 | 8.5–9.5 |
+| Rainforest | Avatar: Frontiers of Pandora | 5 | 9–9.5 |
+| Temperate rainforest | Skyrim Special Edition | 4–4.5 | 8.5–9 |
+| Taiga in snow | Red Dead Redemption 2 | 3.5–4.5 | 9–9.5 |
+| Wetland | Valheim | 4 | 7.5–8 |
+| Tundra | Skyrim Special Edition | 3.5–4 | 8.5 |
+| Desert | Assassin's Creed Origins | 3–4 | 9 |
+| Storm coast | The Witcher 3 | 3–3.5 | 8.5–9 |
+
+This round was not blind: all three critics recognised the games, and two guessed that the other side was ours. Store pictures are also chosen and composed. Read the
+gaps, not the distance. Savanna had no counterpart among the 111 pictures. They stay outside the repository.
+
+Faults they name that the lab rounds did not: the far desert mountain is a flat pale shape; the desert has no dunes and a thin bent line stands in its sand; the
+rainforest has open sky, a wide band of bare soil and a tree at the left edge that breaks into specks; the wetland's main tree has leaves far too large for it; the
+coast has no line between water and land, and flat white patches on the ground.
+
 ## What the critics name next
 
 1. Too few trees and no depth: woods read as open hills.
@@ -51,5 +75,4 @@ Tried and taken back: 2.5 times the ground plants and twice the forest debris. I
 - In the first round against the original, two critics compared file checksums, which told them only which pairs were identical. Later critics were told not to.
 - Places, hours and weather differ between our views and the lab's, and the critics share one model.
 - Rainforest, wetland, tundra and coast were not set against the lab again.
-- No comparison with other games: their pictures have not been downloaded.
 - Frame times were not measured. Triangles rose by up to 17 % in the five views counted, draw calls by at most 4. [Item 119](../../queue/long-run-queue-2027-01-02.md#119-denser-woodland-floors--frame-time) times it.
