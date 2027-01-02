@@ -1,3 +1,4 @@
+import { configureBiomeStyle } from './BiomeStyle.js';
 import { selectHlodOptions } from '../world-partition/HlodOptions.js';
 import enhancementsSource from '../../config/render-enhancements.yaml?compiled';
 import { resolveRenderEnhancements } from './RenderEnhancements.js';
@@ -152,6 +153,7 @@ export function loadEditorConfig() {
   config.simulation.cultureCatalog = resolveCultureCatalog(structuredClone(culturesConfigSource));
   config.stylizedSurface.enhancements = resolveRenderEnhancements(structuredClone(enhancementsSource), runtimeSearch(),
     { mobile: typeof window !== 'undefined' && window.innerWidth < 768 });
+  configureBiomeStyle(config.stylizedSurface);
   // Resolved against the device once the renderer exists (InfiniteTerrainView.visualProfile).
   config.stylizedSurface.visualRealism = Object.freeze({
     source: validateVisualRealismConfig(structuredClone(visualRealismSource)),

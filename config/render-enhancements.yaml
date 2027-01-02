@@ -7,6 +7,13 @@
 # (2026-12-19): measured +5.2 s cold boot for about 4x smoother streaming after it.
 # Ground plants, debris, shore and water plants outside the view are not submitted. It uses no
 # Hi-Z. On ahead of its native run (queue item 83); ?detailVisibility=0 is the control.
+stillBanks: true
+stillRim: true
+forestColonies: true
+branchSnow: true
+naturalTracks: true
+regionalAir: true
+shrubGroups: true
 detailVisibility: true
 gpuDetailRows: true
 gpuDetailBudget:

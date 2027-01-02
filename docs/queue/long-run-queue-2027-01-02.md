@@ -3593,6 +3593,21 @@ were trimmed and levelled offline but not heard in game.
 - **Passes if** no walk of `after` has `everInside`, every cap lies on its rock in the pictures, and hitches and CPU p95 on B are not above A by more than the noise.
 - **Afterwards:** take `glacier`, `tundra` and `stonehold-mountains` again if the log's `REFERENCE` lines say their camera stands inside a crag.
 
+### 123. Walking focus, paths, air and shrub groups
+
+- A is `a8c7d3451`. B is the commit "Improve walking focus, natural tracks, regional air and shrub patches". Follow item 82 preconditions. Use native WebGPU and preserve the original poses. Run when the PC is free.
+- Serve each revision with `node scripts/serve-world-visual-snapshot.mjs <sha> 5271`. For each arm save the originals before replacing files. Run `npm run screenshots -- --url http://localhost:5271/ --only forest-deciduous,forest-rainforest-dusk,grassland-morning,coast-storm`. Confirm the capture metadata matches the served revision. Use the matching checkout for publishing final JPEG and Markdown pairs.
+- B controls on a fresh page are `?walkingFocus=0&naturalTracks=0&regionalAir=0&shrubGroups=0`. Remove one parameter at a time. Compare `?softBackground=0` separately. Check near foliage, LOD outlines, bare tread width and first upright blades, mist under cloud, room entry and a second seed. Confirm no authored road or navigation change.
+- Time `npm run qa:perf -- --headed --url http://localhost:5271/ --qa chunk-cross --pose core-rainforest --warmup 40 --duration 12 --gpuTimings 1 --gpuTimingBurst 16 --vegetation-census` and repeat on the grassland route. Use three ABBA blocks and the [biome plan](../plans/rendering/biome-visual-quality-2027-01-02.md) gates. No new walking compiles or drops. Record p95, memory, worst turn, raw votes and any control regressions.
+
+### 124. Still lakes, forest colonies and snowy conifers
+
+- A is `22ba37fd`. B is the commit "Add lake margins, near forest colonies and conifer branch snow". Follow item 82 preconditions. On a clean matching checkout run `npm test`, `npm run qa:environment:cpu` and `npm run audit:placement`. Preserve the original images and metadata before each pass.
+- Serve each arm with `node scripts/serve-world-visual-snapshot.mjs <sha> 5271`. Run `npm run screenshots -- --url http://localhost:5271/ --only savanna,wetland-rain,forest-temperate-rainforest,forest-taiga-snow`. Check revision and camera metadata. On B reload with `?stillBanks=0&stillRim=0&forestColonies=0&branchSnow=0` and remove each switch separately. Repeat with a second seed. Follow the [biome plan](../plans/rendering/biome-visual-quality-2027-01-02.md) for blind votes, thresholds and all 14 final pairs.
+- Sample lake kind, flow, coverage and depth from centre across an edited chunk edge. Inspect an actual second lake if the savanna hollow is dry. Check exposed bed, shore wetness at rain onset, steep slopes, reed roots and grazing reflections. Reject halos on dry land, ice, sea or rivers. The narrow band approximates distance from coverage. TODO compare a wider halo bake if it breaks on coarse shores.
+- Walk forward, reverse, turn fast, teleport and revisit an evicted forest. Check 30–45 m thinning with GPU and CPU visibility, shadows, reflection passes, log removal and grass penetration. Record actual new triangles and accepted shoots. Check a single spruce through mesh, proxy and impostor transitions in summer, storm and thaw. Inspect back faces, trunk colour and leader coverage before deciding on new geometry.
+- Run `npm run qa:perf -- --headed --url http://localhost:5271/ --qa chunk-cross --warmup 40 --duration 12 --gpuTimings 1 --gpuTimingBurst 16 --pose core-rainforest --vegetation-census` for three ABBA blocks. Reject new walking compiles, capacity drops and stale instances. Record p95, worst frame, memory and visual votes by switch. Refresh references only after acceptance.
+
 ### 125. Mining and northern lights · frame time
 
 - Added 2027-01-02. Preconditions as item 82. Both arms on one commit, the one that added `config/mining.yaml` or later.

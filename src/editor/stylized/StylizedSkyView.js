@@ -575,6 +575,8 @@ export class StylizedSkyView {
         this.cloudShadowStrength > 0 && cloudShadowUniforms.sunBand.value > 0);
     }
     this.sunHazeFog?.sync({
+      forestShare: (this.forestAir?.shade ?? 0) * (1 - (room?.indoors ?? 0)),
+      middleAir: (this.middleAir ?? 0) * (1 - (room?.indoors ?? 0)),
       sunPresence: Math.min(1, this.look.sunEmission / Math.max(1e-4, this.config.sky.sunEmission))
         * (1 - (1 - MOONLIGHT_SHARE) * (this.look.nightness ?? (this.look.night ? 1 : 0))),
       densityScale: this.fogDensityScale * (this.forestAir?.haze ?? 1),

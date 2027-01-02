@@ -1,4 +1,5 @@
 import { DataTexture, HalfFloatType, RGBAFormat, DataUtils } from 'three/webgpu';
+import { WATER_KIND_LAKE } from '../water/WaterConstants.js';
 import { Fn, If, float, mat3, max, mix, smoothstep, uniform, vec3, vec4 } from 'three/tsl';
 import { bilinearLoad, bilinearTexels, TERRAIN_SLOT_KEY } from '../materials/TerrainSlotBindings.js';
 import { createSeaShelterNode } from './SeaDiffractionNodes.js';
@@ -21,7 +22,7 @@ export function createTerrainOceanMask(terrainUv, groundHeight, fieldSize) {
 
 /** Share the slot's derived water identity with the ground without a sampler. */
 export function createTerrainWaterContext(terrainUv, groundHeight, fieldSize,
-  shelteredSurf = false, runupHeight = 0) {
+  shelteredSurf = false, runupHeight = 0, bank = null) {
   const readTexture = object => waterSlot(object)?.hasWaterCoverage ? waterSlot(object).waterFieldTexture : empty;
   const fieldUv = terrainUv.mul((fieldSize - 1) / fieldSize).add(0.5 / fieldSize);
   const origin = uniform(0).onObjectUpdate(({ object }) => waterSlot(object)?.surfaceOrigin.value ?? 0);
@@ -32,6 +33,7 @@ export function createTerrainWaterContext(terrainUv, groundHeight, fieldSize,
   const context = Fn(() => {
     const identity = vec3(0).toVar();
     const response = vec3(0, 0, 1).toVar();
+    const margin = vec3(0).toVar();
     If(wet.greaterThan(0), () => {
       const field = bilinearLoad(empty, fieldUv, readTexture).toVar();
       const height = groundHeight.sub(field.g.add(origin)).toVar();
@@ -48,6 +50,14 @@ export function createTerrainWaterContext(terrainUv, groundHeight, fieldSize,
           // Swash uses the ocean weight for submerged wetness, so it must reach zero at the sampling cutoff.
           identity.assign(filtered.rgb.mul(bedFade));
           response.x.assign(smoothstep(-.05, .35, height).oneMinus().mul(filtered.a).mul(bedFade));
+          if (bank) {
+            // Dry samples have zero shore distance. Only interpolate a bank across a real lake edge.
+            const lake = blend(samples.map(value => float(value.r.mul(255).round().equal(WATER_KIND_LAKE))));
+            const valid = smoothstep(0, 0.45, lake).mul(smoothstep(0, 0.1, field.r));
+            const exposed = smoothstep(-bank.contact, 0, height).mul(smoothstep(0, bank.height, height).oneMinus());
+            margin.x.assign(valid.mul(exposed).mul(filtered.r.oneMinus()));
+            margin.y.assign(field.r);
+          }
           // Bog mud keeps its wider damp margin.
           response.y.assign(smoothstep(-.1, .85, height).oneMinus().mul(filtered.a).mul(bedFade));
         });
@@ -60,9 +70,10 @@ export function createTerrainWaterContext(terrainUv, groundHeight, fieldSize,
         }
       });
     });
-    return mat3(identity, response, vec3(0));
+    return mat3(identity, response, margin);
   })().toVar();
   const identity = context.element(0), response = context.element(1);
-  return { ocean: identity.r, organic: identity.g, cold: identity.b,
+  return { lakeMargin: context.element(2).x, coverage: context.element(2).y,
+    ocean: identity.r, organic: identity.g, cold: identity.b,
     wet: response.x, damp: response.y, shelter: response.z };
 }

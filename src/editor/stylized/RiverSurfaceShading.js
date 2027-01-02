@@ -140,6 +140,8 @@ export function createRiverSurfaceNodes({
   time,
   sunDirection,
   viewDirection,
+  rim = null,
+  lake = null,
   config,
 }) {
   const detail = getWaterDetailTexture();
@@ -208,7 +210,11 @@ export function createRiverSurfaceNodes({
   const normal = normalize(shadingBase.add(ripple ? tilt.sub(vec3(ripple.x, 0, ripple.y)) : tilt)).toVar('riverDetailNormal');
 
   const facing = max(dot(normal, viewDirection), 0);
-  const fresnel = pow(oneMinus(facing), 5).mul(0.98).add(0.02).mul(0.85);
+  const grazing = oneMinus(facing).max(0);
+  const flowFresnel = pow(grazing, 5).mul(0.98).add(0.02).mul(0.85);
+  const fresnel = rim && lake
+    ? mix(flowFresnel, pow(grazing, rim.power).mul(rim.gain).add(rim.base), lake.mul(oneMinus(current)))
+    : flowFresnel;
   // The donor reflects a cube probe; without one, its own fallback sky.
   const reflected = reflect(viewDirection.negate(), normal);
   const sky = mix(colorNode('#81a8b4'), colorNode('#38658a'), smoothstep(0, 0.7, reflected.y));

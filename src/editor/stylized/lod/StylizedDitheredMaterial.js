@@ -90,6 +90,7 @@ export function createDitheredMaterial(sourceMaterial, {
   morphologyPivot = null,
   morphologyPivotY = 0,
   crownBounds = null,
+  branchSnow = null,
   timedFade = false,
 } = {}) {
   // Coat coverage lives beside the material, not in the userData clone() copies.
@@ -139,7 +140,8 @@ export function createDitheredMaterial(sourceMaterial, {
       // Snow on the crown's upward faces; w is the tree's canopy snow.
       const overlap = distanceNormalsEnabled() ? atlasOverlapNodes(leafTint.w, signedFade) : null;
       if (overlap && material.foliageCrownNormalNode) material.foliageHandoffNode = overlap.progress;
-      const cap = canopySnowCap(withStormSnow(overlap?.snow ?? leafTint.w), crownUpNode(crownBounds));
+      const cap = canopySnowCap(withStormSnow(overlap?.snow ?? leafTint.w),
+        crownUpNode(crownBounds, branchSnow?.shape), branchSnow);
       const snowed = applyCanopySnow({
         color: material.colorNode,
         emissive: material.emissiveNode,
