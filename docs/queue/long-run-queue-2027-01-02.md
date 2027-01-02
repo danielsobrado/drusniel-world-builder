@@ -3548,9 +3548,22 @@ were trimmed and levelled offline but not heard in game.
 - **Run:** the forest and grassland routes of `qa:perf`, and the taiga view in snow, order A B B A A B B A, at the same `--warmup`.
 - **Passes if** GPU and CPU p50 and p95 on B are not above A by more than the noise. If it fails, lower `grassCoreDensity` and `density` of the biome that costs most.
 
-### 120. Whole snow in tundra towns · frame time
+### 120. Whole snow in tundra towns · frame time — done 2027-01-02, pass
 
-- Added 2027-01-02. Not approved to run. Preconditions as item 82. A is `925632746`, B is `888da4b5b`, its child: only the town snow rule differs.
+- **Ran 2027-01-02, 20:57–21:10**, approved by the user, on the desktop (RTX 4080), both commits frozen, one uncounted run of each first. All eight runs count:
+  focus kept, world settled, no browser errors, nothing else running. Nothing differs by more than the noise, so the snow stays.
+
+  | Median of four runs | A, without | B, with | Difference | Noise |
+  |---|---|---|---|---|
+  | Frame p50, ms | 13.65 | 13.55 | -0.10 | 0.30 |
+  | Frame p95, ms | 32.06 | 31.70 | -0.36 | 1.56 |
+  | GPU p50, ms | 5.30 | 5.25 | -0.05 | 0.23 |
+  | GPU p95, ms | 7.23 | 7.30 | +0.07 | 0.17 |
+  | Hitches over 33.3 ms in 12 s | 27 | 25 | -2 | 17 |
+
+  Hitches vary from 20 to 37 from run to run, so they would show only a large change. In both versions p95 is above the 16.7 ms of 60 FPS while the player runs
+  into the town; this change did not cause that. Reports: `tmp/long-runs/item-120/` (not in git).
+- Added 2027-01-02. Preconditions as item 82. A is `925632746`, B is `888da4b5b`, its child: only the town snow rule differs.
 - **Known:** the rule runs in the chunk workers and changes no shader. In Node on the desktop's P-cores, 36 real Ilondar chunks, 11 interleaved rounds: a chunk that
   takes 51–63 ms to build takes 1.0 ms more in town 323, 1.6 ms more in open tundra, and no measurable time more in towns 81 and 136. The snow read of a bridge goes from 231 to 236 µs.
   The earlier read of the biome beneath roads (`c5dce9880`) adds at most 0.5 ms in the same run.
