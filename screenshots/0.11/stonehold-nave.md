@@ -8,7 +8,7 @@ The dwarven hall.
 |---|---|
 | Place | Location `showcase-stonehold-hall`, pose `nave` |
 | Time and weather | 12:00, clear |
-| Version | 0.11.0, commit fbb90a7e3 with changes not yet committed |
+| Version | 0.11.0, commit 80b289e7a |
 | Picture | 1920 × 1080, WebGPU on nvidia lovelace, settings as shipped |
 
 Take it again with `npm run dev` running:

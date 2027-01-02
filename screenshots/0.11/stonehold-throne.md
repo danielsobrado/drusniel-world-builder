@@ -8,7 +8,7 @@ The throne room.
 |---|---|
 | Place | Location `showcase-stonehold-throne`, pose `middle` |
 | Time and weather | 12:00, clear |
-| Version | 0.11.0, commit fbb90a7e3 with changes not yet committed |
+| Version | 0.11.0, commit 80b289e7a |
 | Picture | 1920 × 1080, WebGPU on nvidia lovelace, settings as shipped |
 
 Take it again with `npm run dev` running:
