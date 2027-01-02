@@ -6,6 +6,7 @@ import { frameOptions } from '../src/config/FrameArchitecture.js';
 import { solidFaces } from '../src/labs/solidFaces.js';
 import { StreetOcclusion } from '../src/editor/world/settlements/view/StreetOcclusion.js';
 import { GpuStreetRows } from '../src/editor/world/settlements/view/GpuStreetRows.js';
+import { streetShader } from '../src/editor/world/settlements/view/streetShader.js';
 import { StreetCoverage } from '../src/editor/world/settlements/view/StreetCoverage.js';
 import { GeometryWindow, approachDistance, demandPriority } from '../src/editor/world/settlements/view/TownDemand.js';
 import { SettlementDrawGroup } from '../src/editor/world/settlements/view/SettlementDrawGroup.js';
@@ -166,6 +167,11 @@ test('a failed card filter hands its runs back to the CPU list', (context) => {
   gpu.fail(new Error('lost'));
   assert.equal(geometry.indirect.needsUpdate, true);
   assert.ok(dropped && gpu.failed);
+});
+
+test('the card tests every design with a box, however small', () => {
+  // The size limit saves the CPU a draw command; on the card each record is drawn anyway, and a limit left hidden houses in.
+  assert.match(streetShader, /let eligible = box\.low\.w > 0\.0;/);
 });
 
 test('floors are no blockers and the two halves of a wall are joined', () => {

@@ -3225,14 +3225,33 @@ were trimmed and levelled offline but not heard in game.
 - **If it is worse:** `streetTierFirst: false` in `config/frame-architecture.yaml`, then `node scripts/generate-frame-architecture.mjs`.
 - **Since 2027-01-02** `?streetTierFirst=0` is A and `=1` is B, on one commit. It is timed in item 117.
 
-### 100. Street culling house by house · Hatleham
+### 100. Street culling house by house · Hatleham and burg 18 — no gain shown 2027-01-02, stays on, to be timed again in the streets
 
-- **Night run (2027-01-02, `94510aa51`, RTX 4080):** GPU p50 -0.09 ms (noise 0.11), p95 +1.01 ms (noise 1.08): no gain shown, no harm shown. It stays on. [Report](../reports/frame-budget/night-run-2027-01-02.md).
+- **Night run (2027-01-02, `94510aa51`, RTX 4080):** GPU p50 -0.09 ms (noise 0.11), p95 +1.01 ms (noise 1.08): no gain shown, no harm shown. It stays on (user, 2027-01-02). [Report](../reports/frame-budget/night-run-2027-01-02.md).
+- **Why it showed no gain** (the four captures read again, and the town's houses counted at street points on `feff61e0e`; no new timing):
+  - **Most of the run was not in a street.** The walk starts 126 m outside the town. Walls count only from about 205 m on, which is 37% of the frames of the 20 s run. The 12 s written here before would have ended at 194 m.
+  - **The processor sets the frame rate, not the card.** A street frame takes 13–14 ms, about 13 of them on the processor, and the card 4.2 ms. Culling shortens lists inside draw calls and saves no draw call.
+    Skipping calls with nothing in view would not help either: beyond those three.js skips by itself there were 0 or 1 at nine of ten street points, 13 at the tenth, at about 0.015 ms each. Culling costs the processor 0.21 ms a frame in the street and 0.11 in the field.
+  - **The card left out about half of what was hidden.** Triangles in the main pass, in millions. Shadow passes keep every house by design, so nothing is saved there:
 
-- Added 2026-12-31. Preconditions as item 82. Commit "Hide town houses one by one behind solid walls"; A is `?streetCull=0`, B is the default. Nothing else may use the graphics card.
-- **Run:** `npm run qa:perf -- --headed --url "http://localhost:5173/?streetCull=0" --qa settlement-approach --burg 21 --warmup 10 --duration 12 --settle --gpuTimings 1 --out tmp/street-cull/<arm>-<n>.json`, order A B B A.
-- **Check first** that B has `streetVisibleBlockers` above 0. Zero means that the walls are refused again and the run says nothing.
-- **Passes if** GPU p50 falls, CPU p50 and frame p95 stay within the spread of the two A runs, and `streetCullCpuMs` per frame stays under 0.5. No house is missing on screen, in a shadow or in a reflection. The report's goal of 2 ms less GPU is out of reach on this card, where the whole main pass is 3.8 ms.
+    | | Town | Hidden (screen edge and walls) | Left out | Left out since the change below |
+    |---|---:|---:|---:|---:|
+    | Hatleham, mean of 5 points | 5.3 | 1.4 | 0.67 | 0.80 |
+    | Burg 18, mean of 4 points in town | 3.6 | 2.2 | 1.33 | 1.52 |
+
+    The card keeps one unbroken run of houses for each design, from the first in view to the last, and draws the hidden ones between. It also never tested designs under 15 thousand triangles.
+  - **p95 is noise.** It sits on a step: 1 frame in 10 takes about 30 ms while the world streams in, the rest about 14. Runs without culling had 111 and 114 such frames, runs with it 130 and 133, as often in the
+    field, where there is nothing to hide, as in the street. Culling takes 0.13–0.17 ms of such a frame. Other town comparisons of that night, unrelated to it, had a p95 of 30.1–33.3 ms.
+- **Changed:** the card now tests every design, whatever its size (last column). It costs the processor nothing, as each record is drawn either way. Read back on the RTX 4080 at six street points in the two towns, the card leaves out what the count predicts to within 0.07 million, and no pixel of 230,400 differs with culling on or off.
+- **Not done, too little to gain on this card.** In the street the main pass took 4.02 and 4.10 ms without culling, 3.94 and 4.04 with it. By that, hiding everything hidden would save about 0.1 ms more of a card that waits for the processor.
+  Two ways are known if a slower card needs it: keep the houses of a design in neighbour order (Morton), which takes Hatleham from 0.80 to 1.06 million with no more draws, or two runs a design, 1.10 million for about 120 more draw commands a frame.
+- **Run, when the PC is free.** Preconditions as item 82. Serve a commit of `main` with both this change and the walking camera's new near plane (`StreetCoverage` reads it): `node scripts/serve-world-visual-snapshot.mjs <sha> 5271`.
+  A is `http://127.0.0.1:5271/?streetCull=0`, B is `http://127.0.0.1:5271/`. Order **A B B A B A A B**, for `--burg 21` and then `--burg 18`, about 16 minutes a town:
+  `npm run qa:perf -- --headed --url "<A or B>" --qa settlement-approach --burg <21|18> --speed run --warmup 10 --duration 60 --settle --gpuTimings 1 --gpuTimingBurst 16 --out tmp/street-cull/<burg>-<n><arm>.json`.
+  The walker follows the main streets, so 60 s puts about 47 in them. Judge the frames from 205 m after the start on (`samples[].player`, `gpuRender.frames[].timestamp`), the approach apart.
+- **Check first** that B has `gpuStreetGridFaces` in the street. `streetVisibleBlockers` on the card path counts the walls sent, not those that cover something, and the hidden counts stay 0 there: the card is not read back.
+- **Passes if** GPU p50 in the street falls by more than the spread of the four A runs, and CPU p50, frame p50 and p95 stay within it. No house is missing on screen, in a shadow or in a reflection. Expect 0.1–0.2 ms on this card: no change shown is the
+  likely result, and the RTX 5050 laptop, which waits for its card in town, is the better judge. The GPU times cover render passes only, not the culling's own compute work: one more B with `&gpuComputeTimings=1` shows it.
 - **If it is slower:** `streetCull: false` in `config/frame-architecture.yaml`, then `node scripts/generate-frame-architecture.mjs`.
 
 ### 101. Wild rocks of the Stone Lab · looks and cost — passed perf & 4-biome look 2026-12-31

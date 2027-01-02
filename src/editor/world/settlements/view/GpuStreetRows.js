@@ -142,7 +142,7 @@ export class GpuStreetRows {
       if (!live.length) return false;
       this.data.set(grid.view.elements);
       this.data.set([grid.scaleX, grid.scaleY, grid.shiftX, grid.shiftY, grid.width, grid.height,
-        grid.near + DEPTH_SLACK, frame.street.minRunTriangles * 3, SCREEN_SLACK * 2, DEPTH_SLACK * 2], 16);
+        grid.near + DEPTH_SLACK, 0, SCREEN_SLACK * 2, DEPTH_SLACK * 2], 16);
       if (!this.raster) this.data.set(grid.cover, HEADER);
       this.data[26] = this.faces;
       this.data[27] = SCREEN_SLACK;
