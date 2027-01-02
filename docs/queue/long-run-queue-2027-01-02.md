@@ -3470,7 +3470,8 @@ were trimmed and levelled offline but not heard in game.
 - **V06 on the RTX 5050 laptop,** where it failed: `?vegetationResponse=off` against `?vegetationResponse=V06`, the limits of item 68, then the four key poses. Each plant now reads its shelter from the wind map.
   On the RTX 4080 it costs nothing measurable, but neither did the old one.
 - **Second visit (item 92):** first find what it waits for; timing it again alone says nothing new.
-- **Flicker (item 114):** mend the false popping of the self-test, then run the 68 scenes left.
+- **Flicker (item 114):** mend the false popping of the self-test, then run the 68 scenes left. Burg 11's changing room walls are mended since; its rooms still report popping where the
+  eye comes within 0.5 m (the near plane) of a chimney or wall.
 - **Measured admission** was only timed with two shadow cascades, in town. Time it with the shipped one cascade before it is switched on, and check that it adds no reads to normal play (item 110).
 
 ## Findings waiting for the 0B report

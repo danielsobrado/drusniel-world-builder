@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { BoxGeometry, Group, Matrix4, MeshBasicNodeMaterial } from 'three/webgpu';
+import { settlementCoverageDraws } from '../src/world-partition/providers/SettlementDrawEvidence.js';
 import { settlementSelectionJob, placeSettlementRows, settlementSiteDrawn, settlementCoverageStale } from '../src/editor/world/settlements/view/SettlementSelection.js';
 import { SETTLEMENT_VIEW, SettlementView } from '../src/editor/world/settlements/view/SettlementView.js';
 import { publishSettlementRows } from '../src/editor/world/settlements/view/SettlementRowPublication.js';
@@ -120,6 +121,27 @@ test('skyline handover waits for this site buildings, fades and published tiers'
   run(f.view, 800);
   assert.equal(settlementSiteDrawn(f.view, site), false, 'failed required buildings retain massing');
   f.entries.delete('unrelated-town');
+});
+
+test('a house that left the view since the last full pass does not bring the stand-in boxes back', t => {
+  const f = fixture(t), site = f.view.sites.get(1);
+  run(f.view, 0); run(f.view, 400);
+  const show = () => { for (const entry of f.entries.values()) for (const band of ['near', 'far']) {
+    for (const mesh of entry[band].meshes) mesh.visible = mesh.count > 0;
+  } };
+  show();
+  const coverage = site.buildingCoverage, gone = [...coverage.required.keys()][0];
+  f.view.culls = true;
+  f.view.inView = placement => placement.key !== gone;
+  run(f.view, 500); show();
+  // As while that pass was still under way: its rows are out, its coverage is not.
+  site.buildingCoverage = coverage;
+  assert.ok(f.entries.get(gone).near.meshes.every(mesh => mesh.count === 0));
+  assert.equal(settlementSiteDrawn(f.view, site), true);
+  assert.equal(settlementCoverageDraws(f.view, coverage).missing, 0);
+  const kept = [...coverage.required.keys()][1];
+  for (const band of ['near', 'far']) for (const mesh of f.entries.get(kept)[band].meshes) mesh.visible = false;
+  assert.equal(settlementSiteDrawn(f.view, site), false, 'a house still wanted and not shown is missing');
 });
 
 test('a settled pass sends no row changes, and a tier that left and returned is published again', t => {

@@ -45,6 +45,15 @@ export function settlementKeyCount(site, key) {
 }
 
 /**
+ * Whether the latest selection wants no house of `key` in `band`: its empty meshes are then right, not missing. Coverage
+ * lists what was in view when its pass began, and a house that has left the view since brought its district's stand-in
+ * boxes back, over the very house the player stood in (2027-01-02).
+ */
+export function settlementBandEmptied(view, key, band) {
+  return view.rows?.get(key)?.storage.buckets[band].length === 0;
+}
+
+/**
  * Whether the houses in view stand in for their silhouettes. Only their own meshes count:
  * waiting for the whole site's rooms and streets as well kept a city in stand-in boxes for minutes.
  */
@@ -55,6 +64,7 @@ function coverageDrawn(view, site, coverage) {
     const entry = view.pool.get(key);
     if (!entry) return false;
     for (const band of bands) {
+      if (settlementBandEmptied(view, key, band)) continue;
       const tier = entry[band];
       const active = tier?.publication?.previous ?? tier;
       if (!active || active.publication || !active.meshes.every(mesh => mesh.parent === view.root && mesh.visible && mesh.count > 0)) return false;

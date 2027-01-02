@@ -1,3 +1,4 @@
+import { settlementBandEmptied } from '../../editor/world/settlements/view/SettlementSelection.js';
 import { directAttributeSubmission, drawSubmissionEvidence } from './DrawSubmissionEvidence.js';
 
 function aggregate(values) {
@@ -24,6 +25,7 @@ export function settlementCoverageDraws(view, coverage) {
   for (const [key, bands] of coverage?.required ?? []) {
     const entry = view.pool?.get(key);
     for (const band of bands) {
+      if (settlementBandEmptied(view, key, band)) continue;
       const tier = entry?.[band];
       const active = tier?.publication?.previous ?? tier;
       if (!active?.meshes?.length || active.publication) { missing++; continue; }
