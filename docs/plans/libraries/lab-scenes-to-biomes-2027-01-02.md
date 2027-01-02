@@ -305,7 +305,7 @@ The pale shape at the right of the storm coast is a puddle that mirrors a white 
 
 Built: the budget applies as written (448 candidates, 260 trees to a chunk), `treeSpacing` by biome (0.65, 0.7, 0.65 and 0.55 in 6, 7, 8 and 9) and wider
 taiga patches. Level woods now hold 9.8–11.2, 9.1–10.2, 10.3–11.1 and 11.7–13.0 trees per 1,000 m² on three seeds (M). Shrubs already close the rims
-(`bushes.edgeBelt`), so nothing was added there. Not judged by blind critics yet; timing is item 120 of the queue.
+(`bushes.edgeBelt`), so nothing was added there. Not judged by blind critics yet; timing is item 121 of the queue.
 
 
 - Mend the budget: raise `trees.perChunk`, or let `candidateBudgetPerChunk` rule alone and fail loudly when it is cut.
