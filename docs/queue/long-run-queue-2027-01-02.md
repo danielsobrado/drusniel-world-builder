@@ -3269,7 +3269,8 @@ were trimmed and levelled offline but not heard in game.
 
 - Added 2026-12-31. Preconditions as item 82. A is `?libraryFighters=0&libraryPlaces=0`, B is the default.
 - **Since 2027-01-01** these switches and the stand-ins are gone. A is `19dafc92b` served from an export, B is `main`. Add one town of giants (burg 293) and one of
-  rakhnids (burg 364), whose bodies are new, and read GPU memory after three towns.
+  rakhnids (burg 364), whose bodies are new, and read GPU memory after three towns. Giants, rakhnids and bandits look different again since library `a52e08d` (2027-01-02); their cost in
+  the game is not measured yet.
 - **A fight:** walk to the same camp on both arms and let the band come. On B every blow that costs life is seen to land, a hit jolts them, and the slain fall on their back, lie on the ground with
   what they held and sink away. They are gone on return and after a reload. Then slay one with a spell from beyond 45 m, where people are pictures: it falls too.
 - **A hold and a city:** enter `?location=showcase-stonehold-crown` and `?location=showcase-umbrakor-cavern` on both arms. People are as bright as the stand-ins on A beside the same lamp, walk without sliding,
@@ -3425,10 +3426,10 @@ were trimmed and levelled offline but not heard in game.
   Qwen3 4B.
 - **Afterwards:** turn the setting off and remove the download; `caches.keys()` lists no `webllm` store.
 
-### 112. Shadows on room floors and walls · look and cost
+### 112. Shadows on room floors and walls · look and cost — passed 2027-01-02
 
 - **Night run (2027-01-02, `94510aa51`, RTX 4080):** Cost passed in the rooms of burgs 11 and 17. [Report](../reports/frame-budget/night-run-2027-01-02.md). The user
-  compared the pictures on 2027-01-02: the house looks much better with the shadows. The shop, tavern and chapel are still open.
+  compared the pictures on 2027-01-02: the house looks much better with the shadows, and they are fine in all rooms. Nothing is left open here.
 
 - Added 2027-01-01. Not approved to run. Same preconditions as item 56, at a SHA with `shellMap` in `config/interior-lighting.yaml`.
 - **Why:** [the shadow texture](../plans/interior-hybrid-gi/local-qa-2027-01-01.md#shadows-on-floors-and-walls) is on by default and was seen only on
