@@ -33,7 +33,7 @@ to three things.
 
 | # | What | Where | Notes |
 | --- | --- | --- | --- |
-| 1 | Name, soil, canopy, rock | `config/biome-looks.yaml` `byTileId` | Columns are described at the top of that file and in [biome-looks-2026-11-11.md](biome-looks-2026-11-11.md). `soil` is required for anything that grows grass: without it bare ground shows the map colour. |
+| 1 | Name, soil, canopy, rock | `config/biome-looks.yaml` `byTileId` | Columns are described at the top of that file and in [biome-looks-2027-01-02.md](biome-looks-2027-01-02.md). `soil` is required for anything that grows grass: without it bare ground shows the map colour. |
 | 2 | Grass pigment | `grass.meadow.palette.byTileId` | `base` (root) and `tip`. See the palette rules below. |
 | 3 | Grass habit | `grass.meadow.growth.byTileId` and `shapes.byTileId` | Heights, blade width, density, patch size, silhouette. Density 0 means no grass. |
 | 4 | Floor between stems | `grass.meadow.groundDetail.byTileId` | Litter colour and amount, moss, soil, and which two floor scans. |
@@ -112,7 +112,7 @@ for free as long as it is expressed through its rows:
 | Grass | Each blade takes the palette and habit of the tile under it, on the same nudged lattice, so the grass edge follows the ground edge. |
 | Shrubs and ground plants | Per instance: the ramp of the tile the plant stands on, as a ratio against the ramp its material was built for (`biomes/understoryRampLooks.js`), times that tile's `understory` look. |
 | Snow on ground and crowns | Blurred over one shared kernel (`biomeCanopySnowAt`), so a border tree carries what the ground under it does. |
-| Ripples, prints | Regional, eased over about 1.5 s round the player ([biome-looks-2026-11-11.md](biome-looks-2026-11-11.md)). |
+| Ripples, prints | Regional, eased over about 1.5 s round the player ([biome-looks-2027-01-02.md](biome-looks-2027-01-02.md)). |
 | Sky, fog, light | Regional and eased ([sky-regions-2026-10-12.md](sky-regions-2026-10-12.md)). |
 
 What does not blend, and so limits what neighbours can look like:

@@ -58,6 +58,7 @@ export function registerCollisionNaturalSource(source) {
   const registered = Object.freeze({
     treeView: source.treeView ?? null,
     rockSource: source.rockSource ?? null,
+    cragSource: source.cragSource ?? null,
   });
   currentNaturalSource = registered;
   publish();

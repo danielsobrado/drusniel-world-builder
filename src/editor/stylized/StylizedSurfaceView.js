@@ -31,6 +31,7 @@ export class StylizedSurfaceView extends StylizedSurfaceViewBase {
         this.releaseCollisionNaturalSource = registerCollisionNaturalSource({
           treeView: this.treeView?.manifestStore ? this.treeView : null,
           rockSource: this.rockView,
+          cragSource: this.alpineRockView,
         });
       }
       return result;

@@ -25,6 +25,7 @@ import { ObjectCollisionProvider } from './providers/ObjectCollisionProvider.js'
 import { RockCollisionProvider } from './providers/RockCollisionProvider.js';
 import { SettlementCollisionProvider } from './providers/SettlementCollisionProvider.js';
 import { TownCollisionProvider } from './providers/TownCollisionProvider.js';
+import { CragCollisionProvider } from './providers/CragCollisionProvider.js';
 import { createRockCollisionSource } from './providers/RockCollisionSource.js';
 import { TreeCollisionProvider } from './providers/TreeCollisionProvider.js';
 import { createTreeCollisionSource } from './providers/TreeCollisionSource.js';
@@ -105,6 +106,14 @@ function createNaturalComponents({
       config: collisionConfig.rocks,
     });
     components.push(Object.freeze({ id: 'rocks', counterName: 'Rock', provider }));
+  }
+  if (collisionConfig.rocks.enabled && treeSource?.cragSource) {
+    const provider = new CragCollisionProvider({
+      view: treeSource.cragSource,
+      chunkWorldSize: terrainView.chunkWorldSize,
+      config: collisionConfig.rocks,
+    });
+    components.push(Object.freeze({ id: 'crags', counterName: 'Crag', provider }));
   }
   if (collisionConfig.objects.enabled && objectSource) {
     const provider = new ObjectCollisionProvider({

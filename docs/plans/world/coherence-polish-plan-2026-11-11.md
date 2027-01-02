@@ -662,7 +662,7 @@ than the façades). `npm run qa:world:visual` town shots. Town A/B.
 4. Record in the work order: the gate table with baseline and final values,
    a before/after contact sheet, and what stays open.
 5. Update `docs/guides/rendering/lighting-atmosphere-2026-11-01.md` (one haze, grade per look),
-   `docs/guides/world/biome-looks-2026-11-11.md` (soil is required), `docs/guides/qa/perf-qa-2027-01-01.md` (new metrics).
+   `docs/guides/world/biome-looks-2027-01-02.md` (soil is required), `docs/guides/qa/perf-qa-2027-01-01.md` (new metrics).
 
 ## Files this plan creates
 

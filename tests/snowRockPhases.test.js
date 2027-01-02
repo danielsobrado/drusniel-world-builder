@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import * as THREE from 'three';
+import { MeshBVH } from 'three-mesh-bvh';
 import { color, float, vec3 } from 'three/tsl';
 import { coldStoneSurface } from '../src/editor/stylized/rockSnowSurface.js';
 import { snowDeposition } from '../src/editor/stylized/snowDeposition.js';
+import { ALPINE_ROCK_KINDS } from '../src/editor/stylized/alpine/alpineRockField.js';
 import { createAlpineRockGeometry } from '../src/editor/stylized/alpine/alpineRockGeometry.js';
 import { buildFracturedAlpineRockPrototypes } from '../src/editor/stylized/fracturedRockPrototypes.js';
 import { formationStones, DEFAULT_ROCK_FORMATIONS } from '../src/editor/stylized/rockFormations.js';
@@ -102,6 +105,25 @@ test('Phase 4: volumetric snow cap + basal snowbank geometry & material stay wit
   capGeom.dispose();
   matBiome.dispose();
   matAlpine.dispose();
+});
+
+test('snow caps lie on the rock they cover, for every rock that wears one', () => {
+  const alpine = Array.from({ length: ALPINE_ROCK_KINDS }, (_, kind) => ({ geometry: createAlpineRockGeometry(kind), groundY: -0.15 }));
+  const fractured = buildFracturedAlpineRockPrototypes().map(({ geometry }) => ({ geometry, groundY: 0.25 }));
+  for (const [index, { geometry, groundY }] of [...alpine, ...fractured].entries()) {
+    const capThickness = 0.05, cap = createRockSnowCapGeometry(geometry, { groundY, capThickness, basalDrift: false });
+    const rock = new MeshBVH(geometry.clone()), position = cap.getAttribute('position'), faces = cap.getIndex();
+    const corner = new THREE.Vector3(), centre = new THREE.Vector3();
+    for (let face = 0; face < faces.count; face += 3) {
+      centre.set(0, 0, 0);
+      for (let k = 0; k < 3; k += 1) centre.add(corner.fromBufferAttribute(position, faces.getX(face + k)));
+      const { distance } = rock.closestPointToPoint(centre.divideScalar(3));
+      // The pillow swells to 1.1 of the cap's thickness, and smoothing moves it a little; further off, snow hangs in the air.
+      assert.ok(distance <= capThickness * 1.25, `rock ${index}, face ${face / 3}: ${distance.toFixed(3)} off the rock`);
+    }
+    cap.dispose();
+    geometry.dispose();
+  }
 });
 
 test('Phase 5: applyWorldSurfaceContact allows decoupled aoMask while zeroing soil collar on snow', () => {

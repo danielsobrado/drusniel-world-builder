@@ -157,7 +157,11 @@ imported world. Ilondar's Shuzanbund (-3350000, -560000) is the acceptance view.
 Near ground and props. `ridgedField` warps off its lattice, and `fineMeters` adds
 broken faces on near terrain only: the far mesh's spacing would alias them.
 `stylized/alpine/` grows crags on steep high ground and boulder clusters on the
-flats, from a 32 m grid within 224 m, one instanced draw per shape, no collision.
+flats, from a 32 m grid within 224 m, one instanced draw per shape. They are solid in the
+shape drawn (`CragCollisionProvider`): the player's near plane comes in from 0.5 m only
+beside solid things, and it cut a walk-through crag open from up to 0.9 m away, so that
+slivers of its snow cap hung in the air. Solid from outside only, so that an old
+save inside one can walk out.
 Rock strata use interpolated `positionWorld.y`: `terrainHeight` comes from a
 nearest-filtered texture and turned the bands into quads.
 

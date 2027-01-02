@@ -3567,6 +3567,18 @@ were trimmed and levelled offline but not heard in game.
 - **First:** `forestInstancesDroppedByCapacity` is 0 on B.
 - **Passes if** GPU and CPU p95 on B stay within the frame budget of the performance guide. If it fails, bring the impostors nearer before raising `treeSpacing`.
 
+### 122. Solid crags · look close by and frame time
+
+- Added 2027-01-02. Headless captures of about 15 minutes, held back because the user was at the PC. Preconditions as item 82 for the timing.
+- **Known:** the reported eye stands 2 cm outside a crag's surface. Crags were not solid, so the near plane stayed at 0.5 m and cut the crag open; what was left of its
+  snow cap hung in the air. Shown in Node with the map's real ground and crag shapes, not in the game. The caps themselves did not change. A camera set down on that very spot still cuts
+  the crag, for a player can no longer stand there: judge the walks. A collider shape takes about 2 ms, one a build, the first time it is near; a new kind may add a 20 ms sculpt.
+- **Run:** `node tmp/snowcap/shoot.mjs before`, then `node tmp/snowcap/shoot.mjs after` (on this PC; it serves itself with file watching off, and `before` leaves the crags out of the
+  collision world). Each takes the reported spot and every kind of crag from close by and from 30 m, and walks at the spot from eight sides.
+  Then `qa:perf` over `chunk-cross` and a walk in Frostgard's mountains, A the commit before "Make crags and boulders solid", B that commit, order A B B A.
+- **Passes if** no walk of `after` has `everInside`, every cap lies on its rock in the pictures, and hitches and CPU p95 on B are not above A by more than the noise.
+- **Afterwards:** take `glacier`, `tundra` and `stonehold-mountains` again if the log's `REFERENCE` lines say their camera stands inside a crag.
+
 ## Findings waiting for the 0B report
 
 Recorded 2026-12-01, from reading the code at `1643ea82` (nothing run):

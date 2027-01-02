@@ -748,7 +748,7 @@ one uniform read.
 2. `assets/README.md`: the fetch and build commands.
 3. `docs/guides/qa/perf-qa-2027-01-01.md`: the census, startup and A/B tables in its existing
    style.
-4. `docs/guides/world/biome-looks-2026-11-11.md`: one line under the taiga notes that its conifers are
+4. `docs/guides/world/biome-looks-2027-01-02.md`: one line under the taiga notes that its conifers are
    now `trees/boreal`.
 
 **Commit.** `Trees recorded: kit-built conifers and rainforest trees, scanned bark, measured cost`

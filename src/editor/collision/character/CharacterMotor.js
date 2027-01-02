@@ -149,6 +149,26 @@ export class CharacterMotor {
     return candidates.length > 0 && this.collides(createCharacterCapsule({ ...start, ...size }), candidates);
   }
 
+  deepestContact(capsule, candidates) {
+    let deepest = null;
+    for (const collider of candidates) {
+      const contact = this.contact(capsule, collider);
+      if (!contact) continue;
+      if (!deepest
+          || contact.depth > deepest.depth + CONTACT_DEPTH_EPSILON
+          || (Math.abs(contact.depth - deepest.depth) <= CONTACT_DEPTH_EPSILON
+            && contact.sourceId < deepest.sourceId)) {
+        deepest = {
+          sourceId: contact.sourceId,
+          normalX: contact.normalX,
+          normalZ: contact.normalZ,
+          depth: contact.depth,
+        };
+      }
+    }
+    return deepest;
+  }
+
   resolveSubstep(capsule, targetX, targetZ, candidates, contactIds) {
     let resolved = moveCharacterCapsule(capsule, targetX, capsule.y, targetZ);
     let iterations = 0;
@@ -156,22 +176,7 @@ export class CharacterMotor {
     let exhausted = false;
 
     for (; iterations < this.config.maxIterations; iterations += 1) {
-      let deepest = null;
-      for (const collider of candidates) {
-        const contact = this.contact(resolved, collider);
-        if (!contact) continue;
-        if (!deepest
-            || contact.depth > deepest.depth + CONTACT_DEPTH_EPSILON
-            || (Math.abs(contact.depth - deepest.depth) <= CONTACT_DEPTH_EPSILON
-              && contact.sourceId < deepest.sourceId)) {
-          deepest = {
-            sourceId: contact.sourceId,
-            normalX: contact.normalX,
-            normalZ: contact.normalZ,
-            depth: contact.depth,
-          };
-        }
-      }
+      const deepest = this.deepestContact(resolved, candidates);
       if (!deepest) break;
       blocked = true;
       addUnique(contactIds, deepest.sourceId);
@@ -184,7 +189,11 @@ export class CharacterMotor {
     }
 
     if (iterations >= this.config.maxIterations && this.collides(resolved, candidates)) {
-      resolved = capsule;
+      // Whoever already overlaps may still move to where they overlap less; anyone else stays.
+      const wedged = this.deepestContact(capsule, candidates);
+      const target = wedged && moveCharacterCapsule(capsule, targetX, capsule.y, targetZ);
+      const loosened = target && (this.deepestContact(target, candidates)?.depth ?? 0) < wedged.depth - CONTACT_DEPTH_EPSILON;
+      resolved = loosened ? target : capsule;
       exhausted = true;
     }
     return { capsule: resolved, iterations, blocked, exhausted };

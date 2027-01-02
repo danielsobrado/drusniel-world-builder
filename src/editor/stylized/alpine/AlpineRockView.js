@@ -33,6 +33,17 @@ const scratch = new THREE.Object3D();
 const normal = new THREE.Vector3();
 const spin = new THREE.Quaternion();
 
+/** Stands a unit rock in the ground at its place, less the origin: what is drawn and what is solid alike. */
+export function placeAlpineRock(target, rock, origin) {
+  target.position.set(rock.x - origin.x, rock.y + rock.scale * rock.stretch * (0.5 - (rock.burial ?? BURIAL)), rock.z - origin.z);
+  // Half way to the slope: crags lean with the mountain without lying flat on it.
+  const tilt = rock.tiltFactor ?? 0.5;
+  normal.set(-rock.dx * tilt, 1, -rock.dz * tilt).normalize();
+  target.quaternion.setFromUnitVectors(UP, normal).multiply(spin.setFromAxisAngle(UP, rock.yaw));
+  target.scale.set(rock.scale, rock.scale * rock.stretch, rock.scale);
+  target.updateMatrix();
+}
+
 /** Crags and boulder clusters round the player: one instanced draw per shape, nothing until one is near. */
 export class AlpineRockView {
   constructor({
@@ -137,6 +148,12 @@ export class AlpineRockView {
     return kept.length ? kept : null;
   }
 
+  /** The rocks of a cell whether or not it is drawn yet: null for none, `CELL_PENDING` while its ground is made. */
+  rocksInCell(cellX, cellZ) {
+    const drawn = this.residency.cells.get(`${cellX}:${cellZ}`);
+    return drawn === undefined ? this.resolveCell(cellX, cellZ) : drawn;
+  }
+
   /** Sculpts the shapes one at a time, so the first one near does not hold a frame for all of them. */
   ensureMeshes(shouldYield = () => false) {
     const material = this.meshes[0]?.material ?? createAlpineRockMaterial();
@@ -205,14 +222,7 @@ export class AlpineRockView {
       const batch = this.lodBatches.index(rock);
       const mesh = this.meshes[batch];
       if (mesh.count >= CAPACITY) continue;
-      const burial = rock.burial ?? BURIAL;
-      scratch.position.set(rock.x - this.anchor.x, rock.y + rock.scale * rock.stretch * (0.5 - burial), rock.z - this.anchor.z);
-      // Half way to the slope: crags lean with the mountain without lying flat on it.
-      const tilt = rock.tiltFactor ?? 0.5;
-      normal.set(-rock.dx * tilt, 1, -rock.dz * tilt).normalize();
-      scratch.quaternion.setFromUnitVectors(UP, normal).multiply(spin.setFromAxisAngle(UP, rock.yaw));
-      scratch.scale.set(rock.scale, rock.scale * rock.stretch, rock.scale);
-      scratch.updateMatrix();
+      placeAlpineRock(scratch, rock, this.anchor);
       const range = dirty[batch];
       range.matrix.matrix(mesh.count, scratch.matrix);
       range.snow.scalar(mesh.count, rock.snow);
