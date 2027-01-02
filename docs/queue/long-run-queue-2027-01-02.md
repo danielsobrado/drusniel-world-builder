@@ -3,7 +3,7 @@
 **The night of January 1, 2027 was run:** [results](../reports/frame-budget/night-run-2027-01-02.md), and [item 116](#116-after-the-night-run--what-to-time-again) holds what to time again. The run list is `night-run/run-list.md` on the branch `claude/project-thread-1izmuw`, with the script that runs it beside
 it. Item 110 comes first. The branch is not for `main`.
 
-**Next to run: [item 117](#117-speed-runs-on-the-rtx-5050-laptop)**, 48 speed runs, on the RTX 5050 laptop only. Its scripts are in `main`.
+**[Item 117](#117-speed-runs-on-the-rtx-5050-laptop) was run on the RTX 5050 laptop on January 2, 2027:** [results](../reports/frame-budget/laptop-speed-runs-2027-01-02.md).
 
 **Burg 18 changed on 2026-12-16.** It lies in Umbra'kor, whose towns now show only a gate. The QA fixtures build it
 above ground, with 1,006 buildings instead of 983, its main streets on the map's roads. An A/B on it, or on any other
@@ -29,7 +29,7 @@ checks whether a switch *stays* on, and a failed run turns it off until fixed. S
 `r187.depthOnlyOcclusion` (Hi-Z prepare outweighs its saving on the CPU-bound routes),
 `spatialPerformanceOverlay` (debug), water `shortWaveGeometry` (the CPU
 water query would disagree with the drawn surface), vegetation V04 (impostor rebake first),
-meadow clump mode (item 47 picks N), `gpuWaterBatches` (item 110).
+meadow clump mode (item 47 picks N).
 
 Comparison arms, rebuilt on this laptop on `cd6e7326` and pushed to origin (each is `cd6e7326` plus only the named change;
 the desktop-only refs of 2026-12-08..11 are gone). Serve any of them with
@@ -3380,7 +3380,7 @@ were trimmed and levelled offline but not heard in game.
 
 ### 110. GPU-resident rendering and readbacks in normal play
 
-- **Night run (2027-01-02, `94510aa51`, RTX 4080):** No reads in normal play. All switches stay on but `gpuWaterBatches`, off since this run: storm coast p50 +0.07 ms (noise 0.06), not repeated. `gpuTerrainLayers`, `crowdDirtyRows` and `gpuMeadowRanks` failed with 4 runs and passed with 8. `gpuDetailRows` was not at work on the coast. [Report](../reports/frame-budget/night-run-2027-01-02.md).
+- **Night run (2027-01-02, `94510aa51`, RTX 4080):** No reads in normal play. All switches stay on but `gpuWaterBatches`: storm coast p50 +0.07 ms (noise 0.06). It passed when repeated on the laptop (item 117) and is on again. `gpuTerrainLayers`, `crowdDirtyRows` and `gpuMeadowRanks` failed with 4 runs and passed with 8. `gpuDetailRows` was not at work on the coast. [Report](../reports/frame-budget/night-run-2027-01-02.md).
 
 - **Run list for the night of January 1, 2027:** `night-run/run-list.md` on the branch `claude/project-thread-1izmuw`. All switches are compared at one commit.
   The frozen baseline below is older than three.js 0.188 and the new map, so it no longer isolates this work. `?hour=12&weather=storm` gives the coast a storm.
@@ -3503,7 +3503,12 @@ were trimmed and levelled offline but not heard in game.
 
 ### 117. Speed runs on the RTX 5050 laptop
 
-- Added 2027-01-02. The user runs these on the laptop (`C:\Development\drusniel-world-builder`), not on the desktop. Not run yet. They replace the timings of items 99, 102 and 116.
+- **Done on 2027-01-02 at `47b3fd560`: all 48 runs count.** [Report](../reports/frame-budget/laptop-speed-runs-2027-01-02.md).
+  - **Passed:** `116-water-storm` (`gpuWaterBatches` is on), `116-gpu-coast`, `116-admission-reads` and `116-admission-town` (`measuredGpuAdmission` is on; it works only where a test asks for GPU timings, so the count of reads could not fail).
+  - **Not passed:** `116-v06-forest`. GPU p50 -0.02 and p95 -0.13 ms hold; CPU p95 is +1.36 ms against a limit of +0.3 with noise of 3.73, which says nothing. V06 stays off, no pictures taken. Another try needs a steadier measure of the processor.
+  - **Says nothing:** `99-street-first`, houses ready +0.09 s with noise of 2.07 s, frame times level. It stays on.
+  - **Note:** `102-people-293` and `-364` have a frame p50 of 17.25 and 21.10 ms, above 16.7.
+- Added 2027-01-02. The user runs these on the laptop (`C:\Development\drusniel-world-builder`), not on the desktop. They replace the timings of items 99, 102 and 116.
 - **48 runs** of `scripts/long-runs/plan.mjs`, 8 for each comparison (A B B A B A A B): 3 warm-ups, water batches, all GPU switches, measured admission (1 for reads, 8 for cost),
   V06, street houses first, and 2 each in the towns of giants (293) and rakhnids (364). `npm run qa:long-runs -- --list` prints them.
 - **Before:** the user has said the laptop is free; on mains power, sleep off, other browsers and programs closed; no QA server on 5270–5279. `npm ci`.
