@@ -26,7 +26,7 @@ export async function openScenePage(page, { url, query, site, loadMs = LOAD_MS }
 }
 
 /** One for each kind of scene; each says in one line of script how to stand there again. */
-/** Takes a pickaxe in hand and strikes what the camera looks at for so many seconds; the dust then has two to settle. */
+/** Takes a pickaxe in hand and strikes what the camera looks at until it lies in pieces, for so many seconds at most; the dust then has two to settle. */
 async function mineAhead(seconds) {
   const { mining: { mining }, inventoryStore: bag } = window.__editor, wait = (ms) => new Promise((done) => { setTimeout(done, ms); });
   if (!mining.tool.held) {
@@ -35,9 +35,9 @@ async function mineAhead(seconds) {
   }
   for (let tries = 0; tries < 150 && !mining.ready; tries += 1) await wait(100);
   mining.press(true);
-  await wait(seconds * 1000);
+  for (const end = Date.now() + seconds * 1000; Date.now() < end && mining.state.pieces < 4;) await wait(50);
   mining.press(false);
-  if (!mining.state.pieces) throw new Error('No rock was struck');
+  if (mining.state.pieces < 4) throw new Error('No rock was broken');
   await wait(2000);
 }
 
@@ -57,7 +57,7 @@ export const TAKE_SCENE = {
       await qa.replayVisualTime(clock);
     }, { pose, settle: settleMs, clock: CLOCK_SECONDS });
     if (mine) await page.evaluate(mineAhead, mine);
-    return `await __worldVisualQa.goTo(${JSON.stringify(pose)})${mine ? `\n// Then mine for ${mine} seconds, with a pickaxe in hand.` : ''}`;
+    return `await __worldVisualQa.goTo(${JSON.stringify(pose)})${mine ? `\n// Then mine the rock ahead until it breaks, with a pickaxe in hand.` : ''}`;
   },
   /** Without a pose, where the site's own entry puts the player. */
   async site(page, { site, pose, hour, weather }, { poses }) {

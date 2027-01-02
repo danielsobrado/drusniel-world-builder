@@ -1,7 +1,7 @@
 # The reference pictures in screenshots/<minor version>/: one row a picture, taken by `npm run screenshots`.
 # Kinds of row, by what it names:
 #   world: a place outdoors. `world` is procedural or ilondar; `at` [x, z], or `burg` with `along` its main street (0 to 1).
-#          `mine` strikes what lies ahead with a pickaxe for so many seconds first.
+#          `mine` first breaks the rock ahead with a pickaxe, in so many seconds at most.
 #   site:  a place of config/instanced-locations.yaml at a `pose` of config/qa/location-light.yaml.
 #   room:  building number `room` of town `burg`, seen from `pose` street, threshold, room, floor or reverse.
 # Angles are radians. `shows` says what a judge should look at.
@@ -24,7 +24,7 @@ scenes:
   tundra: { world: ilondar, at: [-145430, -61582], yaw: 0.785, shows: Tundra of Frostgard }
   glacier: { world: ilondar, at: [-153268, -64676], yaw: 6, pitch: 0.04, shows: Glacier of Frostgard at eye height }
   northern-lights: { world: ilondar, at: [-153268, -64676], yaw: 0, pitch: 0.4, hour: 23, shows: "Northern lights over Frostgard on a clear night" }
-  mining: { world: ilondar, at: [-136553.1, -9191.3], yaw: 2.9, pitch: -0.55, hour: 14, mine: 4, shows: "A desert rock broken with a pickaxe; its pieces, broken faces and turquoise veins" }
+  mining: { world: ilondar, at: [-136553.15, -9190.67], yaw: 2.894, pitch: -0.507, hour: 14, mine: 20, shows: "A desert rock broken with a pickaxe; its pieces, broken faces and turquoise veins" }
   stonehold-mountains: { world: ilondar, at: [-90198, -12038], yaw: 0.39, pitch: 0.06, hour: 10, shows: Bare mountains of Stonehold }
   # Towns and their people
   town-day: { world: ilondar, burg: 136, along: 0.45, pitch: 0.02, shows: "Main street at noon; houses, hand-cut stones, paving and lamps" }
