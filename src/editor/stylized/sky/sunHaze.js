@@ -142,6 +142,8 @@ export class SunHazeFog {
     this.density = uniform(skyFog.density);
     /** The sky's upper colour, how far the dome is fogged, and its horizon band (`line`, `spread`). */
     this.sky = sky;
+    /** 1 under a full cloud lid: the blue is above it, and misty trees stood blue before a grey sky. */
+    this.lid = uniform(0);
     this.sunDirection = sunDirection;
     this.presence = uniform(1);
     /** 1 while the sky's own fog is active, scaled by the weather; 0 underwater. */
@@ -168,7 +170,7 @@ export class SunHazeFog {
   airAt(direction) {
     const { color, sky, glowColor, sunDirection, settings, presence } = this;
     const baseColor = airAlongRay({ fogColor: color, high: sky.high, line: sky.line, spread: sky.spread, direction,
-      skyFog: max(sky.fogged, oneMinus(this.exterior)) });
+      skyFog: max(sky.fogged, this.lid, oneMinus(this.exterior)) });
     return sunHazeColor({ baseColor, glowColor, direction, sunDirection, settings, presence });
   }
 
@@ -178,7 +180,8 @@ export class SunHazeFog {
   }
 
   /** Follow `scene.fog` (colour, density, and which fog is active). */
-  sync({ sunPresence = 1, densityScale = 1 } = {}) {
+  sync({ sunPresence = 1, densityScale = 1, overcast = 0 } = {}) {
+    this.lid.value = Math.max(0, Math.min(1, overcast));
     const active = this.scene.fog;
     this.exterior.value = active === this.skyFog ? 1 : 0;
     if (!active) {

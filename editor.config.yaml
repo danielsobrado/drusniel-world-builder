@@ -2426,7 +2426,8 @@ stylizedSurface:
         default: { litter: '#9a9156', litterAmount: 0.65, moss: 0.25, soil: 0.35, streaks: 0.8, floor: [grass, mossy] }
         byTileId:
           0: { floor: [grit, grit] }       # ocean floor
-          1: { floor: [grit, cracked] }    # hot desert
+          # Dune sand: the default litter, moss and soil, and a dry lake's cracked mud, drew brown stains over it.
+          1: { litter: '#c2a674', litterAmount: 0.12, moss: 0, soil: 0.05, streaks: 0.15, floor: [grit, grit] }    # hot desert
           2: { floor: [grit, cracked] }    # cold desert
           11: { floor: [grit, grit] }      # glacier
           # Stonehold Badlands: grey canyon sand. Unlisted, it fell back to the grass scan.

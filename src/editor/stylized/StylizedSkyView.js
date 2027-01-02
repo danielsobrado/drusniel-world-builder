@@ -573,6 +573,7 @@ export class StylizedSkyView {
       sunPresence: Math.min(1, this.look.sunEmission / Math.max(1e-4, this.config.sky.sunEmission))
         * (1 - (1 - MOONLIGHT_SHARE) * (this.look.nightness ?? (this.look.night ? 1 : 0))),
       densityScale: this.fogDensityScale * (this.forestAir?.haze ?? 1),
+      overcast: Math.max(this.look.overcastAmount ?? 0, this.look.stormAmount ?? 0),
     });
     this.mesh.position.copy(camera.position);
     this.cloudMaskMesh.position.copy(camera.position);
