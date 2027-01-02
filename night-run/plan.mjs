@@ -93,7 +93,7 @@ export function nightPlan({ url, out, flicker }) {
   }
   timed('74-bird-crash', 74, 'chunk-cross --warmup 40 --pose core-rainforest --density dense-forest', '', 'qaEnvironmentLooks=1', 'B'.repeat(12), { gpu: 16, judge: 'birds' });
   if (flicker) script('114-flicker-rest', 114, 720, 'run-flicker-qa', ['--out', `${out}/114-flicker`, '--resume']);
-  return jobs;
+  return process.env.NIGHT_RUN_FLICKER_LATER ? jobs.filter(({ id }) => !['114-flicker', '114-flicker-rest'].includes(id)) : jobs;
 }
 
 /** One short run of each kind, to learn in the evening whether the night will work. */

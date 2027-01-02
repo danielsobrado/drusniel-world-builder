@@ -1,7 +1,9 @@
 /** Does something else use the graphics card? Asked while no test browser is open. */
 import { spawnSync } from 'node:child_process';
 
-const SAMPLES = 3, SAMPLE_SECONDS = 1, BUSY_PERCENT = 30, LOOK_AGAIN_SECONDS = 30, PATIENCE_SECONDS = 60 * 60;
+const SAMPLES = 3, SAMPLE_SECONDS = 1, BUSY_PERCENT = 30, LOOK_AGAIN_SECONDS = 600,
+  // The user's rule: look every 10 minutes and wait as long as it takes, but not past the end of the night.
+  PATIENCE_SECONDS = Math.max(0, (Date.parse(process.env.NIGHT_RUN_STOP ?? '2027-01-02T04:15:00Z') - Date.now()) / 1000);
 const sleep = (seconds) => new Promise((resolve) => { setTimeout(resolve, seconds * 1000); });
 
 /** @returns {number | null} percent in use now, or null where the card's own tool cannot say */
