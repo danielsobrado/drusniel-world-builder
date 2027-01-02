@@ -25,7 +25,7 @@ function cellHash(cx, cz, salt) {
 }
 
 /**
- * Instanced translucent glacial ice seracs, crevasse fins & pressure ridges on
+ * Instanced glacial ice seracs, crevasse fins & pressure ridges on
  * Biome 11 (glacier) and high alpine ice slopes (> 880 m). Zero cost in lowlands:
  * meshes are not even instantiated until a glacier/ice cell enters residency.
  */
@@ -135,7 +135,6 @@ export class GlacierSeracView {
       mesh.frustumCulled = true;
       mesh.castShadow = true;
       mesh.receiveShadow = false;
-      mesh.renderOrder = 4;
       this.root.add(mesh);
       this.meshes.push(mesh);
       this.terrainView.drawPreparation?.register(mesh);
