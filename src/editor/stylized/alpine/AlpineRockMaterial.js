@@ -21,6 +21,18 @@ const GROUND_Y = -0.15;
 /** Vertex puff thickness (in unit-rock space) on snow-capped upper shelves & lee aprons. */
 const SNOW_CAP_PUFF = 0.055;
 
+/** Warm weathered canyon stone on dry crags (e.g. Stonehold Badlands), cold blue-slate alpine granite where snow lies. */
+export function cragStone({ point, normal, baseNormal, snow }) {
+  return coldStoneSurface({
+    point,
+    normal,
+    baseNormal,
+    detailFade: coatDetailFade(surfaceCoatings().detail),
+    rimeAmount: snow.smoothstep(0.2, 0.85).mul(0.55),
+    tint: mix(color('#c6bfb2'), color('#a4b0be'), snow.smoothstep(0.1, 0.65)),
+  });
+}
+
 /** Fractured alpine stone in world metres with basalt normal/roughness relief, frost rime & drifted snow caps. */
 export function createAlpineRockMaterial() {
   const material = new THREE.MeshStandardNodeMaterial({ name: 'alpine-rock' });
@@ -33,17 +45,7 @@ export function createAlpineRockMaterial() {
   const p = positionWorld.toVar();
   const n = normalize(normalWorld).toVar();
   const settings = surfaceCoatings();
-  // Warm weathered canyon/mountain stone on dry crags (e.g. Stonehold Badlands),
-  // transitioning cleanly to cold blue-slate alpine granite where snow lies.
-  const cragTint = mix(color('#c6bfb2'), color('#a4b0be'), instanceSnow.smoothstep(0.1, 0.65));
-  const cold = coldStoneSurface({
-    point: p,
-    normal: n,
-    baseNormal: normalView,
-    detailFade: coatDetailFade(settings.detail),
-    rimeAmount: instanceSnow.smoothstep(0.2, 0.85).mul(0.55),
-    tint: cragTint,
-  });
+  const cold = cragStone({ point: p, normal: n, baseNormal: normalView, snow: instanceSnow });
 
   // Anisotropically wind-streaked breakup replaces round cow-spot noise blotches.
   const wind = vec3(PREVAILING_WIND[0], 0, PREVAILING_WIND[1]).normalize();

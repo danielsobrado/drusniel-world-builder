@@ -11,6 +11,7 @@ import {
   rockCollisionProfileSignature,
 } from './RockCollisionProfiles.js';
 import { ROCK_COLLISION_SIGNATURE_SCALE } from './RockCollisionConstants.js';
+import { minedRocks } from '../../mining/MinedRocks.js';
 
 const EMPTY_PROFILES = Object.freeze([]);
 
@@ -57,6 +58,7 @@ function sourceEpoch(rockView) {
     rockView.pathClearance?.signature ?? 'path:unknown',
     rockView.clusterField?.signature ?? 'cluster:unknown',
     rockView.regionalCharacterField?.signature ?? 'regions:unknown',
+    minedRocks.revision,
   ].join(':');
 }
 

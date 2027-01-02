@@ -27,16 +27,22 @@ Shaders and formulas may be copied with a comment that names their source, where
 
 | Bring | Lab | Where | Size |
 |---|---|---|---|
-| Northern lights over Frostgard, sky styles, waterline, spray, puddles and cloud shade | Valleys | Sky, water and weather owners the game has; never a second one | M |
-| Water mirror and warm light of its ice hall, which the game's ice halls still lack | Stones | Ice kit of the locations | S |
+| Sky styles and spray | Valleys | Sky and water owners the game has; never a second one | S |
+| Water mirror of its ice hall. The lab draws the hall a second time for it, so it needs a cheaper way first | Stones | Ice kit of the locations | M |
 | The three surface scenes you picked (`surface-scenes`): compare the same ground in the game and close what differs | Textures | Terrain and town paving | M |
-| Sun shafts, dust in the light and contact shade indoors | Houses | Town rooms; no new lights | M |
 | Realm scenes as references: 9 of 12 are built; the dry ridge of Grukmar, the terraces of Contia and the high pass of Stonehold are only planned | Valleys | Blind comparison with the same realm in the game | S each |
+
+Done or found in the game already:
+
+- **Mining** of the Stone Lab: cracks, pieces, veins, crystals, tools, dust, sparks and sound ([guide](../../guides/gameplay/mining-2027-01-02.md)).
+- **Northern lights** on clear nights in snow country (`sky.northernLights`, `?northernLights=0`). Ours, from the sky of a location: the Valleys' one takes 72 samples a pixel.
+- Puddles, cloud shade, the waterline, and sun shafts and dust in town rooms had owners in the game; the first list missed them.
 
 ## Smaller or later
 
 - **Textures:** soot, rust, streaks and rain wear from its 14 layers (PR 18, optional). Moss and snow stay with our coats.
-- **Stones:** ore veins and breaking rock (`./mining`) for mines; four crag shapes and the basalt river boulder; 4 of 13 crystals.
+- **Mining:** cliffs (after row 2), ore pockets in mine walls, mined rocks in the save file, and the lab's beam as a spell.
+- **Stones:** four crag shapes and the basalt river boulder; 4 of 13 crystals.
 - **Houses:** waterwheels that turn (to be made in the lab), and its `designed`, `storybook` and `street` looks.
 - **People:** faces, hands and cloth are being worked on in the lab. The fisher, healer and hunter trades and the sowing and dodging movements are not named in the game.
 - **World Simulator:** plots, rumours to follow and comparing moments exist in the library and are shown nowhere in the game.

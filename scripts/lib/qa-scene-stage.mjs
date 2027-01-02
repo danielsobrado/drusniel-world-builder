@@ -26,8 +26,23 @@ export async function openScenePage(page, { url, query, site, loadMs = LOAD_MS }
 }
 
 /** One for each kind of scene; each says in one line of script how to stand there again. */
+/** Takes a pickaxe in hand and strikes what the camera looks at for so many seconds; the dust then has two to settle. */
+async function mineAhead(seconds) {
+  const { mining: { mining }, inventoryStore: bag } = window.__editor, wait = (ms) => new Promise((done) => { setTimeout(done, ms); });
+  if (!mining.tool.held) {
+    if (!bag.getState().bagSlots.some((slot) => slot?.itemKey === 'pickaxe')) bag.addItem('pickaxe', 1);
+    bag.equipItem({ kind: 'bag', index: bag.getState().bagSlots.findIndex((slot) => slot?.itemKey === 'pickaxe') });
+  }
+  for (let tries = 0; tries < 150 && !mining.ready; tries += 1) await wait(100);
+  mining.press(true);
+  await wait(seconds * 1000);
+  mining.press(false);
+  if (!mining.state.pieces) throw new Error('No rock was struck');
+  await wait(2000);
+}
+
 export const TAKE_SCENE = {
-  async world(page, { world, at, burg, along, yaw, hour, weather, mode, heightAboveGround, pitch, fov }, { settleMs = SETTLE_MS } = {}) {
+  async world(page, { world, at, burg, along, yaw, hour, weather, mode, heightAboveGround, pitch, fov, mine }, { settleMs = SETTLE_MS } = {}) {
     if (world === 'ilondar') await page.evaluate(async () => { const qa = window.__worldVisualQa; if (qa.world !== 'ilondar') await qa.loadWorld('ilondar'); });
     const place = at ? { x: at[0], z: at[1], yaw } : await page.evaluate(townStreetPose, { burgId: burg, along });
     const pose = { world, mode, ...place, heightAboveGround, pitch, fov, hour, weather };
@@ -41,7 +56,8 @@ export const TAKE_SCENE = {
       if (pose.weather !== 'off') await qa.warmWeather(8);
       await qa.replayVisualTime(clock);
     }, { pose, settle: settleMs, clock: CLOCK_SECONDS });
-    return `await __worldVisualQa.goTo(${JSON.stringify(pose)})`;
+    if (mine) await page.evaluate(mineAhead, mine);
+    return `await __worldVisualQa.goTo(${JSON.stringify(pose)})${mine ? `\n// Then mine for ${mine} seconds, with a pickaxe in hand.` : ''}`;
   },
   /** Without a pose, where the site's own entry puts the player. */
   async site(page, { site, pose, hour, weather }, { poses }) {

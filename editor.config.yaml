@@ -3921,6 +3921,12 @@ stylizedSurface:
         softness: 0.02
         emission: 0.6
         color: '#dfe6ff'
+    # Curtains of light in the northern sky on clear nights, deep in snow country. ?northernLights=0 for a comparison.
+    northernLights:
+      enabled: true
+      color: '#49f0a0'
+      crown: '#8f6bff'
+      strength: 0.4
     # Gorge mist: it pools in the valleys below the view, marched per pixel against
     # a camera-local height patch (the same LocalGroundHeight the ambient particles
     # use). `quality` is a compile-time share — 0 builds nothing — and the runtime

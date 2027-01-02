@@ -27,6 +27,7 @@ import { cloudShadowUniforms, updateCloudShadows, wrapCloudCoordinate } from './
 import { vegetationVisualTime } from './VegetationVisualClock.js';
 import { createSkyLookUniforms, resolveSkyLook, writeSkyLookUniforms } from './sky/SkyLook.js';
 import { createHeatShimmerNodes, resolveHeatShimmerConfig } from './ambient/HeatShimmer.js';
+import { northernLightsNode } from './sky/northernLights.js';
 import { createMoonDiscNode, createStarFieldNode, STAR_FIELD_DEFAULTS } from './sky/starField.js';
 import { groundBounceColor, clearSkyShare } from './sky/skyBounce.js';
 import { skyAmbientColor } from './sky/skyAmbient.js';
@@ -202,10 +203,14 @@ function createSkyMaterial({
   // moonlit preset shows them and a daylight one does not, whether the look came
   // from the Time selector or the day/night cycle. Both compile to nothing when
   // disabled, leaving the material byte-for-byte the plain sky.
-  const stars = config.sky?.stars;
+  const stars = config.sky?.stars, lights = config.sky?.northernLights;
   const moon = config.sky?.stars?.moon;
-  if (night && (stars?.enabled !== false || moon?.enabled !== false)) {
+  if (night && (lights?.enabled || stars?.enabled !== false || moon?.enabled !== false)) {
     const clear = oneMinus(cloudMask).mul(night.clamp(0, 1));
+    if (lights?.enabled) {
+      const overhead = direction.xz.div(max(direction.y, 0).add(0.22));
+      color = color.add(northernLightsNode({ overhead, height: direction.y, look: lights }).mul(look.northernLights).mul(clear));
+    }
     if (stars?.enabled !== false) {
       const starRadiance = createStarFieldNode({
         direction,

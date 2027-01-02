@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { RockManifestStore } from '../src/editor/stylized/RockManifestStore.js';
+import { minedRocks } from '../src/editor/mining/MinedRocks.js';
 import { StylizedRockView } from '../src/editor/stylized/StylizedRockView.js';
 
 function keyFixture() {
@@ -18,7 +19,7 @@ function keyFixture() {
 test('manifestKey keeps its format, is reused when nothing changed and changes with each input', () => {
   const { view, tracker, key, joins } = keyFixture();
   const first = key(1, -2);
-  assert.equal(first, 'w1,-2,1,0|2|c|r|rules|p|3|rivers-1');
+  assert.equal(first, 'w1,-2,1,0|2|c|r|rules|p|3|rivers-1|0');
   for (let i = 0; i < 50; i++) assert.equal(key(1, -2), first);
   assert.equal(joins(), 1, 'tracker signature is not rebuilt while inputs are identical');
   assert.notEqual(key(-2, 1), first, 'different chunks do not share a memo');
@@ -26,7 +27,7 @@ test('manifestKey keeps its format, is reused when nothing changed and changes w
     () => tracker.revision++, () => view.prototypes.push(3), () => { view.clusterField = { signature: 'c2' }; },
     () => { view.regionalCharacterField = { signature: 'r2' }; }, () => { view.prototypeBiomeRulesSignature = 'x'; },
     () => { view.pathClearance = { signature: 'p2' }; }, () => view.biomeAssetPalette.revision++,
-    () => { view.riverRocks = { signature: 'rivers-2' }; },
+    () => { view.riverRocks = { signature: 'rivers-2' }; }, () => minedRocks.add('rock', '1:-2'),
   ];
   let previous = key(1, -2);
   for (const mutate of mutations) {

@@ -25,7 +25,10 @@ test('AlpineRockView, IcebergView, GlacierSeracView, StylizedFlowerSlot, and Ser
   alpine.meshes = [rockMesh];
   alpine.snowCapMeshes = [capMesh];
   alpine.snowCapMaterial = new THREE.MeshBasicMaterial();
+  let released = 0;
+  alpine.releaseMined = () => { released += 1; };
   alpine.dispose();
+  assert.equal(released, 1, 'it stops listening for mined rocks');
   assert.ok(canceled.includes(rockMesh));
   assert.ok(canceled.includes(capMesh));
 

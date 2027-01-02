@@ -1,10 +1,11 @@
 import * as THREE from 'three/webgpu';
 import {
-  acos, clamp, color, dot, exp, float, floor, hash, max, mix, normalize, positionLocal, pow, sin, smoothstep,
+  acos, clamp, color, dot, exp, float, floor, hash, max, mix, normalize, positionLocal, pow, smoothstep,
   time, uniform, vec2,
 } from 'three/tsl';
 import { createAlpineMountainBackdrop } from './AlpineMountainBackdrop.js';
 import { noiseTap } from './LocationEffects.js';
+import { northernLightsNode } from '../stylized/sky/northernLights.js';
 
 /**
  * The sky over an open-air location, from a lighting profile's `sky` entry: a
@@ -36,13 +37,6 @@ const CLOUD_EDGE_SWING = 0.5;
 const CLOUD_COVER = [0.42, 0.72];
 /** How far the billows inside thick cloud darken it; thin rims keep the full cloud colour. */
 const CLOUD_SHADE = 0.25;
-
-/** An aurora ribbon's wander, in tiles per overhead unit and tiles a second. */
-const AURORA_WANDER = { scale: 0.14, rate: 0.008 };
-/** Its rays, read along the curtain: some dozens across the sky, as fine as the Perlin ones they replace. */
-const AURORA_RAYS = { scale: 1, rate: 0.0086 };
-/** Texture tiles between the two curtains' patches. */
-const AURORA_PHASE_SPREAD = 0.37;
 
 /**
  * Billowed cloud over the overhead plane: masses from two scales of the macro
@@ -106,22 +100,7 @@ function skyColor(sky, tones) {
     const star = smoothstep(0.9975, 1, hash(cell.x.add(cell.y.mul(157.3)).add(cell.z.mul(311.7))));
     tone = tone.add(star.mul(smoothstep(0.08, 0.5, height)).mul(tones.stars));
   }
-  if (sky.aurora) {
-    for (const [offset, phase] of [[0, 0], [0.9, 2.4]]) {
-      // A curtain: a ribbon across the northern sky wandering on the macro layer's slow Perlin (R),
-      // rayed along its length by the bright side of the sky layer's turbulent filaments (B).
-      const patch = phase * AURORA_PHASE_SPREAD;
-      const wander = noiseTap(vec2(overhead.x.mul(AURORA_WANDER.scale), time.mul(AURORA_WANDER.rate).add(patch)), 'macro').r;
-      const line = sin(overhead.x.mul(0.7).add(time.mul(0.03)).add(phase)).mul(0.5)
-        .add(wander.sub(0.5).mul(0.6)).sub(1.1 + offset);
-      const across = overhead.y.sub(line);
-      const ribbon = exp(across.mul(across).mul(-9));
-      const rays = noiseTap(vec2(overhead.x.mul(AURORA_RAYS.scale).add(patch), time.mul(AURORA_RAYS.rate)), 'sky').b.oneMinus();
-      const curtain = ribbon.mul(rays.mul(0.75).add(0.25)).mul(smoothstep(0.06, 0.3, height));
-      tone = tone.add(mix(color(sky.aurora.color), color(sky.aurora.crown), clamp(across.mul(1.6).add(0.3), 0, 1))
-        .mul(curtain).mul(sky.aurora.strength));
-    }
-  }
+  if (sky.aurora) tone = tone.add(northernLightsNode({ overhead, height, look: sky.aurora }));
   // Below the horizon the dome is the haze the land fades into.
   return mix(tone, tones.ground, smoothstep(0.02, -0.06, height));
 }

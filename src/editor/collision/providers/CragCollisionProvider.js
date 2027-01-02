@@ -9,6 +9,7 @@ import { COLLISION_LAYERS } from '../CollisionLayers.js';
 import { createMeshInstanceCollider } from '../colliders/ColliderRecords.js';
 import { createMeshColliderPrototype } from '../mesh/MeshColliderPrototype.js';
 import { createMeshInstanceTransform, transformPrototypeBounds } from '../mesh/MeshInstanceTransform.js';
+import { minedRocks } from '../../mining/MinedRocks.js';
 
 /** Mesh instances scale evenly, so a rock's height is part of its shape, in steps of this share of its width. */
 const STRETCH_STEP = 0.05;
@@ -24,6 +25,15 @@ export class CragCollisionProvider {
     this.prototypes = new Map();
     this.sculpted = new Map();
     this.target = new Object3D();
+    this.dirty = new Set();
+    this.releaseMined = minedRocks.subscribe((id, chunk) => { if (id.startsWith('crag:')) this.dirty.add(chunk); });
+  }
+
+  /** Chunks where a crag was mined since they were built. */
+  consumeDirtyOwnerChunks(activeKeys) {
+    const keys = activeKeys.filter((key) => this.dirty.delete(key));
+    this.dirty.clear();
+    return keys;
   }
 
   attachWorld(world) { this.world = world; }
@@ -67,6 +77,7 @@ export class CragCollisionProvider {
         const rocks = this.view.rocksInCell(cellX, cellZ);
         if (rocks === CELL_PENDING) return COLLISION_BUILD_DEFERRED;
         rocks?.forEach((rock, index) => {
+          if (minedRocks.has(rock.id)) return;
           if (Math.floor(rock.x / size) !== chunkX || Math.floor(-rock.z / size) !== chunkZ) return;
           if (rock.scale < this.config.minimumCollidableWidth || rock.scale * rock.stretch < this.config.minimumCollidableHeight) return;
           const step = Math.max(1, Math.round(rock.stretch / STRETCH_STEP)), id = `crag:${rock.kind}:${step}`;
@@ -87,6 +98,7 @@ export class CragCollisionProvider {
   }
 
   dispose() {
+    this.releaseMined();
     for (const prototype of this.prototypes.values()) prototype.resource?.dispose?.();
     this.prototypes.clear();
     for (const geometry of this.sculpted.values()) geometry.dispose();

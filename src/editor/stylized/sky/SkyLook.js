@@ -19,7 +19,7 @@ export const SKY_LOOK_NUMBERS = Object.freeze([
   'ambientIntensity', 'ambientSaturation', 'directionalIntensity', 'fogDensityScale',
   'cloudShadowStrength', 'shadowRadius',
   'cloudSharpness', 'cloudDetail', 'mist', 'snowBrightness', 'snowShade', 'snowBlue', 'nightness', 'dusk',
-  'exposure', 'skyFog', 'whiteout',
+  'exposure', 'skyFog', 'whiteout', 'northernLights',
 ]);
 /**
  * Look values with a fixed neutral default when neither the preset nor the
@@ -29,16 +29,17 @@ export const SKY_LOOK_NUMBERS = Object.freeze([
  * `snowBlue` how blue that shade is (0 grey, 1 cold blue). `skyFog` is how far
  * the dome itself sinks into the fog colour (a bog's murk swallows its sky), and
  * `whiteout` carries that fog band up to the zenith (a blizzard hides sun and stars).
+ * `northernLights` is how much of them a clear night shows (snow country sets it).
  */
 const LOOK_NUMBER_DEFAULTS = Object.freeze({
   cloudSharpness: 0.24, cloudDetail: 1, mist: 0, exposure: 1, snowBrightness: 0.82, snowShade: 0.35, snowBlue: 0.6,
-  skyFog: 0, whiteout: 0,
+  skyFog: 0, whiteout: 0, northernLights: 0,
 });
 /** The look values the sky material reads, which become its uniforms. */
 const MATERIAL_COLORS = Object.freeze(['lowColor', 'highColor', 'sunColor', 'sunGlowColor', 'cloudCore', 'cloudEdge', 'cloudRim',
   'fogColor']);
 const MATERIAL_NUMBERS = Object.freeze(['sunEmission', 'sunGlowIntensity', 'cloudOpacity', 'cloudDensity',
-  'cloudSharpness', 'cloudDetail', 'skyFog', 'whiteout']);
+  'cloudSharpness', 'cloudDetail', 'skyFog', 'whiteout', 'northernLights']);
 
 export function skyPresetNames() {
   return Object.keys(SKY_PRESETS);

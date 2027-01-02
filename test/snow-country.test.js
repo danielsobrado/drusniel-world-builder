@@ -111,3 +111,9 @@ test('a daylit snow-country sky turns pale, not merely tinted', () => {
   assert.ok(saturation(zenith) < saturation(summer), 'and loses its summer saturation');
   assert.ok(zenith.b > zenith.r, 'while staying blue');
 });
+
+test('the northern lights belong to deep snow country', () => {
+  const look = resolveSkyLook(SKY, 'moonlit'), lights = (weight) => snowCountryLook(look, weight).northernLights;
+  assert.deepEqual([0, 0.4, 1].map(lights), [0, 0, 1]);
+  assert.ok(lights(0.6) > 0 && lights(0.6) < lights(0.8));
+});

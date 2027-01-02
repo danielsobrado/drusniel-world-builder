@@ -1,4 +1,4 @@
-const KEYS = ['cache', 'lanes', 'loadingLanes', 'cacheMiB', 'maxRecordMiB', 'bakedSurfaces', 'townHouses', 'townCastles', 'walls', 'rockPacks', 'townPlants', 'valleysBiomes', 'groveBiomes', 'meadowFlowerBiomes', 'wildRocks'];
+const KEYS = ['cache', 'lanes', 'loadingLanes', 'cacheMiB', 'maxRecordMiB', 'bakedSurfaces', 'townHouses', 'townCastles', 'walls', 'rockPacks', 'townPlants', 'valleysBiomes', 'groveBiomes', 'meadowFlowerBiomes', 'wildRocks', 'mining'];
 const SURFACE_SOURCES = Object.freeze(['files', 'runtime']);
 const BUILDERS = Object.freeze(['library', 'workshop']);
 const ROCK_SETS = Object.freeze(['lab', 'authored']);
@@ -33,7 +33,7 @@ function positive(value, name, { whole = false } = {}) {
 export function resolveLabsConfig(source, { search = '', cores = 4, derivedCache } = {}) {
   if (!source || typeof source !== 'object' || Array.isArray(source)) throw new Error('labs must be an object.');
   for (const key of Object.keys(source)) if (!KEYS.includes(key)) throw new Error(`labs.${key} is not a setting.`);
-  for (const key of ['cache', 'rockPacks', 'townPlants']) if (typeof source[key] !== 'boolean') throw new Error(`labs.${key} must be boolean.`);
+  for (const key of ['cache', 'rockPacks', 'townPlants', 'mining']) if (typeof source[key] !== 'boolean') throw new Error(`labs.${key} must be boolean.`);
   for (const key of ['valleysBiomes', 'groveBiomes', 'meadowFlowerBiomes']) {
     if (!Array.isArray(source[key]) || !source[key].every(tile => Number.isInteger(tile) && tile >= 0)) throw new Error(`labs.${key} must be a list of terrain ids.`);
   }
@@ -48,12 +48,12 @@ export function resolveLabsConfig(source, { search = '', cores = 4, derivedCache
   const townCastles = asked(wanted, 'townCastles', source.townCastles, 'townCastles', BUILDERS);
   const walls = asked(wanted, 'walls', source.walls, 'walls', BUILDERS);
   const switched = (key) => (wanted.has(key) ? wanted.get(key) !== '0' : source[key]);
-  const rockPacks = switched('rockPacks'), townPlants = switched('townPlants');
+  const rockPacks = switched('rockPacks'), townPlants = switched('townPlants'), mining = switched('mining');
   const wildRocks = asked(wanted, 'wildRocks', source.wildRocks, 'wildRocks', ROCK_SETS);
   const biomes = (parameter, tiles) => Object.freeze(wanted.get(parameter) === '0' ? [] : [...tiles]);
   const grownTreeBiomes = Object.freeze({ valleys: biomes('valleys', source.valleysBiomes), groves: biomes('groveTrees', source.groveBiomes) });
   const meadowFlowerBiomes = biomes('meadowFlowers', source.meadowFlowerBiomes);
-  return Object.freeze({ lanes, loadingLanes, bakedSurfaces, townHouses, townCastles, walls, rockPacks, townPlants, grownTreeBiomes, meadowFlowerBiomes, wildRocks, cache: kept ? Object.freeze({
+  return Object.freeze({ lanes, loadingLanes, bakedSurfaces, townHouses, townCastles, walls, rockPacks, townPlants, grownTreeBiomes, meadowFlowerBiomes, wildRocks, mining, cache: kept ? Object.freeze({
     maxBytes, highWatermark: persistent.highWatermark, lowWatermark: persistent.lowWatermark,
     compression: derivedCache.records?.compression ?? 'auto', maxRecordBytes,
   }) : null });

@@ -25,7 +25,7 @@ tracks this.
 | [rendering](guides/rendering) | Lighting, materials, snow and moss coats, post-processing, pipeline precache |
 | [settlements](guides/settlements) | Towns, grown buildings, skylit holds, placement and openings |
 | [workshop](guides/workshop) | Workshop geometry and city kits |
-| [gameplay](guides/gameplay) | Player entry, combat, spells, collision, people, wildlife, sleep |
+| [gameplay](guides/gameplay) | Player entry, combat, mining, spells, collision, people, wildlife, sleep |
 | [assets](guides/assets) | Asset registry, startup, props, objects and sounds |
 | [qa](guides/qa) | Performance QA, settle time, visual lab and acceptance runs |
 

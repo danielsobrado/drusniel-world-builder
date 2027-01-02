@@ -1,0 +1,54 @@
+# Mining rocks with a tool in hand (docs/guides/gameplay/mining-2027-01-02.md). How rock breaks, looks and sounds is the
+# Stone Lab's: its config/materials.yaml and config/mining.yaml. `mining` in config/labs.yaml switches all of it.
+
+# Rock of each geological family (src/editor/stylized/rockGeologicalFamilies.js), by its key in the lab.
+hosts: { alpineGranite: granite, sedimentarySandstone: sandstone, weatheredLimestone: limestone, mossyBasalt: basalt }
+
+# Ores by the rock they run through, with the share of rocks that bear them. The lab gives each ore its host: another one
+# than here is refused.
+ores:
+  granite: { tin: 0.14, crystal: 0.06 }
+  sandstone: { iron: 0.16, amber: 0.04, turquoise: 0.04 }
+  limestone: { copper: 0.2 }
+  basalt: { silver: 0.08, sulphur: 0.05, amethyst: 0.05 }
+
+# Items for each unit of the lab, which gives a boulder of a metre some five of them.
+worth: 3
+# What each material is in the inventory (config/items.yaml).
+items:
+  granite: granite
+  sandstone: sandstone
+  limestone: limestone
+  basalt: basalt
+  tin: tin_ore
+  crystal: clear_crystal
+  iron: iron_ore
+  amber: amber
+  turquoise: turquoise
+  copper: copper_ore
+  silver: silver_ore
+  sulphur: sulphur
+  amethyst: amethyst
+
+# Tags of items that mine, and the tool of the lab each one is.
+tools: { mining-pick: pickaxe, mining-hammer: hammer }
+
+# Metres from the eye at which a blow lands.
+reach: 3.6
+# Breadth in metres of rocks that can be mined; the lab breaks none over 7.
+size: { least: 0.3, most: 7 }
+# Veins show on rocks this near, in metres, on so many of them at once.
+seams: { near: 32, most: 6 }
+# Pieces lie about while the player is within `keep` metres. Those small enough are picked up within `pickup` metres,
+# once they have lain for `rest` seconds.
+rubble: { quality: medium, keep: 45, pickup: 2.5, rest: 0.7 }
+# The ground that pieces land on: half its width in metres, and its cells.
+ground: { half: 20, cells: 64 }
+sound: 0.6
+
+# The tool in hand: the grip in the space of the camera, and how far it leans forward and to the side at rest, in radians.
+grip: [0.44, -0.74, -0.8]
+lean: 0.75
+tilt: 0.16
+# Metres that the hand goes towards the rock as the tool lands.
+lunge: 0.55

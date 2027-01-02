@@ -60,6 +60,7 @@ import { staticWaterContactAt } from '../water/StaticWaterSample.js';
 import { createOceanDistanceField } from '../water/OceanDistanceField.js';
 import { coatCoverageOf, inheritCoatCoverage } from './surfaceCoatings/CoatCoverage.js';
 import { applySunGapOutdoorSolid } from './forest/understoryShadowTransmittance.js';
+import { minedRocks } from '../mining/MinedRocks.js';
 
 const ROCK_CLUSTER_SEED_OFFSET = 0xa7;
 /** Minimum triangles for a prototype to be scaled up 4.5–8.5x as a rock formation keystone/stone. */
@@ -505,7 +506,7 @@ export class StylizedRockView {
     const revisionSignature = this.revisionTracker.windowSignature(focus, placementRadius, 1);
     const updateKey = `${focus.chunkX}:${focus.chunkZ}:${revisionSignature}:${
       plan.signature
-    }:${this.biomeAssetPalette?.revision ?? 0}:p${this.prototypeRevision}`;
+    }:${this.biomeAssetPalette?.revision ?? 0}:p${this.prototypeRevision}:m${minedRocks.revision}`;
     if (updateKey === this.lastUpdateKey && !this.pendingRebuild) return;
     if (this.pendingRebuild?.updateKey === updateKey) return;
     this.pendingRebuild = {
@@ -574,21 +575,22 @@ export class StylizedRockView {
     const path = this.pathClearance?.signature ?? 'nopath';
     const palette = this.biomeAssetPalette?.revision ?? 0;
     const rivers = this.riverRocks.signature;
+    const mined = minedRocks.revisionOf(`${chunkX}:${chunkZ}`);
     const memos = this.manifestKeyMemos ??= new Map();
     const memoKey = chunkX * 4294967296 + chunkZ;
     const memo = memos.get(memoKey);
     const trackable = typeof tracker.revision === 'number';
     if (trackable && memo !== undefined && memo.tracker === tracker && memo.revision === tracker.revision
         && memo.prototypeCount === prototypeCount && memo.cluster === cluster && memo.regional === regional
-        && memo.rules === rules && memo.path === path && memo.palette === palette && memo.rivers === rivers) {
+        && memo.rules === rules && memo.path === path && memo.palette === palette && memo.rivers === rivers && memo.mined === mined) {
       return memo.key;
     }
-    const key = [tracker.signature(chunkX, chunkZ, 1), prototypeCount, cluster, regional, rules, path, palette, rivers]
+    const key = [tracker.signature(chunkX, chunkZ, 1), prototypeCount, cluster, regional, rules, path, palette, rivers, mined]
       .join('|');
     if (trackable) {
       if (memos.size >= 2048) memos.clear();
       memos.set(memoKey, { tracker, revision: tracker.revision, prototypeCount, cluster, regional, rules, path, palette,
-        rivers, key });
+        rivers, mined, key });
     }
     return key;
   }

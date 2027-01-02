@@ -96,6 +96,7 @@ function applyRuntimeOverrides(config) {
   if (config.renderer.gpuOcclusion && params.has('gpuOcclusion')) {
     config.renderer.gpuOcclusion.enabled = params.get('gpuOcclusion') === '1';
   }
+  if (params.get('northernLights') === '0') config.stylizedSurface.sky.northernLights.enabled = false;
   // `?weather=<mode>` opens on that weather (perf A/Bs); the controller turns an unknown mode into off.
   if (params.get('weather')) config.weather = { ...config.weather, mode: params.get('weather') };
   // `?wpPolicy=A|B|C|D|E`, `?wpEnabled=0|1`, `?hlod=0|1`, and `?hlodDomains=settlements,constructions,geology,canopy`

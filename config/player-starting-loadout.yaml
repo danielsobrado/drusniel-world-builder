@@ -19,3 +19,5 @@ items:
     quantity: 1
   - itemKey: bread
     quantity: 2
+  - itemKey: pickaxe
+    quantity: 1

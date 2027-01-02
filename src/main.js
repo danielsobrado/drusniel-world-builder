@@ -45,6 +45,7 @@ import { WorldMapController } from './editor/map/WorldMapController.js';
 import { WorldMapUi } from './editor/map/WorldMapUi.js';
 import { GameplayOverlayController } from './editor/ui/GameplayOverlayController.js';
 import { HeldLight } from './editor/inventory/HeldLight.js';
+import { createMining } from './editor/mining/createMining.js';
 import { InventoryController } from './editor/inventory/InventoryController.js';
 import { InventoryStore } from './editor/inventory/InventoryStore.js';
 import { InventoryUi } from './editor/inventory/InventoryUi.js';
@@ -1526,6 +1527,11 @@ const settlementGroundBounce = new SettlementGroundBounce(
   resources.own(characterView);
   const heldLight = new HeldLight(inventoryStore, terrainView.scene, settlementView.playableRooms?.atlas?.transport);
   resources.own(heldLight);
+  const mining = perfQaConfig || !config.labs.mining ? null : createMining({
+    surface: stylizedSurface, terrainView, store: inventoryStore, hud: viewModeUi.hud, audioBus, playerController, worldStore,
+    isBlocked: () => gameplayOverlayController.isWorldInputBlocked(), raiseArms: (...pose) => characterView?.beginCastAlongCamera(...pose),
+  });
+  if (mining) resources.own(mining);
   // Footfalls sound once the hero's stride lands them; the variant alternates
   // by foot and cycles so a run of steps never repeats one sound exactly.
   let footstepCount = 0;
@@ -1781,6 +1787,7 @@ const settlementGroundBounce = new SettlementGroundBounce(
       inventoryController,
       inventoryStore,
       inventoryUi,
+      mining,
       config,
       ui,
       proceduralWorkshop,
@@ -2531,6 +2538,10 @@ const settlementGroundBounce = new SettlementGroundBounce(
 
     heldLight.update(viewModeController.mode === PLAYER_MODE_WALK && !playerVitals.dead && !characterView?.captureHidden,
       viewModeController.camera, viewModeController.isThirdPerson ? characterView : null, frameTimestamp);
+    mining?.update(frameTimestamp, {
+      walking: viewModeController.mode === PLAYER_MODE_WALK && !viewModeController.paused && !playerVitals.dead,
+      camera: viewModeController.camera, body: viewModeController.isThirdPerson ? characterView : null, idle: !deferredWork.backpressureActive,
+    });
     const backdropActive = macroFarTerrain.isActive();
     if (profiling) perfQa.mark('farTerrain');
     if (backdropActive !== farViewActive) {

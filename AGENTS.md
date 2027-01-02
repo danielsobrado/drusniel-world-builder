@@ -154,6 +154,12 @@ player's difficulty: never take life from the player or a creature elsewhere. Wh
 and what the spell left (`evidence`, `trace`); the simulator decides it, never the game. A new spell needs a row there with
 the times of its effect, and a new animal its `life` (and `bite`, if fierce) in `config/wildlife.yaml`.
 
+## Mining
+
+How rock breaks, looks and sounds is the Stone Lab's; what the game adds is `config/mining.yaml` and `src/editor/mining/` —
+see [mining](docs/guides/gameplay/mining-2027-01-02.md). A view that places rocks gives each a lasting id, leaves out those
+`MinedRocks` names, and lists them in `RockTargets`.
+
 ## Sleep and the World Simulator
 
 The World Simulator moves on only while the player sleeps, in a scenario of the game's own — see

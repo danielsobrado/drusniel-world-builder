@@ -3593,6 +3593,16 @@ were trimmed and levelled offline but not heard in game.
 - **Passes if** no walk of `after` has `everInside`, every cap lies on its rock in the pictures, and hitches and CPU p95 on B are not above A by more than the noise.
 - **Afterwards:** take `glacier`, `tundra` and `stonehold-mountains` again if the log's `REFERENCE` lines say their camera stands inside a crag.
 
+### 125. Mining and northern lights · frame time
+
+- Added 2027-01-02. Preconditions as item 82. Both arms on one commit, the one that added `config/mining.yaml` or later.
+- **Mining:** `qa:perf` leaves mining out, so time it in normal play: A `?mining=0`, B as shipped. Stand still and walk for a minute among the rocks at Ilondar
+  x -136528, z -9290 (desert), then on B strike one rock until it breaks and its pieces lie still. Order A B B A.
+- **Northern lights:** A `?northernLights=0`, B as shipped, at Ilondar x -153268, z -64676, 23:00, clear, looking north and up (`northern-lights` of `config/screenshots.yaml`). Order A B B A.
+- **Listen** to blows on rock, and to the pieces as they land: the sound was never heard.
+- **Passes if** p95 on B is not above A by more than the noise while walking, and no frame over 50 ms comes with a blow after the first.
+- **If it fails:** fewer seams (`seams.most`) or `rubble.quality: low` for mining; a lower `strength` does not make the lights cheaper, `enabled: false` does.
+
 ## Findings waiting for the 0B report
 
 Recorded 2026-12-01, from reading the code at `1643ea82` (nothing run):

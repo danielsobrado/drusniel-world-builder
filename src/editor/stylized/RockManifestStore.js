@@ -3,6 +3,7 @@ import { PerfCounters } from '../performance/qa/PerfCounters.js';
 import { StylizedBuildQueue } from './StylizedBuildQueue.js';
 import { createStableChunkManifestBuilder, placementSignature } from './StableScatterManifest.js';
 import { createIteratorBuilder } from './ResumableIterator.js';
+import { minedRocks } from '../mining/MinedRocks.js';
 
 /**
  * The stone sources a chunk's manifest gathers after the scatter (stage 0), each
@@ -156,7 +157,7 @@ export class RockManifestStore {
       const after = state.stage * 10000000 + state.builder.progress;
       return { completed: false, advanced: after > before, blocked: after <= before, reason: 'budget' };
     }
-    const placements = Object.freeze(state.placements);
+    const placements = Object.freeze(state.placements.filter(({ stableId }) => !minedRocks.has(stableId)));
     this.cache.set(cacheKey, {
       key, chunkX: x, chunkZ: z, placements, signature: `${key}|${placementSignature(placements)}`, used: ++this.clock,
     });

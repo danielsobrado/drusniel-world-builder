@@ -33,3 +33,6 @@ groveBiomes: [4, 5, 6, 8]
 # Wild boulders and stones: lab (Stone Lab, a kind to each sort of land) or authored, the painted ones. They are the two
 # sets of assets.rockVariants in editor.config.yaml. ?wildRocks=authored for a comparison.
 wildRocks: lab
+# Rocks and crags can be mined with a pickaxe or hammer in hand: veins, cracks, pieces and dust of the Stone Lab
+# (config/mining.yaml). Loaded when the player walks. ?mining=0 for a comparison.
+mining: true

@@ -157,6 +157,11 @@ function validateSkyCycle(sky) {
  * blank, striped or wrong-coloured with nothing to point at.
  */
 function validateSkyStars(sky) {
+  const lights = sky?.northernLights;
+  if (lights) {
+    assertBoolean(lights.enabled, 'stylizedSurface.sky.northernLights.enabled');
+    assertNonNegative(lights.strength, 'stylizedSurface.sky.northernLights.strength');
+  }
   const stars = sky?.stars;
   if (!stars) return;
   assertBoolean(stars.enabled, 'stylizedSurface.sky.stars.enabled');

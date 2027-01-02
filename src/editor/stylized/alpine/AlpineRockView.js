@@ -9,6 +9,7 @@ import { createAlpineRockGeometry } from './alpineRockGeometry.js';
 import { createAlpineRockMaterial } from './AlpineRockMaterial.js';
 import { createRockSnowCapGeometry } from '../snow/RockSnowCapGeometry.js';
 import { createRockSnowCapMaterial } from '../snow/RockSnowCapMaterial.js';
+import { minedRocks } from '../../mining/MinedRocks.js';
 
 /** Minimum regional snow cover (0..1) before near alpine crags mount volumetric snow caps. */
 const SNOW_CAP_MIN = 0.35;
@@ -77,6 +78,7 @@ export class AlpineRockView {
     this.residency = new CellResidency({ cellMeters: ALPINE_CELL_METERS, reachCells: REACH_CELLS, cellsPerFrame: CELLS_PER_FRAME, progressive: true });
     this.ground = (x, z) => this.groundAt(x, z);
     this.resolve = (cellX, cellZ) => this.resolveCell(cellX, cellZ);
+    this.releaseMined = minedRocks.subscribe((id) => { if (id.startsWith('crag:')) this.publicationPending = true; });
   }
 
   groundAt(x, z) {
@@ -143,6 +145,8 @@ export class AlpineRockView {
       rock.dx = ground.dx ?? 0;
       rock.dz = ground.dz ?? 0;
       rock.snow = ground.snow ?? 0;
+      // Its place in the cell, counted before any of them is mined, names it for good.
+      rock.id = `crag:${cellX}:${cellZ}:${kept.length}`;
       kept.push(rock);
     }
     return kept.length ? kept : null;
@@ -205,7 +209,7 @@ export class AlpineRockView {
   }
 
   write(publicationBudget = null, shouldYield = undefined) {
-    const rocks = this.residency.values().flat();
+    const rocks = this.residency.values().flat().filter(({ id }) => !minedRocks.has(id));
     if (rocks.length && !this.ensureMeshes(shouldYield)) return false;
     if (!admitInstancePublication(publicationBudget, this.lodBatches.count, CAPACITY, 17)) return false;
     this.anchor.follow(this.floatingOrigin.getState());
@@ -267,6 +271,7 @@ export class AlpineRockView {
 
   dispose() {
     const drawPreparation = this.terrainView?.drawPreparation;
+    this.releaseMined();
     this.root.removeFromParent();
     for (const mesh of this.meshes) {
       drawPreparation?.cancel?.(mesh);

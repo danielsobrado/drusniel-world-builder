@@ -210,3 +210,193 @@ items:
     rarity: common
     tags:
       - food
+
+  pickaxe:
+    label: Pickaxe
+    category: weapon
+    icon: /assets/items/pickaxe.webp
+    stackLimit: 1
+    equipmentSlots:
+      - mainHand
+    weaponType: pickaxe
+    hands: 1
+    value: 18
+    weight: 3.4
+    rarity: common
+    tags:
+      - tool
+      - metal
+      - mining-pick
+
+  stone_hammer:
+    label: Stone Hammer
+    category: weapon
+    icon: /assets/items/stone-hammer.webp
+    stackLimit: 1
+    equipmentSlots:
+      - mainHand
+    weaponType: hammer
+    hands: 1
+    value: 14
+    weight: 4.2
+    rarity: common
+    tags:
+      - tool
+      - metal
+      - mining-hammer
+
+  granite:
+    label: Granite
+    category: misc
+    icon: /assets/items/granite.webp
+    stackLimit: 50
+    value: 1
+    weight: 1.2
+    rarity: common
+    tags:
+      - material
+      - stone
+
+  sandstone:
+    label: Sandstone
+    category: misc
+    icon: /assets/items/sandstone.webp
+    stackLimit: 50
+    value: 1
+    weight: 1.0
+    rarity: common
+    tags:
+      - material
+      - stone
+
+  limestone:
+    label: Limestone
+    category: misc
+    icon: /assets/items/limestone.webp
+    stackLimit: 50
+    value: 1
+    weight: 1.1
+    rarity: common
+    tags:
+      - material
+      - stone
+
+  basalt:
+    label: Basalt
+    category: misc
+    icon: /assets/items/basalt.webp
+    stackLimit: 50
+    value: 1
+    weight: 1.3
+    rarity: common
+    tags:
+      - material
+      - stone
+
+  copper_ore:
+    label: Copper Ore
+    category: misc
+    icon: /assets/items/copper-ore.webp
+    stackLimit: 50
+    value: 6
+    weight: 1.4
+    rarity: common
+    tags:
+      - material
+      - ore
+
+  tin_ore:
+    label: Tin Ore
+    category: misc
+    icon: /assets/items/tin-ore.webp
+    stackLimit: 50
+    value: 7
+    weight: 1.4
+    rarity: common
+    tags:
+      - material
+      - ore
+
+  iron_ore:
+    label: Iron Ore
+    category: misc
+    icon: /assets/items/iron-ore.webp
+    stackLimit: 50
+    value: 9
+    weight: 1.6
+    rarity: common
+    tags:
+      - material
+      - ore
+
+  silver_ore:
+    label: Silver Ore
+    category: misc
+    icon: /assets/items/silver-ore.webp
+    stackLimit: 50
+    value: 30
+    weight: 1.5
+    rarity: uncommon
+    tags:
+      - material
+      - ore
+
+  sulphur:
+    label: Sulphur
+    category: misc
+    icon: /assets/items/sulphur.webp
+    stackLimit: 50
+    value: 8
+    weight: 0.8
+    rarity: common
+    tags:
+      - material
+      - mineral
+
+  clear_crystal:
+    label: Clear Crystal
+    category: misc
+    icon: /assets/items/clear-crystal.webp
+    stackLimit: 50
+    value: 24
+    weight: 0.5
+    rarity: uncommon
+    tags:
+      - material
+      - gem
+
+  amber:
+    label: Amber
+    category: misc
+    icon: /assets/items/amber.webp
+    stackLimit: 50
+    value: 26
+    weight: 0.3
+    rarity: uncommon
+    tags:
+      - material
+      - gem
+
+  turquoise:
+    label: Turquoise
+    category: misc
+    icon: /assets/items/turquoise.webp
+    stackLimit: 50
+    value: 22
+    weight: 0.5
+    rarity: uncommon
+    tags:
+      - material
+      - gem
+
+  amethyst:
+    label: Amethyst
+    category: misc
+    icon: /assets/items/amethyst.webp
+    stackLimit: 50
+    value: 34
+    weight: 0.5
+    rarity: rare
+    tags:
+      - material
+      - gem

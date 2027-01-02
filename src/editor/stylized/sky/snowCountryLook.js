@@ -75,6 +75,8 @@ export function snowCountryLook(look, weight) {
     fogColor: tinted(look.fogColor, COOL_FOG, sky, PALING),
     directionalColor: tinted(look.directionalColor, WARM_SUN, w),
     ambientIntensity: look.ambientIntensity * (1 + 0.15 * w),
+    // Deep in it only: a snowy wood in a mild land has none.
+    northernLights: THREE.MathUtils.smoothstep(w, 0.45, 0.9),
     fogDensityScale: look.fogDensityScale * (1 + 0.35 * w),
     // Low sun leaves snow well below clipping, so the camera stops down half as far.
     exposure: (look.exposure ?? 1) * (1 + (SNOW_EXPOSURE - 1) * w * (0.5 + 0.5 * daylight)),
