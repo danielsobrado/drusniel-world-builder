@@ -139,6 +139,16 @@ export class CharacterMotor {
     return false;
   }
 
+  /** Whether anything solid comes within `reach` metres of a canonical point, such as the eye. */
+  solidWithin({ x, y, z }, reach) {
+    const start = { x, y: y - reach - CONTACT_DEPTH_EPSILON, z };
+    const size = { radius: reach, bodyHeight: 2 * reach + 1e-5 };
+    const candidates = this.collisionRuntime.querySweptCapsule({
+      start, end: start, ...size, layers: COLLISION_LAYERS.solid, out: this.candidateBuffer,
+    });
+    return candidates.length > 0 && this.collides(createCharacterCapsule({ ...start, ...size }), candidates);
+  }
+
   resolveSubstep(capsule, targetX, targetZ, candidates, contactIds) {
     let resolved = moveCharacterCapsule(capsule, targetX, capsule.y, targetZ);
     let iterations = 0;

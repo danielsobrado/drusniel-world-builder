@@ -3402,7 +3402,8 @@ were trimmed and levelled offline but not heard in game.
 
 ### 112. Shadows on room floors and walls · look and cost
 
-- **Night run (2027-01-02, `94510aa51`, RTX 4080):** Cost passed in the rooms of burgs 11 and 17. Looks are still open. [Report](../reports/frame-budget/night-run-2027-01-02.md).
+- **Night run (2027-01-02, `94510aa51`, RTX 4080):** Cost passed in the rooms of burgs 11 and 17. [Report](../reports/frame-budget/night-run-2027-01-02.md). The user
+  compared the pictures on 2027-01-02: the house looks much better with the shadows. The shop, tavern and chapel are still open.
 
 - Added 2027-01-01. Not approved to run. Same preconditions as item 56, at a SHA with `shellMap` in `config/interior-lighting.yaml`.
 - **Why:** [the shadow texture](../plans/interior-hybrid-gi/local-qa-2027-01-01.md#shadows-on-floors-and-walls) is on by default and was seen only on
@@ -3470,8 +3471,9 @@ were trimmed and levelled offline but not heard in game.
 - **V06 on the RTX 5050 laptop,** where it failed: `?vegetationResponse=off` against `?vegetationResponse=V06`, the limits of item 68, then the four key poses. Each plant now reads its shelter from the wind map.
   On the RTX 4080 it costs nothing measurable, but neither did the old one.
 - **Second visit (item 92):** first find what it waits for; timing it again alone says nothing new.
-- **Flicker (item 114):** mend the false popping of the self-test, then run the 68 scenes left. Burg 11's changing room walls are mended since; its rooms still report popping where the
-  eye comes within 0.5 m (the near plane) of a chimney or wall.
+- **Flicker (item 114):** mend the false popping of the self-test, then run the 68 scenes left. Burg 11's changing room walls are mended since, and so are
+  chimneys and walls that were cut open within 0.5 m of the eye: the walking camera's near plane now comes in to 0.12 m beside solids. Watch for z-fighting of far things
+  while standing beside a wall outdoors.
 - **Measured admission** was only timed with two shadow cascades, in town. Time it with the shipped one cascade before it is switched on, and check that it adds no reads to normal play (item 110).
 
 ## Findings waiting for the 0B report

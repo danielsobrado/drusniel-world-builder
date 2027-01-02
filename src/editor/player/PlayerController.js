@@ -30,14 +30,27 @@ const INACTIVE_COLLISION_STATUS = Object.freeze({
   contacts: Object.freeze([]),
 });
 
+/**
+ * The far view needs a distant near plane to keep its depth apart, but the body stops 0.38 m from a wall and the
+ * corners of the picture would cut it open. So the near plane comes in while something solid is within their reach.
+ */
+const OPEN_NEAR_M = 0.5;
+const CLOSE_NEAR_M = 0.12;
+/** What is drawn stands out past its solid: mantels, frames, bark. */
+const SOLID_RELIEF_M = 0.15;
+/** Farther out again before it goes back, so that it does not flutter at the edge. */
+const NEAR_HOLD_M = 0.2;
+
 export class PlayerController {
   constructor({ canvas, terrainView, config, speedBoost = {}, farPlane = 5000 }) {
     this.canvas = canvas;
     this.terrainView = terrainView;
     this.config = config;
     this.speedMode = new ExplorationSpeedMode(config, speedBoost);
-    this.camera = new THREE.PerspectiveCamera(config.fovDegrees, 1, 0.5, farPlane);
+    this.camera = new THREE.PerspectiveCamera(config.fovDegrees, 1, OPEN_NEAR_M, farPlane);
     this.camera.rotation.order = 'YXZ';
+    /** The near plane in air; close to water `UnderwaterViewController` draws it in from there. */
+    this.airNearPlane = OPEN_NEAR_M;
     this.state = createPlayerState({
       x: 0,
       z: 0,
@@ -487,6 +500,7 @@ export class PlayerController {
     this.state = nextState;
     this.jumpQueued = false;
     this.applyCameraState();
+    this.updateNearPlane();
     this.underwaterView?.update(current);
     this.emitWaterEvents(previousState, nextState, current);
     if (waterChanged || collisionChanged) this.emit();
@@ -564,6 +578,22 @@ export class PlayerController {
   applyCameraState() {
     this.camera.position.set(this.state.x, this.state.y, this.state.z);
     this.camera.rotation.set(this.pitch, this.yaw, 0, 'YXZ');
+  }
+
+  updateNearPlane() {
+    let near = OPEN_NEAR_M;
+    if (this.characterMotor && !this.groundOverride) {
+      const rise = Math.tan(THREE.MathUtils.degToRad(this.camera.fov) / 2);
+      const reach = OPEN_NEAR_M * Math.hypot(1, rise, rise * this.camera.aspect) + SOLID_RELIEF_M
+        + (this.airNearPlane === CLOSE_NEAR_M ? NEAR_HOLD_M : 0);
+      const { x, z } = this.terrainView.floatingOrigin.toCanonical(this.state.x, this.state.z);
+      if (this.characterMotor.solidWithin({ x, y: this.state.y, z }, reach)) near = CLOSE_NEAR_M;
+    }
+    if (near === this.airNearPlane) return;
+    this.airNearPlane = near;
+    this.camera.near = near;
+    if (this.underwaterView) this.underwaterView.surfaceNearPlane = near;
+    this.camera.updateProjectionMatrix();
   }
 
   onCanvasPointer(event) {
