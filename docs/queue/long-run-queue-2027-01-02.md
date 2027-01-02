@@ -3270,7 +3270,7 @@ were trimmed and levelled offline but not heard in game.
 - Added 2026-12-31. Preconditions as item 82. A is `?libraryFighters=0&libraryPlaces=0`, B is the default.
 - **Since 2027-01-01** these switches and the stand-ins are gone. A is `19dafc92b` served from an export, B is `main`. Add one town of giants (burg 293) and one of
   rakhnids (burg 364), whose bodies are new, and read GPU memory after three towns. Giants, rakhnids and bandits look different again since library `a52e08d` (2027-01-02); their cost in
-  the game is not measured yet.
+  the game is not measured yet. A still street of townspeople costs on `a51b13a` what it did on `a52e08d` (1.44 and 1.47 against 1.46 and 1.47 ms).
 - **A fight:** walk to the same camp on both arms and let the band come. On B every blow that costs life is seen to land, a hit jolts them, and the slain fall on their back, lie on the ground with
   what they held and sink away. They are gone on return and after a reload. Then slay one with a spell from beyond 45 m, where people are pictures: it falls too.
 - **A hold and a city:** enter `?location=showcase-stonehold-crown` and `?location=showcase-umbrakor-cavern` on both arms. People are as bright as the stand-ins on A beside the same lamp, walk without sliding,
