@@ -5,15 +5,13 @@ import { lensDirt } from 'three/addons/tsl/display/lensDirt.js';
 import {
   dot,
   float,
-  fract,
+  hash,
   mix,
   screenCoordinate,
-  sin,
   smoothstep,
   time,
   texture,
   uv,
-  vec2,
   vec3,
   vec4,
 } from 'three/tsl';
@@ -49,6 +47,10 @@ export const DEFAULT_CINEMATIC_FINISH = Object.freeze({
   // Reads the bloom's blurred light, so it needs bloom and costs one texture tap.
   lensDirt: Object.freeze({ enabled: true, intensity: 1.5 }),
 });
+
+/** Linear light at which the grain has its set strength, and how it falls off below: the tone curve lifts a dark step this much more. */
+const GRAIN_REFERENCE = 0.18;
+const GRAIN_FALLOFF = 0.55;
 
 const LUMA = vec3(0.2126, 0.7152, 0.0722);
 
@@ -111,6 +113,11 @@ export function createFinishUniforms(settings) {
   };
 }
 
+/** The share of the grain that light of this luminance takes, so that it looks alike on dark water and bright ground. */
+export function grainShare(luma) {
+  return luma.max(0).div(GRAIN_REFERENCE).min(1).pow(GRAIN_FALLOFF);
+}
+
 /** The donor's grade, in linear light. */
 export function gradeNode(input, grade) {
   // The sky look leans each term (sky/lookGrade.js); all four are 1 at clear noon.
@@ -125,8 +132,9 @@ export function gradeNode(input, grade) {
   const shapedLuma = dot(shaped, LUMA);
   const rolled = mix(shaped, vec3(shapedLuma), smoothstep(0.55, 1.4, shapedLuma).mul(grade.highlightDesaturation));
   const vignette = smoothstep(0.18, 0.95, uv().sub(0.5).length()).mul(grade.vignette).oneMinus();
-  const grain = fract(sin(dot(screenCoordinate.xy, vec2(12.9898, 78.233)).add(time.fract().mul(43758.5453))).mul(43758.5453))
-    .sub(0.5).mul(grade.grain);
+  // A whole-number hash: a sine of arguments this large runs out of digits and weaves a pattern.
+  const pixel = screenCoordinate.x.toUint().add(screenCoordinate.y.toUint().mul(8192)).add(time.mul(60).toUint().mul(40503));
+  const grain = hash(pixel).sub(0.5).mul(grade.grain).mul(grainShare(shapedLuma));
   return rolled.mul(vignette).add(grain).max(0);
 }
 

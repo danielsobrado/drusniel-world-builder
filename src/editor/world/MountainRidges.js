@@ -31,6 +31,8 @@ const FINE_OCTAVES = Object.freeze([
   { cells: 26, amplitude: 1, seed: 9011 },
   { cells: 11, amplitude: 0.35, seed: 9103 },
 ]);
+/** How far a fold's edge is rounded, in noise units: some 4 m each way at the larger octave. Bare, it broke the slope within one cell and drew a ruled line through snow. */
+const FINE_EDGE = 0.15;
 
 /*
  * Couloirs. One ridged octave finer than the crests, on a lattice rotated 37°
@@ -265,7 +267,7 @@ export function ridgeFineHeight(x, z, seed, reliefFraction, ridges, scale = 1) {
   if (strength <= 0 || depth <= 0) return 0;
   let relief = 0;
   for (const octave of FINE_OCTAVES) {
-    const folded = 1 - Math.abs(valueNoise(x / octave.cells, z / octave.cells, seed + octave.seed));
+    const folded = 1 - Math.hypot(valueNoise(x / octave.cells, z / octave.cells, seed + octave.seed), FINE_EDGE);
     relief += (folded * folded - 0.45) * octave.amplitude;
   }
   return relief * depth * strength;

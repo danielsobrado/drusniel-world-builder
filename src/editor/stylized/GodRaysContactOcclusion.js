@@ -1,6 +1,9 @@
 import { ao } from 'three/addons/tsl/display/GTAONode.js';
-import { float, mix, screenUV, uniform } from 'three/tsl';
+import { float, mix, perspectiveDepthToViewZ, reference, screenUV, smoothstep, uniform } from 'three/tsl';
 import { reducedResolution } from '../../render/postprocessing/AtmosphericPassAdmission.js';
+
+/** Metres over which the occlusion fades out, where the settings name none. */
+const FADE_METERS = Object.freeze([18, 40]);
 
 /**
  * Contact occlusion shared by the cinematic and volumetric god-ray pipelines.
@@ -12,11 +15,14 @@ import { reducedResolution } from '../../render/postprocessing/AtmosphericPassAd
  * from that depth, so it adds no geometry pass — only the half-resolution trace.
  * It is still a whole-frame cost, so it is built only when enabled.
  *
+ * It fades out with distance: far off, its radius is a few pixels wide, so it finds no contact there, only thin leaves,
+ * and multiplied over mist they became dark specks.
+ *
  * @param {object} options
  * @param {import('three/tsl').Node} options.depth the scene pass's depth texture node
  * @param {object} options.camera
  * @param {?{ enabled?: boolean, resolutionScale?: number, samples?: number, radius?: number,
- *   thickness?: number, intensity?: number }} options.settings
+ *   thickness?: number, intensity?: number, fadeMeters?: number[] }} options.settings
  * @returns {?{ factor: import('three/tsl').Node, intensity: import('three/tsl').Node, dispose: () => void }} null when disabled
  */
 export function createContactOcclusion({ depth, camera, settings }) {
@@ -29,6 +35,9 @@ export function createContactOcclusion({ depth, camera, settings }) {
   trace.thickness.value = settings.thickness ?? 1;
   trace.scale.value = 1;
   const intensity = uniform(settings.intensity ?? 0.6);
+  const [whole, gone] = settings.fadeMeters ?? FADE_METERS;
+  const metres = perspectiveDepthToViewZ(depth.sample(screenUV).level(0).r, reference('near', 'float', camera), reference('far', 'float', camera)).negate();
+  const nearness = smoothstep(whole, gone, metres).oneMinus();
   return {
     intensity,
     get resolutionScale() { return trace.resolutionScale; },
@@ -38,7 +47,7 @@ export function createContactOcclusion({ depth, camera, settings }) {
       trace.resolutionScale = atmosphere ? reducedResolution(scale, atmosphere.aoResolutionFactor, atmosphere.aoMinimumResolution) : scale;
     },
     // Multiplies the scene colour: a restrained contact shadow, not a dirty outline.
-    factor: mix(float(1), trace.getTextureNode().sample(screenUV).r, intensity),
+    factor: mix(float(1), trace.getTextureNode().sample(screenUV).r, intensity.mul(nearness)),
     dispose: () => trace.dispose(),
   };
 }

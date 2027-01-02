@@ -222,8 +222,11 @@ constraints govern that number:
   0.7 blade-areas per m², which is the budget to spend if `bladesPerCell` goes up.
 
 Density is patch-driven: `trees.habitat.candidateBudgetPerChunk` and `maxAcceptedPerChunk`
-raise how dense a forest *core* can get, while the patch field keeps glades open. Two things
-make high budgets affordable and must stay that way:
+raise how dense a forest *core* can get, while the patch field keeps glades open. The budget applies as
+written, and the config is refused above `MAX_CANDIDATE_BUDGET`. How close the trees of one biome may
+stand is `treeSpacing` in its `trees.habitat` profile, a factor on every species' own spacing (1 if unset).
+`test/forest-stand-density.test.js` counts the trees of a wood on three seeds. Two things make high
+budgets affordable and must stay that way:
 
 - `StableScatterManifest` spacing is bucket-indexed, so cost is linear in candidates rather
   than quadratic. `tests/scatterSpacing.test.js` pins acceptance to a brute-force reference.

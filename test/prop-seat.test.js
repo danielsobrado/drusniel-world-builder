@@ -58,6 +58,16 @@ test('a thin branch under a log goes into the ground and does not hold the log u
   assert.ok(stub.boundingBox.min.y < -0.5, 'the branch is above the ground');
 });
 
+test('a crooked log, one end in the air however it lies, settles into the soil', () => {
+  const trunk = new THREE.BoxGeometry(3, 0.4, 0.4, 60, 4, 4).translate(0.5, 0.2, 0);
+  const fork = new THREE.BoxGeometry(1, 0.4, 0.4, 20, 4, 4).rotateZ(-0.6).translate(-1.4, 0.5, 0);
+  const parts = [trunk, fork].map((geometry) => ({ geometry }));
+  layOnUnderside(parts, computePrototypeFootprint(parts));
+  trunk.computeBoundingBox();
+  assert.ok(trunk.boundingBox.min.y < -0.08, 'the trunk is in the soil');
+  assert.ok(trunk.boundingBox.max.y > 0.1, 'and still shows');
+});
+
 test('a prop that already lies level is not turned', () => {
   const geometry = new THREE.BoxGeometry(2, 0.4, 0.4, 20, 2, 2).translate(0, 0.2, 0), before = [...geometry.attributes.position.array];
   layOnUnderside([{ geometry }], computePrototypeFootprint([{ geometry }]));

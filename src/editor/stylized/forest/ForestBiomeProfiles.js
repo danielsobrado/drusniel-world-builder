@@ -194,6 +194,8 @@ function normalizeProfile(tileId, value) {
     key: String(profile.key ?? `biome_${tileId}`),
     structure: String(profile.structure ?? 'fragmented_woodland'),
     density: clamp(finite(profile.density, 0), 0, 1),
+    // How close this biome's trees stand, as a share of their species' own spacing.
+    treeSpacing: clamp(finite(profile.treeSpacing, 1), 0.3, 2),
     patchRadiusMin,
     patchRadiusMax,
     patchAspectMin,
@@ -244,6 +246,7 @@ export function forestProfileSignature(profiles) {
       profile.key,
       profile.structure,
       profile.density,
+      profile.treeSpacing,
       profile.patchRadiusMin,
       profile.patchRadiusMax,
       profile.patchAspectMin,

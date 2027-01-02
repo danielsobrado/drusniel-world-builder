@@ -339,7 +339,8 @@ export class ForestSpeciesRegistry {
       flare: age.flare * morphology.rootFlare,
     });
     const shape = decodeTreeShape(shapeCode);
-    const spacingRadius = species.spacing * age.spacing * crownScale * groveSpacingFactor(candidate.x, candidate.z);
+    const spacingRadius = species.spacing * (habitat.treeSpacing ?? 1) * age.spacing * crownScale
+      * groveSpacingFactor(candidate.x, candidate.z);
     return Object.freeze({
       speciesId,
       prototypeIndex,

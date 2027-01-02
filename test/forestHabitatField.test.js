@@ -9,6 +9,7 @@ import {
 import { createForestBiomeProfiles } from '../src/editor/stylized/forest/ForestBiomeProfiles.js';
 import { understoryClusterDensity } from '../src/editor/stylized/forest/ForestFloor.js';
 import {
+  MAX_CANDIDATE_BUDGET,
   resolveForestCandidateBudget,
   resolveForestSeed,
 } from '../src/editor/stylized/forest/ForestRuntimeConfig.js';
@@ -274,11 +275,12 @@ test('forest biomes stay wooded through meadow districts', () => {
   assert.equal(field.sampleCoarse(0, 0).regionalForest, 0.85);
 });
 
-test('forest candidate budgets are finite and bounded', () => {
+test('a configured forest candidate budget applies as written, up to the ceiling', () => {
+  assert.equal(resolveForestCandidateBudget(12, 320), 320);
   assert.equal(resolveForestCandidateBudget(12), 24);
   assert.equal(resolveForestCandidateBudget(12, Number.NaN), 24);
   assert.equal(resolveForestCandidateBudget(12, -100), 12);
-  assert.equal(resolveForestCandidateBudget(12, 1_000_000), 96);
+  assert.equal(resolveForestCandidateBudget(12, 1_000_000), MAX_CANDIDATE_BUDGET);
   assert.throws(
     () => resolveForestCandidateBudget(0),
     /positive integer/,

@@ -64,6 +64,7 @@ function enabledConfig() {
         radius: 0.5,
         thickness: 1,
         intensity: 0.6,
+        fadeMeters: [18, 40],
       },
       fogDensity: 0.012,
       fogBaseHeight: 2,
@@ -513,6 +514,10 @@ test('god rays configuration validates defaults and rejects unsafe budgets', () 
     () => validateEditorConfig(invalidTechnique),
     /godRays\.technique must be screen-space or volumetric/,
   );
+
+  const backwardFade = structuredClone(config);
+  backwardFade.stylizedSurface.sky.godRays.volumetric.contactOcclusion.fadeMeters = [40, 18];
+  assert.throws(() => validateEditorConfig(backwardFade), /fadeMeters as \[whole, gone\]/);
 
   const tooManyVolumetricSteps = structuredClone(config);
   tooManyVolumetricSteps.stylizedSurface.sky.godRays.volumetric.raymarchSteps = 129;

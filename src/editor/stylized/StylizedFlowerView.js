@@ -1,5 +1,6 @@
 import * as THREE from 'three/webgpu';
 import { normalizeBaseUrl, resolveAssetUrl } from '../assets/assetUrl.js';
+import { flowerMaskMipmaps } from './flowerMaskMipmaps.js';
 import { StylizedFlowerSlot } from './StylizedFlowerSlot.js';
 
 function configureTexture(texture, colorSpace = THREE.NoColorSpace) {
@@ -20,7 +21,8 @@ function createCanvas(width, height) {
   return canvas;
 }
 
-function combineTextures(left, right, colorSpace) {
+/** Both atlases side by side, left first. */
+function combineImages(left, right) {
   const width = Math.max(left.image.width, right.image.width);
   const height = Math.max(left.image.height, right.image.height);
   const canvas = createCanvas(width * 2, height);
@@ -29,8 +31,22 @@ function combineTextures(left, right, colorSpace) {
   context.clearRect(0, 0, width * 2, height);
   context.drawImage(left.image, 0, 0, width, height);
   context.drawImage(right.image, width, 0, width, height);
-  const texture = new THREE.CanvasTexture(canvas);
-  return configureTexture(texture, colorSpace);
+  return { canvas, context };
+}
+
+const combineTextures = (left, right, colorSpace) => configureTexture(new THREE.CanvasTexture(combineImages(left, right).canvas), colorSpace);
+
+/** The cut-out mask, with mipmaps of its own that keep the stems. */
+function combineMasks(left, right) {
+  const { canvas: { width, height }, context } = combineImages(left, right);
+  const { data: pixels } = context.getImageData(0, 0, width, height);
+  const mask = new Uint8Array(width * height);
+  // Bottom row first, as an image is uploaded.
+  for (let y = 0; y < height; y += 1) for (let x = 0; x < width; x += 1) mask[(height - 1 - y) * width + x] = pixels[(y * width + x) * 4];
+  const texture = new THREE.DataTexture(mask, width, height, THREE.RedFormat);
+  texture.mipmaps = flowerMaskMipmaps(mask, width, height);
+  texture.generateMipmaps = false;
+  return configureTexture(texture);
 }
 
 export class StylizedFlowerView {
@@ -77,7 +93,7 @@ export class StylizedFlowerView {
     ]);
     if (this.disposed) return;
     const atlas = {
-      mask: combineTextures(variantA.mask, variantB.mask, THREE.NoColorSpace),
+      mask: combineMasks(variantA.mask, variantB.mask),
       zones: combineTextures(variantA.zones, variantB.zones, THREE.NoColorSpace),
       shade: combineTextures(variantA.shade, variantB.shade, THREE.NoColorSpace),
     };

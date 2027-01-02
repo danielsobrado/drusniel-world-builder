@@ -33,7 +33,8 @@ export function discPoints(count) {
  * The walking frame's depth of field: the land behind what the eye rests on softens, all before it stays sharp.
  *
  * One reduced pass gathers the picture's own depth and colour. A tap counts by how far it is out of focus itself,
- * so whoever stands before the soft land keeps a clean outline and lends it no colour.
+ * so whoever stands before the soft land keeps a clean outline and lends it no colour. It counts for no more than the
+ * point itself is out of focus: else the sky behind a thin twig outweighs the twig, and far trees break into specks.
  *
  * @param {object} options
  * @param {object} options.beauty the scene pass's colour texture node
@@ -49,12 +50,13 @@ export function createSoftBackground({ beauty, depth, focus, settings }) {
   const gathered = rtt(Fn(() => {
     const sum = vec3(0).toVar(), weights = float(OWN_WEIGHT).toVar();
     If(focus.strength.greaterThan(0), () => {
+      const own = blurAt(screenUV).toVar();
       sum.assign(beauty.sample(screenUV).level(0).rgb.mul(OWN_WEIGHT));
       const reach = vec2(focus.aspect.reciprocal(), 1).mul(settings.radiusPixels / REFERENCE_HEIGHT);
       for (const [x, y] of discPoints(settings.taps)) {
         const uv = screenUV.add(vec2(x, y).mul(reach)).toVar();
         const colour = beauty.sample(uv).level(0).rgb.toVar();
-        const weight = blurAt(uv).mul(dot(colour, LUMA).min(BRIGHTEST).mul(settings.highlights).add(1)).toVar();
+        const weight = blurAt(uv).min(own).mul(dot(colour, LUMA).min(BRIGHTEST).mul(settings.highlights).add(1)).toVar();
         sum.addAssign(colour.mul(weight));
         weights.addAssign(weight);
       }

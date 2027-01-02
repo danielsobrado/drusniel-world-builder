@@ -9,6 +9,7 @@ import {
   crestNotchHeight,
   DEFAULT_MOUNTAIN_RIDGES,
   resolveMountainRidges,
+  ridgeFineHeight,
   ridgeHeight,
   ridgedField,
   ridgeStrength,
@@ -259,4 +260,17 @@ test('couloirs and crest notches reach the far backdrop too', () => {
     }
   }
   assert.ok(largest > 1, `couloirs and notches change high ground (${largest.toFixed(2)} m)`);
+});
+
+test('small ridges are rounded: no cell breaks the slope and rules a line through snow', () => {
+  const ridges = { ...DEFAULT_MOUNTAIN_RIDGES, startRelief: 0, fullRelief: 1e-6, fineMeters: 5 };
+  for (const seed of [918273, 7, 42]) {
+    let sharpest = 0;
+    for (let z = 0; z < 120; z += 1) for (let x = 0; x < 400; x += 1) {
+      const [before, here, after] = [-1, 0, 1].map((step) => ridgeFineHeight(x + step, z * 7, seed, 1, ridges));
+      sharpest = Math.max(sharpest, Math.abs(after - 2 * here + before));
+    }
+    // In metres of rise over a cell of 2 m; the bare fold reached 2.4.
+    assert.ok(sharpest < 1.2, `seed ${seed}: the slope breaks by ${sharpest.toFixed(2)} m within a cell`);
+  }
 });

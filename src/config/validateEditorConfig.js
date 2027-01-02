@@ -592,10 +592,12 @@ function validateStylizedSurface(config) {
       && [occlusion.resolutionScale, occlusion.radius, occlusion.thickness, occlusion.intensity].every(Number.isFinite)
       && occlusion.resolutionScale > 0 && occlusion.resolutionScale <= 1
       && occlusion.intensity >= 0 && occlusion.intensity <= 1
-      && Number.isInteger(occlusion.samples) && occlusion.samples >= 4 && occlusion.samples <= 32;
+      && Number.isInteger(occlusion.samples) && occlusion.samples >= 4 && occlusion.samples <= 32
+      && (occlusion.fadeMeters === undefined || (Array.isArray(occlusion.fadeMeters) && occlusion.fadeMeters.length === 2
+        && occlusion.fadeMeters.every(Number.isFinite) && occlusion.fadeMeters[0] >= 0 && occlusion.fadeMeters[0] < occlusion.fadeMeters[1]));
     if (!valid) {
       throw new Error(
-        'Invalid editor configuration: stylizedSurface.sky.godRays.volumetric.contactOcclusion needs enabled, resolutionScale in (0, 1], integer samples 4-32, finite radius and thickness, and intensity in [0, 1].',
+        'Invalid editor configuration: stylizedSurface.sky.godRays.volumetric.contactOcclusion needs enabled, resolutionScale in (0, 1], integer samples 4-32, finite radius and thickness, intensity in [0, 1], and fadeMeters as [whole, gone] in rising order.',
       );
     }
   }

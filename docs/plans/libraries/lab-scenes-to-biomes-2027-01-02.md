@@ -283,13 +283,30 @@ Our pictures stand on open hills at noon; the lab's on a valley floor in low sun
 by a rule (most trees round an open floor, water within 40 m) at 8:00 or 17:00. Keep the old rows. This changes no game look;
 it shows how much of the gap is the view. No timing.
 
-### 0b. Our own faults first (S)
+### 0b. Our own faults first (S) · done 2 January 2027
 
 From the round against top games and the lab rounds: the rainforest tree that breaks into specks, white patches on the storm coast, the thin bent line in
 the desert, the floating stump, the dotted lake, the tundra's crease. They need nothing from a lab and would spoil every later vote.
-Dunes and the pale far mountain are with the session working on them now. No timing.
+Dunes, the line in the desert and the pale far mountain are with the session working on them now. No timing.
 
-### 1. Trees stand closer and close round clearings (S–M) · adapt
+What each was, and what was changed (each has a test):
+
+| Fault | Cause | Change |
+|---|---|---|
+| Specks over the rainforest | Contact shading of thin far leaves, a few pixels wide, multiplied over the mist | It fades out between 18 and 40 m (`contactOcclusion.fadeMeters`) |
+| White patches on the coast | Flower stems fell under the alpha cut far off, so the heads floated | Flower masks carry mipmaps that keep thin stems (`flowerMaskMipmaps.js`) |
+| Dotted near water | Film grain of a repeating pattern, as strong on dark water as on bright | Random grain that weakens in the dark (`cinematicFinish.js`) |
+| Crease in the tundra | The fine ridges were a bare fold, sharp at any size | The fold is rounded (`FINE_EDGE` in `MountainRidges.js`) |
+| Floating stump | A crooked log seen end-on, with its forked end in the air | Crooked props settle by up to half their thickness (`propSeat.js`). Its forked end still leaves a small dark gap |
+
+The pale shape at the right of the storm coast is a puddle that mirrors a white sky, and is right as it is.
+
+### 1. Trees stand closer and close round clearings (S–M) · adapt · built 2 January 2027, to be timed
+
+Built: the budget applies as written (448 candidates, 260 trees to a chunk), `treeSpacing` by biome (0.65, 0.7, 0.65 and 0.55 in 6, 7, 8 and 9) and wider
+taiga patches. Level woods now hold 9.8–11.2, 9.1–10.2, 10.3–11.1 and 11.7–13.0 trees per 1,000 m² on three seeds (M). Shrubs already close the rims
+(`bushes.edgeBelt`), so nothing was added there. Not judged by blind critics yet; timing is item 120 of the queue.
+
 
 - Mend the budget: raise `trees.perChunk`, or let `candidateBudgetPerChunk` rule alone and fail loudly when it is cut.
 - Species spacing × 0.6 to 0.7 by biome, as rows; patches of biome 9 wider; the glades stay

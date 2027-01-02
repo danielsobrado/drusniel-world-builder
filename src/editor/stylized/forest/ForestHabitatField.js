@@ -348,6 +348,7 @@ export class ForestHabitatField {
       tileId,
       profileKey: profile.key,
       structure: profile.structure,
+      treeSpacing: profile.treeSpacing,
       patchId: patch.patchId,
       // Downstream consumers (forest floor, bush thinning, far-terrain canopy)
       // treat coverage as "how wooded is this spot", so they must see the

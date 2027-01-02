@@ -1,3 +1,4 @@
+import { MAX_CANDIDATE_BUDGET } from '../editor/stylized/forest/ForestRuntimeConfig.js';
 import { REGIONAL_CHARACTER_CHANNELS } from '../editor/stylized/RegionalCharacterField.js';
 import { resolveRockWeathering } from '../editor/stylized/rockWeathering.js';
 import { resolveContactShade } from '../editor/stylized/contactShade.js';
@@ -589,8 +590,8 @@ export function validateStylizedLodConfig(config) {
       habitat.maxAcceptedPerChunk,
       'stylizedSurface.trees.habitat.maxAcceptedPerChunk',
     );
-    if (habitat.candidateBudgetPerChunk > 384) {
-      throw new Error('Invalid editor configuration: forest candidate budget must not exceed 384.');
+    if (habitat.candidateBudgetPerChunk > MAX_CANDIDATE_BUDGET) {
+      throw new Error(`Invalid editor configuration: forest candidate budget must not exceed ${MAX_CANDIDATE_BUDGET}.`);
     }
     if (habitat.patchSampleSpacing !== undefined) {
       assertPositive(habitat.patchSampleSpacing, 'stylizedSurface.trees.habitat.patchSampleSpacing');
