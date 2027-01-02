@@ -88,6 +88,12 @@ in 3.0 to 3.2; the NPC Lab's own street scene got 2.3 and 2.5 for its people.
 squares of burgs 136 and 11. Both prefer the new ones each time. People overall, old to new: in the lab 1.5 to 2 and 1.2 to 1.9, in the game 1.5 to 2
 and 1.6 to 2. Hands gained most (about 1 to 2.4); faces did not change (1.5). They find the collar of capes more ragged than before.
 
+**Their faces and capes, later that day** (library `4d3b02c`, in the lab only). Every race now has the anatomical head that only orcs and goblins
+had, and capes, shawls and furs are one cloth on trunk and sleeves. Four fresh judges in two rounds saw 16 people of seven races with sides swapped.
+All four prefer the new ones, two at 90 % and two at only 60 %; overall 1.5 to 2.5, 1.75 to 2.5, and twice 2 to 2.5. Over 108 bodies in a town of
+every realm the new heads take 8 % fewer triangles up close (mean 10,610, was 11,499), as many far away, and the same number of bodies, so of draw
+calls. Still named: furs and mantles like stuffed tubes, long thick necks, smeared lips, dark eye sockets, locks of hair like slabs.
+
 ### Snow towns, mended on 2027-01-02
 
 The faults both judges named in the snow town, each with a cause of its own:
@@ -207,8 +213,8 @@ cannot be set beside older ones.
 6. **Once each, not seen again:** a faint dark square in the air of the ice passage, and "Async render pipeline creation failed" for a
    basic material without a depth format.
 7. **House Lab:** grass and snow grow through the floor in its goblin and Frostgard rooms.
-8. **People**, all for their library. Fingers, grip, folds and hair were mended on 2027-01-02. Open: faces stare and all look alike, the collar of
-   capes is ragged, necklines have a small spike, belt pouches show through capes; drow skin and gold were not judged again.
+8. **People**, all for their library. Fingers, grip, folds and hair were mended on 2027-01-02. Faces and cape collars were mended the same day.
+   Open: furs like stuffed tubes, long necks, necklines with a small spike, belt pouches that show through capes; drow skin and gold were not judged again.
 9. **Towns by day:** the judges want ground with more on it (ruts, litter, grass), clearer daylight, narrower and busier streets. A pale blank
    panel stands beside some barn doors, and stall fronts have stretched grain.
 10. **Snow towns:** mended on 2027-01-02, not judged again; see [snow towns](#snow-towns-mended-on-2027-01-02).
@@ -217,5 +223,5 @@ cannot be set beside older ones.
 
 1. On an idle PC: items 56–58, 110 and 112, with the house first (frames over 50 ms).
 2. Light and water of the ice halls (open 1), then snow's edge (open 2).
-3. Faces and cape collars of the townspeople (open 8), then the towns' ground by day (open 9).
+3. The towns' ground by day (open 9), then what is left on the townspeople (open 8).
 4. More prepared mountain regions, with their cost.
