@@ -8,7 +8,7 @@ The same street at night; lamps and windows.
 |---|---|
 | Place | World `ilondar`, main street of town 136, 0.45 of the way out |
 | Time and weather | 21:00, clear |
-| Version | 0.11.0, commit b1aafa5c9 |
+| Version | 0.11.0, commit e5e0a3192 |
 | Picture | 1920 × 1080, WebGPU on nvidia lovelace, settings as shipped |
 
 Take it again with `npm run dev` running:
