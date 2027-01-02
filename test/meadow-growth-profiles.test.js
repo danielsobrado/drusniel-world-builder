@@ -27,7 +27,7 @@ test('all thirteen shipped growth rows match their exact specification and custo
   1:{shortHeight:.12,tallHeight:.46,width:.02,density:.14,patchMeters:7,areaStyle:.15},
   2:{shortHeight:.055,tallHeight:.2,width:.036,density:.12,patchMeters:7,areaStyle:.25},
   3:{shortHeight:.34,tallHeight:.92,density:.86},
-  4:{shortHeight:.36,tallHeight:.88,density:1},
+  4:{shortHeight:.54,tallHeight:1.02,density:1,areaStyle:.35},
   5:{shortHeight:.2,tallHeight:.56,width:.064,density:.68,patchMeters:13,areaStyle:.55},
   6:{shortHeight:.2,tallHeight:.5,width:.048,density:.76,patchMeters:12,shape:'broadleaf',areaStyle:.75},
   7:{shortHeight:.2,tallHeight:.6,width:.08,density:.74,patchMeters:9},
