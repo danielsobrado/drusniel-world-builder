@@ -56,13 +56,43 @@ export class LivingForestCache {
     this.groveSpacingFactor = groveSpacingFactor;
     this.scan = new Map();
     this.epoch = 0;
+    this.settled = { epoch: 0, world: undefined, tiles: new Map() };
     this.lists = [];
     console.info('Living forest', { schema: settings.schema, size: settings.size, profile: settings.profile });
   }
 
   beginScan() {
     this.scan.clear();
+    this.wanted = false;
     if (this.pending?.tile && !this.pending.slot.descriptor) this.pending = null;
+  }
+
+  /**
+   * After a scan of every slot: once no tile is wanted and no tree manifest is queued, hand the whole
+   * set to the layers that place by it. Each tile reaches nine chunks, so following them one by one
+   * placed every chunk's plants again and again while the land loaded.
+   */
+  endScan(view) {
+    const world = view.terrainView.worldStore?.worldStateEpoch;
+    if (this.settled.epoch === this.epoch && this.settled.world === world) return;
+    if (this.wanted || this.pending || view.treeView.manifestStore.queue?.size > 0) return;
+    const tiles = new Map();
+    for (const slot of view.terrainView.slots) {
+      const tile = livingAtSlot(slot);
+      if (tile) tiles.set(`${slot.descriptor.chunkX}:${slot.descriptor.chunkZ}`, tile);
+    }
+    this.settled = { epoch: this.epoch, world, tiles };
+  }
+
+  /** The settled tiles of a chunk and its neighbours, by chunk; none of another world's. */
+  settledAround(chunkX, chunkZ, world) {
+    const around = new Map();
+    if (this.settled.world !== world) return around;
+    for (let z = chunkZ - 1; z <= chunkZ + 1; z++) for (let x = chunkX - 1; x <= chunkX + 1; x++) {
+      const tile = this.settled.tiles.get(`${x}:${z}`);
+      if (tile) around.set(`${x}:${z}`, tile);
+    }
+    return around;
   }
 
   release(slot) {
@@ -129,7 +159,10 @@ export class LivingForestCache {
     if (slot.livingForest && slot.livingForest.signature !== signature) {
       this.release(slot);
     }
-    if (signature && !slot.livingForest) this.request(view, slot, signature);
+    if (signature && !slot.livingForest) {
+      this.wanted = true;
+      this.request(view, slot, signature);
+    }
     return livingAtSlot(slot);
   }
 
@@ -145,6 +178,7 @@ export class LivingForestCache {
     this.pending = null;
     this.lists.length = 0;
     this.scan.clear();
+    this.settled.tiles.clear();
   }
 }
 

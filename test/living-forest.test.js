@@ -81,6 +81,28 @@ test('incomplete halo falls back, same-count replacement rejects stale jobs and 
   assert.ok(current);
   assert.equal(tick(), current);
   assert.equal(requests.length, 2);
+  // Plants follow the whole set, once nothing more is on its way.
+  view.terrainView.slots = [slot];
+  store.queue = { size: 1 };
+  cache.endScan(view);
+  assert.equal(cache.settledAround(1, 1).size, 0);
+  store.queue.size = 0;
+  cache.endScan(view);
+  const settled = cache.settled;
+  assert.ok(cache.settledAround(1, 1).get('0:0') === current);
+  assert.equal(cache.settledAround(2, 0).size, 0);
+  assert.equal(cache.settledAround(1, 1, 7).size, 0, "another world's tiles are not served");
+  tick();
+  cache.endScan(view);
+  assert.ok(cache.settled === settled, 'a quiet scan changes nothing');
+  neighbour = [{ x: -1, z: -20, spacingRadius: 4 }];
+  tick();
+  cache.endScan(view);
+  assert.ok(cache.settled === settled, 'the old tiles stay until the new ones are there');
+  cache.pending.tile = buildLivingForest(requests[2]);
+  const replaced = tick();
+  cache.endScan(view);
+  assert.ok(cache.settledAround(0, 0).get('0:0') === replaced);
   neighbour = null;
   assert.equal(tick(), null);
   cache.dispose();

@@ -3477,9 +3477,10 @@ were trimmed and levelled offline but not heard in game.
 - **Why:** every switch under `stylizedSurface.trees.forestFloor.living` is on since 2027-01-01 by the user's decision, ahead of these runs. The
   combined cost was never timed on a quiet PC. Depth of field (F8) and the tree rebakes (`--branches`, `--roots`, `--silhouettes`, `--stand`) stay off.
 - **Seen so far (RTX 4080, headless, busy PC):** deciduous forest, rainforest at dusk, snowy taiga, forest from above and two towns draw without errors. Frame times
-  were too disturbed to compare. Scenery settled more slowly with B, one run each: taiga after a teleport 11 s (A) and 30 s (B), a town 20 and 41 s, its street 13 and
-  30 s; the first deciduous scene was equal (26 and 27 s). Each published forest tile
-  changes `livingForest.epoch`, which queues all ground detail anew (`StylizedGroundDetailView.update`): look there first if this repeats.
+  were too disturbed to compare.
+- **Loading, mended 2027-01-02:** each published forest tile had all ground plants and debris near it placed again (51 rebuilds a teleport, now 3). They now follow the whole set
+  once it is settled (`LivingForestCache.endScan`). Seconds to settle, headless on the fast cores, two runs each (the town one), as A / B before / B now: deciduous 20, 17 / 30, 29 / 16, 18;
+  taiga 11, 9 / 21, 20 / 10, 12; rainforest 12, 10 / 25, 24 / 11, 12; town street 52 / 57 / 51. Plants stand in the same places as before.
 - **Arms:** A with `living.enabled: false`, B as shipped, one server, restarted between arms.
 - **Cost:** `npm run qa:perf -- --headed --qa chunk-cross --pose core-deciduous --warmup 10 --settle --gpuTimings 1 --out tmp/living-forest/<arm>-<n>.json`,
   order A B B A, then the same with `--pose core-rainforest`.

@@ -1,4 +1,4 @@
-import { livingAtSlot, fernGate, debrisGate } from './forest/LivingForest.js';
+import { fernGate, debrisGate } from './forest/LivingForest.js';
 import { identityOf } from './meadow/MeadowSharedGroundInputs.js';
 import { applyJungleMist } from './ambient/jungleMistOutput.js';
 import { valueNoise } from '../world/valueNoise2d.js';
@@ -613,14 +613,8 @@ export class StylizedGroundDetailView {
 
   livingTiles(chunkX, chunkZ) {
     if (!this.usesLivingTiles()) return null;
-    const tiles = new Map();
-    for (const slot of this.terrainView.slots) {
-      const tile = livingAtSlot(slot);
-      if (!tile) continue;
-      const { chunkX: x, chunkZ: z } = slot.descriptor;
-      if (Math.abs(x - chunkX) <= 1 && Math.abs(z - chunkZ) <= 1) tiles.set(`${x}:${z}`, tile);
-    }
-    return tiles;
+    return this.terrainView.stylizedSurface?.livingForest
+      ?.settledAround(chunkX, chunkZ, this.terrainView.worldStore?.worldStateEpoch) ?? null;
   }
 
   manifestOptions(chunkX, chunkZ, forestField, { obstacles, nurseLogs, treeBases }, living = null) {
@@ -924,7 +918,7 @@ export class StylizedGroundDetailView {
       this.biomeAssetPalette?.revision ?? 0
     }:o${obstacleVersion}:p${this.prototypeRevision}`
       + (this.usesLivingTiles()
-        ? ':f' + (this.terrainView.stylizedSurface?.livingForest?.epoch ?? 0) : '');
+        ? ':f' + (this.terrainView.stylizedSurface?.livingForest?.settled.epoch ?? 0) : '');
     if (updateKey === this.lastUpdateKey && !this.pendingRebuild) return;
     if (this.pendingRebuild?.updateKey === updateKey) return;
     retainPendingScatterWindow(this.pendingManifests, focus, radius);

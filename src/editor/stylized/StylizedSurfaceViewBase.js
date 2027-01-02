@@ -1403,6 +1403,7 @@ export class StylizedSurfaceView {
       // per frame so chunk streaming cannot trigger an unbounded rebuild burst.
       return;
     }
+    this.livingForest?.endScan(this);
   }
 
   /**
