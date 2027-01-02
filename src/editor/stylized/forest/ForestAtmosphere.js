@@ -11,6 +11,7 @@ export class ForestAtmosphere {
   reset() {
     this.haze = this.shafts = this.pollenScale = 1;
     this.pollen = 0;
+    this.shade = 0;
     this.time = null;
     this.slot = null;
   }
@@ -44,6 +45,7 @@ export class ForestAtmosphere {
       gap = 4 * sky * shade * clamp(daylight) * (1 - clamp(storm));
       damp = shade * sampleLiving(tile, x, z, MOISTURE);
     }
+    this.shade += (shade - this.shade) * blend;
     this.haze += (1 + settings.haze * damp * (1 - clamp(storm)) - this.haze) * blend;
     this.shafts += (1 + settings.shafts * gap - this.shafts) * blend;
     this.pollen += (settings.pollen * gap - this.pollen) * blend;

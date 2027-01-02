@@ -628,6 +628,8 @@ export class StylizedTreeView {
             sourceMap,
             closeSource: sceneUrl ?? sourceLabel,
             closeFamily: crownProfile ?? species,
+            branchSnow: rootProfile === 'conifer' && this.config.enhancements?.branchSnow
+              ? this.config.biomeStyle?.snow : null,
             bole: part.bole,
           };
         });
@@ -685,6 +687,8 @@ export class StylizedTreeView {
         kind: part.kind,
         closeSource: 'generated/' + prototype.speciesId,
         closeFamily: prototype.speciesId,
+        branchSnow: rootProfileForSpecies(prototype.speciesId) === 'conifer' && this.config.enhancements?.branchSnow
+          ? this.config.biomeStyle?.snow : null,
         sourceMap: part.card ? foliageCard : null,
         material: part.kind === 'leaf'
           ? createStylizedLeafMaterial({
@@ -754,7 +758,11 @@ export class StylizedTreeView {
     // Before the LOD clones: each copies its material's crown band (treeCrownShape.js).
     for (const parts of this.prototypes) tagCrownBand(parts);
     const proxies = this.prototypes.map((parts) => createTreeProxyPrototype(parts, this.config));
-    this.proxyPrototypes = proxies.map((prototype) => this.withCloudShadow(tagCrownBand(prototype.proxyParts)));
+    this.proxyPrototypes = proxies.map((prototype, index) => {
+      const snow = this.prototypes[index].find(part => part.branchSnow)?.branchSnow;
+      if (snow) for (const part of prototype.proxyParts) part.branchSnow = snow;
+      return this.withCloudShadow(tagCrownBand(prototype.proxyParts));
+    });
     this.prototypeHeight = Math.max(...proxies.map((prototype) => prototype.height));
     this.prototypeWidth = Math.max(...proxies.map((prototype) => prototype.width));
     const createPool = this.config.enhancements?.regionalLazyTrees ? createLazyInstancedRenderers : createInstancedRenderers;
@@ -874,7 +882,7 @@ export class StylizedTreeView {
         this.regionalImpostors = new RegionalImpostorResidency({
           load: index => loader.loadPrototype(manifest, index),
           install: (index, atlas) => {
-            const batch = this.createImpostorBatch(atlas, capacity);
+            const batch = this.createImpostorBatch(atlas, capacity, index);
             this.impostorAtlases[index] = atlas;
             this.impostorBatches[index] = batch;
             this.impostorVersion++;
@@ -921,14 +929,16 @@ export class StylizedTreeView {
 
     this.impostorAtlases = [...atlases];
     this.impostorFailure = null;
-    this.impostorBatches = this.impostorAtlases.map(atlas => this.createImpostorBatch(atlas, capacity));
+    this.impostorBatches = this.impostorAtlases.map((atlas, index) => this.createImpostorBatch(atlas, capacity, index));
     this.impostorVersion += 1;
     this.lastUpdateKey = null;
     this.updateImpostorCounters();
     return this.impostorAtlases;
   }
 
-  createImpostorBatch(atlas, capacity) {
+  createImpostorBatch(atlas, capacity, index = atlas.prototypeIndex) {
+    const snow = this.prototypes?.[index]?.find(part => part.branchSnow)?.branchSnow;
+    if (snow) atlas = { ...atlas, branchSnow: snow };
     this.sharedImpostorMaterials ??= new Map();
     const getOrCreateShared = (mode, build) => {
       const key = impostorMaterialCacheKey(atlas, mode, capacity);

@@ -191,6 +191,7 @@ export function* iterateInstancedRenderers({
           y: part.kind === 'leaf' && Number.isFinite(part.geometry.boundingBox?.min.y) ? part.geometry.boundingBox.min.y : 0,
           z: morphologyCenter.z } : null,
         crownBounds: tinted ? crownBounds(part.geometry) : null,
+        branchSnow: part.branchSnow,
         timedFade,
       });
       markOpaqueShadowColor(material, part.kind);

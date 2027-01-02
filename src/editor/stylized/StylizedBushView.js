@@ -1,3 +1,4 @@
+import { patchRoll } from './plantPatches.js';
 import { completeIterator, ITERATOR_PENDING } from './ResumableIterator.js';
 import { cachedLodPlan } from './lod/CachedLodPlan.js';
 import { treeAtlasColor } from './lod/treeAtlasColors.js';
@@ -123,6 +124,8 @@ export class StylizedBushView {
   }) {
     this.terrainView = terrainView;
     this.config = config;
+    this.grouping = config.enhancements?.shrubGroups ? config.biomeStyle?.shrubs : null;
+    this.groupSeed = this.grouping ? resolveForestSeed(terrainView.worldStore) : 0;
     this.revisionTracker = revisionTracker;
     this.forestFieldProvider = forestFieldProvider;
     this.biomeAssetPalette = biomeAssetPalette;
@@ -409,6 +412,7 @@ export class StylizedBushView {
   createCandidateEvaluator(forestField = this.forestFieldProvider?.(), habitatAt = (x, z) => forestField?.sample(x, z), rockSource = null) {
     const bushes = this.config.bushes;
     const rockSkirt = bushes.rockSkirt ?? 0;
+    const grouping = this.grouping;
     // shortcut: only the candidate's own chunk's boulders, so the cached candidate is the same whichever
     // manifest evaluates it; a boulder near a chunk border gets a skirt on its own side only. Upgrade
     // with a halo-1 snapshot once rock manifests are prepared one chunk past the bush window.
@@ -466,7 +470,12 @@ export class StylizedBushView {
         : 0.12 + 2.4 * thicket * thicket;
       const density = Math.min(1, (clusterDensity * fringe * thicketCurve + bankBoost * 0.45) * canopy * biome);
       if (candidate.priority >= density) return null;
-      const scaled = candidate.scale * (1 + (bushes.edgeScale ?? 0) * edge);
+      let size = candidate.scale;
+      if (grouping) {
+        const patch = valueNoise(candidate.x / grouping.patchMeters, candidate.z / grouping.patchMeters, this.groupSeed);
+        size = Math.max(bushes.minScale, Math.min(bushes.maxScale, size * (1 + patch * grouping.scaleVariation)));
+      }
+      const scaled = size * (1 + (bushes.edgeScale ?? 0) * edge);
       const seat = fitBushToGround(
         { x: candidate.x, z: candidate.z, height: candidate.height, scale: scaled },
         bushes.radius ?? 0.55,
@@ -577,7 +586,7 @@ export class StylizedBushView {
           ? sampleMicrohabitat(x, z, { habitat, out: microScratch })
           : null;
         const automaticIndex = this.prototypeIndexForRoll(
-          roll,
+          this.grouping ? patchRoll(roll, x, z, this.groupSeed, this.grouping) : roll,
           tileId,
           x,
           z,

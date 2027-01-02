@@ -25,10 +25,11 @@ export function layoutFor(owner, prototype, rows, parts) {
   }
   const n = rows.length, blocks = Math.ceil(n / WIDTH);
   const bounds = HEADER + attributes.size * 2;
-  const args = Math.max(bounds + n * 5, 3 * n + blocks * 4);
+  const ranges = rows.some(row => row.detailRange > 0) ? bounds + n * 5 : 0;
+  const args = Math.max(ranges ? ranges + n : bounds + n * 5, 3 * n + blocks * 4);
   let words = args + parts.length * errors.length * COMMAND;
   for (const a of attributes) words += n * a.itemSize;
-  return { n, blocks, errors, bounds, args, words };
+  return { n, blocks, errors, bounds, args, words, ranges };
 }
 
 function sameWords(packed, start, data) {
@@ -47,6 +48,7 @@ export class DetailPage {
     const floats = new Float32Array(packed.buffer);
     const attributes = new Set(parts.flatMap(streams));
     packed.set([n, errors.length, blocks, attributes.size, bounds, parts.length, args]);
+    packed[7] = spec.ranges ?? 0;
     floats.set(errors, 8);
     const anchor = owner.view.instanceAnchor;
     for (let i = 0; i < n; i++) {
@@ -57,6 +59,7 @@ export class DetailPage {
       floats[start+2] = center.z - anchor.z;
       floats[start+3] = radius;
       floats[start+4] = rows[i].matrix.getMaxScaleOnAxis();
+      if (spec.ranges) floats[spec.ranges + i] = rows[i].detailRange ?? 0;
     }
     let offset = args;
     for (const mesh of parts) {

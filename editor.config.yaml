@@ -350,6 +350,32 @@ terrain:
   sculptStrength: 1.25
   smoothFactor: 0.45
 stylizedSurface:
+  biomeStyle:
+    controlTrailWidth: 0.038
+    lake:
+      rim: {base: 0.035, gain: 0.92, power: 4.2}
+      bank: {width: 0.60, contact: 0.15, darken: 0.15, smooth: 0.12, height: 0.32}
+      reedTiles: [0, 3, 4, 5, 6, 7, 8, 12]
+      reedShare: 0.72
+    snow: {shape: 0.30, frost: 0.18, tierStrength: 0.18}
+    colonies:
+      cellMeters: 16
+      fullMeters: 30
+      fadeMeters: 45
+      triangles: 700000
+      minOffset: 0.45
+      maxOffset: 1.8
+      attempts: 6
+      maxPerCell: 32
+      maxExtraPerChunk: 256
+      minHabitat: 0.32
+      motions: [fern-frond, broadleaf, flexible-stem]
+    air:
+      start: 20
+      end: 105
+      gain: {temperate: 0.04, boreal: 0.08, tropical: 0.12, coastal: 0.04, wetland: 0.12, arid: 0.02, alpine: 0.02}
+      canopyBoost: 0.04
+    shrubs: {patchMeters: 18, dominantShare: 0.70, scaleVariation: 0.15}
   # Enable hierarchy with the validated V04 atlas, detail with the published packs.
   closeFoliage:
     tone: true
@@ -2871,7 +2897,7 @@ stylizedSurface:
       enabled: true
       scale: 0.018
       level: 0.08
-      width: 0.038
+      width: 0.020
       softness: 0.035
       warp: 0.9
       clearThreshold: 0.42

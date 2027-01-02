@@ -298,6 +298,8 @@ export function createStylizedWaterMaterial({
       sunDirection: normalize(sunDirection),
       viewDirection: normalize(cameraPosition.sub(positionWorld)),
       config: water.riverSurface,
+      rim: config.enhancements?.stillRim && appearance ? config.biomeStyle?.lake.rim : null,
+      lake: appearance?.lake,
     })
     : null;
   // The sea keeps its own shading, with or without its swell.

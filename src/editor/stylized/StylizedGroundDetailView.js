@@ -3,6 +3,10 @@ import { identityOf } from './meadow/MeadowSharedGroundInputs.js';
 import { applyJungleMist } from './ambient/jungleMistOutput.js';
 import { valueNoise } from '../world/valueNoise2d.js';
 import { completeIterator, ITERATOR_PENDING } from './ResumableIterator.js';
+import { growForestColonies } from './forest/ForestColonies.js';
+import { resolveForestSeed } from './forest/ForestRuntimeConfig.js';
+import { WATER_KIND_LAKE } from '../water/WaterConstants.js';
+import { staticWaterContactAt } from '../water/StaticWaterSample.js';
 import { DetailVisibility } from './lod/detail/DetailVisibility.js';
 import { applyReflectionParticipation } from '../../render/visibility/RenderPassParticipation.js';
 import { stepViewRebuild, cancelStagedViewRebuild } from './StagedViewRebuild.js';
@@ -178,6 +182,11 @@ export class StylizedGroundDetailView {
     this.root.name = `stylized-${layerName}`;
     this.visibility = config.enhancements?.detailVisibility && layerConfig.castShadow !== true
       ? new DetailVisibility(this) : null;
+    this.colonies = layerName === 'groundDetail' && this.visibility && config.enhancements?.forestColonies
+      ? config.biomeStyle?.colonies : null;
+    this.bankPlants = layerName === 'aquaticPlant' && config.enhancements?.stillBanks
+      ? config.biomeStyle?.lake : null;
+    this.colonySeed = this.colonies ? resolveForestSeed(terrainView.worldStore) : 0;
     applyReflectionParticipation(this.root, layerConfig.reflection);
     terrainView.scene.add(this.root);
   }
@@ -258,6 +267,7 @@ export class StylizedGroundDetailView {
     // included, on top of the shadow map that already carries the crowns.
     return {
       seed: placement.priority,
+      detailRange: placement.detailRange,
       colorVariation: 1 - range * 0.5 + placement.priority * range,
       surfaceData: placement.surfaceData,
       biomeLook: understoryLookAt(this.config, this.prototypeBiomeRules[placement.prototypeIndex]?.paletteTileId,
@@ -395,7 +405,7 @@ export class StylizedGroundDetailView {
   maxInstances() {
     return instanceCapacity({
       residentRadius: this.layerConfig.residentRadius,
-      perChunk: this.layerConfig.perChunk,
+      perChunk: this.layerConfig.perChunk + (this.colonies?.maxExtraPerChunk ?? 0),
     });
   }
 
@@ -442,7 +452,8 @@ export class StylizedGroundDetailView {
       this.prototypeConform.push(definition.conform === true);
       this.prototypeFeet.push(definition.rooted ? footOf(definition.parts) : null);
       this.prototypePlacementRules.push(definition.placement ?? null);
-      this.prototypeWaterRules.push(definition.water ?? null);
+      this.prototypeWaterRules.push(this.bankPlants && definition.id === 'cattail'
+        ? { ...definition.water, maximumCurrent: 0 } : definition.water ?? null);
       this.prototypeStrandRules.push(
         definition.strand ?? this.layerConfig.strand ?? null,
       );
@@ -596,9 +607,19 @@ export class StylizedGroundDetailView {
     const built = state.builder.step({ shouldYield });
     this.workProgress = (this.workProgress ?? 0) + state.builder.progress - before;
     if (built === null) return null;
-    const placements = this.layerName === 'groundDetail'
-      ? Object.freeze(this.appendNurseLogFlora(built.slice(), input.localLogs, state.options))
-      : built;
+    let placements = built;
+    if (this.layerName === 'groundDetail') {
+      state.floor ??= this.appendNurseLogFlora(built.slice(), input.localLogs, state.options);
+      if (this.colonies) {
+        state.growth ??= growForestColonies(state.floor, state.options, this.prototypeBiomeRules,
+          this.prototypes, this.colonies, this.colonySeed);
+        while (!state.growth.next().done) {
+          this.workProgress++;
+          if (shouldYield?.()) return null;
+        }
+      }
+      placements = Object.freeze(state.floor);
+    }
     this.pendingManifests.delete(cacheKey);
     this.manifestCache.set(cacheKey, { key, input, placements });
     this.manifestVersion += 1;
@@ -632,6 +653,7 @@ export class StylizedGroundDetailView {
       }
       return ownRocks.get(key);
     };
+    const reeds = this.bankPlants ? this.prototypeBiomeRules.findIndex(rule => rule.communityKey === 'cattail:0') : -1;
     const options = {
       kind: this.layerName,
       chunkX,
@@ -651,7 +673,7 @@ export class StylizedGroundDetailView {
             habitat, treeBases, logSpines: nurseLogs, rocks: rocksOwnedBy(ownerX, ownerZ), out: microScratch,
           })
           : null;
-        const automaticIndex = this.prototypeIndexForRoll(
+        let automaticIndex = this.prototypeIndexForRoll(
           roll,
           tileId,
           x,
@@ -659,6 +681,14 @@ export class StylizedGroundDetailView {
           habitat,
           microhabitat,
         );
+        if (reeds >= 0 && roll < this.bankPlants.reedShare && this.bankPlants.reedTiles.includes(tileId)) {
+          const water = staticWaterContactAt(this.terrainView, x, z);
+          const rule = this.prototypeWaterRules[reeds];
+          if (water?.kind === WATER_KIND_LAKE && water.coverage >= rule.minimumCoverage) {
+            const depth = water.surfaceHeight - options.heightAt(x, z);
+            if (depth >= rule.minimumDepth && depth <= rule.maximumDepth) automaticIndex = reeds;
+          }
+        }
         return this.biomeAssetPalette?.resolvePrototypeIndex({
           tileId,
           layerId: this.paletteLayerId,
@@ -749,6 +779,11 @@ export class StylizedGroundDetailView {
         const micro = sampleMicrohabitat(candidate.x, candidate.z, {
           habitat, treeBases, logSpines: nurseLogs, out: microScratch,
         });
+        if (candidate.detailRange && this.colonies) {
+          const shelter = Math.max(micro.log, micro.treeBase, micro.moisture * micro.shade, micro.shade);
+          if (shelter * (1 - micro.slope) < this.colonies.minHabitat
+            || staticWaterContactAt(this.terrainView, candidate.x, candidate.z)?.kind) return null;
+        }
         // Shoreline sedges & reeds (`affinity.water >= 4`) keep to wet banks & wetlands cleanly.
         if (biomeRule?.affinity?.water >= 4 && candidate.tileId !== 12 && micro.water < 0.3) {
           return null;

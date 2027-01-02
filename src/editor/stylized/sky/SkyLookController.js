@@ -1,3 +1,4 @@
+import { middleAirGain } from '../../../config/BiomeStyle.js';
 import { CONFIGURED_SKY_PRESET, DEFAULT_SKY_PRESET, SKY_PRESETS } from './SkyPresets.js';
 import { mixSkyLooks, overcastSkyLook, resolveSkyLook } from './SkyLook.js';
 import { bogMurkLook, regionalSkyLook } from './regionalSkyLook.js';
@@ -215,6 +216,7 @@ export class SkyLookController {
       overcastSkyLook(regionalSkyLook(timeOfDay, this.region), Math.max(this.overcast, bogOvercast), this.weather.storm),
       this.snowCountry,
     ), this.region.weights.wetland ?? 0), this.weather, baseFogDensity), this.weather, baseFogDensity);
+    this.skyView.middleAir = middleAirGain(this.skyView.config.sky.sunHaze?.middle, this.region.weights);
     this.skyView.applyLook(this.current);
     this.onLook?.(this.current);
     return true;

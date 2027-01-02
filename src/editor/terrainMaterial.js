@@ -562,9 +562,10 @@ export function createTerrainMaterial({
       && stylizedConfig.water?.sea?.surf?.enabled
       && stylizedConfig.water?.sea?.surf?.model === 'directionalBreakers'
       ? stylizedConfig.water.sea.surf.diffraction : null;
+    const bank = stylizedConfig.enhancements?.stillBanks ? stylizedConfig.biomeStyle?.lake.bank : null;
     const waterContext = coastPatterns ? createTerrainWaterContext(
       terrainUv, coastalHeight, width + 1, diffraction?.enabled === true,
-      stylizedConfig.water?.coast?.runupHeight ?? DEFAULT_COAST_SWASH.runupHeight,
+      stylizedConfig.water?.coast?.runupHeight ?? DEFAULT_COAST_SWASH.runupHeight, bank,
     ) : null;
     const oceanMask = waterContext?.ocean ?? float(0);
     const sand = coastPatterns && createCoastSandNodes({
@@ -583,13 +584,27 @@ export function createTerrainMaterial({
     if (waterContext) {
       // Snow lying at the waterline stays snow: a damp brown ring on it read as mud.
       const wet = waterContext.wet.mul(oneMinus(grassCoverage).max(.15)).mul(oneMinus(bakedSurface.snow ?? float(0)));
-      beachSurface.color = beachSurface.color.mul(float(1).sub(wet.mul(.22)));
+      let damp = wet;
+      if (bank) {
+        const edgeDistance = float(0.5).sub(waterContext.coverage).max(0).mul(chunkWorldSize).div(width);
+        const margin = waterContext.lakeMargin.mul(smoothstep(0, bank.width, edgeDistance).oneMinus())
+          .mul(oneMinus(grassCoverage)).mul(oneMinus(bakedSurface.snow ?? float(0)));
+        // Replace the dry fringe of the broad sediment response, keeping the submerged bed.
+        const blend = smoothstep(0, 0.5, waterContext.lakeMargin);
+        damp = mix(wet, margin, blend);
+        waterContext.damp = max(waterContext.damp, margin);
+        beachSurface.color = beachSurface.color.mul(oneMinus(mix(wet.mul(.22), margin.mul(bank.darken), blend)));
+      } else {
+        beachSurface.color = beachSurface.color.mul(float(1).sub(wet.mul(.22)));
+      }
       // Damp sediment retains a broad, quiet highlight. The former universal
       // 0.38 override erased substrate roughness and amplified bank-normal bands.
       // Liquid films/swash and rain retain their separate surface responses.
       const bankRoughness = mix(float(.64), float(.74), waterContext.organic)
         .max(waterContext.cold.mul(.68));
-      beachSurface.roughness = mix(beachSurface.roughness, bankRoughness, wet);
+      const response = bank ? mix(bankRoughness,
+        beachSurface.roughness.sub(bank.smooth).max(0.12), waterContext.lakeMargin) : bankRoughness;
+      beachSurface.roughness = mix(beachSurface.roughness, response, damp);
       // Under cold water the bed is grey glacial silt: the plain soil showing
       // through clear shallows drew a brown band between pool and snow.
       const silt = waterContext.cold.mul(surfaceMask.b.max(waterContext.wet));
