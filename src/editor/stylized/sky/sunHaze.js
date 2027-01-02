@@ -8,6 +8,7 @@ import {
   densityFogFactor,
   dot,
   exp,
+  float,
   fog,
   length,
   max,
@@ -93,16 +94,33 @@ export function sunHazeColor({ baseColor, glowColor, direction, sunDirection, se
 }
 
 /**
+ * The air's colour along a ray: the fog's own at the horizon, the sky's above it. One colour for every
+ * height drew far mountains paler than the sky behind them, as flat cut-outs. `high` is the sky look's
+ * `highColor` and `skyFog` how far the dome itself has sunk into the fog, where no blue is left to take. `line` and `spread`
+ * are the dome's own horizon band, measured here from its level at the horizon, where the fog takes over.
+ */
+export function airAlongRay({ fogColor, high, skyFog, line, spread, direction }) {
+  const band = (y) => smoothstep(line - spread, line + spread, y);
+  const level = band(float(0));
+  const climb = clamp(band(direction.y).sub(level).div(max(oneMinus(level), 1e-3)), 0, 1);
+  return mix(fogColor, high, climb.mul(oneMinus(skyFog)));
+}
+
+/** Mean air density along a ray rising `rise` metres, 1 on the level: what a peak's own height spares it. */
+export function airColumnNode({ rise, settings }) {
+  const x = clamp(rise.div(settings.aerialHeightScale), -3, 20);
+  const safeX = select(abs(x).lessThan(1e-3), 1e-3, x);
+  return oneMinus(exp(safeX.negate())).div(safeX);
+}
+
+/**
  * Share of the view hidden by aerial haze over `distance`, along a ray rising
  * `rise` metres. Optical depth through air thinning as exp(-h/H) is
  * distance · (1 − e^−x)/x with x = rise/H; x is clamped so a ray diving far
  * into a valley cannot blow up.
  */
 export function aerialFactorNode({ distance, rise, settings, densityScale }) {
-  const x = clamp(rise.div(settings.aerialHeightScale), -3, 20);
-  const safeX = select(abs(x).lessThan(1e-3), 1e-3, x);
-  const airColumn = oneMinus(exp(safeX.negate())).div(safeX);
-  const depth = distance.mul(airColumn).mul(densityScale).div(settings.aerialDistance);
+  const depth = distance.mul(airColumnNode({ rise, settings })).mul(densityScale).div(settings.aerialDistance);
   return oneMinus(exp(depth.negate())).mul(settings.aerialMax);
 }
 
@@ -114,7 +132,7 @@ export function aerialFactorNode({ distance, rise, settings, densityScale }) {
  * own fog is active (diving), the sun term and the aerial haze are switched off.
  */
 export class SunHazeFog {
-  constructor({ scene, skyFog, sunDirection, glowColor, settings }) {
+  constructor({ scene, skyFog, sunDirection, glowColor, settings, sky }) {
     this.scene = scene;
     this.skyFog = skyFog;
     this.glowColor = glowColor;
@@ -122,35 +140,41 @@ export class SunHazeFog {
     this.settings = settings;
     this.color = uniform(new THREE.Color().copy(skyFog.color));
     this.density = uniform(skyFog.density);
+    /** The sky's upper colour, how far the dome is fogged, and its horizon band (`line`, `spread`). */
+    this.sky = sky;
+    this.sunDirection = sunDirection;
     this.presence = uniform(1);
     /** 1 while the sky's own fog is active, scaled by the weather; 0 underwater. */
     this.aerialScale = uniform(1);
     const toFragment = positionWorld.sub(cameraPosition);
     const distance = length(toFragment);
     const direction = toFragment.div(max(distance, 1e-3));
-    const color = sunHazeColor({
-      baseColor: this.color,
-      glowColor,
-      direction,
-      sunDirection,
-      settings,
-      presence: this.presence,
-    });
+    const color = this.airAt(direction);
     // Storm air closes in within tens of metres, and none of it is in the room the viewer stands in.
     const outdoors = outdoorShareNode(toFragment);
     const aerial = aerialFactorNode({ distance: distance.mul(outdoors), rise: toFragment.y.mul(outdoors), settings, densityScale: this.aerialScale });
     // Distance to an orthographic camera (the editor's map view, ~250 m up) is not view depth;
     // fogging by it turned the whole editor view grey. projection[3][3] is 1 there, 0 in perspective.
     const perspective = oneMinus(cameraProjectionMatrix.element(3).w);
+    // A summit stands in thin air: fogged as if it lay on the plain, every far range was one flat shape.
+    const thin = airColumnNode({ rise: max(toFragment.y, 0), settings });
     // Aerial haze attenuates the light that already made it through the distance fog.
-    const extinction = mix(densityFogFactor(this.density), 1, aerial);
+    const extinction = mix(densityFogFactor(this.density.mul(thin)), 1, aerial);
     this.node = fog(color, extinction.mul(perspective));
     scene.fogNode = this.node;
   }
 
+  /** The colour haze takes along a view direction. Underwater (`exterior` 0) it is the water's alone. */
+  airAt(direction) {
+    const { color, sky, glowColor, sunDirection, settings, presence } = this;
+    const baseColor = airAlongRay({ fogColor: color, high: sky.high, line: sky.line, spread: sky.spread, direction,
+      skyFog: max(sky.fogged, oneMinus(this.exterior)) });
+    return sunHazeColor({ baseColor, glowColor, direction, sunDirection, settings, presence });
+  }
+
   horizonInputs(sky) {
     const { color, density, glowColor, settings, presence, aerialScale, exterior } = this;
-    return Object.freeze({ sky, baseColor: color, density, glowColor, settings, presence, aerialScale, exterior });
+    return Object.freeze({ sky, airAt: (direction) => this.airAt(direction), baseColor: color, density, glowColor, settings, presence, aerialScale, exterior });
   }
 
   /** Follow `scene.fog` (colour, density, and which fog is active). */

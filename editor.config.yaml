@@ -871,7 +871,8 @@ stylizedSurface:
         paletteTileId: 3
         scale: 0.78
         weight: 1.15
-        tileIds: [1, 3, 32]
+        # Not in the hot desert: on bare sand its broad leaves read as far too large for a shrub.
+        tileIds: [3, 32]
         character: scrub
         canopy: open
       - scene: /assets/bushes/bush-arid-ocotillo-01.glb
@@ -887,7 +888,7 @@ stylizedSurface:
         paletteTileId: 2
         scale: 0.74
         weight: 1.25
-        tileIds: [2, 10, 32]
+        tileIds: [1, 2, 10, 32]
         character: scrub
         canopy: open
       - scene: /assets/bushes/bush-meadow-scan-01.glb
@@ -1428,11 +1429,12 @@ stylizedSurface:
         affinity: { water: 4.5, gap: 0.5, shade: -0.45 }
         prototypeGroups:
           - [grass-blade-03]
+      # Single blades, for the thick of a stand: alone on a hot desert's bare sand one reads as a broken stick.
       - scene: /assets/ground/weeds/grass-blade-04.glb
         motion: grass-tuft
         scale: 0.55
         weight: 1.4
-        tileIds: [1, 2, 3]
+        tileIds: [2, 3]
         character: scrub
         canopy: open
         prototypeGroups:
@@ -1441,7 +1443,7 @@ stylizedSurface:
         motion: grass-tuft
         scale: 0.55
         weight: 1.4
-        tileIds: [1, 3]
+        tileIds: [3]
         character: scrub
         canopy: open
         prototypeGroups:
@@ -2238,7 +2240,7 @@ stylizedSurface:
         byTileId:
           0: {shortHeight: 0, tallHeight: 0, width: 0, density: 0, patchMeters: 12, shape: slender}
           1: {form: {kind: rosette, segments: 3, fold: 0.24, wind: 0.35, recovery: 0.5, season: 0.15, bloom: 0.035},
-              shortHeight: 0.09, tallHeight: 0.33, width: 0.054, density: 0.085, patchMeters: 9, shape: slender, areaStyle: 0.15, accents: [{shape: strap, share: 0.23, height: 1.24, width: 1.6}]}
+              shortHeight: 0.12, tallHeight: 0.46, width: 0.02, density: 0.14, patchMeters: 7, shape: slender, areaStyle: 0.15, accents: [{shape: slender, share: 0.2, height: 1.35, width: 1.1}]}
           2: {form: {kind: cushion, segments: 3, fold: 0, wind: 0.28, recovery: 0.45, season: 0.45, bloom: 0.02},
               shortHeight: 0.055, tallHeight: 0.2, width: 0.036, density: 0.12, patchMeters: 7, shape: slender, areaStyle: 0.25}
           # Savanna: tussocks over bare laterite, not an even sward.
@@ -3974,7 +3976,7 @@ stylizedSurface:
       broadFalloff: 2
       awayShade: 0.12
       aerialDistance: 2200
-      aerialMax: 0.85
+      aerialMax: 0.8
       aerialHeightScale: 1500
     # Lit clouds (src/editor/stylized/sky/cloudLighting.js): the sunward side of
     # each billow lit and the far side in shade, a silver lining on thin cloud
@@ -4001,9 +4003,9 @@ stylizedSurface:
       strength: 0.9
       startDistance: 900
       endDistance: 42000
-      heightFalloff: 0.55
+      heightFalloff: 0.85
       heightFloor: 0
-      heightCeiling: 260
+      heightCeiling: 900
       farDensityScale: 1.5
 voxelPrototype:
   enabled: true

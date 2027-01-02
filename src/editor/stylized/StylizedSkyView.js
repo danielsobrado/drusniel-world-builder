@@ -399,6 +399,12 @@ export class StylizedSkyView {
       sunDirection: this.sunDirection,
       glowColor: this.lookUniforms.sunGlowColor,
       settings: sunHaze,
+      sky: {
+        high: this.lookUniforms.highColor,
+        fogged: this.lookUniforms.skyFog,
+        line: config.sky.horizonLine,
+        spread: config.sky.horizonSpread,
+      },
     }) : null;
     // The soft outdoor HDR standard materials take their fill and reflections from.
     this.environment = applySceneEnvironment(terrainView.scene, config.sky.environment);

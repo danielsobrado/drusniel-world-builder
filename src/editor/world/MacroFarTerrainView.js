@@ -7,6 +7,7 @@ import {
   clamp,
   distance,
   mix,
+  normalize,
   oneMinus,
   positionGeometry,
   positionWorld,
@@ -74,6 +75,8 @@ export class MacroFarTerrainView {
     this.floatingOrigin = floatingOrigin;
     this.forestFieldProvider = forestFieldProvider;
     this.preparation = settlementPreparationFor(worldStore);
+    /** The air's colour along a view direction, the scene fog's own (`SunHazeFog`); without a sky, one flat colour. */
+    this.airAt = horizonSky?.airAt ?? null;
 
     const farConfig = config.world?.farTerrain ?? {};
     this.enabled = farConfig.enabled !== false;
@@ -239,7 +242,7 @@ export class MacroFarTerrainView {
     // One haze per view: the backdrop fades to the scene's fog colour, which the
     // sky's look writes (setFogColor). A separate horizon colour drew far land cyan.
     this.horizonColor ??= uniform(new THREE.Color(config.stylizedSurface?.sky?.fogColor ?? '#91bfd9'));
-    const horizon = this.horizonColor;
+    const horizon = this.airAt?.(normalize(positionWorld.sub(cameraPosition))) ?? this.horizonColor;
     const distanceHaze = smoothstep(
       aerial.startDistance ?? this.innerRadius,
       aerial.endDistance ?? this.radius,
@@ -253,7 +256,7 @@ export class MacroFarTerrainView {
     );
     const haze = clamp(
       distanceHaze
-        .mul(oneMinus(heightRelief.mul(Math.min(aerial.heightFalloff ?? 0.55, 0.42))))
+        .mul(oneMinus(heightRelief.mul(aerial.heightFalloff ?? 0.55)))
         .mul(aerial.strength),
       0,
       1,
@@ -262,7 +265,11 @@ export class MacroFarTerrainView {
     const valley = this.vistaConfig && oneMinus(smoothstep(
       config.world.seaLevel ?? 0, this.vistaConfig.alpineStartMeters, positionWorld.y,
     )).mul(distanceHaze).mul(aerial.strength * this.vistaConfig.valleyHaze);
-    material.colorNode = mix(ground, horizon, valley ? mix(haze, 1, clamp(valley, 0, 1)) : haze).mul(land);
+    const veil = valley ? mix(haze, 1, clamp(valley, 0, 1)) : haze;
+    // Haze is light already in the air: it covers the ground and glows, and the sun does not light it again.
+    // As part of the ground's colour it was lit twice, and far mountains stood brighter than the sky.
+    material.colorNode = ground.mul(oneMinus(veil)).mul(land);
+    material.emissiveNode = mix(mix(air, horizon, veil), farSeaColor(), sea);
     return material;
   }
 

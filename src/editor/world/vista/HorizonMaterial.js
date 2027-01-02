@@ -4,7 +4,6 @@ import {
   float, fwidth, length, max, min, mix, modelWorldMatrix, normalize, oneMinus, positionGeometry,
   positionView, positionWorld, smoothstep, sqrt, texture, uniform, vec2, vec3, vec4,
 } from 'three/tsl';
-import { sunHazeColor } from '../../stylized/sky/sunHaze.js';
 import { getUnderwaterBlend } from '../../water/underwaterState.js';
 import { shadeHorizon } from './HorizonLighting.js';
 
@@ -82,7 +81,7 @@ export function enhancedMaterial(view, state, sun, sky, baseDensity) {
     // Derivatives must dominate all divergent coverage and history branches.
     const footprint = max(fwidth(slope), 0.000001).toVar();
     const azimuthWidth = length(fwidth(ray)).div(TAU).toVar();
-    const air = sunHazeColor({ ...sky, direction: normalize(delta), sunDirection: sun }).toVar();
+    const air = sky.airAt(normalize(delta)).toVar();
     const ctx = {
       config, sun, sky, air, rock, scree, snow, relief, radius, ray, slope, footprint, azimuthWidth, sea, debug,
       baseDensity, elevation: asin(clamp(sun.y, -1, 1)).toVar(),

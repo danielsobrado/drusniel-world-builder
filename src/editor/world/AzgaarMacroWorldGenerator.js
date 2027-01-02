@@ -13,6 +13,7 @@ import { ridgeFineHeight, ridgeHeight, validateMountainRidges } from './Mountain
 import { landformRelief } from './TerrainLandforms.js';
 import { canyonRelief } from './CanyonRelief.js';
 import { alpineHeight, alpineLakeLift, createAlpineMask } from './AlpineRelief.js';
+import { DuneCalm, desertDunes } from './DesertDunes.js';
 import { climateSurfaceRelief } from './MultiscaleTerrainRelief.js';
 import { valueNoise } from './valueNoise2d.js';
 import { createBiomeBoundaryWarp } from './BiomeBoundaryWarp.js';
@@ -305,6 +306,9 @@ export class AzgaarMacroWorldGenerator {
     this.sandMask = this.biomeAtlas.some((id) => id === 1 || id === 2)
       ? Uint8Array.from(this.biomeAtlas, (id) => (id === 1 || id === 2 ? 1 : 0))
       : null;
+    // Of those only the hot one is open sand, deep enough for great dunes.
+    this.ergMask = this.biomeAtlas.includes(1) ? Uint8Array.from(this.biomeAtlas, (id) => (id === 1 ? 1 : 0)) : null;
+    this.duneCalm = this.ergMask && new DuneCalm((source.settlements ?? []).map((town) => [town.cellX, town.cellZ]));
     // Tundra and glacier rise into snow mountains (AlpineRelief.js); null when the world has none.
     this.alpineMask = createAlpineMask({
       biomes: this.biomeAtlas,
@@ -461,6 +465,13 @@ export class AzgaarMacroWorldGenerator {
   /** 0..1, how far a vertex lies inside sandy desert biomes. */
   sandWeight(cellX, cellZ) {
     return this.sandMask ? this.sampleAtlasBilinear(this.sandMask, cellX, cellZ) : 0;
+  }
+
+  /** Metres of great dune: open hot desert alone, level round its towns and lower where the land climbs. */
+  duneRelief(cellX, cellZ, elevationFraction) {
+    const erg = this.ergMask ? this.sampleAtlasBilinear(this.ergMask, cellX, cellZ) : 0;
+    if (erg <= 0) return 0;
+    return desertDunes(cellX, cellZ, this.seed, erg * (1 - 0.65 * clamp(elevationFraction, 0, 1)) * this.duneCalm.openness(cellX, cellZ));
   }
 
   /** 0..1, how far a vertex lies inside cold mountain country. */
@@ -705,7 +716,8 @@ export class AzgaarMacroWorldGenerator {
     return macroHeight
       + detail * coastFade * ruggedness * this.morphologyScale(vertexX, vertexZ)
       + landformRelief(vertexX, vertexZ, this.seed) * clamp((rawHeight - LAND_HEIGHT) / LANDFORM_COAST_RAW, 0, 1)
-      + surfaceRelief;
+      + surfaceRelief
+      + this.duneRelief(vertexX, vertexZ, elevationFraction) * coastFade;
   }
 
   /**

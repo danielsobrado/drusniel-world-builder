@@ -27,7 +27,8 @@ const CLIMATE_AIR = Object.freeze({
     tint: { lowColor: [1.22, 1.04, 0.74], highColor: [1.1, 1.0, 0.82], fogColor: [1.28, 1.06, 0.72],
       sunColor: [1.06, 1.0, 0.86], directionalColor: [1.08, 1.0, 0.84], groundLightColor: [1.35, 1.1, 0.72],
       cloudCore: [1.08, 1.0, 0.88], cloudEdge: [1.06, 1.0, 0.9] },
-    pale: { lowColor: 0.4, highColor: 0.35, fogColor: 0.3 },
+    // Dust greys the blue out before it warms it: at a third, the haze came out mint green.
+    pale: { lowColor: 0.75, highColor: 0.62, fogColor: 0.78 },
     scale: { fogDensityScale: 1.7, directionalIntensity: 1.15, ambientSaturation: 0.65 },
     add: { cloudDensity: 0.2, cloudOpacity: -0.15 },
   },

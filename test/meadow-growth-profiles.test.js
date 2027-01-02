@@ -24,7 +24,7 @@ const record=values=>Object.fromEntries(['shortHeight','tallHeight','width','den
 test('all thirteen shipped growth rows match their exact specification and custom IDs use grassland',()=>{
  const g=resolveMeadowGrowth(surface.grass.meadow.growth);
  const configured={
-  1:{shortHeight:.09,tallHeight:.33,width:.054,density:.085,patchMeters:9,areaStyle:.15},
+  1:{shortHeight:.12,tallHeight:.46,width:.02,density:.14,patchMeters:7,areaStyle:.15},
   2:{shortHeight:.055,tallHeight:.2,width:.036,density:.12,patchMeters:7,areaStyle:.25},
   3:{shortHeight:.34,tallHeight:.92,density:.86},
   4:{shortHeight:.36,tallHeight:.88,density:1},
