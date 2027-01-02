@@ -3535,6 +3535,7 @@ were trimmed and levelled offline but not heard in game.
 ### 118. Townspeople with fingers and folds · frame time
 
 - Added 2027-01-02. Preconditions as item 82. A is `e7a83206e`, B is `fbb90a7e3`: they differ only in the pin of the NPC library, so install each one's packages in an export of its own.
+- Later that day `libraryPeople.anatomy` gave every race the revision 3 head. Add a third arm C: `main` at the day of the run. Its bodies have 8 % fewer triangles up close than with `anatomy: [orc, goblin]`; its skin and eye shaders are newer and not timed.
 - **Known:** triangles are level (within 2 %) in five of six views in burgs 136 and 11, and draw calls no higher in any; the sixth saw other surroundings and had 15 % fewer triangles. Frame times were read only while another session used the graphics card, and prove nothing.
 - **Run:** stand in the market squares of burgs 136 and 11 with people within 13 m, order A B B A, and note GPU and CPU p50 and p95.
 - **Passes if** p50 on B is not above A by more than 0.3 ms and stays at 16.7 ms or less. If it fails, move the pin in `package.json` back to `dda2e31`.

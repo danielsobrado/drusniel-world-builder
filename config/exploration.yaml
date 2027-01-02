@@ -48,7 +48,7 @@ libraryPeople:             # everybody in towns, camps, cities and holds is made
   materialMode: procedural
   realismRaces: []
   dialogueEnabled: false
-  anatomy: [orc, goblin]   # revision 3 heads, [] restores revision 2
+  anatomy: [human, elf, darkElf, dwarf, goblin, orc, gnome, giant, rakhnid, serpent]   # revision 3 heads, [] restores revision 2
   stopSeconds: 12
   meetingMeters: 1.5
   tools: { woodcutter: axe }
