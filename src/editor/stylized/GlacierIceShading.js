@@ -13,11 +13,13 @@ import { snowSurfacePoint } from './SnowSurfaceState.js';
 
 const color = (hex) => { const c = new Color(hex); return vec3(c.r, c.g, c.b); };
 /** Frosted firn crust on wind-scoured ice hummocks. */
-const ICE_FIRN = color('#bfd5e0');
-/** Clear refracted glacial body colour (before Beer-Lambert path absorption). */
-const ICE_CLEAR = color('#5abae0');
-/** Deep crevasse & melt-hole abyss blue where red & green are absorbed over metres. */
-const ICE_DEEP = color('#0c4c86');
+const ICE_FIRN = color('#c3d0d7');
+/** Clear glacial body colour, nearly grey: the path through it (ICE_ABSORB) makes the blue, and a blue here counts twice. */
+const ICE_CLEAR = color('#9cc0cf');
+/** Deep crevasse & melt-hole blue where red & green are absorbed over metres. */
+const ICE_DEEP = color('#4d7f9b');
+/** How much of the ice the weathered crust covers: nearly all, and least in the hollows, where the body shows through. */
+const CRUST = Object.freeze({ open: 0.88, hollow: 0.38 });
 /** Cryoconite & moraine silt drawn out along glacial flow bands. */
 const GRIT = color('#54585c');
 /** Beer-Lambert absorption per metre (red absorbed ~12x faster than blue). */
@@ -33,6 +35,19 @@ const INTERIOR_LAYERS = Object.freeze([
   { depth: 0.52, scale: 0.11, shift: vec2(0.37, 0.61) },
   { depth: 1.35, scale: 0.065, shift: vec2(0.73, 0.19) },
 ]);
+
+/**
+ * The ice itself at a place `hummock` high (about -0.6..0.6) seen at `ndv`, before cracks, holes and grit: weathered
+ * grey-white with blue in the hollows. Its mean is FAR_GLACIER_ICE, which the far bake draws (test/glacier-ice-shading).
+ */
+export function glacierIceBody(hummock, ndv) {
+  const trough = oneMinus(smoothstep(-0.38, 0.14, hummock)).toVar();
+  const pathDepth = mix(float(0.38), float(2.2), trough).mul(mix(float(1.55), float(0.75), ndv));
+  const transmit = exp(ICE_ABSORB.mul(pathDepth).negate()).toVar();
+  const clear = mix(ICE_DEEP, ICE_CLEAR, transmit.b.mul(0.75).add(transmit.g.mul(0.25))).mul(transmit.mul(0.55).add(0.45));
+  const crust = mix(float(CRUST.open), float(CRUST.hollow), trough);
+  return { trough, clear, crust, color: mix(clear, ICE_FIRN, crust) };
+}
 
 /**
  * Upgraded open-world Glacier Ice shader (sampler-free, zero viewport copies):
@@ -102,13 +117,11 @@ export function createGlacierIceShading({
       const scallop = mix(float(0.5), scallopTap.b, ready);
       const hummock = swell.mul(0.58).add(broad.mul(0.44).mul(near(3.4)))
         .add(scallop.sub(0.5).mul(0.32).mul(near(1.6))).toVar();
-      const trough = smoothstep(0.14, -0.38, hummock).toVar();
 
       // Refracted view ray into the glacier body (IOR 1.31).
       const into = refract(view.negate(), worldNormal, 1 / ICE_IOR).toVar();
       const ndv = clamp(dot(worldNormal, view), 0.04, 1);
-      const pathDepth = mix(float(0.38), float(2.2), trough).mul(mix(float(1.55), float(0.75), ndv));
-      const bodyTransmit = exp(ICE_ABSORB.mul(pathDepth).negate());
+      const { trough, clear, crust } = glacierIceBody(hummock, ndv);
 
       // 3-layer refracted parallax interior cracks & veins (Beer-Lambert attenuated).
       const interiorGlow = vec3(0).toVar();
@@ -146,13 +159,9 @@ export function createGlacierIceShading({
       const gritStreak = mix(float(0), smoothstep(0.62, 0.88, scallopTap.g), ready)
         .mul(smoothstep(0.1, 0.55, noise2(p.div(28)))).mul(0.32);
 
-      // Blend frosted firn crust -> clear refracted aqua -> deep cobalt crevasses + interior cracks.
-      const firnShare = oneMinus(trough).mul(smoothstep(0.05, 0.55, hummock).mul(0.65).add(0.2)).mul(oneMinus(hole));
-      const clearBody = mix(ICE_DEEP, ICE_CLEAR, clamp(bodyTransmit.b.mul(0.75).add(bodyTransmit.g.mul(0.25)), 0, 1))
-        .mul(bodyTransmit.mul(0.55).add(0.45));
-      let ice = mix(clearBody, ICE_FIRN, firnShare);
-      ice = ice.add(interiorGlow.mul(vec3(0.48, 0.84, 1.0)).mul(0.62));
-      ice = mix(ice, ICE_DEEP, max(hole.mul(0.72), smoothstep(-0.42, -0.62, hummock).mul(0.85)));
+      // Cracks glow inside the clear body, so the crust hides them as it hides the body.
+      let ice = mix(clear.add(interiorGlow.mul(vec3(0.72, 0.9, 1.0)).mul(0.4)), ICE_FIRN, crust.mul(oneMinus(hole)));
+      ice = mix(ice, ICE_DEEP, max(hole.mul(0.72), oneMinus(smoothstep(-0.62, -0.42, hummock)).mul(0.5)));
       ice = mix(ice, GRIT, gritStreak.mul(oneMinus(trough.mul(0.65))));
 
       // Glazed ice roughness: mirror-slick 0.08–0.14 in blue troughs & cracks, 0.42 on weathered firn.

@@ -23,6 +23,7 @@ function normalize(a) {
  * long axis of each face on V, where the timber grain runs) and one geometry
  * group per material. Vertex colours carry the hue and the wet band at the
  * water line; the textures carry the grain, the normal and the roughness.
+ * `bridgeSnow` is the snow that always lies where the bridge stands.
  */
 export class BridgeMeshBuilder {
   constructor(anchorX = 0, anchorZ = 0) {
@@ -32,6 +33,8 @@ export class BridgeMeshBuilder {
     this.normals = [];
     this.colors = [];
     this.uvs = [];
+    this.snows = [];
+    this.snow = 0;
     this.groups = [[], []];
     this.waterSurface = NaN;
     this.bucket = BRIDGE_WOOD;
@@ -41,6 +44,7 @@ export class BridgeMeshBuilder {
     this.positions.push(p[0], p[1], p[2]);
     this.normals.push(n[0], n[1], n[2]);
     this.uvs.push(uv[0], uv[1]);
+    this.snows.push(this.snow);
     const ws = this.waterSurface;
     const wet = Number.isFinite(ws) && p[1] < ws + 0.28 ? clamp01((ws + 0.28 - p[1]) / 0.55) : 0;
     const shade = (0.88 + 0.12 * Math.max(0, n[1])) * (1 - wet * 0.44);
@@ -169,6 +173,7 @@ export class BridgeMeshBuilder {
     geometry.setAttribute('normal', new THREE.Float32BufferAttribute(this.normals, 3));
     geometry.setAttribute('color', new THREE.Float32BufferAttribute(this.colors, 3));
     geometry.setAttribute('uv', new THREE.Float32BufferAttribute(this.uvs, 2));
+    geometry.setAttribute('bridgeSnow', new THREE.Float32BufferAttribute(this.snows, 1));
     geometry.setIndex([...wood, ...stone]);
     geometry.addGroup(0, wood.length, BRIDGE_WOOD);
     geometry.addGroup(wood.length, stone.length, BRIDGE_STONE);

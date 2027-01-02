@@ -16,6 +16,8 @@ import {
   naturalTrailGradientAt,
   normalizeNaturalTrailConfig,
 } from '../src/editor/stylized/naturalTrailMath.js';
+import { coatCoverageOf } from '../src/editor/stylized/surfaceCoatings/CoatCoverage.js';
+import { buildShader, shaderTestRenderer } from '../test/helpers/buildShader.js';
 import { WATER_BODY_ID_BOG, WATER_KIND_LAKE, WATER_KIND_RIVER } from '../src/editor/water/WaterConstants.js';
 
 function findNaturalTrailCrossingPoint(settings) {
@@ -267,4 +269,39 @@ test('bridge ends walk out of shallow banks until the abutment stands above the 
   assert.ok(bridge.groundA > bridge.waterSurface && bridge.groundB > bridge.waterSurface,
     `ends at ${bridge.groundA}/${bridge.groundB} under water ${bridge.waterSurface}`);
   assert.ok(Math.abs(bridge.startX - 16) > 8.5 && Math.abs(bridge.endX - 16) > 8.5);
+});
+
+test('a bridge carries the snow of the country it crosses, and none where there is none', () => {
+  const sampler = makeRiverStripSampler(16, 16, 1, 0, 4.5, { surfaceHeight: 12, bankHeight: 12.4 });
+  const terrainView = { worldStore: { generator: { tileSize: 2, ensureTrailGrading: () => ({
+    nearbyRoutesInBounds: () => [{ route: { length: 40, halfWidth: 1.8 }, distance: 0, along: 0 }],
+    pointAt: (_route, s) => ({ x: s / 2, z: -16 / 2 }),
+  }) } } };
+  const snowOf = (groundSnowAt) => {
+    const view = new PathBridgeView({ terrainView, sampler, reachCells: 1, cellsPerFrame: 12, groundSnowAt });
+    view.update({ x: 16, z: 16 });
+    const { array } = view.mesh.geometry.getAttribute('bridgeSnow');
+    assert.equal(array.length, view.mesh.geometry.getAttribute('position').count);
+    view.dispose();
+    return array;
+  };
+  assert.ok(snowOf(() => 1).every((snow) => snow === 1));
+  assert.ok(snowOf(null).every((snow) => snow === 0));
+  // Half over a snowfield: one even amount, not a line across the deck.
+  const border = snowOf((x) => (x > 16 ? 1 : 0));
+  assert.ok(border[0] > 0 && border[0] < 1 && border.every((snow) => snow === border[0]));
+});
+
+test('bridge snow lies over the timber untinted, and its shaders generate for WebGPU and WebGL', () => {
+  const geometry = new THREE.BoxGeometry();
+  geometry.setAttribute('color', new THREE.BufferAttribute(new Float32Array(72).fill(0.3), 3));
+  geometry.setAttribute('bridgeSnow', new THREE.BufferAttribute(new Float32Array(24).fill(1), 1));
+  const materials = new PathBridgeMaterials();
+  for (const material of materials.list) {
+    // Vertex colour is applied after `colorNode`, so it would turn the snow brown.
+    assert.equal(material.vertexColors, false);
+    assert.ok(coatCoverageOf(material).snow, `${material.name} publishes its snow`);
+    for (const forceWebGL of [false, true]) buildShader(new THREE.Mesh(geometry, material), shaderTestRenderer({ forceWebGL }));
+  }
+  materials.dispose();
 });

@@ -1,5 +1,8 @@
-import { snowAtPoint, snowBiomeCoverAt } from './SnowAccumulation.js';
+import { snowAccumulation, snowAtPoint, snowBiomeCoverAt } from './SnowAccumulation.js';
 import { terrainBakeMacroSeed } from './TerrainBakeNoise.js';
+
+/** The drift noise where snow lies as it mostly does in its country. */
+const MEDIAN_DRIFT = 0.5;
 
 /**
  * The snow the terrain draws at one canonical point, for whatever stands on it: a
@@ -17,9 +20,11 @@ import { terrainBakeMacroSeed } from './TerrainBakeNoise.js';
  * @param {number} [options.roadTileId] neither gives nor takes biome cover where its biome is unknown
  * @param {(x: number, z: number) => number} [options.getHeight] canonical height, for
  *   the slope a point sheds snow by; without it the point is level
+ * @param {boolean} [options.drifts] false reads the country's snow without its drifts, for what stands over the ground
+ *   or spans it: one bare drift beneath must not bare the whole of it
  * @returns {(canonicalX: number, canonicalZ: number, height: number, tileId?: number) => number} 0..1
  */
-export function createGroundSnowSampler({ bake, tileSize, getTile, getBiome = null, getSeed, roadTileId = 13, getHeight = null }) {
+export function createGroundSnowSampler({ bake, tileSize, getTile, getBiome = null, getSeed, roadTileId = 13, getHeight = null, drifts = true }) {
   const landAt = (cellX, cellZ) => {
     const tileId = getTile(cellX, cellZ);
     return tileId === roadTileId ? getBiome?.(cellX, cellZ) ?? tileId : tileId;
@@ -41,7 +46,7 @@ export function createGroundSnowSampler({ bake, tileSize, getTile, getBiome = nu
         dz = (south - north) / (2 * tileSize);
       }
     }
-    return snowAtPoint({
+    const sample = {
       height,
       slope: Math.hypot(dx, dz),
       dx,
@@ -51,6 +56,8 @@ export function createGroundSnowSampler({ bake, tileSize, getTile, getBiome = nu
       biomeCover: snowBiomeCoverAt(landAt, cellX, cellZ, classification.snowBiomeCover, roadTileId),
       worldX: canonicalX,
       worldZ: canonicalZ,
-    }, classification, terrainBakeMacroSeed(bake.macro.seedOffset, getSeed()));
+    };
+    if (!drifts) return snowAccumulation({ ...sample, patch: MEDIAN_DRIFT }, classification);
+    return snowAtPoint(sample, classification, terrainBakeMacroSeed(bake.macro.seedOffset, getSeed()));
   };
 }

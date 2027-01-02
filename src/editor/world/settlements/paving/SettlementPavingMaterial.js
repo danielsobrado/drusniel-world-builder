@@ -99,7 +99,8 @@ export function createPavingMaterial(layer, set, stoneStyle, townSnow = 0) {
   // sparkles as a per-pixel hash did nor draws a line.
   const cut = smoothstep(0.05, 1, attribute('pavingEdge', 'float'));
   const spread = (kind, scale) => planarNoise(kind, positionWorld.xz.mul(scale)).mul(0.9).add(0.5).clamp(0, 1);
-  const grain = spread(NOISE.patch, 0.9).mul(0.55).add(spread(NOISE.grit, 2.3).mul(0.45));
+  const lobes = spread(NOISE.patch, 0.9);
+  const grain = lobes.mul(0.55).add(spread(NOISE.grit, 2.3).mul(0.45));
   // Colour, relief and occlusion all from one untiled pair of frames, or the relief alone still tiles.
   const surface = untiledPavingSamples(set, uv());
   const proud = surface.arm.r.mul(0.38).add(grain.mul(0.58)).add(0.04);
@@ -110,8 +111,7 @@ export function createPavingMaterial(layer, set, stoneStyle, townSnow = 0) {
     material.transparent = true;
     material.depthWrite = false;
   } else {
-    // Snow fills the gaps of the broken border, or its rim stands as a dark line in the white.
-    material.opacityNode = step(cut, proud.max(lying.mul(1.5)));
+    material.opacityNode = step(cut, snowedBorder(proud, lying, lobes, attribute('pavingEdge', 'float')));
     material.alphaTest = 0.5;
   }
   material.normalNode = normalMap(surface.normal.rgb, vec2(material.normalScale));
@@ -156,6 +156,15 @@ export function createPavingMaterial(layer, set, stoneStyle, townSnow = 0) {
   layOverGround(material, OVER_GROUND[layer]);
   material.name = `settlement-paving-${layer}-${set.name}`;
   return material;
+}
+
+/**
+ * How proud a pavement's border stands under snow, against its `cut`. Snow fills the gaps between the last stones, or the
+ * rim is a dark line in the white, and in the last strip it thins out along `lobes` a metre across: filled to the end, the
+ * ribbon's own straight side cut across the snowfield. Stones take no part, or single ones stand out as grey flecks.
+ */
+export function snowedBorder(proud, lying, lobes, edge) {
+  return mix(proud, mix(float(1.5), lobes.mul(0.95), smoothstep(0.7, 1, edge)), lying);
 }
 
 /**

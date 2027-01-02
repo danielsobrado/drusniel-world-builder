@@ -122,7 +122,7 @@ library stay unused. `lichen` belongs with our moss coat and stays there too.
 dressSurface(base, { layers: { soot: { amount: ourSootMask } }, textures, position, normal, up, height })
 ```
 
-**Files.** `src/editor/stylized/surfaceCoatings/` and `src/labs/textures.js`. Read the [coats guide](../../guides/rendering/surface-coatings-2027-01-01.md) first.
+**Files.** `src/editor/stylized/surfaceCoatings/` and `src/labs/textures.js`. Read the [coats guide](../../guides/rendering/surface-coatings-2027-01-02.md) first.
 
 **Cost.** About 8 MB for the layer textures, and texture reads for each layer even where its amount is 0. Each set of layers is another shader, so it multiplies pipelines: allow one fixed
 combination for town walls.

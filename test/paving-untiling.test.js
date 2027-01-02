@@ -1,10 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three/webgpu';
+import { float, smoothstep, step } from 'three/tsl';
 import { UNTILE_FRAMES, untileFrameOffset } from '../src/editor/world/settlements/paving/pavingUntiling.js';
-import { createPavingMaterial, createShadeMaterial } from '../src/editor/world/settlements/paving/SettlementPavingMaterial.js';
+import { createPavingMaterial, createShadeMaterial, snowedBorder } from '../src/editor/world/settlements/paving/SettlementPavingMaterial.js';
 import { createDoorGlowMaterial } from '../src/editor/world/settlements/paving/DoorGlowMaterial.js';
 import { buildShader } from './helpers/buildShader.js';
+import { evaluateShaderNode as evaluate } from './helpers/evaluateShaderNode.js';
 
 const wrap = (v) => v - Math.floor(v);
 const torusDistance = (a, b) => Math.hypot(...a.map((v, i) => {
@@ -41,4 +43,19 @@ test('layers are kept over the ground at their corners, never triangle by triang
   const geometry = new THREE.PlaneGeometry();
   geometry.setAttribute('pavingEdge', new THREE.Float32BufferAttribute(new Float32Array(4), 1));
   assert.match(buildShader(new THREE.Mesh(geometry, createShadeMaterial())).vertexShader, /@location\( *\d+ *\) normal/);
+});
+
+test('a snowed-in pavement ends in drifts, never at the straight side of its ribbon', () => {
+  const held = (edge, lobe, lying, proud = 0.1) => evaluate(step(smoothstep(0.05, 1, float(edge)),
+    snowedBorder(float(proud), float(lying), float(lobe), float(edge))));
+  for (const lobe of [0, 0.5, 1]) {
+    assert.equal(held(0.75, lobe, 1), 1, 'whole up to its last strip');
+    assert.equal(held(1, lobe, 1), 0, 'gone at the very side');
+  }
+  // Between them the noise decides, so the line wanders, and no stone stands out of it.
+  assert.notEqual(held(0.87, 0.05, 1), held(0.87, 1, 1));
+  assert.equal(held(0.95, 0.05, 1, 0.99), 0);
+  // Without snow only the stones standing proud are left.
+  assert.equal(held(0.4, 1, 0), 0);
+  assert.equal(held(0.4, 0, 0, 0.5), 1);
 });

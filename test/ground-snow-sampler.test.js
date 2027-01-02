@@ -35,3 +35,12 @@ test('a steep slope above the snow line sheds its snow, so a tree on it stays ba
   // Unknown neighbours read as level rather than failing.
   assert.equal(sampler({ getHeight: () => Number.NaN })(0, 0, 1200), 1);
 });
+
+test('a bridge over a bare drift of snow country is white, as its town is; one where snow is the exception is bare', () => {
+  const at = (cover, drifts) => createGroundSnowSampler({ tileSize: 4, getTile: () => 10, getSeed: () => 1, drifts,
+    bake: { ...bake, classification: { ...bake.classification, snowBiomeCover: { 10: cover } } } });
+  const spots = Array.from({ length: 200 }, (_, i) => i * 37);
+  assert.ok(spots.some((x) => at(0.8, true)(x, 0, 75) === 0), 'the ground has bare drifts');
+  assert.ok(spots.every((x) => at(0.8, false)(x, 0, 75) === 1));
+  assert.ok(spots.every((x) => at(0.2, false)(x, 0, 75) === 0));
+});

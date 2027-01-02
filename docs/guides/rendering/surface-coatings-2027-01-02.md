@@ -102,6 +102,7 @@ are outside the WSC band the kit samples.
 | Authored rocks | `stylized/rockWeathering.js` | stone → moss coat → dust → ground contact → waterline/splash/rain wet coat → snow coat |
 | Alpine crags | `stylized/alpine/AlpineRockMaterial.js` | cold stone → snow coat |
 | Workshop houses in settlements | `render/materials/townGrade.js`, then `world/settlements/view/SettlementSnow.js` | graded surface → moss coat → wet film → snow coat |
+| Road and town bridges | `stylized/path/pathBridgeMaterial.js` | timber or stone in its vertex hue → snow coat |
 | Medieval town kit | `towns/TownKitMaterial.js` | atlas → weathering → moss coat → wet film → snow coat |
 | Tree trunks | `stylized/barkWeathering.js` | bark → moss coat → ground contact → wet coat (albedo; film in `TreeWetSurface.js`) → snow coat |
 | Fallen logs, stumps, deadwood flora | `stylized/forest/forestDebrisPrototypes.js` (`deadwoodMaterial`) | graded wood → moss coat → ground contact → snow coat → wet coat (not on the snow) |
@@ -127,6 +128,17 @@ that is more. It whitens roofs, walls and paving (`streetSnow` in `SettlementPav
 carry a blanket with depth, rounded at the eaves (`settlements/snow/roofSnowBlanket.js`, made with the house in
 `src/labs/houses.js`), which folds to nothing where there is no snow. Roof snow and blanket get the sky's light as the
 street does; without it they looked cream beside white ground. Castles and workshop buildings have no blanket yet.
+
+A bridge holds the snow of its country: `PathBridgeView.snowOn` averages the ground's own snow (`GroundSnowSampler`, read
+without `drifts`, or one bare drift beneath bares the bridge) along its deck into the `bridgeSnow` attribute, and `snowSettlementMaterial` lays it by `townSnowAmount`, storm snow included.
+Its hue is multiplied into `colorNode`, not left to `vertexColors`, which three applies last and would stain the snow.
+
+Under snow a pavement's border fills its gaps and then thins out by noise (`snowedBorder`). Filled to the very end, it
+drew the straight side of its ribbon across the snowfield.
+
+Bare glacier ice shows through the snow of a biome with a `glacier` share (`GlacierIceShading.js`). Its blue comes only from
+the path through the ice; the body colour is nearly grey, or the blue counts twice and the ice glares cyan. Its mean must stay
+the far bake's `FAR_GLACIER_ICE` (`test/glacier-ice-shading.test.js`).
 
 The ground of a town, and a trail, is road tile, which has no snow of its own. The terrain reads its snow from the biome
 beneath the road (`sampleBiome`, into `page.snowBiomeCover`), so earth that rises beside the paving is as white as the

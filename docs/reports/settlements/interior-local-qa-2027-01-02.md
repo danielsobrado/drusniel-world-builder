@@ -88,6 +88,26 @@ in 3.0 to 3.2; the NPC Lab's own street scene got 2.3 and 2.5 for its people.
 squares of burgs 136 and 11. Both prefer the new ones each time. People overall, old to new: in the lab 1.5 to 2 and 1.2 to 1.9, in the game 1.5 to 2
 and 1.6 to 2. Hands gained most (about 1 to 2.4); faces did not change (1.5). They find the collar of capes more ragged than before.
 
+### Snow towns, mended on 2027-01-02
+
+The faults both judges named in the snow town, each with a cause of its own:
+
+| Named | Cause | Mended by |
+|---|---|---|
+| Glaring cyan patches of ice | The ice's own colour was cyan and the light's path through it took out the red again. Its mean was `#6aa6cc`, where the far ground draws `#a3b7c1` | A nearly grey body and a weathered crust, blue only in hollows and cracks (`glacierIceBody`); a test holds near and far together |
+| A hard straight seam in the snow | Snow filled the broken border of the paving to its very end, so the straight side of the ribbon showed | The snow thins out by the border's own noise (`snowedBorder`) |
+| Bare bridges | Their material had no snow coat | The towns' snow coat, by the snow of the country it crosses, storm snow included |
+
+Seen in Meroya and Nehamn (glacier) and Vikroya (tundra). A temperate street and river bridge look as before.
+
+Still open, and older than this change (the old border drew both the same): where a street is trodden bare depends on the
+render origin (`positionWorld` in `streetSnow`), so the pattern changes with the way the player came; and in Nehamn worn
+earth meets the cobbles in hard straight edges where that pattern lies bare.
+
+![Snow towns before and after](../../qa/interior-local-qa-2027-01-01/snow-towns-before-after.jpg)
+
+*Meroya's street and bridge, Nehamn's and Vikroya's bridges. Before on the left, after on the right.*
+
 ## Blind judges
 
 Judges saw unlabelled pairs in random order and sides, and nothing of the code. Scores run from 0 to 5; 3 is a solid independent game.
@@ -191,7 +211,7 @@ cannot be set beside older ones.
    capes is ragged, necklines have a small spike, belt pouches show through capes; drow skin and gold were not judged again.
 9. **Towns by day:** the judges want ground with more on it (ruts, litter, grass), clearer daylight, narrower and busier streets. A pale blank
    panel stands beside some barn doors, and stall fronts have stretched grain.
-10. **Snow towns:** bright blue patches of ice, a hard seam in the snow, and bridge decks without snow.
+10. **Snow towns:** mended on 2027-01-02, not judged again; see [snow towns](#snow-towns-mended-on-2027-01-02).
 
 ## Next
 

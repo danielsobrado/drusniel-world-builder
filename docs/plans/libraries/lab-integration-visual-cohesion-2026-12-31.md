@@ -83,7 +83,7 @@ attribute names. Once merged, different relief treatments cannot reliably be rec
 - Compare silhouette-only detail against it plus baked tile/log relief. Align UVs with courses and grain, filter
   relief with mip distance and match the mean colour across tiers. Apply modest variation per material family and
   cool recesses through [townGrade](../../../src/render/materials/townGrade.js). Avoid multiplying cavity shade twice.
-  Use [existing coatings](../../guides/rendering/surface-coatings-2027-01-01.md) for dirt, moss, rain and snow.
+  Use [existing coatings](../../guides/rendering/surface-coatings-2027-01-02.md) for dirt, moss, rain and snow.
 - Check sloping roofs in grazing light, a wet street and snow. Compare recipes, entrances, bounds, collision,
   near/far colour, bytes and batch count. Keep `street → middle` as the control through the 70–84 m transition.
 

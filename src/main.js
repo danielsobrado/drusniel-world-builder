@@ -662,6 +662,7 @@ async function initializeEditor(restoreState, resources, startup, launch = null)
     // here rather than guessed at in the surface config: bark and ground have to
     // whiten at the same altitude, and this is the only place that can see both.
     snowBand: config.world?.farTerrain,
+    bridgeSnowAt: createGroundSnowSampler({ ...groundSnowOptions, drifts: false }),
     groundSnowAt: createGroundSnowSampler({
       ...groundSnowOptions,
       getHeight: (x, z) => terrainView.getCanonicalHeight(x, z),

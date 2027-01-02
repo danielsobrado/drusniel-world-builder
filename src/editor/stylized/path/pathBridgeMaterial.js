@@ -1,22 +1,27 @@
 import * as THREE from 'three/webgpu';
+import { attribute, materialColor } from 'three/tsl';
 import { surfaceSetFiles } from '../../world/settlements/surfaces/SettlementDressing.js';
+import { snowSettlementMaterial } from '../../world/settlements/view/SettlementSnow.js';
 
 // The settlement's photographed sets: neutral grey, so the vertex colours keep the hue.
 // `gain` lifts the set's neutral mean back to the colour the vertices ask for.
 const SURFACES = Object.freeze([
-  Object.freeze({ set: 'timber-beam', tileMetres: 1.1, gain: 255 / 196, roughness: 1, normalScale: 1.1 }),
-  Object.freeze({ set: 'stone-rubble', tileMetres: 1.6, gain: 255 / 196, roughness: 1, normalScale: 1.4 }),
+  Object.freeze({ set: 'timber-beam', slot: 'wood', tileMetres: 1.1, gain: 255 / 196, roughness: 1, normalScale: 1.1 }),
+  Object.freeze({ set: 'stone-rubble', slot: 'stone', tileMetres: 1.6, gain: 255 / 196, roughness: 1, normalScale: 1.4 }),
 ]);
 
 const COLOR_SPACE = Object.freeze({ color: THREE.SRGBColorSpace, normal: THREE.NoColorSpace, arm: THREE.NoColorSpace });
 
 function createSurfaceMaterial(surface) {
-  return new THREE.MeshStandardNodeMaterial({
+  const material = new THREE.MeshStandardNodeMaterial({
     name: `path-bridge-${surface.set}`,
-    vertexColors: true,
     roughness: 0.88,
     metalness: 0,
   });
+  // The hue is laid here, not by `vertexColors`, which would stain the snow on top of it as well.
+  material.colorNode = materialColor.mul(attribute('color', 'vec3'));
+  snowSettlementMaterial(material, surface.slot, undefined, { biomeSnow: attribute('bridgeSnow', 'float'), skyLit: true });
+  return material;
 }
 
 /**

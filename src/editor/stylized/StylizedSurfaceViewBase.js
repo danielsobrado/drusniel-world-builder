@@ -116,6 +116,7 @@ export class StylizedSurfaceView {
     biomeAssetPalette = null,
     snowBand = null,
     groundSnowAt = null,
+    bridgeSnowAt = null,
   }) {
     this.terrainView = terrainView;
     this.objectMap = objectMap;
@@ -230,6 +231,7 @@ export class StylizedSurfaceView {
         scene: terrainView.scene,
         terrainView,
         naturalTrail: config.path?.naturalTrail ?? null,
+        groundSnowAt: bridgeSnowAt,
         baseUrl,
       })
       : null;

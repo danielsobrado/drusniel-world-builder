@@ -269,6 +269,7 @@ export function buildPathBridgesGeometry(bridges, anchorX = 0, anchorZ = 0) {
     const bridge = bridges[i];
     const seed = bridge.midX * 0.37 + bridge.midZ * 0.73 + i * 11;
     builder.waterSurface = bridge.waterSurface;
+    builder.snow = bridge.snow ?? 0;
     builder.bucket = BRIDGE_STONE;
     addStoneAbutments(builder, bridge);
     builder.bucket = BRIDGE_WOOD;

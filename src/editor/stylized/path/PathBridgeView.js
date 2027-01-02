@@ -5,6 +5,7 @@ import { CellResidency } from '../lod/CellResidency.js';
 import { InstanceAnchor } from '../lod/InstanceAnchor.js';
 import {
   BRIDGE_CELL_METERS,
+  bridgeDeckElevationAtT,
   bridgeDeckHeightAt,
   bridgesInCell,
   createBridgeTerrainSampler,
@@ -13,6 +14,8 @@ import { buildPathBridgesGeometry } from './pathBridgeGeometry.js';
 import { PathBridgeMaterials } from './pathBridgeMaterial.js';
 
 const MAX_CELL_CACHE = 512;
+/** Where along a bridge the country's snow is read, as shares of its length. */
+const SNOW_SAMPLES = Object.freeze([0, 0.25, 0.5, 0.75, 1]);
 
 export class PathBridgeView {
   constructor({
@@ -20,6 +23,7 @@ export class PathBridgeView {
     terrainView,
     naturalTrail = null,
     sampler = null,
+    groundSnowAt = null,
     cellMeters = BRIDGE_CELL_METERS,
     reachCells = 8,
     cellsPerFrame = 6,
@@ -29,6 +33,7 @@ export class PathBridgeView {
     this.terrainView = terrainView ?? null;
     this.naturalTrail = naturalTrail;
     this.sampler = sampler ?? createBridgeTerrainSampler(terrainView);
+    this.groundSnowAt = groundSnowAt;
     this.residency = new CellResidency({ cellMeters, reachCells, cellsPerFrame });
     this.cellCache = new Map();
     this.root = new THREE.Group();
@@ -43,13 +48,21 @@ export class PathBridgeView {
     return this.terrainView?.worldStore?.generator?.ensureTrailGrading?.() ?? null;
   }
 
+  /** The snow of the level ground a bridge crosses, 0..1: its deck holds what a road there would. */
+  snowOn(bridge) {
+    if (!this.groundSnowAt) return 0;
+    const samples = SNOW_SAMPLES.map((t) => this.groundSnowAt(bridge.startX + bridge.dirX * bridge.length * t,
+      bridge.startZ + bridge.dirZ * bridge.length * t, bridgeDeckElevationAtT(bridge, t)));
+    return samples.reduce((sum, snow) => sum + snow, 0) / samples.length;
+  }
+
   resolveCell(cellX, cellZ) {
     const key = `${cellX}:${cellZ}`;
     if (this.cellCache.has(key)) return this.cellCache.get(key);
     const bridges = bridgesInCell(cellX, cellZ, this.sampler, {
       naturalTrail: this.naturalTrail,
       trails: this.getTrails(),
-    });
+    }).map((bridge) => ({ ...bridge, snow: this.snowOn(bridge) }));
     if (this.cellCache.size >= MAX_CELL_CACHE) {
       this.cellCache.delete(this.cellCache.keys().next().value);
     }

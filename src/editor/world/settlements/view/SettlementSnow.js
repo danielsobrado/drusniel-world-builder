@@ -47,10 +47,14 @@ export const townSnowColour = (open) => mix(SNOW_SHADE, SNOW, open).mul(snowLigh
  *
  * @param {object} material a graded workshop material
  * @param {string} slot its material family
+ * @param {object} [settings]
+ * @param {object} [options]
+ * @param {object} [options.biomeSnow] the snow that always lies there, where it is not the instance's
+ * @param {boolean} [options.skyLit] whether its snow lies open to the sky, as a street's does
  */
-export function snowSettlementMaterial(material, slot, settings = surfaceCoatings()) {
+export function snowSettlementMaterial(material, slot, settings = surfaceCoatings(), { biomeSnow = null, skyLit = slot === 'roof' } = {}) {
   if (!SNOWY_SLOTS.has(slot)) return;
-  const amount = townSnowAmount(attribute('instanceBiomeLook', 'vec4').w);
+  const amount = townSnowAmount(biomeSnow ?? attribute('instanceBiomeLook', 'vec4').w);
   // Broken edge: snow thins first where a face tips toward vertical, in drifts.
   const drift = mx_noise_float(positionWorld.mul(0.9)).mul(0.5).add(0.5);
   const fine = mx_noise_float(positionWorld.mul(5.3)).mul(0.5).add(0.5);
@@ -80,7 +84,7 @@ export function snowSettlementMaterial(material, slot, settings = surfaceCoating
   if (surface.normal !== baseNormal) material.normalNode = surface.normal;
   publishCoatCoverage(material, { snow: cover });
   // Restrain heavy stone/timber sky-fill bounce where bright snow covers roofs and ledges.
-  if (slot === 'roof') {
+  if (skyLit) {
     // Snow on a roof has the sky's light, as on the street and on the blanket of a near roof (TownSnowMaterial).
     material.emissiveNode = mix(material.emissiveNode ?? vec3(0), buildingShadeEmission(snow, { fill: pavingFillGain(), bounce: pavingBounceGain() }), cover);
   } else if (material.emissiveNode) material.emissiveNode = material.emissiveNode.mul(mix(float(1), float(0.28), cover));
