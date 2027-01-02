@@ -14,7 +14,9 @@ Marks: **M** counted by running the game's or the lab's own code in Node, withou
 2. **Our woods hold a third of the lab's trees and a tenth of its undergrowth** (M, C). Shrubs are already level.
 3. **Part of that is a setting that does nothing.** `trees.habitat.candidateBudgetPerChunk: 320` is cut to 224, because
    `resolveForestCandidateBudget` allows at most 8 times `trees.perChunk`, which is 28 (C, M).
-4. Take first: **closer trees with a closed forest edge** (adapt), **an undergrowth ring near the player** (library, baked),
+4. **The stronger side stays, or the two are mixed.** The lab leads in crowns, undergrowth, rock forms and near air. The game leads in bark,
+   snow on rocks, ice, weather, deadwood, the sea and true mountains. Most parts are a mix.
+5. Take first: **closer trees with a closed forest edge** (adapt), **an undergrowth ring near the player** (library, baked),
    **grown conifers that carry snow on their boughs** (library, baked).
 
 ## Counted: how full a wood is
@@ -95,7 +97,7 @@ This ran with one stand-in tree model; the real mix may differ a little.
 | hero-cliff, high-country, mountain-hamlet | One great mass with ledges; snow only on top | Our formations are boulders scaled 4.5–8.5 times (`rockFormations.js`, C) | Yes: formations |
 | red-basin, wind-arches | Bedded red rock, arches, pale pillars behind | Badlands have relief but no free forms (`CanyonRelief.js`, C) | Yes: formations |
 | basalt-columns | Clear order, broken pieces at the foot | Missing | Yes: coast and Wyrmreach |
-| glacier-field | Blue blocks, snow caps | Glacier is shaded ground (`GlacierIceShading.js`, C) | Yes: ice blocks |
+| glacier-field | Blue blocks, snow caps | Open glacier is shaded ground with small blocks (`GlacierIceShading.js`, C); our ice front is finer | No: spread our own ice front |
 | moss-terrace | Moss as a thick quilt on ledges | Our moss coat is a surface | Form yes; moss stays with our coat |
 | Skylines behind them | Three rows of pale shapes | Ours is real far land | No: a painted ring cannot follow a real map |
 | azure-lake, giant-beams, snowy-ice-hall | Crystal and ice halls | Locations, not biomes | Older list |
@@ -116,34 +118,163 @@ This ran with one stand-in tree model; the real mix may differ a little.
 | House Lab: cottage, courtyard, villages | Even meadow with flowers, two rows of soft far ridges | Flowers are in already. Nothing new for the land |
 | NPC Lab: creatures, plazas | Nothing of the land itself | Animals give life, not land quality; older list |
 
+## Who is stronger, scene by scene
+
+The user's rule of 2 January: whatever is stronger in a scene stays, or the two are mixed. So the lab never replaces the game by default.
+**G** the game is stronger and stays. **L** the lab is stronger and replaces. **M** mix. **–** the scene does not show it.
+One reader judged from the picture pairs (P); a star marks a scene of which we have no picture of the same kind, judged against our nearest biome (S).
+Before a part is replaced, critics compare that part alone; on a tie ours stays.
+
+| Lab scene | Trees | Bark | Shrubs | Ground plants | Grass | Deadwood | Water | Snow | Rocks | Land form | Light, air |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| oak-vale | M | G | L | L | M | G | M | – | – | M | M |
+| birch-water | L | L | L | L | M | – | M | – | M | M | M |
+| spruce-gorge | L | G | M | L | G | G | M | – | M | M | L |
+| blossom-dell | L | L | M | L | M | – | M | – | M | M | M |
+| jungle-river | M | G | L | L | G | – | M | – | – | M | M |
+| coastal-jungle * | M | G | L | L | G | – | G | – | – | M | M |
+| acacia-plain | L | G | L | M | M | – | – | – | M | G | M |
+| snow-pass | L | G | L | M | G | G | – | M | G | M | M |
+| cypress-fen | L | G | L | L | M | G | M | – | – | G | M |
+| long-vale | M | G | M | M | M | – | M | – | M | M | L |
+| great-pass | L | G | – | M | M | – | L | – | G | G | L |
+| elenoria-eternal-woods * | M | G | M | L | M | G | – | – | – | M | M |
+| frostgard-pine-road * | L | G | M | L | M | – | – | M | G | M | M |
+| frostgard-fjord | L | G | L | L | – | – | L | M | M | M | L |
+| wyrmreach-gray-crust * | M | G | – | L | – | G | – | – | M | M | M |
+| wyrmreach-black-garden * | L | G | – | – | – | G | – | – | M | G | M |
+| wyrmreach-storm-coast | – | – | L | M | L | – | M | – | L | L | M |
+| grukmar-bog-marches * | L | G | – | L | M | G | M | – | – | G | M |
+| lumeshire-grain-march * | L | G | M | M | M | – | – | – | – | G | M |
+| umbrakor-fungus-deep * | – | – | L | L | – | – | – | – | G | G | G |
+
+| Other labs | Stronger now |
+|---|---|
+| hero-cliff, high-country, mountain-hamlet, moss-terrace | Form **L**. Snow and moss on it **G**: our coats lie better on rock. Land behind **G**: real mountains |
+| red-basin, wind-arches | Form **L**. Ground **M**: our ripples, its colour. Far land **G** in truth to the map, **L** in looks: three pale rows against one flat shape |
+| basalt-columns | **L**: we have none |
+| glacier-field | **G**: the ice of our `glacier-front` is richer than its blocks. It only stands at locations, not in the open glacier |
+| golden-steppe, meadow | Grass light **L**, number of blades **G** (it must stream), standing stones **L** |
+| pinewood, winter-cabin | Air **L**, conifers **M** with the Valley Lab's, undergrowth **L** |
+| drowned-wood | Trees **L**, mist **M** |
+| frozen-north | Night sky **M**: its aurora, our stars and moon; drifts **L** |
+| cinder-land, mist-isles | **L**, but composed; only cinder's ground later |
+| open-sea | Sea **G**, rock stack **L** |
+| House and NPC Lab scenes | Land **G**. Animals and houses are in other lists |
+
+**Where the game is stronger,** and must not be lost in any package: bark with relief, moss and wetness (the lab's trunks look smooth and moulded); lianas and
+buttresses in the rainforest; roads and earth close by; snow on rocks; the ice front; rain, falling snow, wind, fireflies and animals; fallen logs and stumps (the lab's
+orange stumps are poorer); true mountains; the sea's own motion.
+
 ## By biome
 
-Routes: **import** the library and bake to files, **adapt** a rule or formula into the owner we have, **copy** as it is.
-No row needs a plain copy. Triangles are the lab's own levels 1 and 2 of one seed (M).
+Routes: **import** the library and bake to files, **adapt** a rule or formula into an owner we have, or **keep** ours. No row needs a plain copy.
+Triangles are the lab's levels 1 / 2 of one seed (M). "New" marks a fault that only the round [against top games](../../reports/libraries/biome-gauntlet-2027-01-02.md#against-top-games) named.
 
-| Biome (id) | From | Take | Route | Goes into | Cost | Gain |
+### Deciduous wood (6) · oak-vale, birch-water, meadow
+
+| Part | Now | Result: from the lab + from the game | Route | Goes into | Cost | Gain |
 |---|---|---|---|---|---|---|
-| Deciduous (6) | oak-vale, birch-water | Density and forest wall | Adapt | `trees.species`, `trees.perChunk`, `forestGlade` | About 2.5 × trees | Large |
-| | | Birch | Import, bake | `config/valleys-trees.yaml`, `assets.treeVariants` | 7,008 / 1,996 triangles, 2 textures of 512 px | Medium |
-| | | Lady fern, bracken, bluebells, mossy stump, toadstools | Import, bake | `groundDetailVariants`, near ring | 2,200–4,000 each at level 1: needs level 2 | Large |
-| Taiga (9) | pine-road, snow-pass | Spruce, pine with snow pads | Import, bake | As birch, plus a snow switch | Spruce with snow 12,920 / 2,880; pine 2,758 / 856 | Large |
-| | | Wider patches, moss, lingonberry, straw | Adapt; bake | `habitat.profiles.9`; plants | As above | Large |
-| Temperate rainforest (8) | spruce-gorge | Fir and spruce, lady fern, moss cushions, oxalis | Import, bake | As above | Fir 8,576 / 1,868; moss cushion 7,616, too heavy at level 1 | Large |
-| Rainforest (7), seasonal (5) | jungle-river, coastal-jungle | Kapok, canopy, rainforest trees; young ones as shrubs | Import, bake | `assets.treeVariants`, `bushes` | 3,392 / 958; 2,502 / 662; 4,084 / 1,210 | Large |
-| | | Undergrowth, elephant ear, tree fern | Import, bake | `tropicalKit`, near ring | 448; 2,025; 8,362 | Large |
-| Savanna (3) | acacia-plain | Acacia, mounds; bank plants at pools | Import, bake | Trees, debris, `aquaticPlants` | 6,302 / 1,790 | Medium |
-| Grassland (4) | meadow, grain-march | Light through blades, low haze, poplars at roads | Adapt; bake | Meadow material; trees | A few instructions a pixel | Medium |
-| Wetland (12) | cypress-fen, bog-marches | Cypress, bog cypress, duckweed, sedge | Bake; adapt duckweed | Trees; water material | 5,408 / 1,578; one texture read | Medium |
-| Coast (0) | storm-coast, open-sea | Stacks, basalt, bedded cliffs; wet line | Import, bake | Formations by shore and slope | See package 6 | Large |
-| Desert (1, 2), badlands (32) | red-basin, wind-arches | Pillars, arches, ledges | Import, bake | Formations | See package 6 | Large |
-| | | Dunes | None | `DesertDunes.js`, begun today by another session | – | – |
-| Tundra (10), mountains | high-country, hero-cliff | Tors, cliffs with snow on ledges | Import, bake | Formations | See package 6 | Medium |
-| Glacier (11) | glacier-field, fjord | Ice blocks; northern lights | Bake; adapt | Formations; sky owner | One sky layer at night | Medium |
+| Density, edges | Lab | Mix: its closeness + our glades and streaming | Adapt | `trees.perChunk`, `trees.species` | About 2.5 × trees | Large |
+| Trees | Even | Mix: birch beside the oaks we already took + our bark material | Bake | `config/valleys-trees.yaml` | 7,008 / 1,996 | Medium |
+| Undergrowth | Lab | Lab: lady fern, bracken, bluebells | Bake | `groundDetailVariants`, near ring | 2,200–4,000 each at level 1 | Large |
+| Grass | Even | Mix: its height and light through blades + our field | Adapt | Meadow material | Few instructions | Medium |
+| Deadwood | Game | Game stays; more toadstools and moss on it | Keep | `forestDebris` weights | None | Small |
+| Air, light | Lab | Mix: its near haze + our hours and weather | Adapt | Sun haze rows | Few instructions | Medium |
+
+### Taiga (9) · pine-road, snow-pass, winter-cabin
+
+| Part | Now | Result: from the lab + from the game | Route | Goes into | Cost | Gain |
+|---|---|---|---|---|---|---|
+| Trees | Lab | Lab crowns + our bark | Bake | `config/valleys-trees.yaml` | Spruce with snow 12,920 / 2,880; pine 2,758 / 856 | Large |
+| Snow on crowns | Lab | Mix: its pads near by + our weather, which says how much lies, and our far crowns | Bake, adapt | `canopySnow.js`, atlas | A snowy and a bare bake | Large |
+| Snow on ground and rocks | Game | Game stays; drifts round trunks from the lab | Keep, adapt | Snow owner | Small | Small |
+| Shrubs | Lab | Lab: young spruce in place of large dark leaves | Bake | `bushes` rows | As spruce, level 2 | Medium |
+| Undergrowth | Lab | Lab: straw, lingonberry, moss | Bake | Near ring | Lingonberry 7,465: needs level 2 | Medium |
+| Extent | Lab | Mix: wider patches + our habitat | Adapt | `habitat.profiles.9` | More trees | Large |
+
+### Temperate rainforest (8) · spruce-gorge, pinewood
+
+| Part | Now | Result: from the lab + from the game | Route | Goes into | Cost | Gain |
+|---|---|---|---|---|---|---|
+| Trees, density | Lab | Lab crowns + our bark; density as above | Bake, adapt | As taiga | Fir 8,576 / 1,868 | Large |
+| Undergrowth | Lab | Lab: lady fern, moss cushions, oxalis | Bake | Near ring | Moss cushion 7,616: level 2 only | Large |
+| Grass | Game | Game stays, but yields to ferns in shade | Keep | `meadow.growth` | Less grass | Medium |
+| Deadwood | Game | Game stays; mend the stump that floats | Keep | `forestDebris` | None | Small |
+| Air | Lab | Mix, as deciduous | Adapt | Sun haze rows | Few instructions | Large |
+
+### Rainforest (7) and seasonal forest (5) · jungle-river, coastal-jungle
+
+| Part | Now | Result: from the lab + from the game | Route | Goes into | Cost | Gain |
+|---|---|---|---|---|---|---|
+| Storeys | Lab | Mix: kapok, canopy and young trees under + our giants with lianas and buttresses | Bake | `assets.treeVariants`, `bushes` | 3,392 / 958; 2,502 / 662 | Large: closes the open sky (new) |
+| Undergrowth | Lab | Lab plants to the edge of every way + our jungle grass | Bake | `tropicalKit`, near ring | 448; 2,025; tree fern 8,362 | Large: covers the bare soil (new) |
+| Tree that breaks into specks (new) | – | A fault of ours: mend first | Keep | Our tree or its far picture | None | Medium |
+| Mist | Game | Game stays: jungle mist is close to the lab's | Keep | `jungleMist` | None | – |
+
+### Savanna (3) · acacia-plain
+
+| Part | Now | Result: from the lab + from the game | Route | Goes into | Cost | Gain |
+|---|---|---|---|---|---|---|
+| Trees | Lab | Lab acacias, closer, + our far trees' rules | Bake, adapt | Trees | 6,302 / 1,790 | Large |
+| Grass | Even | Mix: its height and tufts + our field and colour | Adapt | Meadow growth | Few | Medium |
+| Mounds, aloe, thorn | Lab | Lab | Bake | Ground plants | Small | Medium |
+| Pool | Neither | Mix: lab rim and bank plants + our real mirror | Adapt, bake | Inland water, `aquaticPlants` | No new pass | Large |
+| Air | Lab | Mix | Adapt | Sun haze rows | Few instructions | Medium |
+
+### Grassland (4) · long-vale, grain-march, meadow, golden-steppe
+
+| Part | Now | Result: from the lab + from the game | Route | Goes into | Cost | Gain |
+|---|---|---|---|---|---|---|
+| Shrubs | Lab | Lab: hazel and bramble in place of large flat leaves and single stalks | Bake | `bushes` rows | To be counted | Large |
+| Grass light | Lab | Mix: light through blades + our field | Adapt | Meadow material | Few instructions | Medium |
+| Focus | Lab | Lab forms: standing stones, a lone tree, poplars at roads, by rule | Bake, adapt | Formations, trees | Poplar 5,642 / 1,762 | Medium |
+| Air | Lab | Mix: low morning haze + our hours | Adapt | Sun haze rows | Few instructions | Large |
+
+### Wetland (12) · cypress-fen, bog-marches, drowned-wood
+
+| Part | Now | Result: from the lab + from the game | Route | Goes into | Cost | Gain |
+|---|---|---|---|---|---|---|
+| Main tree, leaves far too large (new) | Lab | Lab cypress and bog cypress replace it; our snag stays | Bake | Trees | 5,408 / 1,578; 5,398 / 1,554 | Large |
+| Bank | Lab | Mix: lab sedge, cattails, fern + our bog pools' rule | Bake | `aquaticPlants`, near ring | 1,561; 2,312 | Large |
+| Water | Even | Mix: lab rim and duckweed + our mirror and rain rings | Adapt | Inland water | One texture read | Medium |
+| Rain, wet ground | Game | Game stays | Keep | – | None | – |
+
+### Coast (0) · storm-coast, fjord, open-sea
+
+| Part | Now | Result: from the lab + from the game | Route | Goes into | Cost | Gain |
+|---|---|---|---|---|---|---|
+| Sea | Mixed: the lab's picture, our code | Game stays. First see it at an open shore, where swell and surf reach land | Keep | Place in `screenshots.yaml` | None | – |
+| Line between water and land (new) | Lab | Mix: lab wet line and foam edge + our swash | Adapt | Shore material | Few instructions | Large |
+| Rock | Lab | Lab forms: bedded cliff, stack, basalt + our wetness and moss | Bake | Formations by shore and slope | Package 6 | Large |
+| Flat white patches on the ground (new) | – | A fault of ours: find and mend | Keep | To be found | None | Medium |
+| Storm sky | Lab | Mix: torn clouds with a bright gap + our weather | Adapt | Sky owner | One more cloud read | Medium |
+
+### Desert (1, 2) and badlands (32) · red-basin, wind-arches
+
+| Part | Now | Result: from the lab + from the game | Route | Goes into | Cost | Gain |
+|---|---|---|---|---|---|---|
+| Dunes (new) | Neither | Game: `DesertDunes.js`, begun today by another session. Judge it against the lab's `Dunes.ts` | Keep | – | – | Large |
+| Far mountain, a flat pale shape (new) | Lab in looks | Game: the same session mends its air colour. Then rows of haze so ridges stay apart | Keep, adapt | Sun haze | Few instructions | Large |
+| Rock forms | Lab | Lab pillars, arches, ledges + our ground, drifts and far land | Bake | Formations | Package 6 | Large |
+| Thin bent line in the sand (new) | – | A fault of ours: a plant drawn as one stalk (S) | Keep | Ground plants | None | Small |
+| Shrubs | Even | Game stays, with smaller leaves | Keep | `bushes` rows | None | Small |
+
+### Tundra (10), bare mountains and glacier (11) · high-country, hero-cliff, glacier-field, fjord
+
+| Part | Now | Result: from the lab + from the game | Route | Goes into | Cost | Gain |
+|---|---|---|---|---|---|---|
+| Land form | Game | Game stays; mend the hard crease of the tundra | Keep | Terrain | None | Medium |
+| Snow on rocks | Game | Game stays | Keep | Coats | None | – |
+| Cliffs and tors | Lab | Lab forms + our snow and moss | Bake | Formations | Package 6 | Medium |
+| Ice | Game | Game stays: bring the forms of our own glacier front to open glaciers, where small blue blocks stand now | Keep, adapt | Ice kit, formations | To be counted | Large |
+| Night sky | Lab | Mix: lab's aurora ribbon + our stars, moon and hours | Adapt | Sky owner | One layer at night | Medium |
 
 ## Work packages, in order
 
 Every package has a switch. It is judged by three fresh blind critics under the [protocol](lab-integration-visual-gauntlet-2026-12-30.md):
-against our former look and against the lab, at the same pose, at a second place, and on a second seed. Each timing run becomes an item of the
+against our former look and against the lab, at the same pose, at a second place, and on a second seed.
+Where a part would be replaced, they also compare that part alone; if ours wins or ties, it stays. Each timing run becomes an item of the
 [long-run queue](../../queue/long-run-queue-2027-01-02.md) when its package lands: A B B A A B B A, same `--warmup`.
 
 ### 0. Fair views (S)
@@ -151,6 +282,12 @@ against our former look and against the lab, at the same pose, at a second place
 Our pictures stand on open hills at noon; the lab's on a valley floor in low sun. Add a second row for each biome to `config/screenshots.yaml`, its place found
 by a rule (most trees round an open floor, water within 40 m) at 8:00 or 17:00. Keep the old rows. This changes no game look;
 it shows how much of the gap is the view. No timing.
+
+### 0b. Our own faults first (S)
+
+From the round against top games and the lab rounds: the rainforest tree that breaks into specks, white patches on the storm coast, the thin bent line in
+the desert, the floating stump, the dotted lake, the tundra's crease. They need nothing from a lab and would spoil every later vote.
+Dunes and the pale far mountain are with the session working on them now. No timing.
 
 ### 1. Trees stand closer and close round clearings (S–M) · adapt
 
@@ -176,6 +313,7 @@ it shows how much of the gap is the view. No timing.
 - Spruce, fir and pine from the library through the chain that made the oaks, two trees a kind, `valleysBiomes: [6, 8, 9]`.
 - Snow pads are geometry, marked in the leaf `uv.x` from 4 up, and the lab melts them by a uniform (C). Our export keeps uv,
   so our leaf material must learn that mark.
+  The trunks wear our own bark material, which is the stronger one.
   Impostors need a snowy and a bare bake: about twice the atlas share of these kinds.
 - **Cost:** level 1 spruce with snow is above the 6,500 cap; use level 2 (2,880) and raise it only if critics see it. Pads add about a quarter.
 - **Risks:** a jump between mesh and impostor; snow on roofs of green trees when it thaws.
@@ -195,32 +333,34 @@ it shows how much of the gap is the view. No timing.
   fifth power from 0.02 and is cut by 0.85. Looking 30° down the lab mirrors 8.5 % and we 4.3 %; 6° down, 63 % and 51 % (C).
   So the rim alone is a modest gain, and the bank counts for more.
 - Take the rim, the bed that shows at the edge, the wet dark line and duckweed. Cattails, sedge and lily pads along every still bank, not only in biome 12.
-- Mend first, as faults: the dotted pattern on near water, and the savanna pool's bare rim.
+- Our mirror and rain rings stay. Mend first, as faults: the dotted pattern on near water, and the savanna pool's bare rim.
 - **Cost:** no new pass. **Risk:** the ocean gates; keep this to inland water. **Timing:** the lake and savanna pool views.
 
 ### 6. Large stone forms (L) · import, baked
 
-- Hero cliff, tor, basalt, red basin, arches, pillars, canyon wall and ice, as rows by biome, slope and shore beside `config/stone-lab-rocks.yaml`.
+- Hero cliff, tor, basalt, red basin, arches, pillars and canyon wall, with our snow, moss and wetness on them, as rows by biome, slope and shore beside `config/stone-lab-rocks.yaml`.
 - **Cost:** 60,000 to 213,000 triangles each at full detail (M), and 1 to 7 s to make, so never at run time. Bake about 15,000 near and 2,000 far. Collision comes with the pack.
 - Seated by asking the ground at every foot point; refused where slope, road, town or water forbids.
 - **Timing:** coast, badlands and mountain routes; count rock triangles.
 
-### 7. Rainforest in storeys (M) · import, baked
+### 7. Rainforest in storeys (M) · import, baked, beside ours
 
-Kapok, canopy and rainforest trees over young ones and broad leaves, after packages 1 and 2 show what the floor can bear. **Timing:** the rainforest route, where overdraw is worst.
+Our giants with lianas stay as the top storey. Kapok, canopy and rainforest trees over young ones and broad leaves, after packages 1 and 2 show what the floor can bear. **Timing:** the rainforest route, where overdraw is worst.
 
 ### 8. Trees of the other biomes (M) · import, baked
 
 Birch, acacia, cypress, bog cypress, willow and poplar, one biome at a time, as package 3. **Timing:** one route for each.
 
-### 9. Northern lights in the open world, drifts round trunks (S) · adapt
+### 9. Northern lights, drifts round trunks, ice fronts (M) · adapt
 
+Our own ice front is seated by rule where a glacier ends at water or a steep edge.
 The game's aurora of `LocationSky.js` moves to the sky owner, with the lab's ribbon as the look to match. **Timing:** a night view in Frostgard.
 
 ## Not to take
 
 - **`ValleyWorld`, `ValleyScene`, the lab's sky, terrain, grass and billboards.** They hold one valley; ours streams without end. Settled before, and the code agrees.
 - **The lab's water mesh and its walk over ground and canopy maps for reflections.** It needs a map of the whole valley. We draw a real mirror.
+- **What ours does better:** the lab's bark, stumps, snow on stones, glacier blocks and mountains.
 - **The lab's sea.** Ours has swell, surf and spray. The coast lacks rock and a visible water line, not waves (the shelter of our picture's place is S).
 - **Painted skylines** of the Stone, Texture and House Labs, and far trees as pictures on a ring. They contradict the map.
 - **590,000 grass blades in one view**, and level 0 trees of 50,000 to 128,000 triangles.
