@@ -8,7 +8,7 @@ Night sky and moonlit forest.
 |---|---|
 | Place | World `procedural`, x 3135, z 7229 |
 | Time and weather | 21:00, clear |
-| Version | 0.11.0, commit 3f106903b with changes not yet committed |
+| Version | 0.11.0, commit f5baf5090 |
 | Picture | 1920 × 1080, WebGPU on nvidia blackwell, settings as shipped |
 
 Take it again with `npm run dev` running:

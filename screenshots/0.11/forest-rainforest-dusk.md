@@ -8,7 +8,7 @@ Tropical rainforest in low sun.
 |---|---|
 | Place | World `procedural`, x 12991, z -1419 |
 | Time and weather | 18:36, clear |
-| Version | 0.11.0, commit 3f106903b with changes not yet committed |
+| Version | 0.11.0, commit f5baf5090 |
 | Picture | 1920 × 1080, WebGPU on nvidia blackwell, settings as shipped |
 
 Take it again with `npm run dev` running:

@@ -8,7 +8,7 @@ Taiga while it snows; snow coats on trees and ground.
 |---|---|
 | Place | World `procedural`, x -7047, z 10475 |
 | Time and weather | 12:00, snow |
-| Version | 0.11.0, commit 3f106903b with changes not yet committed |
+| Version | 0.11.0, commit f5baf5090 |
 | Picture | 1920 × 1080, WebGPU on nvidia blackwell, settings as shipped |
 
 Take it again with `npm run dev` running:
