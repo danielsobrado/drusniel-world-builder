@@ -120,6 +120,13 @@ before and by 0.5 after. That pose is now snowed over, so the edges were looked 
 
 *Meroya's street and bridge, Nehamn's and Vikroya's bridges. Before on the left, after on the right.*
 
+The broken blocks of ice on glacier land were the same fault, worse: blue sky seen through blue ice under three more blue
+tints, all of it see-through. They are now solid and made of the ground's own ice (`seracIce`).
+
+![Ice blocks before and after](../../qa/interior-local-qa-2027-01-01/ice-blocks-before-after.jpg)
+
+*Ice blocks on the Glacier of Frostgard. Before on the left, after on the right.*
+
 ## Blind judges
 
 Judges saw unlabelled pairs in random order and sides, and nothing of the code. Scores run from 0 to 5; 3 is a solid independent game.
