@@ -52,7 +52,7 @@ test('PR 3 WSC eco.a publishes ecological vegetation coverage attenuated by fore
   const chunkSize = 16;
   const tileSize = 2; // 32 m chunk: x in [0, 32), z in (-32, 0]
   const heights = new Float32Array((chunkSize + 1) * (chunkSize + 1)).fill(12);
-  const tiles = new Uint8Array(chunkSize * chunkSize).fill(8); // temperate rainforest (grassCoreDensity = 0.09)
+  const tiles = new Uint8Array(chunkSize * chunkSize).fill(8); // temperate rainforest
   const tilePixels = new Uint8Array(chunkSize * chunkSize * 4);
   const surfaceMaskPixels = new Uint8Array(chunkSize * chunkSize * 4);
   const forestFloorPixels = new Uint8Array(chunkSize * chunkSize * 4);
@@ -97,10 +97,10 @@ test('PR 3 WSC eco.a publishes ecological vegetation coverage attenuated by fore
     const road = sampleWorldSurfaceContextCpu(28, -16);
 
     assert.ok(glade.vegetationCoverage > 0.95, `expected full grass coverage in open glade, got ${glade.vegetationCoverage}`);
-    assert.ok(
-      closedCanopy.vegetationCoverage > 0.05 && closedCanopy.vegetationCoverage < 0.2,
-      `expected canopy-suppressed grass coverage (~0.09) in rainforest core, got ${closedCanopy.vegetationCoverage}`,
-    );
+    const kept = stylized.trees.forestFloor.byTileId[8].grassCoreDensity;
+    assert.ok(Math.abs(closedCanopy.vegetationCoverage - kept) < 0.02,
+      `expected the canopy to keep ${kept} of the grass in rainforest core, got ${closedCanopy.vegetationCoverage}`);
+    assert.ok(closedCanopy.vegetationCoverage < glade.vegetationCoverage, 'a closed canopy holds less grass than a glade');
     assert.ok(road.vegetationCoverage < 0.05, `expected zero grass coverage on road, got ${road.vegetationCoverage}`);
   } finally {
     field.dispose();

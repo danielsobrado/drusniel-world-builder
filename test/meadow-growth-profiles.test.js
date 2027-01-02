@@ -26,11 +26,13 @@ test('all thirteen shipped growth rows match their exact specification and custo
  const configured={
   1:{shortHeight:.09,tallHeight:.33,width:.054,density:.085,patchMeters:9,areaStyle:.15},
   2:{shortHeight:.055,tallHeight:.2,width:.036,density:.12,patchMeters:7,areaStyle:.25},
-  5:{tallHeight:.54,width:.064,density:.36,patchMeters:13,areaStyle:.55},
-  6:{shortHeight:.14,tallHeight:.44,width:.048,density:.42,patchMeters:12,shape:'broadleaf',areaStyle:.75},
-  7:{shortHeight:.18,tallHeight:.58,width:.08,density:.54,patchMeters:9},
-  8:{shortHeight:.15,tallHeight:.48,width:.058,density:.34,patchMeters:11},
-  9:{shortHeight:.12,tallHeight:.34,width:.044,density:.22,patchMeters:10,areaStyle:.65},
+  3:{shortHeight:.34,tallHeight:.92,density:.86},
+  4:{shortHeight:.36,tallHeight:.88,density:1},
+  5:{shortHeight:.2,tallHeight:.56,width:.064,density:.68,patchMeters:13,areaStyle:.55},
+  6:{shortHeight:.2,tallHeight:.5,width:.048,density:.76,patchMeters:12,shape:'broadleaf',areaStyle:.75},
+  7:{shortHeight:.2,tallHeight:.6,width:.08,density:.74,patchMeters:9},
+  8:{shortHeight:.2,tallHeight:.52,width:.058,density:.72,patchMeters:11},
+  9:{shortHeight:.14,tallHeight:.38,width:.044,density:.4,patchMeters:10,areaStyle:.65},
  };
  // Accent plants ride on a row without changing its stand (covered below).
  const plain=({accents,stand,microhabitat,form,...rest})=>rest;
@@ -39,7 +41,7 @@ test('all thirteen shipped growth rows match their exact specification and custo
   assert.deepEqual(plain(g.profiles[g.table[id]]),{...record(rows[id]),...configured[id]});
  }
  assert.equal(g.table[14],0);assert.equal(g.table[254],0);
- assert.deepEqual(plain(g.profiles[0]),record(rows[4]));
+ assert.deepEqual(plain(g.profiles[0]),{...record(rows[4]),...configured[4]});
  const custom=resolveMeadowGrowth({byTileId:{254:{tallHeight:.8,density:.3,shape:'reed'}}});
  assert.equal(custom.profiles[custom.table[254]].tallHeight,.8);assert.equal(custom.shapes[254],1);
  const shared=resolveMeadowGrowth({byTileId:{32:{...MEADOW_GROWTH_DEFAULTS[9]}}});

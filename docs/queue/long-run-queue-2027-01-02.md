@@ -3539,6 +3539,13 @@ were trimmed and levelled offline but not heard in game.
 - **Run:** stand in the market squares of burgs 136 and 11 with people within 13 m, order A B B A, and note GPU and CPU p50 and p95.
 - **Passes if** p50 on B is not above A by more than 0.3 ms and stays at 16.7 ms or less. If it fails, move the pin in `package.json` back to `dda2e31`.
 
+### 119. Denser woodland floors · frame time
+
+- Added 2027-01-02. Preconditions as item 82. B is the commit that added [the report](../reports/libraries/biome-gauntlet-2027-01-02.md), A the commit before it.
+- **Known:** in five views triangles rose by up to 17 % and draw calls by at most 4. Storm snow on shrubs and plants adds one texture read to each of their pixels.
+- **Run:** the forest and grassland routes of `qa:perf`, and the taiga view in snow, order A B B A A B B A, at the same `--warmup`.
+- **Passes if** GPU and CPU p50 and p95 on B are not above A by more than the noise. If it fails, lower `grassCoreDensity` and `density` of the biome that costs most.
+
 ## Findings waiting for the 0B report
 
 Recorded 2026-12-01, from reading the code at `1643ea82` (nothing run):

@@ -8,8 +8,8 @@ Savanna.
 |---|---|
 | Place | World `procedural`, x -9487, z -3067 |
 | Time and weather | 12:00, clear |
-| Version | 0.11.0, commit 65b0c02b2 |
-| Picture | 1920 × 1080, WebGPU on nvidia lovelace, settings as shipped |
+| Version | 0.11.0, commit 3f106903b with changes not yet committed |
+| Picture | 1920 × 1080, WebGPU on nvidia blackwell, settings as shipped |
 
 Take it again with `npm run dev` running:
 

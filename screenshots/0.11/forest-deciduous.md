@@ -8,8 +8,8 @@ Close deciduous forest at noon; crowns, trunks and the undergrowth.
 |---|---|
 | Place | World `procedural`, x 8693, z 15741 |
 | Time and weather | 12:00, clear |
-| Version | 0.11.0, commit 65b0c02b2 |
-| Picture | 1920 × 1080, WebGPU on nvidia lovelace, settings as shipped |
+| Version | 0.11.0, commit 3f106903b with changes not yet committed |
+| Picture | 1920 × 1080, WebGPU on nvidia blackwell, settings as shipped |
 
 Take it again with `npm run dev` running:
 

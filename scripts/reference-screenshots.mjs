@@ -10,7 +10,7 @@ import { parseArgs } from 'node:util';
 import yaml from 'js-yaml';
 import { chromium } from 'playwright';
 import sharp from 'sharp';
-import { PERF_CHROMIUM_GPU_ARGS } from './lib/perf-environment.mjs';
+import { PERF_CHROMIUM_GPU_ARGS, qaBrowserLaunchOptions } from './lib/perf-environment.mjs';
 import { openScenePage, sceneKind, scenePages, sceneQuery, TAKE_SCENE } from './lib/qa-scene-stage.mjs';
 import { guideOf, versionFolder } from './lib/reference-screenshots.mjs';
 
@@ -31,7 +31,7 @@ const scenes = wanted.map((id) => {
 });
 
 mkdirSync(out, { recursive: true });
-const browser = await chromium.launch({ headless: true, channel: 'chromium', args: [...PERF_CHROMIUM_GPU_ARGS] });
+const browser = await chromium.launch({ headless: true, channel: 'chromium', ...qaBrowserLaunchOptions(), args: [...PERF_CHROMIUM_GPU_ARGS] });
 const failed = [];
 try {
   for (const group of scenePages(scenes)) {

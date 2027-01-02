@@ -10,7 +10,10 @@ import { applyCloudShadow } from './CloudShadow.js';
 import { meadowPatchOnPlant } from './understoryPatch.js';
 import { worldNoiseField } from './worldNoise.js';
 import { WORLD_NOISE_LAYERS } from './worldNoiseLayout.js';
+import { stormSnowCoverAt } from '../weather/storm/snowField/snowFieldState.js';
 
+/** Fresh snow on a plant, under the fill light plants emit: level with snow on the ground. */
+const STORM_SNOW = vec3(0.64, 0.69, 0.76);
 /** Roughness of a fully rain-wet leaf. */
 const WET_LEAF_ROUGHNESS = 0.34;
 
@@ -91,9 +94,19 @@ export function biomeUnderstoryColor(color) {
   const luma = dot(tinted, vec3(0.2126, 0.7152, 0.0722));
   const winterBark = vec3(0.34, 0.25, 0.19).mul(luma.mul(1.85).clamp(0.45, 1.35));
   const seasonal = mix(tinted, winterBark, dormant.mul(0.82));
-  const cap = smoothstep(0.22, 0.62, normalWorld.y.add(clumps.sub(0.5).mul(0.45)))
+  const up = normalWorld.y.add(clumps.sub(0.5).mul(0.45));
+  const cap = smoothstep(0.22, 0.62, up)
     .mul(depth.mul(1.15).clamp(0, 1)).mul(depth.smoothstep(0.16, 0.42));
-  return mix(seasonal, vec3(0.90, 0.94, 0.98), cap.mul(0.88));
+  const wintry = mix(seasonal, vec3(0.90, 0.94, 0.98), cap.mul(0.88));
+  // A storm's snow lies on shrubs, plants and logs as on the ground and crowns round them. It
+  // covers leaves without turning them: only the biome's winter does. It lies in lumps with
+  // leaf between them, as on a crown (canopySnowCap): all over, a shrub read as plaster, and
+  // as a thin even film it read as dust.
+  const p = positionWorld;
+  const lumps = p.x.mul(9.1).add(p.y.mul(5.3)).sin().mul(p.z.mul(8.3).add(p.y.mul(11.7)).sin());
+  const storm = stormSnowCoverAt(p.xz);
+  const lying = smoothstep(0.1, 0.95, up.add(lumps.mul(0.5)).sub(0.12)).mul(storm).mul(0.85);
+  return mix(wintry, STORM_SNOW, lying.mul(cap.oneMinus()));
 }
 
 /**
