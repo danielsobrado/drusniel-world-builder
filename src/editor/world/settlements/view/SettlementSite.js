@@ -5,7 +5,7 @@ import * as THREE from 'three/webgpu';
 import { attribute, vec3 } from 'three/tsl';
 import { settlementPavingJob } from '../paving/SettlementPavingGeometry.js';
 import { SHADE_LAYER } from '../paving/SettlementPavingGeometry.js';
-import { createPavingMaterial, createShadeMaterial } from '../paving/SettlementPavingMaterial.js';
+import { PAVING_ORDER, createPavingMaterial, createShadeMaterial } from '../paving/SettlementPavingMaterial.js';
 import { DOOR_GLOW_LAYER } from '../paving/DoorGlow.js';
 import { dwellingSeed } from './SettlementDusk.js';
 import { createDoorGlowMaterial } from '../paving/DoorGlowMaterial.js';
@@ -218,10 +218,8 @@ export class SettlementSite {
       const mesh = pavingMesh(arrays, material);
       // Occlusion and door light change what is under them; they must not take a shadow of their own.
       if (OVERLAYS[arrays.kind]) mesh.receiveShadow = false;
-      // Earth is blended too, and lies beneath the shade.
-      if (arrays.kind === 'earth') mesh.renderOrder = -1;
       // Light falls on the ground once everything on it is laid.
-      if (arrays.kind === DOOR_GLOW_LAYER) mesh.renderOrder = 1;
+      mesh.renderOrder = PAVING_ORDER[arrays.kind] ?? (arrays.kind === DOOR_GLOW_LAYER ? 1 : 0);
       this.stagedMeshes.push(mesh);
       yield;
     }

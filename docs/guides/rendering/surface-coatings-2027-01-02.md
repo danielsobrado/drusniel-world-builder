@@ -136,6 +136,9 @@ Its hue is multiplied into `colorNode`, not left to `vertexColors`, which three 
 Under snow a pavement's border fills its gaps and then thins out by noise (`snowedBorder`). Filled to the very end, it
 drew the straight side of its ribbon across the snowfield.
 
+Noises that break a town's snow belong to the place, not to render space, which moves with the floating origin: paving reads
+them in its mesh's own frame, the town's plan, and houses and bridges add the origin (`placeSettlementSnow`, once a frame).
+
 Bare glacier ice shows through the snow of a biome with a `glacier` share (`GlacierIceShading.js`). Its blue comes only from
 the path through the ice; the body colour is nearly grey, or the blue counts twice and the ice glares cyan. Its mean must stay
 the far bake's `FAR_GLACIER_ICE` (`test/glacier-ice-shading.test.js`).
@@ -218,9 +221,6 @@ and storms stay in their own config.
   there must blend their world-space albedo, normal, roughness and `f0`
   before their lighting runs; do not assign the outdoor nodes directly.
   `IceCover.js` already has its own, richer snow-over-ice model.
-- Settlement snow's edge noise still reads render-space `positionWorld`, so
-  its edge can shift on a floating-origin rebase. The snow texture itself uses
-  the building's own frame.
 - The moss relief adds per-pixel noise taps on town and trunk surfaces. It has
   not been measured with `qa:perf`; A/B it before tuning it upward.
 - Character (above) has not been seen or measured on the GPU yet: long-run queue, item 77.

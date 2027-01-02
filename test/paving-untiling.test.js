@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import * as THREE from 'three/webgpu';
 import { float, smoothstep, step } from 'three/tsl';
 import { UNTILE_FRAMES, untileFrameOffset } from '../src/editor/world/settlements/paving/pavingUntiling.js';
-import { createPavingMaterial, createShadeMaterial, snowedBorder } from '../src/editor/world/settlements/paving/SettlementPavingMaterial.js';
+import { PAVING_ORDER, createPavingMaterial, createShadeMaterial, snowedBorder } from '../src/editor/world/settlements/paving/SettlementPavingMaterial.js';
 import { createDoorGlowMaterial } from '../src/editor/world/settlements/paving/DoorGlowMaterial.js';
 import { buildShader } from './helpers/buildShader.js';
 import { evaluateShaderNode as evaluate } from './helpers/evaluateShaderNode.js';
@@ -58,4 +58,18 @@ test('a snowed-in pavement ends in drifts, never at the straight side of its rib
   // Without snow only the stones standing proud are left.
   assert.equal(held(0.4, 1, 0), 0);
   assert.equal(held(0.4, 0, 0, 0.5), 1);
+});
+
+test('stones are drawn over the earth whichever lies higher', () => {
+  const set = { name: 'probe', color: new THREE.Texture(), normal: new THREE.Texture(), arm: new THREE.Texture() };
+  const earth = createPavingMaterial('earth', set, 'granite');
+  // Three draws every transparent mesh after the opaque ones, so a blended earth among them would lie over the stones.
+  assert.equal(earth.transparent, false);
+  assert.equal(earth.depthWrite, false);
+  assert.equal(earth.blending, THREE.CustomBlending);
+  for (const layer of ['cobble', 'flagstone']) {
+    const stones = createPavingMaterial(layer, set, 'granite');
+    assert.ok(!stones.transparent && stones.depthWrite);
+    assert.ok(PAVING_ORDER[layer] > PAVING_ORDER.earth && PAVING_ORDER.earth > 0);
+  }
 });

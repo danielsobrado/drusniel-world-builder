@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu';
-import { attribute, color, float, mix, normalMap, normalWorld, normalWorldGeometry, positionWorld, smoothstep, step, uniform, uv, vec2, vec3 } from 'three/tsl';
+import { attribute, color, float, mix, normalMap, normalWorld, normalWorldGeometry, positionGeometry, positionWorld, smoothstep, step, uniform, uv, vec2, vec3 } from 'three/tsl';
 import { layOverGround } from './layOverGround.js';
 import { lampGlint } from '../../../stylized/air/lampGlint.js';
 import { NOISE, planarNoise } from '../../../locations/materials/locationNoise.js';
@@ -46,6 +46,13 @@ const DRIFT_COVER = 0.6;
  * depth precision with the terrain a few centimetres beneath it.
  */
 const OVER_GROUND = Object.freeze({ earth: 2, cobble: 3, flagstone: 4, shade: 5 });
+
+/**
+ * When each layer is drawn, as a render order: earth over the finished terrain, then the stones over the earth. A slab of
+ * earth floats centimetres over a dip, higher than the stones there; drawn after them it lay over the street in patches
+ * with the straight edges of its triangles. It writes no depth, so stones drawn later always cover it.
+ */
+export const PAVING_ORDER = Object.freeze({ earth: 1, cobble: 2, flagstone: 2 });
 
 /**
  * The occlusion layer's material: black, laid over the ground by how much sky a
@@ -98,7 +105,9 @@ export function createPavingMaterial(layer, set, stoneStyle, townSnow = 0) {
   // feet spread it, and grit within them. Both are mipmapped, so the edge neither
   // sparkles as a per-pixel hash did nor draws a line.
   const cut = smoothstep(0.05, 1, attribute('pavingEdge', 'float'));
-  const spread = (kind, scale) => planarNoise(kind, positionWorld.xz.mul(scale)).mul(0.9).add(0.5).clamp(0, 1);
+  // The mesh's own frame is the town's plan, upright and fixed in the world; render space moves with the player's origin.
+  const place = positionGeometry;
+  const spread = (kind, scale) => planarNoise(kind, place.xz.mul(scale)).mul(0.9).add(0.5).clamp(0, 1);
   const lobes = spread(NOISE.patch, 0.9);
   const grain = lobes.mul(0.55).add(spread(NOISE.grit, 2.3).mul(0.45));
   // Colour, relief and occlusion all from one untiled pair of frames, or the relief alone still tiles.
@@ -108,7 +117,10 @@ export function createPavingMaterial(layer, set, stoneStyle, townSnow = 0) {
   if (layer === 'earth') {
     const rim = attribute('pavingEdge', 'float').add(grain.sub(0.5).mul(EARTH_RIM_SPREAD));
     material.opacityNode = smoothstep(...EARTH_RIM, rim).oneMinus().mul(EARTH_COVER);
-    material.transparent = true;
+    // Blended as a transparent material is, but drawn among the opaque ones, before the stones (PAVING_ORDER).
+    material.blending = THREE.CustomBlending;
+    material.blendSrcAlpha = THREE.OneFactor;
+    material.blendDstAlpha = THREE.OneMinusSrcAlphaFactor;
     material.depthWrite = false;
   } else {
     material.opacityNode = step(cut, snowedBorder(proud, lying, lobes, attribute('pavingEdge', 'float')));
@@ -127,7 +139,7 @@ export function createPavingMaterial(layer, set, stoneStyle, townSnow = 0) {
   let laidColour = pavingColour(surface, tint);
   if (layer === 'earth') {
     // Small stones and clods a finger to a hand across, which the photograph's 3 m do not hold.
-    const stones = smoothstep(0.24, 0.36, planarNoise(NOISE.grit, positionWorld.xz.mul(12)));
+    const stones = smoothstep(0.24, 0.36, planarNoise(NOISE.grit, place.xz.mul(12)));
     const clods = spread(NOISE.fbm, 2.6).mul(0.7).add(0.65);
     laidColour = laidColour.mul(clods).mul(stones.mul(EARTH_STONES).add(1));
   }
@@ -135,12 +147,12 @@ export function createPavingMaterial(layer, set, stoneStyle, townSnow = 0) {
     // The last stones sink into the soil, joints first: cut clean, a pavement ended like a sheet of paper.
     const sunk = smoothstep(proud.sub(SOIL_REACH), proud, cut).mul(smoothstep(0, 0.25, cut)).mul(SOIL_COVER);
     // And soil drifts over the middle in patches metres across, lying in the hollows: a square is not one clean sheet.
-    const patch = smoothstep(0.12, 0.4, planarNoise(NOISE.patch, positionWorld.xz.mul(0.21).add(5.3)));
+    const patch = smoothstep(0.12, 0.4, planarNoise(NOISE.patch, place.xz.mul(0.21).add(5.3)));
     const drifted = patch.mul(smoothstep(0.35, 0.75, proud).oneMinus()).mul(DRIFT_COVER);
     laidColour = mix(laidColour, townEarthNode('pavingSoil').mul(grain.mul(0.5).add(0.75)).mul(SOIL_TONE), sunk.max(drifted));
   }
   const wet = wetTownSurface(laidColour, surface.arm.g, float(1), family);
-  const coat = snowCoat(positionWorld, normalWorldGeometry, lying);
+  const coat = snowCoat(place, normalWorldGeometry, lying);
   const snowed = blendCoat(
     { color: wet.color, roughness: wet.roughness, normal: material.normalNode },
     { color: townSnowColour(float(1)).mul(coat?.tint ?? vec3(1)), roughness: float(0.7).add(coat?.roughness ?? 0), normal: coat?.normal() },

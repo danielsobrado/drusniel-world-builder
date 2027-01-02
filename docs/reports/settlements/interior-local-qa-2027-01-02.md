@@ -106,9 +106,15 @@ The faults both judges named in the snow town, each with a cause of its own:
 
 Seen in Meroya and Nehamn (glacier) and Vikroya (tundra). A temperate street and river bridge look as before.
 
-Still open, and older than this change (the old border drew both the same): where a street is trodden bare depends on the
-render origin (`positionWorld` in `streetSnow`), so the pattern changes with the way the player came; and in Nehamn worn
-earth meets the cobbles in hard straight edges where that pattern lies bare.
+Two older faults, left open then, were mended later that day:
+
+| Fault | Cause | Mended by |
+|---|---|---|
+| Where a street is trodden bare changed with the way the player came | The paving and the snow on houses and bridges read their noises in render space | Paving reads them in the town's own frame, the snow with the floating origin added (`placeSettlementSnow`) |
+| Worn earth met the cobbles in hard straight edges | Earth slabs float up to 7 cm over a dip, above stones that lie lower, and being transparent they were drawn after them | Earth is still blended, but drawn before the stones (`PAVING_ORDER`), which now cover it whatever the heights |
+
+Nehamn from one pose, reached from Meroya and from Vikroya: the ground of the two pictures differed by 34 of 255 on average
+before and by 0.5 after. That pose is now snowed over, so the edges were looked at with the town's snow thinned in the page.
 
 ![Snow towns before and after](../../qa/interior-local-qa-2027-01-01/snow-towns-before-after.jpg)
 

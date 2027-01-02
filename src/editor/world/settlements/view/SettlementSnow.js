@@ -1,7 +1,10 @@
+import * as THREE from 'three';
 import {
-  attribute, clamp, float, materialColor, materialNormal, materialRoughness, mix, mx_noise_float, normalGeometry,
+  attribute, clamp, float, materialColor, materialNormal, materialRoughness, mix, normalGeometry,
   normalWorldGeometry, positionGeometry, positionWorld, smoothstep, vec3,
 } from 'three/tsl';
+import { frameUniform } from '../../../../render/FrameUniforms.js';
+import { NOISE, planarNoise } from '../../../locations/materials/locationNoise.js';
 import { buildingShadeEmission, pavingBounceGain, pavingFillGain } from '../../../stylized/forest/foliageLight.js';
 import { blendCoat } from '../../../../render/materials/surfaceLayers/PbrCoatBlend.js';
 import { snowCoat } from '../../../stylized/surfaceCoatings/SnowCoat.js';
@@ -25,6 +28,24 @@ const HOLD = Object.freeze({ roof: [0.18, 0.42], other: [0.42, 0.68] });
 const THIN_LIFT = 0.45;
 /** Snow's roughness when the snow coat is off. */
 const PLAIN_ROUGHNESS = 0.62;
+
+/** The two noises that break a cap's edge, each in noise units a metre: drifts, and the grit within them. */
+const DRIFT = Object.freeze({ kind: NOISE.patch, scale: 0.9 });
+const FINE = Object.freeze({ kind: NOISE.fbm, scale: 5.3 });
+/** From render space to the world, short of whole tiles of each noise: xy for the drifts, zw for the grit. */
+const snowOrigin = frameUniform(new THREE.Vector4());
+
+/**
+ * Once a frame: where render space lies in the world (`{ x, z }`), so that snow keeps its edge wherever the player came
+ * from. Whole tiles are taken off here, in doubles; far out a shader's floats would step by centimetres.
+ */
+export function placeSettlementSnow(origin) {
+  const [drift, fine] = [DRIFT, FINE].map(({ kind, scale }) => kind.span / scale);
+  snowOrigin.value.set(origin.x % drift, origin.z % drift, origin.x % fine, origin.z % fine);
+}
+
+/** One of those noises at a point of the town, 0..1. */
+const edgeNoise = ({ kind, scale }, origin) => planarNoise(kind, positionWorld.xz.add(origin).mul(scale)).mul(0.5).add(0.5);
 
 /** How much snow a town holds, 0..1: what always lies in its biome, or what the last storm laid, whichever is more. */
 export const townSnowAmount = (biomeSnow) => clamp(float(biomeSnow).mul(1.4).max(stormSnowCoverUniform), 0, 1);
@@ -56,8 +77,8 @@ export function snowSettlementMaterial(material, slot, settings = surfaceCoating
   if (!SNOWY_SLOTS.has(slot)) return;
   const amount = townSnowAmount(biomeSnow ?? attribute('instanceBiomeLook', 'vec4').w);
   // Broken edge: snow thins first where a face tips toward vertical, in drifts.
-  const drift = mx_noise_float(positionWorld.mul(0.9)).mul(0.5).add(0.5);
-  const fine = mx_noise_float(positionWorld.mul(5.3)).mul(0.5).add(0.5);
+  const drift = edgeNoise(DRIFT, snowOrigin.xy);
+  const fine = edgeNoise(FINE, snowOrigin.zw);
   // The geometric normal: a slate's or a stone's normal-map bump must not speckle the cap.
   const facing = normalWorldGeometry.y;
   const up = facing.add(drift.sub(0.5).mul(0.35)).add(fine.sub(0.5).mul(0.12));

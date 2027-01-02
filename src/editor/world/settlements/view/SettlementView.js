@@ -10,6 +10,7 @@ import { SettlementSurfaceLibrary } from '../surfaces/SettlementSurfaceLibrary.j
 import { SettlementMeshWorkerClient } from './SettlementMeshWorkerClient.js';
 import { SettlementPrototypePool } from './SettlementPrototypePool.js';
 import { settlementDusk } from './SettlementDusk.js';
+import { placeSettlementSnow } from './SettlementSnow.js';
 import { clearSkyShare } from '../../../stylized/sky/skyBounce.js';
 import { updateOpeningLight } from './interior/OpeningLight.js';
 import { updateSettlementSunlight } from './SettlementWindowLight.js';
@@ -443,6 +444,7 @@ export class SettlementView {
       this.reset();
     }
     const origin = view.floatingOrigin.readState?.(this.origin) ?? Object.assign(this.origin, view.floatingOrigin.getState());
+    placeSettlementSnow(origin);
     settlementDusk.value = this.duskProvider();
     const sunlight = this.sunlightProvider();
     if (sunlight) {
