@@ -36,6 +36,7 @@ Single plans are filed by area. A plan in several parts has a folder of its own:
 | Programme | Start with |
 |---|---|
 | Interior lighting | [README](plans/interior-hybrid-gi/README.md) |
+| Biome visual quality | [Outdoor scenes, implementation order and local checks](plans/rendering/biome-visual-quality-2027-01-02.md) |
 | Visual realism | [00 Start](plans/visual-realism/00-start-2026-12-20.md) |
 | LOD transitions | [00 Baseline](plans/lod-transitions/00-baseline-2026-12-22.md) |
 | Pass-specific rendering | [README](plans/pass-specific-rendering/README.md) |
