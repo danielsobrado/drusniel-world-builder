@@ -311,6 +311,8 @@ export function parseQaParams(search = '') {
     gpuTimingBurst: Math.min(16, Math.max(1, Math.round(readNumber(params, 'gpuTimingBurst', 1)))),
     lodBaseline: readBoolean(params, 'lodBaseline', false) || readBoolean(params, 'lodSubmissionDiagnostics', false),
     lodSubmissionDiagnostics: readBoolean(params, 'lodSubmissionDiagnostics', false),
+    // Counts and times every draw by material (DrawCostCensus). It slows the frame: never pace with it.
+    drawCensus: readBoolean(params, 'drawCensus', false),
     hitchMs: Math.max(1, readNumber(params, 'hitchMs', 1000 / 30)),
     autostart: readBoolean(params, 'autostart', true),
     download: readBoolean(params, 'download', true),

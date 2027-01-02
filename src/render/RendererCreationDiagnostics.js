@@ -4,6 +4,7 @@ import { PerfCounters } from '../editor/performance/qa/PerfCounters.js';
 import { RENDER_CREATION_COUNTERS, RENDER_REFRESH_COUNTERS } from '../editor/performance/qa/renderSpikeReport.js';
 import { isPreparingDraws } from './preparation/DrawPreparation.js';
 import { drawFamily } from './preparation/DrawFamily.js';
+import { DrawCostCensus } from '../editor/performance/qa/DrawCostCensus.js';
 import { createPipelineMissRecorder } from './PipelineMissRecorder.js';
 
 const FAMILIES = ['terrain', 'water', 'tree', 'meadow', 'snow', 'rain', 'character', 'construction', 'tropical'];
@@ -89,7 +90,7 @@ export class RendererCreationDiagnostics {
   }
 
   /** Called once after renderer initialization, only for perf QA. */
-  attachPerfCounters(targetNames = new Map(), scene = null, { lodSubmission = false, preparation = null } = {}) {
+  attachPerfCounters(targetNames = new Map(), scene = null, { lodSubmission = false, drawCensus = false, preparation = null } = {}) {
     if (this.perfCountersAttached) return;
     this.perfCountersAttached = true;
     const adapter = this, renderer = this.renderer, clock = () => this.trace.clock();
@@ -104,6 +105,11 @@ export class RendererCreationDiagnostics {
         else delete target[name];
       });
     };
+    // First, so that no other adapter's time is counted as a draw's.
+    if (drawCensus && renderer.isRenderer) {
+      this.drawCensus = new DrawCostCensus({ clock, passName: () => adapter.sceneRender?.name ?? 'direct' });
+      this.drawCensus.attach(renderer, wrap);
+    }
     const submission = lodSubmission
       ? new LodDirectSubmissionDiagnostics(() => (Number.isFinite(renderer.info?.frame) ? renderer.info.frame : null)) : null;
     if (submission) wrap(renderer.backend, 'draw', function (original, args) {

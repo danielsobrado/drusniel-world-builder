@@ -1,0 +1,27 @@
+# Which draws cost the most processor time, and what merging them could save (npm run qa:draw-census).
+route:
+  qa: settlement-approach
+  burg: 21
+  warmup: 10
+  duration: 10
+# Clean runs around the counted ones show what the counting itself costs.
+order: [clean, counted, counted, clean]
+port: 5283
+report:
+  # A merge that cannot save this much is not worth its cost (gpu-resident-rendering plan, G3a).
+  minimumSavingMs: 1
+  # The slowest frames, looked at on their own.
+  slowestShare: 0.05
+  rows: 25
+  # One change in the code merges all that one owner draws. `families` are the starts of family names;
+  # a family of no owner stands for itself.
+  owners:
+    House fronts: [settlement-interior-exterior]
+    Distant town districts: [settlement-skyline]
+    Distant forest and rock: ["hlod:canopy", "hlod:geology"]
+    Distant regions: ["hlod:regional"]
+    Grouped houses: [settlement-group]
+    Grass: [meadow-grass]
+    Terrain: [terrain-slot]
+    Trees: [stylized-pine, crown-shadow]
+    Ground plants: [stylized-groundDetail, stylized-flowers, stylized-bush]

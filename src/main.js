@@ -1991,7 +1991,8 @@ const settlementGroundBounce = new SettlementGroundBounce(
     const reflections = stylizedSurface.reflections;
     const targets = new Map((reflections?.targets ?? []).map((target, index) => [target, `waterReflectionCube${index}`]));
     if (reflections?.planarTarget) targets.set(reflections.planarTarget, 'waterReflectionPlanar');
-    creationDiagnostics.attachPerfCounters(targets, terrainView.scene, { lodSubmission: perfQaConfig?.lodSubmissionDiagnostics ?? false, preparation: drawPreparation });
+    creationDiagnostics.attachPerfCounters(targets, terrainView.scene, { lodSubmission: perfQaConfig?.lodSubmissionDiagnostics ?? false,
+      drawCensus: perfQaConfig?.drawCensus ?? false, preparation: drawPreparation });
   }
   // A scripted walk meets the people of the export on disk, whatever runs beside it.
   const metPeople = new ResidentMemory();
@@ -2085,6 +2086,7 @@ const settlementGroundBounce = new SettlementGroundBounce(
     stylizedSurface,
     voxelPrototype,
     editorConfig: config,
+    drawCensus: creationDiagnostics.drawCensus,
   });
   resources.own(perfQa);
   const gpuAdmissionSettings = terrainView.stylizedConfig?.enhancements;

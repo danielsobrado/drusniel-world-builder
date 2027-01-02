@@ -18,6 +18,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { defaultPerfQaTimeoutMs } from './lib/perf-qa-timeout.mjs';
 import { resolvePerfPose } from './lib/perf-vegetation-census.mjs';
 import { waitForPerfRunLock } from './perf-run-lock.mjs';
+import { qaBrowserLaunchOptions } from './lib/perf-environment.mjs';
 import { vegetationResponseArg } from './lib/vegetation-response/url.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -93,6 +94,8 @@ const heapProfileArg = readArg('heap-profile');
 const heapProfilePath = heapProfileArg === null ? null : path.resolve(heapProfileArg).replaceAll('\\', '/');
 const drainSeconds = readArg('drain-seconds') === null
   ? 0 : positiveNumber('drain-seconds', 15);
+// Nothing is drawn: counts draws and the game's own processor time on a machine without a graphics card.
+const nullGpu = hasFlag('null-gpu');
 const runnerPath = path.join(
   outDir,
   `perf-qa-playwright-runner-${process.pid}-${randomUUID()}.cjs`,
@@ -116,6 +119,8 @@ setOptionalQuery(query, 'gpuTimingBurst', readArg('gpuTimingBurst'));
 setOptionalQuery(query, 'vegetationResponse', vegetationResponseArg(readArg('vegetationResponse')));
 setOptionalQuery(query, 'lodBaseline', readArg('lodBaseline'));
 setOptionalQuery(query, 'lodSubmissionDiagnostics', readArg('lodSubmissionDiagnostics'));
+// `--drawCensus 1`: report.drawCensus counts and times every draw by material; read it with qa:draw-census.
+setOptionalQuery(query, 'drawCensus', readArg('drawCensus'));
 setOptionalQuery(query, 'contactOcclusion', readArg('contactOcclusion'));
 // `--wsc 0`: no World Surface Context window, the A/B for the WSC budgets.
 setOptionalQuery(query, 'wsc', readArg('wsc'));
@@ -172,7 +177,7 @@ const environmentModule = import(${JSON.stringify(pathToFileURL(path.join(root, 
       fs.mkdirSync(persistentDir, { recursive: true });
       context = await chromium.launchPersistentContext(persistentDir, {
         headless: ${hasFlag('headed') ? 'false' : 'true'},
-        ...(process.env.QA_BROWSER_CHANNEL ? { channel: process.env.QA_BROWSER_CHANNEL } : {}),
+        ...${JSON.stringify(qaBrowserLaunchOptions())},
         args: PERF_CHROMIUM_GPU_ARGS,
         viewport: { width: ${viewportWidth}, height: ${viewportHeight} },
         deviceScaleFactor: ${deviceScaleFactor},
@@ -187,7 +192,7 @@ const environmentModule = import(${JSON.stringify(pathToFileURL(path.join(root, 
         // than the GPU path players use. Frame rates come out ~100x too low.
         // vsync is also disabled: a 60 Hz cap hides all headroom above the refresh
         // rate, so a regression is invisible until it drops under the cap.
-        ...(process.env.QA_BROWSER_CHANNEL ? { channel: process.env.QA_BROWSER_CHANNEL } : {}),
+        ...${JSON.stringify(qaBrowserLaunchOptions())},
         args: PERF_CHROMIUM_GPU_ARGS,
       });
     }
@@ -198,6 +203,10 @@ const environmentModule = import(${JSON.stringify(pathToFileURL(path.join(root, 
         deviceScaleFactor: ${deviceScaleFactor},
         ${videoDir === null ? '' : `recordVideo: { dir: ${JSON.stringify(videoDir.replace(/\\/g, '/'))}, size: { width: ${viewportWidth}, height: ${viewportHeight} } },`}
       });
+    }
+    if (${nullGpu}) {
+      const { installNullGpu } = await import(${JSON.stringify(pathToFileURL(path.join(root, 'scripts/lib/null-gpu.mjs')).href)});
+      await context.addInitScript(installNullGpu);
     }
     const page = context.pages()[0] ?? await context.newPage();
     page.setDefaultTimeout(${timeoutMs});
@@ -513,7 +522,7 @@ const environmentModule = import(${JSON.stringify(pathToFileURL(path.join(root, 
       screenshot: ${JSON.stringify(screenshotReportPath)},
       video: page.video() ? await page.video().path() : null,
       visualOnly: ${videoDir !== null},
-      diagnosticOnly: ${videoDir !== null || coverageDir !== null || cpuProfilePath !== null || heapProfilePath !== null || (hasFlag('resources') && scenario === 'lod-revisit') || ['', '1', 'true'].includes(target.searchParams.get('lodSubmissionDiagnostics'))},
+      diagnosticOnly: ${videoDir !== null || coverageDir !== null || cpuProfilePath !== null || heapProfilePath !== null || (hasFlag('resources') && scenario === 'lod-revisit') || nullGpu || ['lodSubmissionDiagnostics', 'drawCensus'].some(key => ['', '1', 'true'].includes(target.searchParams.get(key)))},
       cpuProfile: ${JSON.stringify(cpuProfileReportPath)},
       heapProfile: ${JSON.stringify(heapProfilePath === null ? null : path.relative(root, heapProfilePath).replaceAll('\\', '/'))},
     };

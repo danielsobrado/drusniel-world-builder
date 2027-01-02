@@ -3592,6 +3592,15 @@ were trimmed and levelled offline but not heard in game.
 - **Passes if** no walk of `after` has `everInside`, every cap lies on its rock in the pictures, and hitches and CPU p95 on B are not above A by more than the noise.
 - **Afterwards:** take `glacier`, `tundra` and `stonehold-mountains` again if the log's `REFERENCE` lines say their camera stands inside a crag.
 
+### 123. Draw census in a town · what each material costs to send
+
+- Added 2027-01-02. Preconditions as item 82. Nothing is switched on or off: it times, by material, what the processor spends on each draw.
+- **Known** from a run that drew nothing on a machine without a graphics card: [report](../reports/performance/draw-census-2027-01-02.md). Counts and groups hold; times there are only shares.
+- **Run:** `npm ci`, then `npm run qa:draw-census`. Four runs in Hatleham (clean, counted, counted, clean), in windows that need the focus. It serves the game itself on port 5283 and stops it.
+  Then once more with `-- --burg 18`.
+- **Read** `tmp/draw-census/<time>/summary.md`, the table "What one change could save". **Worth building** is an owner, or owners that one change merges, of 1 ms or more at most.
+- **Afterwards:** put the PC's numbers in the report and in [status](../status.md), and no server left on 5283.
+
 ## Findings waiting for the 0B report
 
 Recorded 2026-12-01, from reading the code at `1643ea82` (nothing run):

@@ -41,6 +41,7 @@ export class PerfQaHarness {
     stylizedSurface = null,
     voxelPrototype = null,
     editorConfig = null,
+    drawCensus = null,
   }) {
     this.config = config;
     this.lodBaseline = config.lodBaseline ? new LodBaselineDiagnostics() : null;
@@ -55,6 +56,7 @@ export class PerfQaHarness {
     this.stylizedSurface = stylizedSurface;
     this.voxelPrototype = voxelPrototype;
     this.editorConfig = editorConfig;
+    this.drawCensus = drawCensus;
     this.profiler = new FrameProfiler({ hitchMs: config.hitchMs });
     this.loafObserver = new LongAnimationFrameObserver();
     this.gpuProfiler = new GpuPassProfiler(terrainView?.renderer, { requested: config.gpuTimings && gpuTimingRequested(), burstFrames: config.gpuTimingBurst,
@@ -270,6 +272,7 @@ export class PerfQaHarness {
       return null;
     }
 
+    this.drawCensus?.endFrame();
     const countersDelta = PerfCounters.advance(this.lastCounters);
     const playerStatus = this.playerController.getStatus();
     const frame = this.profiler.endFrame({
@@ -401,6 +404,7 @@ export class PerfQaHarness {
         this.indoorLightingStart = this.config.indoorWalk.lightingStatus();
       }
       this.profiler.start();
+      this.drawCensus?.start();
       this.loafObserver.start();
       this.lodBaseline?.reset();
       this.lastCounters = PerfCounters.snapshot();
@@ -560,6 +564,7 @@ export class PerfQaHarness {
     }
     this.report.samplingMisses = [...this.samplingMisses];
     this.report.gpuRender = this.gpuProfiler.report();
+    if (this.drawCensus) this.report.drawCensus = this.drawCensus.report();
     if (this.terrainView?.transferAudit) this.report.transferAudit = this.terrainView.transferAudit.snapshot();
     if (this.config.lodSubmissionDiagnostics) {
       this.report.lodTransitionEvidence = buildLodTransitionEvidence(this.profiler.getFrames(),
