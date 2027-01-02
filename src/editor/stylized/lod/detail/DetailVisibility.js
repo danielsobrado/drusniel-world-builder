@@ -60,6 +60,8 @@ export class DetailVisibility {
   adopt(instances) {
     this.cancelJob();
     this.instances = instances;
+    this.auxiliaryRows = this.view.colonies
+      ? instances.map(rows => rows.filter(row => !row.detailRange)) : instances;
     this.leases.hold(this.view.meshes, instances);
     PerfCounters.set(this.counter('Eligible'), instances.reduce((sum, rows) => sum + rows.length, 0));
   }
@@ -98,7 +100,7 @@ export class DetailVisibility {
       && this.pose.within(this.selectionPose, RESELECT_METERS, this.marginDegrees * RESELECT_TURN);
     if (this.job || !current) runDeferred(() => this.advance(shouldYield));
     else {
-      const sync = this.auxiliary.pending(this.instances);
+      const sync = this.auxiliary.pending(this.auxiliaryRows);
       if (sync) runDeferred(() => { while (!shouldYield() && !sync.next().done); });
     }
   }
@@ -166,6 +168,12 @@ export class DetailVisibility {
       for (const row of rows) {
         if (++visits % ROWS_PER_STEP === 0) yield;
         const sphere = this.sphereFor(prototype, row);
+        if (row.detailRange) {
+          if (!pose) continue;
+          const [x, y, z] = pose.values;
+          const center = sphere.center;
+          if (Math.hypot(center.x - x, center.y - y, center.z - z) > row.detailRange) continue;
+        }
         if (frustum && !this.inView(frustum, sphere, origin)) continue;
         const level = errors.length > 1 ? this.levelOf(errors, row, sphere, lens) : 0;
         (level ? scratch[level] : visible).push(row);
@@ -307,6 +315,7 @@ export class DetailVisibility {
   reset() {
     this.cancelJob();
     this.gpu?.clear();
+    this.auxiliaryRows = null;
     this.auxiliary.dispose();
     this.leases.dispose();
     this.instances = null;

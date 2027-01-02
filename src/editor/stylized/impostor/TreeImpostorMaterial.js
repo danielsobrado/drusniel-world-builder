@@ -116,6 +116,7 @@ export function impostorMaterialCacheKey(atlas, mode) {
     atlas.albedo?.colorSpace ?? null,
     atlas.normal?.colorSpace ?? null,
     atlas.foliageSurface ?? null,
+    atlas.branchSnow ?? null,
     atlas.barkSurface ?? null,
   ]);
 }
@@ -328,7 +329,7 @@ function createMaterial({ atlas, readTransform, readParameters, readAppearance, 
     visibility: decodeTreeCanopyVisibilityNode(normalSample.a), color: crown,
   });
   // The crown's snow cap, on the atlas's own normals and only on foliage texels.
-  const cap = canopySnowCap(withStormSnow(canopySnow).mul(foliageMask), worldNormal.y);
+  const cap = canopySnowCap(withStormSnow(canopySnow).mul(foliageMask), worldNormal.y, atlas.branchSnow);
   const snowed = applyCanopySnow({
     color: crown,
     emissive: atlas.foliageLighting

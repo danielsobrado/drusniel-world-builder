@@ -352,6 +352,24 @@ terrain:
 stylizedSurface:
   biomeStyle:
     controlTrailWidth: 0.038
+    lake:
+      rim: {base: 0.035, gain: 0.92, power: 4.2}
+      bank: {width: 0.60, contact: 0.15, darken: 0.15, smooth: 0.12, height: 0.32}
+      reedTiles: [0, 3, 4, 5, 6, 7, 8, 12]
+      reedShare: 0.72
+    snow: {shape: 0.30, frost: 0.18, tierStrength: 0.18}
+    colonies:
+      cellMeters: 16
+      fullMeters: 30
+      fadeMeters: 45
+      triangles: 700000
+      minOffset: 0.45
+      maxOffset: 1.8
+      attempts: 6
+      maxPerCell: 32
+      maxExtraPerChunk: 256
+      minHabitat: 0.32
+      motions: [fern-frond, broadleaf, flexible-stem]
     air:
       start: 20
       end: 105

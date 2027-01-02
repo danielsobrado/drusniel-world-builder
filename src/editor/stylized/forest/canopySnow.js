@@ -81,12 +81,12 @@ export function createCanopySnowResolver({ snowLine = Infinity, snowFade = 1 } =
  * @param {{ min: number[], max: number[] }|null} bounds the leaf part's
  *   prototype-space bounds; null keeps the card normal alone
  */
-export function crownUpNode(bounds) {
+export function crownUpNode(bounds, shape = CROWN_SHAPE) {
   if (!bounds) return normalWorld.y;
   const center = vec3(...bounds.min.map((low, axis) => (low + bounds.max[axis]) / 2));
   const half = vec3(...bounds.min.map((low, axis) => Math.max(0.05, (bounds.max[axis] - low) / 2)));
   const outward = normalize(positionGeometry.sub(center).div(half));
-  return mix(normalWorld.y, outward.y, CROWN_SHAPE);
+  return mix(normalWorld.y, outward.y, shape);
 }
 
 /**
@@ -97,11 +97,18 @@ export function crownUpNode(bounds) {
  * @param {import('three/tsl').Node} [up] how far the fragment faces up
  *   (crownUpNode; an impostor passes its atlas normal's y)
  */
-export function canopySnowCap(snow, up = normalWorld.y) {
+export function canopySnowCap(snow, up = normalWorld.y, branch = null) {
   const local = positionGeometry;
   const lumps = local.x.mul(5.3).sin().mul(local.z.mul(4.7).add(local.y.mul(3.1)).sin()).mul(0.18);
   // More snow takes a shallower face: a heavy fall caps the flanks too.
   const start = float(CAP_START + 0.3).sub(snow.mul(0.3));
+  if (branch) {
+    // Bough tops collect snow while the needles under each shelf stay in shade.
+    const load = up.mul(1 - branch.tierStrength).add(lumps);
+    const shelf = smoothstep(-branch.tierStrength, branch.tierStrength + CAP_START, load);
+    return smoothstep(start, start.add(CAP_FULL - CAP_START), load.add(shelf.mul(branch.tierStrength)))
+      .mul(snow).max(snow.mul(branch.frost));
+  }
   return smoothstep(start, start.add(CAP_FULL - CAP_START), up.add(lumps)).mul(snow).max(snow.mul(FROST_SHARE));
 }
 

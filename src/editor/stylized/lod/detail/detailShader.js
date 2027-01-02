@@ -24,6 +24,11 @@ fn classify(@builtin(global_invocation_id) id: vec3u, @builtin(local_invocation_
     for (var k = 0u; k < 6u; k++) {
       visible = visible && dot(camera.planes[k], vec4f(center, 1.0)) >= -radius - camera.lens.z;
     }
+    if (visible && src[7] != 0u) {
+      let reach = bitcast<f32>(src[src[7] + i]);
+      let delta = center - camera.eye.xyz;
+      visible = reach <= 0.0 || dot(delta, delta) <= reach * reach;
+    }
     if (visible) {
       let distanceToEdge = length(center - camera.eye.xyz) - radius;
       level = 0u;
