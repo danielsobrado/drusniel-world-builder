@@ -64,7 +64,8 @@ fn filterRows(@builtin(workgroup_id) group: vec3u, @builtin(local_invocation_ind
   let box = boxes[group.x];
   let count = args[src+1u];
   let base = args[src+stride-1u];
-  let eligible = box.low.w > 0.0 && f32(args[src]) * f32(count) >= grid.size.w;
+  // Every design is tested, however small: its record is drawn either way, so a shorter one is free.
+  let eligible = box.low.w > 0.0;
   if (lane == 0u) {
     atomicStore(&firstRow, count);
     atomicStore(&endRow, 0u);
