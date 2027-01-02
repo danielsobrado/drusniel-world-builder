@@ -26,7 +26,7 @@ After changing [the YAML](../../../config/frame-architecture.yaml), regenerate w
 `node scripts/generate-frame-architecture.mjs`. Start the normal dev server. Substitute its actual URL below.
 Keep the browser in front with no competing benchmark. Record SHA, driver, browser, adapter, seed, clock, weather, resolution and DPR.
 Confirm WebGPU and first-instance support. Confirm the library house provider is active for tier trials.
-Use [queue items 92 and 93](../../queue/long-run-queue-2027-01-01.md) as prior RTX 4080 evidence.
+Use [queue items 92 and 93](../../queue/long-run-queue-2027-01-02.md) as prior RTX 4080 evidence.
 Item 92 recorded 56 second-visit hits and 125 ms of generation but 36.3 s to settle. Item 93 includes a 73 s outlier.
 Keep file surfaces fixed. Record labCacheReadMs, labBuildMs, labQueueWaitMs and vegetation readiness independently.
 Separate a same-session return (warm geometry window) from a page reload (persistent records only). Watch for more
@@ -115,7 +115,7 @@ Nothing in Hatleham was left with a whole group out of view, so the number of dr
 
 `test/frame-architecture.test.js` holds the guard: 6,000 random views, and no sampled point that can be seen may lie in a hidden box.
 
-TODO Time it: [queue item 100](../../queue/long-run-queue-2027-01-01.md). Turn `streetCull` off in `config/frame-architecture.yaml` if it is slower there.
+TODO Time it: [queue item 100](../../queue/long-run-queue-2027-01-02.md). Turn `streetCull` off in `config/frame-architecture.yaml` if it is slower there.
 TODO Complete Goriedbad/held-out town, A–B–A warm return, `finish=realistic`, and blind visual gauntlet checks.
 
 ## What limits each feature now
@@ -152,4 +152,4 @@ Read from the raw captures above (`tmp/frame-arch/`) and the code. No new native
 - Blockers are now active (`989–1,071`), hiding **`72,470–72,771`** individual house instances and skipping **`375–408`** draw groups with zero visual defects (`docs/qa/frame-architecture-2026-12-31/exp1-v3-{A-off,B-on}.png`).
 - `streetCullCpuMs` dropped by >2× (`908 ms` → `411–456 ms`), eliminating the FPS/CPU regression (`61.7–63.4 FPS` vs `61.7–64.1 FPS`) and improving GPU p95 by ~0.50 ms (`5.89, 5.48 ms` → `4.95, 5.43 ms`).
 
-TODO Time the street-tier priority: [queue item 99](../../queue/long-run-queue-2027-01-01.md).
+TODO Time the street-tier priority: [queue item 99](../../queue/long-run-queue-2027-01-02.md).

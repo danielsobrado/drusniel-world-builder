@@ -5,7 +5,7 @@ Native acceptance pending. The comparison parent is `22f0c468`. Keep the [P0 swi
 
 ## What the incoming evidence supports
 
-I reviewed the [20 incoming PNGs](../../qa/lab-integration-2026-12-30) alongside [queue items 87 and 90–98](../../queue/long-run-queue-2027-01-01.md).
+I reviewed the [20 incoming PNGs](../../qa/lab-integration-2026-12-30) alongside [queue items 87 and 90–98](../../queue/long-run-queue-2027-01-02.md).
 The quoted item 92 measurements predate P0 and P1. They cannot establish a speedup for this patch.
 
 - Item 92 records 56 hits and 125 ms of generation on the repeat visit, yet 36.3 s to settle. The 48.7 s read and 51.1 s queue totals include concurrent work. Item 93 has a 73 s settle outlier. The latest main separates Lab meshes from terrain in the drusniel-lab-meshes database. Measure this baseline before enabling metadata batching. Split storage, decoding and queue timings before increasing worker count. Lab workers now combine advisory last-used updates per 120 ms window. A failed writer post releases blocked jobs and copies the original arrays before transfer.

@@ -20,7 +20,7 @@ Start here:
 | --- | --- |
 | [Project status](docs/status.md) | Single authoritative ledger: built, enabled, disabled, awaiting native acceptance, incomplete and known defects. |
 | [Documentation index](docs/README.md) | Guides, plans, reports and QA evidence by subsystem. |
-| [Native QA queue](docs/queue/long-run-queue-2027-01-01.md) | Numbered runs, test commands, comparison arms, acceptance criteria and recorded results. |
+| [Native QA queue](docs/queue/long-run-queue-2027-01-02.md) | Numbered runs, test commands, comparison arms, acceptance criteria and recorded results. |
 | [Performance QA guide](docs/guides/qa/perf-qa-2027-01-01.md) | How to produce reproducible native WebGPU evidence. |
 | [World Simulator documentation](world-simulator/README.md) | Population, economy, NPC simulation, validation and game export. |
 
@@ -260,7 +260,7 @@ the near-only streamed terrain.
 Far vistas are enabled by default (`world.farTerrain.vista.enabled: true`
 in `editor.config.yaml`). Use `?vista=1` for the candidate or `?vista=0`
 for the control on an Azgaar import. Native visual and performance acceptance
-is tracked in the [QA queue](docs/queue/long-run-queue-2027-01-01.md)
+is tracked in the [QA queue](docs/queue/long-run-queue-2027-01-02.md)
 (items 63 and 64); being enabled does not mean the feature is fully accepted.
 
 - The regional mesh blends into a simpler Lambert surface across the last

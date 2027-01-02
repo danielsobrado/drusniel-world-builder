@@ -2,7 +2,7 @@
 
 PR 29 of the [house styles and faster towns plan](../../plans/libraries/lab-integration-house-styles-and-towns-2026-12-31.md).
 Sizes are final for the code at `f20443a1`. Build times are from a cloud server and only show proportions. Everything that needs a
-graphics card is open: items 88 and 89 of the [long-run queue](../../queue/long-run-queue-2027-01-01.md).
+graphics card is open: items 88 and 89 of the [long-run queue](../../queue/long-run-queue-2027-01-02.md).
 
 | Question of the plan | Answer |
 |---|---|

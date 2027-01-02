@@ -55,7 +55,7 @@ export const GROWTH_VERSION: string;                    // __GROWTH_VERSION__, s
 
 ## PR 20: one biome (world builder)
 
-**Built on 2026-12-30, not accepted yet:** item 97 of the [queue](../../queue/long-run-queue-2027-01-01.md) decides. Two oaks, two beeches and two maples stand among the meadow trees of the temperate deciduous forest (tile 6).
+**Built on 2026-12-30, not accepted yet:** item 97 of the [queue](../../queue/long-run-queue-2027-01-02.md) decides. Two oaks, two beeches and two maples stand among the meadow trees of the temperate deciduous forest (tile 6).
 
 **The way taken is shorter than the one below.** `npm run bake:valleys-trees` grows the trees of `config/valleys-trees.yaml` into GLBs laid out like our own trees. Leaf colours, wind, canopy light, middle and far levels and impostors
 then work without a change, nothing is grown on the player's PC, and there is no adapter, worker job or cache. So `src/labs/valleys.js`, `TreeLodAssembler.js` and the `grown: { species, seed, age }` rows below were not needed.

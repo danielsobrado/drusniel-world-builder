@@ -1,6 +1,6 @@
 # Long-run queue
 
-**The night of January 1, 2027:** the run list is `night-run/run-list.md` on the branch `claude/project-thread-1izmuw`, with the script that runs it beside
+**The night of January 1, 2027 was run:** [results](../reports/frame-budget/night-run-2027-01-02.md), and [item 116](#116-after-the-night-run--what-to-time-again) holds what to time again. The run list is `night-run/run-list.md` on the branch `claude/project-thread-1izmuw`, with the script that runs it beside
 it. Item 110 comes first. The branch is not for `main`.
 
 **Burg 18 changed on 2026-12-16.** It lies in Umbra'kor, whose towns now show only a gate. The QA fixtures build it
@@ -27,7 +27,7 @@ checks whether a switch *stays* on, and a failed run turns it off until fixed. S
 `r187.depthOnlyOcclusion` (Hi-Z prepare outweighs its saving on the CPU-bound routes),
 `spatialPerformanceOverlay` (debug), water `shortWaveGeometry` (the CPU
 water query would disagree with the drawn surface), vegetation V04 (impostor rebake first),
-meadow clump mode (item 47 picks N).
+meadow clump mode (item 47 picks N), `gpuWaterBatches` (item 110).
 
 Comparison arms, rebuilt on this laptop on `cd6e7326` and pushed to origin (each is `cd6e7326` plus only the named change;
 the desktop-only refs of 2026-12-08..11 are gone). Serve any of them with
@@ -2739,6 +2739,8 @@ were trimmed and levelled offline but not heard in game.
 
 ### 74. Instanced morph influence crash · native recheck — queued
 
+- **Night run (2027-01-02, `94510aa51`, RTX 4080):** Bird crash: 12 runs without it, two flocks at most. [Report](../reports/frame-budget/night-run-2027-01-02.md).
+
 - Added 2026-12-21. One of 12 vegetation-response perf runs on `43435e1a` (`laptop-rtx5050`, `core-rainforest`,
   `dense-forest`, `chunk-cross`, shipped config) was invalid for one browser error: `World frame failed; it was still
   drawn. TypeError: Cannot set properties of null (setting '0') at UniformArrayNode.updateBuffer` (evidence
@@ -2982,6 +2984,8 @@ were trimmed and levelled offline but not heard in game.
 
 ### 85. Derived cache keeps refused writes · native counters and perf A/B — counters read 2026-12-25, A/B open
 
+- **Night run (2027-01-02, `94510aa51`, RTX 4080):** Lost pages fell from 105.5 to 0 (coast) and 180 to 0 (town); after a reload 356 pages came from disk, not 253. Coast p95 +0.10 ms is as large as its noise, so it fails on paper only. It stays on. [Report](../reports/frame-budget/night-run-2027-01-02.md).
+
 - **Result (2026-12-25, `cf501954`, 32 MiB queue):** forest and coast saved every queued page (162–229 a run) and dropped none. The town dropped 10, 86, 96 and 94 of 309–354. The queue is
   now 64 MiB; two more town runs then saved all 326 and 350 pages, at the same frame rate (40.0 and 39.6 FPS).
 - Not done: the arm with `maxQueuedWriteBytes: 0` (`?cacheWriteQueue=0` since 2027-01-01), the reload, and the peak of `writeQueue.usedBytes`. The perf script flushes before it reads, so late saves count as saved.
@@ -3093,6 +3097,8 @@ were trimmed and levelled offline but not heard in game.
 
 ### 91. People kept between visits · item 86 again — timed 2026-12-30, memory limit open
 
+- **Night run (2027-01-02, `94510aa51`, RTX 4080):** People cache at dusk: p50 and p95 within noise, p99 +0.57 ms (noise 0.50), and p50 on the second visit -0.50 ms (noise 0.40). It stays on. The memory limit is still open. [Report](../reports/frame-budget/night-run-2027-01-02.md).
+
 - **Result (2026-12-30, `252a67060`, desktop RTX 4080, A = `cacheMiB: 0` vs B = `32`, order A B B A, `--warmup 10 --settle --gpuTimings 1`, 0 browser errors):** Hatleham approach perf and looks match within noise: frame p50 `15.1, 15.3 ms` (A) vs `15.4, 15.5 ms` (B), p95 `33.1, 33.6 ms` vs `33.7, 34.2 ms`, GPU p50 `4.60, 4.67 ms` vs `4.69, 4.58 ms`, max `67.7, 68.3 ms` vs `67.0, 61.9 ms`. Evidence: `docs/qa/lab-integration-2026-12-30/item91-*.png`, raw JSON in `tmp/pr8/`. Leaving and returning is in the next entry.
 - **Leaving and returning (an earlier run of 2026-12-30, `main` at `b561aebd`, desktop RTX 4080, A = `cacheMiB: 0`, B as is; copied from that session's report, valid by the runner):**
 
@@ -3115,6 +3121,8 @@ were trimmed and levelled offline but not heard in game.
   2027-01-01. `?hour=20` runs the route at dusk.
 
 ### 92. Lab queue and mesh cache · first and second visit — measure the second visit again
+
+- **Night run (2027-01-02, `94510aa51`, RTX 4080):** Failed again: the second visit settled in 44.8 s, the first in 39.0 s, though a read now takes 14.49 ms. The cause is unknown. [Report](../reports/frame-budget/night-run-2027-01-02.md).
 
 - **Open since 2026-12-31:** the second visit below took every mesh from disk, yet settled in 36.3 s against 32.3 s on the first, and it has to be the shorter one. A read
   waited about 870 ms; the same read alone takes about 45 ms in a headless browser. Meshes shared a database with the terrain pages, and a write locks all of one. They now
@@ -3216,6 +3224,8 @@ were trimmed and levelled offline but not heard in game.
 
 ### 100. Street culling house by house · Hatleham
 
+- **Night run (2027-01-02, `94510aa51`, RTX 4080):** GPU p50 -0.09 ms (noise 0.11), p95 +1.01 ms (noise 1.08): no gain shown, no harm shown. It stays on. [Report](../reports/frame-budget/night-run-2027-01-02.md).
+
 - Added 2026-12-31. Preconditions as item 82. Commit "Hide town houses one by one behind solid walls"; A is `?streetCull=0`, B is the default. Nothing else may use the graphics card.
 - **Run:** `npm run qa:perf -- --headed --url "http://localhost:5173/?streetCull=0" --qa settlement-approach --burg 21 --warmup 10 --duration 12 --settle --gpuTimings 1 --out tmp/street-cull/<arm>-<n>.json`, order A B B A.
 - **Check first** that B has `streetVisibleBlockers` above 0. Zero means that the walls are refused again and the run says nothing.
@@ -3248,6 +3258,8 @@ were trimmed and levelled offline but not heard in game.
 
 ### 103. Walking view · ground relief, soft background and tree hiding: looks and cost
 
+- **Night run (2027-01-02, `94510aa51`, RTX 4080):** Passed: GPU p50 +0.16 ms in town, +0.02 ms in open land (8 runs; the first 4 failed on p95), -0.01 ms at dusk. Looks are still open. [Report](../reports/frame-budget/night-run-2027-01-02.md).
+
 - Added 2026-12-31 with the [walking view](../guides/rendering/walking-view-2027-01-01.md). Preconditions as item 82. A is `?groundRelief=0&softBackground=0&treeHiding=0`, B is the default.
 - **Looks:** walk with `npm run dev` at `http://localhost:5173/` and the switches above, one at a time and all together: a street of Cyvazin, the road into it, a rocky slope
   (`x 81701, z -59882`) and a forest with the camera behind trees. Relief is seen here for the first time in the world:
@@ -3262,6 +3274,8 @@ were trimmed and levelled offline but not heard in game.
 
 ### 104. House Lab grass · looks and cost
 
+- **Night run (2027-01-02, `94510aa51`, RTX 4080):** Cost passed: GPU p50 +0.09 ms. Looks are still open. [Report](../reports/frame-budget/night-run-2027-01-02.md).
+
 - **What:** golden tips, light through the blades and calmer normals from afar, on the game's own meadow (`grass.lab` in
   `config/visual-finish.yaml`). No blade, texture or varying more. Seen in software only.
 - **Server:** `npm run dev` on `main`, any commit from this item's on. Chrome in front, other programs closed.
@@ -3273,6 +3287,8 @@ were trimmed and levelled offline but not heard in game.
 - **If it looks or costs worse:** `grass.lab.enabled: false`, then `node scripts/generate-visual-finish.mjs`.
 
 ### 105. House Lab trees · looks and cost
+
+- **Night run (2027-01-02, `94510aa51`, RTX 4080):** Cost passed: GPU p50 -0.04 ms. Looks are still open. [Report](../reports/frame-budget/night-run-2027-01-02.md).
 
 - **What:** three round leafy trees of about 1,700 triangles (`config/grove-trees.yaml`) among the broadleaf trees of the biomes in
   `groveBiomes` (`config/labs.yaml`). They take the places of trees that stood there already. The far images of all 49 trees were
@@ -3298,6 +3314,8 @@ were trimmed and levelled offline but not heard in game.
 
 ### 107. Castles of the House Lab in a capital · looks and cost
 
+- **Night run (2027-01-02, `94510aa51`, RTX 4080):** Cost passed: GPU p50 -0.05 ms against the present castles. Looks are still open. [Report](../reports/frame-budget/night-run-2027-01-02.md).
+
 - Added 2026-12-31 with PR 27 of the [houses track](../plans/libraries/lab-integration-houses-2027-01-01.md). Preconditions as item 82. One build serves both arms: A as it is, B with `--url "http://localhost:5173/?townCastles=library"`.
   Run `npm ci` first if `node_modules/@drusniel/procedural-house` is older than the pin `ebabb91`.
 - **Cost:** Pewald (burg 10), a capital with a keep, 4 gates, 53 towers and 211 pieces of wall: `npm run qa:perf -- --headed --settle --gpuTimings 1 --qa settlement-approach --burg 10 --warmup 10 --out tmp/pr27/<arm>-<n>.json`,
@@ -3310,6 +3328,8 @@ were trimmed and levelled offline but not heard in game.
 - **If it passes:** `townCastles: library` in `config/labs.yaml`. **If not:** nothing to undo, it is off.
 
 ### 108. House Lab undergrowth · looks and cost
+
+- **Night run (2027-01-02, `94510aa51`, RTX 4080):** Cost passed: GPU p50 -0.09 ms in town, +0.02 ms in flowers. One run each logged `ERR_NO_BUFFER_SPACE`. Looks are still open. [Report](../reports/frame-budget/night-run-2027-01-02.md).
 
 - **What:** bushes and vines against walls by the rules of `config/town-planting.yaml` ([guide](../guides/settlements/town-plants-2026-12-31.md)),
   and two flowers among the ground plants of `meadowFlowerBiomes`. A bush has up to 1,056 triangles and a vine up to 1,302, each
@@ -3324,6 +3344,8 @@ were trimmed and levelled offline but not heard in game.
 
 ### 109. All lab plants and the walking view together · cost
 
+- **Night run (2027-01-02, `94510aa51`, RTX 4080):** Passed: GPU p50 +0.17 ms in open land, +0.03 ms in town. [Report](../reports/frame-budget/night-run-2027-01-02.md).
+
 - **Why:** each part may pass alone while their sum does not. Run after items 103, 104, 105 and 108.
 - **Arms, 3 pairs in turn,** on `chunk-cross` (`--warmup 8 --duration 20`) and `settlement-approach --burg 21` (`--warmup 10`), as
   `npm run qa:perf -- --headed --settle --gpuTimings 1 --qa <route> <options> --url "<address>"`:
@@ -3332,6 +3354,8 @@ were trimmed and levelled offline but not heard in game.
 - **Refuse** more than 1.5 ms of GPU time at the median or a longer p95 frame than A's spread. Then turn off the part whose own item cost the most.
 
 ### 110. GPU-resident rendering and readbacks in normal play
+
+- **Night run (2027-01-02, `94510aa51`, RTX 4080):** No reads in normal play. All switches stay on but `gpuWaterBatches`, off since this run: storm coast p50 +0.07 ms (noise 0.06), not repeated. `gpuTerrainLayers`, `crowdDirtyRows` and `gpuMeadowRanks` failed with 4 runs and passed with 8. `gpuDetailRows` was not at work on the coast. [Report](../reports/frame-budget/night-run-2027-01-02.md).
 
 - **Run list for the night of January 1, 2027:** `night-run/run-list.md` on the branch `claude/project-thread-1izmuw`. All switches are compared at one commit.
   The frozen baseline below is older than three.js 0.188 and the new map, so it no longer isolates this work. `?hour=12&weather=storm` gives the coast a storm.
@@ -3378,6 +3402,8 @@ were trimmed and levelled offline but not heard in game.
 
 ### 112. Shadows on room floors and walls · look and cost
 
+- **Night run (2027-01-02, `94510aa51`, RTX 4080):** Cost passed in the rooms of burgs 11 and 17. Looks are still open. [Report](../reports/frame-budget/night-run-2027-01-02.md).
+
 - Added 2027-01-01. Not approved to run. Same preconditions as item 56, at a SHA with `shellMap` in `config/interior-lighting.yaml`.
 - **Why:** [the shadow texture](../plans/interior-hybrid-gi/local-qa-2027-01-01.md#shadows-on-floors-and-walls) is on by default and was seen only on
   a software GPU, one room at a time and outside the game.
@@ -3404,6 +3430,8 @@ were trimmed and levelled offline but not heard in game.
 - **Known rest:** rough stones of a wall still cross each other here and there.
 
 ### 114. Flicker check over every scene · z-fighting, shimmer, popping
+
+- **Night run (2027-01-02, `94510aa51`, RTX 4080):** Cut short at 21 of 89 scenes: popping in 13, z-fighting in 4, none checked by eye. The self-test found every planted fault but also reported one false popping, so it counts as failed. [Report](../reports/frame-budget/night-run-2027-01-02.md).
 
 - Added 2027-01-01. Not approved to run. Same preconditions as item 56, at a SHA with `config/qa/flicker.yaml`.
 - **Why:** [the check](../guides/qa/flicker-qa-2027-01-01.md) was proven on its own test stage and on faults planted in the running mine, and run with `--quick`
@@ -3432,6 +3460,18 @@ were trimmed and levelled offline but not heard in game.
 - **Looks:** the comparisons of [F1–F9](../plans/libraries/valleys-trunk-branch-gauntlet-2026-12-31.md#5-living-forests): a walk from a meadow into the wood, dusk, rain,
   snow, a town edge, a chunk border and a felled tree, and wind in motion.
 - **Refuse** it if B drops below 60 FPS, or if ground or plants pop, flicker or show chunk seams. Then turn off the one switch that causes it.
+
+### 116. After the night run · what to time again
+
+- Added 2027-01-02. Not approved to run. Preconditions as item 82, with Chrome closed. The scripts are on the branch `claude/project-thread-1izmuw`, in `night-run/`. Use 8 runs an arm pair (A B B A B A A B):
+  four were too few in open land, where three fails did not repeat.
+- **`gpuWaterBatches`, storm coast,** `?gpuWaterBatches=0` against `=1`. Back on if p50 and p95 stay within noise.
+- **All GPU switches, coast:** p95 was +0.20 ms (noise 0.10) in the timed run, within noise in the untimed one.
+- **V06 on the RTX 5050 laptop,** where it failed: `?vegetationResponse=off` against `?vegetationResponse=V06`, the limits of item 68, then the four key poses. Each plant now reads its shelter from the wind map.
+  On the RTX 4080 it costs nothing measurable, but neither did the old one.
+- **Second visit (item 92):** first find what it waits for; timing it again alone says nothing new.
+- **Flicker (item 114):** mend the false popping of the self-test, then run the 68 scenes left.
+- **Measured admission** was only timed with two shadow cascades, in town. Time it with the shipped one cascade before it is switched on, and check that it adds no reads to normal play (item 110).
 
 ## Findings waiting for the 0B report
 

@@ -1,7 +1,7 @@
 # Lab integration: Population Simulator
 
 Part of the [lab integration plan](lab-integration-plan-2027-01-01.md). PRs 14, 15, 16 and 25. Version 0.1.0-beta.0, pinned here at its
-head `bee5130`. All four are done (30 December); item 94 of the [queue](../../queue/long-run-queue-2027-01-01.md) checks a night on the desktop.
+head `bee5130`. All four are done (30 December); item 94 of the [queue](../../queue/long-run-queue-2027-01-02.md) checks a night on the desktop.
 
 ## What happens today
 

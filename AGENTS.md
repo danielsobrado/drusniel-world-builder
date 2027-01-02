@@ -92,7 +92,7 @@ For visual look clearances of individual features/arms, capture only the 4 most 
 ## Long runs wait in the queue
 
 Timed runs, anything that opens test windows, and long headless captures do not run while the user is at the PC. Add them to
-the [long-run queue](docs/queue/long-run-queue-2027-01-01.md) with the command, server, SHA, preconditions and what to check
+the [long-run queue](docs/queue/long-run-queue-2027-01-02.md) with the command, server, SHA, preconditions and what to check
 afterwards, and carry on with the rest of the task. Run the queue only when the user says in chat that the PC is free (night
 or away), only the items they cover, after checking its preconditions. Afterwards record each result there, rename the file
 to the new date and update this link.
@@ -116,7 +116,7 @@ lifecycle.
 The [ocean GPU acceptance TODO](docs/queue/ocean-gpu-acceptance-todo-2026-12-25.md) is the dedicated queue for outstanding
 water/FFT hardware work. Before further ocean optimization or enabling experimental flags, read it and check which gates
 have actually passed. When the user explicitly confirms the GPU/PC is available for these runs, execute the pending gates in
-order, following the [long-run queue preconditions](docs/queue/long-run-queue-2027-01-01.md). Do not start headed tests or
+order, following the [long-run queue preconditions](docs/queue/long-run-queue-2027-01-02.md). Do not start headed tests or
 long captures without that permission. Record the tested SHA, adapter, commands, results, evidence paths and remaining
 blockers in the TODO; update its date and links after editing. CPU tests, theoretical operation counts and software WebGPU
 are not native GPU acceptance. Candidates are on by default (user decision 2026-12-19); a failed gate turns its candidate

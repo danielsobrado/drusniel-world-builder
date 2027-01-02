@@ -1,7 +1,7 @@
 # Valleys Trunk & Branch Polish · Blind Baseline & Gauntlet Loop
 
 **Date:** 2026-12-31 · **Baseline SHA:** `51b3e3d9c` · **Status:** Hold expansion to more Valleys biomes until trunk/branch polish passes ≥ 8.0 / 10.
-**Related:** [Visual gauntlet](lab-integration-visual-gauntlet-2026-12-30.md) · [Valleys track](lab-integration-valleys-2026-12-30.md) · [Queue item 97](../../queue/long-run-queue-2027-01-01.md)
+**Related:** [Visual gauntlet](lab-integration-visual-gauntlet-2026-12-30.md) · [Valleys track](lab-integration-valleys-2026-12-30.md) · [Queue item 97](../../queue/long-run-queue-2027-01-02.md)
 
 [Living forests · F1–F9 and local review prompts](#5-living-forests)
 

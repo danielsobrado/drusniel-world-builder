@@ -13,7 +13,7 @@ Part of the [lab integration plan](lab-integration-plan-2027-01-01.md). PRs 7, 8
 - **Bodies are built again on every visit.** We pass no `cacheBytes`, and the default keeps nothing.
 
 **Baselines.** Market square of Hatleham, RTX 5050 laptop, 1280 × 720: 14.9 ms with the library against 14.7 without, 15 draw calls each
-([queue item 86](../../queue/long-run-queue-2027-01-01.md)). That run is older than the current library commit. Building the two crowd levels of one body took 86 to 206 ms in a worker-like
+([queue item 86](../../queue/long-run-queue-2027-01-02.md)). That run is older than the current library commit. Building the two crowd levels of one body took 86 to 206 ms in a worker-like
 run (measured here), for 1.4 to 1.6 MB with motion.
 
 ## PR 7: options for the resident mapping (NPCs)
@@ -87,7 +87,7 @@ their noise.
 trades (`cd8af1a`). The game lost the stand-ins, the model pack they were cut from, the LOD bake and the code that loaded our villager and paladin as townspeople.
 Both stay as heroes a player can choose, so the scripts that prepare character models stay too. Animals are still made here (`src/editor/creatures/`).
 
-**Rollback:** by commit. **Open:** frame times and memory across towns, item 102 of the [queue](../../queue/long-run-queue-2027-01-01.md).
+**Rollback:** by commit. **Open:** frame times and memory across towns, item 102 of the [queue](../../queue/long-run-queue-2027-01-02.md).
 
 ## Worth doing, not in a PR yet
 

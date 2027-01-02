@@ -142,7 +142,7 @@ npm run build
 Wait for explicit PC availability and follow [perf QA](../../guides/qa/perf-qa-2027-01-01.md),
 [environment acceptance](../../queue/shared-gpu-environment-acceptance-todo-2027-01-01.md),
 [environment run queue](../../queue/shared-gpu-environment-run-queue-2027-01-01.md)
-and [long-run queue](../../queue/long-run-queue-2027-01-01.md). Freeze SHA, adapter,
+and [long-run queue](../../queue/long-run-queue-2027-01-02.md). Freeze SHA, adapter,
 driver, map, seed, route, weather, viewport, quality, warmup and settle.
 Preserve failed evidence. No earlier acceptance gate is closed by this report.
 

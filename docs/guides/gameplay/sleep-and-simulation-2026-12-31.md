@@ -63,7 +63,7 @@ To begin again, delete `world-simulator/data/scenarios/world-below` while it is 
 `test/sleep.test.js` against the service, `test/sleep-local-simulator.test.js` against the library itself. On 30 December 2026 in a
 headless Chromium: ten nights of 60 days with a reload after the fifth went on from day 300 to 600, and the page was never held
 up for more than 40 ms. A night of 60 days took 7 to 10 s on that busy machine without a graphics card; most nights are one day.
-Native times: item 94 of the [queue](../../queue/long-run-queue-2027-01-01.md).
+Native times: item 94 of the [queue](../../queue/long-run-queue-2027-01-02.md).
 
 ## Not yet
 

@@ -89,7 +89,7 @@ approach to a town is no longer than before. Today's share of stones in that cou
 
 ## PR 17: rock packs for large stones (world builder)
 
-**Done on 2026-12-30 for the kind `outcrop`,** except the acceptance on the PC (item 96 of the [queue](../../queue/long-run-queue-2027-01-01.md)). Baked on a lab thread and kept with the other town meshes, so no file is committed; `rockPacks` in `config/labs.yaml` is on, and `?rockPacks=0` compares.
+**Done on 2026-12-30 for the kind `outcrop`,** except the acceptance on the PC (item 96 of the [queue](../../queue/long-run-queue-2027-01-02.md)). Baked on a lab thread and kept with the other town meshes, so no file is committed; `rockPacks` in `config/labs.yaml` is on, and `?rockPacks=0` compares.
 Near has about 2,700 triangles and past 70 to 84 m about 750, where the enlarged boulder had 170 at every distance. A bake takes 0.25 to 0.6 s. The collision box stays, and `test/settlement-rock-packs.test.js` holds the rocks to it.
 `crag` and `spur` stay as they are: gates are set into their shape. Field rocks came next: see "Wild rocks" below.
 
@@ -122,7 +122,7 @@ collision matches what is drawn. Baselines: to measure with `npm run qa:perf`.
 
 ## Wild rocks: a kind to each sort of land (world builder)
 
-**Done on 2026-12-31,** except looks and cost on the PC (item 101 of the [queue](../../queue/long-run-queue-2027-01-01.md)). The user chose different
+**Done on 2026-12-31,** except looks and cost on the PC (item 101 of the [queue](../../queue/long-run-queue-2027-01-02.md)). The user chose different
 rocks in different areas, in place of the painted ones, and never both in one view.
 
 | Kind | Stands in | Its four shapes |
