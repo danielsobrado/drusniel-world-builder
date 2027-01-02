@@ -3581,8 +3581,21 @@ were trimmed and levelled offline but not heard in game.
 - **First:** `forestInstancesDroppedByCapacity` is 0 on B.
 - **Passes if** GPU and CPU p95 on B stay within the frame budget of the performance guide. If it fails, bring the impostors nearer before raising `treeSpacing`.
 
-### 122. Solid crags · look close by and frame time
+### 122. Solid crags · look close by and frame time — passed 2027-01-02
 
+- **Look, passed** (RTX 4080, headless, checkout at `eafe323ec` with others' tree edits, crags withheld from or given to the collision world): walking 9 m at the reported spot from eight sides,
+  8 of 8 walks ended up inside a crag without the colliders, 0 of 8 with them. The reported spot shows the white ribbons in the game, with its eye outside every crag: the near plane cut it.
+  Every kind has its caps on the rock from close by and from 30 m. No camera of `glacier`, `tundra` or `stonehold-mountains` stands near a crag, so none was taken again.
+- **Frame time, no cost found** (headed, 1280 × 720, frozen A = `799f3f500`, B = `6094c4914`, order A B B A A B, `chunk-cross --warmup 20 --duration 12 --settle --gpuTimings 1`). Mean of three, lowest to highest:
+
+  | Route | FPS A | FPS B | CPU p95 A, ms | CPU p95 B, ms | Hitches A | Hitches B |
+  |---|---|---|---|---|---|---|
+  | `chunk-cross` (no crags near) | 67.9 (67.5–68.6) | 67.7 (66.9–68.7) | 18.9 (18.5–19.3) | 19.0 (19.0–19.0) | 9.3 (5–12) | 9.0 (7–11) |
+  | mountain, `--x -7950 --z -5400 --yaw 337` (36 crag colliders) | 72.1 (70.3–73.5) | 72.3 (71.4–73.0) | 19.2 (18.6–19.9) | 19.6 (19.0–19.9) | 13.0 (13–13) | 11.3 (10–14) |
+
+  The longest collision chunk build on the mountain was 2.8–5.4 ms with crags, 2.3–2.5 ms without.
+- **Not covered:** `qa:perf` runs only the procedural world, so its mountain route stood in for a walk in Frostgard. A camera set down on the reported spot itself still cuts the crag; no player can stand there.
+- As it was planned:
 - Added 2027-01-02. Headless captures of about 15 minutes, held back because the user was at the PC. Preconditions as item 82 for the timing.
 - **Known:** the reported eye stands 2 cm outside a crag's surface. Crags were not solid, so the near plane stayed at 0.5 m and cut the crag open; what was left of its
   snow cap hung in the air. Shown in Node with the map's real ground and crag shapes, not in the game. The caps themselves did not change. A camera set down on that very spot still cuts
