@@ -10,7 +10,7 @@ import { prepareGrassHabitatHalo, prepareWaterHalo } from './GrassHabitatHalo.js
 import { grassPatchCover } from './GrassPatchiness.js';
 import { blurTileField } from './BiomeFieldBlur.js';
 import { buildChunkEnvironmentalField, ENV_CHANNEL_COUNT } from './EnvironmentalField.js';
-import { SNOW_BIOME_BLUR_CELLS, snowBiomeCoverField } from '../materials/SnowAccumulation.js';
+import { SNOW_BIOME_BLUR_CELLS, settledSnowCover, snowBiomeCoverField } from '../materials/SnowAccumulation.js';
 import { resolveMeadowGrowth } from '../stylized/meadow/meadowGrowthProfiles.js';
 import { TILE_BY_ID, hexToRgbBytes } from '../tileCatalog.js';
 import { floatToHalf, halfToFloat } from '../water/WaterField.js';
@@ -287,6 +287,7 @@ export function buildSurfaceMaskPixels({
   sampleWater = null,
   sampleEnvironmentClimate = null,
   sampleBiome = null,
+  settledShare = null,
   snowCoverOut = null,
   tilePixelsOut = null,
   tileColor = null,
@@ -346,6 +347,7 @@ export function buildSurfaceMaskPixels({
       tileColor,
       aridKinds: maskConfig.aridKinds ?? { sand: maskConfig.aridTileIds ?? [], mineral: [] },
       snowCoverByTile: maskConfig.snow?.classification?.snowBiomeCover ?? null,
+      settledShare,
       roadTileId,
       waterTileId: maskConfig.waterTileId,
       seaLevel: maskConfig.seaLevel ?? -1.5,
@@ -361,6 +363,8 @@ export function buildSurfaceMaskPixels({
   } else {
     snowCover = maskConfig.snow
       ? snowBiomeCoverField(snowHalo, haloSize, maskConfig.snow.classification.snowBiomeCover, roadTileId)
+        ?.map((cover, i) => settledSnowCover(
+          cover, settledShare, originX - searchRadius + i % haloSize, originZ - searchRadius + Math.floor(i / haloSize))) ?? null
       : null;
   }
   const habitat = prepareGrassHabitatHalo({
@@ -535,6 +539,7 @@ export function enrichPageRenderPixels(page, sampleTile, maskConfig, tileDefinit
     sampleWater: sampling.sampleWater ? (x,z)=>sampling.sampleWater(x,z) : null,
     sampleEnvironmentClimate: sampling.sampleEnvironmentClimate ? (x,z,out)=>sampling.sampleEnvironmentClimate(x,z,out) : null,
     sampleBiome: sampling.sampleBiome ? (x,z)=>sampling.sampleBiome(x,z) : null,
+    settledShare: sampling.settledShare ? (x,z)=>sampling.settledShare(x,z) : null,
     envOut: page.envField,
     aridOut: page.aridEcotone,
     onHasAridEcotone: (flag) => { page.hasAridEcotone = flag; },

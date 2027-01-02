@@ -1,5 +1,6 @@
 import { valueNoise } from './valueNoise2d.js';
 import { hexToRgbBytes } from '../tileCatalog.js';
+import { settledSnowCover } from '../materials/SnowAccumulation.js';
 import { resolveBiomePriorForTile } from './EnvironmentalFieldConfig.js';
 import { createMountainClimateScratch, mountainEcologyModifiers } from './mountains/MountainEcology.js';
 
@@ -214,6 +215,7 @@ export function buildChunkEnvironmentalField({
   tileColor = null,
   aridKinds = null,
   snowCoverByTile = null,
+  settledShare = null,
   roadTileId = 13,
   waterTileId = 0,
   seaLevel = -1.5,
@@ -462,7 +464,7 @@ export function buildChunkEnvironmentalField({
         * Math.max(neighborCold, tempCold)
         * smoothstep(0.32, 0.68, outlierNoise + coldHollow * 0.38);
       const warmMelt = smoothstep(0.08, 0.42, temperature) * (1 - smoothstep(0.75, 1, baseSnow) * 0.5);
-      const snowCover = clamp01((baseSnow + outlierBoost) * (1 - warmMelt * 0.75));
+      const snowCover = settledSnowCover(clamp01((baseSnow + outlierBoost) * (1 - warmMelt * 0.75)), settledShare, cellX, cellZ);
       haloSnowCover[i] = snowCover;
 
       if (!inside) continue;

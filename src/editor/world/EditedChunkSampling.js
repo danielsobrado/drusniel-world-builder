@@ -32,6 +32,7 @@ export function createEditedChunkSampling(generator, chunkSize, overrides) {
   // What lies beneath a road, painted ones too.
   const sampleBiome = (x, z) => generator.sampleBiome?.(x, z) ?? generator.sampleTile(x, z);
   return { sampleTile, sampleHeight: vertex, sampleEnvironmentClimate, sampleBiome,
+    settledShare: (x, z) => generator.settledShare?.(x, z) ?? 0,
     sampleWater: (x, z) => sampleWorldStoreWater(store, x, z),
     sampleWaterSurface: (x, z) => sampleWorldStoreWaterSurface(store, x, z) };
 }

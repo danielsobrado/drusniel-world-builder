@@ -142,7 +142,9 @@ the far bake's `FAR_GLACIER_ICE` (`test/glacier-ice-shading.test.js`).
 
 The ground of a town, and a trail, is road tile, which has no snow of its own. The terrain reads its snow from the biome
 beneath the road (`sampleBiome`, into `page.snowBiomeCover`), so earth that rises beside the paving is as white as the
-country round it. Footsteps and trees read it the same way (`GroundSnowSampler`). Tundra keeps its bare gaps between drifts.
+country round it. Footsteps and trees read it the same way (`GroundSnowSampler`). Tundra keeps its bare gaps between drifts,
+but not in a town: where at least about half the ground is white, cover is whole on all the ground a town keeps
+(`settledSnowCover`, by the generator's `settledShare`) and returns to the biome's own at the town's edge.
 
 Snow comes after moss, so snow covers it without moving the moss beneath.
 On towns, a thinner snowfall raises the hold threshold: fewer faces are

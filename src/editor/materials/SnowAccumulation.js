@@ -34,6 +34,9 @@ const DRIFT_EDGE = 0.12;
 const DRIFT_WARP = 0.9;
 const DRIFT_STRETCH = 1.45;
 
+/** Biome cover from which most ground is white, and a town's keeps no bare gaps. */
+const SNOW_COUNTRY = Object.freeze([0.4, 0.6]);
+
 function clamp01(value) {
   return Math.max(0, Math.min(1, value));
 }
@@ -69,6 +72,16 @@ export function snowBiomeCoverAt(tileAt, cellX, cellZ, coverByTile, roadTileId) 
   const cover = blurTileValueAt(tileAt, cellX, cellZ, (tileId) => (tileId === roadTileId ? 0 : coverByTile[tileId] ?? 0));
   const share = blurTileValueAt(tileAt, cellX, cellZ, (tileId) => (tileId === roadTileId ? 0 : 1));
   return share > 1e-6 ? cover / share : 0;
+}
+
+/**
+ * Cover on a town's own ground (`settledShare`, 0..1 per cell, fading at its edge).
+ * In snow country it is whole: between drifts, bare earth and grass lay in squares
+ * against the white paving. Where snow is the exception a town keeps its drifts.
+ */
+export function settledSnowCover(cover, settledShare, cellX, cellZ) {
+  if (!settledShare || cover <= SNOW_COUNTRY[0] || cover >= 1) return cover;
+  return cover + (1 - cover) * smoothstep(...SNOW_COUNTRY, cover) * settledShare(cellX, cellZ);
 }
 
 /**

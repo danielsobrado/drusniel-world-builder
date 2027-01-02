@@ -140,3 +140,38 @@ test('a town whose ground is all road keeps the snow of the biome beneath it', a
   assert.equal(edited.sampleTile(0, 0), road);
   assert.equal(edited.sampleBiome(0, 0), 11, 'a painted road too');
 });
+
+test('in snow country the ground of a town has no bare gaps, on its roads or beside them; elsewhere nothing changes', async () => {
+  const { buildSurfaceMaskPixels } = await import('../src/editor/world/ChunkRenderPixels.js');
+  const { resolveEnvironmentalFieldConfig } = await import('../src/editor/world/EnvironmentalFieldConfig.js');
+  const { createGroundSnowSampler } = await import('../src/editor/materials/GroundSnowSampler.js');
+  const chunkSize = 4;
+  const covers = { 2: 0.2, 10: 0.84 };
+  const snow = { ...classification, snowBiomeCover: covers };
+  const cover = (biome, settled, environment) => {
+    const snowCoverOut = new Uint8Array(chunkSize ** 2);
+    buildSurfaceMaskPixels({
+      // Half road, half the wild ground beside it.
+      tiles: Uint8Array.from({ length: chunkSize ** 2 }, (_, i) => (i % chunkSize < 2 ? 13 : biome)),
+      originX: 0, originZ: 0, chunkSize, snowCoverOut,
+      heights: new Float32Array((chunkSize + 1) ** 2).fill(80),
+      sampleTile: (x) => (x < 2 ? 13 : biome), sampleHeight: () => 80, sampleBiome: () => biome, settledShare: () => settled,
+      maskConfig: {
+        blendCells: 2.5, roadTileId: 13, waterTileId: 0, grassTileIds: [6], worldSeed: 7, environment,
+        snow: { classification: snow, seedOffset: 2401, tileSize: 2 },
+      },
+    });
+    return [...snowCoverOut];
+  };
+  for (const environment of [undefined, { ...resolveEnvironmentalFieldConfig({}), enabled: true }]) {
+    assert.ok(cover(10, 1, environment).every((value) => value === 255), 'whole in a tundra town');
+    assert.ok(cover(10, 0, environment).some((value) => value < 255), 'drifts outside it');
+    assert.deepEqual(cover(2, 1, environment), cover(2, 0, environment), 'a town where snow is rare keeps its drifts');
+  }
+  const snowAt = (settled) => createGroundSnowSampler({
+    bake: { macro: { seedOffset: 0 }, classification: snow }, tileSize: 2, getTile: () => 10, getSeed: () => 1, getSettled: () => settled,
+  });
+  const spots = Array.from({ length: 300 }, (_, i) => i * 37);
+  assert.ok(spots.some((x) => snowAt(0)(x, 0, 80) === 0), 'wild tundra has bare gaps');
+  assert.ok(spots.every((x) => snowAt(1)(x, 0, 80) > 0.8), 'footsteps and trees follow');
+});

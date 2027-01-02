@@ -1096,7 +1096,8 @@ export class InfiniteTerrainView {
       {sampleHeight:(x,z)=>this.worldStore.getHeight(x,z),
         sampleWater:(x,z)=>this.worldStore.sampleWater?.(x,z) ?? this.worldStore.generator?.sampleWater?.(x,z),
         sampleEnvironmentClimate:(x,z,out)=>this.worldStore.generator?.sampleEnvironmentClimate?.(x,z,out),
-        sampleBiome:(x,z)=>this.worldStore.generator?.sampleBiome?.(x,z)},
+        sampleBiome:(x,z)=>this.worldStore.generator?.sampleBiome?.(x,z),
+        settledShare:(x,z)=>this.worldStore.generator?.settledShare?.(x,z) ?? 0},
     );
   }
 
