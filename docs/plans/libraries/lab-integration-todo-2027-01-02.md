@@ -52,7 +52,7 @@ Shaders and formulas may be copied with a comment that names their source, where
 | Flicker: 68 of 89 scenes, after its self-test is mended | Item 114 |
 | Copied Valleys formulas: timing | Item 115 |
 | Talking to townspeople with a real language model | Item 111 |
-| Ice halls, glacier cliffs, snow edges, mountains beyond two regions, town rooms | [Interior report](../../reports/settlements/interior-local-qa-2027-01-01.md) |
+| Ice halls, glacier cliffs, snow edges, mountains beyond two regions, town rooms | [Interior report](../../reports/settlements/interior-local-qa-2027-01-02.md) |
 
 ## Not counted
 

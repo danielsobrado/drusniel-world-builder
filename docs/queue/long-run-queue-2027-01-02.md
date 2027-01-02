@@ -2274,7 +2274,7 @@ were trimmed and levelled offline but not heard in game.
   Their animals and bandits were not looked at.
 
 - Added 2026-12-17. Not approved to run. Same preconditions and snapshot server as item 56, at a SHA that contains
-  `src/editor/creatures/`. What they are: [people](../guides/gameplay/library-people-2027-01-01.md),
+  `src/editor/creatures/`. What they are: [people](../guides/gameplay/library-people-2027-01-02.md),
   [wildlife and bandits](../guides/gameplay/wildlife-and-bandits-2027-01-01.md), [skylit holds](../guides/settlements/skylit-holds-2026-12-17.md).
 - Holds: `?location=showcase-stonehold-crown` at 7, 12, 17 and 23 h. The sun's edge must move without steps or seams; noon
   must look as in item 66. Watch the people on stairs, at the forge and going in at doors.
@@ -3018,7 +3018,7 @@ were trimmed and levelled offline but not heard in game.
   shoulder strap goes and the shadows of the face get coarser. Feet sank up to 9.5 cm into the paving; since fixed (`PavingLift.js`), 15 of 15 within 0.5 cm of it.
 - Not done: a walk by eye for sliding feet, and a town with named or with 36 people.
 
-- Added 2026-12-26, [guide](../guides/gameplay/library-people-2027-01-01.md). Preconditions as item 82. Serve the commit that added this item. A is `?libraryPeople=0`, B is
+- Added 2026-12-26, [guide](../guides/gameplay/library-people-2027-01-02.md). Preconditions as item 82. Serve the commit that added this item. A is `?libraryPeople=0`, B is
   `?libraryPeople=1`. Seen once in the browser pane that day, with the town still loading: they stand, walk, take the light and turn into pictures.
 - **Perf:** in Hatleham (burg 21, `ilondar`), standing in the square and then along the main street, same `--warmup`, order A B B A. Frame p50 and p95 on B may not exceed A by more than A
   varies from itself. Read draw calls and triangles too: B may add at most 25 draws to a pass, and shadows draw bodies once more for each cascade.
@@ -3507,6 +3507,13 @@ were trimmed and levelled offline but not heard in game.
 - **V06 pictures,** only if its timing passes: serve the commit with `node scripts/serve-world-visual-snapshot.mjs <sha> 5271`, then for `off` and `V06`
   `npm run qa:look -- --url http://127.0.0.1:5271 --only core-deciduous-off-12,core-rainforest-off-12,edge-deciduous-grassland-off-12,core-taiga-snow-12 --vegetationResponse <arm> --out tmp/v06-look/<arm>`.
 - **Afterwards:** a dated report in `docs/reports/frame-budget/` with the summary's tables, the result here and in [status](../status.md), and no server left on 5271.
+
+### 118. Townspeople with fingers and folds · frame time
+
+- Added 2027-01-02. Preconditions as item 82. A is `e7a83206e`, B is `fbb90a7e3`: they differ only in the pin of the NPC library, so install each one's packages in an export of its own.
+- **Known:** triangles are level (within 2 %) in five of six views in burgs 136 and 11, and draw calls no higher in any; the sixth saw other surroundings and had 15 % fewer triangles. Frame times were read only while another session used the graphics card, and prove nothing.
+- **Run:** stand in the market squares of burgs 136 and 11 with people within 13 m, order A B B A, and note GPU and CPU p50 and p95.
+- **Passes if** p50 on B is not above A by more than 0.3 ms and stays at 16.7 ms or less. If it fails, move the pin in `package.json` back to `dda2e31`.
 
 ## Findings waiting for the 0B report
 

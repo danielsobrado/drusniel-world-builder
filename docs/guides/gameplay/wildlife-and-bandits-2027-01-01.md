@@ -26,7 +26,7 @@ They bite and strike, spells hurt them, and the difficulty in the settings decid
 
 Some have family in town, who worry about them and may [avenge them](combat-2026-12-30.md#what-a-killing-leads-to).
 
-Bandits are drawn by the NPC library ([those who fight](library-people-2027-01-01.md#those-who-fight)).
+Bandits are drawn by the NPC library ([those who fight](library-people-2027-01-02.md#those-who-fight)).
 
 Thirty of the 191 camps lie in the country of a town the World Simulator covers (Umbra'kor and the dwarven towns). Those are
 kept by its outlaws: people of that town, each with a name, a race and a past. The plate tells who stands before one, and the

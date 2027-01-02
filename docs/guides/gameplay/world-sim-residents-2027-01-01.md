@@ -29,7 +29,7 @@ When every fitting spot is taken, people share the least used one. Children are 
 until there is a child model. The first guard of a capital is the realm's champion, in
 Lumeshire a paladin.
 
-**How they look.** They are [made by the NPC library](library-people-2027-01-01.md) in their own race, which the simulator knows
+**How they look.** They are [made by the NPC library](library-people-2027-01-02.md) in their own race, which the simulator knows
 (`identity.ancestryId`), in the clothes of their trade or country. An export without races leaves them to the shares of
 their region.
 

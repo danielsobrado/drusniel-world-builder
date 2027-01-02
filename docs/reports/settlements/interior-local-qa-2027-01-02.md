@@ -84,6 +84,10 @@ stones in both views, slightly to clearly (3.2 and 3.5 against 2.8 and 3.0 for t
 The last two were mended after that round and looked at, but not judged. The same judges gave townspeople 1.5 to 1.8 and the squares they stand
 in 3.0 to 3.2; the NPC Lab's own street scene got 2.3 and 2.5 for its people.
 
+**Townspeople, 2027-01-02** (library `5148a77`). Two fresh judges saw the same people before and after, sides swapped, in the lab and in the
+squares of burgs 136 and 11. Both prefer the new ones each time. People overall, old to new: in the lab 1.5 to 2 and 1.2 to 1.9, in the game 1.5 to 2
+and 1.6 to 2. Hands gained most (about 1 to 2.4); faces did not change (1.5). They find the collar of capes more ragged than before.
+
 ## Blind judges
 
 Judges saw unlabelled pairs in random order and sides, and nothing of the code. Scores run from 0 to 5; 3 is a solid independent game.
@@ -109,6 +113,10 @@ mirrors it, and a view at the end.
 ![Room shadows off and on](../../qa/interior-local-qa-2027-01-01/room-shadows-off-on.jpg)
 
 *Shadows on room floors and walls, off and on.*
+
+![Townspeople before and after](../../qa/interior-local-qa-2027-01-01/townspeople-before-after.jpg)
+
+*The same six townspeople, before on the left, after on the right. They walk, so pose and view differ.*
 
 ![Market hall floor](../../qa/interior-local-qa-2027-01-01/market-hall-floor.jpg)
 
@@ -179,8 +187,8 @@ cannot be set beside older ones.
 6. **Once each, not seen again:** a faint dark square in the air of the ice passage, and "Async render pipeline creation failed" for a
    basic material without a depth format.
 7. **House Lab:** grass and snow grow through the floor in its goblin and Frostgard rooms.
-8. **People**, the weakest part of every town picture, all for their library: fingers instead of mittens, hands that hold the basket they carry,
-   folds in the cloth, faces less dark and blotched, calmer drow skin and gold.
+8. **People**, all for their library. Fingers, grip, folds and hair were mended on 2027-01-02. Open: faces stare and all look alike, the collar of
+   capes is ragged, necklines have a small spike, belt pouches show through capes; drow skin and gold were not judged again.
 9. **Towns by day:** the judges want ground with more on it (ruts, litter, grass), clearer daylight, narrower and busier streets. A pale blank
    panel stands beside some barn doors, and stall fronts have stretched grain.
 10. **Snow towns:** bright blue patches of ice, a hard seam in the snow, and bridge decks without snow.
@@ -189,5 +197,5 @@ cannot be set beside older ones.
 
 1. On an idle PC: items 56–58, 110 and 112, with the house first (frames over 50 ms).
 2. Light and water of the ice halls (open 1), then snow's edge (open 2).
-3. Hands, cloth and faces of the townspeople (open 8), then the towns' ground by day (open 9).
+3. Faces and cape collars of the townspeople (open 8), then the towns' ground by day (open 9).
 4. More prepared mountain regions, with their cost.

@@ -138,7 +138,7 @@ branches when the semantic/registry framework can represent the feature.
 
 ## People, animals and bandits
 
-Everybody is made by the NPC library: see [library people](docs/guides/gameplay/library-people-2027-01-01.md). Who they are
+Everybody is made by the NPC library: see [library people](docs/guides/gameplay/library-people-2027-01-02.md). Who they are
 is `config/people.yaml`. A new race, trade or look is made in that library, then its pin is moved; never add a person's
 model, mesh or stand-in here. Animals, dens and bandit camps are data too: `config/wildlife.yaml` and `lairs` in
 `config/region-peoples.yaml` — see
