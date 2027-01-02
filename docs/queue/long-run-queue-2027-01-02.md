@@ -3547,6 +3547,16 @@ were trimmed and levelled offline but not heard in game.
 - **Run:** the forest and grassland routes of `qa:perf`, and the taiga view in snow, order A B B A A B B A, at the same `--warmup`.
 - **Passes if** GPU and CPU p50 and p95 on B are not above A by more than the noise. If it fails, lower `grassCoreDensity` and `density` of the biome that costs most.
 
+### 120. Whole snow in tundra towns · frame time
+
+- Added 2027-01-02. Not approved to run. Preconditions as item 82. A is `925632746`, B is `888da4b5b`, its child: only the town snow rule differs.
+- **Known:** the rule runs in the chunk workers and changes no shader. In Node on the desktop's P-cores, 36 real Ilondar chunks, 11 interleaved rounds: a chunk that
+  takes 51–63 ms to build takes 1.0 ms more in town 323, 1.6 ms more in open tundra, and no measurable time more in towns 81 and 136. The snow read of a bridge goes from 231 to 236 µs.
+  The earlier read of the biome beneath roads (`c5dce9880`) adds at most 0.5 ms in the same run.
+- **Run:** serve each with `node scripts/serve-world-visual-snapshot.mjs <sha> <port>`, then
+  `npm run qa:perf -- --headed --qa settlement-approach --burg 323 --warmup 8 --duration 12 --settle --gpuTimings 1 --gpuTimingBurst 16`, order A B B A A B B A.
+- **Passes if** frame and GPU p50 and p95 on B are not above A by more than the noise, and the hitch count is level.
+
 ## Findings waiting for the 0B report
 
 Recorded 2026-12-01, from reading the code at `1643ea82` (nothing run):
