@@ -5,6 +5,7 @@ import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { load } from 'js-yaml';
 import { MeshoptDecoder } from 'meshoptimizer';
+import { createShippedTreeRegistry } from './helpers/shippedTreeRegistry.js';
 
 const yaml = async file => load(await readFile(new URL(`../${file}`, import.meta.url), 'utf8'));
 const settings = await yaml('config/grove-trees.yaml');
@@ -19,6 +20,19 @@ test('one row draws every tree of the groves, in broadleaf country only', () => 
   assert.deepEqual([row.trunkMaterial, row.leafMaterial], [settings.materials.bark, settings.materials.leaves]);
   assert.ok(row.species.every(species => species.startsWith('broadleaf')), 'conifers, palms, acacias and swamp giants keep their own');
   assert.ok(labs.groveBiomes.every(tile => row.tileIds.includes(tile)), 'a biome of the labs settings that the row leaves out grows none');
+});
+
+test('the groves keep to their share of the stands, and every other stand has trees of its own', () => {
+  const { registry, sceneOf } = createShippedTreeRegistry({ assets });
+  const [{ scene, standShare, species: [species] }] = rows;
+  const grows = (tile, stand) => registry.prototypesFor(species, tile, 'mature', stand).map(sceneOf).includes(scene);
+  for (const tile of labs.groveBiomes) {
+    const stands = Array.from({ length: 2000 }, (_, i) => `patch:96:${i % 50}:${Math.floor(i / 50)}`);
+    const share = stands.filter(stand => grows(tile, stand)).length / stands.length;
+    assert.ok(Math.abs(share - standShare) < 0.04, `biome ${tile}: ${share} of the stands`);
+    assert.ok(stands.every(stand => registry.prototypesFor(species, tile, 'mature', stand).length > 0));
+    assert.ok(!grows(tile, null), 'a tree that stands in no wood is never one');
+  }
 });
 
 test('the shipped trees keep to their triangles and stand on the ground', async () => {

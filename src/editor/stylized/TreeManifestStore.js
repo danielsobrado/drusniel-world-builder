@@ -103,6 +103,7 @@ export class TreeManifestStore {
     prototypeIndexBySpecies = null,
     prototypeTileIds = null,
     prototypePreferredTileIds = null,
+    prototypeStandShares = null,
     prototypeAgeClasses = null,
     objectMap = null,
     regionalCharacterField = null,
@@ -124,6 +125,7 @@ export class TreeManifestStore {
       prototypeIndexBySpecies,
       prototypeTileIds,
       prototypePreferredTileIds,
+      prototypeStandShares,
       prototypeAgeClasses,
       groveMix: config.trees.groveMix,
     });

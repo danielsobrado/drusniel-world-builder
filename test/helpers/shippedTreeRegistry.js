@@ -11,6 +11,7 @@ export function createShippedTreeRegistry(surface, { primaryCount = 2 } = {}) {
   const additional = new Map();
   const allowed = new Map();
   const preferred = new Map();
+  const shares = new Map();
   const ages = new Map();
   const scenes = [];
   let next = primaryCount;
@@ -24,6 +25,7 @@ export function createShippedTreeRegistry(surface, { primaryCount = 2 } = {}) {
       }
       if (variant.tileIds) allowed.set(index, new Set(variant.tileIds));
       if (variant.preferredTileIds) preferred.set(index, new Set(variant.preferredTileIds));
+      if (variant.standShare !== undefined) shares.set(index, variant.standShare);
       if (variant.ageClasses) ages.set(index, new Set(variant.ageClasses));
     }
   }
@@ -36,6 +38,7 @@ export function createShippedTreeRegistry(surface, { primaryCount = 2 } = {}) {
     }),
     prototypeTileIds: allowed,
     prototypePreferredTileIds: preferred,
+    prototypeStandShares: shares,
     prototypeAgeClasses: ages,
   });
   return { registry, sceneOf: (index) => scenes[index] ?? null, prototypeCount: next };

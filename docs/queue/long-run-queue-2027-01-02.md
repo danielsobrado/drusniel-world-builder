@@ -3291,7 +3291,8 @@ were trimmed and levelled offline but not heard in game.
 
 ### 105. House Lab trees · looks and cost
 
-- **Night run (2027-01-02, `94510aa51`, RTX 4080):** Cost passed: GPU p50 -0.04 ms. Looks are still open. [Report](../reports/frame-budget/night-run-2027-01-02.md).
+- **Night run (2027-01-02, `94510aa51`, RTX 4080):** Cost passed: GPU p50 -0.04 ms. The user wants them only in some areas,
+  for diversity: since 2027-01-02 they grow in one stand of five (`standShare`). Look at a wood from above and walk from one stand into the next. [Report](../reports/frame-budget/night-run-2027-01-02.md).
 
 - **What:** three round leafy trees of about 1,700 triangles (`config/grove-trees.yaml`) among the broadleaf trees of the biomes in
   `groveBiomes` (`config/labs.yaml`). They take the places of trees that stood there already. The far images of all 49 trees were

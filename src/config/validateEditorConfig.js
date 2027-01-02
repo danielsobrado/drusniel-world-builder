@@ -793,6 +793,10 @@ function validateStylizedSurface(config) {
           || variant.ageClasses.some((age) => !TREE_AGE_CLASSES.has(age)))) {
       throw new Error(`Invalid editor configuration: ${path}.ageClasses must list forest age classes.`);
     }
+    // The share of the forest's stands this kind grows in; left out, it grows in all.
+    if (variant.standShare !== undefined && !(variant.standShare > 0 && variant.standShare <= 1)) {
+      throw new Error(`Invalid editor configuration: ${path}.standShare must be above 0 and at most 1.`);
+    }
     if (variant.preferredTileIds !== undefined) {
       assertTileIds(variant.preferredTileIds, `${path}.preferredTileIds`);
       if (variant.tileIds && variant.preferredTileIds.some(tile => !variant.tileIds.includes(tile))) {

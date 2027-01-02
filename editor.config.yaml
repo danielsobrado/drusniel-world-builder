@@ -1231,6 +1231,8 @@ stylizedSurface:
         tileIds: [4, 5, 6, 8]
         preferredTileIds: [6]
         prototypeGroups: [[grove-01], [grove-02], [grove-03]]
+        # Only in one stand of five, so that such a stand stands out from the rest of the wood.
+        standShare: 0.2
         pivot: trunk
     # Sparse recognisable plants layered over the shared procedural blade carpet.
     # Each prototype group becomes one instanced object with all of its authored

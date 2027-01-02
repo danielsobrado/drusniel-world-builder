@@ -149,6 +149,7 @@ export class ForestSpeciesRegistry {
     prototypeIndexBySpecies = null,
     prototypeTileIds = null,
     prototypePreferredTileIds = null,
+    prototypeStandShares = null,
     prototypeAgeClasses = null,
     groveMix = DEFAULT_GROVE_MIX,
   } = {}) {
@@ -173,6 +174,9 @@ export class ForestSpeciesRegistry {
     // it a species of its own.
     this.prototypeTileIds = prototypeTileIds?.size > 0 ? prototypeTileIds : null;
     this.prototypePreferredTileIds = prototypePreferredTileIds?.size > 0 ? prototypePreferredTileIds : null;
+    // Share of the stands (`patchId`) a prototype grows in, by prototype index;
+    // it is absent from the others, and from trees that stand in none.
+    this.prototypeStandShares = prototypeStandShares?.size > 0 ? prototypeStandShares : null;
     // Age classes a prototype is reserved for, by prototype index (a snag for
     // `dead`). A tagged prototype is drawn only for those trees, and they draw
     // nothing else while one exists for their species and biome.
@@ -193,6 +197,7 @@ export class ForestSpeciesRegistry {
       prototypePreferredTileIds: this.prototypePreferredTileIds
         ? [...this.prototypePreferredTileIds.entries()].map(([index, tiles]) => [index, [...tiles]])
         : null,
+      prototypeStandShares: this.prototypeStandShares ? [...this.prototypeStandShares.entries()] : null,
       prototypeAgeClasses: this.prototypeAgeClasses
         ? [...this.prototypeAgeClasses.entries()].map(([index, ages]) => [index, [...ages]])
         : null,
@@ -205,13 +210,17 @@ export class ForestSpeciesRegistry {
    * A restriction that would leave the species with nothing is ignored
    * rather than applied, so a tree always has something to draw.
    */
-  prototypesFor(speciesId, tileId = null, ageClass = null) {
+  prototypesFor(speciesId, tileId = null, ageClass = null, patchId = null) {
     if (!this.prototypeIndexBySpecies) return null;
     const configured = this.prototypeIndexBySpecies.map.get(speciesId);
-    const indices = configured?.length > 0 ? configured : this.prototypeIndexBySpecies.fallback;
+    const pool = configured?.length > 0 ? configured : this.prototypeIndexBySpecies.fallback;
+    const shares = this.prototypeStandShares;
+    const roll = shares && patchId ? stableUnit(patchId, 97) : 1;
+    const here = shares ? pool.filter((index) => roll < (shares.get(index) ?? Infinity)) : pool;
+    const indices = here.length > 0 ? here : pool;
     const byTile = (this.prototypeTileIds || this.prototypePreferredTileIds) && tileId !== null && tileId !== undefined;
     if (!byTile && !this.prototypeAgeClasses) return indices;
-    const cacheKey = `${speciesId}:${tileId}:${ageClass}`;
+    const cacheKey = `${speciesId}:${tileId}:${ageClass}:${shares ? indices.join() : ''}`;
     const cached = this.prototypeTileCache.get(cacheKey);
     if (cached) return cached;
     let result = indices;
@@ -291,7 +300,7 @@ export class ForestSpeciesRegistry {
       );
     const age = AGE_CLASSES[ageClass];
     const individualVariation = 0.9 + stableUnit(candidate.stableId, 47) * 0.2;
-    const speciesPrototypes = this.prototypesFor(speciesId, habitat.tileId, ageClass);
+    const speciesPrototypes = this.prototypesFor(speciesId, habitat.tileId, ageClass, habitat.patchId);
     const prototypeRoll = stableUnit(`${speciesId}:${candidate.stableId}`, 53);
     const prototypeIndex = speciesPrototypes
       ? speciesPrototypes[Math.min(

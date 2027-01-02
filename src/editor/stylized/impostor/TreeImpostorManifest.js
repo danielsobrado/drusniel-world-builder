@@ -142,9 +142,9 @@ export function treeImpostorBakeConfiguration(config) {
     wind: config?.wind ?? null,
     primaryLeaf: config?.assets?.primaryLeaf ?? null,
     barkScans: config?.assets?.barkScans ?? null,
-    // Biome preference only selects existing prototypes; their baked pixels
-    // stay identical, so this must not invalidate the shared atlas.
-    treeVariants: config?.assets?.treeVariants?.map(({ preferredTileIds: _preferred, ...variant }) => variant) ?? null,
+    // Biome preference and stand share only select existing prototypes; their
+    // baked pixels stay identical, so they must not invalidate the shared atlas.
+    treeVariants: config?.assets?.treeVariants?.map(({ preferredTileIds: _preferred, standShare: _share, ...variant }) => variant) ?? null,
     impostor: impostorBakeConfig,
     normalEncoding: TREE_IMPOSTOR_NORMAL_ENCODING,
   };

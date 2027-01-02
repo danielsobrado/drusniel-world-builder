@@ -235,6 +235,7 @@ export class StylizedTreeView {
     this.speciesPrototypeIndex = null;
     this.prototypeTileIds = null;
     this.prototypePreferredTileIds = null;
+    this.prototypeStandShares = null;
     this.prototypeAgeClasses = null;
     this.preservePrototypeLeafColor = [];
     this.gradedPrototypeLeaf = [];
@@ -387,6 +388,7 @@ export class StylizedTreeView {
     const additionalPrototypeIndicesBySpecies = new Map();
     const prototypeTileIds = new Map();
     const prototypePreferredTileIds = new Map();
+    const prototypeStandShares = new Map();
     const prototypeAgeClasses = new Map();
     for (const { scene: variantScene, definition: inputDefinition } of authoredVariants) {
       const definition = inferTreeMaterials(variantScene, inputDefinition);
@@ -443,6 +445,9 @@ export class StylizedTreeView {
         const tiles = new Set(grownTreeTiles(definition, definition.preferredTileIds, this.config.grownTreeBiomes));
         for (const index of indices) prototypePreferredTileIds.set(index, tiles);
       }
+      if (definition.standShare !== undefined) {
+        for (const index of indices) prototypeStandShares.set(index, definition.standShare);
+      }
       if (definition.ageClasses) {
         // A snag: drawn only for trees of these age classes, and they draw nothing else.
         const ages = new Set(definition.ageClasses);
@@ -479,6 +484,7 @@ export class StylizedTreeView {
     });
     this.prototypeTileIds = prototypeTileIds;
     this.prototypePreferredTileIds = prototypePreferredTileIds;
+    this.prototypeStandShares = prototypeStandShares;
     this.prototypeAgeClasses = prototypeAgeClasses;
     this.preservePrototypeLeafColor = this.prototypes.map(parts => parts.some(part =>
       part.kind === 'leaf' && Boolean(part.geometry.getAttribute('color'))));
@@ -827,6 +833,7 @@ export class StylizedTreeView {
       prototypeIndexBySpecies: this.speciesPrototypeIndex ?? null,
       prototypeTileIds: this.prototypeTileIds ?? null,
       prototypePreferredTileIds: this.prototypePreferredTileIds ?? null,
+      prototypeStandShares: this.prototypeStandShares ?? null,
       prototypeAgeClasses: this.prototypeAgeClasses ?? null,
       objectMap: this.objectMap,
       regionalCharacterField: this.regionalCharacterField,
