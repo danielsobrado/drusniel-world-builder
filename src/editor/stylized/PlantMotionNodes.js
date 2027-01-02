@@ -53,7 +53,7 @@ export function applyPlantMotion(material, {
   const angle = float(wind.lean ?? .05).add(sin(phase).mul(wind.strength ?? .1))
     .mul(field.envelope.clamp(0, 3.5)).mul(2 * motion.give)
     // V06: a low plant (h = 0) under shelter or exposure; the clamp keeps its bounds.
-    .mul(windExposure(world, field.direction, { family: 'plant', field }) ?? float(1))
+    .mul(windExposure({ family: 'plant', field }) ?? float(1))
     .clamp(-motion.maximumAngle, motion.maximumAngle);
   const rotated = root.add(rotate(positionLocal.sub(root), field.direction, angle));
   material.positionNode = conform ? seat(rotated) : rotated;

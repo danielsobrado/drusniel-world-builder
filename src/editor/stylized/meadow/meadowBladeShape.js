@@ -405,13 +405,11 @@ export function createMeadowBladePosition({
       const compliance = oneMinus(blade.variation.mul(tuning.windStiffnessRange))
         .mul(mix(tufts.windShort, float(1), stature)).mul(profile.wind);
       // The GPU ground-contact field, sampled once in the vertex stage: slope-matched root
-      // normals, micro-sinking on angled terrain, and V06's shelter (which adds the eco texels).
+      // normals and micro-sinking on angled terrain.
       const groundContact = sampleGroundContactAt(blade.canonical, {
-        canonical: true, includeBase: false, includeEco: vegetationResponseEnabled('V06'),
+        canonical: true, includeBase: false, includeEco: false,
       });
-      const exposure = windExposure(blade.canonical, direction, {
-        canonical: true, family: 'meadowBlade', field: wind, context: groundContact,
-      });
+      const exposure = windExposure({ family: 'meadowBlade', field: wind });
       const gustExposure = vegetationResponseEnabled('V06') ? null : exposure;
       if (gustOutput) {
         const sheen = pressure.clamp(0, 1).mul(wind.envelope.clamp(0, 2).mul(0.5));

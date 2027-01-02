@@ -55,7 +55,7 @@ export function treeSwayField({ config, time, rootY = 0, topY = 1 }) {
   const limit = float(CALM_BEND).add(stormLevelUniform.mul(STORM_BEND));
   // V06: shelter and exposure scale the amplitude after stiffness, once for trunk and crown
   // (the clamp still bounds it, so culling and shadow bounds hold). Off: factor 1.
-  const exposure = windExposure(world.xz, field.direction, { h: r, family: 'treeSway', field }) ?? float(1);
+  const exposure = windExposure({ h: r, family: 'treeSway', field }) ?? float(1);
   const angle = sway.mul(trees.swayAmplitude ?? 0.2).add(trees.windLean ?? 0.35)
     .mul(strength).mul(gust).mul(compliance).mul(exposure).clamp(limit.negate(), limit);
   // Bend grows with the square of height above the root: the base stays planted

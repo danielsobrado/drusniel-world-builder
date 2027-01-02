@@ -5,12 +5,14 @@ import { float, positionLocal, vec2, vec3, vec4 } from 'three/tsl';
 
 import { DEFAULT_VEGETATION_RESPONSE_SETTINGS } from '../../src/editor/stylized/forest/vegetationResponseSettings.js';
 import { configureVegetationResponse, vegetationResponseSelectorFromLocation, vegetationResponseState } from '../../src/editor/stylized/forest/vegetationResponse.js';
-import { windExposure, windExposureCpu, windExposureNode } from '../../src/editor/weather/wind/windExposure.js';
+import { groundShelterNode, windExposure, windExposureCpu, windExposureNode } from '../../src/editor/weather/wind/windExposure.js';
+import { sampleWorldWind } from '../../src/editor/weather/wind/worldWindState.js';
 import { buildShader } from '../helpers/buildShader.js';
 import { evaluateShaderNode as evaluate } from '../helpers/evaluateShaderNode.js';
 
 const arm = mode => configureVegetationResponse(undefined, { selector: vegetationResponseSelectorFromLocation({ search: `?qaVisual=1&vegetationResponse=${mode}` }, true), log: { info() {} } });
 const wind = DEFAULT_VEGETATION_RESPONSE_SETTINGS.wind;
+const field = { shelter: float(0.4) };
 const near = (a, b, eps = 1e-9) => Math.abs(a - b) <= eps;
 
 test('gate values: flat ground, no lee: root factors 1, 0.65, 0.22; exposed crown 1.08; full open lee 0.45', () => {
@@ -63,32 +65,43 @@ test('the shader formula matches the CPU reference', () => {
 
 test('off: no factor and no consumer; V06: one factor per call site with its family', () => {
   arm('off');
-  assert.equal(windExposure(vec2(0, 0), vec2(1, 0), { family: 'treeSway' }), null);
+  assert.equal(windExposure({ family: 'treeSway', field }), null);
   assert.deepEqual(vegetationResponseState().consumers, {});
   arm('V06');
-  assert.ok(windExposure(vec2(0, 0), vec2(1, 0), { h: float(0.5), family: 'treeSway' }));
-  assert.ok(windExposure(vec2(0, 0), vec2(1, 0), { canonical: true, family: 'meadowBlade' }));
+  assert.ok(windExposure({ h: float(0.5), family: 'treeSway', field }));
+  assert.ok(windExposure({ family: 'meadowBlade', field }));
   assert.deepEqual([...vegetationResponseState().consumers.V06].sort(), ['meadowBlade', 'treeSway']);
   arm('off');
 });
 
 test('negative control: V05 alone leaves wind as it was', () => {
   arm('V05');
-  assert.equal(windExposure(vec2(0, 0), vec2(1, 0), { family: 'plant' }), null);
+  assert.equal(windExposure({ family: 'plant', field }), null);
   arm('off');
 });
 
-test('a plant vertex reads one whole context and only the contact upwind of it', () => {
+test('a tree blends from the shelter at its root to the crown factor; low plants take the root value', () => {
   arm('V06');
-  const loads = options => {
+  for (const h of [0, 0.35, 0.6, 1]) {
+    const gpu = evaluate(windExposure({ h: float(h), family: 'treeSway', field }));
+    const t01 = Math.min(1, Math.max(0, (h - 0.35) / 0.65)), s = t01 * t01 * (3 - 2 * t01);
+    assert.ok(Math.abs(gpu - (0.4 + (wind.crown - 0.4) * s)) < 1e-5, `h ${h}: ${gpu}`);
+  }
+  assert.ok(Math.abs(evaluate(windExposure({ family: 'plant', field })) - 0.4) < 1e-6);
+  arm('off');
+});
+
+test('a plant vertex loads no context texel; the wind map reads twelve for each of its own texels', () => {
+  arm('V06');
+  const shader = (slot, node) => {
     const material = new THREE.MeshBasicNodeMaterial();
-    material.fragmentNode = vec4(1);
-    material.positionNode = positionLocal.mul(windExposure(positionLocal.xz, vec2(1, 0), { family: 'plant', ...options }));
-    const { vertexShader } = buildShader(new THREE.Mesh(new THREE.PlaneGeometry(), material));
-    return vertexShader.match(/textureLoad\(/g)?.length ?? 0;
+    material.fragmentNode = slot === 'fragment' ? vec4(node) : vec4(1);
+    if (slot === 'vertex') material.positionNode = positionLocal.mul(node);
+    return buildShader(new THREE.Mesh(new THREE.PlaneGeometry(), material))[`${slot}Shader`];
   };
-  assert.equal(loads({}), 12, 'four geo and four eco texels at the root, four eco texels upwind');
-  const context = { canopy: float(0), normal: vec3(0, 1, 0), validity: float(1) };
-  assert.equal(loads({ context }), 4, 'a material that already holds the root context adds the upwind contact alone');
+  const loads = (slot, node) => shader(slot, node).match(/textureLoad\(/g)?.length ?? 0;
+  const plant = windExposure({ h: positionLocal.y, family: 'plant', field: sampleWorldWind(positionLocal.xz) });
+  assert.equal(loads('vertex', plant), 0);
+  assert.equal(loads('fragment', groundShelterNode(positionLocal.xz, vec2(1, 0))), 12, 'four geo and four eco texels at the root, four eco texels upwind');
   arm('off');
 });

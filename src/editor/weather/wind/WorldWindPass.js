@@ -15,7 +15,8 @@ import { vegetationVisualTimeOverride } from '../../stylized/VegetationVisualClo
 
 import * as THREE from 'three/webgpu';
 import { ForestWindWindow } from '../../stylized/forest/ForestWindWindow.js';
-import { forestGusts } from './windExposure.js';
+import { vegetationResponseEnabled } from '../../stylized/forest/vegetationResponse.js';
+import { forestGusts, groundShelterNode } from './windExposure.js';
 import { float, texture, uniform, uv, vec2, vec4 } from 'three/tsl';
 import { createWindFieldNode, resolveWindFieldConfig, sampleWindFieldCpu } from './windFieldModel.js';
 import {
@@ -119,6 +120,8 @@ export class WorldWindPass {
       this.shelterMap = new THREE.DataTexture(this.shelter.data, WIND_TEXTURE_SIZE, WIND_TEXTURE_SIZE, THREE.RedFormat);
       this.shelterMap.needsUpdate = true;
       alpha = texture(this.shelterMap, uv()).r;
+    } else if (vegetationResponseEnabled('V06')) {
+      alpha = groundShelterNode(vec2(canonical), field.direction);
     }
     this.material.fragmentNode = vec4(field.direction.mul(field.strength), field.gust, alpha);
     this.material.toneMapped = false;

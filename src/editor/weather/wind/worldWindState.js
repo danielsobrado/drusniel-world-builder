@@ -11,7 +11,7 @@
  * read it are built long before the pass exists.
  *
  * Texel layout (RGBA16F): RG wind vector (direction × strength), B gust (0..1),
- * A strength.
+ * A strength, or the plants' shelter factor while forest gusts or V06 are on.
  */
 
 import * as THREE from 'three';
@@ -19,7 +19,7 @@ import { dot, float, max, mix, smoothstep, texture, vec2 } from 'three/tsl';
 import { frameUniform as uniform } from '../../../render/FrameUniforms.js';
 
 /** V06 shelter and exposure: a factor on dynamic amplitude, never on the clock or anchor. */
-export { shelteredAmplitude, windExposure, windExposureCpu } from './windExposure.js';
+export { windExposure, windExposureCpu } from './windExposure.js';
 
 export const WIND_TEXTURE_SIZE = 128;
 /** Metres the texture spans. At 128 texels that is 3 m per texel. */

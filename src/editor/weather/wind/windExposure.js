@@ -18,6 +18,10 @@ import { sampleWorldSurfaceContactAt, sampleWorldSurfaceContextAt } from '../../
  * `h` is normalized plant height for trees and 0 for low plants. The lee is the ecological
  * contact one `leeMetres` upwind (zero where that point is invalid). The windward slope is
  * the saturated dot of the terrain normal's horizontal part with the negative wind direction.
+ *
+ * The ground factor (h = 0) is worked out once per wind texel (`groundShelterNode`, drawn by
+ * `WorldWindPass` into the wind map's alpha), so a plant vertex reads it with the wind it already
+ * samples. A tree blends from it to `crown` with height.
  */
 let gusts = null;
 
@@ -54,23 +58,28 @@ export function windExposureCpu(wind, { canopy = 0, h = 0, upwindContact = 0, no
 /**
  * The factor as a node, or null while V06 is off (callers then keep their amplitude as is).
  *
- * @param {object} xz TSL vec2: the plant's position, render space unless `canonical`
- * @param {object} direction TSL vec2: the unit wind direction already sampled there
- * @param {{ h?: object|number, canonical?: boolean, family: string, context?: object }} options
+ * @param {{ h?: object|number, family: string, field: { shelter: object } }} options `field`: the wind sampled at the plant
  */
-export function windExposure(xz, direction, { h = 0, canonical = false, family, context = null, field = null }) {
+export function windExposure({ h = null, family, field }) {
   const settings = forestGusts();
-  if (settings && field?.shelter) {
-    const minimum = family === 'treeSway' ? mix(float(settings.shrub), float(settings.crown), smoothstep(0, 1, float(h)))
+  if (settings) {
+    const minimum = family === 'treeSway' ? mix(float(settings.shrub), float(settings.crown), smoothstep(0, 1, float(h ?? 0)))
       : float(family === 'plant' ? settings.shrub : settings.floor);
     return mix(minimum, float(1), field.shelter);
   }
   if (!vegetationResponseEnabled('V06')) return null;
   markVegetationResponseConsumer('V06', family);
-  const root = context ?? sampleWorldSurfaceContextAt(xz, { canonical, includeBase: false });
-  // This runs for every plant vertex, so the upwind point reads its contact and nothing else.
-  const upwindContact = sampleWorldSurfaceContactAt(xz.sub(direction.mul(vegetationResponseUniform('wind.leeMetres'))), { canonical });
-  return windExposureNode({ canopy: root.canopy, upwindContact, normal: root.normal, validity: root.validity, direction, h });
+  if (h === null) return field.shelter;
+  return mix(field.shelter, vegetationResponseUniform('wind.crown'), smoothstep(0.35, 1, float(h).clamp(0, 1)))
+    .clamp(vegetationResponseUniform('wind.min'), vegetationResponseUniform('wind.max'));
+}
+
+/** The factor at ground level for one texel of the wind map. `canonicalXZ` and the unit `direction` are TSL vec2. */
+export function groundShelterNode(canonicalXZ, direction) {
+  const root = sampleWorldSurfaceContextAt(canonicalXZ, { canonical: true, includeBase: false });
+  const upwindContact = sampleWorldSurfaceContactAt(
+    canonicalXZ.sub(direction.mul(vegetationResponseUniform('wind.leeMetres'))), { canonical: true });
+  return windExposureNode({ canopy: root.canopy, upwindContact, normal: root.normal, validity: root.validity, direction });
 }
 
 /** The formula on already sampled context (TSL nodes), with the live `wind.*` rows. */
@@ -85,10 +94,4 @@ export function windExposureNode({ canopy, upwindContact, normal, validity, dire
     .mul(mix(float(1), u('lee'), float(upwindContact).clamp(0, 1).mul(height.oneMinus())))
     .mul(mix(float(1), u('exposed'), slope.mul(c.oneMinus())));
   return mix(float(1), exposure.clamp(u('min'), u('max')), float(validity).clamp(0, 1));
-}
-
-/** Multiplies a dynamic amplitude by the factor, or returns it unchanged while V06 is off. */
-export function shelteredAmplitude(amplitude, xz, direction, options) {
-  const factor = windExposure(xz, direction, options);
-  return factor ? amplitude.mul(factor) : amplitude;
 }

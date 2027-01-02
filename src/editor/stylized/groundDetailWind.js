@@ -55,7 +55,7 @@ export function groundDetailWindPosition(wind, height) {
   const angle = float(wind.lean ?? 0.05).add(wave.mul(wind.strength ?? 0.1))
     .mul(field.envelope.clamp(0.35, 3.5)).mul(2 * TUFT_GIVE)
     // V06: a low plant (h = 0) under shelter or exposure; the clamp keeps its bounds.
-    .mul(windExposure(world, field.direction, { family: 'groundDetail', field }) ?? float(1))
+    .mul(windExposure({ family: 'groundDetail', field }) ?? float(1))
     .clamp(-1.1, 1.1)
     .mul(bend);
   const reach = sin(angle).mul(top).mul(r);
