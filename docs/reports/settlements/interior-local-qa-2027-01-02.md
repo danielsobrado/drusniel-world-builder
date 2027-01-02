@@ -122,6 +122,8 @@ before and by 0.5 after. That pose is now snowed over, so the edges were looked 
 
 The broken blocks of ice on glacier land were the same fault, worse: blue sky seen through blue ice under three more blue
 tints, all of it see-through. They are now solid and made of the ground's own ice (`seracIce`).
+Each was also a cone run up to one tip, which read as a crystal. They are now blocks split off along crevasses, with broken
+tops and fallen pieces beside them. A group near by has 2,120 to 2,620 triangles, as a crag has; far off it has 400 to 480.
 
 ![Ice blocks before and after](../../qa/interior-local-qa-2027-01-01/ice-blocks-before-after.jpg)
 

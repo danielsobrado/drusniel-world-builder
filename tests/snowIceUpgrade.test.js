@@ -90,6 +90,28 @@ test('GPU snow deform snapping and brush sink wiring respect texel grid and non-
   assert.ok(captured[1].ice > 0 && captured[1].radius === 2.0, 'spell disc stamps refrozen ice & crater radius');
 });
 
+test('glacier ice breaks into blocks with broad tops, not into crystals that run to a point', () => {
+  for (let kind = 0; kind < GLACIER_SERAC_KINDS; kind += 1) {
+    for (const far of [false, true]) {
+      const geometry = createGlacierSeracGeometry(kind, far);
+      const { position } = geometry.attributes;
+      const { min, max } = geometry.boundingBox;
+      assert.ok(min.y < -0.2, `kind ${kind} reaches into the ground, so no foot hangs over a slope`);
+      // The top tenth against all above the ground: a crystal keeps a tenth of the width there, a broken block a third or more.
+      const span = (from, to) => {
+        const xs = [], zs = [];
+        for (let i = 0; i < position.count; i += 1) {
+          const height = position.getY(i) / max.y;
+          if (height >= from && height <= to) { xs.push(position.getX(i)); zs.push(position.getZ(i)); }
+        }
+        return Math.hypot(Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs));
+      };
+      assert.ok(span(0.9, 1) > 0.2 * span(0.2, 1), `kind ${kind}${far ? ' far' : ''} has a broad top`);
+      geometry.dispose();
+    }
+  }
+});
+
 test('glacier serac geometry and residency activate only on glaciers and high alpine ice', () => {
   for (let kind = 0; kind < GLACIER_SERAC_KINDS; kind += 1) {
     const geom = createGlacierSeracGeometry(kind);

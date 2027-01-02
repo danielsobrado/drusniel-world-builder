@@ -143,6 +143,8 @@ Bare glacier ice shows through the snow of a biome with a `glacier` share (`Glac
 the path through the ice; the body colour is nearly grey, or the blue counts twice and the ice glares cyan. Its mean must stay
 the far bake's `FAR_GLACIER_ICE` (`test/glacier-ice-shading.test.js`). Broken blocks of it (`GlacierSeracMaterial.js`) take
 the same `glacierIceBody`, are solid, and are blue only in cracks, fresh faces and low hollows.
+Their shapes are rows of blocks (`glacierSeracGeometry.js`), cut by break planes with the crags' own builder: steep split walls,
+a slanting broken top and smaller pieces beside them, never one tip.
 
 The ground of a town, and a trail, is road tile, which has no snow of its own. The terrain reads its snow from the biome
 beneath the road (`sampleBiome`, into `page.snowBiomeCover`), so earth that rises beside the paving is as white as the

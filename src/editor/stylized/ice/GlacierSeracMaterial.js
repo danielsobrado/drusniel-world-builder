@@ -32,7 +32,7 @@ export function seracIce(hollow, ndv, light, through) {
 }
 
 /**
- * Broken glacier ice: seracs and fins with hard facets (derivative normals), a frosted snow collar and drifted ledges.
+ * Broken glacier ice: seracs and fallen blocks, worn with a little of their facets left, a frosted snow collar and drifted ledges.
  * Solid, as ice full of air is: seen through, they were blue glass.
  */
 export function createGlacierSeracMaterial({ sunDirection = null } = {}) {
@@ -49,11 +49,12 @@ export function createGlacierSeracMaterial({ sunDirection = null } = {}) {
     ? normalize(frameUniform(sunDirection))
     : vec3(0.35, 0.72, 0.45).normalize();
 
-  // Flat-facet geometric normal from world derivatives: hard facet edges are what read as ice!
+  // Worn ice keeps the block's own normal; a trace of the facet keeps it chipped; more shows the mesh.
   const facetCross = cross(dFdx(world), dFdy(world));
   const facetLen = length(facetCross);
   const rawN = select(facetLen.greaterThan(1e-6), facetCross.div(max(facetLen, float(1e-6))), normalize(normalWorld));
-  const N = select(dot(rawN, view).lessThan(0), rawN.negate(), rawN).toVar();
+  const facet = select(dot(rawN, view).lessThan(0), rawN.negate(), rawN);
+  const N = normalize(mix(normalize(normalWorld), facet, 0.1)).toVar();
   const ndv = clamp(dot(N, view), 0.01, 1);
   const ndl = dot(N, sun);
 
